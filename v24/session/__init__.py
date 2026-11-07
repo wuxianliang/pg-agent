@@ -1,19 +1,25 @@
-"""Headless v24 session control plane (S0).
+"""Headless session API; keep store compatibility imports driver-free."""
+from importlib import import_module
 
-This package is intentionally independent of Chainlit and of ``v24.ui``.  The
-UI adapter in ``v24/ui`` implements the ``SessionBackend`` protocol and owns
-all runtime imports.
-"""
-from .driver import SessionSerialDomain
-from .service import SessionService
 from .store import SessionStore, StoreError
-from .models import SessionBackend, StartResult
+from .models import DriverBackend, DispatchOutcome, Observation, SessionBackend, StartResult, StepResult
+from .locking import AlreadyRunning, acquire_lock, release_lock
 
 __all__ = [
-    "SessionBackend",
-    "SessionSerialDomain",
-    "SessionService",
-    "SessionStore",
-    "StartResult",
-    "StoreError",
+    "AlreadyRunning", "DriverBackend", "DispatchOutcome", "DriverState",
+    "Observation", "SessionDriver", "StepResult", "TickReport", "acquire_lock",
+    "release_lock", "open_session", "SessionBackend", "SessionSerialDomain",
+    "SessionService", "SessionStore", "StartResult", "StoreError",
 ]
+
+
+def __getattr__(name):
+    if name in {"SessionService", "open_session"}:
+        service = import_module(".service", __name__).SessionService
+        value = service.open if name == "open_session" else service
+    elif name in {"DriverState", "SessionDriver", "SessionSerialDomain", "TickReport"}:
+        value = getattr(import_module(".driver", __name__), name)
+    else:
+        raise AttributeError(name)
+    globals()[name] = value
+    return value

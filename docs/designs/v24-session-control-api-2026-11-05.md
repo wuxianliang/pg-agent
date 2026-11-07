@@ -769,6 +769,10 @@
 | `invalid_response` | respond | 不支持的响应形状 | false |
 | `timeout` | wait | **不是错误**；`wake.reason=timeout` | — |
 
+### 6.1 M4 执行基础设施错误码适用范围（2026-11-06 追加）
+
+`wait` 的执行基础设施设 `max_waiters` 默认 **256**；达到上限的新登记返回已有 `session_busy`，**retryable=true**，不淘汰既有 waiter。UI 管理面 `/close` 在 dispatch 在飞时也返回可重试 `session_busy`，空闲后可重试；它不增加第七个 API 动词。driver 进入 FAILED 时，在途 waiter 使用已有 **`provider_unavailable`**，不新增错误码。该补充扩展上表的执行基础设施适用范围，六动词、cursor 与 wake 语义不变；API owner 签收：**ACCEPT**（2026-11-07，决策记录 §9.1 `SC-M4-S4`；`authority_basis` 为决策记录 `:12` 的四类 owner 统一授权）。
+
 ## 7. 幂等与 key 派生
 
 ### 7.1 派生规则

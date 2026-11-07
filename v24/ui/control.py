@@ -1,13 +1,14 @@
 """Synchronous M1 control plane over the frozen v24 public API."""
 from __future__ import annotations
 import argparse, json, uuid
+from collections import deque
 import tempfile
 from pathlib import Path
 import dataclasses
 import hashlib
 from dataclasses import dataclass, field
 from typing import Callable
-from v24.host.db import HostDB, is_error
+from v24.host.db import HostDB, HostDBError, is_error
 from v24.host.journal import HostJournal
 from v24.host.plugins import PluginDispatcher
 from v24.host.worker import HostWorker
@@ -35,6 +36,8 @@ class Discovery:
     active: dict[str,dict] = field(default_factory=dict)
     finalized: set[str] = field(default_factory=set)
     records: list[dict] = field(default_factory=list)
+    refresh_queue: deque[str] = field(default_factory=deque)
+    has_more: bool = False
 
 class AgentRuntime:
     """One serialized owner of HostDB, journal, worker and registry state."""
@@ -177,19 +180,53 @@ class AgentRuntime:
     def run_state(self, run_id, after_revision=0):
         return self._rpc("SELECT v24.poll(%s,%s)",(run_id,after_revision))
 
+    def wait_check(self, run_id, registration_generation, epoch_no, after_event_seq) -> dict:
+        """Read one event suffix on the owner/control connection, like poll."""
+        return self._rpc("SELECT v24.wait_check(%s,%s,%s,%s)",
+                         (run_id, registration_generation, epoch_no, after_event_seq))
+
+    def run(self, run_id):
+        """Run object reader shared with the session history store."""
+        return self.run_state(run_id).get("run") or {}
+
     def discovery(self, run_id):
         return self.discoveries.setdefault(str(run_id),Discovery(run_id=str(run_id)))
 
-    def advance(self, discovery, *, on_effect=None):
+    def advance(self, discovery, *, on_effect=None, max_pages=None, max_refresh=None):
+        """Advance discovery, optionally bounding each owner observation phase.
+
+        The queue persists across calls; newly discovered effects join its tail
+        so a large active set cannot starve later effects or old pending work.
+        Legacy callers omit caps and retain the full-scan behavior.
+        """
+        for cap in (max_pages, max_refresh):
+            if cap is not None and (type(cap) is not int or cap < 1):
+                raise ValueError("invalid_discovery_cap")
         run_id=discovery.run_id
-        while True:
+        pages = 0
+        while max_pages is None or pages < max_pages:
+            pages += 1
             page=self.db.host_run_effects(run_id,discovery.cursor_at,discovery.cursor_id,64)
+            if is_error(page):
+                raise HostDBError(page)
             for item in page.get("items",[]):
                 effect_id=str(item["effect_id"]); discovery.cursor_at=item.get("created_at"); discovery.cursor_id=effect_id
-                if effect_id not in discovery.finalized: discovery.active.setdefault(effect_id,item)
-            if not page.get("has_more"): break
-        for effect_id, old in list(discovery.active.items()):
-            current=self.db.host_effect(effect_id).get("effect")
+                if effect_id not in discovery.finalized and effect_id not in discovery.active:
+                    discovery.active[effect_id] = item
+                    discovery.refresh_queue.append(effect_id)
+            discovery.has_more = bool(page.get("has_more"))
+            if not discovery.has_more: break
+        refresh_count = len(discovery.refresh_queue)
+        if max_refresh is not None:
+            refresh_count = min(refresh_count, max_refresh)
+        for _ in range(refresh_count):
+            effect_id = discovery.refresh_queue.popleft()
+            # Keep the cursor even when a read fails, so retry cannot strand it.
+            discovery.refresh_queue.append(effect_id)
+            response = self.db.host_effect(effect_id)
+            if is_error(response):
+                raise HostDBError(response)
+            current = response.get("effect")
             if not isinstance(current,dict): continue
             status=current.get("status")
             if status in ("succeeded","failed","cancelled","unknown"):
@@ -197,6 +234,7 @@ class AgentRuntime:
                     discovery.finalized.add(effect_id); discovery.records.append(current)
                     if on_effect: on_effect(current)
                 discovery.active.pop(effect_id,None)
+                discovery.refresh_queue.pop()
             else: discovery.active[effect_id]=current
         return discovery
 
@@ -220,9 +258,15 @@ class AgentRuntime:
 
     def _generation(self, run_id):
         return int((self.run_state(run_id,0).get("run") or {}).get("driving_generation",0))
-    def cancel(self, run_id, key): return self._rpc("SELECT v24.cancel(%s,%s,%s)",(run_id,self._generation(run_id),key))
-    def steer(self, run_id, instruction, key): return self._rpc("SELECT v24.steer(%s,%s,%s,%s)",(run_id,self._generation(run_id),instruction,key))
-    def respond(self, run_id, interaction_id, response, key): return self._rpc("SELECT v24.respond(%s,%s,%s,%s,%s)",(run_id,interaction_id,Json(response),self._generation(run_id),key))
+    def cancel(self, run_id, key, *, expected_generation=None):
+        return self._rpc("SELECT v24.cancel(%s,%s,%s)",
+                         (run_id,self._generation(run_id) if expected_generation is None else expected_generation,key))
+    def steer(self, run_id, instruction, key, *, expected_generation=None):
+        return self._rpc("SELECT v24.steer(%s,%s,%s,%s)",
+                         (run_id,self._generation(run_id) if expected_generation is None else expected_generation,instruction,key))
+    def respond(self, run_id, interaction_id, response, key, *, expected_generation=None):
+        return self._rpc("SELECT v24.respond(%s,%s,%s,%s,%s)",
+                         (run_id,interaction_id,Json(response),self._generation(run_id) if expected_generation is None else expected_generation,key))
 
     def rehydrate(self, scope, realm, workspace_root, toolset):
         from pathlib import Path

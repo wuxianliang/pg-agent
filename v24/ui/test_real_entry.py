@@ -40,6 +40,49 @@ def output(call):
     return code, stream.getvalue().strip()
 
 
+def cli_subprocess_contracts():
+    """Exercise the actual -m entry with tripwires before any resources."""
+    with tempfile.TemporaryDirectory(prefix='v24-cli-no-key-') as directory:
+        scratch = Path(directory)
+        marker = scratch / 'resource-attempt'
+        # sitecustomize runs in both actual module-entry subprocesses. An
+        # attempted constructor/mkdir/connect is observable even if caught.
+        (scratch / 'sitecustomize.py').write_text('''
+import os
+from pathlib import Path
+import psycopg2
+from v24.ui import provider, control, env
+
+def forbidden(*args, **kwargs):
+    with open(os.environ['V24_ENTRY_TRIPWIRE'], 'w') as stream:
+        stream.write('resource_attempt')
+    raise AssertionError('resource before opt-in/credentials')
+
+provider.DeepSeekAdapter = forbidden
+control.AgentRuntime = forbidden
+env.open_env = forbidden
+psycopg2.connect = forbidden
+Path.mkdir = forbidden
+os.mkdir = forbidden
+''')
+        clean = {key: value for key, value in os.environ.items()
+                 if not key.startswith(('V24_', 'DEEPSEEK_', 'OPENAI_', 'PG'))}
+        clean.update(PYTHONPATH=os.pathsep.join((str(scratch), str(ROOT))),
+                     PYTHONDONTWRITEBYTECODE='1', V24_ENTRY_TRIPWIRE=str(marker))
+        inventory = sorted(p.name for p in scratch.iterdir())
+        for args, expected_code, expected_text in (
+                ([], 0, 'not_requested'),
+                (['--real-provider-smoke'], 2, 'credentials_absent')):
+            result = subprocess.run([sys.executable, '-m', 'v24.ui.real', *args],
+                cwd=scratch, env=clean, capture_output=True, text=True, timeout=30)
+            require((result.returncode, result.stdout.strip()) == (expected_code, expected_text),
+                    ('CLI subprocess contract', result.returncode, result.stdout, result.stderr))
+            require(not result.stderr, ('CLI subprocess startup error', result.stderr))
+            require(not marker.exists() and sorted(p.name for p in scratch.iterdir()) == inventory,
+                    'CLI constructed adapter, directory, or DB')
+    print('[case] CLI subprocess: no flag / no credentials; zero resource creation')
+
+
 def startup_contracts():
     absent = {k: v for k, v in os.environ.items() if not k.startswith(('DEEPSEEK_', 'OPENAI_'))}
     with patch.dict(os.environ, absent, clear=True), patch.object(provider, 'DeepSeekAdapter', side_effect=AssertionError('constructed without key')), patch.object(app, 'open_env', side_effect=AssertionError('opened env')), patch.object(app, 'acquire_lock', side_effect=AssertionError('locked')):
@@ -600,6 +643,7 @@ def fail_closed_contracts():
 
 
 def main():
+    cli_subprocess_contracts()
     before = persistent_metadata()
     with patch.dict(os.environ, DEEPSEEK_API_KEY='synthetic-entry-key', OPENAI_API_KEY=''), patch.object(socket, 'socket', side_effect=AssertionError('network socket forbidden')):
         startup_contracts()

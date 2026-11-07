@@ -283,41 +283,34 @@ uv run python v24/s4/test_g2b.py   # loop/steer/respond 回归
 
 **文件**
 
-| 文件 | 变更 |
-|---|---|
-| `v24/session/service.py` | 恢复、多会话、管理面方法 |
-| `v24/session/driver.py` | 重建 owner/exec、roster 恢复、finished 未 settle 处理 |
-| `v24/session/rollback.py` | 新增：归档 + 恢复 `.v1.bak` + 校验 |
-| `v24/ui/session_backend.py` | 新增：`AgentRuntimeBackend`，实现 scope/install/start/poll |
-| `v24/ui/app.py` | 全量切换/双路径；启动恢复 |
-| `v24/ui/sessions.py` | transcript 迁移/兼容；关闭状态；`.prev` |
-| `v24/session/test_session_verbs.py` | 恢复/多会话/迁移/回滚用例 |
-| `v24/ui/README.md` | 开关、迁移、回滚、数据丢失窗口 |
+以 [M4 收尾计划 §5](v24-session-control-m4-closeout-2026-11-06.md#5-文件影响) 为准。
 
 **测试**
 
-- 进程重启（重建 service/store/adapter/journal/driver）：running 重新驱动；waiting 保留 interaction；terminal 不重开；finished 未 settle 不重复 final；unknown 不重放。
-- 多会话 poll/wait：两个会话，一个先 terminal，winner 正确；per-session `cursors` 只更新 winner；未知 session 逐项 `ok:false`；`all_terminal`。
-- 旧 `/resume <run_id>` 仍能恢复；新路径只认 `session_id`。
-- `sessions.json` 损坏 → 整体 fail-closed，保留原件并给诊断；不声称“单会话损坏不影响其他会话”。
-- 回滚：归档 v2 增量 -> 恢复 `.v1.bak` -> v1 可加载；归档不覆盖；升级期间新建 session/turn 对旧 UI 不可见。
-- 不把 key/DSN/prompt 原文写入快照/错误/日志（扫描断言）。
+以 [M4 收尾计划 §7.5](v24-session-control-m4-closeout-2026-11-06.md#75-命名测试用例) 为准。
 
 **Gate**
 
+以 [M4 收尾计划 §7.1](v24-session-control-m4-closeout-2026-11-06.md#71-主命令) 为准：`run_m4_checks.py` 是唯一权威 runner（34 条，逐项清单见该计划 §7.2）。
+
 ```bash
-uv run python v24/session/test_session_verbs.py
-uv run python v24/ui/test_ui_gate.py
-uv run python v24/ui/test_backend_regressions.py
-uv run python v24/ui/test_audit_m5.py
-uv run python v24/ui/test_artifact_regressions.py
+uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-session-m4-20261106-pre  # 示例；必须选尚不存在的新目录
 ```
+
+`test_audit_m5.py`：**pre-commit snapshot only；由 `test_m5_evidence_preserved.py` 保全**，不是当前 M4 gate；保全检查单独运行，不进 34 条。
 
 **验收**
 
 - 开关关闭时旧行为不变；开启时新行为全绿；开关不双写两套状态。
 - 回滚：归档 + `.v1.bak`，不是“关闭开关 + 旧代码读 v1 字段”。
 - 不新增 SQL 文件；`git diff -- v24/sql v24/load.py v24/host/deepseek.py` 为空。
+- model dispatch 屏障下 `start(B)/steer(A)/poll(A)/cancel(B)` 的 fake 控制 gate 各 <1 s；只 offload model call，不据此承诺任意 tool 可响应。同步 `start` 的真实延迟上界是内联 host effect 之和；DB 版只记录延迟并断言无死锁。
+- `V24_SESSION_API` 默认 OFF；开关关闭时 legacy 路径全部既有检查全绿，ON 另验收。
+- `test_audit_m5.py` 不作为 gate：pre-commit snapshot only；历史证据与脚本由独立 `test_m5_evidence_preserved.py` 保全，不修改历史基线。
+
+§5.3 的 M4 解释：不改 run/effect 结算与 journal 语义；允许机械拆分 prepare/execute/finish，`run_once` 行为等价（由 `test_worker_phases.py` 的 `split_equivalence` 与 s10–s12 证明）。§5.3 原文保留；该解释与进程不变量重述已由决策记录 §9.1 的 `SC-M4-S1`/`SC-M4-S2` 签收（2026-11-07）。
+
+**状态：技术 complete / 治理 accepted / Git 交付随本提交**；R0 34/34，八项签收见决策记录 §9.1；34 条技术 receipt 本身不等于签收。
 
 **风险**
 
@@ -520,18 +513,13 @@ uv run python v24/s4/test_g2b.py
 uv run python v24/s5/test_g4.py
 ```
 
-M4 追加：
+M4 追加（替代分散清单）：`run_m4_checks.py`（**唯一权威，34 条**）。Files / Tests / Gate 分别见 [M4 收尾计划](v24-session-control-m4-closeout-2026-11-06.md) §5 / §7.5 / §7.1；有序 manifest 见 §7.2。
 
 ```bash
-uv run python v24/ui/test_audit_m5.py
-uv run python v24/ui/test_artifact_regressions.py
-uv run python v24/s10/test_g9.py
-uv run python v24/s11/test_g10.py
-uv run python v24/s12/test_g11.py
-uv run python v24/cordis/dp4/test_closeout.py
-uv run python v24/cordis/dp5/test_boundaries.py
-uv run python v24/cordis/dp6/test_boundaries.py
+uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-session-m4-20261106-pre  # 示例；必须选尚不存在的新目录
 ```
+
+`test_audit_m5.py`：**pre-commit snapshot only；由 `test_m5_evidence_preserved.py` 保全**，已移出 gate；后者单独运行、不进 34 条。历史 checkpoint/baseline 不改，M5 状态不由本调整改变。
 
 S0 收口 diff：
 

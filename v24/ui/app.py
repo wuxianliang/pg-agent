@@ -124,7 +124,23 @@ class Backend:
     Commands are drained by the async hub before each bounded round. A round
     does one run_once per busy scope; no blocking drive() occupies the inbox.
     """
+    def __new__(cls, emit, *, env=None, check_environment=True):
+        selected = os.environ.get("V24_SESSION_API", "0")
+        if selected not in ("0", "1"):
+            raise RuntimeError("invalid_session_api")
+        if selected == "1":
+            root = object.__new__(cls)
+            root._initialize(emit, env=env, check_environment=check_environment,
+                             session_api=True)
+            return root.session_ui
+        return object.__new__(cls)
+
     def __init__(self, emit, *, env=None, check_environment=True):
+        self._initialize(emit, env=env, check_environment=check_environment)
+
+    def _initialize(self, emit, *, env=None, check_environment=True, session_api=False):
+        self._session_api = session_api
+        self._session_backend = None
         self.owner = threading.get_ident()
         self.emit_callback = emit
         self.states = {}
@@ -132,6 +148,7 @@ class Backend:
         self.lock_fd = None
         self.rt = None
         self.store = None
+        self.driver = None
         self.toolset = "exec"
         # pgembed INFO logs include its subprocess environment. Suppress that
         # logger before any server startup; never send credentials to logs.
@@ -196,7 +213,30 @@ class Backend:
             self.skills_block = catalog.available_skills()
             self.rt = AgentRuntime(self.env, mode=self.mode,
                                    adapter=adapter if self.mode == "real" else FakeAppAdapter(), limits=limits)
-            self.store = SessionStore(data_dir, read_run=self.run)
+            if session_api:
+                from v24.session.service import SessionService
+                from v24.session.driver import SessionDriver
+                from v24.ui.session_backend import AgentRuntimeBackend
+                from v24.ui.session_app import SessionUiBackend
+                self.store = SessionStore(data_dir, read_run=self.rt.run)
+                backend = AgentRuntimeBackend(self.rt, self.env, mode=self.mode,
+                                              toolset=self.toolset)
+                self._session_backend = backend
+                self.service = SessionService(self.store, backend, driver=None,
+                                              lock_fd=self.lock_fd)
+                target = []
+                self.driver = SessionDriver.hosted(
+                    self.service, lock_fd=self.lock_fd,
+                    on_state=lambda sid, run: target[0].on_state(sid, run) if target else None,
+                    on_effect=lambda sid, effect: target[0].on_effect(sid, effect) if target else None)
+                # hosted() performs recover() and journal seeding before admission.
+                self.session_ui = SessionUiBackend(
+                    self.service, emit, mode=self.mode, toolset=self.toolset,
+                    workspace_root=str(workspace), skills_block=self.skills_block,
+                    close=self.close)
+                target.append(self.session_ui)
+            else:
+                self.store = SessionStore(data_dir, read_run=self.run)
         except BaseException:
             self.close()
             raise
@@ -682,6 +722,18 @@ class Backend:
 
     def close(self):
         self.check_thread()
+        if self._session_api:
+            # A timeout must retain runtime and lock for a later stop attempt.
+            if self.driver is not None:
+                self.driver.stop()
+            elif self._session_backend is not None:
+                self._session_backend.close()
+            elif self.rt is not None:
+                self.rt.close()
+            self.driver = self._session_backend = self.rt = self.store = None
+            release_lock(self.lock_fd)
+            self.lock_fd = None
+            return
         try:
             try:
                 if self.store:
@@ -742,7 +794,10 @@ async def _hub():
                 job = await asyncio.wait_for(_DISPATCH.get(), timeout=0.15)
             except asyncio.TimeoutError:
                 job = None
+            drained = 0
+            command_limit = 8 if getattr(_BACKEND, "driver", None) is not None else None
             while job is not None:
+                drained += 1
                 method, args, done = job
                 try:
                     result = await loop.run_in_executor(_EXECUTOR, lambda: getattr(_BACKEND, method)(*args))
@@ -752,6 +807,8 @@ async def _hub():
                         emit(args[0], UiEvent("message", "runtime_error; durable state retained"))
                         emit(args[0], UiEvent("idle"))
                     done.set_result(None)
+                if command_limit is not None and drained >= command_limit:
+                    break
                 try:
                     job = _DISPATCH.get_nowait()
                 except asyncio.QueueEmpty:
@@ -767,7 +824,7 @@ async def _submit(method, *args):
     await _ensure_hub()
     if _HUB_TASK.done():
         error = _HUB_TASK.exception()
-        code = str(error) if str(error) in {"already_running", "invalid_mode", "invalid_toolset", "invalid_skill", "workspace_required", "workspace_invalid", "workspace_not_empty", "credentials_absent", "preflight_failed", "schema_drift", "migration_required", "not_initialized"} else "startup_failed"
+        code = str(error) if str(error) in {"already_running", "invalid_session_api", "invalid_mode", "invalid_toolset", "invalid_skill", "workspace_required", "workspace_invalid", "workspace_not_empty", "credentials_absent", "preflight_failed", "schema_drift", "migration_required", "not_initialized"} else "startup_failed"
         raise RuntimeError(code)
     done = asyncio.get_running_loop().create_future()
     await _DISPATCH.put((method, args, done))
@@ -779,20 +836,37 @@ async def _submit(method, *args):
 
 
 async def shutdown():
-    global _HUB_TASK, _EXECUTOR, _DISPATCH
+    global _HUB_TASK, _EXECUTOR, _DISPATCH, _BACKEND
     try:
         if _HUB_TASK:
             _HUB_TASK.cancel()
             try:
                 await _HUB_TASK
-            except (asyncio.CancelledError, RuntimeError):
+            except asyncio.CancelledError:
                 pass
+            except RuntimeError:
+                # Startup failures have no backend. A close failure retains
+                # the root and its executor so cleanup can run on its owner.
+                if _BACKEND is None:
+                    pass
+        while _BACKEND is not None:
+            try:
+                await asyncio.get_running_loop().run_in_executor(_EXECUTOR, _BACKEND.close)
+            except RuntimeError as exc:
+                if str(exc) != "driver_stop_timeout":
+                    raise
+                logging.getLogger(__name__).warning("driver_stop_timeout; retaining owner for cleanup")
+                await asyncio.sleep(0.15)
+            else:
+                _BACKEND = None
     finally:
-        _HUB_TASK = None
-        if _EXECUTOR:
-            _EXECUTOR.shutdown(wait=True)
-            _EXECUTOR = None
-        _DISPATCH = None
+        # Cancellation or a cleanup failure preserves a usable retry path.
+        if _BACKEND is None:
+            _HUB_TASK = None
+            if _EXECUTOR:
+                _EXECUTOR.shutdown(wait=True)
+                _EXECUTOR = None
+            _DISPATCH = None
 
 
 def register_chainlit():
@@ -862,7 +936,10 @@ def register_chainlit():
     async def stop():
         sid = cl.user_session.get("id")
         if sid in SESSIONS:
-            SESSIONS[sid].stop.set()
+            if getattr(_BACKEND, "driver", None) is not None:
+                await _submit("command", sid, "/cancel")
+            else:
+                SESSIONS[sid].stop.set()
         await cl.Message(content="已请求停止…").send()
 
     @cl.on_chat_end

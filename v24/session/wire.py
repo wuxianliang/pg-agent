@@ -1,6 +1,7 @@
 """Transport-neutral wire shapes, validation and cursor helpers."""
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 from pathlib import Path
@@ -311,7 +312,7 @@ def run_view(run):
             "driving_generation", "revision", "created_at", "updated_at", "ended_at",
             "remaining_steps", "remaining_tokens", "remaining_tool_calls",
             "remaining_wall_ms", "interaction", "pending_steer", "close_intent", "result")
-    view = {key: run.get(key) for key in keys if key in run}
+    view = {key: copy.deepcopy(run[key]) for key in keys if key in run}
     if view.get("status") not in ("completed", "failed", "cancelled", "blocked_unknown"):
         view["result"] = None
     return view
@@ -339,7 +340,7 @@ def snapshot(session, run, *, event_seq=0):
     view = run_view(run)
     interaction = None
     if status == "waiting_for_input" and isinstance(run, dict):
-        interaction = run.get("interaction")
+        interaction = copy.deepcopy(run.get("interaction"))
     cursor = cursor_for(session, run, event_seq=event_seq)
     return {
         "v": API_VERSION,
@@ -348,7 +349,7 @@ def snapshot(session, run, *, event_seq=0):
         "state": session.get("state", "starting"),
         "status": status,
         "active": status in ("running", "waiting_for_input"),
-        "terminal": status in ("completed", "failed", "cancelled", "blocked_unknown", "closed"),
+        "terminal": status in ("completed", "failed", "cancelled", "blocked_unknown", "closed", "idle"),
         "workspace_root": session.get("workspace_root"),
         "toolset": session.get("toolset"),
         "model": session.get("model"),
@@ -359,7 +360,7 @@ def snapshot(session, run, *, event_seq=0):
         "current_run": view,
         "last_run": view,
         "interaction": interaction,
-        "pending_steer": (run or {}).get("pending_steer") if isinstance(run, dict) else None,
+        "pending_steer": copy.deepcopy(run.get("pending_steer")) if isinstance(run, dict) else None,
         "counters": {
             "runs": int(session.get("run_no", 0) or 0),
             "effect_settlement_no": None,
@@ -383,7 +384,7 @@ def error_envelope(op, code, *, message="", details=None, session_id=None):
     if message:
         payload["message"] = message
     if details is not None:
-        payload["details"] = details
+        payload["details"] = copy.deepcopy(details)
     envelope = {"v": API_VERSION, "op": op, "ok": False,
                 "disposition": "rejected", "error": payload}
     if session_id is not None:
@@ -403,6 +404,6 @@ def start_envelope(*, disposition, session, run, run_id, started, error=None):
         "started": started,
         "snapshot": snap,
         "cursor": snap["cursor"],
-        "error": error,
+        "error": copy.deepcopy(error),
     }
     return envelope

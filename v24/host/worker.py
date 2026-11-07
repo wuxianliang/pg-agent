@@ -1,6 +1,7 @@
-"""Single-threaded v24 host worker.
+"""Owner-serialized v24 host worker with detached model dispatch.
 
-One process, at most one in-flight effect.  It reconciles the durable journal
+At most one offloaded dispatch is in flight; while it is, the owner may
+inline host-class effects only for other scopes. It reconciles the durable journal
 before touching new work, discovers ready work only through the nine public
 host readers, claims/settles only through the service login, and never permits
 external I/O while a database transaction is open.
@@ -17,6 +18,10 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import time
+from copy import deepcopy
+from functools import partial
+from typing import Callable
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -80,11 +85,68 @@ def _encode_raw(raw: bytes) -> str:
     return base64.b64encode(raw).decode("ascii")
 
 
+@dataclass(frozen=True)
+class DispatchOutcome:
+    """Transport facts, before owner-side interpretation and settlement.
+
+    responded / known-not-sent / send-uncertain are mutually exclusive.
+    Unclassified exceptions conservatively mean send-uncertain.
+    """
+    disposition: str
+    value: object = None
+    error: Exception | None = None
+    wall_ms: int = 0
+
+    def __post_init__(self):
+        if self.disposition not in ("responded", "known-not-sent", "send-uncertain"):
+            raise ValueError("dispatch disposition")
+        if (self.disposition == "responded") != (self.error is None):
+            raise ValueError("dispatch error/disposition mismatch")
+
+
+@dataclass(frozen=True)
+class PendingDispatch:
+    effect_id: str
+    run_id: str | None
+    scope_id: str
+    task_id: str
+    driver_epoch: str
+    kind: str
+    token: dict
+    digest: str
+    call: Callable[[], object] | None
+    # Owner-only state: execute_dispatch never reads this context.
+    context: dict = field(repr=False)
+
+
+@dataclass
+class PreparedRound:
+    stats: RoundStats = field(default_factory=RoundStats)
+    dispatch: PendingDispatch | None = None
+    execution: PendingDispatch | None = None
+    finished: bool = False
+
+
+def execute_dispatch(pending: PendingDispatch) -> DispatchOutcome:
+    """Run only the captured call; no worker, DB, journal or registry access."""
+    started = time.monotonic()
+    try:
+        value = pending.call() if pending.call is not None else None
+    except Exception as exc:
+        disposition = ("known-not-sent" if isinstance(exc, ProviderRejected)
+                       else "send-uncertain")
+        return DispatchOutcome(disposition, error=exc,
+                               wall_ms=int((time.monotonic() - started) * 1000))
+    return DispatchOutcome("responded", value=value,
+                           wall_ms=int((time.monotonic() - started) * 1000))
+
+
 class HostWorker:
     def __init__(self, db: HostDB, journal: HostJournal, *, adapter=None,
                  tool_handler=None, resource_handler=None,
                  default_lease_ms: int = 30000, crash_after: str | None = None,
-                 recover_key_prefix: str = "v24-host-recover"):
+                 recover_key_prefix: str = "v24-host-recover",
+                 offload_kinds=("model_call",)):
         if crash_after not in (None, "prepared", "started", "finished"):
             raise ValueError("crash_after")
         self.db = db
@@ -102,6 +164,13 @@ class HostWorker:
         self._resume_cursor = {}
         self._fair_scope_journal_ids = {}
         self._fair_active = False
+        # Plugin handlers read DB/registry; only model calls can be detached.
+        self.offload_kinds = tuple(offload_kinds)
+        if self.offload_kinds not in ((), ("model_call",)):
+            raise ValueError("only model_call may be offloaded")
+        self.inflight: PendingDispatch | None = None
+        self.driver_epoch = uuid4().hex
+        self._sync_active = False
 
     # -- public loop -----------------------------------------------------
     def run_until_idle(self, scope, max_rounds: int = 16) -> RoundStats:
@@ -128,6 +197,8 @@ class HostWorker:
         """
         if isinstance(max_rounds, bool) or not isinstance(max_rounds, int) or max_rounds < 1:
             raise ValueError("max_rounds must be a positive integer")
+        if self.inflight is not None or self._sync_active:
+            raise HostContractError("dispatch_in_flight")
         if self._fair_active:
             raise HostContractError("fair worker is already running")
         self._fair_active = True
@@ -649,56 +720,132 @@ class HostWorker:
             stats.last_reply = outcome["reply"]
 
     def run_once(self, scope) -> RoundStats:
+        # Enter the kind-specific synchronous composition before preparation:
+        # callers may wrap _execute_* to arm prepared/started crash hooks.
+        prepared = self._prepare_round(scope, allow_dispatch=False, execute_sync=True)
+        return self.finish(prepared, None)
+
+    def _inline(self, pending):
+        if self._sync_active:
+            raise HostContractError("dispatch_in_flight")
+        self._sync_active = True
+        try:
+            return execute_dispatch(pending)
+        finally:
+            self._sync_active = False
+
+    def prepare(self, scope, *, allow_dispatch=True, fair=False,
+                offload_kinds=None) -> PreparedRound:
+        return self._prepare_round(scope, allow_dispatch=allow_dispatch, fair=fair,
+                                   offload_kinds=offload_kinds)
+
+    def _prepare_round(self, scope, *, allow_dispatch=True, fair=False,
+                       offload_kinds=None, execute_sync=False) -> PreparedRound:
+        # This fast path must precede even connection assertions and journal reads.
+        if self.inflight is not None and self._uuid_text(scope) == self.inflight.scope_id:
+            return PreparedRound(RoundStats(skipped=1, idle=False), finished=True)
+        if self._sync_active or (self.inflight is not None and fair):
+            raise HostContractError("dispatch_in_flight")
+        policy = self.offload_kinds if offload_kinds is None else tuple(offload_kinds)
+        if policy not in ((), ("model_call",)):
+            raise ValueError("only model_call may be offloaded")
+        host_only = self.inflight is not None
         stats = RoundStats()
         self.db.assert_all_idle()
         stats.reconciled = self._reconcile(scope)
         if stats.reconciled > 0:
             self.db.assert_all_idle()
 
-        resumed = self._resume_prepared(scope)
+        resumed = self._resume_prepared(scope, prepare_only=not execute_sync,
+                                        host_only=host_only)
         if resumed is not _NOTHING:
             if resumed is None:
                 stats.skipped += 1
                 stats.idle = False
-                return stats
-            stats.claimed += 1 if resumed.get("claimed") else 0
-            stats.executed = 1 if resumed.get("executed") else 0
-            stats.settled += 1 if resumed.get("settled") else 0
-            if resumed.get("reply") is not None:
-                stats.last_reply = resumed["reply"]
-            stats.idle = False
-            return stats
+                return PreparedRound(stats)
+            return self._prepared_round(stats, resumed, allow_dispatch and not host_only,
+                                        claimed=not isinstance(resumed, PendingDispatch)
+                                        and resumed.get("claimed", False),
+                                        offload_kinds=policy)
 
         live, expired = self._orphan_state(scope)
         if live:
             stats.skipped += 1
             stats.idle = False
-            return stats
+            return PreparedRound(stats)
         if expired or self._expired_claims(scope):
             stats.recovered = self._recover(scope)
             stats.settled += stats.recovered
             if stats.recovered:
                 stats.idle = False
 
-        ready = self._discover_ready(scope)
+        ready = self._discover_ready(scope, host_only=host_only)
         if not ready:
-            return stats
+            return PreparedRound(stats)
         effect = ready[0]
-        outcome = self._claim_and_execute(effect)
+        outcome = self._claim_and_execute(effect, prepare_only=not execute_sync)
         if outcome is None:
             stats.skipped += 1
             stats.idle = False
-            return stats
-        stats.claimed += 1
-        stats.executed = 1 if outcome.get("executed") else 0
-        stats.settled += 1 if outcome.get("settled") else 0
+            return PreparedRound(stats)
+        return self._prepared_round(stats, outcome, allow_dispatch and not host_only,
+                                    claimed=True, offload_kinds=policy)
+
+    def _prepared_round(self, stats, outcome, allow_dispatch, *, claimed,
+                        offload_kinds=None):
+        stats.idle = False
+        if isinstance(outcome, PendingDispatch):
+            claimed = outcome.context.get("claimed", claimed)
+            stats.claimed += int(bool(claimed))
+            prepared = PreparedRound(stats, execution=outcome)
+            policy = self.offload_kinds if offload_kinds is None else offload_kinds
+            if allow_dispatch and outcome.kind in policy:
+                if self.inflight is not None:
+                    raise HostContractError("dispatch_in_flight")
+                self.inflight = outcome
+                prepared.dispatch = outcome
+            elif allow_dispatch or self.inflight is not None:
+                # Host-class work stays on the owner, including during setup
+                # of another scope while the model execution slot is occupied.
+                self.finish(prepared, self._inline(outcome))
+            return prepared
+        stats.claimed += int(bool(claimed))
+        self._count_finished(stats, outcome)
+        return PreparedRound(stats)
+
+    @staticmethod
+    def _count_finished(stats, outcome):
+        stats.executed += int(bool(outcome.get("executed")))
+        stats.settled += int(bool(outcome.get("settled")))
         if outcome.get("reply") is not None:
             stats.last_reply = outcome["reply"]
-        stats.idle = False
-        return stats
+
+    def finish(self, prepared: PreparedRound, result: DispatchOutcome | None) -> RoundStats:
+        if prepared.finished:
+            return prepared.stats
+        pending = prepared.execution
+        if pending is not None:
+            if result is None:
+                raise HostContractError("dispatch_outcome_missing")
+            if prepared.dispatch is not None and self.inflight is not pending:
+                raise HostContractError("dispatch_in_flight")
+            outcome = self._finish_dispatch(pending, result)
+            self._count_finished(prepared.stats, outcome)
+            if self.inflight is pending:
+                self.inflight = None
+        self.db.assert_all_idle()
+        prepared.finished = True
+        return prepared.stats
+
+    def _finish_dispatch(self, pending, result):
+        if pending.kind == "model_call":
+            return self._finish_model(pending, result)
+        if pending.kind == "tool_call":
+            return self._finish_tool(pending, result)
+        return self._finish_resource(pending, result)
 
     # -- prepared-but-not-started restart window ------------------------
-    def _resume_prepared(self, scope):
+    def _resume_prepared(self, scope, *, prepare_only=False, host_only=False):
         """Re-read DB eligibility for an ``effect_prepared`` without a start.
 
         No external I/O happened in this window, so the original token may
@@ -713,9 +860,11 @@ class HostWorker:
             effect = response["effect"]
             if str(effect.get("scope_id")) != str(scope):
                 continue
+            if host_only and effect.get("kind") not in HOST_KINDS:
+                continue
             status = effect.get("status")
             if status == "ready":
-                return self._claim_and_execute(effect)
+                return self._claim_and_execute(effect, prepare_only=prepare_only)
             if status != "claimed":
                 prepared = self.journal.last("effect_prepared", effect_id)
                 if prepared is not None:
@@ -740,13 +889,13 @@ class HostWorker:
             if remaining <= required:
                 continue
             digest = request_digest(effect.get("request") or {})
-            if kind == "model_call":
-                outcome = self._execute_model(effect_id, effect, token, digest)
-            elif kind == "tool_call":
-                outcome = self._execute_tool(effect_id, effect, token, digest)
-            else:
-                outcome = self._execute_resource(effect_id, effect, token, digest)
-            outcome["claimed"] = False
+            outcome = (self._prepare_dispatch(effect_id, effect, token, digest)
+                       if prepare_only else
+                       self._execute_dispatch(effect_id, effect, token, digest))
+            if isinstance(outcome, PendingDispatch):
+                outcome.context["claimed"] = False
+            if isinstance(outcome, dict):
+                outcome["claimed"] = False
             return outcome
         return _NOTHING
 
@@ -754,6 +903,8 @@ class HostWorker:
     def _reconcile(self, scope) -> int:
         settled = 0
         for effect_id in self.journal.pending_settlements():
+            if self.inflight is not None and effect_id == self.inflight.effect_id:
+                continue
             response = self.db.host_effect(effect_id)
             if is_error(response):
                 continue
@@ -813,6 +964,8 @@ class HostWorker:
         live = False
         expired = False
         for effect_id in self.journal.unfinished_dispatches():
+            if self.inflight is not None and effect_id == self.inflight.effect_id:
+                continue
             response = self.db.host_effect(effect_id)
             if is_error(response):
                 continue
@@ -840,6 +993,8 @@ class HostWorker:
             if is_error(response):
                 return False
             for item in response.get("items", []):
+                if self.inflight is not None and str(item.get("effect_id")) == self.inflight.effect_id:
+                    continue
                 if item.get("status") == "claimed" and self.db.remaining_lease_ms(
                         item.get("lease_until")) <= 0:
                     return True
@@ -860,7 +1015,7 @@ class HostWorker:
         return 1
 
     # -- discovery / ordering -------------------------------------------
-    def _discover_ready(self, scope) -> list[dict]:
+    def _discover_ready(self, scope, *, host_only=False) -> list[dict]:
         items = []
         cursor = None
         while True:
@@ -873,7 +1028,7 @@ class HostWorker:
                 raise HostDBError(response)
             items.extend(item for item in response.get("items", [])
                          if item.get("status") == "ready"
-                         and item.get("kind") in EXTERNAL_KINDS)
+                         and item.get("kind") in (HOST_KINDS if host_only else EXTERNAL_KINDS))
             if not response.get("has_more"):
                 break
             cursor = response["next_cursor"]
@@ -888,7 +1043,7 @@ class HostWorker:
         return (klass, str(item.get("effect_id")))
 
     # -- claim / execute / settle ---------------------------------------
-    def _claim_and_execute(self, item) -> dict | None:
+    def _claim_and_execute(self, item, *, prepare_only=False):
         effect_id = item["effect_id"]
         kind = item["kind"]
         lease = self._lease_for(item)
@@ -910,11 +1065,29 @@ class HostWorker:
             return None
         digest = request_digest(effect.get("request") or {})
 
-        if kind == "model_call":
+        if prepare_only:
+            return self._prepare_dispatch(effect_id, effect, token, digest)
+        return self._execute_dispatch(effect_id, effect, token, digest)
+
+    def _execute_dispatch(self, effect_id, effect, token, digest):
+        if effect["kind"] == "model_call":
             return self._execute_model(effect_id, effect, token, digest)
-        if kind == "tool_call":
+        if effect["kind"] == "tool_call":
             return self._execute_tool(effect_id, effect, token, digest)
         return self._execute_resource(effect_id, effect, token, digest)
+
+    def _prepare_dispatch(self, effect_id, effect, token, digest):
+        if effect["kind"] == "model_call":
+            return self._prepare_model(effect_id, effect, token, digest)
+        if effect["kind"] == "tool_call":
+            return self._prepare_tool(effect_id, effect, token, digest)
+        return self._prepare_resource(effect_id, effect, token, digest)
+
+    def _pending(self, effect_id, effect, token, digest, call, **context):
+        return PendingDispatch(str(effect_id), effect.get("run_id"),
+            str(effect["scope_id"]), uuid4().hex, self.driver_epoch, effect["kind"],
+            deepcopy(token), digest, call,
+            {"effect": deepcopy(effect), "fair": self._fair_active, **context})
 
     def _lease_for(self, item) -> int:
         if item.get("kind") == "model_call" and self.adapter is not None:
@@ -927,6 +1100,12 @@ class HostWorker:
         return payload
 
     def _execute_model(self, effect_id, effect, token, digest) -> dict:
+        pending = self._prepare_model(effect_id, effect, token, digest)
+        if isinstance(pending, dict):
+            return pending
+        return self._finish_model(pending, self._inline(pending))
+
+    def _prepare_model(self, effect_id, effect, token, digest):
         run_id = effect.get("run_id")
         request = effect.get("request") or {}
         kind = "model_call"
@@ -985,9 +1164,22 @@ class HostWorker:
         if self.crash_after == "started":
             raise HostCrash("scripted crash after dispatch_started")
 
+        # Capture a detached input and the resolved send method. The owner
+        # retains a separate copy for interpretation; registry is never read.
+        return self._pending(effect_id, effect, token, digest,
+            partial(self.adapter.send, deepcopy(prepared)),
+            adapter=self.adapter, prepared=prepared)
+
+    def _finish_model(self, pending, result):
+        effect_id, run_id = pending.effect_id, pending.run_id
+        token, digest, kind = pending.token, pending.digest, pending.kind
+        request = pending.context["effect"].get("request") or {}
         try:
-            status, raw, wall_ms = self.adapter.send(prepared)
-            mapped = self.adapter.interpret(prepared, status, raw, wall_ms)
+            if result.error is not None:
+                raise result.error
+            status, raw, wall_ms = result.value
+            mapped = pending.context["adapter"].interpret(
+                pending.context["prepared"], status, raw, wall_ms)
         except ProviderRejected as exc:
             mapped = {"class": "failure", "result": {"text": None,
                       "usage": {"tokens": 0, "wall_ms": 0}},
@@ -1025,6 +1217,12 @@ class HostWorker:
                 "reply": mapped.get("reply")}
 
     def _execute_tool(self, effect_id, effect, token, digest) -> dict:
+        pending = self._prepare_tool(effect_id, effect, token, digest)
+        if isinstance(pending, dict):
+            return pending
+        return self._finish_tool(pending, self._inline(pending))
+
+    def _prepare_tool(self, effect_id, effect, token, digest):
         run_id = effect.get("run_id")
         request = effect.get("request") or {}
         kind = "tool_call"
@@ -1047,17 +1245,27 @@ class HostWorker:
         self.db.assert_all_idle()
         if self.crash_after == "started":
             raise HostCrash("scripted crash after dispatch_started")
-        if self.tool_handler is None:
+        return self._pending(effect_id, effect, token, digest,
+            partial(_call_tool_handler, self.tool_handler, deepcopy(effect))
+            if self.tool_handler is not None else None, parent=parent)
+
+    def _finish_tool(self, pending, outcome_result):
+        effect_id, run_id = pending.effect_id, pending.run_id
+        token, digest, kind = pending.token, pending.digest, pending.kind
+        effect = pending.context["effect"]
+        request, parent = effect.get("request") or {}, pending.context["parent"]
+        if pending.call is None:
             class_name, result, model_text, reason = "unknown", {
                 "status": "error", "output": {"code": "tool_handler_absent"},
                 "usage": {"wall_ms": 0}}, None, "tool_handler_absent"
         else:
             try:
-                class_name, result, model_text = _call_tool_handler(
-                    self.tool_handler, effect)
+                if outcome_result.error is not None:
+                    raise outcome_result.error
+                class_name, result, model_text = outcome_result.value
                 reason = None
             except Exception:
-                if self._fair_active:
+                if pending.context["fair"]:
                     raise
                 class_name, result, model_text, reason = "unknown", {
                     "status": "error", "output": {"code": "tool_executor_error"},
@@ -1085,6 +1293,10 @@ class HostWorker:
         return {"executed": True, "settled": settled, "reply": None}
 
     def _execute_resource(self, effect_id, effect, token, digest) -> dict:
+        pending = self._prepare_resource(effect_id, effect, token, digest)
+        return self._finish_resource(pending, self._inline(pending))
+
+    def _prepare_resource(self, effect_id, effect, token, digest):
         run_id = effect.get("run_id")
         request = effect.get("request") or {}
         kind = effect.get("kind")
@@ -1100,13 +1312,22 @@ class HostWorker:
         self.db.assert_all_idle()
         if self.crash_after == "started":
             raise HostCrash("scripted crash after dispatch_started")
-        if self.resource_handler is not None:
+        return self._pending(effect_id, effect, token, digest,
+            partial(_call_tool_handler, self.resource_handler, deepcopy(effect))
+            if self.resource_handler is not None else None)
+
+    def _finish_resource(self, pending, outcome_result):
+        effect_id, run_id = pending.effect_id, pending.run_id
+        token, digest, kind = pending.token, pending.digest, pending.kind
+        request = pending.context["effect"].get("request") or {}
+        if pending.call is not None:
             try:
-                class_name, result, _ = _call_tool_handler(
-                    self.resource_handler, effect)
+                if outcome_result.error is not None:
+                    raise outcome_result.error
+                class_name, result, _ = outcome_result.value
                 reason = None
             except Exception:
-                if self._fair_active:
+                if pending.context["fair"]:
                     raise
                 class_name, result, reason = "unknown", {"v": 1, "observed": "unknown"}, \
                     "resource_executor_error"

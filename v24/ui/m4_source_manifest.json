@@ -1,0 +1,22 @@
+{
+  "format": "v24-session-m4-source-v1",
+  "include": [
+    "v24/session/*.py",
+    "v24/host/worker.py",
+    "v24/host/plugins.py",
+    "v24/ui/control.py",
+    "v24/ui/session_backend.py",
+    "v24/ui/session_app.py",
+    "v24/ui/app.py",
+    "v24/ui/run_m4_checks.py",
+    "v24/sql/**",
+    "v24/load.py",
+    "v24/s1/setup_db.py",
+    "v24/ui/m4_source_manifest.json"
+  ],
+  "exclude_parts": [
+    "__pycache__", ".pgdata", ".venv", ".uidata", "prompt-exports",
+    "logs", "scratch"
+  ],
+  "exclude_names": ["uv.lock"]
+}

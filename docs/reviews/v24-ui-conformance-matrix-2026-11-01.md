@@ -559,3 +559,42 @@ Status: **closeout with abandoned historical evidence (2026-11-04); formal revie
 | Render contract | `catalog.limits_contract` feeds the prompt and footer through exact keyword forwarding (AST-checked: parameter identity, runtime footer attributes and checked defaults; no literal 8000); the skill is a synchronized static mirror of `max_safe_args_bytes=128`, not a runtime keyword renderer. README marked block `max_safe_args_bytes=128`; audit derives the render check and it passes. |
 | Offline gates | Pre-review gate receipt `prompt-exports/v24-m5-evidence/wi3-checks-*-completion/wi3-runner-completion-receipt.json`: the current receipt JSON, runner log SHA256 `2cc3ba1312c0d14053216f216958fb6541ee76e4cfb4c1e01943cc880756e48c`; `gates_ok=true`, every gate exit0 and `source_unchanged=true`; the current completion receipt. `test_real_entry.py` (`capacity=measured:128`), `test_ui_gate.py` (`steps=10; effects=5; artifacts=2; families=2`), `test_audit_m5.py`, `test_backend_regressions.py`, and the full M4 runner 16 commands exit0/skips0. |
 | Remaining | The two historical proofs are abandoned (D-UI-19) and reported as `abandoned_evidence`, never as proof; they are not completion blockers. All other items are evidenced: current five-gate receipt, exec11, final-profile capacity, safe-args 128 and render contract. Completion requires the formal review recorded in `m5-formal-review.json` to bind the current runtime and closeout documents. No `main` mutation. |
+
+## Session-control S0-M4 / W11 documentation closeout (2026-11-06)
+
+> **historical, superseded (2026-11-07):** this W11 block preserves the pre-sign-off state. The eight sign-offs are now `ACCEPT` (decision record §9.1); the current-state record is the "M4 sign-off" section appended below.
+
+**Milestone accepted (2026-11-07); delivery is the single M4 commit, with remote containment proven by Git and the private execution record.** This append-only addendum concerns session-control M4; earlier UI M4/M5 results and baselines above retain their dated scope. W11 read and cross-checked W10's existing receipt and logs; it did not rerun the full runner.
+
+| M4 contract | Evidence / result / qualification |
+|---|---|
+| Sole authoritative gate | `uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-session-m4-w10-rerun-20261106T064657Z`; W10 exit 0, 34/34, no `[SKIP]`, receipt `status=complete`, `checks_passed=true`, source identity unchanged. |
+| Green receipt identity | `/private/tmp/v24-session-m4-w10-rerun-20261106T064657Z/acceptance-receipt.json`; SHA256 `6b32c4a7b74feb38b8d139a544962e822d6681d0f5e1e6e36f2f6f0fad3e46f6`. Every result exit 0; no skip marker in any referenced log. Technical completion is distinct from milestone sign-off. |
+| Exact command manifest | [Closeout plan §7.2](../plans/v24-session-control-m4-closeout-2026-11-06.md#72-34-条检查的固定清单) matches the actual `run_m4_checks.py` `CHECKS` + expanded `S13`: 34 entries, same order/argv (including `--node` and `--self-check`). The two no-key CLI assertions run inside `test_real_entry.py`, not as extra entries. |
+| Historical M5 preservation | `test_audit_m5.py` is **pre-commit snapshot only**, outside the M4 gate; preserved by independent read-only `test_m5_evidence_preserved.py`, also outside the 34. Historical snapshot/baselines and results are not rebuilt or recertified. |
+| Owner/exec and latency | Owner retains DB/store/journal/prepare/finish; exec concurrency 1 offloads **model calls only**. Tool/resource execution remains inline; no arbitrary-tool responsiveness claim. Fake model barrier's 1 s control gate is not a universal `start` bound: real `start` is bounded by the sum of inline host effects; DB gate records latency and checks no deadlock. `/close` in flight returns retryable `session_busy`; waiter sweep targets 0.25 s, not a response bound. |
+| Default and rollback | `V24_SESSION_API` defaults OFF (`0`/unset); ON is `1`, read once. OFF is not rollback; both paths read v2. Restore requires successful stop/quiescence, the same exclusive lock, a verified archive and `.v1.bak`; post-upgrade local sessions/turns are archive-only to old UI. |
+| C-5 orphan scope | Scope created before `command_start` commits cannot be located/recovered after a crash; no full start-intent recovery claim. Residual recorded; coordinator risk-acceptance signature pending. |
+| C-23 wording correction | Turns and sessions are two files with an existing partial-write window (turns first, sessions second). Atomic replacement applies per file; no single atomic write/transaction for the pair. No product/data repair is claimed; coordinator signature pending. |
+| Freeze proof | W11 executed empty `git diff --exit-code 994860d -- v24/sql v24/load.py v24/host/deepseek.py` and the analogous diff for individually expanded `v24/s1` through `v24/s12` (both exit 0). The old `57e2c1e` comparison is pre-existing red at `994860d`; six-path drift is recorded in closeout plan §7.4 and the ledger, not erased. |
+| Decisions / sign-off | D1 a, D2 a, D3+D6 A, D4 out of scope, D5 OFF, D7 A, D8 B; §5.3 mechanical split interpretation and `store_generation` → `session_revision` correction appended to the decision record. All eight were `PENDING` before the 2026-11-07 sign-off; M4 was `INCOMPLETE` in this W11 block. |
+
+### M4 sign-off (2026-11-07)
+
+| ID | 项目 | 状态 |
+|---|---|---|
+| `SC-M4-S1` | §5.3 机械拆分解释 | `ACCEPT` |
+| `SC-M4-S2` | 进程不变量重述 | `ACCEPT` |
+| `SC-M4-S3` | D3 + D6 治理调整 | `ACCEPT` |
+| `SC-M4-S4` | API owner | `ACCEPT` |
+| `SC-M4-S5` | 名称更正 | `ACCEPT` |
+| `SC-M4-S6` | 真实延迟口径 | `ACCEPT` |
+| `SC-M4-S7` | C-5 残余 | `ACCEPT` |
+| `SC-M4-S8` | C-23 残余 | `ACCEPT` |
+
+- Authority/provenance: decision record §9.1; Oracle group `BF837770-359F-4C33-837C-E0DE44A3FB80`; lanes `claude-opus-5-5` and `gpt-6.1-sol-xhigh` both ACCEPT.
+- Current anchor R0: `/private/tmp/v24-m4-verify-20261106T1/acceptance-receipt.json`, SHA256 `49e62c21b6e7df9ecd5c87913bb5a823c01d8c319c2bb0167590f2a161b38b48`; `status=complete`, 34/34, no `[SKIP]`, 32 source hashes equal the current tree.
+- Offline verification: `verify_receipt.py <R0> R0 49e62c… offline-report-R0.md` → 12/12 PASS, exit 0; report `prompt-exports/v24-m4-acceptance-20261107T010738Z/offline-report-R0.md`.
+- Freeze: `git diff --exit-code 994860d -- v24/sql v24/load.py v24/host/deepseek.py` → exit 0; `git diff --exit-code 994860d -- v24/s1 … v24/s12` → exit 0.
+- Preservation: `uv run python v24/ui/test_m5_evidence_preserved.py` → exit 0.
+- W10 `6b32c4a7…e46f6` is historical/unverifiable; its temporary copy was cleared.

@@ -1,6 +1,6 @@
 """Persistent environment owner for the v24 Chainlit slice."""
 from __future__ import annotations
-import argparse, contextlib, fcntl, hashlib, json, os, sys, uuid
+import argparse, contextlib, hashlib, json, os, sys, uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,8 +16,7 @@ from server import get_server
 from v24.s1.setup_db import validate_local_dsn, _create_or_check_group, _role_state
 from v24.s1.setup_db import EXPECTED_TABLES
 
-class AlreadyRunning(RuntimeError):
-    def __init__(self, pid): self.pid = pid; super().__init__("already_running")
+from v24.session.locking import AlreadyRunning, acquire_lock, release_lock
 
 @dataclass(frozen=True)
 class UiEnv:
@@ -59,22 +58,6 @@ def open_env(*, init=False, root=None):
     return UiEnv(repo, data, DB_NAME, Path(params["host"]), int(params["port"]), maintenance, admin, service,
                  data / "journal.jsonl", data / "spawn", (data / "workspace").resolve(),
                  (data / "spill").resolve(), (repo / "v24" / "ui" / "skills").resolve())
-
-
-def acquire_lock(data_dir):
-    path = Path(data_dir) / "lock"; fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
-    try: fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        try: pid = int(os.pread(fd, 32, 0).decode())
-        except (ValueError, OSError): pid = "unknown"
-        os.close(fd); raise AlreadyRunning(pid)
-    os.ftruncate(fd, 0); os.write(fd, str(os.getpid()).encode()); os.fsync(fd); return fd
-
-
-def release_lock(fd):
-    if fd is not None:
-        try: fcntl.flock(fd, fcntl.LOCK_UN)
-        finally: os.close(fd)
 
 
 def _oid(conn, name):

@@ -10,6 +10,7 @@ migrated once to v2 after an O_EXCL ``.v1.bak`` copy is durably written.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import hmac
 import json
@@ -395,7 +396,7 @@ class SessionStore:
             raise StoreError("receipt_missing")
         receipt["phase"] = "completed"
         receipt["outcome"] = outcome
-        receipt["original_envelope"] = envelope
+        receipt["original_envelope"] = copy.deepcopy(envelope)
         receipt["frozen_deferred"] = False
         if target_run_id is not None:
             receipt["target_run_id"] = target_run_id
@@ -407,6 +408,8 @@ class SessionStore:
         row["updated_at"] = now()
         self._prune_receipts(row)
         self.flush()
+        if state == "closed" and getattr(self, "on_session_change", None):
+            self.on_session_change(session_id)
 
     def freeze_command(self, session_id, command_id, envelope, *, outcome="deferred",
                        state=None):
@@ -423,7 +426,7 @@ class SessionStore:
         if isinstance(intent, dict) and intent.get("command_id") == command_id:
             intent["phase"] = "deferred"
         receipt["outcome"] = outcome
-        receipt["original_envelope"] = envelope
+        receipt["original_envelope"] = copy.deepcopy(envelope)
         receipt["frozen_deferred"] = True
         if state is not None:
             row["state"] = state
@@ -432,6 +435,8 @@ class SessionStore:
                 row["active_run_id"] = None
         row["updated_at"] = now()
         self.flush()
+        if state == "closed" and getattr(self, "on_session_change", None):
+            self.on_session_change(session_id)
 
     def complete_steer_active(self, session_id, command_id, run_id, message,
                               envelope_factory):
@@ -452,7 +457,8 @@ class SessionStore:
         receipt["resolved_variant"] = "steer_active"
         receipt["phase"] = "completed"
         receipt["outcome"] = "committed"
-        receipt["original_envelope"] = envelope_factory(row)
+        envelope = envelope_factory(row)
+        receipt["original_envelope"] = copy.deepcopy(envelope)
         receipt["frozen_deferred"] = False
         self._write_turns()
         self.flush()
@@ -485,7 +491,8 @@ class SessionStore:
         receipt["resolved_variant"] = "steer_new_run"
         receipt["phase"] = "completed"
         receipt["outcome"] = "committed"
-        receipt["original_envelope"] = envelope_factory(row)
+        envelope = envelope_factory(row)
+        receipt["original_envelope"] = copy.deepcopy(envelope)
         receipt["frozen_deferred"] = False
         row["pending_intent"] = None
         self._prune_receipts(row)
@@ -597,7 +604,7 @@ class SessionStore:
                         if r.get("command_id") == command_id), None)
         if receipt is None or receipt.get("op") != "start":
             raise StoreError("receipt_missing")
-        receipt["original_envelope"] = envelope
+        receipt["original_envelope"] = copy.deepcopy(envelope)
         receipt["frozen_deferred"] = True
         receipt["phase"] = "deferred"
         intent = row.get("pending_intent")
@@ -647,8 +654,12 @@ class SessionStore:
         receipt["target_run_id"] = run_id
         receipt["phase"] = "completed"
         receipt["outcome"] = "committed"
-        receipt["original_envelope"] = envelope_factory(row, run_id)
-        receipt["frozen_deferred"] = False
+        # Recovery may acquire execution ownership after a deferred response
+        # was published. Commit the binding while preserving that exact answer.
+        if not receipt.get("frozen_deferred"):
+            envelope = envelope_factory(row, run_id)
+            receipt["original_envelope"] = copy.deepcopy(envelope)
+            receipt["frozen_deferred"] = False
         for value in row.get("start_index", {}).values():
             if value.get("command_id") == intent.get("command_id"):
                 value["phase"] = "completed"
@@ -709,6 +720,8 @@ class SessionStore:
         self.turns = [r for r in self.turns if r.get("session_id") != sid]
         self._write_turns()
         self.flush()
+        if getattr(self, "on_session_change", None):
+            self.on_session_change(sid)
 
     def _bound_turns(self):
         counts = {}

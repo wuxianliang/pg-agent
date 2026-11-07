@@ -2,7 +2,8 @@
 
 The v2 store keeps ``sessions.json.v1.bak`` and ``turns.jsonl.v1.bak``.  A
 rollback is a data operation, not a feature switch: archive the v2 files first,
-then atomically replace both stores with the v1 copies.  The archive is
+then replace each store with its v1 copy and validate the restored pair.
+The shared data-directory lock is held throughout. The archive is
 create-once and content-hashed so an interrupted run cannot overwrite evidence.
 """
 from __future__ import annotations
@@ -16,6 +17,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import locking
 from .store import atomic_bytes, atomic_json, now
 
 
@@ -23,11 +25,54 @@ class RollbackError(RuntimeError):
     pass
 
 
-def _digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+_CHUNK_SIZE = 1024 * 1024
 
 
-def archive_v2(data_dir, *, label=None):
+def _hash_file(path):
+    digest, size = hashlib.sha256(), 0
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(_CHUNK_SIZE), b""):
+            digest.update(chunk)
+            size += len(chunk)
+    return {"sha256": digest.hexdigest(), "bytes": size}
+
+
+def _copy_file(source, target):
+    digest, size = hashlib.sha256(), 0
+    with source.open("rb") as stream:
+        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as out:
+            os.fchmod(out.fileno(), 0o600)
+            for chunk in iter(lambda: stream.read(_CHUNK_SIZE), b""):
+                out.write(chunk)
+                digest.update(chunk)
+                size += len(chunk)
+            out.flush()
+            os.fsync(out.fileno())
+    return {"sha256": digest.hexdigest(), "bytes": size}
+
+
+def _fsync_dir(path):
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _configured_path(data_dir, path):
+    path = Path(path)
+    return path if path.is_absolute() else data_dir / path
+
+
+def archive_v2(data_dir, *, label=None, journal_path=None, transcript_paths=()):
+    """Copy only named files; callers must quiesce writers before archiving.
+
+    The default journal is data_dir/journal.jsonl when present. Explicit journal
+    and transcript paths are required to exist, and relative paths use data_dir.
+    Journal bytes use the stable member journal.jsonl; transcripts use ordered
+    transcripts/<index>-<basename> members, including for paths outside data_dir.
+    """
     data_dir = Path(data_dir)
     source = data_dir / "sessions.json"
     if not source.exists():
@@ -42,18 +87,30 @@ def archive_v2(data_dir, *, label=None):
         raise RollbackError("archive_exists") from None
     files = {}
     try:
-        for filename in ("sessions.json", "turns.jsonl", "sessions.json.prev",
-                         "turns.jsonl.prev"):
-            path = data_dir / filename
-            if not path.exists():
-                continue
+        os.chmod(target, 0o700)
+        sources = {name: data_dir / name for name in (
+            "sessions.json", "turns.jsonl", "sessions.json.prev", "turns.jsonl.prev")
+            if (data_dir / name).exists()}
+        journal = (_configured_path(data_dir, journal_path) if journal_path is not None
+                   else data_dir / "journal.jsonl")
+        if journal_path is not None or journal.exists():
+            sources["journal.jsonl"] = journal
+        for index, path in enumerate(transcript_paths):
+            path = _configured_path(data_dir, path)
+            sources[f"transcripts/{index:04d}-{path.name}"] = path
+        for filename, path in sources.items():
             copy = target / filename
-            shutil.copyfile(path, copy)
-            os.chmod(copy, 0o600)
-            files[filename] = {"sha256": _digest(copy), "bytes": copy.stat().st_size}
+            if copy.parent != target:
+                copy.parent.mkdir(mode=0o700, exist_ok=True)
+                os.chmod(copy.parent, 0o700)
+            files[filename] = _copy_file(path, copy)
+        if (target / "transcripts").exists():
+            _fsync_dir(target / "transcripts")
         manifest = {"format": "v24-rollback-archive-1", "created_at": now(),
                     "source": str(data_dir), "files": files}
         atomic_json(target / "manifest.json", manifest, keep_prev=False)
+        _fsync_dir(target)
+        _fsync_dir(data_dir)
     except BaseException:
         shutil.rmtree(target, ignore_errors=True)
         raise
@@ -95,24 +152,40 @@ def _validate_v1(raw, turns_raw):
                 raise RollbackError("v1_turns_invalid")
 
 
-def restore_v1(data_dir, *, confirm=False):
+def restore_v1(data_dir, *, confirm=False, journal_path=None, transcript_paths=()):
     data_dir = Path(data_dir)
     if not confirm:
         raise RollbackError("confirmation_required")
-    sessions = data_dir / "sessions.json.v1.bak"
-    turns = data_dir / "turns.jsonl.v1.bak"
-    if not sessions.exists():
-        raise RollbackError("v1_backup_missing")
-    raw = sessions.read_bytes()
-    turn_raw = turns.read_bytes() if turns.exists() else b""
+    # Always open a fresh description: a lock held by this process is still a
+    # live writer, not permission to restore. Probe before any archive writes.
     try:
-        _validate_v1(json.loads(raw), turn_raw)
-    except (ValueError, TypeError):
-        raise RollbackError("v1_format_invalid") from None
-    archive = archive_v2(data_dir, label="pre-rollback")
+        fd = locking.acquire_lock(data_dir)
+    except locking.AlreadyRunning:
+        raise RollbackError("service_running") from None
     try:
-        atomic_bytes(data_dir / "sessions.json", raw, keep_prev=True)
-        atomic_bytes(data_dir / "turns.jsonl", turn_raw, keep_prev=True)
-    except BaseException:
-        raise RollbackError("rollback_write_failed") from None
-    return {"status": "rolled_back", "archive": str(archive)}
+        sessions = data_dir / "sessions.json.v1.bak"
+        turns = data_dir / "turns.jsonl.v1.bak"
+        if not sessions.exists():
+            raise RollbackError("v1_backup_missing")
+        raw = sessions.read_bytes()
+        turn_raw = turns.read_bytes() if turns.exists() else b""
+        try:
+            _validate_v1(json.loads(raw), turn_raw)
+        except (ValueError, TypeError):
+            raise RollbackError("v1_format_invalid") from None
+        archive = archive_v2(data_dir, label="pre-rollback", journal_path=journal_path,
+                             transcript_paths=transcript_paths)
+        manifest = json.loads((archive / "manifest.json").read_text())
+        for name, expected in manifest["files"].items():
+            if _hash_file(archive / name) != expected:
+                raise RollbackError("archive_hash_mismatch")
+        try:
+            atomic_bytes(data_dir / "sessions.json", raw, keep_prev=True)
+            atomic_bytes(data_dir / "turns.jsonl", turn_raw, keep_prev=True)
+        except BaseException:
+            raise RollbackError("rollback_write_failed") from None
+        _validate_v1(json.loads((data_dir / "sessions.json").read_bytes()),
+                     (data_dir / "turns.jsonl").read_bytes())
+        return {"status": "rolled_back", "archive": str(archive)}
+    finally:
+        locking.release_lock(fd)

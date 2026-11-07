@@ -6,22 +6,30 @@ Run: uv run python v24/session/test_session_verbs.py
 from __future__ import annotations
 
 import ast
+import builtins
+import copy
 import hashlib
 import json
+import subprocess
 import sys
+import symtable
 import tempfile
+import threading
+import time
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from v24.session import SessionService, SessionStore, StartResult, StoreError  # noqa: E402
+from v24.session import (SessionDriver, SessionService, SessionStore, StartResult,
+                         StoreError, Observation, StepResult)  # noqa: E402
 from v24.session import wire  # noqa: E402
 from v24.session.rollback import RollbackError, restore_v1  # noqa: E402
 
-PASS = "[passed] v24 session M1/M2/M3 gate"
+PASS = "[passed] v24 session M1-M4 gate"
 
 
 def check(condition, message):
@@ -76,13 +84,24 @@ class FakeBackend:
                    "payload": {"run_id": rid}, "created_at": "2026-11-05T00:00:00+00:00"}
                   for seq in range(1, self.events + 1)]
         value = {"v": 1, "revision": run["revision"], "changed": True,
-                 "run": dict(run), "events": events}
+                 "run": copy.deepcopy(run), "events": events[:64]}
         if run.get("result") is not None:
             value["result"] = run["result"]
         return value
 
-    def cancel(self, rid, key):
-        self.cancel_calls.append((rid, key))
+    def wait_check(self, rid, registration_generation, epoch_no, after_event_seq):
+        run = self.runs.get(rid)
+        if run is None:
+            return {"error": {"code": "not_found_or_denied"}}
+        if run["registration_generation"] != registration_generation:
+            return {"stale": True, "run": copy.deepcopy(run), "events": []}
+        events = [{"seq": seq, "event_kind": "tool_call_settled",
+                   "payload": {"run_id": rid}, "created_at": "2026-11-05T00:00:00+00:00"}
+                  for seq in range(1, self.events + 1) if seq > after_event_seq][:64]
+        return {"run": copy.deepcopy(run), "events": events, "wake": "ignored"}
+
+    def cancel(self, rid, key, *, generation):
+        self.cancel_calls.append((rid, key, generation))
         if self.cancel_fail is not None:
             raise self.cancel_fail
         run = self.runs.get(rid)
@@ -130,6 +149,18 @@ class FakeBackend:
         self.recovered.append((session.get("session_id"), binding.get("run_id")))
         return self.runs.get(binding.get("run_id"))
 
+    def journal_debt_scopes(self):
+        return set()
+
+    def observe(self, rid):
+        return Observation(copy.deepcopy(self.runs[rid]))
+
+    def step(self, scope, *, allow_dispatch=True):
+        return StepResult(idle=True)
+
+    def close(self):
+        pass
+
     def finish(self, rid, status):
         self.runs[rid]["status"] = status
         self.runs[rid]["revision"] += 1
@@ -144,6 +175,16 @@ def _service(store, **kwargs):
 
 
 def test_import_boundary():
+    required = {"driver.py", "locking.py", "models.py", "service.py", "__init__.py"}
+    check(required <= {p.name for p in (ROOT / "v24/session").glob("*.py")},
+          "W4 modules missing from boundary check")
+    # Fresh interpreter catches indirect imports too (not just import syntax).
+    probe = subprocess.run([sys.executable, "-c",
+        "import sys; import v24.session.driver, v24.session.locking, v24.session.models, v24.session.service; "
+        "assert not any(m == 'chainlit' or m.startswith('chainlit.') or "
+        "m == 'v24.ui' or m.startswith('v24.ui.') for m in sys.modules)"],
+        cwd=ROOT, capture_output=True, text=True, timeout=10)
+    check(probe.returncode == 0, probe.stderr)
     for path in sorted(p for p in (ROOT / "v24" / "session").glob("*.py") if not p.name.startswith("test_")):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
@@ -157,6 +198,176 @@ def test_import_boundary():
                 check(not module.startswith("v24.ui"), (path.name, module))
     from v24.ui import sessions
     check(sessions.VERSION == 2, "UI compatibility facade is not v2")
+
+
+def _undefined_globals(source, filename):
+    # Parse syntax with AST, then use Python's lexical binding rules rather
+    # than pooling assignments from unrelated functions or class scopes.
+    ast.parse(source, filename=filename)
+    module = symtable.symtable(source, filename, "exec")
+    defined = {symbol.get_name() for symbol in module.get_symbols()
+               if symbol.is_assigned() or symbol.is_imported() or symbol.is_namespace()}
+    allowed = defined | set(vars(builtins))
+    missing = []
+
+    def visit(scope):
+        if scope.get_type() == "function":
+            for symbol in scope.get_symbols():
+                if (symbol.is_referenced() and symbol.is_global()
+                        and symbol.get_name() not in allowed):
+                    missing.append((scope.get_name(), symbol.get_name()))
+        for child in scope.get_children():
+            visit(child)
+
+    visit(module)
+    return sorted(missing)
+
+
+def test_undefined_names():
+    # A local in another function and a class attribute cannot satisfy a
+    # global lookup.  Closures, imports, module bindings and builtins can.
+    fixture = """
+import math
+module_value = 1
+class Container:
+    class_only = 2
+    def method(self):
+        return class_only
+
+def unrelated():
+    local_only = 3
+    return local_only
+
+def outer(argument):
+    captured = argument
+    def inner():
+        return captured + module_value + math.floor(1.5) + len([])
+    return inner
+
+def broken():
+    return local_only + missing_name
+"""
+    check(_undefined_globals(fixture, "<scope-fixture>") == [
+        ("broken", "local_only"), ("broken", "missing_name"),
+        ("method", "class_only")], "undefined-name guard ignores lexical scope")
+    for path in sorted((ROOT / "v24" / "session").glob("*.py")):
+        if not path.name.startswith("test_"):
+            missing = _undefined_globals(path.read_text(encoding="utf-8"), str(path))
+            check(not missing, (path.name, missing))
+
+
+def test_poll_error_envelope():
+    with tempfile.TemporaryDirectory(prefix="v24-session-poll-error-") as temp:
+        store = _new_store(temp)
+        backend = FakeBackend()
+        service = SessionService(store, backend)
+        started = service.start({"message": "missing run", "request_key": "poll-error"})
+        sid = started["session_id"]
+        # Keep the session/binding; only the backend run becomes unavailable.
+        del backend.runs[started["run_id"]]
+        before = store.path.read_bytes()
+        response = service.poll({"session_id": sid})
+        check(response["ok"] is False and response["op"] == "poll", response)
+        check(response["error"]["code"] == "not_found_or_denied", response)
+        many = service.poll({"session_ids": [sid]})
+        check(many["sessions"][0]["error"]["code"] == "not_found_or_denied", many)
+        check(store.path.read_bytes() == before, "poll error wrote the store")
+
+
+def test_wait_error_envelope():
+    with tempfile.TemporaryDirectory(prefix="v24-session-wait-error-") as temp:
+        store = _new_store(temp)
+        backend = FakeBackend()
+        service = SessionService(store, backend)
+        started = service.start({"message": "missing run", "request_key": "wait-error"})
+        sid = started["session_id"]
+        del backend.runs[started["run_id"]]
+        before = store.path.read_bytes()
+        for timeout_ms in (0, 100):
+            response = service.wait({"session_id": sid, "cursor": started["cursor"],
+                                     "timeout_ms": timeout_ms})
+            check(response["ok"] is False and response["op"] == "wait", response)
+            check(response["error"]["code"] == "not_found_or_denied", response)
+        many = service.wait({"session_ids": [sid], "timeout_ms": 0})
+        check(many["errors"] == {sid: {"code": "not_found_or_denied"}}, many)
+        check(store.path.read_bytes() == before, "wait error wrote the store")
+
+
+def test_steer_wait_does_not_mutate_receipt():
+    with tempfile.TemporaryDirectory(prefix="v24-session-receipt-") as temp:
+        store = _new_store(temp)
+        backend = FakeBackend()
+        service = SessionService(store, backend)
+
+        def check_detached(response, receipt):
+            original = copy.deepcopy(receipt["original_envelope"])
+            check(response is not receipt["original_envelope"], "receipt envelope alias")
+            response["snapshot"]["cursor"]["event_seq"] = 999
+            response["snapshot"]["status"] = "caller mutation"
+            response["error"] = {"code": "caller mutation"}
+            check(receipt["original_envelope"] == original, "nested receipt alias")
+            store.flush()
+            reloaded = SessionStore(temp).get_receipt(
+                response["session_id"], receipt["op"], receipt["key_hash"])
+            check(reloaded["original_envelope"] == original, "flush persisted caller mutation")
+
+        # complete_start, plus active/new-run steer completions.  The wait hook
+        # observes the committed receipt before a deterministic terminal wake.
+        for terminal_first in (False, True):
+            started = service.start({"message": "start", "request_key": f"start-{terminal_first}"})
+            sid, rid = started["session_id"], started["run_id"]
+            check_detached(started, store.get(sid)["receipts"][-1])
+            if terminal_first:
+                backend.finish(rid, "completed")
+            request = {"session_id": sid, "message": "next",
+                       "request_key": f"steer-{terminal_first}",
+                       "wait": True, "timeout_ms": 100}
+            norm = wire.normalize_steer(request)
+            committed = {}
+            original_wait = service.wait
+
+            def terminal_wait(wait_request):
+                receipt = store.get_receipt(sid, "steer", norm["key_hash"])
+                committed["envelope"] = copy.deepcopy(receipt["original_envelope"])
+                backend.finish(wait_request["cursor"]["run_id"], "completed")
+                return original_wait(wait_request)
+
+            service.wait = terminal_wait
+            try:
+                response = service.steer(request)
+            finally:
+                service.wait = original_wait
+            receipt = store.get_receipt(sid, "steer", norm["key_hash"])
+            check(response["wake"]["reason"] == "terminal", response)
+            check(response["snapshot"]["status"] == "completed", response)
+            check(receipt["original_envelope"] == committed["envelope"], "wait mutated receipt")
+            check("wake" not in receipt["original_envelope"], receipt)
+            check(receipt["original_envelope"]["snapshot"]["status"] == "running", receipt)
+            check_detached(response, receipt)
+            # Replay without wait must preserve the original committed snapshot,
+            # both in memory and after a flush/reload, without another RPC.
+            replay_request = {**request, "wait": False}
+            calls = (len(backend.start_calls), len(backend.steer_calls))
+            for replay_service in (service, SessionService(SessionStore(temp), backend)):
+                replay = replay_service.steer(replay_request)
+                expected = {**committed["envelope"], "disposition": "replay"}
+                check(replay == expected, replay)
+            check((len(backend.start_calls), len(backend.steer_calls)) == calls, "replay called backend")
+
+        # The other write paths also detach caller-owned nested values:
+        # complete_command, freeze_command, and freeze_deferred.
+        started = service.start({"message": "cancel", "request_key": "cancel-receipt"})
+        sid = started["session_id"]
+        cancelled = service.cancel({"session_id": sid, "request_key": "cancel-ok"})
+        check_detached(cancelled, store.get(sid)["receipts"][-1])
+        started = service.start({"message": "defer", "request_key": "command-defer"})
+        sid = started["session_id"]
+        backend.cancel_fail = RuntimeError("provider_unavailable")
+        deferred = service.cancel({"session_id": sid, "request_key": "cancel-defer"})
+        check_detached(deferred, store.get(sid)["receipts"][-1])
+        backend.fail = RuntimeError("setup_incomplete")
+        deferred = service.start({"message": "defer", "request_key": "start-defer"})
+        check_detached(deferred, store.get(deferred["session_id"])["receipts"][-1])
 
 
 def test_start_poll():
@@ -342,6 +553,7 @@ def test_wait_cancel():
                                     "request_key": "cancel-1"})
         check(cancelled["ok"] and cancelled["already_terminal"] is False, cancelled)
         check(cancelled["snapshot"]["status"] == "cancelled", cancelled)
+        check(backend.cancel_calls[-1][2] == 1, backend.cancel_calls)
         calls = len(backend.cancel_calls)
         replay = service.cancel({"session_id": cancel_session["session_id"],
                                  "expected_run_id": crid, "expected_generation": 1,
@@ -664,8 +876,12 @@ def test_budget_and_deferred():
 
 
 def test_rollback():
-    with tempfile.TemporaryDirectory(prefix="v24-session-rollback-") as temp:
-        root = Path(temp)
+    from unittest.mock import patch
+    from v24.session import locking, rollback
+
+    with tempfile.TemporaryDirectory(prefix="v24-session-rollback-") as temp, \
+         tempfile.TemporaryDirectory(prefix="v24-session-evidence-") as evidence_temp:
+        root, evidence = Path(temp), Path(evidence_temp)
         sid, scope_id, rid = str(uuid.uuid4()), str(uuid.uuid4()), str(uuid.uuid4())
         v1 = {"format_version": 1, "active_conversation_id": sid,
               "conversations": [{
@@ -690,13 +906,84 @@ def test_rollback():
         store.append_turn(conversation_id=new_sid, run_id=str(uuid.uuid4()), seq=1,
                           user_text="v2 only")
         v2_hash = hashlib.sha256((root / "sessions.json").read_bytes()).hexdigest()
+        # Named files only, including an external transcript with the same
+        # basename. Unconfigured siblings must never enter the archive.
+        (root / "journal.jsonl").write_bytes(b"journal\n" * 160000)
+        (root / "transcript.jsonl").write_bytes(b"transcript\n" * 160000)
+        (evidence / "transcript.jsonl").write_bytes(b"external transcript\n")
+        (evidence / "unconfigured.jsonl").write_bytes(b"not configured\n")
+        transcript_paths = ["transcript.jsonl", evidence / "transcript.jsonl"]
+        expected_sources = {name: root / name for name in (
+            "sessions.json", "turns.jsonl", "sessions.json.prev", "turns.jsonl.prev",
+            "journal.jsonl")}
+        expected_sources.update({"transcripts/0000-transcript.jsonl": root / "transcript.jsonl",
+                                 "transcripts/0001-transcript.jsonl": transcript_paths[1]})
+        expected = {name: {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                           "bytes": path.stat().st_size}
+                    for name, path in expected_sources.items()}
+        unchanged = {path: path.read_bytes() for path in expected_sources.values()}
         try:
             restore_v1(root)
         except RollbackError as exc:
             check(str(exc) == "confirmation_required", exc)
         else:
             raise AssertionError("rollback ran without confirmation")
-        result = restore_v1(root, confirm=True)
+        # Copy failures, corrupted archive members, and restore write errors
+        # must never publish rolled_back or alter live files on these paths.
+        archive_v2 = rollback.archive_v2
+        for member in expected:
+            def corrupt(*args, **kwargs):
+                archive = archive_v2(*args, **kwargs)
+                with (archive / member).open("ab") as stream:
+                    stream.write(b"corrupt")
+                return archive
+            with patch.object(rollback, "archive_v2", corrupt):
+                try:
+                    restore_v1(root, confirm=True, transcript_paths=transcript_paths)
+                except RollbackError as exc:
+                    check(str(exc) == "archive_hash_mismatch", exc)
+                else:
+                    raise AssertionError("corrupt archive restored")
+        for configured in (root / "missing.jsonl", evidence):
+            try:
+                restore_v1(root, confirm=True, transcript_paths=[configured])
+            except OSError:
+                pass
+            else:
+                raise AssertionError("unreadable transcript ignored")
+        with patch.object(rollback, "atomic_bytes", side_effect=OSError("write failed")):
+            try:
+                restore_v1(root, confirm=True)
+            except RollbackError as exc:
+                check(str(exc) == "rollback_write_failed", exc)
+            else:
+                raise AssertionError("failed restore reported success")
+        check(all(path.read_bytes() == raw for path, raw in unchanged.items()),
+              "failed rollback changed live files")
+        fd = locking.acquire_lock(root)
+        locking.release_lock(fd)
+        validations = []
+        validate_v1 = rollback._validate_v1
+        def validate_locked(raw, turns):
+            try:
+                fd = locking.acquire_lock(root)
+            except locking.AlreadyRunning:
+                pass
+            else:
+                locking.release_lock(fd)
+                raise AssertionError("v1 validation outside lock")
+            validations.append(True)
+            return validate_v1(raw, turns)
+        read_bytes = Path.read_bytes
+        def no_bulk_evidence_read(path):
+            check(path not in [expected_sources[name] for name in expected_sources
+                               if name.startswith(("journal", "transcripts/"))],
+                  "bulk evidence read")
+            return read_bytes(path)
+        with patch.object(rollback, "_validate_v1", validate_locked), \
+             patch.object(Path, "read_bytes", no_bulk_evidence_read):
+            result = restore_v1(root, confirm=True, transcript_paths=transcript_paths)
+        check(len(validations) == 2, "restored pair was not validated under lock")
         check(result["status"] == "rolled_back", result)
         restored = json.loads((root / "sessions.json").read_text())
         check(restored["format_version"] == 1, restored)
@@ -707,12 +994,29 @@ def test_rollback():
         archive = Path(result["archive"])
         manifest = json.loads((archive / "manifest.json").read_text())
         check(manifest["files"]["sessions.json"]["sha256"] == v2_hash, manifest)
+        check(manifest["files"] == expected, manifest)
+        check({str(path.relative_to(archive)) for path in archive.rglob("*") if path.is_file()}
+              == set(expected) | {"manifest.json"}, "unexpected archive member")
+        check(all((archive / name).read_bytes() == unchanged[source]
+                  for name, source in expected_sources.items()), "archive bytes changed")
+        check(all(path.stat().st_mode & 0o777 == (0o700 if path.is_dir() else 0o600)
+                  for path in [archive, *archive.rglob("*")]), "archive permissions")
+        preserved = {path: path.read_bytes() for path in archive.rglob("*") if path.is_file()}
         check((root / "sessions.json.prev").exists(), "v2 prev was not preserved")
         v1_hash = hashlib.sha256((root / "sessions.json").read_bytes()).hexdigest()
         second = restore_v1(root, confirm=True)
         check(second["archive"] != result["archive"], second)
         check(json.loads((Path(second["archive"]) / "manifest.json").read_text())
               ["files"]["sessions.json"]["sha256"] == v1_hash, "archive overwritten")
+        check(all(path.read_bytes() == raw for path, raw in preserved.items()),
+              "second rollback changed the first archive")
+        # An explicitly configured journal outside data_dir is copied as the
+        # journal member, rather than falling back to the default journal.
+        configured = restore_v1(root, confirm=True,
+                                journal_path=evidence / "transcript.jsonl")
+        configured_archive = Path(configured["archive"])
+        check((configured_archive / "journal.jsonl").read_bytes()
+              == transcript_paths[1].read_bytes(), "configured journal ignored")
 
 
 def test_migration_and_fail_closed():
@@ -764,7 +1068,413 @@ def test_migration_and_fail_closed():
             raise AssertionError("corrupt store was writable")
 
 
+@contextmanager
+def wait_fixture(n=1, *, events=3, **driver_options):
+    with tempfile.TemporaryDirectory() as directory:
+        store, backend = SessionStore(directory), FakeBackend(events=events)
+        service = SessionService(store, backend)
+        responses = [service.start({"message": f"wait {i}", "request_key": f"wait:{i}"})
+                     for i in range(n)]
+        driver = SessionDriver.hosted(service, **driver_options)
+        try:
+            yield driver, service, backend, responses
+        finally:
+            driver.stop()
+
+
+def register_wait(driver, service, ids, *, cursors=None, include_events=False, timeout_ms=5000):
+    cursors = cursors if cursors is not None else {
+        sid: service.poll({"session_id": sid})["cursor"] for sid in ids}
+    return driver.call(driver.register_waiter, ids, cursors, include_events,
+                       driver._clock() + timeout_ms / 1000,
+                       many=len(ids) > 1, timeout_ms=timeout_ms)
+
+
+def _pumped_wait(driver, service, request):
+    result, errors, done = [], [], threading.Event()
+    def caller():
+        try:
+            result.append(service.wait(request))
+        except BaseException as exc:
+            errors.append(exc)
+        finally:
+            done.set()
+    thread = threading.Thread(target=caller)
+    thread.start()
+    deadline = time.monotonic() + 2
+    while not done.is_set() and time.monotonic() < deadline:
+        driver.tick()
+        done.wait(0.002)
+    thread.join(0.1)
+    check(done.is_set() and not errors, errors or "wait did not return")
+    return result[0]
+
+
+def wait_on_owner_rejected():
+    with wait_fixture() as (driver, service, _, responses):
+        sid = responses[0]["session_id"]
+        try:
+            driver.call(service.wait, {"session_id": sid, "timeout_ms": 1})
+        except RuntimeError as exc:
+            check(str(exc) == "wait_on_owner", exc)
+        else:
+            raise AssertionError("positive wait admitted on owner")
+        check(service.wait({"session_id": sid, "timeout_ms": 0})["wake"]["reason"] == "none",
+              "zero wait on owner rejected")
+
+
+def wait_all_seven_reasons_driver_mode():
+    for expected in ("run_started", "terminal", "interaction", "epoch", "event", "timeout", "none"):
+        with wait_fixture() as (driver, service, backend, responses):
+            sid, rid = responses[0]["session_id"], responses[0]["run_id"]
+            cursor = service.wait({"session_id": sid, "timeout_ms": 0})["cursor"]
+            run = backend.runs[rid]
+            if expected == "run_started":
+                cursor["run_id"] = str(uuid.uuid4())
+                cursor["registration_generation"] = 99
+                run["status"] = "completed"  # run_started beats terminal
+            elif expected == "terminal":
+                run["status"] = "completed"
+                run["driving_generation"] += 1
+            elif expected == "interaction":
+                run["status"] = "waiting"
+                run["interaction"] = {"interaction_id": "question", "choices": ["a"]}
+                run["driving_generation"] += 1
+            elif expected == "epoch":
+                run["driving_generation"] += 1
+                backend.events += 1
+            elif expected == "event":
+                backend.events += 1
+            elif expected == "timeout":
+                run["revision"] += 1  # latest revision, but no predicate wake
+            request = {"session_id": sid, "cursor": cursor, "include_events": True,
+                       "timeout_ms": 20 if expected == "timeout" else 0}
+            result = _pumped_wait(driver, service, request)
+            check(result["wake"]["reason"] == expected, (expected, result))
+            if expected == "timeout":
+                check(result["changed"] and result["snapshot"]["current_run"]["revision"] == 2,
+                      "timeout lost latest revision")
+
+
+def wait_many_driver_mode():
+    with wait_fixture(2) as (driver, service, backend, responses):
+        ids = [r["session_id"] for r in responses]
+        base = {sid: service.poll({"session_id": sid})["cursor"] for sid in ids}
+        backend.events = 5
+        request = {"session_ids": ids, "cursors": {**base, "ignored": {}},
+                   "timeout_ms": 0, "include_events": True}
+        first = service.wait(request)
+        second = service.wait(request)
+        check(first["winner_session_id"] != second["winner_session_id"], "winner did not rotate")
+        for result in (first, second):
+            winner = result["winner_session_id"]
+            loser = next(sid for sid in ids if sid != winner)
+            check(result["cursors"][loser] == base[loser], "loser advanced")
+            check(result["cursors"][winner]["event_seq"] == 5 and not result["all_terminal"], result)
+            check(set(result["cursors"]) == set(ids), "extra cursor retained")
+        # Missing entries establish high-water, without returning history.
+        result = service.wait({"session_ids": ids, "timeout_ms": 0, "include_events": True})
+        check(result["events"] == [] and result["wake"]["reason"] == "none", result)
+        for run in backend.runs.values():
+            run["status"] = "completed"
+        result = service.wait({"session_ids": ids, "cursors": base, "timeout_ms": 0})
+        check(result["all_terminal"], result)
+
+
+def wait_more_than_64_events():
+    with wait_fixture(events=150) as (_, service, _, responses):
+        sid = responses[0]["session_id"]
+        cursor = responses[0]["cursor"]
+        seen = []
+        for high, length in ((64, 64), (128, 64), (150, 22)):
+            result = service.wait({"session_id": sid, "cursor": cursor,
+                                   "include_events": True, "timeout_ms": 0})
+            check(result["cursor"]["event_seq"] == high and len(result["events"]) == length, result)
+            seen.extend(e["seq"] for e in result["events"])
+            cursor = result["cursor"]
+        check(seen == list(range(1, 151)), seen)
+        check(service.wait({"session_id": sid, "cursor": cursor, "include_events": True,
+                            "timeout_ms": 0})["wake"]["reason"] == "none", "cursor stuck")
+        prefix = service.poll({"session_id": sid, "include_events": True})
+        check(prefix["cursor"]["event_seq"] == 64 and len(prefix["events"]) == 64, "poll paginated")
+
+
+def wait_missing_cursor_high_water():
+    with wait_fixture(events=150) as (driver, service, backend, responses):
+        sid, rid = responses[0]["session_id"], responses[0]["run_id"]
+        calls, original = [], backend.wait_check
+        controls = []
+        def page(*args):
+            calls.append(args)
+            # Already queued controls must run between baseline page jobs.
+            if len(calls) == 1:
+                driver.submit(lambda: controls.append("between"))
+            return original(*args)
+        backend.wait_check = page
+        result = _pumped_wait(driver, service, {"session_id": sid, "timeout_ms": 0,
+                                                "include_events": True})
+        check(result["cursor"]["event_seq"] == 150 and result["events"] == [], result)
+        check([a[3] for a in calls[:3]] == [0, 64, 128] and controls == ["between"], calls)
+        # Registration changes between pages restart the entire baseline.
+        calls.clear()
+        def changing(*args):
+            calls.append(args)
+            value = original(*args)
+            if len(calls) == 1:
+                backend.runs[rid]["registration_generation"] += 1
+            return value
+        backend.wait_check = changing
+        result = _pumped_wait(driver, service, {"session_id": sid, "timeout_ms": 0,
+                                                "include_events": True})
+        check(result["cursor"]["registration_generation"] == 2
+              and result["cursor"]["event_seq"] == 150 and result["events"] == [], result)
+        check(any(a[1] == 2 and a[3] == 0 for a in calls), calls)
+        # A run switch during initialization also discards the old high-water.
+        calls.clear()
+        switched = []
+        def switching(*args):
+            calls.append(args)
+            value = original(*args)
+            if not switched:
+                new = backend.start(session_id=sid, message="replacement", toolset=None,
+                                    budget={}, run_key="replacement", workspace_root=None, model=None)
+                backend.runs[new.run_id]["registration_generation"] = 9
+                row = service.store.get(sid)
+                binding = {"run_id": new.run_id, "scope_id": new.scope_id}
+                row.update(active_run_id=new.run_id, active_binding=binding)
+                row["bindings"].append(binding)
+                switched.append(new.run_id)
+            return value
+        backend.wait_check = switching
+        result = _pumped_wait(driver, service, {"session_id": sid, "timeout_ms": 0,
+                                                "include_events": True})
+        check(result["run_id"] == switched[0] and result["cursor"]["event_seq"] == 150
+              and result["events"] == [] and result["wake"]["reason"] == "none", result)
+        check(any(a[0] == switched[0] and a[1] == 9 and a[3] == 0 for a in calls), calls)
+        # Identity can change after the final short page, before registration.
+        calls.clear()
+        changed = []
+        def last_page_change(*args):
+            calls.append(args)
+            value = original(*args)
+            if args[3] == 128 and not changed:
+                backend.runs[switched[0]]["registration_generation"] += 1
+                changed.append(True)
+            return value
+        backend.wait_check = last_page_change
+        result = _pumped_wait(driver, service, {"session_id": sid, "timeout_ms": 0,
+                                                "include_events": True})
+        check(result["cursor"]["registration_generation"] == 10
+              and result["cursor"]["event_seq"] == 150 and result["events"] == []
+              and result["wake"]["reason"] == "none", result)
+        check(any(a[1] == 10 and a[3] == 0 for a in calls), calls)
+
+
+def wait_epoch_preserves_cursor():
+    with wait_fixture(events=100) as (_, service, backend, responses):
+        sid, rid = responses[0]["session_id"], responses[0]["run_id"]
+        cursor = service.wait({"session_id": sid, "timeout_ms": 0})["cursor"]
+        backend.runs[rid]["driving_generation"] += 1
+        backend.runs[rid]["epoch_no"] += 1
+        def sparse(*args):
+            return {"run": backend.runs[rid], "wake": "terminal", "events": [
+                {"seq": seq, "payload": {"nested": []}} for seq in (111, 164) if seq > args[3]]}
+        backend.wait_check = sparse
+        result = service.wait({"session_id": sid, "cursor": cursor, "include_events": True,
+                               "timeout_ms": 0})
+        check(result["wake"]["reason"] == "epoch" and result["cursor"]["event_seq"] == 164, result)
+        result = service.wait({"session_id": sid, "cursor": cursor, "include_events": False,
+                               "timeout_ms": 0})
+        check(result["cursor"]["event_seq"] == 100 and result["events"] == [], result)
+        backend.runs[rid]["registration_generation"] += 1
+        # Real stale behavior resets ONLY registration, even without events.
+        backend.wait_check = FakeBackend.wait_check.__get__(backend)
+        result = service.wait({"session_id": sid, "cursor": cursor, "include_events": True,
+                               "timeout_ms": 0})
+        check(result["wake"]["reason"] == "epoch" and result["cursor"]["event_seq"] == 0
+              and result["events"] == [], result)
+
+
+def snapshot_is_immutable():
+    with wait_fixture() as (_, service, backend, responses):
+        sid, rid = responses[0]["session_id"], responses[0]["run_id"]
+        run = backend.runs[rid]
+        run.update(status="waiting", interaction={"interaction_id": "q", "choices": [[1]]},
+                   pending_steer={"parts": [[2]]}, close_intent={"parts": [[3]]})
+        source = {"run": run, "events": [{"seq": 1, "payload": {"parts": [[4]]}}]}
+        backend.poll = lambda *a: source
+        snap = service.snapshot(sid)
+        polled = service.poll({"session_id": sid, "include_events": True})
+        state = service._read_state(sid, None, False)
+        check("session" not in state and "receipts" not in repr(state), "live/private session escaped")
+        run["interaction"]["choices"][0].append(9)
+        run["pending_steer"]["parts"][0].append(9)
+        run["close_intent"]["parts"][0].append(9)
+        source["events"][0]["payload"]["parts"][0].append(9)
+        check(snap["interaction"]["choices"] == [[1]], snap)
+        check(snap["pending_steer"]["parts"] == [[2]], snap)
+        check(snap["current_run"]["close_intent"]["parts"] == [[3]], snap)
+        check(polled["events"][0]["payload"]["parts"] == [[4]], polled)
+        snap["interaction"]["choices"][0].append(7)
+        polled["events"][0]["payload"]["parts"][0].append(7)
+        check(run["interaction"]["choices"] == [[1, 9]], "response mutated backend interaction")
+        check(source["events"][0]["payload"]["parts"] == [[4, 9]], "response mutated backend event")
+        run.update(status="completed", result={"parts": [[5]]})
+        terminal = service.snapshot(sid)
+        run["result"]["parts"][0].append(9)
+        check(terminal["current_run"]["result"]["parts"] == [[5]], terminal)
+        # Snapshot work must never traverse the session's private receipts.
+        class NoCopy:
+            def __deepcopy__(self, memo):
+                raise AssertionError("private state copied")
+        row = service.store.get(sid)
+        row["receipts"].append(NoCopy())
+        try:
+            service._read_state(sid, None, False)
+        finally:
+            row["receipts"].pop()
+
+
+def wait_two_cursors_one_run():
+    now = [100.0]
+    with wait_fixture(events=128, clock=lambda: now[0]) as (driver, service, backend, responses):
+        sid, rid = responses[0]["session_id"], responses[0]["run_id"]
+        base = responses[0]["cursor"]
+        # Register without events, then turn on events for a single shared sweep.
+        first = register_wait(driver, service, [sid], cursors={sid: base})
+        second_base = {**base, "event_seq": 64}
+        second = register_wait(driver, service, [sid], cursors={sid: second_base})
+        first.include_events = second.include_events = True
+        calls, original = [], backend.wait_check
+        backend.wait_check = lambda *a: (calls.append(a) or original(*a))
+        now[0] += 0.25
+        driver.resolve_waiters()
+        check([e["seq"] for e in first.result["events"]] == list(range(1, 65)), first.result)
+        check([e["seq"] for e in second.result["events"]] == list(range(65, 129)), second.result)
+        check(set((a[0], a[1], a[3]) for a in calls) == {(rid, 1, 0), (rid, 1, 64)}, calls)
+
+
+def wait_run_switch_with_generation_change():
+    with wait_fixture(events=90) as (_, service, backend, responses):
+        sid, old = responses[0]["session_id"], responses[0]["run_id"]
+        cursor = service.wait({"session_id": sid, "timeout_ms": 0})["cursor"]
+        backend.runs[old]["status"] = "completed"
+        next_run = service.steer({"session_id": sid, "message": "next", "request_key": "next"})
+        rid = next_run["run_id"]
+        backend.runs[rid]["registration_generation"] = 7
+        calls, original = [], backend.wait_check
+        backend.wait_check = lambda *a: (calls.append(a) or original(*a))
+        result = service.wait({"session_id": sid, "cursor": cursor,
+                               "include_events": True, "timeout_ms": 0})
+        check(result["wake"]["reason"] == "run_started" and result["run_id"] == rid, result)
+        check(result["cursor"]["event_seq"] == 64 and calls == [(rid, 7, 1, 0)], calls)
+
+
+def wait_idle_terminal():
+    with wait_fixture() as (driver, service, _, responses):
+        sid = responses[0]["session_id"]
+        row = service.store.get(sid)
+        row.update(active_run_id=None, active_binding=None, bindings=[])
+        driver.mark_dirty(sid)
+        result = service.wait({"session_id": sid, "timeout_ms": 0})
+        check(result["wake"]["reason"] == "terminal" and result["snapshot"]["status"] == "idle"
+              and result["snapshot"]["terminal"], result)
+
+
+def wait_closed_terminal():
+    with wait_fixture() as (driver, service, _, responses):
+        sid = responses[0]["session_id"]
+        for method in (service.store.complete_command, service.store.freeze_command):
+            row = service.store.get(sid)
+            row["state"] = "active"
+            handle = register_wait(driver, service, [sid])
+            command_id = row["receipts"][-1]["command_id"]
+            driver.call(method, sid, command_id, {}, state="closed")
+            check(handle.result["wake"]["reason"] == "terminal", handle.result)
+            check(handle.result["snapshot"]["status"] == "closed", handle.result)
+        result = service.wait({"session_id": sid, "timeout_ms": 0})
+        check(result["wake"]["reason"] == "terminal", result)
+
+
+def wait_removed_error():
+    with wait_fixture(2) as (driver, service, _, responses):
+        ids = [r["session_id"] for r in responses]
+        single = register_wait(driver, service, [ids[0]])
+        many = register_wait(driver, service, ids)
+        driver.call(service.store.remove, ids[0])
+        check(single.result["error"]["code"] == "not_found_or_denied", single.result)
+        check(many.result["errors"] == {ids[0]: {"code": "not_found_or_denied"}}, many.result)
+        result = service.wait({"session_id": ids[0], "timeout_ms": 0})
+        check(result["error"]["code"] == "not_found_or_denied", result)
+
+
+def waiter_finalize_idempotent():
+    now = [100.0]
+    with wait_fixture(clock=lambda: now[0]) as (driver, service, backend, responses):
+        sid, rid = responses[0]["session_id"], responses[0]["run_id"]
+        handle = register_wait(driver, service, [sid])
+        backend.runs[rid]["status"] = "completed"
+        driver.mark_dirty(sid)
+        driver.resolve_waiters()
+        published = copy.deepcopy(handle.result)
+        now[0] += 0.49
+        driver.resolve_waiters()
+        check(handle.seq in driver._completed_waiters, "grace ended early")
+        now[0] += 0.02
+        driver.resolve_waiters()
+        check(handle.seq not in driver._completed_waiters, "grace retained forever")
+        check(driver.call(driver.final_evaluate_and_unregister, handle) == published, "finalize overwrote")
+        check(handle.cancel() == published and handle.cancel() == published, "cancel not idempotent")
+        driver.stop()
+        check(handle.cancel() == published, "stopped finalize lost result")
+
+
+def waiter_sweep_deadline_race():
+    now = [100.0]
+    with wait_fixture(clock=lambda: now[0]) as (driver, service, backend, responses):
+        sid, rid = responses[0]["session_id"], responses[0]["run_id"]
+        handle = register_wait(driver, service, [sid], timeout_ms=250)
+        publications, original = [], handle.event.set
+        def signal():
+            check(handle.result is not None, "Event signalled before result")
+            publications.append(copy.deepcopy(handle.result))
+            original()
+        handle.event.set = signal
+        now[0] += 0.25
+        backend.runs[rid]["status"] = "completed"  # external write at the deadline
+        driver.resolve_waiters()
+        final = driver.final_evaluate_and_unregister(handle)
+        check(final["wake"]["reason"] == "terminal", final)
+        now[0] += 1
+        check(driver.final_evaluate_and_unregister(handle) == final and len(publications) == 1,
+              "deadline overwrote published completion")
+        # Reverse the ordering: deadline publishes first, later terminal sweep
+        # must retain that exact timeout envelope and never signal a second time.
+        backend.runs[rid]["status"] = "running"
+        other = register_wait(driver, service, [sid], timeout_ms=250)
+        other_signals, other_set = [], other.event.set
+        def other_signal():
+            check(other.result is not None, "deadline signalled before result")
+            other_signals.append(1)
+            other_set()
+        other.event.set = other_signal
+        now[0] += 0.25
+        timeout = copy.deepcopy(driver.final_evaluate_and_unregister(other))
+        backend.runs[rid]["status"] = "completed"
+        driver.mark_dirty(sid)
+        driver.resolve_waiters()
+        check(timeout["wake"]["reason"] == "timeout" and other.result == timeout
+              and other_signals == [1], "sweep overwrote published timeout")
+
+
 def main():
+    for name, case in (
+            ("undefined_names", test_undefined_names),
+            ("poll_error_envelope", test_poll_error_envelope),
+            ("wait_error_envelope", test_wait_error_envelope),
+            ("steer_wait_does_not_mutate_receipt", test_steer_wait_does_not_mutate_receipt)):
+        case()
+        print(f"[passed] {name}", flush=True)
     test_import_boundary()
     test_start_poll()
     test_event_prefix_and_multi_session()
@@ -774,6 +1484,13 @@ def main():
     test_budget_and_deferred()
     test_migration_and_fail_closed()
     test_rollback()
+    for case in (wait_on_owner_rejected, wait_all_seven_reasons_driver_mode,
+                 wait_many_driver_mode, wait_more_than_64_events, wait_missing_cursor_high_water,
+                 wait_epoch_preserves_cursor, snapshot_is_immutable, wait_two_cursors_one_run,
+                 wait_run_switch_with_generation_change, wait_idle_terminal, wait_closed_terminal,
+                 wait_removed_error, waiter_finalize_idempotent, waiter_sweep_deadline_race):
+        case()
+        print(f"[passed] {case.__name__}", flush=True)
     print(PASS, flush=True)
     return 0
 
@@ -782,5 +1499,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except Exception as exc:
-        print(f"[failed] v24 session M1/M2/M3 gate; {type(exc).__name__}: {exc}", file=sys.stderr)
+        print(f"[failed] v24 session M1-M4 gate; {type(exc).__name__}: {exc}", file=sys.stderr)
         raise
