@@ -1,0 +1,162 @@
+{
+  "architecture": "arm64",
+  "format": "v25-toolchain-probe",
+  "os": "Darwin",
+  "pg18_runtime": "attested_separately_by_W0_fixture",
+  "six_language_attestation": "PASS",
+  "tools": [
+    {
+      "available": true,
+      "exit": 0,
+      "name": "rustc",
+      "path": "/Users/wxl/.cargo/bin/rustc",
+      "resolved": "/Users/wxl/.cargo/bin/rustup",
+      "sha256": "aeb4105778ca1bd3c6b0e75768f581c656633cd51368fa61289b6a71696ac7e1",
+      "status": "PASS",
+      "usability": "probe_only",
+      "version": "rustc 1.99.0-nightly (87e5904f5 2026-07-20)"
+    },
+    {
+      "available": true,
+      "exit": 0,
+      "name": "cargo",
+      "path": "/Users/wxl/.cargo/bin/cargo",
+      "resolved": "/Users/wxl/.cargo/bin/rustup",
+      "sha256": "aeb4105778ca1bd3c6b0e75768f581c656633cd51368fa61289b6a71696ac7e1",
+      "status": "PASS",
+      "usability": "probe_only",
+      "version": "cargo 1.99.0-nightly (3efb1f477 2026-07-17)"
+    },
+    {
+      "available": true,
+      "exit": 0,
+      "name": "rustup",
+      "path": "/Users/wxl/.cargo/bin/rustup",
+      "resolved": "/Users/wxl/.cargo/bin/rustup",
+      "sha256": "aeb4105778ca1bd3c6b0e75768f581c656633cd51368fa61289b6a71696ac7e1",
+      "status": "PASS",
+      "usability": "probe_only",
+      "version": "nightly-aarch64-apple-darwin (active, default)\n1.89.0-aarch64-apple-darwin\n1.95.0-aarch64-apple-darwin\n1.96.0-aarch64-apple-darwin"
+    },
+    {
+      "available": true,
+      "exit": 0,
+      "name": "node",
+      "path": "/Users/wxl/.nvm/versions/node/v24.13.1/bin/node",
+      "resolved": "/Users/wxl/.nvm/versions/node/v24.13.1/bin/node",
+      "sha256": "d36b3d980963d44bd2c5e844fac4cfeee26a167b744287a4e74a9575af9d0559",
+      "status": "PASS",
+      "usability": "probe_only",
+      "version": "v24.13.1"
+    },
+    {
+      "available": true,
+      "exit": 0,
+      "name": "npm",
+      "path": "/Users/wxl/.nvm/versions/node/v24.13.1/bin/npm",
+      "resolved": "/Users/wxl/.nvm/versions/node/v24.13.1/lib/node_modules/npm/bin/npm-cli.js",
+      "sha256": "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7",
+      "status": "PASS",
+      "usability": "probe_only",
+      "version": "11.8.0"
+    },
+    {
+      "available": false,
+      "name": "tsc",
+      "status": "UNVERIFIED"
+    },
+    {
+      "available": true,
+      "exit": 0,
+      "name": "esbuild",
+      "path": "/Users/wxl/Projects/pg-agent/v13/pi_ports/node_modules/.bin/esbuild",
+      "resolved": "/Users/wxl/Projects/pg-agent/v13/pi_ports/node_modules/esbuild/bin/esbuild",
+      "sha256": "10b6243df618d374bb2d5c9cfbe7052e1405f6aa4e53a6164f11a91b9f2e1384",
+      "status": "PASS",
+      "usability": "probe_only",
+      "version": "0.28.2"
+    },
+    {
+      "available": true,
+      "exit": 0,
+      "name": "swift",
+      "path": "/usr/bin/swift",
+      "resolved": "/usr/bin/swift",
+      "sha256": "b8763cf250e607a778bb4603cecb5b90338814d0a3dfcba0d57b1de242f610e9",
+      "status": "PASS",
+      "usability": "probe_only",
+      "version": "Apple Swift version 6.3.2 (swiftlang-6.3.2.1.108 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0"
+    },
+    {
+      "available": true,
+      "exit": 0,
+      "name": "swiftc",
+      "path": "/usr/bin/swiftc",
+      "resolved": "/usr/bin/swiftc",
+      "sha256": "b8763cf250e607a778bb4603cecb5b90338814d0a3dfcba0d57b1de242f610e9",
+      "status": "PASS",
+      "usability": "probe_only",
+      "version": "Apple Swift version 6.3.2 (swiftlang-6.3.2.1.108 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0"
+    },
+    {
+      "available": true,
+      "exit": 0,
+      "name": "go",
+      "path": "/usr/local/go/bin/go",
+      "resolved": "/usr/local/go/bin/go",
+      "sha256": "d914f24cd7e7d6800fd0dd47e827739fe0a25eb678f47891cf07cbc481c1da36",
+      "status": "PASS",
+      "usability": "probe_only",
+      "version": "go version go1.24.5 darwin/arm64"
+    },
+    {
+      "available": true,
+      "exit": 0,
+      "name": "python",
+      "path": "/Users/wxl/Projects/pg-agent/.venv/bin/python3",
+      "resolved": "/Users/wxl/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/bin/python3.12",
+      "sha256": "d049fa6d31f8075e3fcb76517ddaaa666fc2344768d6e7698d3263f79b49db8f",
+      "status": "PASS",
+      "usability": "probe_only",
+      "version": "Python 3.12.11"
+    },
+    {
+      "available": true,
+      "exit": 0,
+      "name": "uv",
+      "path": "/Users/wxl/.local/bin/uv",
+      "resolved": "/Users/wxl/.local/bin/uv",
+      "sha256": "826637616ab53413655744858ec1b78bf0b785c37dd066b819fedd19ebb04430",
+      "status": "PASS",
+      "usability": "probe_only",
+      "version": "uv 0.8.24 (252f88733 2025-10-07)"
+    },
+    {
+      "available": true,
+      "exit": 0,
+      "name": "psql",
+      "path": "/opt/homebrew/bin/psql",
+      "resolved": "/opt/homebrew/Cellar/postgresql@17/17.11/bin/psql",
+      "sha256": "489412cf78f2745d95a5cf5778b6d2731406e98529ff32964007140135011557",
+      "status": "PASS",
+      "usability": "unusable_for_pg18_cluster",
+      "version": "psql (PostgreSQL) 17.11 (Homebrew)"
+    },
+    {
+      "available": true,
+      "exit": 0,
+      "name": "pg_config",
+      "path": "/opt/homebrew/bin/pg_config",
+      "resolved": "/opt/homebrew/Cellar/postgresql@17/17.11/bin/pg_config",
+      "sha256": "5a87847fd4af835948869f8edfb8597219cdb639e72615b6c33418ac6bed4af7",
+      "status": "PASS",
+      "usability": "unusable_for_pg18_cluster",
+      "version": "PostgreSQL 17.11 (Homebrew)"
+    }
+  ],
+  "v": 1,
+  "evidence_scope": "W8 preflight and six-language attestation; NOT milestone acceptance",
+  "status": "PASS",
+  "evidence_directory": "prompt-exports/v25-m0-w8-preflight-20261107-06; prompt-exports/v25-m0-w8-backends-20261108-11",
+  "evidence_snapshot_sha256": "7c7f29ad4c4cc72d7537c52d739fcd03072f93826f0ac55556a37ca8ad590177"
+}

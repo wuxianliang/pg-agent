@@ -1,0 +1,12 @@
+{
+  "format": "v25-backend-recipes",
+  "v": 1,
+  "languages": {
+    "python": {"source": "python.py", "mode": "script", "runtime": "python"},
+    "javascript": {"source": "javascript.mjs", "mode": "script", "runtime": "node"},
+    "typescript": {"source": "typescript.mts", "mode": "script", "runtime": "node", "builder": "esbuild-0.28.2", "type_check": "not_performed"},
+    "go": {"source": "go.go", "mode": "executable", "runtime": "native", "cgo": false, "proxy": "off", "sumdb": "off", "toolchain_download": "local"},
+    "rust": {"source": "rust.rs", "mode": "executable", "runtime": "native", "toolchain": "1.96.0"},
+    "swift": {"source": "swift.swift", "mode": "executable", "runtime": "native", "sdk_identity_required": true}
+  }
+}

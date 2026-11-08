@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "v25-artifact-attestation-v1",
+  "type": "object",
+  "required": ["format", "v", "status", "os", "architecture", "python_guard", "languages", "executable_argv", "launcher_runtime_digest"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "v25-backend-attestation"},
+    "v": {"const": 1},
+    "status": {"enum": ["PASS", "FAIL", "UNVERIFIED"]},
+    "os": {"type": "string"},
+    "architecture": {"type": "string"},
+    "python_guard": {"type": "object"},
+    "languages": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["language", "mode", "source", "source_sha256", "artifact_sha256", "runtime", "compiler", "operations", "type_check", "isolated_directory", "network", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "language": {"enum": ["python", "javascript", "typescript", "go", "rust", "swift"]},
+          "mode": {"enum": ["script", "executable"]},
+          "source": {"type": "string"},
+          "source_sha256": {"$ref": "#/$defs/sha256"},
+          "artifact_sha256": {"$ref": "#/$defs/sha256"},
+          "runtime": {"type": ["array", "null"]},
+          "compiler": {"type": ["object", "null"]},
+          "operations": {"type": "array", "minItems": 4},
+          "type_check": {"type": "string"},
+          "isolated_directory": {"const": true},
+          "network": {
+            "type": "object",
+            "required": ["inet", "unix_echo"],
+            "additionalProperties": false,
+            "properties": {
+              "inet": {"type": "array", "minItems": 2},
+              "unix_echo": {"const": true}
+            }
+          },
+          "status": {"const": "PASS"}
+        }
+      }
+    },
+    "executable_argv": {"const": "planned_M1"},
+    "launcher_runtime_digest": {"const": "planned_M1"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

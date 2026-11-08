@@ -1,0 +1,109 @@
+{
+  "format": "v25-w2-contract-inventory",
+  "v": 1,
+  "status": "static_review_complete_runtime_pending",
+  "contracts": [
+    {
+      "id": "descriptor",
+      "evidence": ["v24/host/descriptor.py:119", "v24/host/descriptor.py:217", "v24/host/canonical.py:79", "v24/host/canonical.py:124"],
+      "contract": "Strict descriptor parsing, closed sets, depth/byte limits, renderer and schema admission; pg_jsonb_text and compact_json remain distinct codecs.",
+      "vectors": {"file": "v24/s13/vectors/descriptor_v2.json", "cases": 16},
+      "runtime": "planned_W4"
+    },
+    {
+      "id": "renderers",
+      "evidence": ["v24/host/renderers.py:47", "v24/host/renderers.py:52", "v24/host/renderers.py:69", "v24/host/renderers.py:96", "v24/host/renderers.py:143", "v24/host/renderers.py:255", "v24/host/renderers.py:268", "v24/host/renderers.py:280"],
+      "contract": "Builtin read/list/search/text projections, renderer identity and golden digests, closed rendered result validation.",
+      "vectors": {"files": {"v24/s13/vectors/renderers.json": 7, "v24/s13/vectors/text_plain_v1.json": 30}},
+      "runtime": "planned_W4"
+    },
+    {
+      "id": "tool_schema",
+      "evidence": ["v24/host/tool_schema.py:133", "v24/host/tool_schema.py:227", "v24/host/tool_schema.py:296", "v24/host/tool_schema.py:365"],
+      "contract": "Closed JSON-schema subset, bounded depth/nodes/properties/enum and deterministic instance paths.",
+      "vectors": {"file": "v24/s13/vectors/schema_v2.json", "cases": 9},
+      "runtime": "planned_W4"
+    },
+    {
+      "id": "tool_results",
+      "evidence": ["v24/host/tool_results.py:160", "v24/host/tool_results.py:167", "v24/host/tool_results.py:179", "v24/host/tool_results.py:186", "v24/host/tool_results.py:199", "v24/host/tool_results.py:212", "v24/host/tool_results.py:252"],
+      "contract": "Success permits value+content with optional meta; failure permits error+content with optional meta; unknown is exactly error-only. Measurement uses compact_json and never truncates.",
+      "vectors": {"file": "v24/s13/vectors/results_v2.json", "cases": 11},
+      "classify_v2_inputs": [
+        {"kind": "valid_unknown", "input": {"error": {"code": "tool_failed", "message": "synthetic"}}},
+        {"kind": "reject_extra_content", "input": {"error": {"code": "tool_failed", "message": "synthetic"}, "content": []}},
+        {"kind": "reject_extra_meta", "input": {"error": {"code": "tool_failed", "message": "synthetic"}, "meta": {}}},
+        {"kind": "reject_bad_error", "input": {"error": {"code": "bad code", "message": "synthetic"}}}
+      ],
+      "runtime": "planned_W4"
+    },
+    {
+      "id": "line_json_v2_classification",
+      "evidence": ["v24/host/line_json.py:191", "v24/host/line_json.py:215", "v24/host/line_json.py:240", "v24/host/line_json.py:244", "v24/host/line_json.py:267"],
+      "contract": "One terminal LF, strict UTF-8 and strict J; success exit0 and known_error exit3. Unknown envelopes are validated by assert_unknown_output; process defects after spawn become unknown.",
+      "runtime": "planned_W4"
+    },
+    {
+      "id": "tool_pages",
+      "evidence": ["v24/host/tool_pages.py:86", "v24/host/tool_pages.py:99", "v24/host/tool_pages.py:109", "v24/host/tool_pages.py:154", "v24/host/tool_pages.py:191", "v24/host/tool_pages.py:226", "v24/host/tool_pages.py:252"],
+      "contract": "Read/list/search/text page contracts, cursor and truncation validation, safe-integer and byte/entry limits.",
+      "runtime": "planned_W4"
+    },
+    {
+      "id": "provider_transport_interpret_history_pricing",
+      "evidence": ["v24/host/deepseek.py:203", "v24/host/deepseek.py:211", "v24/host/deepseek.py:261", "v24/host/deepseek.py:296", "v24/host/deepseek.py:324", "v24/host/deepseek.py:416", "v24/host/deepseek.py:436", "v24/host/deepseek.py:582", "v24/host/deepseek.py:588", "v24/host/deepseek.py:594", "v15/provider/pricing.py:31", "v15/provider/pricing.py:54", "v15/provider/pricing.py:66", "v15/provider/pricing.py:72"],
+      "contract": "Lease anchors, provider build/send/interpret, history validation, safe tool names, failure/unknown mapping and exact Decimal pricing. Asia/Shanghai peak windows are half-open; 12:00 and 18:00 are off-peak; counts are nonnegative exact ints.",
+      "decimal_candidate": {
+        "package": "bigdecimal",
+        "version": "0.4.11",
+        "status": "differential_probe_passed",
+        "evidence": "prompt-exports/v25-m0-w8-preflight-20261107-06/decimal/report.json",
+        "cases": 36,
+        "coverage": ["context_precision_28", "half_even_operations", "half_up_quantize_1e_12", "negative_ties", "negative_zero", "scientific_and_plain_str", "InvalidOperation", "large_token_counts"]
+      },
+      "runtime": "decimal_probe_passed_full_provider_vectors_planned_W4"
+    },
+    {
+      "id": "s11_plugin_fixtures",
+      "evidence": ["v24/s11/plugin_fixtures.py:58", "v24/s11/plugin_fixtures.py:74", "v24/s11/plugin_fixtures.py:120", "v24/s11/plugin_fixtures.py:146", "v24/s11/plugin_fixtures.py:200", "v24/s11/plugin_fixtures.py:275", "v24/s11/plugin_fixtures.py:315"],
+      "contract": "PluginSpec identity/digests, adapter construction, scripted transport, install/activation/run/dispose harness and fake clock.",
+      "runtime": "planned_W3_W4"
+    },
+    {
+      "id": "s13_vectors",
+      "evidence": ["v24/s13/vectors/design_conformance.json"],
+      "vector_counts": {
+        "descriptor_v2.json": 16,
+        "frames_v2.json": 10,
+        "manifest_adapter_v2.json": 5,
+        "provider_projection_v2.json": 6,
+        "renderers.json": 7,
+        "text_plain_v1.json": 30,
+        "results_v2.json": 11,
+        "schema_v2.json": 9,
+        "tool_contracts.json": 7
+      },
+      "runtime": "existing_gate_replay_required_W11"
+    },
+    {
+      "id": "clock_login_reader_acl",
+      "evidence": ["v24/host/db.py:23", "v24/host/db.py:30", "v24/host/db.py:52", "v24/host/db.py:174", "v24/host/db.py:184", "v24/host/db.py:195", "v24/sql/30_advance.sql:85", "v24/sql/49_host_reads.sql:23", "v24/sql/50_permissions.sql:58"],
+      "contract": "Nine fixed readers and advance claim/settle/recover templates are known. Session settings are READ COMMITTED, statement_timeout=30s, lock_timeout=5s and idle_in_transaction_session_timeout=5s.",
+      "static_conflict": "The W7 plan expects service reader rejection, but 50_permissions.sql:58-75 grants all nine readers to v24_service. The original expectation must be tested unchanged and is not silently rewritten.",
+      "runtime": "W7_required_static_conflict_DEV_M0_9"
+    }
+  ],
+  "g5_windows": [
+    {"id": "K1", "function": "v24/s6/test_g5.py:217", "barrier": "READY/go pipes; real SIGKILL at pre-COMMIT; tx_status=intrans", "mapping": "Command request issued before COMMIT; rollback and no journal increment."},
+    {"id": "K2", "function": "v24/s6/test_g5.py:1009", "barrier": "_spawn_window + _kill_at_boundary; tx_status=idle", "mapping": "Claim COMMIT before IO; no journal entry. Covered by inherited G5 and lease-expiry recovery, not silently inserted into the design six-window set."},
+    {"id": "K3", "function": "v24/s6/test_g5.py:1145", "barrier": "_spawn_window + _kill_at_boundary", "mapping": "IO complete before advance; started/finished settlement recovery."},
+    {"id": "K4", "function": "v24/s6/test_g5.py:1444", "barrier": "K4_TRIGGER + _wait_child_exit; natural exit, not SIGKILL", "mapping": "Fixture SQL error, rollback and replay."},
+    {"id": "K5", "function": "v24/s6/test_g5.py:1589", "barrier": "_spawn_window + _kill_at_boundary; phase=committed, tx_status=idle, no response fields", "mapping": "COMMIT succeeded but response lost; two byte-equal replays."},
+    {"id": "K6", "function": "v24/s6/test_g5.py:1773", "barrier": "_spawn_window + _kill_at_boundary after provider withdraw", "mapping": "Provider withdrawn; slot/pin release remains outstanding."},
+    {"id": "K7", "function": "v24/s6/test_g5.py:1925", "barrier": "_spawn_window + _kill_at_boundary after child disposal", "mapping": "Child subtree disposed; parent retire incomplete."},
+    {"id": "K8", "function": "v24/s6/test_g5.py:2189", "barrier": "_spawn_window + _kill_at_boundary after host_prepare IO/receipt", "mapping": "host_prepare resource variant and recovery refusal."},
+    {"id": "K9", "function": "v24/s6/test_g5.py:2063", "barrier": "_spawn_window + _kill_at_boundary", "mapping": "Scope close and prepare_unknown recovery."},
+    {"id": "K10", "function": "v24/s6/test_g5.py:2321", "barrier": "K10a durable release receipt replay; K10b _kill_at_boundary after CAS release before DB receipt", "mapping": "host_release resource variants."}
+  ],
+  "runtime_status": "No current inherited G5/G11/M4 replay has been run by this M0 continuation; historical receipts do not substitute for W11."
+}

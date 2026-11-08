@@ -1,0 +1,25 @@
+{
+  "format": "v25-m0-source",
+  "v": 1,
+  "baseline_commit": "c1456908e3617a2e5382fbcb1bd681800269a9c3",
+  "include": [
+    "AGENTS.md", "server.py", "v24/**/*.py", "v24/**/*.sql", "v24/**/*.json", "v24/**/*.md",
+    "v15/**/*.py", "v13/**/*.py", "v8/**/*.py", "v8/**/*.sql",
+    "v25/**/*.py", "v25/gate/*.json", "v25/gate/*.txt",
+    "v25/vectors/v5/**/*.json", "v25/vectors/v5/**/*.jsonl",
+    "v25/tests/fixtures/**/*.json", "v25/tests/fixtures/**/*.mjs",
+    "v25/tests/fixtures/**/*.mts", "v25/tests/fixtures/**/*.go",
+    "v25/tests/fixtures/**/*.rs", "v25/tests/fixtures/**/*.swift",
+    "docs/designs/v25-rust-control-pump-2026-11-06.md",
+    "docs/plans/v25-rust-control-pump-2026-11-06.md",
+    "docs/plans/v25-m0-baseline-2026-11-07.md"
+  ],
+  "exclude_parts": ["__pycache__", ".pgdata", ".venv", "node_modules", "prompt-exports", "target"],
+  "exclude_names": [],
+  "normative_documents": [
+    "AGENTS.md",
+    "docs/designs/v25-rust-control-pump-2026-11-06.md",
+    "docs/plans/v25-rust-control-pump-2026-11-06.md",
+    "docs/plans/v25-m0-baseline-2026-11-07.md"
+  ]
+}

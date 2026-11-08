@@ -1,0 +1,38 @@
+{
+  "format": "v25-w9-real-entry-audit",
+  "v": 1,
+  "status": "one_blocking_conflict",
+  "provider_calls": "not_run",
+  "entries": [
+    {
+      "id": "v24.host.smoke",
+      "evidence": ["v24/host/smoke.py:40", "v24/host/smoke.py:87", "v24/host/smoke.py:91", "v24/host/smoke.py:100", "v24/host/smoke.py:108"],
+      "observed_order": ["key_check", "journal_and_setup_db", "bootstrap_scope_run", "DeepSeekAdapter", "HostWorker"],
+      "conclusion": "blocking_conflict",
+      "detail": "setup_db and scope/run bootstrap precede adapter construction; this is not the required key -> adapter -> preflight -> empty scratch -> DB order."
+    },
+    {
+      "id": "v24.ui.app.real",
+      "evidence": ["v24/ui/app.py:160", "v24/ui/app.py:166", "v24/ui/app.py:168", "v24/ui/app.py:169", "v24/ui/app.py:214", "v24/ui/provider.py:19"],
+      "observed_order": ["key_and_adapter", "local_preflight", "real_scratch", "AgentRuntime"],
+      "conclusion": "compatible",
+      "detail": "create_real_adapter performs local preflight before AgentRuntime; workspace and toolset are explicit."
+    },
+    {
+      "id": "v24.ui.real",
+      "evidence": ["v24/ui/real.py:448", "v24/ui/real.py:468", "v24/ui/real.py:500", "v24/ui/real.py:507", "v24/ui/real.py:511", "v24/ui/real.py:531"],
+      "observed_order": ["key_and_adapter", "local_preflight", "private_evidence_and_workspace", "private_fixture", "AgentRuntime"],
+      "conclusion": "compatible",
+      "detail": "Adapter and transport observation are constructed before the private evidence/fixture and AgentRuntime."
+    },
+    {
+      "id": "demo_v15.drive",
+      "evidence": ["demo_v15/drive.py:101", "demo_v15/drive.py:114", "demo_v15/drive.py:465", "demo_v15/drive.py:472", "demo_v15/drive.py:646"],
+      "observed_order": ["mode_and_key_check", "provider", "provider_preflight", "db_worker"],
+      "conclusion": "not_a_direct_Rust_adapter_entry",
+      "detail": "This is the legacy v15 demo, not a v24 AgentRuntime empty-scratch entry. Do not insert the Rust control pump by changing this file or by changing AGENTS silently."
+    }
+  ],
+  "rust_adapter_insertion": "Use a new controlled v24 entry/wrapper with explicit mode, key -> actual adapter -> local preflight -> empty scratch -> DB. host.smoke requires a named contract correction before being declared compatible.",
+  "agents_modified": false
+}

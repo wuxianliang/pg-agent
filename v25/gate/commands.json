@@ -1,0 +1,208 @@
+{
+  "format": "v25-m0-commands",
+  "v": 1,
+  "required_work_items": ["W0", "W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11"],
+  "implemented_work_items": ["W0", "W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11"],
+  "commands": [
+    {
+      "id": "W0-baseline", "milestone": "M0", "group": "W0",
+      "argv": ["v25/tests/test_baseline.py", "--only", "W0"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["results", "environment", "secrets", "evidence", "manifest", "historical", "fixture", "fixture_faults", "command_contracts", "output_poison", "process_cleanup"],
+      "dependencies": [], "timeout_s": 180
+    },
+    {
+      "id": "W1-call-surface", "milestone": "M0", "group": "W1",
+      "argv": ["v25/harness/call_surface.py", "--output", "v25/gate/call_surface_v4.json", "--check"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["definitions-143", "uses-964", "raw-rpc-15", "dynamic-production-blockers-0"],
+      "dependencies": ["W0-baseline"], "timeout_s": 180
+    },
+    {
+      "id": "W2-contracts", "milestone": "M0", "group": "W2",
+      "argv": ["v25/tests/test_baseline.py", "--only", "W2"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["scenario-count-3527", "contracts-10", "G5-K1-K10"],
+      "dependencies": ["W1-call-surface"], "timeout_s": 120
+    },
+    {
+      "id": "W3-capture", "milestone": "M0", "group": "W3",
+      "argv": ["v25/tests/test_capture.py", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["capture-5x3x2", "normalized-byte-equal", "negative-controls-11"],
+      "dependencies": ["W2-contracts"], "timeout_s": 600
+    },
+    {
+      "id": "W4-vectors", "milestone": "M0", "group": "W4",
+      "argv": ["v25/vectors/generate.py", "--check", "--freeze-dir", "v25/vectors/v5"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["vectors-31", "byte-stable", "s13-subset", "DEV-M0-5"],
+      "dependencies": ["W3-capture"], "timeout_s": 180
+    },
+    {
+      "id": "W5-oracle", "milestone": "M0", "group": "W5",
+      "argv": ["v25/harness/oracle.py", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["selection-104", "entry-3168", "chain-digest-equal"],
+      "dependencies": ["W4-vectors"], "timeout_s": 180
+    },
+    {
+      "id": "W5-crash", "milestone": "M0", "group": "W5",
+      "argv": ["v25/harness/crash_probe.py", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["crash-6", "OS-SIGKILL", "new-PID", "zero-second-external-call"],
+      "dependencies": ["W5-oracle"], "timeout_s": 600
+    },
+    {
+      "id": "W6-deltas", "milestone": "M0", "group": "W6",
+      "argv": ["v25/harness/deltas.py", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["D-LEASE", "D-RECOVER", "D-TOKEN", "D-NOIO", "D-ERROR", "D-TOOLLEASE"],
+      "dependencies": ["W5-oracle"], "timeout_s": 180
+    },
+    {
+      "id": "W7-clock", "milestone": "M0", "group": "W7",
+      "argv": ["v25/harness/clock_probe.py", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["readers-9", "R15", "COMMIT-IDLE", "ROLLBACK-IDLE", "zero-dispatch"],
+      "dependencies": ["W2-contracts"], "timeout_s": 180
+    },
+    {
+      "id": "W8-cache", "milestone": "M0", "group": "W8",
+      "argv": ["v25/harness/dependency_prepare.py", "--lock", "v25/gate/rust_probe_lock.txt", "--source-cargo-home", "/private/tmp/v25-m0-prepared-cargo-20261107-07", "--cache-dir", "{cargo_cache}", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-os-network-denied", "expected_exit": 0,
+      "required_case_ids": ["packages-125", "existing-archives-only", "fresh-clean-cache"],
+      "dependencies": ["W0-baseline"], "timeout_s": 300
+    },
+    {
+      "id": "W8-preflight", "milestone": "M0", "group": "W8",
+      "argv": ["v25/harness/probes.py", "--preflight", "--prepared-cargo-home", "{cargo_cache}", "--evidence-dir", "{evidence_dir}", "--esbuild", "{esbuild}"],
+      "environment_profile": "fake-offline-os-network-denied", "expected_exit": 0,
+      "required_case_ids": ["tool-identities", "cargo-zero", "cargo-lock-fetch-build", "decimal-candidate"],
+      "dependencies": ["W8-cache"], "timeout_s": 600
+    },
+    {
+      "id": "W8-backends", "milestone": "M0", "group": "W8",
+      "argv": ["v25/harness/backend_probe.py", "--evidence-dir", "{evidence_dir}", "--esbuild", "{esbuild}"],
+      "environment_profile": "fake-offline-os-network-denied", "expected_exit": 0,
+      "required_case_ids": ["languages-6", "operations-24", "loopback-denied", "unix-echo", "descendants", "postgres-unix-positive"],
+      "dependencies": ["W8-preflight"], "timeout_s": 1200
+    },
+    {
+      "id": "W9-real-entry", "milestone": "M0", "group": "W9",
+      "argv": ["v25/harness/real_entry_audit.py", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["entries-4", "provider-sockets-0", "database-connections-0"],
+      "dependencies": ["W1-call-surface"], "timeout_s": 120
+    },
+    {
+      "id": "W10-single-final", "milestone": "M0", "group": "W10",
+      "argv": ["v25/harness/measure.py", "--workload", "single-final", "--seeds", "0,1,25", "--warmup", "5", "--samples", "30", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["entry:run_once", "samples-35x3", "quantiles-rss-rpc-journal-spawn-bytes"],
+      "dependencies": ["W8-backends"], "timeout_s": 7200
+    },
+    {
+      "id": "W10-tool-batch", "milestone": "M0", "group": "W10",
+      "argv": ["v25/harness/measure.py", "--workload", "tool-batch", "--seeds", "0,1,25", "--warmup", "5", "--samples", "30", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["entry:run_once", "spawn-3", "provider-2", "samples-35x3"],
+      "dependencies": ["W8-backends"], "timeout_s": 7200
+    },
+    {
+      "id": "W10-no-io", "milestone": "M0", "group": "W10",
+      "argv": ["v25/harness/measure.py", "--workload", "no-io", "--seeds", "0,1,25", "--warmup", "5", "--samples", "30", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["entry:run_once", "spawn-0", "provider-0", "samples-35x3"],
+      "dependencies": ["W8-backends"], "timeout_s": 7200
+    },
+    {
+      "id": "W10-finished-restart", "milestone": "M0", "group": "W10",
+      "argv": ["v25/harness/measure.py", "--workload", "finished-restart", "--seeds", "0,1,25", "--warmup", "5", "--samples", "30", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["entry:run_once", "external-calls-0", "samples-35x3"],
+      "dependencies": ["W8-backends"], "timeout_s": 7200
+    },
+    {
+      "id": "W10-fair-1-blocked", "milestone": "M0", "group": "W10",
+      "argv": ["v25/harness/measure.py", "--workload", "fair-1-blocked", "--seeds", "0,1,25", "--warmup", "5", "--samples", "30", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["entry:run_scopes_until_idle", "live-orphan", "samples-35x3"],
+      "dependencies": ["W8-backends"], "timeout_s": 7200
+    },
+    {
+      "id": "W10-fair-3-blocked", "milestone": "M0", "group": "W10",
+      "argv": ["v25/harness/measure.py", "--workload", "fair-3-blocked", "--seeds", "0,1,25", "--warmup", "5", "--samples", "30", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["entry:run_scopes_until_idle", "live-orphan", "samples-35x3"],
+      "dependencies": ["W8-backends"], "timeout_s": 7200
+    },
+    {
+      "id": "W10-fair-16-blocked", "milestone": "M0", "group": "W10",
+      "argv": ["v25/harness/measure.py", "--workload", "fair-16-blocked", "--seeds", "0,1,25", "--warmup", "5", "--samples", "30", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["entry:run_scopes_until_idle", "live-orphan", "samples-35x3"],
+      "dependencies": ["W8-backends"], "timeout_s": 7200
+    },
+    {
+      "id": "W10-fair-1-manual", "milestone": "M0", "group": "W10",
+      "argv": ["v25/harness/measure.py", "--workload", "fair-1-manual", "--seeds", "0,1,25", "--warmup", "5", "--samples", "30", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["entry:run_scopes_until_idle", "manual-debt", "samples-35x3"],
+      "dependencies": ["W8-backends"], "timeout_s": 7200
+    },
+    {
+      "id": "W10-fair-3-manual", "milestone": "M0", "group": "W10",
+      "argv": ["v25/harness/measure.py", "--workload", "fair-3-manual", "--seeds", "0,1,25", "--warmup", "5", "--samples", "30", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["entry:run_scopes_until_idle", "manual-debt", "samples-35x3"],
+      "dependencies": ["W8-backends"], "timeout_s": 7200
+    },
+    {
+      "id": "W10-fair-16-manual", "milestone": "M0", "group": "W10",
+      "argv": ["v25/harness/measure.py", "--workload", "fair-16-manual", "--seeds", "0,1,25", "--warmup", "5", "--samples", "30", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["entry:run_scopes_until_idle", "manual-debt", "samples-35x3"],
+      "dependencies": ["W8-backends"], "timeout_s": 7200
+    },
+    {
+      "id": "W10-fair-1-mixed", "milestone": "M0", "group": "W10",
+      "argv": ["v25/harness/measure.py", "--workload", "fair-1-mixed", "--seeds", "0,1,25", "--warmup", "5", "--samples", "30", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["entry:run_scopes_until_idle", "host-business", "samples-35x3"],
+      "dependencies": ["W8-backends"], "timeout_s": 7200
+    },
+    {
+      "id": "W10-fair-3-mixed", "milestone": "M0", "group": "W10",
+      "argv": ["v25/harness/measure.py", "--workload", "fair-3-mixed", "--seeds", "0,1,25", "--warmup", "5", "--samples", "30", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["entry:run_scopes_until_idle", "host-business-blocked-manual", "samples-35x3"],
+      "dependencies": ["W8-backends"], "timeout_s": 7200
+    },
+    {
+      "id": "W10-fair-16-mixed", "milestone": "M0", "group": "W10",
+      "argv": ["v25/harness/measure.py", "--workload", "fair-16-mixed", "--seeds", "0,1,25", "--warmup", "5", "--samples", "30", "--evidence-dir", "{evidence_dir}"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["entry:run_scopes_until_idle", "host-business-blocked-manual", "samples-35x3"],
+      "dependencies": ["W8-backends"], "timeout_s": 7200
+    },
+    {
+      "id": "W11-contracts", "milestone": "M0", "group": "W11",
+      "argv": ["v25/tests/test_baseline.py", "--only", "W11"],
+      "environment_profile": "fake-offline-private-pg", "expected_exit": 0,
+      "required_case_ids": ["commands-closed", "source-identity", "inherited-19"],
+      "dependencies": ["W2-contracts"], "timeout_s": 120
+    }
+  ],
+  "inherited_argv": [
+    ["v24/load.py"], ["v24/s1/setup_db.py", "--self-check"],
+    ["v24/s1/test_ddl.py"], ["v24/s1/test_g1.py"],
+    ["v24/s2/test_g3a.py"], ["v24/s3/test_g2.py"],
+    ["v24/s4/test_g2b.py"], ["v24/s5/test_g4.py"],
+    ["v24/s6/test_g5.py"], ["v24/s8/test_g7.py"], ["v24/s7/test_g6.py"],
+    ["v24/s9/test_g8.py"], ["v24/s10/test_g9.py"], ["v24/s11/test_g10.py"],
+    ["v24/s11/test_node.py", "--node"], ["-m", "v24.host.plugin_smoke", "--multilingual-smoke"],
+    ["v24/s12/test_g11.py"], ["v24/host/test_worker_phases.py"],
+    ["v24/ui/run_m4_checks.py", "--log-dir", "{fresh_private_directory}"]
+  ]
+}
