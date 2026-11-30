@@ -580,7 +580,7 @@ v24/ui/context.py
 | C3 | 三个 context 工具 + toolset + catalog（**已实施**） | `tests/unit/test_context.py`、`v24/ui/test_context_tools.py`（52 checks）、`test_cogcode_session.py` context branch（101 checks） |
 | C4 | cognition cards + 排序/预算 + 渲染（**已实施**） | `tests/unit/test_context_cognition.py`（5 checks）；`test_context_tools.py` cognition_render |
 | C5 | 代码工具接入（`cogcode_analyze` 默认 selection；patch `expected_selection_digest`）（**已实施**） | `v24/ui/test_cogcode_tools.py` 50 checks |
-| C6 | 数据 context（schema cards/sample/dataset digest）；可选 PG context 表 | `test_context_data` + 迁移测试 |
+| C6 | 数据 context（schema cards/sample/dataset digest）（**已实施**） | `test_cogcode_data_tools.py` 60 checks；`test_context_tools.py` data_render 62 checks |
 | C7 | 真实 provider probe + 文档/偏差台账（**已实施**） | 两次 `--toolset cogcode_context` 真实会话（非 gate） |
 
 C1 实施记录（2026-11-30）：

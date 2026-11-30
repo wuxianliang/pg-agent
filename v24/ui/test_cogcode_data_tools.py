@@ -48,11 +48,13 @@ def frame(tool, args, operation="invoke", reservation="v24:invoke:test"):
             "args": args, **({"tool": tool} if tool else {})}
 
 
-def invoke(frame_value, workspace: Path, spill: Path):
+def invoke(frame_value, workspace: Path, spill: Path, context: Path | None = None):
     env = {key: os.environ[key] for key in ("PATH", "HOME", "LANG", "LC_ALL")
            if key in os.environ}
     env["V24_WORKSPACE_ROOT"] = str(workspace)
     env["V24_SPILL_ROOT"] = str(spill)
+    if context is not None:
+        env["V24_CONTEXT_ROOT"] = str(context)
     completed = subprocess.run(
         [sys.executable, str(PLUGIN), "serve"],
         input=(json.dumps(frame_value, ensure_ascii=False) + "\n").encode(),
@@ -124,6 +126,29 @@ def test_range_roundtrip():
         equal(code4, 0)
         names = {row[1] for row in value_of(payload4)["rows"]}
         check({"src", "cnt"} <= names, names)
+
+
+def test_dataset_context_card():
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp) / "ws"
+        spill = Path(temp) / "spill"
+        context = Path(temp) / "context"
+        root.mkdir()
+        spill.mkdir()
+        context.mkdir(mode=0o700)
+        code, payload = invoke(
+            frame("cogcode_data_register",
+                  {"run_id": "ctx", "source": "range(5)", "view": "src"}),
+            root, spill, context)
+        equal(code, 0)
+        cards = json.loads((context / "datasets.json").read_text())["datasets"]
+        equal(len(cards), 1)
+        card = cards[0]
+        equal(card["view"], "src")
+        equal(card["row_count"], 5)
+        check(card["columns"])
+        check(len(card["sample"]) == 5)
+        check(len(card["digest"]) == 64)
 
 
 def test_csv_ingress_and_workspace_readonly():
@@ -228,6 +253,7 @@ def main() -> int:
         ("range_roundtrip", test_range_roundtrip),
         ("csv_ingress", test_csv_ingress_and_workspace_readonly),
         ("source_guards", test_source_guards),
+        ("dataset_context_card", test_dataset_context_card),
         ("protocol", test_protocol),
     ]:
         case(name, fn)

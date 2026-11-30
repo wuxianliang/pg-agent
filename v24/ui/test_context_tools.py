@@ -207,6 +207,25 @@ def test_cognition_render():
         check(value["omitted"], value)
 
 
+def test_data_render():
+    with tempfile.TemporaryDirectory() as temp:
+        root, context = _workspace(temp)
+        invoke(frame("manage_selection", {"op": "set", "paths": ["src/a.py"]}),
+               root, context)
+        (context / "datasets.json").write_text(json.dumps({"datasets": [{
+            "dataset_id": "d1", "view": "src", "source": "range(5)",
+            "columns": [{"name": "i", "type": "BIGINT"}],
+            "row_count": 5, "sample": [[1], [2]],
+            "digest": "a" * 64}]}, ensure_ascii=False))
+        code, payload = invoke(frame("workspace_context", {
+            "include": ["data", "tokens"]}), root, context)
+        equal(code, 0)
+        value = value_of(payload)
+        equal(value["data"][0]["view"], "src")
+        equal(len(value["data_digest"]), 64)
+        check("src" in value["prompt"])
+
+
 def test_guards():
     with tempfile.TemporaryDirectory() as temp:
         root, context = _workspace(temp)
@@ -251,6 +270,7 @@ def main() -> int:
                      ("selection_ops", test_selection_ops),
                      ("codemap_and_context", test_codemap_and_context),
                      ("cognition_render", test_cognition_render),
+                     ("data_render", test_data_render),
                      ("guards", test_guards),
                      ("protocol", test_protocol)]:
         case(name, fn)

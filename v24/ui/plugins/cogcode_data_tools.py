@@ -16,6 +16,7 @@ The plugin is a single file for artifact-digest purposes.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -254,6 +255,92 @@ def _run_id(args) -> str:
     return value
 
 
+def _context_root() -> Path | None:
+    value = os.environ.get("V24_CONTEXT_ROOT")
+    if not isinstance(value, str) or not value:
+        return None
+    path = Path(value)
+    if not path.is_absolute() or path.is_symlink():
+        return None
+    try:
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    except OSError:
+        return None
+    if not path.is_dir() or path.lstat().st_mode & 0o077:
+        return None
+    return path
+
+
+def _jsonable_value(value):
+    if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
+        return str(value)
+    if isinstance(value, (str, int, float, bool)) or value is None:
+        return value
+    if isinstance(value, (bytes, bytearray)):
+        return value.hex()
+    if isinstance(value, dict):
+        return {str(key): _jsonable_value(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_jsonable_value(item) for item in value]
+    return str(value)
+
+
+def _write_dataset_card(run_id: str, view: str, source: str, con, row_count: int,
+                        truncated: bool) -> None:
+    root = _context_root()
+    if root is None:
+        return
+    path = root / "datasets.json"
+    current = []
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(raw, dict) and isinstance(raw.get("datasets"), list):
+            current = raw["datasets"]
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        current = []
+    try:
+        described = con.execute(
+            f'DESCRIBE SELECT * FROM main."{view}"').fetchall()
+        columns = [{"name": row[0], "type": row[1]} for row in described]
+        sample = con.execute(
+            f'SELECT * FROM main."{view}" LIMIT 5').fetchall()
+        sample = [[_jsonable_value(cell) for cell in row] for row in sample]
+    except Exception:
+        columns, sample = [], []
+    dataset_id = hashlib.sha256(
+        f"{run_id}\x00{view}\x00{source}".encode()).hexdigest()
+    card = {
+        "dataset_id": dataset_id,
+        "run_id": run_id,
+        "view": view,
+        "source": source,
+        "columns": columns,
+        "row_count": int(row_count),
+        "truncated": bool(truncated),
+        "sample": sample,
+        "digest": hashlib.sha256(json.dumps(
+            {"columns": columns, "row_count": row_count, "sample": sample},
+            sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
+    }
+    current = [item for item in current
+               if isinstance(item, dict) and item.get("dataset_id") != dataset_id]
+    current.append(card)
+    payload = {"datasets": current[-16:]}
+    fd, temporary = tempfile.mkstemp(prefix=".datasets-", dir=str(root))
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(payload, stream, ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":"))
+            stream.write("\n")
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except FileNotFoundError:
+            pass
+
+
 def _db_path(run_id: str) -> Path:
     import hashlib
     import json as _json
@@ -362,6 +449,8 @@ def register_tool(args) -> dict:
         row_count = con.execute(
             f'SELECT count(*) FROM main.{_quote_ident(view)}').fetchone()[0]
         truncated = row_count > max_rows
+        _write_dataset_card(run_id, view, args["source"], con, int(row_count),
+                            truncated)
         return _value({"view": view, "source": args["source"],
                        "row_count": int(row_count), "truncated": truncated})
     except ToolError:

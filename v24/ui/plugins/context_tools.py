@@ -66,10 +66,10 @@ _PARAMS_CONTEXT = {
     "type": "object",
     "additionalProperties": False,
     "properties": {
-        "include": {"type": "array", "maxItems": 7, "items": {
+        "include": {"type": "array", "maxItems": 8, "items": {
             "type": "string",
             "enum": ["prompt", "selection", "code", "tree", "files",
-                     "tokens", "cognition"]}},
+                     "tokens", "cognition", "data"]}},
         "max_tokens": {"type": "integer", "minimum": 1, "maximum": 60000},
         "context_id": {"type": "string", "maxLength": 80},
     },
@@ -191,7 +191,8 @@ TOOL_SPECS = ({'key': 'manage_selection',
                                                                'tree',
                                                                'files',
                                                                'tokens',
-                                                               'cognition']}},
+                                                               'cognition',
+                                                               'data']}},
                                 'max_tokens': {'type': 'integer', 'minimum': 1, 'maximum': 60000},
                                 'context_id': {'type': 'string', 'maxLength': 80}}},
   'output_schema': {'type': 'object',
@@ -583,6 +584,15 @@ def _load_cards(ctx: Path):
     return cards
 
 
+def _load_datasets(ctx: Path):
+    raw = _read_json(ctx / "datasets.json")
+    if isinstance(raw, dict):
+        raw = raw.get("datasets", [])
+    if not isinstance(raw, list):
+        return []
+    return [item for item in raw if isinstance(item, dict)]
+
+
 def workspace_context(args) -> dict:
     _args(args, ("include", "max_tokens", "context_id"))
     root = _workspace()
@@ -593,7 +603,7 @@ def workspace_context(args) -> dict:
         raise ToolError("invalid_arguments", "include must be an array")
     include = [item for item in include if item in
                ("prompt", "selection", "code", "tree", "files", "tokens",
-                "cognition")]
+                "cognition", "data")]
     codemap = _load_codemap(ctx, selection)
     if codemap is None and ("code" in include or "prompt" in include):
         try:
@@ -604,6 +614,10 @@ def workspace_context(args) -> dict:
     parts = []
     cards = _load_cards(ctx)
     omitted = []
+    datasets = _load_datasets(ctx)
+    if "data" in include and datasets:
+        parts.append("## Datasets\n" + json.dumps(datasets, ensure_ascii=False,
+                                                  sort_keys=True))
     if "cognition" in include and cards:
         from cogcode.context.cognition import rank_cards, render_cards
         selected, omitted = rank_cards(
@@ -631,7 +645,8 @@ def workspace_context(args) -> dict:
     context_id = hashlib.sha256(json.dumps(
         {"selection": selection.digest,
          "codemap": (codemap or {}).get("codemap_digest"),
-         "cognition": (_read_json(ctx / "cognition.json") or [])},
+         "cognition": [card.to_dict() for card in cards],
+         "data": datasets},
         sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     payload = {
         "context_id": context_id,
@@ -642,6 +657,10 @@ def workspace_context(args) -> dict:
         "included": include,
         "omitted": omitted,
         "cognition": [card.to_dict() for card in cards],
+        "data": datasets,
+        "data_digest": hashlib.sha256(json.dumps(
+            datasets, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        if datasets else None,
         "token_estimate": tokens,
         "prompt": prompt,
         "selection": summary,
