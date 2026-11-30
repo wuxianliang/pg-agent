@@ -1,8 +1,8 @@
 # v24 Context Plane 设计：Selection / Codemap / Cognition
 
-状态：设计稿；C1 模型/存储已实施（2026-11-30），后续 C2–C7 待做  
-日期：2026-11-30  
-范围：v24 代码工具的上下文构建；为后续数据分析上下文留同构接口  
+状态：设计稿；C1 模型/存储、C2 codemap/DuckDB 索引已实施（2026-11-30），后续 C3–C7 待做
+日期：2026-11-30
+范围：v24 代码工具的上下文构建；为后续数据分析上下文留同构接口
 依据：RepoPrompt CE 源码、pgembed 0.3.0rc2（PG 18.4）、DuckDB 2.0.1 + Sitting Duck 插件族、`cogcode` 现有认知/快照/分析/验证/对齐模型
 
 ---
@@ -576,7 +576,7 @@ v24/ui/context.py
 |---|---|---|
 | C0 | 设计冻结、fixtures、扩展版本 pin | 文档评审；版本/函数实测记录 |
 | C1 | ContextPack/Selection/Codemap/Card 模型 + content-addressed store + CAS（**已实施**）；PG 认知导出移至 C4 | `tests/unit/test_context.py`（9 checks） |
-| C2 | codemap builder：CPython + Sitting Duck/duck_block_utils | `test_context_codemap`（DuckDB 2.0.1，扩展加载） |
+| C2 | codemap builder：CPython + Sitting Duck/duck_block_utils（**已实施**） | `tests/unit/test_context_codemap.py`（14 checks） |
 | C3 | 三个 context 工具 + toolset + catalog | `test_context_tools`（ABI/路径/CAS/stale） |
 | C4 | cognition cards + 排序/预算 + 渲染 | `test_context_render`（fixtures/golden） |
 | C5 | 代码工具接入（use_selection / expected_selection_digest） | 回归 + `test_context_session` |
@@ -590,6 +590,7 @@ C1 实施记录（2026-11-30）：
 - store 以 `<root>/<scope>/packs/<digest>.json` + `head.json` 原子提交，`flock` + `expected_revision` CAS；
 - 路径/符号链接/重叠 slice/重复 item/篡改 head/pack 全部 fail closed；
 - `tests/unit/test_context.py` 9 checks，加入 `run_checks.py`；全套 25 gates 通过。
+- C2 新增 `cogcode/src/cogcode/context/codemap.py`：CPython 精确符号 + Sitting Duck 其他语言 + `duck_block_utils` 渲染；`codemap.duckdb` 含 `code_files/code_symbols/code_edges/code_blocks`；`open_index` 只读且关闭外部访问；`test_context_codemap.py` 14 checks；全套 26 gates 通过。
 
 完成标准：
 
