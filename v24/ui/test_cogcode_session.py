@@ -359,6 +359,85 @@ def test_data_session(db, work) -> None:
         rt.close()
 
 
+def test_context_session(db, work) -> None:
+    env = _temp_env(db, work)
+    (env.workspace_root / "src" / "task_system").mkdir(parents=True)
+    (env.workspace_root / "src" / "task_system" / "priority.py").write_text(SOURCE)
+    adapter = ScriptedUiAdapter([
+        {"kind": "tool", "id": "ctx_sel", "key": "manage_selection",
+         "args": {"op": "add", "paths": ["src/task_system/priority.py"],
+                  "expected_revision": 1}},
+        {"kind": "tool", "id": "ctx_code", "key": "get_code_structure",
+         "args": {}},
+        {"kind": "tool", "id": "ctx_view", "key": "workspace_context",
+         "args": {"include": ["prompt", "selection", "code", "tokens"]}},
+        {"kind": "final", "text": "context done"},
+    ])
+    adapter.body_byte_ceiling = catalog.REAL_UI_LIMITS.body_byte_ceiling
+    previous = os.environ.get("V24_CONTEXT_ROOT")
+    rt = AgentRuntime(env, mode="fake", adapter=adapter)
+    try:
+        realm = "cogcode-context-" + uuid.uuid4().hex[:8]
+        scope = rt.create_scope(realm)
+        context_root = env.data_dir / "context" / scope
+        context_root.mkdir(mode=0o700, parents=True)
+        os.environ["V24_CONTEXT_ROOT"] = str(context_root)
+        families = rt._families(scope, "cogcode_context")
+        equal([family.identity for family in families],
+              ["v24.ui.context_tools", "v24.ui.pi_tools",
+               "v24.ui.rp_tools"])
+        rt.install_tools(scope, families)
+        run, _ = rt.start_run(
+            scope, rt.fiber_for(scope, "v24.ui.pi_tools"),
+            [{"role": "user", "content": "build context"}],
+            toolset="cogcode_context",
+            key="cogcode-context-" + uuid.uuid4().hex)
+        pins = rt.db.host_run_pins(run, None, 64).get("items", [])
+        expected = set(catalog.toolset_keys("cogcode_context", families))
+        equal(len(expected), 6)
+        equal({item["key"] for item in pins}, expected)
+        timeline = []
+        report = rt.drive(scope, on_effect=timeline.append)
+        equal(report.status, "completed")
+        equal(report.final_text, "context done")
+        tools = [e for e in timeline if e.get("kind") == "tool_call"]
+        equal(len(tools), 3)
+        equal(len(timeline), 7)
+        parsed = {}
+        for effect in tools:
+            key = (effect.get("request") or {}).get("key")
+            output = _effect_output(effect)
+            parsed[key] = json.loads(output) if output else {}
+            equal(effect.get("status"), "succeeded")
+        equal(parsed["manage_selection"]["revision"], 2)
+        equal(parsed["manage_selection"]["entry_count"], 1)
+        check(any(item["qualname"] == "prioritize"
+                  for item in parsed["get_code_structure"]["symbols"]))
+        check(parsed["workspace_context"]["context_id"])
+        check(parsed["workspace_context"]["token_estimate"] >= 1)
+        check((context_root / "selection.json").is_file())
+        check((context_root / "codemap.json").is_file())
+        rows = [json.loads(line) for line in
+                env.journal_path.read_text().splitlines()]
+        starts = [row for row in rows if row["event_type"] == "dispatch_started"]
+        finishes = [row for row in rows if row["event_type"] == "dispatch_finished"]
+        equal(len(starts), len(finishes))
+        for start in starts:
+            matches = [row for row in finishes
+                       if row["effect_id"] == start["effect_id"]
+                       and row["claim"] == start["claim"]]
+            equal(len(matches), 1)
+        print(f"[case] context session: pins={len(pins)}; tools={len(tools)}; "
+              f"effects={len(timeline)}; revision="
+              f"{parsed['manage_selection']['revision']}", flush=True)
+    finally:
+        if previous is None:
+            os.environ.pop("V24_CONTEXT_ROOT", None)
+        else:
+            os.environ["V24_CONTEXT_ROOT"] = previous
+        rt.close()
+
+
 def main() -> int:
     real_popen = setup_module.subprocess.Popen
     with patch.object(setup_module.subprocess, "Popen",
@@ -370,6 +449,9 @@ def main() -> int:
             data_work = work / "data-case"
             data_work.mkdir(mode=0o700)
             case("data_session", lambda: test_data_session(db, data_work))
+            context_work = work / "context-case"
+            context_work.mkdir(mode=0o700)
+            case("context_session", lambda: test_context_session(db, context_work))
     if FAILED:
         print(f"[failed] v24 cogcode session; checks={CHECKS}; "
               f"failed={len(FAILED)}: {', '.join(FAILED)}")

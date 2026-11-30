@@ -172,7 +172,7 @@ class Backend:
         if self.toolset is None:
             # Real mode requires explicit write/bash opt-in; fake preserves its default.
             self.toolset = "read" if (self.mode == "real" or configured) else "exec"
-        if self.toolset not in ("read", "write", "exec", "cogcode", "cogcode_data"):
+        if self.toolset not in ("read", "write", "exec", "cogcode", "cogcode_data", "cogcode_context"):
             raise RuntimeError("invalid_toolset")
         data_dir = env.data_dir if env else ROOT / ".uidata"
         data_dir.mkdir(mode=0o700, exist_ok=True)

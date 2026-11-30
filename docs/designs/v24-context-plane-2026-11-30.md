@@ -577,7 +577,7 @@ v24/ui/context.py
 | C0 | 设计冻结、fixtures、扩展版本 pin | 文档评审；版本/函数实测记录 |
 | C1 | ContextPack/Selection/Codemap/Card 模型 + content-addressed store + CAS（**已实施**）；PG 认知导出移至 C4 | `tests/unit/test_context.py`（9 checks） |
 | C2 | codemap builder：CPython + Sitting Duck/duck_block_utils（**已实施**） | `tests/unit/test_context_codemap.py`（14 checks） |
-| C3 | 三个 context 工具 + toolset + catalog | `test_context_tools`（ABI/路径/CAS/stale） |
+| C3 | 三个 context 工具 + toolset + catalog（**已实施**） | `tests/unit/test_context.py`、`v24/ui/test_context_tools.py`（52 checks）、`test_cogcode_session.py` context branch（101 checks） |
 | C4 | cognition cards + 排序/预算 + 渲染 | `test_context_render`（fixtures/golden） |
 | C5 | 代码工具接入（use_selection / expected_selection_digest） | 回归 + `test_context_session` |
 | C6 | 数据 context（schema cards/sample/dataset digest）；可选 PG context 表 | `test_context_data` + 迁移测试 |
@@ -591,6 +591,7 @@ C1 实施记录（2026-11-30）：
 - 路径/符号链接/重叠 slice/重复 item/篡改 head/pack 全部 fail closed；
 - `tests/unit/test_context.py` 9 checks，加入 `run_checks.py`；全套 25 gates 通过。
 - C2 新增 `cogcode/src/cogcode/context/codemap.py`：CPython 精确符号 + Sitting Duck 其他语言 + `duck_block_utils` 渲染；`codemap.duckdb` 含 `code_files/code_symbols/code_edges/code_blocks`；`open_index` 只读且关闭外部访问；`test_context_codemap.py` 14 checks；全套 26 gates 通过。
+- C3 新增 `v24/ui/plugins/context_tools.py`：`manage_selection`/`get_code_structure`/`workspace_context`，toolset `cogcode_context` 6 键；context root 文件 CAS、stale、路径守卫；`test_context_tools.py` 52 checks；`test_cogcode_session.py` 新增 context session（pins=6、3 tools、7 effects），总 101 checks。
 
 完成标准：
 

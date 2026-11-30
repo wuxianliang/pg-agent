@@ -132,6 +132,7 @@ _TOOLSETS = {
     "exec": frozenset({"read", "grep", "find", "ls", "read_file", "file_search", "get_file_tree", "write", "edit", "apply_edits", "bash"}),
     "cogcode": frozenset({"read", "read_file", "file_search", "cogcode_skeleton", "cogcode_analyze", "cogcode_patch_check"}),
     "cogcode_data": frozenset({"read", "read_file", "file_search", "cogcode_data_register", "cogcode_data_query", "cogcode_data_list"}),
+    "cogcode_context": frozenset({"read", "read_file", "file_search", "manage_selection", "get_code_structure", "workspace_context"}),
 }
 
 
@@ -317,7 +318,7 @@ def build_plugin(family: FamilySpec, env) -> ApprovedPlugin:
         version=family.version, manifest_digest=hashlib.sha256(raw).hexdigest(),
         artifact_digest=hashlib.sha256(artifact_bytes).hexdigest(), adapter_digest=adapter_declaration_digest("python"),
         argv=(sys.executable, str(artifact), "serve"), cwd=str(artifact.parent),
-        environment_allowlist=("PATH", "HOME", "LANG", "LC_ALL", "V24_WORKSPACE_ROOT", "V24_SPILL_ROOT", "V24_SKILLS_ROOT"),
+        environment_allowlist=("PATH", "HOME", "LANG", "LC_ALL", "V24_WORKSPACE_ROOT", "V24_SPILL_ROOT", "V24_SKILLS_ROOT", "V24_CONTEXT_ROOT"),
         tools=tools, workspace_root=str(env.workspace_root.resolve()), timeout_ms=5000, timeout_cap_ms=25000)
 
 
