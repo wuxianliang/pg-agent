@@ -1,0 +1,25 @@
+[project]
+name = "cogcode"
+version = "0.1.0"
+description = "Cognition -> Skeleton -> code -> AST deterministic core"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb==2.0.1",
+    "jsonschema==4.26.0",
+    "pytest==9.2.0",
+    "psycopg2-binary==2.9.13",
+    "pgembed",
+]
+
+[tool.uv.sources]
+pgembed = { path = "../../pgembed", editable = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cogcode"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

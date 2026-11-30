@@ -1,0 +1,96 @@
+# cogcode — 认知 → Skeleton → 代码 → AST
+
+本目录是 `认知到Skeleton到代码到AST_可直接开发的实现蓝图.md` 的 P0/P1 实现。它把模型提出的语义候选变成**可校验、可复现、可查询**的机器状态：
+
+```text
+CognitionCandidate → DesignCandidate → SkeletonIR/.pyi
+→ CodeChangeSet（unified diff）→ SnapshotManifest
+→ AnalysisResultBundle → VerificationResultBundle → AlignmentPlan → aligned
+```
+
+`PostgreSQL` 是权威存储，`DuckDB + Sitting Duck` 是可删除重建的分析工作区，`.pyi` 是 SkeletonIR 的结构投影，模型不直接写库、不改快照、不执行测试命令。
+
+## 快速开始
+
+`cogcode` 是独立子项目；根目录的 `uv run` 依赖一个当前磁盘上不存在的 DuckDB 1.6.0 dev wheel，因此不要用根项目同步本包。使用子项目 venv：
+
+```bash
+cd cogcode
+uv sync
+uv run python run_checks.py          # 全部 gate；退出码 0 = 全过
+uv run python tests/slices/test_slice_g.py
+```
+
+`run_checks.py` 的每个条目都是独立脚本；单跑一个 gate 也是同样的命令。
+
+## 目录
+
+| 路径 | 职责 |
+|---|---|
+| `domain/` | canonical JSON、内容哈希、稳定 ID、错误码、四态、证据引用、信封 |
+| `cognition/` | FRAS 候选、Managed Scope、独立评审、人工批准、Overview、PG 投影 |
+| `egm/` | Elephant/Goldfish Port、独立上下文守卫、确定性 fixture |
+| `compiler/` | 认知→设计覆盖矩阵、设计→SkeletonIR |
+| `skeleton/` | IR、签名/函数体规范化、`.pyi` 渲染与回读、四态比较 |
+| `snapshot/` | gnomon branch/as-of Resolver、不可变清单、Blob 存储、物化 |
+| `analysis/` | Sitting Duck 原始树、CPython 实体、对账、import/call resolver、Bundle、Result Writer |
+| `codegen/` | 严格 unified diff、preimage/postimage、写范围、隔离工作区应用 |
+| `verification/` | 固定 pytest runner、JUnit 映射、契约证据、Verification Writer |
+| `alignment/` | 三级漂移、强关系 BFS、AlignmentPlan、CAS 发布 |
+| `workspace/` | DuckDB `analyzed_ready` DDL、视图/表宏、内容校验和、原子构建 |
+| `gateway/` | 单条只读 SQL、对象 allowlist、行/字节上限、审计回执 |
+| `storage/` | PG 连接/事务/幂等命令、不可变修订、迁移 runner |
+| `api/` | CLI（skeleton/analyze/patch/verify/query） |
+
+## 迁移
+
+`migrations/0001`–`0007` 覆盖身份/认知、设计/Skeleton、快照/分析、验证/对齐/审计、gnomon 源表、AlignmentPlan 完整载荷、评审结论 `APPROVE`。应用启动**不**自动迁移；测试与运维显式调用：
+
+```python
+from cogcode.storage.db import connect
+from cogcode.storage.migrations import load_migrations
+conn = connect(dsn)
+load_migrations(conn)
+```
+
+`gnomon` + `gnomon_c` 必须在迁移前启用；`spec.source_files` 由 `gnomon.track` 跟踪。生产读取要求 `gnomon_c`（schema-qualified 名称才会路由到分支），SQL-only 回退读 main，不是验收路径。
+
+## 测试与验收
+
+仓库根：
+
+```bash
+uv run --project cogcode python cogcode/run_checks.py
+python3 v24/ui/test_cogcode_tools.py
+./.venv/bin/python v24/s13/test_contracts.py
+```
+
+P0/P1 证据与偏差见：
+
+- `docs/reviews/cogcode-conformance-matrix-2026-11-30.md`
+- `docs/reviews/cogcode-deviation-ledger-2026-11-30.md`
+- `docs/reviews/cogcode-threat-model-2026-11-30.md`
+
+## v24 agent 工具
+
+`v24/ui/plugins/cogcode_tools.py` 是一个 ABI v2 单文件插件，toolset `cogcode`：
+
+| 工具 | 作用 |
+|---|---|
+| `cogcode_skeleton` | 校验 SkeletonIR；渲染 `.pyi`；返回四态 round-trip |
+| `cogcode_analyze` | 对工作区 `.py` 做 CPython 事实包（明确 `cpython_only`，不声称双提取器） |
+| `cogcode_patch_check` | 严格解析补丁、校验 preimage/写范围，在临时树应用并返回哈希；**不写工作区** |
+
+三个工具都只读、无网络、无 PG 凭据、无 DuckDB 依赖；完整双提取器与测试证据仍走 `cogcode` 库/CLI。
+
+```bash
+V24_UI_MODE=fake V24_UI_TOOLSET=cogcode python -m chainlit run v24/ui/app.py
+```
+
+`cogcode` toolset 不改变默认 `read`/`write`/`exec` 的 7/10/11 键集。
+
+## 已实现边界
+
+已通过：canonical/签名、IR/`.pyi`、认知评审/批准、两阶段编译、gnomon 快照、Sitting Duck + CPython 对账、Result Writer、严格补丁、pytest/JUnit、DuckDB 工作区、只读 SQL 网关、漂移/影响/CAS、切片 G 与切片 B。
+
+未在本环境证明：真实模型/EGM 评审质量、Linux AMD64 容器镜像、跨语言 sitting_duck 语法、跨文件动态分派、DuckDB 自定义 grammar。任何未知都保持 `unknown`/`unresolved`，不补全。
