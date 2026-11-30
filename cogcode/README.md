@@ -18,6 +18,7 @@ CognitionCandidate → DesignCandidate → SkeletonIR/.pyi
 cd cogcode
 uv sync
 uv run python run_checks.py          # 全部 gate；退出码 0 = 全过
+uv run python tests/unit/test_context.py
 uv run python tests/slices/test_slice_g.py
 ```
 
@@ -37,6 +38,7 @@ uv run python tests/slices/test_slice_g.py
 | `codegen/` | 严格 unified diff、preimage/postimage、写范围、隔离工作区应用 |
 | `verification/` | 固定 pytest runner、JUnit 映射、契约证据、Verification Writer |
 | `alignment/` | 三级漂移、强关系 BFS、AlignmentPlan、CAS 发布 |
+| `context/` | （C1）Selection/Codemap/CognitionCard/ContextPack、canonical hash、content-addressed CAS store |
 | `workspace/` | DuckDB `analyzed_ready` DDL、视图/表宏、内容校验和、原子构建 |
 | `gateway/` | 单条只读 SQL、对象 allowlist、行/字节上限、审计回执 |
 | `storage/` | PG 连接/事务/幂等命令、不可变修订、迁移 runner |
