@@ -23,6 +23,9 @@
 | D-COG-16 | `SnapshotStore.freeze` 按 `(project_id,snapshot_hash)` 复用已有 snapshot id | 同一内容/坐标返回旧 id，而不是新随机 id | 符合幂等；审计坐标存 `external`；关闭：无 |
 | D-COG-17 | v24 插件 `cogcode_analyze` 固定使用合成 run/snapshot UUID，且明确 `cpython_only` | 输出不能直接写入 PG；状态不假装双提取器 | 工具是只读预览；完整证据走库/CLI；关闭：接入受控 host 查询/命令面 |
 | D-COG-18 | Ubuntu/Linux 外的路径大小写、Unicode 规范化未做跨平台 golden | 首版 macOS 开发环境 | 语料含 Unicode/CRLF；关闭：Linux CI 加 golden |
+| D-COG-19 | 真实 V24 会话使用 `ScriptedUiAdapter`，不是真实 provider；gate 不持有 key、不开 socket | 只证明 host/dispatch/pin/journal/恢复，不证明真实模型行为 | 已有 `v24/ui/test_cogcode_session.py` 47 checks；关闭：按 AGENTS 的受控 real smoke 入口另跑 |
+| D-COG-20 | `test_cogcode_session.py` 在 `setup_db()` 内部把 helper 的 `uv run python` 替换为 `sys.executable`（根 `uv` 因缺 wheel 失败） | 这是 gate 的环境适配，不改变生产布局 | 已在脚本内 patch；关闭：根依赖修复后删除 patch |
+| D-COG-21 | `cogcode` toolset 只含 6 个键（3 个 cogcode + read/read_file/file_search），不是全部 Pi/RP 读取工具 | 为容纳 8 KiB legacy body 上限；10 工具 descriptor 约 10.3 KiB | 需要完整读取面时另设 toolset；关闭：提升 body 上限或压缩 descriptor |
 
 ## 已接受但不阻塞的残余风险
 

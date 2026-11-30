@@ -84,7 +84,7 @@ def test_catalog():
     equal(len(catalog._TOOLSETS["read"]), 7)
     equal(len(catalog._TOOLSETS["write"]), 10)
     equal(len(catalog._TOOLSETS["exec"]), 11)
-    equal(len(catalog._TOOLSETS["cogcode"]), 10)
+    equal(len(catalog._TOOLSETS["cogcode"]), 6)
     with tempfile.TemporaryDirectory() as temp:
         env = SimpleNamespace(workspace_root=Path(temp),
                               spill_root=Path(temp),

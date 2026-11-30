@@ -62,6 +62,7 @@ load_migrations(conn)
 ```bash
 uv run --project cogcode python cogcode/run_checks.py
 python3 v24/ui/test_cogcode_tools.py
+v24/ui/.venv/bin/python v24/ui/test_cogcode_session.py
 ./.venv/bin/python v24/s13/test_contracts.py
 ```
 
@@ -82,6 +83,20 @@ P0/P1 证据与偏差见：
 | `cogcode_patch_check` | 严格解析补丁、校验 preimage/写范围，在临时树应用并返回哈希；**不写工作区** |
 
 三个工具都只读、无网络、无 PG 凭据、无 DuckDB 依赖；完整双提取器与测试证据仍走 `cogcode` 库/CLI。
+
+`cogcode` toolset 的完整键集是 6 个：`cogcode_skeleton`、`cogcode_analyze`、`cogcode_patch_check`、`read`、`read_file`、`file_search`。这是为了在 8 KiB legacy body 上限内保留实际可用的读取面；需要更多 Pi/RP 读取工具时另开 toolset，而不是把 10–11 个工具塞进同一个 body。
+
+### 真实 AgentRuntime 会话证据
+
+`v24/ui/test_cogcode_session.py` 不是直接 spawn 插件，而是：
+
+1. 用 `setup_db()` 建真实 PostgreSQL v24 环境；
+2. `AgentRuntime` 安装 `cogcode` family，`start_run` 产生 6 个 pin；
+3. 脚本化 provider 发出 `cogcode_skeleton` / `cogcode_analyze` 两次 tool call；
+4. `HostWorker` 真实 claim、`PluginDispatcher` spawn 插件子进程、journal 写 `dispatch_started`/`dispatch_finished`、SQL 结算；
+5. 第二个 scope 在 `dispatch_started` 后崩溃，租约到期后恢复为 `unknown`，run `blocked_unknown`，工具不重跑。
+
+实测结果：`[passed] v24 cogcode session; checks=47`（`pins=6; provider_calls=3; effects=5; tools=2`）。
 
 ```bash
 V24_UI_MODE=fake V24_UI_TOOLSET=cogcode python -m chainlit run v24/ui/app.py

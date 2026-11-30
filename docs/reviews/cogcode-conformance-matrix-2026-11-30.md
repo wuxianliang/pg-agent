@@ -80,9 +80,19 @@ v24 集成：
 ```bash
 python3 v24/ui/test_cogcode_tools.py
 # [passed] v24 cogcode tools; checks=45
+v24/ui/.venv/bin/python v24/ui/test_cogcode_session.py
+# [passed] v24 cogcode session; checks=47
 ./.venv/bin/python v24/s13/test_contracts.py
 # [passed] W1 contract inventory; suites=10; cases=71; ...
 ```
+
+真实会话 gate 使用 `AgentRuntime` + PostgreSQL + `HostWorker` + `PluginDispatcher`，脚本化 provider 实际调用 `cogcode_skeleton` 与 `cogcode_analyze`。它验证：
+
+- run pins 恰好 6 个键（3 个 cogcode + read/read_file/file_search）；
+- 3 次 provider 调用的 `tools` 投影与 pin 集合逐键一致；
+- 2 个 tool effect 均为 `succeeded`，journal 有配对的 `dispatch_started`/`dispatch_finished`；
+- 崩溃窗口（`dispatch_started` 之后）租约到期后恢复为 `unknown`，run 为 `blocked_unknown`，工具不重跑；
+- journal 磁盘记录与内存记录一致，事件词汇属于封闭集合。
 
 ## 4. 未纳入 PASS 的项
 
