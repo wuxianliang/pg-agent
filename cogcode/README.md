@@ -20,6 +20,7 @@ uv sync
 uv run python run_checks.py          # 全部 gate；退出码 0 = 全过
 uv run python tests/unit/test_context.py
 uv run python tests/unit/test_context_codemap.py
+uv run python tests/unit/test_context_cognition.py
 # v24 UI:
 v24/ui/.venv/bin/python v24/ui/test_context_tools.py
 v24/ui/.venv/bin/python v24/ui/test_cogcode_session.py

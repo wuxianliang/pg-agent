@@ -174,6 +174,39 @@ def test_codemap_and_context():
         check("def f" in value_of(payload)["prompt"])
 
 
+def test_cognition_render():
+    with tempfile.TemporaryDirectory() as temp:
+        root, context = _workspace(temp)
+        invoke(frame("manage_selection", {
+            "op": "set", "paths": ["src/a.py"]}), root, context)
+        (context / "cognition.json").write_text(json.dumps({
+            "project_id": "11111111-1111-4111-8111-111111111111",
+            "cards": [
+                {"card_id": "active:1", "kind": "cognition_node",
+                 "title": "Priority", "status": "active",
+                 "summary": "blocked tasks rank lower", "token_estimate": 5,
+                 "priority": 60},
+                {"card_id": "fail:1", "kind": "verification_failure",
+                 "title": "test_priority", "status": "fail",
+                 "summary": "assertion failed", "token_estimate": 5,
+                 "priority": 95},
+            ],
+            "source_hashes": {}}, ensure_ascii=False))
+        code, payload = invoke(frame("workspace_context", {
+            "include": ["prompt", "cognition", "tokens"]}), root, context)
+        equal(code, 0)
+        value = value_of(payload)
+        equal(len(value["cognition"]), 2)
+        check("test_priority" in value["prompt"])
+        check("Priority" in value["prompt"])
+        # A tiny budget omits cards with an explicit reason.
+        code, payload = invoke(frame("workspace_context", {
+            "include": ["cognition"], "max_tokens": 2}), root, context)
+        equal(code, 0)
+        value = value_of(payload)
+        check(value["omitted"], value)
+
+
 def test_guards():
     with tempfile.TemporaryDirectory() as temp:
         root, context = _workspace(temp)
@@ -217,6 +250,7 @@ def main() -> int:
     for name, fn in [("catalog", test_catalog),
                      ("selection_ops", test_selection_ops),
                      ("codemap_and_context", test_codemap_and_context),
+                     ("cognition_render", test_cognition_render),
                      ("guards", test_guards),
                      ("protocol", test_protocol)]:
         case(name, fn)

@@ -29,6 +29,7 @@ GATES = (
     "tests/unit/test_bundle.py",
     "tests/unit/test_context.py",
     "tests/unit/test_context_codemap.py",
+    "tests/unit/test_context_cognition.py",
     "tests/integration/test_workspace_gateway.py",
     "tests/integration/test_sitting_duck.py",
     "tests/integration/test_migrations.py",

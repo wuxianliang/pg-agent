@@ -562,6 +562,24 @@ def _load_codemap(ctx: Path, selection) -> dict | None:
     return codemap if isinstance(codemap, dict) else None
 
 
+def _load_cards(ctx: Path):
+    _install_import_path()
+    from cogcode.context.model import CognitionCard
+    raw = _read_json(ctx / "cognition.json")
+    if isinstance(raw, dict):
+        raw = raw.get("cards", [])
+    if not isinstance(raw, list):
+        return []
+    cards = []
+    for item in raw:
+        if isinstance(item, dict):
+            try:
+                cards.append(CognitionCard(**item))
+            except Exception:
+                continue
+    return cards
+
+
 def workspace_context(args) -> dict:
     _args(args, ("include", "max_tokens", "context_id"))
     root = _workspace()
@@ -581,10 +599,14 @@ def workspace_context(args) -> dict:
             codemap = None
     summary = _summary(root, selection, "summary")
     parts = []
-    if "cognition" in include:
-        cards = _read_json(ctx / "cognition.json") or []
-        if isinstance(cards, list):
-            parts.append("## Cognition cards\n" + json.dumps(cards, ensure_ascii=False))
+    cards = _load_cards(ctx)
+    omitted = []
+    if "cognition" in include and cards:
+        from cogcode.context.cognition import rank_cards, render_cards
+        selected, omitted = rank_cards(
+            cards, paths=[entry.path for entry in selection.entries],
+            token_budget=max(1, int(args.get("max_tokens", 6000)) // 2))
+        parts.append(render_cards(selected))
     if "selection" in include:
         parts.append("## Selection\n" + json.dumps(summary["entries"], ensure_ascii=False))
     if "code" in include and isinstance(codemap, dict):
@@ -615,7 +637,8 @@ def workspace_context(args) -> dict:
         "codemap_digest": (codemap or {}).get("codemap_digest"),
         "stale": any("error" in entry for entry in summary["entries"]),
         "included": include,
-        "omitted": [],
+        "omitted": omitted,
+        "cognition": [card.to_dict() for card in cards],
         "token_estimate": tokens,
         "prompt": prompt,
         "selection": summary,
