@@ -98,6 +98,26 @@ P0/P1 证据与偏差见：
 
 实测结果：`[passed] v24 cogcode session; checks=47`（`pins=6; provider_calls=3; effects=5; tools=2`）。
 
+### 真实 LiteLLM / step-5-preview 探针
+
+用真实 `step-5-preview` 模型（StepFun OpenAI-compatible endpoint，经 LiteLLM）跑同一套 `cogcode` 工具：
+
+```bash
+STEPFUN_API_KEY=... STEPFUN_CODING_PLAN_API=... \
+  ./.venv/bin/python v24/ui/litellm_session.py --real-provider-smoke
+```
+
+两次实测均返回：
+
+```json
+{"ok": true, "status": "completed", "final_text": "done", "pins": 6,
+ "provider_calls": 3, "tool_keys": ["cogcode_skeleton", "cogcode_analyze"],
+ "skeleton_status": "pass", "analysis_mode": "cpython_only",
+ "tool_effects": 2, "effect_count": 5, "dispatch_pairs": 8}
+```
+
+这是**受控探针，不是 gate**：它证明真实模型能经 host dispatch 调用两个工具并拿到正确结果，不证明真实模型在开放任务上的质量，也不替代确定性切片。`v24/ui/test_litellm_adapter.py` 用 fake completion 覆盖 adapter 的 build/send/interpret，30 checks，不联网。
+
 ```bash
 V24_UI_MODE=fake V24_UI_TOOLSET=cogcode python -m chainlit run v24/ui/app.py
 ```

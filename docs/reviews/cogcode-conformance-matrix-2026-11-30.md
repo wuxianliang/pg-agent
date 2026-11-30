@@ -84,6 +84,9 @@ v24/ui/.venv/bin/python v24/ui/test_cogcode_session.py
 # [passed] v24 cogcode session; checks=47
 ./.venv/bin/python v24/s13/test_contracts.py
 # [passed] W1 contract inventory; suites=10; cases=71; ...
+
+./.venv/bin/python v24/ui/test_litellm_adapter.py
+# [passed] v24 LiteLLM adapter; checks=30
 ```
 
 真实会话 gate 使用 `AgentRuntime` + PostgreSQL + `HostWorker` + `PluginDispatcher`，脚本化 provider 实际调用 `cogcode_skeleton` 与 `cogcode_analyze`。它验证：
