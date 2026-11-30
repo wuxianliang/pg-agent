@@ -98,6 +98,31 @@ P0/P1 证据与偏差见：
 
 实测结果：`[passed] v24 cogcode session; checks=47`（`pins=6; provider_calls=3; effects=5; tools=2`）。
 
+### 并列的数据分析工具 `cogcode_data`
+
+[v24/ui/plugins/cogcode_data_tools.py](v24/ui/plugins/cogcode_data_tools.py) 是从会话 `session-2b4aba59-976b-4109-ac80-40f5d45406e6` 的 `workbench_plugin` `duck_data` 处理器移植的 ABI v2 family，和代码工具并列：
+
+| 工具 | 作用 |
+|---|---|
+| `cogcode_data_register` | 从 `range(...)` 或工作区 CSV/Parquet/JSON 建 run-scoped DuckDB 表 |
+| `cogcode_data_query` | 单条只读 SELECT；可用 `view` 把结果固化为 `wb.<view>` 供后续链式查询 |
+| `cogcode_data_list` | 列出 run 的 `main`/`wb` 表和视图 |
+
+`cogcode_data` toolset 是 6 个键（3 个数据工具 + `read`/`read_file`/`file_search`），和 `cogcode` 代码 toolset 并列；workspace 只读，run 数据库落在 `V24_SPILL_ROOT/cogcode-data`，查询连接 `enable_external_access=false`。没有移植 PG 快照入口：当前 v24 工具进程不持有 PG 凭据，任意 `pg_uri` 会把数据库网络面暴露给模型。
+
+```bash
+v24/ui/.venv/bin/python v24/ui/test_cogcode_data_tools.py
+# [passed] v24 cogcode data tools; checks=53
+
+zsh -ic 'v24/ui/.venv/bin/python v24/ui/litellm_session.py --real-provider-smoke --toolset cogcode_data'
+# {"ok":true,"toolset":"cogcode_data","status":"completed","pins":6,
+#  "provider_calls":4,"tool_keys":["cogcode_data_register","cogcode_data_query","cogcode_data_list"],
+#  "data_register_rows":5,"data_query_rows":[[5]],"data_list_names":["cnt","src"],
+#  "tool_effects":3,"effect_count":7,"dispatch_pairs":10,"final_text":"done"}
+```
+
+两次真实 step-5-preview 数据会话均成功；`test_cogcode_session.py` 的数据分支用脚本化 provider 覆盖 host dispatch、pins、journal 配对和 DuckDB run 隔离（总 73 checks）。
+
 ### 真实 LiteLLM / step-5-preview 探针
 
 用真实 `step-5-preview` 模型（StepFun OpenAI-compatible endpoint，经 LiteLLM）跑同一套 `cogcode` 工具：

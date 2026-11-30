@@ -131,6 +131,7 @@ _TOOLSETS = {
     "write": frozenset({"read", "grep", "find", "ls", "read_file", "file_search", "get_file_tree", "write", "edit", "apply_edits"}),
     "exec": frozenset({"read", "grep", "find", "ls", "read_file", "file_search", "get_file_tree", "write", "edit", "apply_edits", "bash"}),
     "cogcode": frozenset({"read", "read_file", "file_search", "cogcode_skeleton", "cogcode_analyze", "cogcode_patch_check"}),
+    "cogcode_data": frozenset({"read", "read_file", "file_search", "cogcode_data_register", "cogcode_data_query", "cogcode_data_list"}),
 }
 
 

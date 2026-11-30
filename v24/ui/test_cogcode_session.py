@@ -283,6 +283,82 @@ def test_session(db, work) -> None:
     return env
 
 
+def test_data_session(db, work) -> None:
+    env = _temp_env(db, work)
+    (env.workspace_root / "data").mkdir()
+    (env.workspace_root / "data" / "sales.csv").write_text(
+        "id,amount\n1,10\n2,20\n3,30\n")
+    adapter = ScriptedUiAdapter([
+        {"kind": "tool", "id": "d_reg", "key": "cogcode_data_register",
+         "args": {"run_id": "d1", "source": "range(5)", "view": "src"}},
+        {"kind": "tool", "id": "d_q", "key": "cogcode_data_query",
+         "args": {"run_id": "d1", "sql": "SELECT count(*) AS n FROM src",
+                  "view": "cnt"}},
+        {"kind": "tool", "id": "d_list", "key": "cogcode_data_list",
+         "args": {"run_id": "d1"}},
+        {"kind": "final", "text": "data done"},
+    ])
+    adapter.body_byte_ceiling = catalog.LEGACY_UI_LIMITS.body_byte_ceiling
+    previous = os.environ.get("V24_SPILL_ROOT")
+    os.environ["V24_SPILL_ROOT"] = str(env.spill_root)
+    rt = AgentRuntime(env, mode="fake", adapter=adapter)
+    try:
+        realm = "cogcode-data-" + uuid.uuid4().hex[:8]
+        scope = rt.create_scope(realm)
+        families = rt._families(scope, "cogcode_data")
+        equal([family.identity for family in families],
+              ["v24.ui.cogcode_data_tools", "v24.ui.pi_tools",
+               "v24.ui.rp_tools"])
+        rt.install_tools(scope, families)
+        run, _ = rt.start_run(
+            scope, rt.fiber_for(scope, "v24.ui.pi_tools"),
+            [{"role": "user", "content": "analyze data"}],
+            toolset="cogcode_data",
+            key="cogcode-data-" + uuid.uuid4().hex)
+        pins = rt.db.host_run_pins(run, None, 64).get("items", [])
+        expected = set(catalog.toolset_keys("cogcode_data", families))
+        equal(len(expected), 6)
+        equal({item["key"] for item in pins}, expected)
+        timeline = []
+        report = rt.drive(scope, on_effect=timeline.append)
+        equal(report.status, "completed")
+        equal(report.final_text, "data done")
+        tools = [e for e in timeline if e.get("kind") == "tool_call"]
+        equal(len(tools), 3)
+        equal(len(timeline), 7)
+        parsed = {}
+        for effect in tools:
+            key = (effect.get("request") or {}).get("key")
+            output = _effect_output(effect)
+            parsed[key] = json.loads(output) if output else {}
+            equal(effect.get("status"), "succeeded")
+        equal(parsed["cogcode_data_register"]["row_count"], 5)
+        equal(parsed["cogcode_data_query"]["rows"], [[5]])
+        equal(parsed["cogcode_data_query"]["view"], "wb.cnt")
+        names = {row[1] for row in parsed["cogcode_data_list"]["rows"]}
+        check({"src", "cnt"} <= names)
+        rows = [json.loads(line) for line in
+                env.journal_path.read_text().splitlines()]
+        starts = [row for row in rows if row["event_type"] == "dispatch_started"]
+        finishes = [row for row in rows if row["event_type"] == "dispatch_finished"]
+        equal(len(starts), len(finishes))
+        check(len(starts) >= 3)
+        for start in starts:
+            matches = [row for row in finishes
+                       if row["effect_id"] == start["effect_id"]
+                       and row["claim"] == start["claim"]]
+            equal(len(matches), 1)
+        print(f"[case] data session: pins={len(pins)}; tools={len(tools)}; "
+              f"effects={len(timeline)}; register_rows="
+              f"{parsed['cogcode_data_register']['row_count']}", flush=True)
+    finally:
+        if previous is None:
+            os.environ.pop("V24_SPILL_ROOT", None)
+        else:
+            os.environ["V24_SPILL_ROOT"] = previous
+        rt.close()
+
+
 def main() -> int:
     real_popen = setup_module.subprocess.Popen
     with patch.object(setup_module.subprocess, "Popen",
@@ -291,6 +367,9 @@ def main() -> int:
                 prefix="v24-cogcode-session-") as temp:
             work = Path(temp)
             case("live_session_and_recovery", lambda: test_session(db, work))
+            data_work = work / "data-case"
+            data_work.mkdir(mode=0o700)
+            case("data_session", lambda: test_data_session(db, data_work))
     if FAILED:
         print(f"[failed] v24 cogcode session; checks={CHECKS}; "
               f"failed={len(FAILED)}: {', '.join(FAILED)}")

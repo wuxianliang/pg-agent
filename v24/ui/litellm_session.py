@@ -54,6 +54,17 @@ def prioritize(*, now: int) -> int:
     return now + 1
 '''
 
+DATA_PROMPT = (
+    "You are testing three read-only data-analysis tools. "
+    "First call cogcode_data_register exactly once with run_id \"smoke\", "
+    "source \"range(5)\" and view \"src\". Then call cogcode_data_query "
+    "exactly once with run_id \"smoke\", sql "
+    "\"SELECT count(*) AS n FROM src\" and view \"cnt\". Then call "
+    "cogcode_data_list exactly once with run_id \"smoke\". Do not call any "
+    "other tool. After all three tools return, answer with the single word "
+    "\"done\"."
+)
+
 PROMPT = (
     "You are testing two read-only tools. "
     "First call cogcode_skeleton exactly once with this JSON object as `ir`: "
@@ -99,28 +110,38 @@ def _env(db, work: Path):
     })()
 
 
-def _run(db, work: Path, *, model: str, api_base: str, api_key: str) -> dict:
+def _run(db, work: Path, *, model: str, api_base: str, api_key: str,
+         toolset: str = "cogcode") -> dict:
     from v24.host.litellm_provider import LiteLLMAdapter
     from v24.host.tool_results import join_content
     from v24.ui import catalog
     from v24.ui.control import AgentRuntime
 
     env = _env(db, work)
-    (env.workspace_root / "src" / "task_system").mkdir(parents=True)
-    (env.workspace_root / "src" / "task_system" / "priority.py").write_text(
-        SOURCE, encoding="utf-8")
+    if toolset == "cogcode_data":
+        (env.workspace_root / "data").mkdir(parents=True)
+        (env.workspace_root / "data" / "sales.csv").write_text(
+            "id,amount\n1,10\n2,20\n3,30\n", encoding="utf-8")
+        prompt = DATA_PROMPT
+    else:
+        (env.workspace_root / "src" / "task_system").mkdir(parents=True)
+        (env.workspace_root / "src" / "task_system" / "priority.py").write_text(
+            SOURCE, encoding="utf-8")
+        prompt = PROMPT
     adapter = LiteLLMAdapter(
         model=model, api_base=api_base, api_key=api_key, timeout_s=180.0,
         body_byte_ceiling=catalog.REAL_UI_LIMITS.body_byte_ceiling)
     rt = AgentRuntime(env, mode="real", adapter=adapter)
+    previous_spill = os.environ.get("V24_SPILL_ROOT")
     try:
         realm = "litellm-" + uuid.uuid4().hex[:8]
         scope = rt.create_scope(realm)
-        families = catalog.families(realm, "cogcode")
+        os.environ["V24_SPILL_ROOT"] = str(env.spill_root)
+        families = catalog.families(realm, toolset)
         rt.install_tools(scope, families)
         run, _ = rt.start_run(
             scope, rt.fiber_for(scope, "v24.ui.pi_tools"),
-            [{"role": "user", "content": PROMPT}], toolset="cogcode",
+            [{"role": "user", "content": prompt}], toolset=toolset,
             budget={"steps": 8, "tool_calls": 4, "tokens": 30000,
                     "wall_ms": 300000},
             key="litellm-smoke-" + uuid.uuid4().hex)
@@ -130,7 +151,7 @@ def _run(db, work: Path, *, model: str, api_base: str, api_key: str) -> dict:
         tools = [effect for effect in timeline
                  if effect.get("kind") == "tool_call"]
         keys = []
-        statuses = {}
+        parsed_by_key = {}
         for effect in tools:
             request = effect.get("request") or {}
             key = request.get("key")
@@ -143,22 +164,40 @@ def _run(db, work: Path, *, model: str, api_base: str, api_key: str) -> dict:
                 parsed = json.loads(text) if text else {}
             except (TypeError, json.JSONDecodeError):
                 parsed = {}
-            statuses[key] = (parsed.get("status")
-                             if key == "cogcode_skeleton"
-                             else parsed.get("mode")
-                             if key == "cogcode_analyze" else None)
+            parsed_by_key[key] = parsed
         dispatch = [row for row in rt.journal.records
                     if row.get("event_type") == "dispatch_started"]
-        summary_ok = (report.status == "completed"
-                   and report.final_text == "done"
-                   and "cogcode_skeleton" in keys
-                   and "cogcode_analyze" in keys
-                   and statuses.get("cogcode_skeleton") == "pass"
-                   and statuses.get("cogcode_analyze") == "cpython_only"
-                   and all(effect.get("status") == "succeeded"
-                           for effect in tools))
+        registered = parsed_by_key.get("cogcode_data_register") or {}
+        queried = parsed_by_key.get("cogcode_data_query") or {}
+        listed = parsed_by_key.get("cogcode_data_list") or {}
+        list_names = {row[1] for row in (listed.get("rows") or [])
+                      if isinstance(row, list) and len(row) > 1}
+        if toolset == "cogcode_data":
+            summary_ok = (report.status == "completed"
+                          and report.final_text == "done"
+                          and {"cogcode_data_register",
+                               "cogcode_data_query",
+                               "cogcode_data_list"} <= set(keys)
+                          and registered.get("row_count") == 5
+                          and queried.get("rows") == [[5]]
+                          and queried.get("view") == "wb.cnt"
+                          and {"src", "cnt"} <= list_names
+                          and all(effect.get("status") == "succeeded"
+                                  for effect in tools))
+        else:
+            summary_ok = (report.status == "completed"
+                          and report.final_text == "done"
+                          and "cogcode_skeleton" in keys
+                          and "cogcode_analyze" in keys
+                          and (parsed_by_key.get("cogcode_skeleton") or {}).get(
+                              "status") == "pass"
+                          and (parsed_by_key.get("cogcode_analyze") or {}).get(
+                              "mode") == "cpython_only"
+                          and all(effect.get("status") == "succeeded"
+                                  for effect in tools))
         summary = {
             "ok": summary_ok,
+            "toolset": toolset,
             "status": report.status,
             "final_text": report.final_text,
             "pins": len(pins),
@@ -167,8 +206,13 @@ def _run(db, work: Path, *, model: str, api_base: str, api_key: str) -> dict:
                                   and row.get("payload", {}).get("kind")
                                   == "model_call"),
             "tool_keys": keys,
-            "skeleton_status": statuses.get("cogcode_skeleton"),
-            "analysis_mode": statuses.get("cogcode_analyze"),
+            "skeleton_status": (parsed_by_key.get("cogcode_skeleton") or {}).get(
+                "status") if toolset != "cogcode_data" else None,
+            "analysis_mode": (parsed_by_key.get("cogcode_analyze") or {}).get(
+                "mode") if toolset != "cogcode_data" else None,
+            "data_register_rows": registered.get("row_count"),
+            "data_query_rows": queried.get("rows"),
+            "data_list_names": sorted(list_names),
             "tool_effects": len(tools),
             "effect_count": len(timeline),
             "dispatch_pairs": len(dispatch),
@@ -177,12 +221,18 @@ def _run(db, work: Path, *, model: str, api_base: str, api_key: str) -> dict:
         }
         return summary
     finally:
+        if previous_spill is None:
+            os.environ.pop("V24_SPILL_ROOT", None)
+        else:
+            os.environ["V24_SPILL_ROOT"] = previous_spill
         rt.close()
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--real-provider-smoke", action="store_true")
+    parser.add_argument("--toolset", choices=("cogcode", "cogcode_data"),
+                        default="cogcode")
     args = parser.parse_args(argv)
     if not args.real_provider_smoke:
         print("not_requested")
@@ -201,7 +251,7 @@ def main(argv=None) -> int:
                           _popen_without_uv(real_popen)):
             with setup_module.setup_db() as db:
                 summary = _run(db, work, model=model, api_base=api_base,
-                               api_key=api_key)
+                               api_key=api_key, toolset=args.toolset)
     finally:
         # Keep the private journal/workspace only when the smoke failed.
         if summary is not None and summary.get("ok"):

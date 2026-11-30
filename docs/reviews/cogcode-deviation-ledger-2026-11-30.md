@@ -29,6 +29,10 @@
 | D-COG-22 | step-5-preview 不返回 DeepSeek 风格的 `reasoning_content`；LiteLLM adapter 在续轮历史中补空字符串 | 只影响 LiteLLM adapter；DeepSeek 的 reasoning 校验不变 | `test_litellm_adapter.py` 覆盖；关闭：上游返回 reasoning 后保留原值 |
 | D-COG-23 | `v24/ui/litellm_session.py` 是新增的受控 provider 探针入口，不是默认 UI 路径 | 需要显式 `--real-provider-smoke` 与 StepFun 凭据；已加入 AGENTS 受控入口列表 | 不进入 `test_*.py` 网络路径；关闭：如需长期使用，并入 `v24/ui/real.py` 的 provider 选项 |
 | D-COG-24 | 真实探针只跑两次固定 prompt，未做失败率、长历史、并发和真实仓库 | 不能据此声称生产可用或模型质量 | 结论只写“可调用/可返回”；关闭：扩大样本与故障注入 |
+| D-COG-25 | 数据工具只移植 `workbench_plugin/duck_data` 的 register/query/list，不含 PG 快照、preview/columns/show_create/drop | 与 session 的 7 工具面不全等；但保留了 PG+DuckDB 分析的核心 | 当前 v24 工具进程不持有 PG 凭据，故不暴露任意 pg_uri；关闭：由 host 注入受控只读快照 URI 再补 PG ingress |
+| D-COG-26 | 数据工具用 DuckDB 2.0.1（UI venv），但没有加载会话的 infinisql 扩展 | 不支持 `INTO`/`SAVE`/`SHOW VIEWS` 语法；使用标准 DuckDB SELECT | 与当前 `cogcode` 的“不依赖自定义扩展”一致；关闭：把扩展作为独立 bundle 签名加载 |
+| D-COG-27 | `cogcode_data` 是独立 toolset，不并入 `cogcode` code toolset | 两套工具各 6 键、各约 6.3–6.5 KiB，无法在 8 KiB body 内合并 | 这是“并列”而非“同一 body”；关闭：提升 body 上限或做动态工具路由 |
+| D-COG-28 | 数据 run 数据库落在 `V24_SPILL_ROOT/cogcode-data`，没有 TTL/清理任务 | 临时文件会累积 | 文件名含 workspace+run_id 摘要，0700；关闭：加 host 侧 sweep |
 
 ## 已接受但不阻塞的残余风险
 
