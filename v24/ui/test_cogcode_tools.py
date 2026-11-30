@@ -11,7 +11,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
-for item in (str(ROOT), str(ROOT / "src")):
+for item in (str(ROOT), str(ROOT / "src"), str(ROOT / "cogcode" / "src")):
     if item not in sys.path:
         sys.path.insert(0, item)
 
@@ -54,10 +54,12 @@ def frame(tool, args, operation="invoke", reservation="v24:invoke:test"):
             "args": args, **({"tool": tool} if tool else {})}
 
 
-def invoke(frame_value, workspace: Path):
+def invoke(frame_value, workspace: Path, context: Path | None = None):
     env = {key: os.environ[key] for key in ("PATH", "HOME", "LANG", "LC_ALL")
            if key in os.environ}
     env["V24_WORKSPACE_ROOT"] = str(workspace)
+    if context is not None:
+        env["V24_CONTEXT_ROOT"] = str(context)
     completed = subprocess.run(
         [sys.executable, str(PLUGIN), "serve"],
         input=(json.dumps(frame_value, ensure_ascii=False) + "\n").encode(),
@@ -163,6 +165,38 @@ def test_analyze():
         equal(payload2["error"]["code"], "invalid_arguments")
 
 
+def test_selection_integration():
+    import json
+    from cogcode.context.model import Selection, SelectionEntry
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp) / "ws"
+        context = Path(temp) / "context"
+        (root / "src").mkdir(parents=True)
+        context.mkdir(mode=0o700)
+        source = root / "src" / "m.py"
+        source.write_text("def selected() -> int:\n    return 1\n")
+        selection = Selection(entries=(
+            SelectionEntry("src/m.py", blob_sha256=sha(source.read_bytes())),))
+        (context / "selection.json").write_text(
+            json.dumps(selection.to_dict(), ensure_ascii=False))
+        code, payload = invoke(frame("cogcode_analyze", {}), root, context)
+        equal(code, 0)
+        value = value_of(payload)
+        equal(value["files"][0]["path"], "src/m.py")
+        check(value["context_digest"] == selection.digest)
+        # Stale selection digest is refused before any patch work.
+        args = {
+            "patch": "--- a/src/m.py\n+++ b/src/m.py\n@@ -1 +1 @@\n"
+                     "-def selected() -> int:\n+def selected() -> int:\n",
+            "expected_files": [{"path": "src/m.py"}],
+            "write_scope": ["src/m.py"],
+            "expected_selection_digest": "0" * 64,
+        }
+        code, payload = invoke(frame("cogcode_patch_check", args), root, context)
+        equal(code, 3)
+        equal(payload["error"]["code"], "context_conflict")
+
+
 def test_patch_check():
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
@@ -229,6 +263,7 @@ def main() -> int:
     case("skeleton", test_skeleton)
     case("analyze", test_analyze)
     case("patch_check", test_patch_check)
+    case("selection_integration", test_selection_integration)
     case("protocol", test_protocol)
     if FAILED:
         print(f"[failed] v24 cogcode tools; checks={CHECKS}; "

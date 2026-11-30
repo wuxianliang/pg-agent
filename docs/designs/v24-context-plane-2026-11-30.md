@@ -579,7 +579,7 @@ v24/ui/context.py
 | C2 | codemap builder：CPython + Sitting Duck/duck_block_utils（**已实施**） | `tests/unit/test_context_codemap.py`（14 checks） |
 | C3 | 三个 context 工具 + toolset + catalog（**已实施**） | `tests/unit/test_context.py`、`v24/ui/test_context_tools.py`（52 checks）、`test_cogcode_session.py` context branch（101 checks） |
 | C4 | cognition cards + 排序/预算 + 渲染（**已实施**） | `tests/unit/test_context_cognition.py`（5 checks）；`test_context_tools.py` cognition_render |
-| C5 | 代码工具接入（use_selection / expected_selection_digest） | 回归 + `test_context_session` |
+| C5 | 代码工具接入（`cogcode_analyze` 默认 selection；patch `expected_selection_digest`）（**已实施**） | `v24/ui/test_cogcode_tools.py` 50 checks |
 | C6 | 数据 context（schema cards/sample/dataset digest）；可选 PG context 表 | `test_context_data` + 迁移测试 |
 | C7 | 真实 provider probe + 文档/偏差台账 | 两次真实会话（非 gate） |
 
@@ -593,6 +593,7 @@ C1 实施记录（2026-11-30）：
 - C2 新增 `cogcode/src/cogcode/context/codemap.py`：CPython 精确符号 + Sitting Duck 其他语言 + `duck_block_utils` 渲染；`codemap.duckdb` 含 `code_files/code_symbols/code_edges/code_blocks`；`open_index` 只读且关闭外部访问；`test_context_codemap.py` 14 checks；全套 26 gates 通过。
 - C3 新增 `v24/ui/plugins/context_tools.py`：`manage_selection`/`get_code_structure`/`workspace_context`，toolset `cogcode_context` 6 键；context root 文件 CAS、stale、路径守卫；`test_context_tools.py` 52 checks；`test_cogcode_session.py` 新增 context session（pins=6、3 tools、7 effects），总 101 checks。
 - C4 新增 `cogcode/src/cogcode/context/cognition.py`：从 `cogcode` schema 读取 cognition/design/skeleton/snapshot/analysis/verification/alignment，生成带 source_revision/source_hash 的卡片；`rank_cards` 按 status/path/query/token budget 选择；`workspace_context` 已使用该排序（58 checks）。PG 集成测试 `test_context_cognition.py` 5 checks；全套 27 gates 通过。
+- C5 `cogcode_analyze` 的 `paths` 可省略并默认 context selection；返回 `context_digest`；`cogcode_patch_check` 支持 `expected_selection_digest`，旧选择在打补丁前拒绝。`test_cogcode_tools.py` 50 checks。
 
 完成标准：
 

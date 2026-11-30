@@ -209,6 +209,33 @@ def _install_import_path() -> None:
             sys.path.insert(0, item)
 
 
+def _context_root() -> Path | None:
+    value = os.environ.get("V24_CONTEXT_ROOT")
+    if not isinstance(value, str) or not value:
+        return None
+    path = Path(value)
+    if not path.is_absolute() or path.is_symlink() or not path.is_dir():
+        return None
+    return path
+
+
+def _selection() -> tuple[list[str], str | None]:
+    root = _context_root()
+    if root is None:
+        return [], None
+    try:
+        raw = json.loads((root / "selection.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        return [], None
+    entries = raw.get("entries") if isinstance(raw, dict) else None
+    if not isinstance(entries, list):
+        return [], None
+    paths = [item.get("path") for item in entries
+             if isinstance(item, dict) and isinstance(item.get("path"), str)]
+    digest = raw.get("digest") if isinstance(raw.get("digest"), str) else None
+    return paths, digest
+
+
 def _workspace() -> Path:
     root = os.environ.get("V24_WORKSPACE_ROOT")
     if not isinstance(root, str) or not root:
@@ -323,8 +350,13 @@ def skeleton_tool(args) -> dict:
 
 
 def analyze_tool(args) -> dict:
-    _args(args, ("paths", "include_edges"), ("paths",))
-    paths = args["paths"]
+    _args(args, ("paths", "include_edges"), ())
+    paths = args.get("paths")
+    selection_paths, selection_digest = _selection()
+    if paths is None:
+        paths = selection_paths
+        if not paths:
+            raise ToolError("selection_empty", "selection is empty")
     if type(paths) is not list or not 1 <= len(paths) <= 16:
         raise ToolError("invalid_arguments", "paths must contain 1..16 files")
     root = _workspace()
@@ -408,14 +440,21 @@ def analyze_tool(args) -> dict:
         "edges": edges[:200],
         "diagnostics": diagnostics,
         "partial": partial,
+        "context_digest": selection_digest,
     }
     return _value(_canonical(payload))
 
 
 def patch_tool(args) -> dict:
     _args(args, ("patch", "expected_files", "write_scope",
-                 "sensitive_change_approval_id"),
+                 "sensitive_change_approval_id",
+                 "expected_selection_digest"),
           ("patch", "expected_files", "write_scope"))
+    expected_selection = args.get("expected_selection_digest")
+    if expected_selection is not None:
+        _, current_selection = _selection()
+        if current_selection != expected_selection:
+            raise ToolError("context_conflict", "selection digest moved")
     _install_import_path()
     from cogcode.codegen.patch import ExpectedFile, apply_patch
     expected = []
