@@ -54,7 +54,16 @@ def prioritize(*, now: int) -> int:
     return now + 1
 '''
 
-DATA_PROMPT = (
+DATA_CONTEXT_PROMPT = (
+    "You are testing the context tools. First call manage_selection exactly "
+    "once with op \"set\", paths [\"src/task_system/priority.py\"] and mode "
+    "\"full\". Then call get_code_structure exactly once. Then call "
+    "workspace_context exactly once with include [\"prompt\", \"selection\", "
+    "\"code\", \"tokens\"]. Do not call any other tool. After all three "
+    "tools return, answer with the single word \"done\"."
+)
+
+PROMPT = (
     "You are testing three read-only data-analysis tools. "
     "First call cogcode_data_register exactly once with run_id \"smoke\", "
     "source \"range(5)\" and view \"src\". Then call cogcode_data_query "
@@ -63,6 +72,15 @@ DATA_PROMPT = (
     "cogcode_data_list exactly once with run_id \"smoke\". Do not call any "
     "other tool. After all three tools return, answer with the single word "
     "\"done\"."
+)
+
+CONTEXT_PROMPT = (
+    "You are testing the context tools. First call manage_selection exactly "
+    "once with op \"set\", paths [\"src/task_system/priority.py\"] and mode "
+    "\"full\". Then call get_code_structure exactly once. Then call "
+    "workspace_context exactly once with include [\"prompt\", \"selection\", "
+    "\"code\", \"tokens\"]. Do not call any other tool. After all three "
+    "tools return, answer with the single word \"done\"."
 )
 
 PROMPT = (
@@ -118,7 +136,12 @@ def _run(db, work: Path, *, model: str, api_base: str, api_key: str,
     from v24.ui.control import AgentRuntime
 
     env = _env(db, work)
-    if toolset == "cogcode_data":
+    if toolset == "cogcode_context":
+        (env.workspace_root / "src" / "task_system").mkdir(parents=True)
+        (env.workspace_root / "src" / "task_system" / "priority.py").write_text(
+            SOURCE, encoding="utf-8")
+        prompt = CONTEXT_PROMPT
+    elif toolset == "cogcode_data":
         (env.workspace_root / "data").mkdir(parents=True)
         (env.workspace_root / "data" / "sales.csv").write_text(
             "id,amount\n1,10\n2,20\n3,30\n", encoding="utf-8")
@@ -133,10 +156,15 @@ def _run(db, work: Path, *, model: str, api_base: str, api_key: str,
         body_byte_ceiling=catalog.REAL_UI_LIMITS.body_byte_ceiling)
     rt = AgentRuntime(env, mode="real", adapter=adapter)
     previous_spill = os.environ.get("V24_SPILL_ROOT")
+    previous_context = os.environ.get("V24_CONTEXT_ROOT")
     try:
         realm = "litellm-" + uuid.uuid4().hex[:8]
         scope = rt.create_scope(realm)
         os.environ["V24_SPILL_ROOT"] = str(env.spill_root)
+        if toolset == "cogcode_context":
+            context_root = env.data_dir / "context" / scope
+            context_root.mkdir(mode=0o700, parents=True)
+            os.environ["V24_CONTEXT_ROOT"] = str(context_root)
         families = catalog.families(realm, toolset)
         rt.install_tools(scope, families)
         run, _ = rt.start_run(
@@ -172,7 +200,23 @@ def _run(db, work: Path, *, model: str, api_base: str, api_key: str,
         listed = parsed_by_key.get("cogcode_data_list") or {}
         list_names = {row[1] for row in (listed.get("rows") or [])
                       if isinstance(row, list) and len(row) > 1}
-        if toolset == "cogcode_data":
+        if toolset == "cogcode_context":
+            selection = parsed_by_key.get("manage_selection") or {}
+            codemap = parsed_by_key.get("get_code_structure") or {}
+            view = parsed_by_key.get("workspace_context") or {}
+            summary_ok = (report.status == "completed"
+                          and report.final_text == "done"
+                          and {"manage_selection", "get_code_structure",
+                               "workspace_context"} <= set(keys)
+                          and selection.get("revision") == 2
+                          and selection.get("entry_count") == 1
+                          and any(item.get("qualname") == "prioritize"
+                                  for item in (codemap.get("symbols") or []))
+                          and isinstance(view.get("context_id"), str)
+                          and view.get("token_estimate", 0) >= 1
+                          and all(effect.get("status") == "succeeded"
+                                  for effect in tools))
+        elif toolset == "cogcode_data":
             summary_ok = (report.status == "completed"
                           and report.final_text == "done"
                           and {"cogcode_data_register",
@@ -213,6 +257,12 @@ def _run(db, work: Path, *, model: str, api_base: str, api_key: str,
             "data_register_rows": registered.get("row_count"),
             "data_query_rows": queried.get("rows"),
             "data_list_names": sorted(list_names),
+            "context_revision": (parsed_by_key.get("manage_selection") or {}).get("revision")
+            if toolset == "cogcode_context" else None,
+            "context_id": (parsed_by_key.get("workspace_context") or {}).get("context_id")
+            if toolset == "cogcode_context" else None,
+            "codemap_symbols": len((parsed_by_key.get("get_code_structure") or {}).get("symbols") or [])
+            if toolset == "cogcode_context" else None,
             "tool_effects": len(tools),
             "effect_count": len(timeline),
             "dispatch_pairs": len(dispatch),
@@ -225,13 +275,18 @@ def _run(db, work: Path, *, model: str, api_base: str, api_key: str,
             os.environ.pop("V24_SPILL_ROOT", None)
         else:
             os.environ["V24_SPILL_ROOT"] = previous_spill
+        if previous_context is None:
+            os.environ.pop("V24_CONTEXT_ROOT", None)
+        else:
+            os.environ["V24_CONTEXT_ROOT"] = previous_context
         rt.close()
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--real-provider-smoke", action="store_true")
-    parser.add_argument("--toolset", choices=("cogcode", "cogcode_data"),
+    parser.add_argument("--toolset", choices=("cogcode", "cogcode_data",
+                                               "cogcode_context"),
                         default="cogcode")
     args = parser.parse_args(argv)
     if not args.real_provider_smoke:

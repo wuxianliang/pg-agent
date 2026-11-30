@@ -448,10 +448,14 @@ def manage_selection(args) -> dict:
     ctx = _context_root()
     selection = _load_selection(ctx)
     expected = args.get("expected_revision")
+    had_selection = (ctx / "selection.json").exists()
     if op == "get":
         return _value(_summary(root, selection, args.get("view", "summary")))
     if expected is not None and expected != selection.revision:
-        raise ToolError("context_conflict", "selection revision moved")
+        if not had_selection and expected == 0:
+            pass  # an empty scope's first mutation may cite revision 0
+        else:
+            raise ToolError("context_conflict", "selection revision moved")
     mode = args.get("mode", "full")
     if mode not in ("full", "slices", "codemap_only"):
         raise ToolError("invalid_arguments", "invalid mode")
@@ -504,13 +508,12 @@ def manage_selection(args) -> dict:
 
 def _selection_for_paths(root: Path, selection, paths):
     _install_import_path()
-    from cogcode.context.model import Selection
+    from cogcode.context.model import Selection, SelectionEntry
     if not paths:
         return selection
     entries = []
     for path in paths:
-        raw = _safe_file(root, path).read_bytes()
-        entries.append(_entry(root, path, "full", []))
+        entries.append(SelectionEntry.from_dict(_entry(root, path, "full", [])))
     return Selection(revision=selection.revision, entries=tuple(entries))
 
 
