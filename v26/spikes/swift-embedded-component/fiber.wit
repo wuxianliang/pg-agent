@@ -1,0 +1,6 @@
+package pgagent:fiber@0.1.0;
+
+world fiber {
+  // bytes-in/bytes-out 步进函数（world 级裸函数导出，核心导出名为 "step"）
+  export step: func(input: list<u8>) -> result<list<u8>, string>;
+}
