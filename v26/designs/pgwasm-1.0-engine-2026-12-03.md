@@ -1,6 +1,6 @@
 # pgwasm 1.0 设计方案 —— PostgreSQL 库内 WASM Component 执行引擎
 
-日期: 2026-12-03（2026-12-03 再按 arXiv 2608.25512v1 与 v26 独立审查修订） · 状态: 设计稿（未裁决） · 关联: `docs/designs/cordis-multilang-interplugin-r2-2026-12-02.md`（组合面）、`v26/spikes/swift-embedded-component/`（Swift 路线最小可行性 spike）
+日期: 2026-12-03（2026-12-03 再按 arXiv 2608.25512v1 与 v26 独立审查修订；同日按论文启发 Oracle 裁决吸收修订：§3.1 恢复域、§5 收窄代数、§7 逐调用授权、§13 对照表；同日新增 §15.5 git 仓形态裁决、§15.6 命名裁决 `pgagent_wasm`） · 状态: 设计稿（未裁决） · 关联: `docs/designs/cordis-multilang-interplugin-r2-2026-12-02.md`（组合面）、`v26/spikes/swift-embedded-component/`（Swift 路线最小可行性 spike）
 
 ## 0. 命名与定位声明
 
@@ -47,6 +47,7 @@ step(envelope: bytes) -> result<outcome: bytes, error: typed_error>
 - **重试不复用实例**：成功、业务错误、guest trap、host error、SQL ERROR、QUERY_CANCELED、事务 abort 和进程崩溃后，任何重试都必须重新实例化。
 - **WASI 全关**：P0 实例不链接任何 wasi:* 接口。spike 只证明最小 zero-import 组件可构建可运行，不证明完整语言生态可迁移。
 - **无 emission 能力**：组件不能直接发事件/写库/联网。P0 的一切对外作用只能经返回的 outcome 由 host（组合面）裁决与记账；P1 若开放受控 `invoke/query`，也只能通过 host 签发的不透明句柄进入经批准的回调。无论哪种路径，effect 事实的产生权在 host，不在 fiber。
+- **恢复域的精确边界（2026-12-03 吸收修订）**：丢弃实例只回收**实例私有状态**——guest 线性内存、表、全局变量。host 写入、经 `invoke/query` 逃逸的句柄效果、已返回并记账的 outcome 不随实例消失，它们的逆义务照旧归组合面逆账本/compensation 纪律。换言之：guest 内存走 derived realization（恢复 = 丢弃，无需逆条目）；宿主 effect 走 in-place realization（必须有逆描述符）。空逆只允许给经验证未逃逸的实例状态；不得把「fresh instance」读成 wasm 路径一切恢复问题的答案。
 
 ### 3.2 实例成本与预编译
 
@@ -113,6 +114,8 @@ budget_context = {
 
 预算由 pg_cordis 下发但由 pgwasm 强制执行；超限产生标准 typed error 和审计事件。预算语义与 v24/v25 claim/budget 对齐：一次步进消耗声明在 receipt 中记账，超限是「预算耗尽」不是普通业务错误。
 
+**嵌套收窄代数（2026-12-03 吸收修订，Oracle 裁决承重项）**：嵌套调用中父步向子步传递的 budget/capability 上下文，收窄语义是 **meet（交/取小）而不是覆盖**——capability 集合取交集、deadline 取较早值、各类字节/行/时间帽取较小值、子调用实际用量计入父级余额。不得采用 right-biased 覆盖代数：覆盖语义下多个各自「合法」的子调用可以合谋耗穿父预算。子步不得借任何通道获得比父步更宽的预算或能力；相等是上限，收窄是常态。
+
 **epoch 推进的显式裁决**：P0 不在 postmaster 初始化 engine 或线程；engine 每 backend lazy 创建。若启用 epoch，epoch ticker 只能是 backend-local、生命周期明确、不调用 PG API 的受控线程，并且必须先通过 preload、fork、backend 首载、正常退出、ERROR、FATAL、backend crash、postmaster restart、并发 backend 和 join 的 spike 矩阵。若该模型不能证明安全，P0 不得暗地依赖 epoch，也不得声称 `wall_clock_deadline` 在 guest 连续执行期间可强制生效：zero-import 组件没有 host 调用点可检查 deadline，fuel 也只限制指令工作量不限制墙钟时间。此时 P0 只能接受「取消/超时延迟上界由 fuel_limit 的标定执行时间给出」这一降级语义，或把需要硬墙钟 deadline 的执行降级到外部 executor；若产品要求库内硬 deadline，epoch/替代中断机制 spike 就是 P0 前置条件。
 
 ## 6. Host ABI 与 WIT world
@@ -165,6 +168,7 @@ world fiber {
 - **制品信任链**：制品不可变、批准制、安装时 digest 核验。catalog 必须把逻辑制品身份与 build 绑定分开，同时把 `source_digest`、`cwasm_digest`、`engine_fingerprint`、`compiler_options_digest`、`approval_id` 与 `build_attestation_id` 连成可验证链；兼容性回答「当前 Wasmtime 能否安全反序列化」，真实性/批准性回答「该制品是否由已批准源和配置产生」。二者不得混为一个 engine 自比 hash。
 - **反序列化失败关闭**：`.cwasm` 加载路径必须在最小权限、可失败关闭边界内；篡改 source、cwasm、engine fingerprint、compiler options、approval 或 build attestation 任一环节都拒绝。
 - **callback 注册是特权安装操作**：普通数据库用户不得注册任意 SQL 函数后取得 host 能力。安装期回调、会话期执行上下文和单次调用 capability 必须区分，并用 backend-local、不可伪造的上下文令牌绑定；SQL 函数名本身不是授权凭据。所有 callback 必须定义重入规则、search_path、执行身份、row security、错误码和审计归属。该威胁模型未闭环前，host import 不得开放。
+- **宿主分发的逐调用授权（2026-12-03 吸收修订，Oracle 裁决承重项）**：P1 的 `invoke` 是通用 bytes 通道，组件的 WIT 声明因此不再有区分度（每个组件的 import 列表都一样）——能力边界完全转移到运行时，运行时校验就必须写成显式纪律：`invoke` 载荷内凡能选择宿主能力的 op/操作码，必须在 host 分发点**逐调用**对照该 artifact 已批准且本步上下文已授权的能力集校验，默认拒绝；一个通用 import 绝不构成对所有宿主操作的授权。WIT world 描述的是接口边界，不自动表达授权、资源范围或预算——这三者由 capability 上下文按 §5 的收窄代数携带。
 - **陷阱隔离**：wasmtime trap 是可恢复的引擎内事件（转 outcome error），不是进程事故；但引擎自身 bug 可 crash backend 乃至集群（C-级别风险）——因此受信批准制是硬性前提，且保留「外部 executor 降级通道」给更低信任层级（§12 路线）。
 - **凭据**：插件不持 PG 凭据（C7 自然成立——它根本没有独立连接能力）。
 
@@ -280,7 +284,7 @@ pgagent_wasm.step_receipt(...)                                                  
 | 0.1.0 缺陷 | 1.0 对策 |
 |---|---|
 | Store/Instance 池跨事务泄漏 | 不池化执行状态；fresh-per-step/per-attempt |
-| abort 不回滚 WASM 状态 | 无跨步 guest 状态可回滚；权威状态全 reify，资源清理由防火墙矩阵验证 |
+| abort 不回滚 WASM 状态 | 无跨步 guest 状态可回滚（恢复域边界见 §3.1：仅实例私有状态，宿主 effect 逆义务照旧）；权威状态全 reify，资源清理由防火墙矩阵验证 |
 | 成功调用后的污染实例可回流并服务后续调用 | 实例不复用；重试必须新 attempt 新实例 |
 | engine/pool/ticker 的进程生命周期不可假定跨 fork 继承 | 不碰共享内存 preload；每后端本地缓存；epoch ticker 生命周期先 spike |
 | capability 空洞 | zero-import 基线 + 封闭 world + 装载审计 + 特权 callback 注册 |
@@ -319,7 +323,7 @@ fiber registry、逆账本、pin 解析全是关系逻辑——schema + SQL 函�
 
 ### 15.3 版本协同与诚实代价
 
-- pg_cordis control 文件可声明 `requires = 'pgwasm'`，但 PostgreSQL control 文件的 `requires` 只列扩展名，不能表达版本区间；版本兼容检查必须放进 pg_cordis 安装/升级脚本，在脚本中读取 pgwasm 的 `extversion`/能力表并按显式兼容矩阵失败关闭；
+- pg_cordis control 文件可声明 `requires = 'pgagent_wasm'`（命名裁决见 §15.6；写 `pgwasm` 会错误声明依赖上游原型扩展），但 PostgreSQL control 文件的 `requires` 只列扩展名，不能表达版本区间；版本兼容检查必须放进 pg_cordis 安装/升级脚本，在脚本中读取 pgagent_wasm 的 `extversion`/能力表并按显式兼容矩阵失败关闭；
 - 反方观点「一体化保证测试过的版本组合」由依赖声明 + 安装期版本检查 + CI 组合矩阵等价覆盖；
 - 「嵌套调用同事务」是运行时耦合而非部署耦合——跨扩展 SQL 函数依赖在 PG 是一等公民；
 - 分离的另一收益是对未来自己的纪律：一体化会诱发在 native 层写「就这一次方便」的组合逻辑 shortcut，分层铁律随时间腐蚀；物理分离堵死这个诱惑。
@@ -328,3 +332,38 @@ fiber registry、逆账本、pin 解析全是关系逻辑——schema + SQL 函�
 
 - callback 注册的安全面：谁有权 register/replace 回调，必须与 artifact 批准同级审批；需定义上下文令牌、重入、search_path、执行身份、RLS、错误码和审计归属。**未关闭不得开放 host import。**
 - `execute_step` 直调的角色边界与审计日志形状。**未关闭不得进入联调。**
+
+### 15.5 git 仓库形态裁决（2026-12-03 新增）：合仓开发、触发器提取
+
+**裁决：本引擎在 pg-agent 仓内合仓开发，不在现阶段独立 git 项目；待提取触发条件命中后，以 subtree 提取为独立仓。**
+
+理由：
+
+- **git 分仓是治理边界，不是承重边界。** 承重边界是制品边界（独立扩展二进制 + 独立版本号）、部署边界（PG 内两个扩展的升级本来就不原子——这在合仓时也存在）、合同边界（`execute_step` 签名 / schema / typed error 分类 / receipt）。git 仓随时可分：子树自包含则 `git filter-repo` 提取后历史完整保留。在最高搅动期用最高成本的协调机制守最不承重的边界，是本末倒置。
+- **合同必然被实现证伪。** P0/P1 阶段 siglongjmp 防火墙、嵌套重入矩阵、epoch spike 任一跑不顺，都会回头改 `execute_step` 语义或预算形状——合同 v1 在实现完成前一定是错的几个版本。合仓改合同是顺手的事；分仓后每次都要走完整变更协议，而在没有任何外部依赖者时，这套协议的价值为零——是为不存在的观众表演治理纪律。
+- **集成验收是现阶段的真 gate。** 底座设计 §10 北星第 3/6/7 条全是跨层端到端场景，合仓单一 CI 管线跑它们是免费的；分仓后要先搭跨仓制品 pin/构建矩阵才能跑同样的东西。
+
+**合仓期间三道纪律**（抵消 §15.1 已点名的 shortcut 腐蚀风险——一体化诱发 native 层写「就这一次方便」的组合逻辑，分层铁律随时间腐蚀）：
+
+1. **仓中仓目录结构**：引擎 native 代码自包含子树（独立 Cargo.toml、独立构建），不 import 任何组合面代码；pg_cordis 纯 SQL、对引擎零源码依赖——它在源码层面只引用合同文档。子树从第一天当「仓中仓」对待，未来提取是机械动作而非架构手术。
+2. **合同 artifact + CI 检查**：`execute_step` 签名、WIT world、budget/receipt schema、typed error 表提取为独立版本化合同文档（分仓前的充分准备，分仓后原样沿用）；**native 代码出现 fiber/episode/pin 等组合概念字样即 CI 红**——这是机制层对组合语义零知识的字面验证。
+3. **运行时协商第一天就写**：extversion/能力表/兼容矩阵失败关闭（§15.3）。它不是分仓后的需求，是 PG 扩展升级不原子的运营现实，合仓也躲不掉。
+
+**提取触发器**（任一命中即启动提取；均不命中则永远合仓也是合法终态——PostGIS 家族多扩展单仓长期健康，分仓是治理工具不是架构美德）：
+
+1. 合同连续无破坏性变更达到明确窗口（建议 P1 完成后两个月）——证明界面猜对了；
+2. 出现第一个 pg-agent 之外的使用者或重用意图——治理观众真实存在；
+3. wasmtime CVE 响应需要独立发布节奏——安全公告不等组合面演进节奏；
+4. 评审面痛苦实测出现——组合面每次数学演进被迫重审 native 二进制，或引擎稳定性被逻辑层演进污染成为事实而非预测。
+
+### 15.6 命名裁决（2026-12-03 新增）：`pgagent_wasm`
+
+**裁决：正式扩展名为 `pgagent_wasm`**——control 文件、shared library、`CREATE EXTENSION`、catalog schema（§9 已在用）同一身份。
+
+证据与排除（2026-12-03 实际核查）：
+
+- **`pgwasm` 被上游占用**：jnicholls/pgwasm 0.1.0——即本文 §0 明确不继承的解剖对象——且已进 PIGSTY 扩展目录（`pig install pgwasm`，PG 14–19 全系打包）。用此名则 `CREATE EXTENSION pgwasm` 与上游直接撞车，部署侧无法区分；
+- **`pg_wasm` 同样已被占用**：PG 生态已存在另一个 `extname = 'pg_wasm'`（0.4.x，schema 为 `wasm`）的扩展；且它与 pgwasm 仅差一个下划线，三方混淆，运维与文档层面长期受罪；
+- **`pgagent_wasm` 无冲突且天然一致**：§9 catalog schema 已经是 `pgagent_wasm.artifact/artifact_build/...`，扩展名/schema/control/二进制/文档引用同一字符串，明确归属 pgagent 项目族，不与任何既有 PG 扩展撞名（冻结前仍须按 PGXN/pig 目录复核一次，作为发布义务）。
+
+文档称呼约定：本文及关联设计稿中「pgwasm 1.0」作为**设计线称呼**保留（dated artifact 的历史连续性）；一切 SQL 可见面、制品、control、schema、仓中仓目录名一律 `pgagent_wasm`。

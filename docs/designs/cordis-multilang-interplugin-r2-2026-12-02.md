@@ -1,6 +1,6 @@
 # 多语言插件间 Cordis 系统 r2：库内 WASM 执行层与修订的组合演算
 
-日期：2026-12-02。版本：intercordis-design-r2。状态：**设计稿，未实施，未运行任何 gate**。
+日期：2026-12-02（2026-12-03 按论文启发分析 + Oracle 裁决吸收修订：§5.3 第 5 条、§10.3、§11.1 限定、§13 故障矩阵与红线、§19 第 9–13 条）。版本：intercordis-design-r2。状态：**设计稿，未实施，未运行任何 gate**。
  lineage：本文是 `cordis-multilang-interplugin-2026-12-02.md`（下称 r1）的修订版，修订依据是审查报告 `docs/reviews/cordis-multilang-interplugin-review-2026-12-02.md`（下称「审查」）的 9 条事实错误、15 条逻辑缺陷与 15 条修改建议，以及 R1 方向的三份执行层调查（pgwasm 源码解剖、WASM Component Model 生态、PG 库内执行机制约束）。r1 保留为被审查的历史工件，本文自成完整体系。
 论文权威：[arXiv:2608.25512v1](https://arxiv.org/abs/2608.25512)（2026-08-26 提交，当前唯一版本）。`docs/paper/A_Programming_Paradigm_for_Spatiotemporal_Composability_2114250287861366784.md` 是本地转换快照，仅作检索参考；其「十规则 / Definition 50 / Theorem 66」等编号与 arXiv v1 不一致，本文引用一律以 arXiv v1 的「九规则 / Definition 54 / Theorem 73」为准。
 
@@ -167,6 +167,7 @@ query(query_handle, params: bytes) -> result<bytes, typed_error>
 2. **解释函数**：`interp(descriptor, current_state, evidence) -> new_state | inverse_error` 必须是显式、可测试的 host 或 provider 实现；解释器版本进入 receipt。
 3. **观测域**：每条逆声明自己恢复的是哪些 DB 行、capability、reservation 或外部资源；观测域外差异不得计入 Recovery exactness。
 4. **解释失败状态**：inverse_error 不是静默失败；host 原生逆失败使 episode 进入显式 `inverse_failed` 并阻塞后续 teardown 完成，provider/外部逆失败进入 compensation/unknown 台账。
+5. **所有权与身份校验（2026-12-03 吸收修订，Oracle 裁决承重项）**：逆描述符除观测域声明外，必须携带原 effect 的身份（effect 行 id/seq）与所有权约束；`interp` 执行前必须校验目标行/cell/reservation 仍归属该 effect 的观测域、且未被更新 episode 或第三方覆盖。典型反例：旧 episode 把值 A→B，新 episode 又改到 C，退役旧 episode 时逆若无条件写回 A，就直接损毁新版本效果——PG 事务回滚帮不了已提交效果的退役，这是数据库化系统特有的裂缝。校验失败的逆不得执行，按第 4 条进入 `inverse_failed`/compensation 路径。independence 已 discharge 的 key 上交换性本身保证逆只撤回自己的贡献（此时校验应恒真，仅作纵深防御）；未 discharge 的 shared-mutable key 上该校验是最后一道防线，不是逆语义正确性的替代品。
 
 | 类 | 例子 | witness 地位 |
 |---|---|---|
@@ -317,13 +318,22 @@ r1 说「consumer 声明 coeffect 依赖」——审查正确指出这只排序�
 
 wasm 嵌套调用在单事务内仍按程序顺序执行；本协议主要约束多个独立 pump/backend 事务并发调用同一 key 的情形。
 
+### 10.3 SQL 实现层的耦合审查义务（2026-12-03 吸收修订）
+
+independence 的分析单位是 contract key，但耦合在 SQL 实现层发生在行、唯一约束、触发器、谓词读和账本序号上——两个不同 key 的 effect 可以撞同一个唯一索引、共享同一行或同一谓词读集合，此时「不同 key 自动独立」不成立：论文 Theorem 40（distinct keys independent）是对抽象 key 空间而言，不覆盖实现层的隐式耦合。Oracle 裁决据此把默认姿态改保守，纪律如下：
+
+1. **默认不交换，证明后才放宽**：逆回放默认按 LIFO 串行（M2 已规定），跨 fiber 并发步默认按 §10.2 串行化；任意序逆回与并发独立是逐 key 完成证据义务后的特权，不是默认假设。
+2. **证据义务扩为两层**：commutative/handle_scoped 的证据从「key 内操作互换」扩为「key 内互换 + 跨 key 碰撞分析」——必须列出该 key 的 effect 触及的表、唯一约束、触发器、谓词读集合，并论证与所有可能并发的 key 不共享可冲突资源；共享即降级 shared-mutable 或显式串行化。仅验证写入行不相交不够。
+3. **顺序可观测的 key 不可交换**（论文 §3.3.2 有序链反例：middleware 插入顺序不同则观测可区分）：dispatch 顺序依赖注册顺序的 listener/middleware 类 key，两次注册在不同顺序下产生观测可区分的链，不满足可交换定义。§11.1「listener 注册为 commutative key」仅在 dispatch 顺序不依赖注册顺序（无序集或显式优先级）时成立；顺序敏感的 dispatch（serial 模式的注册序链）必须声明 shared-mutable 或按依赖逆序串行逆回。
+4. **两顺序数据库测试是反证手段不是证明**：构造两种顺序的实测对照用于证伪（失败即推翻独立宣称），通过不证明独立；独立的论证义务始终在操作范围与碰撞分析上。
+
 ---
 
 ## 11. 事件系统（修订）
 
 ### 11.1 注册与五模式
 
-listener 注册为 commutative key effect；dispatch 五模式继承 v2/DP5 语义，**引用时保留其条件前提**（listener 步独立、E1–E3、不依赖同步副作用——审查 F5 修正）。
+listener 注册为 commutative key effect——**仅以 dispatch 顺序不依赖注册顺序为前提**（无序集或显式优先级）；顺序敏感 dispatch 的 key 按 §10.3 第 3 条降级。dispatch 五模式继承 v2/DP5 语义，**引用时保留其条件前提**（listener 步独立、E1–E3、不依赖同步副作用——审查 F5 修正）。
 
 ### 11.2 waterfall：未验证实验协议（审查 L10 修正）
 
@@ -358,6 +368,20 @@ listener 注册为 commutative key effect；dispatch 五模式继承 v2/DP5 语�
 | 资源硬上限 | fuel/内存/deadline 超限的 fail-closed 向量 |
 
 五命题 gate 在前提 gate 之上按 v2/DP 方法学构建，跨语言维度用 §15.3 的成熟度纪律选择向量语言（Rust/JS/Python 必选）。
+
+首发故障矩阵与工程红线（2026-12-03 吸收修订，Oracle 裁决承重项）：
+
+| 场景 | 期望 |
+|---|---|
+| 步执行中回滚 | 权威事实整步回滚，无 WASM 侧可观测残留（对应 §12 第 1 条） |
+| 提交后退役 | 逆消费 + 补偿写入 + lifecycle 进度三者同事务；退役完成后该 episode 的贡献按其观测域声明全部收回 |
+| 新版本覆盖后退役旧版 | §5.3 第 5 条所有权校验拦截：旧逆不得损毁新版本写入；校验失败走 `inverse_failed`/compensation，无静默回写 |
+| 并发发布/读取 | 任意时刻的读取要么绑定单一完整已发布视图，要么显式拒绝/STALE；sequence 间隙与乱序提交不造成混读 |
+
+两条工程红线：
+
+1. **不得用 sequence/自增 id 最大值当已提交前缀**——先领小号的事务可以后提交。代次分配、发布 watermark、lifecycle 进度计数凡充当局外人可读的「已提交时间线」，都必须在持锁事务内推进（底座设计 §3.3 的 `generation_allocator` 单行锁是该纪律在 CAD 面的既有实例，本条把它扩为组合面普遍义务）。
+2. **首发单权威写入点**：目标变更、lifecycle 规则步推进、退役逆消费、发布切换全部经同一权威行锁串行化，不做多 backend 并行 lifecycle。理由：串行化只证明选出了一条执行轨迹，不证明换序等价——在 confluence 四前提（independence/totality/无环/无失败）按 §10.3 逐条 discharge 之前，并行驱动是把未证明的定理当事实用。候选排序不等于公平性证明。解除单写入限制前必须逐条审查实际 SQL 转换（谓词读/唯一约束/触发器/逆账本序），不是只审 fiber 图。
 
 ---
 
@@ -433,6 +457,11 @@ broker/rolling update/相互依赖分解/声明式装配清单是候选组合模
 6. wasmtime CVE 跟进是长期运营义务；受信批准制降低了但不消除沙箱逃逸风险（供应链场景）。
 7. session state_kind 的 ≃ 仍是最弱环节；滥用 session 会系统性削弱 Confluence 宣称——catalog 审批应抑制 session 使用。
 8. 本文未实施任何内容；所有「结构性成立」的宣称都是设计级论证，待 gate 证伪。
+9. **broker 多 provider 多路复用（滚动升级不级联）：显式延迟**（2026-12-03 Oracle 裁决）。延迟理由必须写对——不是「级联不存在」：在论文演算内 provision 不相交、committed view 记 provider uid，provider 替换必然翻转依赖者 target view，级联 teardown 是真实的演算后果。延迟的真正理由是首发负载（repoprompt 计算核、sitting_duck 检索）的 fiber 为短生命周期 episode，依赖者自然排空快，级联代价可承受。解除条件：实测出现升级停机，或长驻 provider 进入负载。§16 的「候选组合模式」表述不构成交付承诺。
+10. **HMR 式分类不动点/stale-entry 检测：显式延迟**（同上）。首发用 PG 事务天然的原子切换——显式提交目标、校验新制品、持锁事务内切换发布，切换前失败继续服务旧发布。解除条件：全量校验或保守失效在实测中成为瓶颈。
+11. **声明式 entry 树 + reconciliation 管理面：完整形态显式延迟**（同上）；首发义务是**最小管理契约**——可持久化的目标版本、已发布版本、失败状态、重启后可续推的入口。不得以论文 Theorem 73（静止态只是最终配置的函数）替尚未定义的 SQL 管理协议背书：73 的前提（pairwise independence、totality、无环、无失败）在 SQL 实现里尚未 discharge，用它背书是循环论证。
+12. §5.3 第 5 条的退役补偿所有权校验目前只是设计条款，无 gate；在 §13「新版本覆盖后退役旧版」场景实跑通过前，逆账本的所有权保护是债务不是事实。
+13. Theorem 66 的步数上界 `S(n) ≤ (K+4)(V(n)+1)` 约束抽象步数，不是 SQL 延迟/成本公式——锁等待、重试、WASM 执行耗时独立存在。度量纪律：target 翻动数、已提交规则步数、重试数、耗时分开量；不得用该上界承诺 SLA。
 
 ---
 

@@ -1,6 +1,6 @@
 # Agent 底座设计方案 —— PostgreSQL + pgwasm 1.0 + DuckDB 检索层组成的多语言插件 Agent 系统
 
-日期: 2026-12-03（同日按用户裁决修订：数据库化主体 / sitting_duck ingestion / DuckDB 检索层；2026-12-03 再按 arXiv 2608.25512v1 与 v26 独立审查修订） · 状态: 设计稿（未裁决） · 关联: `v26/designs/pgwasm-1.0-engine-2026-12-03.md`（执行引擎）、`docs/designs/cordis-multilang-interplugin-r2-2026-12-02.md`（组合面数学）、`docs/investigations/repoprompt-foundation-audit-2026-12-03.md`（搬迁实证输入）
+日期: 2026-12-03（同日按用户裁决修订：数据库化主体 / sitting_duck ingestion / DuckDB 检索层；2026-12-03 再按 arXiv 2608.25512v1 与 v26 独立审查修订；同日按论文启发 Oracle 裁决吸收修订：§5 第 7 条步边界、§10 北星第 6/7 条；同日随 pgwasm 设计 §15.5/§15.6 同步 packaging 段命名与 git 仓形态引用） · 状态: 设计稿（未裁决） · 关联: `v26/designs/pgwasm-1.0-engine-2026-12-03.md`（执行引擎）、`docs/designs/cordis-multilang-interplugin-r2-2026-12-02.md`（组合面数学）、`docs/investigations/repoprompt-foundation-audit-2026-12-03.md`（搬迁实证输入）
 
 ## 0. 一句话定位
 
@@ -54,7 +54,7 @@
 | L1 账本 | effect/claim/预算/unknown/fencing 的唯一权威记录 | 任何执行 |
 | L0 pgwasm | 执行语义、资源治理、siglongjmp 防火墙、制品验证 | 生命周期语义、组合逻辑 |
 
-**Packaging 物理形态（2026-12-03 裁决）**：分层铁律物理化为两个独立 PG 扩展——**pgwasm 单独成库**（native 扩展：机制层，P0–P3 后趋近冻结，最重评审），**pg_cordis 为纯 SQL 扩展**（策略层：fiber registry/pin/逆账本/生命周期/路由，无 native 代码，schema migration 可在线演进）。组合面不需要自己的 native 代码——其逻辑全是关系性的。两者按**机制/策略倒置**接缝：pgwasm 只暴露通用 `execute_step` 原语，对 Cordis 语义零知识；逻辑签名至少包含 `artifact_digest、abi_version、input、execution_id、attempt、budget_context、capability_context`（安全上下文可经受信会话状态传入，不必全部暴露为普通 SQL 参数）。invoke/query 的 host import 只能转发到 pg_cordis 经特权安装操作注册的 SQL 回调函数。版本协同用扩展依赖声明（`requires = 'pgwasm'`）加 pg_cordis 安装/升级脚本中的显式 extversion 兼容检查；control 的 `requires` 本身不能表达版本区间。详见 pgwasm 设计 §15。
+**Packaging 物理形态（2026-12-03 裁决）**：分层铁律物理化为两个独立 PG 扩展——**pgwasm 单独成库**（native 扩展：机制层，P0–P3 后趋近冻结，最重评审），**pg_cordis 为纯 SQL 扩展**（策略层：fiber registry/pin/逆账本/生命周期/路由，无 native 代码，schema migration 可在线演进）。组合面不需要自己的 native 代码——其逻辑全是关系性的。两者按**机制/策略倒置**接缝：pgwasm 只暴露通用 `execute_step` 原语，对 Cordis 语义零知识；逻辑签名至少包含 `artifact_digest、abi_version、input、execution_id、attempt、budget_context、capability_context`（安全上下文可经受信会话状态传入，不必全部暴露为普通 SQL 参数）。invoke/query 的 host import 只能转发到 pg_cordis 经特权安装操作注册的 SQL 回调函数。版本协同用扩展依赖声明（`requires = 'pgagent_wasm'`——正式扩展名，命名裁决见 pgwasm 设计 §15.6）加 pg_cordis 安装/升级脚本中的显式 extversion 兼容检查；control 的 `requires` 本身不能表达版本区间。详见 pgwasm 设计 §15。注意「单独成库」指**独立 PG 扩展制品**，不是独立 git 仓——git 仓形态按 pgwasm 设计 §15.5 裁决为合仓开发、触发器提取。
 
 **关键不变量（修订）**：系统内所有**权威可变状态**都在 PG 行里；外部服务自身可能拥有不可纳入 PG 的权威状态，PG 中只是 claim/receipt/reconciliation 记录。DuckDB 中的数据必须是**可重建或可明确拒绝的派生数据**，且只有完整发布代次可被查询信任（裁决 D1，§4）。wasm fiber 在同一 `execution_id` 的不同 `attempt`、同一 fiber 的不同 step 之间不共享可变 guest Store/Instance；逆账本与 effect 同事务；外部补偿是 compensation/saga，不伪装成数学逆。
 
@@ -178,6 +178,7 @@ postgres_scanner 侧事实边界：其并行扫描可用 `pg_export_snapshot()` 
 4. fiber 的数据供给：feed 模式（envelope）或 query import（PG 内同事务只读，见 pgwasm 设计 §6/§8）；**组合链所需扫描数据已按 D2 在 ingestion 时 reify、固定代次 feed 或经 PG 快照 query 进入组合视野**。
 5. agent 的即席探索查询（codemap 浏览、结构搜索、上下文自举）走 L4 DuckDB——**不占用组合链，不进 effect 账本**（只读、幂等、无逆义务）；只有当查询结果驱动 mutation 决策时，该决策本身作为 effect 记账，并记录其 generation/manifest 依据。
 6. 结算回 model，budget 扣减，循环继续。
+7. **步骤边界的定义与粒度纪律（2026-12-03 吸收修订，Oracle 裁决承重项）**：步（step/iteration）是长任务的可观测检查点——resolution/pin 的重校验只发生在步边界，步内按固定 resolution 执行到底。论文 Theorem 64 的析取是惯性下能保证的精确极限：要么全程 resolution 相干，要么完整恢复，没有第三种形状。粒度纪律：不是每条 SQL、每次嵌套调用都构成边界——步越短，按过期 resolution 白算的工作越少，但调度与事务开销越大；步边界由组合面按任务的观测语义显式划定，不以事务嵌套层数推断。改道（divert）合法性以 r2 的 L-Divert 前置条件（target view 翻转）为准，燃料/超时被强制中断的步按 attempt 失败处理而不是 abort-and-divert——重试是新 attempt、新实例、按当时 resolution 重新解析。嵌套调用继承父步上下文（发布代次 + 解析结果），不重查 `latest`；能力与预算按 pgwasm 设计 §5 的 meet 收窄代数传递。
 
 **修订后的 wasm 覆盖域**：全数据库化架构下，组合链中段是纯计算占多数——wasm 红利（库内事务边界/µs 级实例化目标/确定性重放/confinement）覆盖的是**主体而非切面**。残留在 process body 的是真边缘：ingestion 编排、终写、git 变更、网络 provider——这些是外部执行，必须走 `execution_id/attempt/idempotency_key/owner_epoch/claim/receipt/unknown` 协议；补偿失败与不可逆残留要显式记账，不能声称与库内纯计算具有相同原子性。
 
@@ -234,3 +235,5 @@ v24 账本纪律直接继承；事务外执行遵守候选 `v25-execution-host-c
 3. wasm-wasm 嵌套链在单事务内提交/回滚，重放证据（含 query log）零漂移；同一 `execution_id` 的不同 `attempt` 不共享可变 guest state。
 4. CAD 反例全部通过：应命中但漏行、返回行逐行正确但跨代混合、删除后旧路径残留、DuckDB 已提交而 PG 未发布、manifest 覆盖不全——系统分别拒绝、固定旧完整代次或显式 `STALE`，绝不静默返回貌似正常的结果。
 5. 任何一层崩溃后系统从 PG 行恢复；不发布未验证代次，不自动把 unknown 外部执行当失败重试，物理孤儿产物由 GC 在有界保留窗口后回收。
+6. **（2026-12-03 吸收修订）退役不损毁新版本**：新版本覆盖同一状态后退役旧 episode，旧逆经所有权校验被拦截或精确只收回自己的贡献——绝不静默回写旧值损毁新版本效果；`inverse_failed`/compensation 路径可观测、可对账（对应 r2 §5.3 第 5 条与 §13 故障矩阵）。
+7. **（2026-12-03 吸收修订）并发发布/读取不混代**：并发 ingestion 提交、派生发布与 agent 查询矩阵下，任何查询要么绑定单一完整已发布代次，要么显式 `STALE`/拒绝；sequence 间隙、乱序提交、staging 已提交未发布三态都不造成混读或中间态泄漏（对应 r2 §13 两条工程红线：代次分配持锁推进、首发单权威写入点）。
