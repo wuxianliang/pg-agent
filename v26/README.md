@@ -30,6 +30,10 @@ v26 当前不是里程碑计划, 是 r2 设计(`docs/designs/cordis-multilang-in
 
 ## 实证资产
 
+- `toolchain-lock.toml` + `z0/verify.py` — Z0 工具链锁与实测 verifier。正式 gate
+  `uv run python v26/z0/verify.py` 于 2026-12-03 exit 0（外层 uv project sync 可能有文件副作用）；Swift Embedded wasm 为 partial、
+  wit-bindgen CLI unavailable，详见 `z0/README.md` 与 reviews 台账。
+
 - `spikes/swift-embedded-component/` — Embedded Swift + 手写 canonical ABI glue →
   WASM component 最小可行性 spike。当前结论是**最小样例本地可行**(零 WASI import,
   约 10KB 组件, Python 绑定 fresh 实例化+调用约 102µs); 该数字不覆盖 Foundation、

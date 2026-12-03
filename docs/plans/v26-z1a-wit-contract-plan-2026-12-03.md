@@ -33,7 +33,7 @@ abi-lock-v0.md 必须逐项锁定（pgwasm §6.2 纪律——「此类细节以 
 
 - canonical ABI 版本与所用 wasm-tools 精确版本；
 - `list<u8>` 参数/返回的内存传递布局（指针+长度）；
-- `result<list<u8>, string>` 的扁平化多值返回行为——设计稿已记录实测结论「callee 自分配返回区、返回单 i32 指针」（wasm-tools 1.263 实测），本 plan 必须用锁定版本**复测确认或推翻**该结论，不允许照抄；
+- `result<list<u8>, string>` 的扁平化多值返回行为——设计稿 pgwasm §6.2 已记录实测结论「callee 自分配返回区、返回单 i32 指针」；本 plan 不复述该历史工具版本号，必须用 `v26/toolchain-lock.toml` 锁定版本**复测确认或推翻**该结论，不允许照抄；
 - 对齐、endianness、字符串编码假设；
 - 未知 export/import 的封闭 schema 拒绝语义在装载层的含义（引擎义务的合同表述）。
 
@@ -50,7 +50,7 @@ abi-lock-v0.md 必须逐项锁定（pgwasm §6.2 纪律——「此类细节以 
 
 | Gate | 内容 | 通过条件 |
 |---|---|---|
-| 扁平化返回探针 | 探针三要素钉死并写入 abi-lock：**方向**（host 侧 lowering 观察 + guest 侧 lifting 观察分别记录）、**工具链**（wasm-tools/wit-bindgen 精确版本，引用 `v26/toolchain-lock.toml`）、**产物**（探针 component 的构建方式与 digest） | abi-lock-v0.md 每一项都有实测出处，标注工具版本与命令 |
+| 扁平化返回探针 | 探针三要素钉死并写入 abi-lock：**方向**（host 侧 lowering 观察 + guest 侧 lifting 观察分别记录）、**工具链**（wasm-tools 精确版本引用 `v26/toolchain-lock.toml` 的 `[wasm_tools]`；wit-bindgen 伴随事实引用 `[wasm_tools.wit_bindgen]`，当前 CLI unavailable，需要 CLI 的探针路径不得开工）、**产物**（探针 component 的构建方式与 digest） | abi-lock-v0.md 每一项都有实测出处，标注工具版本与命令 |
 | 规范/观察分列 | abi-lock 每项分两列记录：**规范约束**（canonical ABI 文档承诺的行为）与**实测观察**（锁定版本工具链下的行为）；「callee 自分配返回区、返回单 i32」类结论只许记为「版本 X 实测观察」，不得抄成通用 ABI 承诺 | 两列齐备，无混入 |
 | 偏差条款 | 实测与设计稿记录不符时按 §4 停止条件分级处理 | 按级处理有据 |
 

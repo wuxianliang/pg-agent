@@ -1,6 +1,6 @@
 # v26-Z3：E1 引擎实现语言 spike —— pgrx(Rust) vs 纯 C 裁决
 
-日期：2026-12-03（同日按 Oracle 审查修订：四态单元格、骨架建不起来是否决证据不是卡住、阈值钉死） · 状态：**未开工** · 前置：Z0 · 上游权威：`v26/designs/pgwasm-1.0-engine-2026-12-03.md` §1 C1/C2（siglongjmp 约束）、§4（防火墙五规则）、§14 E1 · 路线索引：`docs/plans/v26-roadmap-index-2026-12-03.md`
+日期：2026-12-03（同日按 Oracle 审查修订：四态单元格、骨架建不起来是否决证据不是卡住、阈值钉死） · 状态：**未开工** · 前置：Z0（工具链版本统一引用 `v26/toolchain-lock.toml`） · 上游权威：`v26/designs/pgwasm-1.0-engine-2026-12-03.md` §1 C1/C2（siglongjmp 约束）、§4（防火墙五规则）、§14 E1 · 路线索引：`docs/plans/v26-roadmap-index-2026-12-03.md`
 
 **这是 spike：产出是裁决 + 证据，不是生产代码。spike 骨架不自动转正；转正须 C1 plan 显式批准。**
 

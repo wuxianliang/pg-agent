@@ -1,6 +1,6 @@
 # v26-Z4：E4 epoch 中断机制 spike —— 生命周期矩阵与选择性中断裁决
 
-日期：2026-12-03（同日按 Oracle 审查修订：S1 开放化、必测格规则、观测窗口钉死） · 状态：**未开工** · 前置：**Z3**（借用其选定骨架作探针载具）+ Z0 · 上游权威：`v26/designs/pgwasm-1.0-engine-2026-12-03.md` §5「epoch 推进的显式裁决」、§10 生命周期矩阵行、§14 E4 · 路线索引：`docs/plans/v26-roadmap-index-2026-12-03.md`
+日期：2026-12-03（同日按 Oracle 审查修订：S1 开放化、必测格规则、观测窗口钉死） · 状态：**未开工** · 前置：**Z3**（借用其选定骨架作探针载具）+ Z0（工具链版本统一引用 `v26/toolchain-lock.toml`） · 上游权威：`v26/designs/pgwasm-1.0-engine-2026-12-03.md` §5「epoch 推进的显式裁决」、§10 生命周期矩阵行、§14 E4 · 路线索引：`docs/plans/v26-roadmap-index-2026-12-03.md`
 
 **这是 spike：产出是裁决 + 证据。pgwasm 设计明示「不得用纸面线程方案带过」——本 spike 是这句话的执行形态。**
 
@@ -70,6 +70,7 @@ pgwasm §5 已写明：若启用 epoch，ticker 只能 backend-local、生命周
 1. L6/FATAL/crash 类探针在一次性 scratch PG 实例运行，postmaster 崩溃循环是预期可能结果；不得在任何有数据实例运行。
 2. 矩阵空格不算过——「没跑到」与「通过」必须严格区分，每格三态：pass/fail/not-executed。
 3. 本 spike 结论直接决定 C4（预算强制）中 wall_clock_deadline 的语义强度；C4 开工前本裁决必须冻结。
+4. PostgreSQL/wasmtime/pgrx/Rust 等工具链版本不在本 plan 自封；矩阵证据统一引用 `v26/toolchain-lock.toml` 的键，并附该键验证命令的实测输出摘要。
 
 ## §5 停止条件
 

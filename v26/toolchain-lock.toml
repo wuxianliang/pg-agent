@@ -1,0 +1,167 @@
+# v26 Z0 唯一权威工具链 lockfile
+# 纪律：只记录本机已存在事实；本文件不是安装脚本，不授权联网、安装或升级。
+
+schema_version = 1
+locked_on = "2026-12-03"
+authority = "docs/plans/v26-z0-toolchain-lockfile-plan-2026-12-03.md"
+selection_policy = "优先已发布不少于 7 天的稳定版；离线无法证明发布期时不虚构，按本机实测可用性记录"
+status_vocabulary = [
+  "available：该键声明的用途已在 locking 时实测可用",
+  "partial：部分事实可用，但声明的偏差会使至少一个消费场景不能直接开工",
+  "unavailable：该键声明的用途本机不可用",
+]
+
+[postgresql]
+status = "available"
+version = "18.4"
+acquisition = "既有兄弟仓 ../pgembed 0.3.0rc2 自带 PostgreSQL；pgembed pgbuild pin REL_18_4 / postgres commit f5cc81719e6da4cbdb1f797c48b693e91018153a；未安装"
+install_verification_command = "../pgembed/src/pgembed/pginstall/bin/pg_config --version；../pgembed/src/pgembed/pginstall/bin/pg_config --configure；一次性 scratch：initdb -D <tmp>/data --no-locale -E UTF8 -U postgres，追加 listen_addresses=''/Unix socket/port 后 pg_ctl -w start，psql -h <tmp>/sock -XAtc \"select version()\"，pg_ctl stop。统一执行器：v26/z0/verify.py --key postgresql"
+verification_output_summary = "postgres/initdb/pg_config/psql 均为 18.4；一次性 scratch 实例 initdb、Unix socket 启动、SELECT version()、pg_ctl stop 全通过"
+consumers = ["Z1b", "Z3", "Z4", "A线", "B线"]
+bin_dir = "../pgembed/src/pgembed/pginstall/bin"
+server_version_output = "postgres (PostgreSQL) 18.4"
+client_version_output = "psql (PostgreSQL) 18.4"
+pg_config_version_output = "PostgreSQL 18.4"
+configure_options = [
+  "--without-readline",
+  "--without-icu",
+  "--with-libxml",
+  "--with-ssl=openssl",
+  "LDFLAGS=-L/opt/homebrew/opt/openssl@3/lib",
+  "CPPFLAGS=-I/opt/homebrew/opt/openssl@3/include",
+  "PKG_CONFIG_PATH=/opt/homebrew/opt/openssl@3/lib/pkgconfig",
+]
+path_fact = "2026-12-03 PATH 中 postgres/psql/initdb/pg_config 缺席；/opt/homebrew/opt/libpq 只有 18.6 客户端工具且无 postgres 服务端，不作为服务端来源"
+deviation = "服务端不在 PATH；下游必须使用本键 bin_dir 或 pgembed 受控入口，不得误把 libpq 客户端当服务端"
+release_age_evidence = "离线未核验上游发布日期；版本身份以 pgembed 本机 pin 与实测输出为准"
+
+[wasm_tools]
+status = "available"
+version = "1.263.0"
+acquisition = "Homebrew 既有安装 /opt/homebrew/bin/wasm-tools；未安装"
+install_verification_command = "wasm-tools --version；wasm-tools validate <temporary empty.wat>。统一执行器：v26/z0/verify.py --key wasm_tools"
+verification_output_summary = "wasm-tools --version 输出 wasm-tools 1.263.0；空 module validate exit 0"
+consumers = ["Z1a"]
+executable = "wasm-tools"
+version_output = "wasm-tools 1.263.0"
+release_age_evidence = "离线未核验上游发布日期；1.263 同时是 pgwasm §6.2/spike 已记录的实测工具代，但 Z1a 仍须用本键复测"
+
+[rust]
+status = "available"
+version = "1.96.0"
+acquisition = "rustup 既有 stable toolchain 1.96.0-aarch64-apple-darwin；未安装；默认 nightly 不是本锁"
+install_verification_command = "rustup run 1.96.0 rustc --version；rustup run 1.96.0 cargo --version；rustup target list --installed --toolchain 1.96.0。统一执行器：v26/z0/verify.py --key rust"
+verification_output_summary = "rustup run 1.96.0 rustc/cargo 均输出 1.96.0 (2026-05-25)；仅 host target aarch64-apple-darwin 已装"
+consumers = ["Z2", "Z3", "Z4", "C线"]
+toolchain = "1.96.0-aarch64-apple-darwin"
+rustc_version_output = "rustc 1.96.0 (ac68faa20 2026-05-25)"
+cargo_version_output = "cargo 1.96.0 (30a34c682 2026-05-25)"
+installed_targets = ["aarch64-apple-darwin"]
+deviation = "wasm32 target 未安装；Z0 不安装。Z2/Z3 host 侧可用，未来 Rust→wasm guest 编译若需要 wasm target 必须另行 owner 环境准备并升版本锁"
+release_age_evidence = "rustc/cargo 版本输出日期 2026-05-25，距锁定日超过 7 天"
+
+[pgrx]
+status = "available"
+version = "0.19.1"
+acquisition = "既有 cargo-pgrx 0.19.1 二进制与 cargo registry 中 pgrx 0.19.1 源码缓存；未安装"
+install_verification_command = "cargo pgrx --version；cargo pgrx info pg-config pg18；cargo pgrx info version pg18；读取 cargo registry 中 pgrx-0.19.1/Cargo.toml；另核对 pg_config --includedir-server/--pgxs。统一执行器：v26/z0/verify.py --key pgrx"
+verification_output_summary = "cargo-pgrx 0.19.1；pg18 pg_config 指向 ../pgembed PostgreSQL 18.4；pgrx-0.19.1 crate 源码缓存存在"
+consumers = ["Z3", "Z4"]
+cargo_pgrx_version_output = "cargo-pgrx 0.19.1"
+pgrx_crate_version = "0.19.1"
+configured_pg_config = "../pgembed/src/pgembed/pginstall/bin/pg_config"
+configured_pg_version = "18.4"
+candidate_note = "registry 同时存在 0.19.2 源码缓存，但 installed cargo-pgrx 是 0.19.1；为避免 CLI/crate 错配，本锁候选钉 0.19.1，不假装 0.19.2 已安装"
+release_age_evidence = "离线未核验上游发布日期"
+
+[wasmtime]
+status = "available"
+version = "crate 44.0.0 / wasmtime-c-api 51.0.0"
+acquisition = "crate 44.0.0 来自既有 cargo registry 缓存；wasmtime-c-api 51.0.0 来自既有 Homebrew 安装；未安装"
+install_verification_command = "crate：临时 probe 项目执行 cargo metadata --offline --format-version 1（RUSTUP_TOOLCHAIN=1.96.0）并核对 registry wasmtime-44.0.0/Cargo.toml；C API：wasmtime --version，随后 cc 编译/运行仅写临时目录的 fuel/epoch/limiter probe。统一执行器：v26/z0/verify.py --key wasmtime"
+verification_output_summary = "crate 44.0.0 离线 cargo metadata 可解析；wasmtime CLI 51.0.0；C API 小程序编译运行通过并覆盖 fuel/epoch/limiter 符号"
+consumers = ["Z3", "Z4", "C线"]
+candidate_note = "两个候选分别服务 pgrx(Rust) 与纯 C 路线；版本不相同是实测事实，不合并伪装。Z3 必须把覆盖度/错配成本纳入裁决"
+
+[wasmtime.crate]
+version = "44.0.0"
+verification_scope = "源码缓存存在且离线 cargo metadata 可解析；Z0 不编译 wasmtime，编译可行性归 Z3"
+features = ["runtime", "component-model", "cranelift"]
+rust_version_requirement = "1.92.0"
+release_age_evidence = "离线未核验上游发布日期；版本身份以本地 registry crate manifest 与离线 metadata 解析为准"
+
+[wasmtime.c_api]
+version = "51.0.0"
+prefix = "/opt/homebrew/Cellar/wasmtime/51.0.0"
+cli_version_output = "wasmtime 51.0.0 (32656dc48 2026-11-20)"
+compile_probe_output = "wasmtime-c-api fuel/epoch/limiter probe ok"
+release_age_evidence = "CLI 版本输出日期 2026-11-20，距锁定日超过 7 天"
+
+[wasm_tools.wit_bindgen]
+status = "unavailable"
+version = "unavailable"
+acquisition = "cargo registry 仅有 wit-bindgen crate 源码缓存（0.46.0、0.51.0、0.57.1）；本机无 wit-bindgen CLI；未安装"
+install_verification_command = "command -v wit-bindgen；若 CLI 在场则 wit-bindgen --version；核对 cargo registry wit-bindgen crate manifest。统一执行器：v26/z0/verify.py --key wasm_tools"
+verification_output_summary = "PATH 与 ~/.cargo/bin 无 wit-bindgen CLI；registry crate 缓存版本为 0.46.0、0.51.0、0.57.1"
+consumers = ["Z1a"]
+cached_crate_versions = ["0.46.0", "0.51.0", "0.57.1"]
+cli_present = false
+note = "wit-bindgen 不是 Z0 §2 八个顶层键之一；作为 wasm-tools 伴随事实登记。Z1a 若选择需要 CLI 的探针路径，当前不得开工，需 owner 另行环境准备并升版锁"
+
+[swift]
+status = "partial"
+version = "Apple Swift 6.3.2 / swift-6.3.2-RELEASE_wasm SDK 0.0.1 / OSS swiftc unavailable"
+acquisition = "Xcode 既有 Apple Swift 与 SwiftPM 已登记 swift-6.3.2-RELEASE_wasm、embedded variant；匹配 OSS swiftc 不存在；未安装"
+install_verification_command = "swift --version；swift sdk list；读取 artifactbundle info.json；检查 /tmp/swift-oss-6.3.2/usr/bin/swiftc 是否存在；用 Apple swiftc 对临时 probe.swift 执行 Embedded wasm -c 编译并核对当前已知失败片段。统一执行器：v26/z0/verify.py --key swift"
+verification_output_summary = "Apple Swift 6.3.2 可用，wasm SDK 两项登记；Embedded wasm 编译探针按既有事实失败：compiled module was created by an older version of the compiler"
+consumers = ["Z2", "D1"]
+apple_version_output = "swift-driver version: 1.148.6 Apple Swift version 6.3.2 (swiftlang-6.3.2.1.108 clang-2100.1.1.101); Target: arm64-apple-macosx26.0"
+sdk_names = ["swift-6.3.2-RELEASE_wasm", "swift-6.3.2-RELEASE_wasm-embedded"]
+sdk_artifact_version = "0.0.1"
+sdk_root = "~/Library/org.swift.swiftpm/swift-sdks/swift-6.3.2-RELEASE_wasm.artifactbundle/swift-6.3.2-RELEASE_wasm/wasm32-unknown-wasip1"
+required_oss_swiftc = "/tmp/swift-oss-6.3.2/usr/bin/swiftc"
+required_oss_swiftc_present = false
+embedded_probe_error_fragment = "compiled module was created by an older version of the compiler"
+supporting_tools = "wasm-ld/Homebrew LLD 23.1.6 与 Homebrew clang 23.1.6 在场，但缺匹配 OSS swiftc 时仍不能完成 Embedded wasm 编译"
+deviation = "Embedded/wasm 编译当前不可用；v26/spikes/swift-embedded-component/README.md 已说明 Apple fork swiftc 不能读 OSS swiftmodule。D1 不得把 macOS Apple Swift 的可用性当作 wasm 可用性"
+release_age_evidence = "离线未核验上游发布日期；版本身份以本机 swift sdk list、artifactbundle info.json 与编译探针为准"
+
+[duckdb_sitting_duck]
+status = "available"
+version = "duckdb 2.0.1 / sitting_duck v1.19.0"
+acquisition = "仓库根 .venv 中实测 duckdb 2.0.1；根 pyproject.toml/uv.lock 在工作区并发修改为 duckdb 2.0.1，owner 在 Z0 收尾时确认该修改已获授权；~/.duckdb 既有 community extension sitting_duck v1.19.0 缓存"
+install_verification_command = "sha256sum ~/.duckdb/extensions/v2.0.1/osx_arm64/sitting_duck.duckdb_extension；.venv/bin/python -c <只读 DuckDB probe>：连接 :memory:、LOAD sitting_duck、pragma version、duckdb_extensions()、parse_ast_list_table 字面量探针。统一执行器：v26/z0/verify.py --key duckdb_sitting_duck"
+verification_output_summary = "duckdb module/engine 2.0.1 (v2.0.1, source id 8d78114e90)；LOAD sitting_duck 离线成功；parse_ast_list_table 字面量 Python 探针返回正行数"
+consumers = ["B线"]
+selected_python = ".venv/bin/python"
+environment_note = "仓库根 .venv 的 duckdb 2.0.1 与 sitting_duck v1.19.0 离线 LOAD 实测通过；不再使用 cogcode/.venv"
+release_age_evidence = "根 uv.lock 记录 duckdb 2.0.1 wheel upload-time 2026-11-20，距锁定日超过 7 天；sitting_duck 上游发布日期离线未核验"
+
+[duckdb_sitting_duck.duckdb]
+python_package_version = "2.0.1"
+engine_version = "v2.0.1"
+engine_source_id = "8d78114e90"
+engine_release_name = "Cyanoptera"
+
+[duckdb_sitting_duck.sitting_duck]
+version = "v1.19.0"
+extension_path = "~/.duckdb/extensions/v2.0.1/osx_arm64/sitting_duck.duckdb_extension"
+extension_sha256 = "62f6a8d40a389e5c4c32e4b76006adde4d399ae12dfb3d84bd4e49afc87b4765"
+metadata_note = "extension info 标识 community/sha256 元数据；本锁记录的是解包后本地 .duckdb_extension 文件 sha256"
+
+[python_uv]
+status = "available"
+version = "python 3.12.11 / uv 0.11.26"
+acquisition = "仓库 .venv 既有 uv-managed CPython 3.12.11；PATH 优先解析 Homebrew uv 0.11.26；根 pyproject.toml/uv.lock 在工作区并发修改为 duckdb 2.0.1，owner 在 Z0 收尾时确认该修改已获授权；根 .venv 中实测 duckdb 2.0.1"
+install_verification_command = "cat .python-version；.venv/bin/python --version；.venv/bin/python -c 'import sys; print(sys.prefix)'；uv --version；UV_OFFLINE=1 UV_PYTHON_DOWNLOADS=never UV_FROZEN=1 uv sync --check --frozen。统一执行器：v26/z0/verify.py --key python_uv"
+verification_output_summary = ".python-version=3.12；Python 3.12.11；sys.prefix 为仓库 .venv；uv 0.11.26；uv sync --check --frozen exit 0，输出 Checked 82 packages / Would make no changes"
+consumers = ["全部"]
+python_version_file = "3.12"
+python_executable = ".venv/bin/python"
+python_version_output = "Python 3.12.11"
+uv_version_output = "uv 0.11.26 (Homebrew 2026-06-30 aarch64-apple-darwin)"
+root_uv_sync_check_expected_exit = 0
+root_uv_sync_check_expected_fragment = "Would make no changes"
+harness_history = "锁定过程中曾实测旧根依赖指向缺失本地 duckdb wheel，未修饰 uv run 在进入 Python 前 exit 2；随后 pyproject.toml/uv.lock 在工作区并发修改为 duckdb 2.0.1，根 .venv 实测转为 duckdb 2.0.1；owner 在 Z0 收尾时确认该修改已获授权。该故障是历史证据，不是当前状态"
+deviation = "无当前工具版本偏差；UV_NATIVE_TLS=1 只产生弃用警告。正式 uv run 的外层 uv project sync 在进入 verifier 前运行，可能更新 uv.lock metadata 或项目 .venv；不能把整条 gate 命令称为无副作用"
+release_age_evidence = "Python/uv 上游发布日期离线未核验"

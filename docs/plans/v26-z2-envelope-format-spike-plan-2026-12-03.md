@@ -1,6 +1,6 @@
 # v26-Z2：E2 envelope 序列化格式 spike —— CBOR vs canonical JSON 裁决
 
-日期：2026-12-03（同日按 Oracle 审查修订：gate 二值化、规范 profile 锁定、混合候选定义、bit 一致≠规范符合的警示） · 状态：**未开工** · 前置：Z0 · 上游权威：`v26/designs/pgwasm-1.0-engine-2026-12-03.md` §6.2（envelope 格式待定 + canonical 化必填）、§14 E2；`v26/designs/agent-foundation-postgres-pgwasm-2026-12-03.md` D2（重放自包含义务） · 路线索引：`docs/plans/v26-roadmap-index-2026-12-03.md`
+日期：2026-12-03（同日按 Oracle 审查修订：gate 二值化、规范 profile 锁定、混合候选定义、bit 一致≠规范符合的警示） · 状态：**未开工** · 前置：Z0（工具链版本统一引用 `v26/toolchain-lock.toml`） · 上游权威：`v26/designs/pgwasm-1.0-engine-2026-12-03.md` §6.2（envelope 格式待定 + canonical 化必填）、§14 E2；`v26/designs/agent-foundation-postgres-pgwasm-2026-12-03.md` D2（重放自包含义务） · 路线索引：`docs/plans/v26-roadmap-index-2026-12-03.md`
 
 **这是 spike：产出是裁决 + 证据，不是生产代码。spike 的成功可以是否决某个候选格式。**
 
@@ -53,6 +53,7 @@ envelope 是组合面与 fiber 之间唯一的字节通道，其内部序列化�
 2. 本 spike 不裁决 envelope 的**逻辑字段**（那是 Z1b logical-schemas 的事），只裁决**物理编码**。
 3. 体积/速度数字必须附语料形状、机器、编译选项，按 pgwasm §11 的数字纪律登记——外推禁止。
 4. spike 代码放 `v26/z2/`，不进生产路径；golden vector 本身（数据，非代码）升格为合同工件进 `v26/contracts/`。
+5. Rust/Swift 等工具链版本不在本 plan 自封；证据表统一引用 `v26/toolchain-lock.toml` 的键，并附该键验证命令的实测输出摘要。
 
 ## §5 停止条件
 
