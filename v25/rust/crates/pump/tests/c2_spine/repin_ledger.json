@@ -1,0 +1,164 @@
+{
+  "format": "v25-m1-c2-w21-repin-ledger",
+  "v": 1,
+  "authorization_sha256": "b6098161bdddd48de31c0598e56f921774ae7819357ca8176da78329775f96d8",
+  "source_change": {
+    "path": "v25/rust/crates/pump/src/dispatch/owner.rs",
+    "old_sha256": "e2f1c41d787f3b925bdbf22ef5436e1fb85463e9b7dc064eb1c79f6013f3263a",
+    "new_sha256": "e61eab0001d746df8b9e2844e48635a7c624c6040a77f55136e40ed388826093",
+    "diff_sha256": "unverified",
+    "changed_items": [
+      "read_run_pins",
+      "settle_response_stop",
+      "malformed_settle_response",
+      "fair_settle_response_accepted",
+      "settle_and_record"
+    ],
+    "intermediate_sha256s": [
+      "9f7e5ff94fe65ca915702acfd098a7ee775c405be5dd7618db43ec1f9b19b0d3"
+    ]
+  },
+  "unchanged_pin_values": [
+    "089871010dfaca88eb58d1dc2291bb490e5f2c1da319d3a4f5e6acb1a56ad9ff",
+    "12c37bd2d788213af0d2a6d5793a2b36f99709c608f1c7fc439d1949bcb76462",
+    "13e2cd036502817e4a83789259ef83f43fa34bbe3acead9f12c0598bbca49886",
+    "2672b4b76d43fb14aef62bb5da9cd26670996a6190aacf4a4d4cfad05e6af64b",
+    "2bcec6023d279340e288b27788fde0058f97aca8890a4672acc02898482e8744",
+    "2ffc273ecaef52ff8e0fd19570aef7b720a66317089679913a03c8f6e499d92b",
+    "392f7754984b700fd9a3a0f9982b6ea97b34481a5275f46afcb5cacd2dc6900c",
+    "4278fb9a55a91e0f809748a07d8dfef7bbc40d76350d351a3820310f1d236620",
+    "434c866ef9682043e130c48d43244591f8027703ec4c1ee0a688ba1253648d85",
+    "48ad6933360f100615fbb95cd257996dd901f934c93c0dbd4aa5b1534f46a161",
+    "49c55e94c8b77b00e43795ef439758bc5ea56c89748b6ae6cb8fba0d7dd8af8a",
+    "5aee882ace30ad461ec009ac2f85975b69446842c7356a5624ac80362f13ad24",
+    "6a1c7110b5573ff688395f57b180dc74ea297e96d7a0058bab4f2a229303e398",
+    "72b9e1dae5dce8b63e05ac079f75f9e55f665081b15863afa027f17b8892de1f",
+    "7cbf0483d2662a3c65964b0e175f1d6b18bea086bf32e94520b180e07b7dd75f",
+    "7e03c7b0ae81c7a3f141e4313cd7f576ef1fed9fda1349685c01558b96eef2db",
+    "b934ce15f0c38e3f30d76fb39997470219ddfe49e9150b28b4d2c7a8b314588f",
+    "d000d9fed7e3c50d8a1158434d886cb60f02e1bc2d3eefefe1be5ae16f3c7625",
+    "f5840ca727cda197e7ed334a37a5cc3e69b74758ad129b744bb21beecf0a5596",
+    "f94dbbc69595820cbb53451eeda1da0750bb3e17d5c95529321d64b6d8ef4b91",
+    "f96bf372171bdabec18413beed645fea683ccc54c8f34f42c7d6e8829314592f",
+    "fdea591430a5072329488f3f0422626dcdf4a32ca2cc1b14656753f178ce8c6e"
+  ],
+  "changes": [
+    {
+      "old_sha256": "841f731698dca531789de8aae02367a7ce8b6bef40e8193a3dd14a9385807495",
+      "new_sha256": "641ec21d55ec1189d0c8c62feae24e638ca19d8fb83c39654938ecb76ce04465",
+      "kind": "artifact",
+      "artifact_id": "w14_od1_public_surface",
+      "class": "metadata_only",
+      "mask": [
+        {
+          "array": "/source_files",
+          "select": {
+            "path": "v25/rust/crates/pump/src/dispatch/owner.rs"
+          },
+          "fields": [
+            "sha256",
+            "bytes"
+          ]
+        }
+      ],
+      "masked_digest_old": "fdf323276d9182093beda16a7df54f2f86fe99d7f7988ea5bee94e8b400ec9dc"
+    },
+    {
+      "old_sha256": "df1084157ff45be031f74c00892c0957bfd446e93bb57a2fa8b1fc7cfd338759",
+      "new_sha256": "0ae031eb42572c52b8e389a2fbc2fafde9330c05db869a2c02b5fd90ccf95dec",
+      "kind": "artifact",
+      "artifact_id": "w14_od4_ports_controls",
+      "class": "metadata_only",
+      "mask": [
+        {
+          "array": "/static_audit_files",
+          "select": {
+            "path": "v25/rust/crates/pump/src/dispatch/owner.rs"
+          },
+          "fields": [
+            "sha256",
+            "bytes"
+          ]
+        }
+      ],
+      "masked_digest_old": "c98f3aff14467979ec8093c52e98c646694516669150bdfc39fd26a3ad7716f4"
+    },
+    {
+      "old_sha256": "5661579009ef15bb81f80e1e229d409a73d8f4d8803fe7c643d8edb9fbb3b2cc",
+      "new_sha256": "5ce5a23e8525f225705bc624047a7a31deff6276955fddf18dd810de1480add4",
+      "kind": "artifact",
+      "artifact_id": "w18_r1_inventory",
+      "class": "metadata_only",
+      "mask": [
+        {
+          "array": "/source_files",
+          "select": {
+            "path": "v25/rust/crates/pump/src/dispatch/owner.rs"
+          },
+          "fields": [
+            "sha256",
+            "bytes"
+          ]
+        }
+      ],
+      "masked_digest_old": "a43388af8d2b55dc5865b94c3fbd4ce0e08bbb77f875f98d9aae217812a30666"
+    },
+    {
+      "old_sha256": "dc6b759b2c10b305ebc43b95442265bc20e38a8b68d063d0d44b0badbd597e58",
+      "new_sha256": "123ecd6ef88728884cd749524730a632d4ae5fe798bdf69a3caebbe26464474f",
+      "kind": "artifact",
+      "artifact_id": "r3_c3_registry",
+      "class": "metadata_only",
+      "mask": [
+        {
+          "array": "/source_files",
+          "select": {
+            "path": "v25/rust/crates/pump/src/dispatch/owner.rs"
+          },
+          "fields": [
+            "sha256",
+            "bytes"
+          ]
+        }
+      ],
+      "masked_digest_old": "7f9211de13daf1c31df4cfbdc6d9858dbe5261aebb1b2069e6606481d0c0fd64"
+    },
+    {
+      "old_sha256": "486baeeb58cebd5a807f75a92e0b575d3f797c0a410d285958de31533876f8e7",
+      "new_sha256": "f60429f3a5e599b5a5db1fe7e799bd24299f8490ca35e85daa4bb4b930e845f1",
+      "kind": "artifact",
+      "artifact_id": "w20_r1_inventory",
+      "class": "metadata_only",
+      "mask": [
+        {
+          "array": "/source_files",
+          "select": {
+            "path": "v25/rust/crates/pump/src/dispatch/owner.rs"
+          },
+          "fields": [
+            "sha256",
+            "bytes"
+          ]
+        }
+      ],
+      "masked_digest_old": "36b70b9152c5bce2ebec60e09357a18d8a0006f0557260c146bfc75da84a0dd7"
+    }
+  ],
+  "invalidated": [
+    {
+      "binding_file": "owner_ruling_bindings.json",
+      "row_id": "C2.TOKEN.single_entry_shared_spine.settle_replay",
+      "reason": "W22 invalidated the OD-8 settle-response waiver premise; no waiver is re-created and the row remains open unless ordinary evidence closes it"
+    },
+    {
+      "binding_file": "owner_ruling_bindings.json",
+      "row_id": "C2.TOKEN.single_entry_shared_spine.malformed_response",
+      "reason": "W22 invalidated the OD-8 settle-response waiver premise; no waiver is re-created and the row remains open unless ordinary evidence closes it"
+    },
+    {
+      "binding_file": "owner_ruling_bindings.json",
+      "row_id": "C2.TOKEN.fair_entry_shared_spine.domain_error",
+      "reason": "W22 invalidated the OD-8 settle-response waiver premise; no waiver is re-created and the row remains open unless ordinary evidence closes it"
+    }
+  ]
+}

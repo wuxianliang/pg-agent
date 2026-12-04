@@ -1,0 +1,13 @@
+Owner residual decision signoff — v25 M1 C2 — 2026-11-30
+
+The owner answered the R1-R5 residual decision batch. These are dispositions/authorizations only, not evidence. Compile-only/type-impossibility remains prohibited as evidence; each closure still requires same-run test/artifact evidence where applicable.
+
+R1 Python-dynamic no-ingress: A — for rows truly unrepresentable in Rust typed ingress, owner-ruled not_applicable_typelevel is accepted; compile-only evidence must not be used.
+
+R2 fair / merged-spine differences: A — closure under the approved OQ-3 merged-spine behavioral equivalence is accepted only after proving no durable write, callback, lease/token mutation, or other externally visible effect occurs before rejection.
+
+R3 scheduler/C3 carry-forward: A — scheduler scan/order/allow_dispatch-input residuals are relocated to C3 as required carry-forward.
+
+R4 OD-3 repair-or-waive: A — current fail-closed OwnerStop/JournalCorrupt semantics are approved as satisfying the relevant rows; ordinary behavioral evidence must still be bound.
+
+R5 OD-2/L3 reconciliation + SIGKILL: A — closure through the single authorized L3/PostgreSQL lifecycle plus same-run journal/recovery evidence is accepted where applicable.
