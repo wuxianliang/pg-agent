@@ -27,6 +27,8 @@ v26 当前不是里程碑计划, 是 r2 设计(`docs/designs/cordis-multilang-in
 | Z0 toolchain lockfile | gate PASS；已提交 | `uv run --frozen python v26/z0/verify.py` | `docs/reviews/v26-z0-toolchain-lockfile-conformance-matrix-2026-12-03.md` |
 | Z1a WIT/ABI contract | gate PASS；已提交 `6c0e619` | `uv run --frozen python v26/z1a/run_checks.py` | `docs/reviews/v26-z1a-wit-contract-conformance-matrix-2026-12-04.md` |
 | Z1b core schema contract | gate PASS；已提交 `a26c04f` | `uv run --frozen python v26/z1b/run_checks.py` | `docs/reviews/v26-z1b-core-schema-contract-conformance-matrix-2026-12-04.md` |
+| Z2 envelope format spike | gate PASS；已提交 `d954e09`；CBOR 裁决仍待 owner 签认 | `uv run --frozen python v26/z2/run_checks.py` | `docs/reviews/v26-z2-envelope-format-spike-conformance-matrix-2026-12-04.md` |
+| Z3 engine language spike | gate PASS；已提交 `37e63db`；Rust+wasmtime/pgrx 是 spike 载具，不是 C1 批准 | `uv run --frozen python v26/z3/verify_scaffold.py`；`uv run --frozen python v26/z3/pgrx/run_checks.py`；`uv run --frozen python v26/z3/c/run_checks.py` | `docs/reviews/v26-z3-impl-language-spike-conformance-matrix-2026-12-04.md` |
 | Z5 transaction boundary | structural PASS + digest 一致；closeout 已提交 `2e80963`；语义终审待 owner | `python3 v26/contracts/check_transaction_boundary_v1.py` | `docs/reviews/v26-z5-transaction-boundary-conformance-matrix-2026-12-04.md` |
 
 风险登记：`v26/risk-register-2026-12-04.md` 是所有后续 v26 agent 的必读入口。Z5 的 canonical Q-new 台账仍是 `v26/contracts/transaction-boundary-v1-q-new.md`；不要把 v0-draft digest 快照误读为 owner 语义终审。

@@ -15,6 +15,8 @@
 | Z0 | gate PASS（2026-12-03；2026-12-04 frozen 复跑 PASS） | 已提交 | 无 | `v26/z0/README.md`；Z0 conformance/deviation |
 | Z1a | gate PASS（2026-12-04 frozen 复跑） | 已提交 `6c0e619` | C1 继承 ABI 边界 | `v26/z1a/README.md`；Z1a conformance/deviation |
 | Z1b | gate PASS（2026-12-04 frozen 复跑） | 已提交 `a26c04f` | C1/C4/C5/Z2 继承 schema 边界 | `v26/z1b/README.md`；Z1b conformance/deviation |
+| Z2 | gate PASS（2026-12-04 frozen 复跑；M2 fail=0/missing=0） | 已提交 `d954e09` | CBOR 裁决仍待 owner 签认；Z1b 合同升版未执行 | `v26/z2/README.md`；Z2 conformance/deviation |
+| Z3 | gate PASS（2026-12-04 frozen 复跑；scaffold/pgrx/C 三 gate） | 已提交 `37e63db` | Rust+wasmtime/pgrx 是 spike 载具，不是 C1 批准；macOS mixed trap-config hazard 移交 Z4 | `v26/z3/README.md`；`v26/z3/z4-handoff.md`；Z3 conformance/deviation |
 | Z5 | structural PASS + digest 一致（2026-12-04） | v0-draft 快照已登记；closeout `2e80963` | 8 个 Q-new 待 owner；不阻塞 Z1a/Z1b | `v26/contracts/transaction-boundary-v1-q-new.md`；Z5 conformance/deviation |
 
 集中风险登记：`v26/risk-register-2026-12-04.md`。Z5 的「digest 快照冻结」不是 owner 语义终审；下游引用 v0-draft 自动继承草案地位。日常 Python gate 使用 `uv run --frozen`，避免外层 uv 改写 `uv.lock`。
