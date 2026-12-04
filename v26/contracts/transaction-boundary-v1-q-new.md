@@ -2,6 +2,28 @@
 
 日期：2026-12-03 · 对应合同：`v26/contracts/transaction-boundary-v1.md` · 状态：待 owner 归并；编号连续。这里只列**设计稿空白或设计稿之间无法凭原文唯一裁决**的问题；合同已经能凭证据作出的保守选择列入 N-Z5，不在这里重复伪装成问题。
 
+
+## Owner 裁决台账（本文件是唯一 canonical 登记处）
+
+使用纪律：
+
+1. Z5 的 Q-new 只在本文件登记和推进；其他文档只能引用编号，不得复制一份会漂移的问题清单。
+2. 状态迁移：`open → owner-decided → merged-in-design → contract-updated → retired`；若 owner 判定问题无效，用 `rejected` 并写明理由。
+3. owner 每次裁决都必须填写「owner 裁决摘要 / 日期 / 落盘位置」；只有口头结论不算解决。
+4. `contract-updated` 表示已按 roadmap §9 完成合同升版和受影响 plan 标注；`retired` 表示不再有任何下游跟踪义务。
+5. 「不阻塞 Z1a/Z1b」只表示可以开工；不表示对应 A 线语义点可以绕过裁决。
+
+| 编号 | 状态 | 建议优先级 | 当前不解决时的边界 | owner 裁决摘要 | 裁决日期 | 落盘位置 |
+|---|---|---|---|---|---|---|
+| `Q-new-Z5-1` | open | P1 | 不阻塞 Z1a/Z1b；A4a 全量规则表前必须裁决 | 待裁决 | — | — |
+| `Q-new-Z5-2` | open | P1 | 不阻塞 Z1a/Z1b；A2b/A4c 前必须裁决 | 待裁决 | — | — |
+| `Q-new-Z5-3` | open | P0 | 不阻塞 Z1a/Z1b；建议在进入 A2a/A4a 前优先确认 refinement | 待裁决 | — | — |
+| `Q-new-Z5-4` | open | P2 | 不阻塞 Z1a/Z1b；A5/入口开放面前裁决即可 | 待裁决 | — | — |
+| `Q-new-Z5-5` | open | P1 | 不阻塞 Z1a/Z1b；A4b/A4c process 接缝前必须裁决 | 待裁决 | — | — |
+| `Q-new-Z5-6` | open | P2 | 不阻塞 Z1a/Z1b；schema 先按保守保留设计，长期 retention/GC 仍待裁决 | 待裁决 | — | — |
+| `Q-new-Z5-7` | open | P1 | 不阻塞 Z1a/Z1b；A6 acquisition/seal 实施前必须裁决 | 待裁决 | — | — |
+| `Q-new-Z5-8` | open | P1 | 不阻塞 Z1a/Z1b；provider/process 外部逆实施前必须裁决 | 待裁决 | — | — |
+
 | 编号 | 精确问题 | 倾向答案（非裁决） | 理由与证据张力 |
 |---|---|---|---|
 | Q-new-Z5-1 | `L-Raise` 的完整状态机是什么：哪些普通失败必然触发它；它与同步边界发现的 `L-Divert` 谁优先；失败 outcome 在逆回放前、回放中、最终关闭后分别何时可见；失败后是否允许 owner 显式重置并再次 L-Begin？ | 倾向：`attempt_failed` 在 activation/Reloading 中先 failure-commit 诊断，再以独立短 lifecycle 事务进入 Unloading(error)；同优先满足 target 漂移时 L-Divert 优先于业务失败重试语义，失败 outcome 只在最终 L-Unload 关闭后对外视为已清偿；不自动在同一环境重试。 | arXiv v1 §4.3.4 只给出 raise 规则形；r2 §9.2–§9.4 提到 L-Raise/body-loss/失败分类，但没有完整优先级、终态和复位协议。Oracle lane 2 也指出 L-Raise 触发、失败 episode 终态及与 L-Divert 优先关系不完整。 |
