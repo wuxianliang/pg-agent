@@ -1,0 +1,24 @@
+# Z2 M1 Swift Embedded/wasm compile evidence
+
+This is an actual compile attempt of `v26/z2/swift/CodecCore.swift`, not the historical `component-swift.wasm` spike artifact. It is written before lock-expectation validation so a changed toolchain cannot leave stale evidence behind.
+
+- command: `swiftc -target wasm32-unknown-wasip1 -sdk /Users/wxl/Library/org.swift.swiftpm/swift-sdks/swift-6.3.2-RELEASE_wasm.artifactbundle/swift-6.3.2-RELEASE_wasm/wasm32-unknown-wasip1/WASI.sdk -resource-dir /Users/wxl/Library/org.swift.swiftpm/swift-sdks/swift-6.3.2-RELEASE_wasm.artifactbundle/swift-6.3.2-RELEASE_wasm/wasm32-unknown-wasip1/swift.xctoolchain/usr/lib/swift -enable-experimental-feature Embedded -wmo -parse-as-library -static-stdlib -O -c /Users/wxl/Projects/pg-agent/v26/z2/swift/CodecCore.swift -o /Users/wxl/Projects/pg-agent/v26/z2/build/CodecCore.embedded-wasm.o`
+- exit: `1`
+- status: `fail-environmental`
+- required OSS swiftc: `/tmp/swift-oss-6.3.2/usr/bin/swiftc` present=`False`
+- expected error fragment present: `True`
+- codec core Foundation import: absent (`import Foundation` is isolated to `swift/main.swift` host CLI)
+- interpretation: locked Apple/OSS swiftmodule version mismatch prevents testing codec-core Embedded/wasm compatibility with available tooling; compatibility remains unproven rather than proven incompatible
+
+## stdout
+
+```text
+
+```
+
+## stderr
+
+```text
+<unknown>:0: error: compiled module was created by an older version of the compiler; rebuild 'Swift' and try again: /Users/wxl/Library/org.swift.swiftpm/swift-sdks/swift-6.3.2-RELEASE_wasm.artifactbundle/swift-6.3.2-RELEASE_wasm/wasm32-unknown-wasip1/swift.xctoolchain/usr/lib/swift/embedded/Swift.swiftmodule/wasm32-unknown-wasip1.swiftmodule
+
+```

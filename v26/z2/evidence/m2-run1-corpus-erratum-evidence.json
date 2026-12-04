@@ -1,0 +1,45 @@
+{
+  "failures": [
+    {
+      "case": "m2-json-schema-generation-negative",
+      "cell": "rust-json",
+      "evidence": "expected rejection class schema-generation-shape, observed schema-projection-generation",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-generation-shape"
+      },
+      "observed": {
+        "exit": 2,
+        "outcome": "reject",
+        "rejection_class": "schema-projection-generation",
+        "rejection_message": "REJECT schema-projection: generation must be decimal string or null"
+      },
+      "runner_recorded_root_cause": "implementation bug: controlled rejection class mismatch; expected schema-generation-shape, observed schema-projection-generation; wire case m2-json-schema-generation-negative rust/json"
+    },
+    {
+      "case": "m2-json-schema-generation-negative",
+      "cell": "swift-json",
+      "evidence": "expected rejection class schema-generation-shape, observed schema-projection-generation",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-generation-shape"
+      },
+      "observed": {
+        "exit": 2,
+        "outcome": "reject",
+        "rejection_class": "schema-projection-generation",
+        "rejection_message": "REJECT schema-projection: generation must be decimal string or null"
+      },
+      "runner_recorded_root_cause": "implementation bug: controlled rejection class mismatch; expected schema-generation-shape, observed schema-projection-generation; wire case m2-json-schema-generation-negative swift/json"
+    }
+  ],
+  "note": "First M2 run before corpus erratum correction. The two spec failures were caused by an incorrect pre-fixed expectation for JSON generation-negative: profile layering makes a numeric generation a projection-shape rejection before schema validation. This archive preserves the before-correction facts.",
+  "source_matrix_digest": "20b3f7228cf7fb841e0efdd7d741ee6c6c40ae578399178b3d0dedceaa19eae0",
+  "statistics": {
+    "fail": 2,
+    "missing": 0,
+    "not-applicable": 144,
+    "pass": 262
+  },
+  "version": "z2-m2-run1-erratum-evidence-v1"
+}

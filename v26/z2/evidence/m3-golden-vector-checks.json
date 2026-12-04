@@ -1,0 +1,95 @@
+{
+  "digest_algorithm": {
+    "input": "canonical physical CBOR bytes exactly as represented in canonical_cbor_hex; each input is the complete six-field fixture envelope, not outcome-only output_hash bytes",
+    "name": "SHA-256",
+    "output": "lowercase hex text/64"
+  },
+  "fixture_schema_id": "z2-envelope-fixture-v1",
+  "golden_file": "v26/contracts/envelope/golden-vectors-v0.json",
+  "golden_file_digest": "48e40ca10d6322ade8564228e84e5494998c1668aab4b8f978584a4683fabe66",
+  "profile_id": "pgagent-envelope-cbor-v1",
+  "status": "pass",
+  "vectors": [
+    {
+      "cross_language_bit_consistency": "pass",
+      "expected_byte_length": 222,
+      "expected_sha256": "fd06576df3194746e9b0822e93d3890298315756ecffaa33b3a8d3a3b036c880",
+      "id": "gv-null-generation-done",
+      "implementations": {
+        "rust": {
+          "byte_length": 222,
+          "logical_roundtrip": "pass",
+          "sha256": "fd06576df3194746e9b0822e93d3890298315756ecffaa33b3a8d3a3b036c880",
+          "status": "pass"
+        },
+        "swift": {
+          "byte_length": 222,
+          "logical_roundtrip": "pass",
+          "sha256": "fd06576df3194746e9b0822e93d3890298315756ecffaa33b3a8d3a3b036c880",
+          "status": "pass"
+        }
+      }
+    },
+    {
+      "cross_language_bit_consistency": "pass",
+      "expected_byte_length": 272,
+      "expected_sha256": "688826a558376ea26f8932f5ab1bdb47f3855f6d2d4565a821369e7c59f21038",
+      "id": "gv-uint64-max-generation-done",
+      "implementations": {
+        "rust": {
+          "byte_length": 272,
+          "logical_roundtrip": "pass",
+          "sha256": "688826a558376ea26f8932f5ab1bdb47f3855f6d2d4565a821369e7c59f21038",
+          "status": "pass"
+        },
+        "swift": {
+          "byte_length": 272,
+          "logical_roundtrip": "pass",
+          "sha256": "688826a558376ea26f8932f5ab1bdb47f3855f6d2d4565a821369e7c59f21038",
+          "status": "pass"
+        }
+      }
+    },
+    {
+      "cross_language_bit_consistency": "pass",
+      "expected_byte_length": 265,
+      "expected_sha256": "7362673cda6512bd6e1a731b0db3e9e29f60c53e7f9cc1cb8573b408a1b67f21",
+      "id": "gv-bytes-result",
+      "implementations": {
+        "rust": {
+          "byte_length": 265,
+          "logical_roundtrip": "pass",
+          "sha256": "7362673cda6512bd6e1a731b0db3e9e29f60c53e7f9cc1cb8573b408a1b67f21",
+          "status": "pass"
+        },
+        "swift": {
+          "byte_length": 265,
+          "logical_roundtrip": "pass",
+          "sha256": "7362673cda6512bd6e1a731b0db3e9e29f60c53e7f9cc1cb8573b408a1b67f21",
+          "status": "pass"
+        }
+      }
+    },
+    {
+      "cross_language_bit_consistency": "pass",
+      "expected_byte_length": 161,
+      "expected_sha256": "bfca7796ab167be94ad31ca549125088be23cf3798342559d72febb4935f7487",
+      "id": "gv-step-index-u32max-manifest-null",
+      "implementations": {
+        "rust": {
+          "byte_length": 161,
+          "logical_roundtrip": "pass",
+          "sha256": "bfca7796ab167be94ad31ca549125088be23cf3798342559d72febb4935f7487",
+          "status": "pass"
+        },
+        "swift": {
+          "byte_length": 161,
+          "logical_roundtrip": "pass",
+          "sha256": "bfca7796ab167be94ad31ca549125088be23cf3798342559d72febb4935f7487",
+          "status": "pass"
+        }
+      }
+    }
+  ],
+  "version": "z2-m3-golden-vector-checks-v1"
+}

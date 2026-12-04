@@ -1,0 +1,1753 @@
+{
+  "version": "z2-m1-corpus-v1",
+  "status": "fixed-input-for-m1; not a frozen contract golden vector",
+  "schema_fixture": "z2-envelope-fixture-v1",
+  "profiles": [
+    "pgagent-envelope-cbor-v1",
+    "pgagent-envelope-json-v1"
+  ],
+  "positive_cases": [
+    {
+      "id": "format-key-order",
+      "schema": "format",
+      "note": "CBOR full-key-encoding order differs from JCS UTF-16 key order for b/aa",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "b",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "aa",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cbor_hex": "a261620062616100",
+        "json_hex": "7b226161223a302c2262223a307d"
+      }
+    },
+    {
+      "id": "format-integer-exact-boundaries",
+      "schema": "format",
+      "note": "ordinary exact integer boundaries and CBOR shortest-width boundaries",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "imax",
+            "value": {
+              "type": "uint",
+              "value": "9007199254740991"
+            }
+          },
+          {
+            "key": "imin",
+            "value": {
+              "type": "int",
+              "value": "-9007199254740991"
+            }
+          },
+          {
+            "key": "zero",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "minus_one",
+            "value": {
+              "type": "int",
+              "value": "-1"
+            }
+          },
+          {
+            "key": "u24",
+            "value": {
+              "type": "uint",
+              "value": "24"
+            }
+          },
+          {
+            "key": "u255",
+            "value": {
+              "type": "uint",
+              "value": "255"
+            }
+          },
+          {
+            "key": "u256",
+            "value": {
+              "type": "uint",
+              "value": "256"
+            }
+          },
+          {
+            "key": "u65535",
+            "value": {
+              "type": "uint",
+              "value": "65535"
+            }
+          },
+          {
+            "key": "u65536",
+            "value": {
+              "type": "uint",
+              "value": "65536"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cbor_hex": "a963753234181864696d61781b001fffffffffffff64696d696e3b001ffffffffffffe647532353518ff6475323536190100647a65726f006675363535333519ffff667536353533361a00010000696d696e75735f6f6e6520",
+        "json_hex": "7b22696d6178223a393030373139393235343734303939312c22696d696e223a2d393030373139393235343734303939312c226d696e75735f6f6e65223a2d312c22753234223a32342c2275323535223a3235352c2275323536223a3235362c22753635353335223a36353533352c22753635353336223a36353533362c227a65726f223a307d"
+      }
+    },
+    {
+      "id": "envelope-feed-null-generation-done",
+      "schema": "envelope",
+      "note": "closed envelope root; generation null; done payload",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "fixture",
+                        "value": {
+                          "type": "text",
+                          "value": "m1-feed-null"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "summary",
+                        "value": {
+                          "type": "text",
+                          "value": "bootstrap-complete"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cbor_hex": "a6676f7574636f6d65a164646f6e65a16773756d6d61727972626f6f7473747261702d636f6d706c65746569696e7075745f726566a2646b696e646466656564676c6f6361746f72a167666978747572656c6d312d666565642d6e756c6c6a67656e65726174696f6ef66a737465705f696e646578006c636f6e74656e745f686173687840303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566303132333435363738396162636465666f6d616e69666573745f646967657374f6",
+        "json_hex": "7b22636f6e74656e745f68617368223a2230313233343536373839616263646566303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566222c2267656e65726174696f6e223a6e756c6c2c22696e7075745f726566223a7b226b696e64223a2266656564222c226c6f6361746f72223a7b2266697874757265223a226d312d666565642d6e756c6c227d7d2c226d616e69666573745f646967657374223a6e756c6c2c226f7574636f6d65223a7b22646f6e65223a7b2273756d6d617279223a22626f6f7473747261702d636f6d706c657465227d7d2c22737465705f696e646578223a307d"
+      }
+    },
+    {
+      "id": "envelope-feed-null-result-empty-bytes",
+      "schema": "envelope",
+      "note": "empty bytes result payload: JSON base64url projection is empty string",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "fixture",
+                        "value": {
+                          "type": "text",
+                          "value": "m1-feed-null"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "result",
+                  "value": {
+                    "type": "bytes",
+                    "hex": ""
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cbor_hex": "a6676f7574636f6d65a166726573756c744069696e7075745f726566a2646b696e646466656564676c6f6361746f72a167666978747572656c6d312d666565642d6e756c6c6a67656e65726174696f6ef66a737465705f696e646578006c636f6e74656e745f686173687840303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566303132333435363738396162636465666f6d616e69666573745f646967657374f6",
+        "json_hex": "7b22636f6e74656e745f68617368223a2230313233343536373839616263646566303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566222c2267656e65726174696f6e223a6e756c6c2c22696e7075745f726566223a7b226b696e64223a2266656564222c226c6f6361746f72223a7b2266697874757265223a226d312d666565642d6e756c6c227d7d2c226d616e69666573745f646967657374223a6e756c6c2c226f7574636f6d65223a7b22726573756c74223a22227d2c22737465705f696e646578223a307d"
+      }
+    },
+    {
+      "id": "envelope-cad-uint64-result-bytes",
+      "schema": "envelope",
+      "note": "uint32 max step, uint64 max generation, base64url result bytes in JSON",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "4294967295"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "cad_generation"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "fixture",
+                        "value": {
+                          "type": "text",
+                          "value": "m1-cad-scan"
+                        }
+                      },
+                      {
+                        "key": "partition",
+                        "value": {
+                          "type": "text",
+                          "value": "alpha"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "18446744073709551615"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "result",
+                  "value": {
+                    "type": "bytes",
+                    "hex": "00ff1041"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cbor_hex": "a6676f7574636f6d65a166726573756c744400ff104169696e7075745f726566a2646b696e646e6361645f67656e65726174696f6e676c6f6361746f72a267666978747572656b6d312d6361642d7363616e69706172746974696f6e65616c7068616a67656e65726174696f6e1bffffffffffffffff6a737465705f696e6465781affffffff6c636f6e74656e745f686173687840303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566303132333435363738396162636465666f6d616e69666573745f646967657374784066666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666",
+        "json_hex": "7b22636f6e74656e745f68617368223a2230313233343536373839616263646566303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566222c2267656e65726174696f6e223a223138343436373434303733373039353531363135222c22696e7075745f726566223a7b226b696e64223a226361645f67656e65726174696f6e222c226c6f6361746f72223a7b2266697874757265223a226d312d6361642d7363616e222c22706172746974696f6e223a22616c706861227d7d2c226d616e69666573745f646967657374223a2266666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666222c226f7574636f6d65223a7b22726573756c74223a22415038515151227d2c22737465705f696e646578223a343239343936373239357d"
+      }
+    },
+    {
+      "id": "envelope-unicode-scalar-preservation",
+      "schema": "envelope",
+      "note": "NFC/NFD distinct keys and UTF-16 versus CBOR key-order contrast",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "7"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "fixture",
+                        "value": {
+                          "type": "text",
+                          "value": "m1-feed-null"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "é",
+                        "value": {
+                          "type": "text",
+                          "value": "nfc-key"
+                        }
+                      },
+                      {
+                        "key": "é",
+                        "value": {
+                          "type": "text",
+                          "value": "nfd-key"
+                        }
+                      },
+                      {
+                        "key": "𐀀",
+                        "value": {
+                          "type": "text",
+                          "value": "non-bmp-key"
+                        }
+                      },
+                      {
+                        "key": "",
+                        "value": {
+                          "type": "text",
+                          "value": "private-use-key"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cbor_hex": "a6676f7574636f6d65a164646f6e65a462c3a9676e66632d6b65796365cc81676e66642d6b657963ee80806f707269766174652d7573652d6b657964f09080806b6e6f6e2d626d702d6b657969696e7075745f726566a2646b696e646466656564676c6f6361746f72a167666978747572656c6d312d666565642d6e756c6c6a67656e65726174696f6ef66a737465705f696e646578076c636f6e74656e745f686173687840303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566303132333435363738396162636465666f6d616e69666573745f646967657374f6",
+        "json_hex": "7b22636f6e74656e745f68617368223a2230313233343536373839616263646566303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566222c2267656e65726174696f6e223a6e756c6c2c22696e7075745f726566223a7b226b696e64223a2266656564222c226c6f6361746f72223a7b2266697874757265223a226d312d666565642d6e756c6c227d7d2c226d616e69666573745f646967657374223a6e756c6c2c226f7574636f6d65223a7b22646f6e65223a7b2265cc81223a226e66642d6b6579222c22c3a9223a226e66632d6b6579222c22f0908080223a226e6f6e2d626d702d6b6579222c22ee8080223a22707269766174652d7573652d6b6579227d7d2c22737465705f696e646578223a377d"
+      }
+    },
+    {
+      "id": "format-type-coverage",
+      "schema": "format",
+      "note": "booleans, null, empty text/array/object, nested arrays, and non-ASCII text in format layer",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "z_array",
+            "value": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "bool",
+                  "value": true
+                },
+                {
+                  "type": "bool",
+                  "value": false
+                },
+                {
+                  "type": "text",
+                  "value": ""
+                },
+                {
+                  "type": "array",
+                  "items": []
+                },
+                {
+                  "type": "map",
+                  "pairs": []
+                }
+              ]
+            }
+          },
+          {
+            "key": "a_text",
+            "value": {
+              "type": "text",
+              "value": "ASCII 中文 é é 𐀀"
+            }
+          },
+          {
+            "key": "empty_text",
+            "value": {
+              "type": "text",
+              "value": ""
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cbor_hex": "a366615f746578747818415343494920e4b8ade6968720c3a92065cc8120f0908080677a5f617272617986f6f5f46080a06a656d7074795f7465787460",
+        "json_hex": "7b22615f74657874223a22415343494920e4b8ade6968720c3a92065cc8120f0908080222c22656d7074795f74657874223a22222c227a5f6172726179223a5b6e756c6c2c747275652c66616c73652c22222c5b5d2c7b7d5d7d"
+      }
+    },
+    {
+      "id": "format-depth-32",
+      "schema": "format",
+      "note": "positive boundary: 32 nested arrays accepted",
+      "model": {
+        "type": "array",
+        "items": [
+          {
+            "type": "array",
+            "items": [
+              {
+                "type": "array",
+                "items": [
+                  {
+                    "type": "array",
+                    "items": [
+                      {
+                        "type": "array",
+                        "items": [
+                          {
+                            "type": "array",
+                            "items": [
+                              {
+                                "type": "array",
+                                "items": [
+                                  {
+                                    "type": "array",
+                                    "items": [
+                                      {
+                                        "type": "array",
+                                        "items": [
+                                          {
+                                            "type": "array",
+                                            "items": [
+                                              {
+                                                "type": "array",
+                                                "items": [
+                                                  {
+                                                    "type": "array",
+                                                    "items": [
+                                                      {
+                                                        "type": "array",
+                                                        "items": [
+                                                          {
+                                                            "type": "array",
+                                                            "items": [
+                                                              {
+                                                                "type": "array",
+                                                                "items": [
+                                                                  {
+                                                                    "type": "array",
+                                                                    "items": [
+                                                                      {
+                                                                        "type": "array",
+                                                                        "items": [
+                                                                          {
+                                                                            "type": "array",
+                                                                            "items": [
+                                                                              {
+                                                                                "type": "array",
+                                                                                "items": [
+                                                                                  {
+                                                                                    "type": "array",
+                                                                                    "items": [
+                                                                                      {
+                                                                                        "type": "array",
+                                                                                        "items": [
+                                                                                          {
+                                                                                            "type": "array",
+                                                                                            "items": [
+                                                                                              {
+                                                                                                "type": "array",
+                                                                                                "items": [
+                                                                                                  {
+                                                                                                    "type": "array",
+                                                                                                    "items": [
+                                                                                                      {
+                                                                                                        "type": "array",
+                                                                                                        "items": [
+                                                                                                          {
+                                                                                                            "type": "array",
+                                                                                                            "items": [
+                                                                                                              {
+                                                                                                                "type": "array",
+                                                                                                                "items": [
+                                                                                                                  {
+                                                                                                                    "type": "array",
+                                                                                                                    "items": [
+                                                                                                                      {
+                                                                                                                        "type": "array",
+                                                                                                                        "items": [
+                                                                                                                          {
+                                                                                                                            "type": "array",
+                                                                                                                            "items": [
+                                                                                                                              {
+                                                                                                                                "type": "array",
+                                                                                                                                "items": [
+                                                                                                                                  {
+                                                                                                                                    "type": "array",
+                                                                                                                                    "items": []
+                                                                                                                                  }
+                                                                                                                                ]
+                                                                                                                              }
+                                                                                                                            ]
+                                                                                                                          }
+                                                                                                                        ]
+                                                                                                                      }
+                                                                                                                    ]
+                                                                                                                  }
+                                                                                                                ]
+                                                                                                              }
+                                                                                                            ]
+                                                                                                          }
+                                                                                                        ]
+                                                                                                      }
+                                                                                                    ]
+                                                                                                  }
+                                                                                                ]
+                                                                                              }
+                                                                                            ]
+                                                                                          }
+                                                                                        ]
+                                                                                      }
+                                                                                    ]
+                                                                                  }
+                                                                                ]
+                                                                              }
+                                                                            ]
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "cbor_hex": "8181818181818181818181818181818181818181818181818181818181818180",
+        "json_hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d"
+      }
+    }
+  ],
+  "negative_wire_cases": [
+    {
+      "id": "cbor-duplicate-key",
+      "codec": "cbor",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "duplicate-key",
+      "wire_hex": "a2616100616100"
+    },
+    {
+      "id": "cbor-nonshortest-int",
+      "codec": "cbor",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "non-shortest-width",
+      "wire_hex": "1817"
+    },
+    {
+      "id": "cbor-nonshortest-length",
+      "codec": "cbor",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "non-shortest-width",
+      "wire_hex": "580100"
+    },
+    {
+      "id": "cbor-truncated-map",
+      "codec": "cbor",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "truncated",
+      "wire_hex": "a16161"
+    },
+    {
+      "id": "cbor-trailing-bytes",
+      "codec": "cbor",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "trailing-bytes",
+      "wire_hex": "0000"
+    },
+    {
+      "id": "cbor-indefinite-array",
+      "codec": "cbor",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "indefinite-length",
+      "wire_hex": "9f00ff"
+    },
+    {
+      "id": "cbor-float-half-nan",
+      "codec": "cbor",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "float-forbidden",
+      "wire_hex": "f97e00"
+    },
+    {
+      "id": "cbor-tag-zero",
+      "codec": "cbor",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "tag-forbidden",
+      "wire_hex": "c000"
+    },
+    {
+      "id": "cbor-undefined",
+      "codec": "cbor",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "undefined-forbidden",
+      "wire_hex": "f7"
+    },
+    {
+      "id": "cbor-invalid-utf8-text",
+      "codec": "cbor",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "invalid-utf8",
+      "wire_hex": "61ff"
+    },
+    {
+      "id": "cbor-nontext-key",
+      "codec": "cbor",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "non-text-map-key",
+      "wire_hex": "a10000"
+    },
+    {
+      "id": "cbor-noncanonical-key-order",
+      "codec": "cbor",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "noncanonical-key-order",
+      "wire_hex": "a262616100616200"
+    },
+    {
+      "id": "cbor-depth-33",
+      "codec": "cbor",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "depth-cap",
+      "wire_hex": "818181818181818181818181818181818181818181818181818181818181818180"
+    },
+    {
+      "id": "json-duplicate-key",
+      "codec": "json",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "duplicate-key",
+      "wire_text": "{\"a\":0,\"a\":0}"
+    },
+    {
+      "id": "json-leading-whitespace",
+      "codec": "json",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "noncanonical-whitespace",
+      "wire_text": " {\"a\":0}"
+    },
+    {
+      "id": "json-noncanonical-key-order",
+      "codec": "json",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "noncanonical-key-order",
+      "wire_text": "{\"b\":0,\"aa\":0}"
+    },
+    {
+      "id": "json-redundant-escape",
+      "codec": "json",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "noncanonical-escape",
+      "wire_text": "{\"\\u0061\":0}"
+    },
+    {
+      "id": "json-lone-surrogate",
+      "codec": "json",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "lone-surrogate",
+      "wire_text": "{\"a\":\"\\ud800\"}"
+    },
+    {
+      "id": "json-trailing-content",
+      "codec": "json",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "trailing-content",
+      "wire_text": "{\"a\":0}x"
+    },
+    {
+      "id": "json-float-fraction",
+      "codec": "json",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "float-forbidden",
+      "wire_text": "{\"a\":1.0}"
+    },
+    {
+      "id": "json-float-exponent",
+      "codec": "json",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "float-forbidden",
+      "wire_text": "{\"a\":1e2}"
+    },
+    {
+      "id": "json-negative-zero",
+      "codec": "json",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "negative-zero-forbidden",
+      "wire_text": "{\"a\":-0}"
+    },
+    {
+      "id": "json-too-large-integer",
+      "codec": "json",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "integer-range",
+      "wire_text": "{\"a\":9007199254740992}"
+    },
+    {
+      "id": "json-leading-zero",
+      "codec": "json",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "invalid-number",
+      "wire_text": "{\"a\":01}"
+    },
+    {
+      "id": "json-depth-33",
+      "codec": "json",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "depth-cap",
+      "wire_text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+    },
+    {
+      "id": "json-bom",
+      "codec": "json",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "utf8-bom",
+      "wire_hex": "efbbbf7b7d"
+    },
+    {
+      "id": "json-invalid-utf8",
+      "codec": "json",
+      "schema": "format",
+      "expect": "reject",
+      "reason": "invalid-utf8",
+      "wire_hex": "7b2261223a22ff227d"
+    },
+    {
+      "id": "json-envelope-generation-number-not-projection",
+      "codec": "json",
+      "schema": "envelope",
+      "expect": "reject",
+      "reason": "schema-projection-type",
+      "wire_text": "{\"content_hash\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"generation\":1,\"input_ref\":{\"kind\":\"feed\",\"locator\":{\"fixture\":\"m1-feed-null\"}},\"manifest_digest\":null,\"outcome\":{\"done\":{\"summary\":\"x\"}},\"step_index\":0}"
+    },
+    {
+      "id": "json-envelope-result-base64-padding",
+      "codec": "json",
+      "schema": "envelope",
+      "expect": "reject",
+      "reason": "base64url-padding",
+      "wire_text": "{\"content_hash\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"generation\":null,\"input_ref\":{\"kind\":\"feed\",\"locator\":{\"fixture\":\"m1-feed-null\"}},\"manifest_digest\":null,\"outcome\":{\"result\":\"AP8QQQ==\"},\"step_index\":0}"
+    },
+    {
+      "id": "json-envelope-result-base64-nonzero-tail",
+      "codec": "json",
+      "schema": "envelope",
+      "expect": "reject",
+      "reason": "base64url-nonzero-tail",
+      "wire_text": "{\"content_hash\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"generation\":null,\"input_ref\":{\"kind\":\"feed\",\"locator\":{\"fixture\":\"m1-feed-null\"}},\"manifest_digest\":null,\"outcome\":{\"result\":\"AP8QQR\"},\"step_index\":0}"
+    }
+  ],
+  "negative_model_cases": [
+    {
+      "id": "model-envelope-unknown-root-field",
+      "schema": "envelope",
+      "codecs": [
+        "cbor",
+        "json"
+      ],
+      "expect": "reject",
+      "reason": "unknown-field",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "fixture",
+                        "value": {
+                          "type": "text",
+                          "value": "m1-feed-null"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "summary",
+                        "value": {
+                          "type": "text",
+                          "value": "bootstrap-complete"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "key": "zz_unknown",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "model-envelope-missing-generation",
+      "schema": "envelope",
+      "codecs": [
+        "cbor",
+        "json"
+      ],
+      "expect": "reject",
+      "reason": "missing-required-field",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "fixture",
+                        "value": {
+                          "type": "text",
+                          "value": "m1-feed-null"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "summary",
+                        "value": {
+                          "type": "text",
+                          "value": "bootstrap-complete"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "model-envelope-negative-generation",
+      "schema": "envelope",
+      "codecs": [
+        "cbor",
+        "json"
+      ],
+      "expect": "reject",
+      "reason": "schema-type",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "fixture",
+                        "value": {
+                          "type": "text",
+                          "value": "m1-feed-null"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "int",
+              "value": "-1"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "summary",
+                        "value": {
+                          "type": "text",
+                          "value": "bootstrap-complete"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "model-envelope-bad-content-hash",
+      "schema": "envelope",
+      "codecs": [
+        "cbor",
+        "json"
+      ],
+      "expect": "reject",
+      "reason": "digest-shape",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "fixture",
+                        "value": {
+                          "type": "text",
+                          "value": "m1-feed-null"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "ABCDEF"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "summary",
+                        "value": {
+                          "type": "text",
+                          "value": "bootstrap-complete"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "model-envelope-outcome-two-variants",
+      "schema": "envelope",
+      "codecs": [
+        "cbor",
+        "json"
+      ],
+      "expect": "reject",
+      "reason": "oneof-cardinality",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "fixture",
+                        "value": {
+                          "type": "text",
+                          "value": "m1-feed-null"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "text",
+                    "value": "x"
+                  }
+                },
+                {
+                  "key": "next",
+                  "value": {
+                    "type": "text",
+                    "value": "y"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "model-format-duplicate-key",
+      "schema": "format",
+      "codecs": [
+        "cbor",
+        "json"
+      ],
+      "expect": "reject",
+      "reason": "duplicate-key",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "a",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "a",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "model-json-undeclared-bytes",
+      "schema": "envelope",
+      "codecs": [
+        "json"
+      ],
+      "expect": "reject",
+      "reason": "unprojected-bytes",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "type": "map",
+                    "pairs": [
+                      {
+                        "key": "fixture",
+                        "value": {
+                          "type": "text",
+                          "value": "m1-feed-null"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "type": "map",
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "bytes",
+                    "hex": "00ff"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "model-json-unprojected-large-uint",
+      "schema": "format",
+      "codecs": [
+        "json"
+      ],
+      "expect": "reject",
+      "reason": "unprojected-uint64",
+      "model": {
+        "type": "map",
+        "pairs": [
+          {
+            "key": "big",
+            "value": {
+              "type": "uint",
+              "value": "9007199254740992"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "model-depth-33",
+      "schema": "format",
+      "codecs": [
+        "cbor",
+        "json"
+      ],
+      "expect": "reject",
+      "reason": "depth-cap",
+      "model": {
+        "type": "array",
+        "items": [
+          {
+            "type": "array",
+            "items": [
+              {
+                "type": "array",
+                "items": [
+                  {
+                    "type": "array",
+                    "items": [
+                      {
+                        "type": "array",
+                        "items": [
+                          {
+                            "type": "array",
+                            "items": [
+                              {
+                                "type": "array",
+                                "items": [
+                                  {
+                                    "type": "array",
+                                    "items": [
+                                      {
+                                        "type": "array",
+                                        "items": [
+                                          {
+                                            "type": "array",
+                                            "items": [
+                                              {
+                                                "type": "array",
+                                                "items": [
+                                                  {
+                                                    "type": "array",
+                                                    "items": [
+                                                      {
+                                                        "type": "array",
+                                                        "items": [
+                                                          {
+                                                            "type": "array",
+                                                            "items": [
+                                                              {
+                                                                "type": "array",
+                                                                "items": [
+                                                                  {
+                                                                    "type": "array",
+                                                                    "items": [
+                                                                      {
+                                                                        "type": "array",
+                                                                        "items": [
+                                                                          {
+                                                                            "type": "array",
+                                                                            "items": [
+                                                                              {
+                                                                                "type": "array",
+                                                                                "items": [
+                                                                                  {
+                                                                                    "type": "array",
+                                                                                    "items": [
+                                                                                      {
+                                                                                        "type": "array",
+                                                                                        "items": [
+                                                                                          {
+                                                                                            "type": "array",
+                                                                                            "items": [
+                                                                                              {
+                                                                                                "type": "array",
+                                                                                                "items": [
+                                                                                                  {
+                                                                                                    "type": "array",
+                                                                                                    "items": [
+                                                                                                      {
+                                                                                                        "type": "array",
+                                                                                                        "items": [
+                                                                                                          {
+                                                                                                            "type": "array",
+                                                                                                            "items": [
+                                                                                                              {
+                                                                                                                "type": "array",
+                                                                                                                "items": [
+                                                                                                                  {
+                                                                                                                    "type": "array",
+                                                                                                                    "items": [
+                                                                                                                      {
+                                                                                                                        "type": "array",
+                                                                                                                        "items": [
+                                                                                                                          {
+                                                                                                                            "type": "array",
+                                                                                                                            "items": [
+                                                                                                                              {
+                                                                                                                                "type": "array",
+                                                                                                                                "items": [
+                                                                                                                                  {
+                                                                                                                                    "type": "array",
+                                                                                                                                    "items": [
+                                                                                                                                      {
+                                                                                                                                        "type": "array",
+                                                                                                                                        "items": []
+                                                                                                                                      }
+                                                                                                                                    ]
+                                                                                                                                  }
+                                                                                                                                ]
+                                                                                                                              }
+                                                                                                                            ]
+                                                                                                                          }
+                                                                                                                        ]
+                                                                                                                      }
+                                                                                                                    ]
+                                                                                                                  }
+                                                                                                                ]
+                                                                                                              }
+                                                                                                            ]
+                                                                                                          }
+                                                                                                        ]
+                                                                                                      }
+                                                                                                    ]
+                                                                                                  }
+                                                                                                ]
+                                                                                              }
+                                                                                            ]
+                                                                                          }
+                                                                                        ]
+                                                                                      }
+                                                                                    ]
+                                                                                  }
+                                                                                ]
+                                                                              }
+                                                                            ]
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

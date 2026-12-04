@@ -1,0 +1,329 @@
+{
+  "canonicalization_profile": "RFC 8949 preferred serialization plus core deterministic encoding as restricted by pgagent-envelope-cbor-v1: shortest width, definite length, no floats/tags/undefined/indefinite items, text keys only, duplicate keys rejected, keys ordered by unsigned byte lexicographic order of complete deterministic key encodings, strict UTF-8 Unicode scalar sequences without normalization, maximum container depth 32, complete input consumption.",
+  "created": "2026-12-04",
+  "digest_algorithm": {
+    "input": "canonical physical CBOR bytes exactly as represented in canonical_cbor_hex; each input is the complete six-field fixture envelope, not outcome-only output_hash bytes",
+    "name": "SHA-256",
+    "output": "lowercase hex text/64"
+  },
+  "fixture_boundary": "input_ref.locator spelling/omission and outcome payload internal shapes are fixture-local test harness boundaries. An input_ref object without a locator key means only an empty opaque locator inside this fixture; whether Z1b permits absent or empty opaque locator remains a contract-upgrade question. These vectors are not Z1b logical contract amendments. Their SHA-256 values cover complete six-field fixture envelopes, not outcome-only or typed-error output_hash bytes. C6 may cite these fixed physical bytes/digests as serialization evidence, but must not treat payload business semantics as frozen.",
+  "fixture_schema_id": "z2-envelope-fixture-v1",
+  "logical_model_format": {
+    "description": "Self-describing typed JSON representation used by the Z2 harness. Integer values are decimal strings to avoid JSON number precision loss; text is exact Unicode scalar sequence; bytes are lowercase hex; map pair order in this file is presentation order only, while canonical CBOR map keys are sorted by their complete deterministic CBOR encodings.",
+    "types": [
+      "null",
+      "bool",
+      "uint",
+      "int",
+      "text",
+      "bytes",
+      "array",
+      "map"
+    ]
+  },
+  "profile_id": "pgagent-envelope-cbor-v1",
+  "provenance": {
+    "created_by": "delegated implementation agent in the main checkout",
+    "created_during": "v26-Z2 M3",
+    "derivation": "fixed fixture logical models and canonical CBOR bytes authored against pgagent-envelope-cbor-v1, then checked by Rust/Swift host implementations and coordinator spot checks",
+    "external_oracle": "none; RFC 8949 Appendix A vectors and the complete RFC 8785 ordering sample were not used as independent oracle inputs",
+    "freeze_meaning": "frozen after final M3 verification as spike evidence and draft contract-data candidate; owner signoff and contract upgrade remain open"
+  },
+  "status": "v0-draft Z2 spike evidence freeze / contract-data candidate for C6; not a Z1b schema amendment and not owner final signoff",
+  "vectors": [
+    {
+      "byte_length": 222,
+      "canonical_cbor_hex": "a6676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e6464666565646a67656e65726174696f6ef66a737465705f696e646578006c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262",
+      "coverage": "null generation; done outcome; step_index zero",
+      "description": "null generation host-originated feed envelope with done outcome",
+      "id": "gv-null-generation-done",
+      "logical_model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "sha256": "fd06576df3194746e9b0822e93d3890298315756ecffaa33b3a8d3a3b036c880"
+    },
+    {
+      "byte_length": 272,
+      "canonical_cbor_hex": "a6676f7574636f6d65a164646f6e65f669696e7075745f726566a2646b696e646a70675f72656966696564676c6f6361746f727819666978747572652f70672f67656e65726174696f6e2f6d61786a67656e65726174696f6e1bffffffffffffffff6a737465705f696e646578182a6c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262",
+      "coverage": "full uint64 generation boundary; pg_reified fixture locator text",
+      "description": "maximum uint64 generation carried natively as CBOR major type 0",
+      "id": "gv-uint64-max-generation-done",
+      "logical_model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "42"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "pg_reified"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "type": "text",
+                    "value": "fixture/pg/generation/max"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "18446744073709551615"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "sha256": "688826a558376ea26f8932f5ab1bdb47f3855f6d2d4565a821369e7c59f21038"
+    },
+    {
+      "byte_length": 265,
+      "canonical_cbor_hex": "a6676f7574636f6d65a166726573756c744400ff104169696e7075745f726566a2646b696e646466656564676c6f6361746f7274666978747572652f666565642f6c6f63616c2f316a67656e65726174696f6e1b00200000000000006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262",
+      "coverage": "bytes result; generation above JSON exact ordinary integer domain",
+      "description": "bytes result payload carried natively as CBOR major type 2",
+      "id": "gv-bytes-result",
+      "logical_model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "1"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "type": "text",
+                    "value": "fixture/feed/local/1"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "9007199254740992"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "result",
+                  "value": {
+                    "hex": "00ff1041",
+                    "type": "bytes"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "sha256": "7362673cda6512bd6e1a731b0db3e9e29f60c53e7f9cc1cb8573b408a1b67f21"
+    },
+    {
+      "byte_length": 161,
+      "canonical_cbor_hex": "a6676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e6465781affffffff6c636f6e74656e745f686173687840636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636363636f6d616e69666573745f646967657374f6",
+      "coverage": "step_index uint32 boundary; manifest_digest null shape variation",
+      "description": "uint32 upper-bound step_index with manifest_digest explicitly null",
+      "id": "gv-step-index-u32max-manifest-null",
+      "logical_model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "4294967295"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "null"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "sha256": "bfca7796ab167be94ad31ca549125088be23cf3798342559d72febb4935f7487"
+    }
+  ],
+  "version": "golden-vectors-v0"
+}

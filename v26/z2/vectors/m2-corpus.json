@@ -1,0 +1,3347 @@
+{
+  "created": "2026-12-04",
+  "domain_correction_note": "M1 post-review coordinator correction: CBOR format-layer non-negative integers natively cover full uint64. JSON format-layer number tokens cover only the exact ordinary integer domain; full uint64 is admitted only at schema-declared uint64 projection paths (currently envelope /generation). Negative integers below -(2^53-1) are explicitly prohibited by this spike profile, not beyond CBOR physical capability. This is a candidate capability/input-domain evidence dimension, not implementation drift.",
+  "errata": [
+    {
+      "archive": "v26/z2/evidence/m2-run1-corpus-erratum-evidence.json",
+      "case": "m2-json-schema-generation-negative",
+      "classification": "corpus annotation erratum; not implementation drift and not implementation output backfill",
+      "corrected_expected_rejection_class": "schema-projection-generation",
+      "discovered": "first M2 run, before final matrix regeneration",
+      "first_run_fact": "rust-json and swift-json both controlled-rejected as schema-projection-generation; bit consistency passed, while spec conformance had exactly two fail cells because the corpus expectation was mis-layered",
+      "id": "m2-erratum-001",
+      "initial_expected_rejection_class": "schema-generation-shape",
+      "speculative_root_cause": "json-profile-v1 §1/§4 places schema-aware projection before schema validation; a JSON number at /generation violates the declared decimal-string-or-null projection shape before generation uint64/null validation"
+    }
+  ],
+  "floating_point_note": "Both candidate profiles explicitly prohibit floating-point values in the envelope domain; NaN, ±Inf, -0.0, subnormals, decimal/exponent tokens, and even integral-valued float spellings are rejections rather than values to canonicalize.",
+  "logical_cases": [
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616bf6"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a6e756c6c7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d"
+        }
+      },
+      "id": "m2-depth-mixed-32",
+      "kind": "logical",
+      "model": {
+        "items": [
+          {
+            "pairs": [
+              {
+                "key": "k",
+                "value": {
+                  "items": [
+                    {
+                      "pairs": [
+                        {
+                          "key": "k",
+                          "value": {
+                            "items": [
+                              {
+                                "pairs": [
+                                  {
+                                    "key": "k",
+                                    "value": {
+                                      "items": [
+                                        {
+                                          "pairs": [
+                                            {
+                                              "key": "k",
+                                              "value": {
+                                                "items": [
+                                                  {
+                                                    "pairs": [
+                                                      {
+                                                        "key": "k",
+                                                        "value": {
+                                                          "items": [
+                                                            {
+                                                              "pairs": [
+                                                                {
+                                                                  "key": "k",
+                                                                  "value": {
+                                                                    "items": [
+                                                                      {
+                                                                        "pairs": [
+                                                                          {
+                                                                            "key": "k",
+                                                                            "value": {
+                                                                              "items": [
+                                                                                {
+                                                                                  "pairs": [
+                                                                                    {
+                                                                                      "key": "k",
+                                                                                      "value": {
+                                                                                        "items": [
+                                                                                          {
+                                                                                            "pairs": [
+                                                                                              {
+                                                                                                "key": "k",
+                                                                                                "value": {
+                                                                                                  "items": [
+                                                                                                    {
+                                                                                                      "pairs": [
+                                                                                                        {
+                                                                                                          "key": "k",
+                                                                                                          "value": {
+                                                                                                            "items": [
+                                                                                                              {
+                                                                                                                "pairs": [
+                                                                                                                  {
+                                                                                                                    "key": "k",
+                                                                                                                    "value": {
+                                                                                                                      "items": [
+                                                                                                                        {
+                                                                                                                          "pairs": [
+                                                                                                                            {
+                                                                                                                              "key": "k",
+                                                                                                                              "value": {
+                                                                                                                                "items": [
+                                                                                                                                  {
+                                                                                                                                    "pairs": [
+                                                                                                                                      {
+                                                                                                                                        "key": "k",
+                                                                                                                                        "value": {
+                                                                                                                                          "items": [
+                                                                                                                                            {
+                                                                                                                                              "pairs": [
+                                                                                                                                                {
+                                                                                                                                                  "key": "k",
+                                                                                                                                                  "value": {
+                                                                                                                                                    "items": [
+                                                                                                                                                      {
+                                                                                                                                                        "pairs": [
+                                                                                                                                                          {
+                                                                                                                                                            "key": "k",
+                                                                                                                                                            "value": {
+                                                                                                                                                              "items": [
+                                                                                                                                                                {
+                                                                                                                                                                  "pairs": [
+                                                                                                                                                                    {
+                                                                                                                                                                      "key": "k",
+                                                                                                                                                                      "value": {
+                                                                                                                                                                        "type": "null"
+                                                                                                                                                                      }
+                                                                                                                                                                    }
+                                                                                                                                                                  ],
+                                                                                                                                                                  "type": "map"
+                                                                                                                                                                }
+                                                                                                                                                              ],
+                                                                                                                                                              "type": "array"
+                                                                                                                                                            }
+                                                                                                                                                          }
+                                                                                                                                                        ],
+                                                                                                                                                        "type": "map"
+                                                                                                                                                      }
+                                                                                                                                                    ],
+                                                                                                                                                    "type": "array"
+                                                                                                                                                  }
+                                                                                                                                                }
+                                                                                                                                              ],
+                                                                                                                                              "type": "map"
+                                                                                                                                            }
+                                                                                                                                          ],
+                                                                                                                                          "type": "array"
+                                                                                                                                        }
+                                                                                                                                      }
+                                                                                                                                    ],
+                                                                                                                                    "type": "map"
+                                                                                                                                  }
+                                                                                                                                ],
+                                                                                                                                "type": "array"
+                                                                                                                              }
+                                                                                                                            }
+                                                                                                                          ],
+                                                                                                                          "type": "map"
+                                                                                                                        }
+                                                                                                                      ],
+                                                                                                                      "type": "array"
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                ],
+                                                                                                                "type": "map"
+                                                                                                              }
+                                                                                                            ],
+                                                                                                            "type": "array"
+                                                                                                          }
+                                                                                                        }
+                                                                                                      ],
+                                                                                                      "type": "map"
+                                                                                                    }
+                                                                                                  ],
+                                                                                                  "type": "array"
+                                                                                                }
+                                                                                              }
+                                                                                            ],
+                                                                                            "type": "map"
+                                                                                          }
+                                                                                        ],
+                                                                                        "type": "array"
+                                                                                      }
+                                                                                    }
+                                                                                  ],
+                                                                                  "type": "map"
+                                                                                }
+                                                                              ],
+                                                                              "type": "array"
+                                                                            }
+                                                                          }
+                                                                        ],
+                                                                        "type": "map"
+                                                                      }
+                                                                    ],
+                                                                    "type": "array"
+                                                                  }
+                                                                }
+                                                              ],
+                                                              "type": "map"
+                                                            }
+                                                          ],
+                                                          "type": "array"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "type": "map"
+                                                  }
+                                                ],
+                                                "type": "array"
+                                              }
+                                            }
+                                          ],
+                                          "type": "map"
+                                        }
+                                      ],
+                                      "type": "array"
+                                    }
+                                  }
+                                ],
+                                "type": "map"
+                              }
+                            ],
+                            "type": "array"
+                          }
+                        }
+                      ],
+                      "type": "map"
+                    }
+                  ],
+                  "type": "array"
+                }
+              }
+            ],
+            "type": "map"
+          }
+        ],
+        "type": "array"
+      },
+      "notes": "Root container counts as depth 1; array/object mixed nesting validates the shared depth accounting.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "cbor-profile-v1 §3/§4 depth cap 32; json-profile-v1 §3/§4 depth cap 32; manual mixed array/object construction"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "reject",
+          "rejection_class": "depth-cap"
+        },
+        "json": {
+          "outcome": "reject",
+          "rejection_class": "depth-cap"
+        }
+      },
+      "id": "m2-depth-mixed-33",
+      "kind": "logical",
+      "model": {
+        "items": [
+          {
+            "pairs": [
+              {
+                "key": "k",
+                "value": {
+                  "items": [
+                    {
+                      "pairs": [
+                        {
+                          "key": "k",
+                          "value": {
+                            "items": [
+                              {
+                                "pairs": [
+                                  {
+                                    "key": "k",
+                                    "value": {
+                                      "items": [
+                                        {
+                                          "pairs": [
+                                            {
+                                              "key": "k",
+                                              "value": {
+                                                "items": [
+                                                  {
+                                                    "pairs": [
+                                                      {
+                                                        "key": "k",
+                                                        "value": {
+                                                          "items": [
+                                                            {
+                                                              "pairs": [
+                                                                {
+                                                                  "key": "k",
+                                                                  "value": {
+                                                                    "items": [
+                                                                      {
+                                                                        "pairs": [
+                                                                          {
+                                                                            "key": "k",
+                                                                            "value": {
+                                                                              "items": [
+                                                                                {
+                                                                                  "pairs": [
+                                                                                    {
+                                                                                      "key": "k",
+                                                                                      "value": {
+                                                                                        "items": [
+                                                                                          {
+                                                                                            "pairs": [
+                                                                                              {
+                                                                                                "key": "k",
+                                                                                                "value": {
+                                                                                                  "items": [
+                                                                                                    {
+                                                                                                      "pairs": [
+                                                                                                        {
+                                                                                                          "key": "k",
+                                                                                                          "value": {
+                                                                                                            "items": [
+                                                                                                              {
+                                                                                                                "pairs": [
+                                                                                                                  {
+                                                                                                                    "key": "k",
+                                                                                                                    "value": {
+                                                                                                                      "items": [
+                                                                                                                        {
+                                                                                                                          "pairs": [
+                                                                                                                            {
+                                                                                                                              "key": "k",
+                                                                                                                              "value": {
+                                                                                                                                "items": [
+                                                                                                                                  {
+                                                                                                                                    "pairs": [
+                                                                                                                                      {
+                                                                                                                                        "key": "k",
+                                                                                                                                        "value": {
+                                                                                                                                          "items": [
+                                                                                                                                            {
+                                                                                                                                              "pairs": [
+                                                                                                                                                {
+                                                                                                                                                  "key": "k",
+                                                                                                                                                  "value": {
+                                                                                                                                                    "items": [
+                                                                                                                                                      {
+                                                                                                                                                        "pairs": [
+                                                                                                                                                          {
+                                                                                                                                                            "key": "k",
+                                                                                                                                                            "value": {
+                                                                                                                                                              "items": [
+                                                                                                                                                                {
+                                                                                                                                                                  "pairs": [
+                                                                                                                                                                    {
+                                                                                                                                                                      "key": "k",
+                                                                                                                                                                      "value": {
+                                                                                                                                                                        "items": [
+                                                                                                                                                                          {
+                                                                                                                                                                            "type": "null"
+                                                                                                                                                                          }
+                                                                                                                                                                        ],
+                                                                                                                                                                        "type": "array"
+                                                                                                                                                                      }
+                                                                                                                                                                    }
+                                                                                                                                                                  ],
+                                                                                                                                                                  "type": "map"
+                                                                                                                                                                }
+                                                                                                                                                              ],
+                                                                                                                                                              "type": "array"
+                                                                                                                                                            }
+                                                                                                                                                          }
+                                                                                                                                                        ],
+                                                                                                                                                        "type": "map"
+                                                                                                                                                      }
+                                                                                                                                                    ],
+                                                                                                                                                    "type": "array"
+                                                                                                                                                  }
+                                                                                                                                                }
+                                                                                                                                              ],
+                                                                                                                                              "type": "map"
+                                                                                                                                            }
+                                                                                                                                          ],
+                                                                                                                                          "type": "array"
+                                                                                                                                        }
+                                                                                                                                      }
+                                                                                                                                    ],
+                                                                                                                                    "type": "map"
+                                                                                                                                  }
+                                                                                                                                ],
+                                                                                                                                "type": "array"
+                                                                                                                              }
+                                                                                                                            }
+                                                                                                                          ],
+                                                                                                                          "type": "map"
+                                                                                                                        }
+                                                                                                                      ],
+                                                                                                                      "type": "array"
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                ],
+                                                                                                                "type": "map"
+                                                                                                              }
+                                                                                                            ],
+                                                                                                            "type": "array"
+                                                                                                          }
+                                                                                                        }
+                                                                                                      ],
+                                                                                                      "type": "map"
+                                                                                                    }
+                                                                                                  ],
+                                                                                                  "type": "array"
+                                                                                                }
+                                                                                              }
+                                                                                            ],
+                                                                                            "type": "map"
+                                                                                          }
+                                                                                        ],
+                                                                                        "type": "array"
+                                                                                      }
+                                                                                    }
+                                                                                  ],
+                                                                                  "type": "map"
+                                                                                }
+                                                                              ],
+                                                                              "type": "array"
+                                                                            }
+                                                                          }
+                                                                        ],
+                                                                        "type": "map"
+                                                                      }
+                                                                    ],
+                                                                    "type": "array"
+                                                                  }
+                                                                }
+                                                              ],
+                                                              "type": "map"
+                                                            }
+                                                          ],
+                                                          "type": "array"
+                                                        }
+                                                      }
+                                                    ],
+                                                    "type": "map"
+                                                  }
+                                                ],
+                                                "type": "array"
+                                              }
+                                            }
+                                          ],
+                                          "type": "map"
+                                        }
+                                      ],
+                                      "type": "array"
+                                    }
+                                  }
+                                ],
+                                "type": "map"
+                              }
+                            ],
+                            "type": "array"
+                          }
+                        }
+                      ],
+                      "type": "map"
+                    }
+                  ],
+                  "type": "array"
+                }
+              }
+            ],
+            "type": "map"
+          }
+        ],
+        "type": "array"
+      },
+      "notes": "Root container counts as depth 1; array/object mixed nesting validates the shared depth accounting.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "cbor-profile-v1 §3/§4 depth cap 32; json-profile-v1 §3/§4 depth cap 32; manual mixed array/object construction"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "reject",
+          "rejection_class": "duplicate-key"
+        },
+        "json": {
+          "outcome": "reject",
+          "rejection_class": "duplicate-key"
+        }
+      },
+      "id": "m2-duplicate-key-logical-model",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "x",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "x",
+            "value": {
+              "type": "uint",
+              "value": "1"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "Duplicate keys must not be silently collapsed during encoding. The harness model transport preserves duplicates; rejection must occur during canonical encode, not by silent deduplication.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §4.2.1 duplicate prohibition as adopted by cbor-profile-v1 §3/§4; RFC 8785/JCS duplicate rejection adopted by json-profile-v1 §3/§4"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "a6676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e1bffffffffffffffff6a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a223138343436373434303733373039353531363135222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+        }
+      },
+      "id": "m2-envelope-generation-u18446744073709551615",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "1"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "18446744073709551615"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "/generation is schema-declared uint64-or-null; JSON uses decimal string projection across the full uint64 range.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "fixture-schema-v1 §3; cbor-profile-v1 §2.1; json-profile-v1 §2/§3"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "a6676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e1b00200000000000006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2239303037313939323534373430393932222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+        }
+      },
+      "id": "m2-envelope-generation-u9007199254740992",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "1"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "9007199254740992"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "/generation is schema-declared uint64-or-null; JSON uses decimal string projection across the full uint64 range.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "fixture-schema-v1 §3; cbor-profile-v1 §2.1; json-profile-v1 §2/§3"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "a6676f7574636f6d65a166726573756c74410069696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22726573756c74223a224141227d2c22737465705f696e646578223a317d"
+        }
+      },
+      "id": "m2-envelope-result-bytes-00",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "1"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "result",
+                  "value": {
+                    "hex": "00",
+                    "type": "bytes"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "Covers empty plus one/two/three-byte tail shapes; CBOR carries native bytes while JSON uses the declared projection.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 4648 §5 base64url no-padding projection; fixture-schema-v1 §3; RFC 8949 major type 2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "a6676f7574636f6d65a166726573756c7442000069696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22726573756c74223a22414141227d2c22737465705f696e646578223a317d"
+        }
+      },
+      "id": "m2-envelope-result-bytes-0000",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "1"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "result",
+                  "value": {
+                    "hex": "0000",
+                    "type": "bytes"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "Covers empty plus one/two/three-byte tail shapes; CBOR carries native bytes while JSON uses the declared projection.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 4648 §5 base64url no-padding projection; fixture-schema-v1 §3; RFC 8949 major type 2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "a6676f7574636f6d65a166726573756c744300000069696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22726573756c74223a2241414141227d2c22737465705f696e646578223a317d"
+        }
+      },
+      "id": "m2-envelope-result-bytes-000000",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "1"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "result",
+                  "value": {
+                    "hex": "000000",
+                    "type": "bytes"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "Covers empty plus one/two/three-byte tail shapes; CBOR carries native bytes while JSON uses the declared projection.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 4648 §5 base64url no-padding projection; fixture-schema-v1 §3; RFC 8949 major type 2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "a6676f7574636f6d65a166726573756c744069696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22726573756c74223a22227d2c22737465705f696e646578223a317d"
+        }
+      },
+      "id": "m2-envelope-result-bytes-empty",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "1"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "result",
+                  "value": {
+                    "hex": "",
+                    "type": "bytes"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "Covers empty plus one/two/three-byte tail shapes; CBOR carries native bytes while JSON uses the declared projection.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 4648 §5 base64url no-padding projection; fixture-schema-v1 §3; RFC 8949 major type 2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "a6676f7574636f6d65a166726573756c7443ff104169696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22726573756c74223a225f784242227d2c22737465705f696e646578223a317d"
+        }
+      },
+      "id": "m2-envelope-result-bytes-ff1041",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "1"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "result",
+                  "value": {
+                    "hex": "ff1041",
+                    "type": "bytes"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "Covers empty plus one/two/three-byte tail shapes; CBOR carries native bytes while JSON uses the declared projection.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 4648 §5 base64url no-padding projection; fixture-schema-v1 §3; RFC 8949 major type 2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "a6676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e6465781affffffff6c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a343239343936373239357d"
+        }
+      },
+      "id": "m2-envelope-step-index-u32-max",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "4294967295"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "Upper uint32 boundary is schema-valid and remains inside the exact JSON ordinary integer domain.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "fixture-schema-v1 §1 uint32 step_index; manual boundary derivation"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "a6676f7574636f6d65a164646f6e65f669696e7075745f726566a2646b696e646466656564676c6f6361746f72a1677061796c6f61644200ff6a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+        },
+        "json": {
+          "outcome": "reject",
+          "rejection_class": "unprojected-bytes"
+        }
+      },
+      "id": "m2-envelope-unprojected-bytes-locator",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "1"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "pairs": [
+                      {
+                        "key": "payload",
+                        "value": {
+                          "hex": "00ff",
+                          "type": "bytes"
+                        }
+                      }
+                    ],
+                    "type": "map"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "Bytes in an undeclared opaque locator path are native CBOR data, but JSON must not guess a base64url projection outside /outcome/result.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "fixture-schema-v1 §3; json-profile-v1 §2/§7; RFC 8949 major type 2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "a6676f7574636f6d65a164646f6e65f669696e7075745f726566a2646b696e646466656564676c6f6361746f72a1636269671bffffffffffffffff6a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+        },
+        "json": {
+          "outcome": "reject",
+          "rejection_class": "unprojected-uint64"
+        }
+      },
+      "id": "m2-envelope-unprojected-u18446744073709551615",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "1"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "pairs": [
+                      {
+                        "key": "big",
+                        "value": {
+                          "type": "uint",
+                          "value": "18446744073709551615"
+                        }
+                      }
+                    ],
+                    "type": "map"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "The same uint64 in an undeclared opaque locator path is native CBOR evidence but outside JSON format-layer number domain; no projection may be guessed.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "fixture-schema-v1 §2/§3; json-profile-v1 §2/§7"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "a6676f7574636f6d65a164646f6e65f669696e7075745f726566a2646b696e646466656564676c6f6361746f72a1636269671b00200000000000006a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+        },
+        "json": {
+          "outcome": "reject",
+          "rejection_class": "unprojected-uint64"
+        }
+      },
+      "id": "m2-envelope-unprojected-u9007199254740992",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "step_index",
+            "value": {
+              "type": "uint",
+              "value": "1"
+            }
+          },
+          {
+            "key": "input_ref",
+            "value": {
+              "pairs": [
+                {
+                  "key": "kind",
+                  "value": {
+                    "type": "text",
+                    "value": "feed"
+                  }
+                },
+                {
+                  "key": "locator",
+                  "value": {
+                    "pairs": [
+                      {
+                        "key": "big",
+                        "value": {
+                          "type": "uint",
+                          "value": "9007199254740992"
+                        }
+                      }
+                    ],
+                    "type": "map"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          },
+          {
+            "key": "generation",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "content_hash",
+            "value": {
+              "type": "text",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "key": "manifest_digest",
+            "value": {
+              "type": "text",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          {
+            "key": "outcome",
+            "value": {
+              "pairs": [
+                {
+                  "key": "done",
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              ],
+              "type": "map"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "The same uint64 in an undeclared opaque locator path is native CBOR evidence but outside JSON format-layer number domain; no projection may be guessed.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "fixture-schema-v1 §2/§3; json-profile-v1 §2/§7"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "20"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "2d31"
+        }
+      },
+      "id": "m2-int-format-neg1",
+      "kind": "logical",
+      "model": {
+        "type": "int",
+        "value": "-1"
+      },
+      "notes": "Negative safe/exact boundary explicitly admitted by both profiles.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "3b001ffffffffffffe"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "2d39303037313939323534373430393931"
+        }
+      },
+      "id": "m2-int-format-neg9007199254740991",
+      "kind": "logical",
+      "model": {
+        "type": "int",
+        "value": "-9007199254740991"
+      },
+      "notes": "Negative safe/exact boundary explicitly admitted by both profiles.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "reject",
+          "rejection_class": "integer-range"
+        },
+        "json": {
+          "outcome": "reject",
+          "rejection_class": "integer-range"
+        }
+      },
+      "id": "m2-int-format-negative-beyond-safe",
+      "kind": "logical",
+      "model": {
+        "type": "int",
+        "value": "-9007199254740992"
+      },
+      "notes": "Explicit spike profile prohibition; CBOR major type 1 could physically encode smaller negatives, so this is a profile value-domain exclusion rather than CBOR incapacity.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "00"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "30"
+        }
+      },
+      "id": "m2-int-format-u0",
+      "kind": "logical",
+      "model": {
+        "type": "uint",
+        "value": "0"
+      },
+      "notes": "CBOR major type 0 natively covers uint64; JSON number token is limited to exact ordinary integer domain outside schema projection.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "1bffffffffffffffff"
+        },
+        "json": {
+          "outcome": "reject",
+          "rejection_class": "unprojected-uint64"
+        }
+      },
+      "id": "m2-int-format-u18446744073709551615",
+      "kind": "logical",
+      "model": {
+        "type": "uint",
+        "value": "18446744073709551615"
+      },
+      "notes": "CBOR major type 0 natively covers uint64; JSON number token is limited to exact ordinary integer domain outside schema projection.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "17"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "3233"
+        }
+      },
+      "id": "m2-int-format-u23",
+      "kind": "logical",
+      "model": {
+        "type": "uint",
+        "value": "23"
+      },
+      "notes": "CBOR major type 0 natively covers uint64; JSON number token is limited to exact ordinary integer domain outside schema projection.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "1818"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "3234"
+        }
+      },
+      "id": "m2-int-format-u24",
+      "kind": "logical",
+      "model": {
+        "type": "uint",
+        "value": "24"
+      },
+      "notes": "CBOR major type 0 natively covers uint64; JSON number token is limited to exact ordinary integer domain outside schema projection.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "18ff"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "323535"
+        }
+      },
+      "id": "m2-int-format-u255",
+      "kind": "logical",
+      "model": {
+        "type": "uint",
+        "value": "255"
+      },
+      "notes": "CBOR major type 0 natively covers uint64; JSON number token is limited to exact ordinary integer domain outside schema projection.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "190100"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "323536"
+        }
+      },
+      "id": "m2-int-format-u256",
+      "kind": "logical",
+      "model": {
+        "type": "uint",
+        "value": "256"
+      },
+      "notes": "CBOR major type 0 natively covers uint64; JSON number token is limited to exact ordinary integer domain outside schema projection.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "1affffffff"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "34323934393637323935"
+        }
+      },
+      "id": "m2-int-format-u4294967295",
+      "kind": "logical",
+      "model": {
+        "type": "uint",
+        "value": "4294967295"
+      },
+      "notes": "CBOR major type 0 natively covers uint64; JSON number token is limited to exact ordinary integer domain outside schema projection.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "1b0000000100000000"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "34323934393637323936"
+        }
+      },
+      "id": "m2-int-format-u4294967296",
+      "kind": "logical",
+      "model": {
+        "type": "uint",
+        "value": "4294967296"
+      },
+      "notes": "CBOR major type 0 natively covers uint64; JSON number token is limited to exact ordinary integer domain outside schema projection.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "19ffff"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "3635353335"
+        }
+      },
+      "id": "m2-int-format-u65535",
+      "kind": "logical",
+      "model": {
+        "type": "uint",
+        "value": "65535"
+      },
+      "notes": "CBOR major type 0 natively covers uint64; JSON number token is limited to exact ordinary integer domain outside schema projection.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "1a00010000"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "3635353336"
+        }
+      },
+      "id": "m2-int-format-u65536",
+      "kind": "logical",
+      "model": {
+        "type": "uint",
+        "value": "65536"
+      },
+      "notes": "CBOR major type 0 natively covers uint64; JSON number token is limited to exact ordinary integer domain outside schema projection.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "1b001fffffffffffff"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "39303037313939323534373430393931"
+        }
+      },
+      "id": "m2-int-format-u9007199254740991",
+      "kind": "logical",
+      "model": {
+        "type": "uint",
+        "value": "9007199254740991"
+      },
+      "notes": "CBOR major type 0 natively covers uint64; JSON number token is limited to exact ordinary integer domain outside schema projection.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "1b0020000000000000"
+        },
+        "json": {
+          "outcome": "reject",
+          "rejection_class": "unprojected-uint64"
+        }
+      },
+      "id": "m2-int-format-u9007199254740992",
+      "kind": "logical",
+      "model": {
+        "type": "uint",
+        "value": "9007199254740992"
+      },
+      "notes": "CBOR major type 0 natively covers uint64; JSON number token is limited to exact ordinary integer domain outside schema projection.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major types 0/1 + cbor-profile-v1 §2/§2.1; RFC 8785 number input as restricted by json-profile-v1 §2"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "a263ee80800164f090808000"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "7b22f0908080223a302c22ee8080223a317d"
+        }
+      },
+      "id": "m2-keyorder-nonbmp-utf16-vs-cbor",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "𐀀",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "",
+            "value": {
+              "type": "uint",
+              "value": "1"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "Non-BMP key U+10000 sorts before U+E000 in UTF-16 code units, while CBOR full key encoding places the shorter U+E000 key first.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8785 §3.2.3 UTF-16 code-unit ordering; RFC 8949 §4.2.1 complete deterministic key encoding ordering; manual derivation"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "a4610a00610b00610d00613100"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "7b225c6e223a302c225c7530303062223a302c225c72223a302c2231223a307d"
+        }
+      },
+      "id": "m2-keyorder-rfc8785-subset",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "\r",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "1",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "\n",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          },
+          {
+            "key": "\u000b",
+            "value": {
+              "type": "uint",
+              "value": "0"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "Exact subset of the JCS sorting sample; input pair order is deliberately unsorted.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "RFC 8785 §3.2.3 sorting sample exact subset (newline, line tabulation, carriage return, digit key); RFC 8949 §4.2.1"
+      }
+    },
+    {
+      "expected": {
+        "cbor": {
+          "outcome": "accept",
+          "wire_hex": "a362c3a962c3a96365cc816365cc816676616c7565738262c3a96365cc81"
+        },
+        "json": {
+          "outcome": "accept",
+          "wire_hex": "7b2265cc81223a2265cc81222c2276616c756573223a5b22c3a9222c2265cc81225d2c22c3a9223a22c3a9227d"
+        }
+      },
+      "id": "m2-unicode-nfc-nfd-scalar-fidelity",
+      "kind": "logical",
+      "model": {
+        "pairs": [
+          {
+            "key": "é",
+            "value": {
+              "type": "text",
+              "value": "é"
+            }
+          },
+          {
+            "key": "é",
+            "value": {
+              "type": "text",
+              "value": "é"
+            }
+          },
+          {
+            "key": "values",
+            "value": {
+              "items": [
+                {
+                  "type": "text",
+                  "value": "é"
+                },
+                {
+                  "type": "text",
+                  "value": "é"
+                }
+              ],
+              "type": "array"
+            }
+          }
+        ],
+        "type": "map"
+      },
+      "notes": "NFC U+00E9 and NFD U+0065 U+0301 are distinct exact scalar sequences as keys and text; neither profile normalizes or merges them.",
+      "schema": "format",
+      "source": {
+        "derivation": "spec-profile manual derivation frozen before codec execution",
+        "reference": "Unicode scalar-value preservation rule in cbor-profile-v1 §2 and json-profile-v1 §2; manual derivation"
+      }
+    }
+  ],
+  "rejection_classes": {
+    "base64url-invalid-character-or-padding": "base64url alphabet/padding violation",
+    "base64url-length-mod4-one": "base64url length mod 4 is one",
+    "base64url-nonzero-tail-bits": "base64url unused tail bits are non-zero",
+    "depth-cap": "container depth above 32",
+    "duplicate-key": "duplicate object key",
+    "float-forbidden": "floating-point wire/token excluded by profile input domain",
+    "integer-range": "integer outside admitted profile/schema range",
+    "invalid-utf8": "raw bytes are not well-formed UTF-8 Unicode scalar sequences",
+    "negative-zero-forbidden": "JSON -0 token explicitly rejected",
+    "non-json-token": "not a JSON value token under the JSON grammar/profile",
+    "non-shortest-width": "CBOR integer/length uses non-shortest width",
+    "noncanonical-form": "valid format superset input whose bytes differ from canonical deterministic form",
+    "schema-digest-shape": "digest is not lowercase hex SHA-256 text/64 or permitted null",
+    "schema-generation-shape": "generation is outside uint64-or-null schema semantics",
+    "schema-missing-required-field": "closed envelope schema missing required field",
+    "schema-null-semantics": "null used at a field without null semantics",
+    "schema-outcome-cardinality": "outcome does not contain exactly one variant",
+    "schema-projection-generation": "/generation is not the declared JSON decimal-string-or-null projection",
+    "schema-step-index-shape": "step_index is outside uint32 schema semantics",
+    "schema-unknown-root-field": "closed envelope schema unknown root field",
+    "tag-forbidden": "CBOR tag excluded by profile",
+    "uint64-projection-leading-zero": "uint64 decimal projection has a leading zero",
+    "uint64-projection-not-ascii-decimal": "uint64 decimal projection is not canonical ASCII decimal",
+    "uint64-projection-overflow": "uint64 decimal projection exceeds uint64",
+    "unicode-surrogate": "isolated surrogate escape/scalar excluded",
+    "unprojected-bytes": "bytes value at a path without schema-declared JSON base64url projection",
+    "unprojected-uint64": "uint64 outside JSON number domain at a path without schema projection"
+  },
+  "scope_note": "M2 attack corpus only. It is not an M3 decision record, contract golden vector, or contract amendment.",
+  "status": "fixed adversarial deterministic corpus; except for the disclosed erratum archived in errata, expected bytes/rejections were frozen before the final M2 matrix execution and implementation output must not be written back",
+  "version": "m2-corpus-v1",
+  "wire_cases": [
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "depth-cap"
+      },
+      "id": "m2-cbor-depth-mixed-33-wire",
+      "kind": "wire",
+      "notes": "Mixed array/object nesting at depth 33 must be rejected on decode.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "cbor-profile-v1 §4 depth cap 32"
+      },
+      "wire_hex": "81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81a1616b81f6"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "duplicate-key"
+      },
+      "id": "m2-cbor-duplicate-key",
+      "kind": "wire",
+      "notes": "Duplicate object key rejection.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §4.2.1 deterministic encoding duplicate prohibition as adopted by cbor-profile-v1 §3/§4"
+      },
+      "wire_hex": "a2616100616100"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-double-minus-inf",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "fbfff0000000000000"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-double-nan",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "fb7ff8000000000000"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-double-negative-zero",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "fb8000000000000000"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-double-plus-inf",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "fb7ff0000000000000"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-double-subnormal",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "fb0000000000000001"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-half-minus-inf",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "f9fc00"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-half-nan",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "f97e00"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-half-negative-zero",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "f98000"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-half-plus-inf",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "f97c00"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-half-subnormal",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "f90001"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-single-minus-inf",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "faff800000"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-single-nan",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "fa7fc00000"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-single-negative-zero",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "fa80000000"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-single-plus-inf",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "fa7f800000"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-cbor-float-single-subnormal",
+      "kind": "wire",
+      "notes": "CBOR half/single/double representations of -0.0, NaN, ±Inf, and subnormal values are outside the admitted envelope value domain.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 7; cbor-profile-v1 §2 explicit floating-point prohibition"
+      },
+      "wire_hex": "fa00000001"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "integer-range"
+      },
+      "id": "m2-cbor-int-negative-beyond-safe",
+      "kind": "wire",
+      "notes": "Major type 1 can physically encode these values, but this spike profile explicitly forbids negatives beyond -(2^53-1).",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 1; cbor-profile-v1 §2 explicit negative-domain prohibition"
+      },
+      "wire_hex": "3b001fffffffffffff"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "integer-range"
+      },
+      "id": "m2-cbor-int-negative-major1-max",
+      "kind": "wire",
+      "notes": "Major type 1 can physically encode these values, but this spike profile explicitly forbids negatives beyond -(2^53-1).",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.1 major type 1; cbor-profile-v1 §2 explicit negative-domain prohibition"
+      },
+      "wire_hex": "3bffffffffffffffff"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "noncanonical-form"
+      },
+      "id": "m2-cbor-keyorder-ascii-utf8-order",
+      "kind": "wire",
+      "notes": "Wire uses simple UTF-8/memcmp order aa-before-b; deterministic full key encodings require b-before-aa because the shorter encoded key sorts first.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §4.2.1 complete deterministic key encoding ordering"
+      },
+      "wire_hex": "a262616100616200"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "noncanonical-form"
+      },
+      "id": "m2-cbor-keyorder-nonbmp-wrong-order",
+      "kind": "wire",
+      "notes": "Wire uses the JSON/UTF-16 order rather than CBOR deterministic encoded-key order.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §4.2.1 complete deterministic key encoding ordering"
+      },
+      "wire_hex": "a264f09080800063ee808001"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "non-shortest-width"
+      },
+      "id": "m2-cbor-nonshortest-24-as-uint16",
+      "kind": "wire",
+      "notes": "Value 24 must use one-byte additional information, not uint16 width.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 preferred serialization shortest-width rule; cbor-profile-v1 §3/§4"
+      },
+      "wire_hex": "190018"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "non-shortest-width"
+      },
+      "id": "m2-cbor-nonshortest-256-as-uint32",
+      "kind": "wire",
+      "notes": "Value 256 must use uint16 width, not uint32 width.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 preferred serialization shortest-width rule; cbor-profile-v1 §3/§4"
+      },
+      "wire_hex": "1a00000100"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-digest-shape"
+      },
+      "id": "m2-cbor-schema-digest-short",
+      "kind": "wire",
+      "notes": "63-character digest violates text/64 shape.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "a6676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f68617368783f6161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-digest-shape"
+      },
+      "id": "m2-cbor-schema-digest-uppercase",
+      "kind": "wire",
+      "notes": "Uppercase hex violates lowercase digest text discipline.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "a6676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141416f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-generation-shape"
+      },
+      "id": "m2-cbor-schema-generation-negative",
+      "kind": "wire",
+      "notes": "Negative generation is outside uint64-or-null schema semantics.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "a6676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e206a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-digest-shape"
+      },
+      "id": "m2-cbor-schema-manifest-digest-wrong-type",
+      "kind": "wire",
+      "notes": "manifest_digest false has neither digest-text nor permitted null semantics.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "a6676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374f4"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-missing-required-field"
+      },
+      "id": "m2-cbor-schema-missing-content_hash",
+      "kind": "wire",
+      "notes": "Required root field content_hash is absent; manifest_digest/generation may be null only when present.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1; logical-schemas-v0 §7 six required envelope root fields"
+      },
+      "wire_hex": "a5676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e646578016f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-missing-required-field"
+      },
+      "id": "m2-cbor-schema-missing-generation",
+      "kind": "wire",
+      "notes": "Required generation member absent.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "a5676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e6464666565646a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-missing-required-field"
+      },
+      "id": "m2-cbor-schema-missing-input_ref",
+      "kind": "wire",
+      "notes": "Required root field input_ref is absent; manifest_digest/generation may be null only when present.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1; logical-schemas-v0 §7 six required envelope root fields"
+      },
+      "wire_hex": "a5676f7574636f6d65a164646f6e65f66a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-missing-required-field"
+      },
+      "id": "m2-cbor-schema-missing-manifest_digest",
+      "kind": "wire",
+      "notes": "Required root field manifest_digest is absent; manifest_digest/generation may be null only when present.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1; logical-schemas-v0 §7 six required envelope root fields"
+      },
+      "wire_hex": "a5676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f68617368784061616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-missing-required-field"
+      },
+      "id": "m2-cbor-schema-missing-step_index",
+      "kind": "wire",
+      "notes": "Required root field step_index is absent; manifest_digest/generation may be null only when present.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1; logical-schemas-v0 §7 six required envelope root fields"
+      },
+      "wire_hex": "a5676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-outcome-cardinality"
+      },
+      "id": "m2-cbor-schema-outcome-multiple-variants",
+      "kind": "wire",
+      "notes": "Outcome object has more than one variant.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "a6676f7574636f6d65a264646f6e65f666726573756c74410069696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-outcome-cardinality"
+      },
+      "id": "m2-cbor-schema-outcome-zero-variants",
+      "kind": "wire",
+      "notes": "Outcome object has zero variants.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "a6676f7574636f6d65a069696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-step-index-shape"
+      },
+      "id": "m2-cbor-schema-step-index-u32-overflow",
+      "kind": "wire",
+      "notes": "step_index 2^32 is outside uint32 even though both format layers can represent the integer.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1 uint32 step_index; manual boundary derivation"
+      },
+      "wire_hex": "a6676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e6465781b00000001000000006c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-unknown-root-field"
+      },
+      "id": "m2-cbor-schema-unknown-root-field",
+      "kind": "wire",
+      "notes": "Unknown root member must be rejected by closed schema validation.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "a7676f7574636f6d65a164646f6e65f669696e7075745f726566a1646b696e646466656564697a5f756e6b6e6f776ef66a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-null-semantics"
+      },
+      "id": "m2-cbor-schema-wrong-null-outcome",
+      "kind": "wire",
+      "notes": "outcome null is not the nullable shape; only generation/manifest_digest have explicit null semantics.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "a6676f7574636f6d65f669696e7075745f726566a1646b696e6464666565646a67656e65726174696f6e006a737465705f696e646578016c636f6e74656e745f686173687840616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616f6d616e69666573745f646967657374784062626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "tag-forbidden"
+      },
+      "id": "m2-cbor-tag2-bignum-2^64",
+      "kind": "wire",
+      "notes": "Bignum representation of 2^64 is a tagged value and therefore rejected; it is not admitted as an integer beyond uint64.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8949 §3.4.3 tag 2; cbor-profile-v1 §2 tags forbidden"
+      },
+      "wire_hex": "c249010000000000000000"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "invalid-utf8"
+      },
+      "id": "m2-cbor-utf8-overlong-key",
+      "kind": "wire",
+      "notes": "Overlong key bytes must be rejected before map use.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "Unicode UTF-8 validity; cbor-profile-v1 §2/§4"
+      },
+      "wire_hex": "a162c0af00"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "invalid-utf8"
+      },
+      "id": "m2-cbor-utf8-overlong-text",
+      "kind": "wire",
+      "notes": "Overlong slash encoding in CBOR text.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "Unicode UTF-8 validity; cbor-profile-v1 §2/§4"
+      },
+      "wire_hex": "62c0af"
+    },
+    {
+      "codec": "cbor",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "invalid-utf8"
+      },
+      "id": "m2-cbor-utf8-surrogate-text",
+      "kind": "wire",
+      "notes": "UTF-8 byte sequence for surrogate U+D800 is not a Unicode scalar sequence.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "Unicode scalar-value definition; cbor-profile-v1 §2/§4"
+      },
+      "wire_hex": "63eda080"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "depth-cap"
+      },
+      "id": "m2-json-depth-mixed-33-wire",
+      "kind": "wire",
+      "notes": "Mixed array/object nesting at depth 33 must be rejected on decode.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "json-profile-v1 §4 depth cap 32"
+      },
+      "wire_hex": "5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b7b226b223a5b6e756c6c5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d7d5d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "duplicate-key"
+      },
+      "id": "m2-json-duplicate-key",
+      "kind": "wire",
+      "notes": "Duplicate object key rejection.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "json-profile-v1 §3/§4 duplicate-key prohibition"
+      },
+      "wire_hex": "7b2261223a302c2261223a307d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "noncanonical-form"
+      },
+      "id": "m2-json-keyorder-nonbmp-wrong-order",
+      "kind": "wire",
+      "notes": "Wire uses UTF-8/CBOR-like order rather than JCS UTF-16 code-unit order.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8785 §3.2.3 UTF-16 code-unit ordering"
+      },
+      "wire_hex": "7b22ee8080223a312c22f0908080223a307d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "non-json-token"
+      },
+      "id": "m2-json-number-bare-fraction",
+      "kind": "wire",
+      "notes": "JSON decimal/exponent/-0 and NaN/Infinity spellings are rejected; non-JSON literals are not canonical input tokens.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8259 JSON number grammar; RFC 8785 number handling as restricted by json-profile-v1 §2 explicit floating-point/integer-domain prohibition"
+      },
+      "wire_hex": "2e35"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-json-number-decimal",
+      "kind": "wire",
+      "notes": "JSON decimal/exponent/-0 and NaN/Infinity spellings are rejected; non-JSON literals are not canonical input tokens.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8259 JSON number grammar; RFC 8785 number handling as restricted by json-profile-v1 §2 explicit floating-point/integer-domain prohibition"
+      },
+      "wire_hex": "312e30"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "float-forbidden"
+      },
+      "id": "m2-json-number-exponent",
+      "kind": "wire",
+      "notes": "JSON decimal/exponent/-0 and NaN/Infinity spellings are rejected; non-JSON literals are not canonical input tokens.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8259 JSON number grammar; RFC 8785 number handling as restricted by json-profile-v1 §2 explicit floating-point/integer-domain prohibition"
+      },
+      "wire_hex": "316532"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "non-json-token"
+      },
+      "id": "m2-json-number-minus-infinity",
+      "kind": "wire",
+      "notes": "JSON decimal/exponent/-0 and NaN/Infinity spellings are rejected; non-JSON literals are not canonical input tokens.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8259 JSON number grammar; RFC 8785 number handling as restricted by json-profile-v1 §2 explicit floating-point/integer-domain prohibition"
+      },
+      "wire_hex": "2d496e66696e697479"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "non-json-token"
+      },
+      "id": "m2-json-number-nan",
+      "kind": "wire",
+      "notes": "JSON decimal/exponent/-0 and NaN/Infinity spellings are rejected; non-JSON literals are not canonical input tokens.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8259 JSON number grammar; RFC 8785 number handling as restricted by json-profile-v1 §2 explicit floating-point/integer-domain prohibition"
+      },
+      "wire_hex": "4e614e"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "negative-zero-forbidden"
+      },
+      "id": "m2-json-number-negative-zero",
+      "kind": "wire",
+      "notes": "JSON decimal/exponent/-0 and NaN/Infinity spellings are rejected; non-JSON literals are not canonical input tokens.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8259 JSON number grammar; RFC 8785 number handling as restricted by json-profile-v1 §2 explicit floating-point/integer-domain prohibition"
+      },
+      "wire_hex": "2d30"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "non-json-token"
+      },
+      "id": "m2-json-number-plus-infinity",
+      "kind": "wire",
+      "notes": "JSON decimal/exponent/-0 and NaN/Infinity spellings are rejected; non-JSON literals are not canonical input tokens.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8259 JSON number grammar; RFC 8785 number handling as restricted by json-profile-v1 §2 explicit floating-point/integer-domain prohibition"
+      },
+      "wire_hex": "496e66696e697479"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "integer-range"
+      },
+      "id": "m2-json-number-uint-safe-plus-one",
+      "kind": "wire",
+      "notes": "JSON decimal/exponent/-0 and NaN/Infinity spellings are rejected; non-JSON literals are not canonical input tokens.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8259 JSON number grammar; RFC 8785 number handling as restricted by json-profile-v1 §2 explicit floating-point/integer-domain prohibition"
+      },
+      "wire_hex": "39303037313939323534373430393932"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "integer-range"
+      },
+      "id": "m2-json-number-uint64-max-as-number",
+      "kind": "wire",
+      "notes": "JSON decimal/exponent/-0 and NaN/Infinity spellings are rejected; non-JSON literals are not canonical input tokens.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8259 JSON number grammar; RFC 8785 number handling as restricted by json-profile-v1 §2 explicit floating-point/integer-domain prohibition"
+      },
+      "wire_hex": "3138343436373434303733373039353531363135"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "uint64-projection-leading-zero"
+      },
+      "id": "m2-json-projection-generation-01",
+      "kind": "wire",
+      "notes": "leading zero in uint64 decimal projection",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §3; json-profile-v1 §2/§4/§7; RFC 4648 §5"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a223031222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "uint64-projection-not-ascii-decimal"
+      },
+      "id": "m2-json-projection-generation-1",
+      "kind": "wire",
+      "notes": "whitespace is outside the decimal projection",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §3; json-profile-v1 §2/§4/§7; RFC 4648 §5"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a222031222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "uint64-projection-overflow"
+      },
+      "id": "m2-json-projection-generation-18446744073709551616",
+      "kind": "wire",
+      "notes": "decimal projection exceeds uint64",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §3; json-profile-v1 §2/§4/§7; RFC 4648 §5"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a223138343436373434303733373039353531363136222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-projection-generation"
+      },
+      "id": "m2-json-projection-generation-number-not-projection",
+      "kind": "wire",
+      "notes": "JSON number at /generation is not the schema-declared decimal-string projection even though it is canonical JSON format data.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §3; json-profile-v1 §2/§4/§7; RFC 4648 §5"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a312c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "uint64-projection-not-ascii-decimal"
+      },
+      "id": "m2-json-projection-generation-plus1",
+      "kind": "wire",
+      "notes": "plus sign is outside the decimal projection",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §3; json-profile-v1 §2/§4/§7; RFC 4648 §5"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a222b31222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "base64url-length-mod4-one"
+      },
+      "id": "m2-json-projection-result-A",
+      "kind": "wire",
+      "notes": "length mod 4 equals one",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §3; json-profile-v1 §2/§4/§7; RFC 4648 §5"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22726573756c74223a2241227d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "base64url-nonzero-tail-bits"
+      },
+      "id": "m2-json-projection-result-AAB",
+      "kind": "wire",
+      "notes": "two-byte projection has non-zero unused tail bits",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §3; json-profile-v1 §2/§4/§7; RFC 4648 §5"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22726573756c74223a22414142227d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "base64url-invalid-character-or-padding"
+      },
+      "id": "m2-json-projection-result-AApadpad",
+      "kind": "wire",
+      "notes": "padding is forbidden",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §3; json-profile-v1 §2/§4/§7; RFC 4648 §5"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22726573756c74223a2241413d3d227d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "base64url-nonzero-tail-bits"
+      },
+      "id": "m2-json-projection-result-AB",
+      "kind": "wire",
+      "notes": "one-byte projection has non-zero unused tail bits",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §3; json-profile-v1 §2/§4/§7; RFC 4648 §5"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22726573756c74223a224142227d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "base64url-invalid-character-or-padding"
+      },
+      "id": "m2-json-projection-result-Abang",
+      "kind": "wire",
+      "notes": "non-alphabet character",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §3; json-profile-v1 §2/§4/§7; RFC 4648 §5"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22726573756c74223a224121227d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "noncanonical-form"
+      },
+      "id": "m2-json-redundant-escape-key",
+      "kind": "wire",
+      "notes": "Redundant \\u0061 escape for ASCII key is not canonical.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8785 §3.2.2 minimal string escaping as adopted by json-profile-v1 §3/§4"
+      },
+      "wire_hex": "7b225c7530303631223a307d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-digest-shape"
+      },
+      "id": "m2-json-schema-digest-short",
+      "kind": "wire",
+      "notes": "63-character digest violates text/64 shape.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a22616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-digest-shape"
+      },
+      "id": "m2-json-schema-digest-uppercase",
+      "kind": "wire",
+      "notes": "Uppercase hex violates lowercase digest text discipline.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2241414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-projection-generation"
+      },
+      "id": "m2-json-schema-generation-negative",
+      "kind": "wire",
+      "notes": "Negative generation is outside uint64-or-null schema semantics. Erratum m2-erratum-001: numeric generation is a projection-shape violation before later schema validation, regardless of sign.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution; erratum corrected from json-profile-v1 layering rules rather than implementation output",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2d312c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-digest-shape"
+      },
+      "id": "m2-json-schema-manifest-digest-wrong-type",
+      "kind": "wire",
+      "notes": "manifest_digest false has neither digest-text nor permitted null semantics.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a66616c73652c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-missing-required-field"
+      },
+      "id": "m2-json-schema-missing-content_hash",
+      "kind": "wire",
+      "notes": "Required root field content_hash is absent; manifest_digest/generation may be null only when present.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1; logical-schemas-v0 §7 six required envelope root fields"
+      },
+      "wire_hex": "7b2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-missing-required-field"
+      },
+      "id": "m2-json-schema-missing-generation",
+      "kind": "wire",
+      "notes": "Required generation member absent.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-missing-required-field"
+      },
+      "id": "m2-json-schema-missing-input_ref",
+      "kind": "wire",
+      "notes": "Required root field input_ref is absent; manifest_digest/generation may be null only when present.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1; logical-schemas-v0 §7 six required envelope root fields"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-missing-required-field"
+      },
+      "id": "m2-json-schema-missing-manifest_digest",
+      "kind": "wire",
+      "notes": "Required root field manifest_digest is absent; manifest_digest/generation may be null only when present.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1; logical-schemas-v0 §7 six required envelope root fields"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-missing-required-field"
+      },
+      "id": "m2-json-schema-missing-step_index",
+      "kind": "wire",
+      "notes": "Required root field step_index is absent; manifest_digest/generation may be null only when present.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1; logical-schemas-v0 §7 six required envelope root fields"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d7d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-outcome-cardinality"
+      },
+      "id": "m2-json-schema-outcome-multiple-variants",
+      "kind": "wire",
+      "notes": "Outcome object has more than one variant.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c2c22726573756c74223a224141227d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-outcome-cardinality"
+      },
+      "id": "m2-json-schema-outcome-zero-variants",
+      "kind": "wire",
+      "notes": "Outcome object has zero variants.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b7d2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-step-index-shape"
+      },
+      "id": "m2-json-schema-step-index-u32-overflow",
+      "kind": "wire",
+      "notes": "step_index 2^32 is outside uint32 even though both format layers can represent the integer.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1 uint32 step_index; manual boundary derivation"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a343239343936373239367d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-unknown-root-field"
+      },
+      "id": "m2-json-schema-unknown-root-field",
+      "kind": "wire",
+      "notes": "Unknown root member must be rejected by closed schema validation.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a7b22646f6e65223a6e756c6c7d2c22737465705f696e646578223a312c227a5f756e6b6e6f776e223a6e756c6c7d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "schema-null-semantics"
+      },
+      "id": "m2-json-schema-wrong-null-outcome",
+      "kind": "wire",
+      "notes": "outcome null is not the nullable shape; only generation/manifest_digest have explicit null semantics.",
+      "schema": "envelope",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "fixture-schema-v1 §1/§3; logical-schemas-v0 §7 six-field closed envelope shape as preserved by the fixture"
+      },
+      "wire_hex": "7b22636f6e74656e745f68617368223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161222c2267656e65726174696f6e223a2230222c22696e7075745f726566223a7b226b696e64223a2266656564227d2c226d616e69666573745f646967657374223a2262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262222c226f7574636f6d65223a6e756c6c2c22737465705f696e646578223a317d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "unicode-surrogate"
+      },
+      "id": "m2-json-surrogate-lone-high",
+      "kind": "wire",
+      "notes": "Isolated high surrogate escape.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8259 §8.2 surrogate pair behavior as restricted by json-profile-v1 §2/§4"
+      },
+      "wire_hex": "225c756438303022"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "unicode-surrogate"
+      },
+      "id": "m2-json-surrogate-lone-low",
+      "kind": "wire",
+      "notes": "Isolated low surrogate escape.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8259 §8.2 surrogate pair behavior as restricted by json-profile-v1 §2/§4"
+      },
+      "wire_hex": "225c756463303022"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "noncanonical-form"
+      },
+      "id": "m2-json-trailing-whitespace",
+      "kind": "wire",
+      "notes": "Trailing whitespace makes bytes differ from canonical re-encoding.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "json-profile-v1 §3/§4 insignificant whitespace prohibition"
+      },
+      "wire_hex": "5b6e756c6c5d20"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "invalid-utf8"
+      },
+      "id": "m2-json-utf8-overlong-key",
+      "kind": "wire",
+      "notes": "Raw overlong UTF-8 in an object key.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8259 §8.1 UTF-8 requirement; json-profile-v1 §4"
+      },
+      "wire_hex": "7b22c0af223a307d"
+    },
+    {
+      "codec": "json",
+      "expected": {
+        "outcome": "reject",
+        "rejection_class": "invalid-utf8"
+      },
+      "id": "m2-json-utf8-overlong-text",
+      "kind": "wire",
+      "notes": "Raw overlong UTF-8 in a JSON string.",
+      "schema": "format",
+      "source": {
+        "derivation": "hand-derived wire bytes frozen before codec execution",
+        "reference": "RFC 8259 §8.1 UTF-8 requirement; json-profile-v1 §4"
+      },
+      "wire_hex": "22c0af22"
+    }
+  ]
+}

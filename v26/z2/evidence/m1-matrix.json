@@ -1,0 +1,1142 @@
+{
+  "compile": {
+    "rust_command": [
+      "rustup",
+      "run",
+      "1.96.0",
+      "rustc",
+      "--edition=2021",
+      "-O",
+      "/Users/wxl/Projects/pg-agent/v26/z2/rust/main.rs",
+      "-o",
+      "/Users/wxl/Projects/pg-agent/v26/z2/build/z2codec-rs"
+    ],
+    "rust_exit": 0,
+    "swift_host_command": [
+      "swiftc",
+      "-O",
+      "/Users/wxl/Projects/pg-agent/v26/z2/swift/CodecCore.swift",
+      "/Users/wxl/Projects/pg-agent/v26/z2/swift/main.swift",
+      "-o",
+      "/Users/wxl/Projects/pg-agent/v26/z2/build/z2codec-swift"
+    ],
+    "swift_host_exit": 0
+  },
+  "four_combinations": {
+    "rust-cbor": {
+      "controlled_negative_wire_rejections": 13,
+      "positive_encode_decode": 8,
+      "status": "pass"
+    },
+    "rust-json": {
+      "controlled_negative_wire_rejections": 17,
+      "positive_encode_decode": 8,
+      "status": "pass"
+    },
+    "swift-cbor": {
+      "controlled_negative_wire_rejections": 13,
+      "positive_encode_decode": 8,
+      "status": "pass"
+    },
+    "swift-json": {
+      "controlled_negative_wire_rejections": 17,
+      "positive_encode_decode": 8,
+      "status": "pass"
+    }
+  },
+  "matrix": {
+    "negative_model_cases": [
+      {
+        "id": "model-envelope-unknown-root-field",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "rejection": "REJECT schema: unknown root field zz_unknown",
+              "status": "pass"
+            },
+            "json": {
+              "rejection": "REJECT schema: unknown root field zz_unknown",
+              "status": "pass"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "rejection": "REJECT schema: unknown root field",
+              "status": "pass"
+            },
+            "json": {
+              "rejection": "REJECT schema: unknown root field",
+              "status": "pass"
+            }
+          }
+        },
+        "reason": "unknown-field",
+        "schema": "envelope"
+      },
+      {
+        "id": "model-envelope-missing-generation",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "rejection": "REJECT schema: missing required field generation",
+              "status": "pass"
+            },
+            "json": {
+              "rejection": "REJECT schema: missing required field generation",
+              "status": "pass"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "rejection": "REJECT schema: missing required field",
+              "status": "pass"
+            },
+            "json": {
+              "rejection": "REJECT schema: missing required field",
+              "status": "pass"
+            }
+          }
+        },
+        "reason": "missing-required-field",
+        "schema": "envelope"
+      },
+      {
+        "id": "model-envelope-negative-generation",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "rejection": "REJECT schema: generation must be uint64 or null",
+              "status": "pass"
+            },
+            "json": {
+              "rejection": "REJECT schema: generation must be uint64 or null",
+              "status": "pass"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "rejection": "REJECT schema: generation must be uint64 or null",
+              "status": "pass"
+            },
+            "json": {
+              "rejection": "REJECT schema: generation must be uint64 or null",
+              "status": "pass"
+            }
+          }
+        },
+        "reason": "schema-type",
+        "schema": "envelope"
+      },
+      {
+        "id": "model-envelope-bad-content-hash",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "rejection": "REJECT schema: content_hash must be lowercase sha256 hex text/64",
+              "status": "pass"
+            },
+            "json": {
+              "rejection": "REJECT schema: content_hash must be lowercase sha256 hex text/64",
+              "status": "pass"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "rejection": "REJECT schema: content_hash must be lowercase sha256 hex text/64",
+              "status": "pass"
+            },
+            "json": {
+              "rejection": "REJECT schema: content_hash must be lowercase sha256 hex text/64",
+              "status": "pass"
+            }
+          }
+        },
+        "reason": "digest-shape",
+        "schema": "envelope"
+      },
+      {
+        "id": "model-envelope-outcome-two-variants",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "rejection": "REJECT schema: outcome must have exactly one variant",
+              "status": "pass"
+            },
+            "json": {
+              "rejection": "REJECT schema: outcome must have exactly one variant",
+              "status": "pass"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "rejection": "REJECT schema: outcome must have exactly one variant",
+              "status": "pass"
+            },
+            "json": {
+              "rejection": "REJECT schema: outcome must have exactly one variant",
+              "status": "pass"
+            }
+          }
+        },
+        "reason": "oneof-cardinality",
+        "schema": "envelope"
+      },
+      {
+        "id": "model-format-duplicate-key",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "rejection": "REJECT duplicate-key",
+              "status": "pass"
+            },
+            "json": {
+              "rejection": "REJECT duplicate-key",
+              "status": "pass"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "rejection": "REJECT duplicate-key",
+              "status": "pass"
+            },
+            "json": {
+              "rejection": "REJECT duplicate-key",
+              "status": "pass"
+            }
+          }
+        },
+        "reason": "duplicate-key",
+        "schema": "format"
+      },
+      {
+        "id": "model-json-undeclared-bytes",
+        "implementations": {
+          "rust": {
+            "json": {
+              "rejection": "REJECT unprojected-bytes",
+              "status": "pass"
+            }
+          },
+          "swift": {
+            "json": {
+              "rejection": "REJECT unprojected-bytes",
+              "status": "pass"
+            }
+          }
+        },
+        "reason": "unprojected-bytes",
+        "schema": "envelope"
+      },
+      {
+        "id": "model-json-unprojected-large-uint",
+        "implementations": {
+          "rust": {
+            "json": {
+              "rejection": "REJECT unprojected-uint64",
+              "status": "pass"
+            }
+          },
+          "swift": {
+            "json": {
+              "rejection": "REJECT unprojected-uint64",
+              "status": "pass"
+            }
+          }
+        },
+        "reason": "unprojected-uint64",
+        "schema": "format"
+      },
+      {
+        "id": "model-depth-33",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "rejection": "REJECT depth-cap",
+              "status": "pass"
+            },
+            "json": {
+              "rejection": "REJECT depth-cap",
+              "status": "pass"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "rejection": "REJECT depth-cap",
+              "status": "pass"
+            },
+            "json": {
+              "rejection": "REJECT depth-cap",
+              "status": "pass"
+            }
+          }
+        },
+        "reason": "depth-cap",
+        "schema": "format"
+      }
+    ],
+    "negative_wire_cases": [
+      {
+        "codec": "cbor",
+        "id": "cbor-duplicate-key",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT duplicate-key",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT duplicate-key",
+            "status": "pass"
+          }
+        },
+        "reason": "duplicate-key",
+        "schema": "format"
+      },
+      {
+        "codec": "cbor",
+        "id": "cbor-nonshortest-int",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT non-shortest-width",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT non-shortest-width",
+            "status": "pass"
+          }
+        },
+        "reason": "non-shortest-width",
+        "schema": "format"
+      },
+      {
+        "codec": "cbor",
+        "id": "cbor-nonshortest-length",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT non-shortest-width",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT non-shortest-width",
+            "status": "pass"
+          }
+        },
+        "reason": "non-shortest-width",
+        "schema": "format"
+      },
+      {
+        "codec": "cbor",
+        "id": "cbor-truncated-map",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT truncated",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT truncated",
+            "status": "pass"
+          }
+        },
+        "reason": "truncated",
+        "schema": "format"
+      },
+      {
+        "codec": "cbor",
+        "id": "cbor-trailing-bytes",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT trailing-bytes",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT trailing-bytes",
+            "status": "pass"
+          }
+        },
+        "reason": "trailing-bytes",
+        "schema": "format"
+      },
+      {
+        "codec": "cbor",
+        "id": "cbor-indefinite-array",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT indefinite-length-forbidden",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT indefinite-length-forbidden",
+            "status": "pass"
+          }
+        },
+        "reason": "indefinite-length",
+        "schema": "format"
+      },
+      {
+        "codec": "cbor",
+        "id": "cbor-float-half-nan",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT float-or-simple-forbidden",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT float-or-simple-forbidden",
+            "status": "pass"
+          }
+        },
+        "reason": "float-forbidden",
+        "schema": "format"
+      },
+      {
+        "codec": "cbor",
+        "id": "cbor-tag-zero",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT tag-forbidden",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT tag-forbidden",
+            "status": "pass"
+          }
+        },
+        "reason": "tag-forbidden",
+        "schema": "format"
+      },
+      {
+        "codec": "cbor",
+        "id": "cbor-undefined",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT undefined-forbidden",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT undefined-forbidden",
+            "status": "pass"
+          }
+        },
+        "reason": "undefined-forbidden",
+        "schema": "format"
+      },
+      {
+        "codec": "cbor",
+        "id": "cbor-invalid-utf8-text",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT invalid-utf8: CBOR text",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT invalid-utf8: CBOR text",
+            "status": "pass"
+          }
+        },
+        "reason": "invalid-utf8",
+        "schema": "format"
+      },
+      {
+        "codec": "cbor",
+        "id": "cbor-nontext-key",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT non-text-map-key",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT non-text-map-key",
+            "status": "pass"
+          }
+        },
+        "reason": "non-text-map-key",
+        "schema": "format"
+      },
+      {
+        "codec": "cbor",
+        "id": "cbor-noncanonical-key-order",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT noncanonical-cbor-bytes",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT noncanonical-cbor-bytes",
+            "status": "pass"
+          }
+        },
+        "reason": "noncanonical-key-order",
+        "schema": "format"
+      },
+      {
+        "codec": "cbor",
+        "id": "cbor-depth-33",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT depth-cap",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT depth-cap",
+            "status": "pass"
+          }
+        },
+        "reason": "depth-cap",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-duplicate-key",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT duplicate-key",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT duplicate-key",
+            "status": "pass"
+          }
+        },
+        "reason": "duplicate-key",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-leading-whitespace",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT noncanonical-json-bytes",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT noncanonical-json-bytes",
+            "status": "pass"
+          }
+        },
+        "reason": "noncanonical-whitespace",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-noncanonical-key-order",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT noncanonical-json-bytes",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT noncanonical-json-bytes",
+            "status": "pass"
+          }
+        },
+        "reason": "noncanonical-key-order",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-redundant-escape",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT noncanonical-json-bytes",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT noncanonical-json-bytes",
+            "status": "pass"
+          }
+        },
+        "reason": "noncanonical-escape",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-lone-surrogate",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT json-lone-surrogate",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT json-lone-surrogate",
+            "status": "pass"
+          }
+        },
+        "reason": "lone-surrogate",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-trailing-content",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT trailing-content",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT trailing-content",
+            "status": "pass"
+          }
+        },
+        "reason": "trailing-content",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-float-fraction",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT float-forbidden",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT float-forbidden",
+            "status": "pass"
+          }
+        },
+        "reason": "float-forbidden",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-float-exponent",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT float-forbidden",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT float-forbidden",
+            "status": "pass"
+          }
+        },
+        "reason": "float-forbidden",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-negative-zero",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT negative-zero-forbidden",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT negative-zero-forbidden",
+            "status": "pass"
+          }
+        },
+        "reason": "negative-zero-forbidden",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-too-large-integer",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT integer-range",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT integer-range",
+            "status": "pass"
+          }
+        },
+        "reason": "integer-range",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-leading-zero",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT json-leading-zero",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT json-leading-zero",
+            "status": "pass"
+          }
+        },
+        "reason": "invalid-number",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-depth-33",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT depth-cap",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT depth-cap",
+            "status": "pass"
+          }
+        },
+        "reason": "depth-cap",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-bom",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT utf8-bom",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT utf8-bom",
+            "status": "pass"
+          }
+        },
+        "reason": "utf8-bom",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-invalid-utf8",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT invalid-utf8: JSON input",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT invalid-utf8: JSON input",
+            "status": "pass"
+          }
+        },
+        "reason": "invalid-utf8",
+        "schema": "format"
+      },
+      {
+        "codec": "json",
+        "id": "json-envelope-generation-number-not-projection",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT schema-projection: generation must be decimal string or null",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT schema-projection: generation must be decimal string or null",
+            "status": "pass"
+          }
+        },
+        "reason": "schema-projection-type",
+        "schema": "envelope"
+      },
+      {
+        "codec": "json",
+        "id": "json-envelope-result-base64-padding",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT base64url-invalid-character-or-padding",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT base64url-invalid-character-or-padding",
+            "status": "pass"
+          }
+        },
+        "reason": "base64url-padding",
+        "schema": "envelope"
+      },
+      {
+        "codec": "json",
+        "id": "json-envelope-result-base64-nonzero-tail",
+        "implementations": {
+          "rust": {
+            "rejection": "REJECT base64url-nonzero-tail-bits",
+            "status": "pass"
+          },
+          "swift": {
+            "rejection": "REJECT base64url-nonzero-tail-bits",
+            "status": "pass"
+          }
+        },
+        "reason": "base64url-nonzero-tail",
+        "schema": "envelope"
+      }
+    ],
+    "positive_cases": [
+      {
+        "cross_language_bit_consistency": "pass",
+        "id": "format-key-order",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "byte_length": 8,
+              "roundtrip": "pass",
+              "sha256": "734a4f48b0a8e8bf6cacf69f33d7d215c7199ff2186c3b072ff54ba0218f6a28",
+              "status": "pass",
+              "wire_hex": "a261620062616100"
+            },
+            "json": {
+              "byte_length": 14,
+              "roundtrip": "pass",
+              "sha256": "6fb6131401e7601e919b61b9dff65b831d4d7d1eabf2497ee762956a1029372c",
+              "status": "pass",
+              "wire_hex": "7b226161223a302c2262223a307d"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "byte_length": 8,
+              "roundtrip": "pass",
+              "sha256": "734a4f48b0a8e8bf6cacf69f33d7d215c7199ff2186c3b072ff54ba0218f6a28",
+              "status": "pass",
+              "wire_hex": "a261620062616100"
+            },
+            "json": {
+              "byte_length": 14,
+              "roundtrip": "pass",
+              "sha256": "6fb6131401e7601e919b61b9dff65b831d4d7d1eabf2497ee762956a1029372c",
+              "status": "pass",
+              "wire_hex": "7b226161223a302c2262223a307d"
+            }
+          }
+        },
+        "schema": "format"
+      },
+      {
+        "cross_language_bit_consistency": "pass",
+        "id": "format-integer-exact-boundaries",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "byte_length": 89,
+              "roundtrip": "pass",
+              "sha256": "0a05b7e9b7d128978f81bd53e2338279d6b8479de9cf3739421c795933177741",
+              "status": "pass",
+              "wire_hex": "a963753234181864696d61781b001fffffffffffff64696d696e3b001ffffffffffffe647532353518ff6475323536190100647a65726f006675363535333519ffff667536353533361a00010000696d696e75735f6f6e6520"
+            },
+            "json": {
+              "byte_length": 135,
+              "roundtrip": "pass",
+              "sha256": "b3e24938a1d9e27f4fa2776c24df188aa45bb48d26c74134da748848233960c7",
+              "status": "pass",
+              "wire_hex": "7b22696d6178223a393030373139393235343734303939312c22696d696e223a2d393030373139393235343734303939312c226d696e75735f6f6e65223a2d312c22753234223a32342c2275323535223a3235352c2275323536223a3235362c22753635353335223a36353533352c22753635353336223a36353533362c227a65726f223a307d"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "byte_length": 89,
+              "roundtrip": "pass",
+              "sha256": "0a05b7e9b7d128978f81bd53e2338279d6b8479de9cf3739421c795933177741",
+              "status": "pass",
+              "wire_hex": "a963753234181864696d61781b001fffffffffffff64696d696e3b001ffffffffffffe647532353518ff6475323536190100647a65726f006675363535333519ffff667536353533361a00010000696d696e75735f6f6e6520"
+            },
+            "json": {
+              "byte_length": 135,
+              "roundtrip": "pass",
+              "sha256": "b3e24938a1d9e27f4fa2776c24df188aa45bb48d26c74134da748848233960c7",
+              "status": "pass",
+              "wire_hex": "7b22696d6178223a393030373139393235343734303939312c22696d696e223a2d393030373139393235343734303939312c226d696e75735f6f6e65223a2d312c22753234223a32342c2275323535223a3235352c2275323536223a3235362c22753635353335223a36353533352c22753635353336223a36353533362c227a65726f223a307d"
+            }
+          }
+        },
+        "schema": "format"
+      },
+      {
+        "cross_language_bit_consistency": "pass",
+        "id": "envelope-feed-null-generation-done",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "byte_length": 214,
+              "roundtrip": "pass",
+              "sha256": "16ea4b29e85ee55b9d6863ee019822057f2b2d55c75b98ab63f98198499e5911",
+              "status": "pass",
+              "wire_hex": "a6676f7574636f6d65a164646f6e65a16773756d6d61727972626f6f7473747261702d636f6d706c65746569696e7075745f726566a2646b696e646466656564676c6f6361746f72a167666978747572656c6d312d666565642d6e756c6c6a67656e65726174696f6ef66a737465705f696e646578006c636f6e74656e745f686173687840303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566303132333435363738396162636465666f6d616e69666573745f646967657374f6"
+            },
+            "json": {
+              "byte_length": 256,
+              "roundtrip": "pass",
+              "sha256": "ca455e0e7683a2439a6d3fd955a17359c3d02770f1df999e38d37c7ac01b258d",
+              "status": "pass",
+              "wire_hex": "7b22636f6e74656e745f68617368223a2230313233343536373839616263646566303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566222c2267656e65726174696f6e223a6e756c6c2c22696e7075745f726566223a7b226b696e64223a2266656564222c226c6f6361746f72223a7b2266697874757265223a226d312d666565642d6e756c6c227d7d2c226d616e69666573745f646967657374223a6e756c6c2c226f7574636f6d65223a7b22646f6e65223a7b2273756d6d617279223a22626f6f7473747261702d636f6d706c657465227d7d2c22737465705f696e646578223a307d"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "byte_length": 214,
+              "roundtrip": "pass",
+              "sha256": "16ea4b29e85ee55b9d6863ee019822057f2b2d55c75b98ab63f98198499e5911",
+              "status": "pass",
+              "wire_hex": "a6676f7574636f6d65a164646f6e65a16773756d6d61727972626f6f7473747261702d636f6d706c65746569696e7075745f726566a2646b696e646466656564676c6f6361746f72a167666978747572656c6d312d666565642d6e756c6c6a67656e65726174696f6ef66a737465705f696e646578006c636f6e74656e745f686173687840303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566303132333435363738396162636465666f6d616e69666573745f646967657374f6"
+            },
+            "json": {
+              "byte_length": 256,
+              "roundtrip": "pass",
+              "sha256": "ca455e0e7683a2439a6d3fd955a17359c3d02770f1df999e38d37c7ac01b258d",
+              "status": "pass",
+              "wire_hex": "7b22636f6e74656e745f68617368223a2230313233343536373839616263646566303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566222c2267656e65726174696f6e223a6e756c6c2c22696e7075745f726566223a7b226b696e64223a2266656564222c226c6f6361746f72223a7b2266697874757265223a226d312d666565642d6e756c6c227d7d2c226d616e69666573745f646967657374223a6e756c6c2c226f7574636f6d65223a7b22646f6e65223a7b2273756d6d617279223a22626f6f7473747261702d636f6d706c657465227d7d2c22737465705f696e646578223a307d"
+            }
+          }
+        },
+        "schema": "envelope"
+      },
+      {
+        "cross_language_bit_consistency": "pass",
+        "id": "envelope-feed-null-result-empty-bytes",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "byte_length": 189,
+              "roundtrip": "pass",
+              "sha256": "78ebe08ff42ce594a13efb05e5ac6f012402f7e35c52e6098d40bd08084f6084",
+              "status": "pass",
+              "wire_hex": "a6676f7574636f6d65a166726573756c744069696e7075745f726566a2646b696e646466656564676c6f6361746f72a167666978747572656c6d312d666565642d6e756c6c6a67656e65726174696f6ef66a737465705f696e646578006c636f6e74656e745f686173687840303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566303132333435363738396162636465666f6d616e69666573745f646967657374f6"
+            },
+            "json": {
+              "byte_length": 228,
+              "roundtrip": "pass",
+              "sha256": "840b40ef5020403f8a7bda19e1a434399fb2bac2b338ea398a2df7a926cc78b2",
+              "status": "pass",
+              "wire_hex": "7b22636f6e74656e745f68617368223a2230313233343536373839616263646566303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566222c2267656e65726174696f6e223a6e756c6c2c22696e7075745f726566223a7b226b696e64223a2266656564222c226c6f6361746f72223a7b2266697874757265223a226d312d666565642d6e756c6c227d7d2c226d616e69666573745f646967657374223a6e756c6c2c226f7574636f6d65223a7b22726573756c74223a22227d2c22737465705f696e646578223a307d"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "byte_length": 189,
+              "roundtrip": "pass",
+              "sha256": "78ebe08ff42ce594a13efb05e5ac6f012402f7e35c52e6098d40bd08084f6084",
+              "status": "pass",
+              "wire_hex": "a6676f7574636f6d65a166726573756c744069696e7075745f726566a2646b696e646466656564676c6f6361746f72a167666978747572656c6d312d666565642d6e756c6c6a67656e65726174696f6ef66a737465705f696e646578006c636f6e74656e745f686173687840303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566303132333435363738396162636465666f6d616e69666573745f646967657374f6"
+            },
+            "json": {
+              "byte_length": 228,
+              "roundtrip": "pass",
+              "sha256": "840b40ef5020403f8a7bda19e1a434399fb2bac2b338ea398a2df7a926cc78b2",
+              "status": "pass",
+              "wire_hex": "7b22636f6e74656e745f68617368223a2230313233343536373839616263646566303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566222c2267656e65726174696f6e223a6e756c6c2c22696e7075745f726566223a7b226b696e64223a2266656564222c226c6f6361746f72223a7b2266697874757265223a226d312d666565642d6e756c6c227d7d2c226d616e69666573745f646967657374223a6e756c6c2c226f7574636f6d65223a7b22726573756c74223a22227d2c22737465705f696e646578223a307d"
+            }
+          }
+        },
+        "schema": "envelope"
+      },
+      {
+        "cross_language_bit_consistency": "pass",
+        "id": "envelope-cad-uint64-result-bytes",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "byte_length": 295,
+              "roundtrip": "pass",
+              "sha256": "58bace279cce248de09bf5f62c749926e54cc804b55b2967bbf5826ec5ddb21a",
+              "status": "pass",
+              "wire_hex": "a6676f7574636f6d65a166726573756c744400ff104169696e7075745f726566a2646b696e646e6361645f67656e65726174696f6e676c6f6361746f72a267666978747572656b6d312d6361642d7363616e69706172746974696f6e65616c7068616a67656e65726174696f6e1bffffffffffffffff6a737465705f696e6465781affffffff6c636f6e74656e745f686173687840303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566303132333435363738396162636465666f6d616e69666573745f646967657374784066666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666"
+            },
+            "json": {
+              "byte_length": 352,
+              "roundtrip": "pass",
+              "sha256": "f231bd197a5ce0f02d2c4dc3796e1c2ae340b7252528c8db8bfd1d876ef3db5d",
+              "status": "pass",
+              "wire_hex": "7b22636f6e74656e745f68617368223a2230313233343536373839616263646566303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566222c2267656e65726174696f6e223a223138343436373434303733373039353531363135222c22696e7075745f726566223a7b226b696e64223a226361645f67656e65726174696f6e222c226c6f6361746f72223a7b2266697874757265223a226d312d6361642d7363616e222c22706172746974696f6e223a22616c706861227d7d2c226d616e69666573745f646967657374223a2266666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666222c226f7574636f6d65223a7b22726573756c74223a22415038515151227d2c22737465705f696e646578223a343239343936373239357d"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "byte_length": 295,
+              "roundtrip": "pass",
+              "sha256": "58bace279cce248de09bf5f62c749926e54cc804b55b2967bbf5826ec5ddb21a",
+              "status": "pass",
+              "wire_hex": "a6676f7574636f6d65a166726573756c744400ff104169696e7075745f726566a2646b696e646e6361645f67656e65726174696f6e676c6f6361746f72a267666978747572656b6d312d6361642d7363616e69706172746974696f6e65616c7068616a67656e65726174696f6e1bffffffffffffffff6a737465705f696e6465781affffffff6c636f6e74656e745f686173687840303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566303132333435363738396162636465666f6d616e69666573745f646967657374784066666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666"
+            },
+            "json": {
+              "byte_length": 352,
+              "roundtrip": "pass",
+              "sha256": "f231bd197a5ce0f02d2c4dc3796e1c2ae340b7252528c8db8bfd1d876ef3db5d",
+              "status": "pass",
+              "wire_hex": "7b22636f6e74656e745f68617368223a2230313233343536373839616263646566303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566222c2267656e65726174696f6e223a223138343436373434303733373039353531363135222c22696e7075745f726566223a7b226b696e64223a226361645f67656e65726174696f6e222c226c6f6361746f72223a7b2266697874757265223a226d312d6361642d7363616e222c22706172746974696f6e223a22616c706861227d7d2c226d616e69666573745f646967657374223a2266666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666222c226f7574636f6d65223a7b22726573756c74223a22415038515151227d2c22737465705f696e646578223a343239343936373239357d"
+            }
+          }
+        },
+        "schema": "envelope"
+      },
+      {
+        "cross_language_bit_consistency": "pass",
+        "id": "envelope-unicode-scalar-preservation",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "byte_length": 247,
+              "roundtrip": "pass",
+              "sha256": "7593d0db51961720b1fee3ec9902197404c1aff311a212f6eadab518c5097d6d",
+              "status": "pass",
+              "wire_hex": "a6676f7574636f6d65a164646f6e65a462c3a9676e66632d6b65796365cc81676e66642d6b657963ee80806f707269766174652d7573652d6b657964f09080806b6e6f6e2d626d702d6b657969696e7075745f726566a2646b696e646466656564676c6f6361746f72a167666978747572656c6d312d666565642d6e756c6c6a67656e65726174696f6ef66a737465705f696e646578076c636f6e74656e745f686173687840303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566303132333435363738396162636465666f6d616e69666573745f646967657374f6"
+            },
+            "json": {
+              "byte_length": 301,
+              "roundtrip": "pass",
+              "sha256": "59f989d0734a4eb4a6652f56c49a6bab2fdbcb9274a152222621bc06f6525622",
+              "status": "pass",
+              "wire_hex": "7b22636f6e74656e745f68617368223a2230313233343536373839616263646566303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566222c2267656e65726174696f6e223a6e756c6c2c22696e7075745f726566223a7b226b696e64223a2266656564222c226c6f6361746f72223a7b2266697874757265223a226d312d666565642d6e756c6c227d7d2c226d616e69666573745f646967657374223a6e756c6c2c226f7574636f6d65223a7b22646f6e65223a7b2265cc81223a226e66642d6b6579222c22c3a9223a226e66632d6b6579222c22f0908080223a226e6f6e2d626d702d6b6579222c22ee8080223a22707269766174652d7573652d6b6579227d7d2c22737465705f696e646578223a377d"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "byte_length": 247,
+              "roundtrip": "pass",
+              "sha256": "7593d0db51961720b1fee3ec9902197404c1aff311a212f6eadab518c5097d6d",
+              "status": "pass",
+              "wire_hex": "a6676f7574636f6d65a164646f6e65a462c3a9676e66632d6b65796365cc81676e66642d6b657963ee80806f707269766174652d7573652d6b657964f09080806b6e6f6e2d626d702d6b657969696e7075745f726566a2646b696e646466656564676c6f6361746f72a167666978747572656c6d312d666565642d6e756c6c6a67656e65726174696f6ef66a737465705f696e646578076c636f6e74656e745f686173687840303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566303132333435363738396162636465666f6d616e69666573745f646967657374f6"
+            },
+            "json": {
+              "byte_length": 301,
+              "roundtrip": "pass",
+              "sha256": "59f989d0734a4eb4a6652f56c49a6bab2fdbcb9274a152222621bc06f6525622",
+              "status": "pass",
+              "wire_hex": "7b22636f6e74656e745f68617368223a2230313233343536373839616263646566303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566222c2267656e65726174696f6e223a6e756c6c2c22696e7075745f726566223a7b226b696e64223a2266656564222c226c6f6361746f72223a7b2266697874757265223a226d312d666565642d6e756c6c227d7d2c226d616e69666573745f646967657374223a6e756c6c2c226f7574636f6d65223a7b22646f6e65223a7b2265cc81223a226e66642d6b6579222c22c3a9223a226e66632d6b6579222c22f0908080223a226e6f6e2d626d702d6b6579222c22ee8080223a22707269766174652d7573652d6b6579227d7d2c22737465705f696e646578223a377d"
+            }
+          }
+        },
+        "schema": "envelope"
+      },
+      {
+        "cross_language_bit_consistency": "pass",
+        "id": "format-type-coverage",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "byte_length": 61,
+              "roundtrip": "pass",
+              "sha256": "eecae87e614caecb1eb63009af158eb1892345a20660ee4498bc45f1cad9b5ae",
+              "status": "pass",
+              "wire_hex": "a366615f746578747818415343494920e4b8ade6968720c3a92065cc8120f0908080677a5f617272617986f6f5f46080a06a656d7074795f7465787460"
+            },
+            "json": {
+              "byte_length": 90,
+              "roundtrip": "pass",
+              "sha256": "f597cf8256b4a33aded8725df4c171df0cbd0e818fc7b4739cf95bb72fdb2379",
+              "status": "pass",
+              "wire_hex": "7b22615f74657874223a22415343494920e4b8ade6968720c3a92065cc8120f0908080222c22656d7074795f74657874223a22222c227a5f6172726179223a5b6e756c6c2c747275652c66616c73652c22222c5b5d2c7b7d5d7d"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "byte_length": 61,
+              "roundtrip": "pass",
+              "sha256": "eecae87e614caecb1eb63009af158eb1892345a20660ee4498bc45f1cad9b5ae",
+              "status": "pass",
+              "wire_hex": "a366615f746578747818415343494920e4b8ade6968720c3a92065cc8120f0908080677a5f617272617986f6f5f46080a06a656d7074795f7465787460"
+            },
+            "json": {
+              "byte_length": 90,
+              "roundtrip": "pass",
+              "sha256": "f597cf8256b4a33aded8725df4c171df0cbd0e818fc7b4739cf95bb72fdb2379",
+              "status": "pass",
+              "wire_hex": "7b22615f74657874223a22415343494920e4b8ade6968720c3a92065cc8120f0908080222c22656d7074795f74657874223a22222c227a5f6172726179223a5b6e756c6c2c747275652c66616c73652c22222c5b5d2c7b7d5d7d"
+            }
+          }
+        },
+        "schema": "format"
+      },
+      {
+        "cross_language_bit_consistency": "pass",
+        "id": "format-depth-32",
+        "implementations": {
+          "rust": {
+            "cbor": {
+              "byte_length": 32,
+              "roundtrip": "pass",
+              "sha256": "65e818aae59e16008e424232be9d254cc9a64e5433d2f1248488b4cc2df9c34b",
+              "status": "pass",
+              "wire_hex": "8181818181818181818181818181818181818181818181818181818181818180"
+            },
+            "json": {
+              "byte_length": 64,
+              "roundtrip": "pass",
+              "sha256": "0a1731009840e8e7ccd8b1af7a7c61381043f415ae20dfad21a86d7f9f317edb",
+              "status": "pass",
+              "wire_hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d"
+            }
+          },
+          "swift": {
+            "cbor": {
+              "byte_length": 32,
+              "roundtrip": "pass",
+              "sha256": "65e818aae59e16008e424232be9d254cc9a64e5433d2f1248488b4cc2df9c34b",
+              "status": "pass",
+              "wire_hex": "8181818181818181818181818181818181818181818181818181818181818180"
+            },
+            "json": {
+              "byte_length": 64,
+              "roundtrip": "pass",
+              "sha256": "0a1731009840e8e7ccd8b1af7a7c61381043f415ae20dfad21a86d7f9f317edb",
+              "status": "pass",
+              "wire_hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d"
+            }
+          }
+        },
+        "schema": "format"
+      }
+    ]
+  },
+  "scope": "M1 candidate implementation matrix; not M2 drift adjudication and not M3 contract golden vectors",
+  "static_facts": {
+    "corpus_digest": "970f6a6f9e2fc1d4c1486c154a93473f7a67b9eb60c2ab1300c8966939fa8043",
+    "dependency_evidence": {
+      "rust": "single rustc source file; no Cargo project, crates, network, or external codec library",
+      "swift_codec_core": "Swift standard library only; no import Foundation in CodecCore.swift",
+      "swift_host_cli": "main.swift imports Foundation solely for argv/file IO; codec logic does not depend on it"
+    },
+    "golden_vector_file_digest": "48e40ca10d6322ade8564228e84e5494998c1668aab4b8f978584a4683fabe66",
+    "m2_corpus_digest": "3022392ab8f509aa94b2e32d3bef6b7ab66e831f64c6df989aeb7e79242a4077",
+    "profile_digests": {
+      "cbor": "f28f92fada5b9dc087fc2db670c5a9c4034dd76844b1e1b55a5c4aec47217ee8",
+      "fixture": "f67b8b934ed8f535671072d59a5e2bdc9c16f28a4a92b2e6044523c1956cd74f",
+      "json": "17d4f2baaa1535701b7b1d04d2addfb7200abfddb4b81c17099346c00cb1a947"
+    }
+  },
+  "swift_embedded_evidence_file": "v26/z2/evidence/swift-embedded-compile.txt",
+  "swift_embedded_wasm": {
+    "command": [
+      "swiftc",
+      "-target",
+      "wasm32-unknown-wasip1",
+      "-sdk",
+      "/Users/wxl/Library/org.swift.swiftpm/swift-sdks/swift-6.3.2-RELEASE_wasm.artifactbundle/swift-6.3.2-RELEASE_wasm/wasm32-unknown-wasip1/WASI.sdk",
+      "-resource-dir",
+      "/Users/wxl/Library/org.swift.swiftpm/swift-sdks/swift-6.3.2-RELEASE_wasm.artifactbundle/swift-6.3.2-RELEASE_wasm/wasm32-unknown-wasip1/swift.xctoolchain/usr/lib/swift",
+      "-enable-experimental-feature",
+      "Embedded",
+      "-wmo",
+      "-parse-as-library",
+      "-static-stdlib",
+      "-O",
+      "-c",
+      "/Users/wxl/Projects/pg-agent/v26/z2/swift/CodecCore.swift",
+      "-o",
+      "/Users/wxl/Projects/pg-agent/v26/z2/build/CodecCore.embedded-wasm.o"
+    ],
+    "exit": 1,
+    "expected_error_fragment": "compiled module was created by an older version of the compiler",
+    "expected_error_fragment_present": true,
+    "historical_component_swift_wasm_used_as_evidence": false,
+    "interpretation": "locked Apple/OSS swiftmodule version mismatch prevents testing codec-core Embedded/wasm compatibility with available tooling; compatibility remains unproven rather than proven incompatible",
+    "required_oss_swiftc": "/tmp/swift-oss-6.3.2/usr/bin/swiftc",
+    "required_oss_swiftc_present": false,
+    "sdk_root": "/Users/wxl/Library/org.swift.swiftpm/swift-sdks/swift-6.3.2-RELEASE_wasm.artifactbundle/swift-6.3.2-RELEASE_wasm/wasm32-unknown-wasip1",
+    "status": "fail-environmental"
+  },
+  "toolchain_facts": {
+    "python_uv": {
+      "executable": "/Users/wxl/Projects/pg-agent/.venv/bin/python3",
+      "python": "3.12.11",
+      "uv": "uv 0.11.26 (Homebrew 2026-06-30 aarch64-apple-darwin)"
+    },
+    "rust": {
+      "rustc_version": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+      "toolchain": "1.96.0-aarch64-apple-darwin"
+    },
+    "swift": {
+      "apple_version": "swift-driver version: 1.148.6 Apple Swift version 6.3.2 (swiftlang-6.3.2.1.108 clang-2100.1.1.101); Target: arm64-apple-macosx26.0",
+      "required_oss_swiftc": "/tmp/swift-oss-6.3.2/usr/bin/swiftc",
+      "required_oss_swiftc_present": false,
+      "sdk_names": [
+        "swift-6.3.2-RELEASE_wasm",
+        "swift-6.3.2-RELEASE_wasm-embedded"
+      ]
+    }
+  },
+  "version": "z2-m1-evidence-v1"
+}
