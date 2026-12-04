@@ -4,6 +4,8 @@
 
 正式 gate：`uv run python v26/z0/verify.py` 最终实测 **exit 0**；stdout 关键行：`[coverage] PASS 8/8`、`[references] PASS`、`[stop-condition] not-triggered`、`RESULT PASS`。stderr 只有 `UV_NATIVE_TLS` 弃用警告。该命令的外层 uv project sync 在进入 verifier 前运行，可能更新 `uv.lock` metadata 或 `.venv`；exit 0 不是无副作用证明。
 
+2026-12-04 风险收尾复跑采用 `uv run --frozen python v26/z0/verify.py`，结果 **exit 0**；复跑前后 `git status --short -- uv.lock` 均为空。日常复跑口径见 `v26/z0/README.md`：使用 `--frozen` 防止外层 uv 因本机索引配置改写 lock；依赖升级仍走独立 lock 更新审查。
+
 | 合同 | 实现与当次证据 | 结果 |
 |---|---|---|
 | 产出 `v26/toolchain-lock.toml` | 已创建；TOML 可解析；八个顶层键齐全 | PASS |

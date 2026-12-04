@@ -14,4 +14,4 @@
 | ENV-Z0-2 | `UV_NATIVE_TLS=1` 产生弃用警告 | OPEN_NOISE；不影响 exit 0，实施者未修改该变量；uv 建议后续迁移到 `UV_SYSTEM_CERTS` |
 | ENV-Z0-3 | Z3 front matter 的 lockfile 引用在工作区中由并发修改补齐 | RECORDED_EXTERNAL；修改来源不是实施代理，方向与 M2 一致，经复核纳入本里程碑；引用机检最终覆盖通过 |
 
-补充副作用边界：verifier 进程自身不安装、不下载、不升级、不 sync；正式 `uv run` 的外层 uv project sync 在进入 Python 前运行，可能更新 `uv.lock` metadata 或 `.venv`，因此整条 gate 不应被描述为无副作用。无 SQL 变更；无生产代码变更。四个既有无关未跟踪文档未触碰。
+补充副作用边界：verifier 进程自身不安装、不下载、不升级、不 sync；正式 `uv run` 的外层 uv project sync 在进入 Python 前运行，可能更新 `uv.lock` metadata 或 `.venv`，因此整条 gate 不应被描述为无副作用。2026-12-04 起日常复跑采用 `uv run --frozen` 并核验 `uv.lock` 工作区/暂存区无变化；若必须使用历史 `uv run` 命令，运行前后必须检查 lock diff。无 SQL 变更；无生产代码变更。四个既有无关未跟踪文档未触碰。

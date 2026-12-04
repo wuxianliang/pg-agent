@@ -7,11 +7,15 @@ verifier 进程自身只检测和记录本机事实，不安装、不升级、�
 
 ## 正式 gate
 
+历史 plan 命令为 `uv run python v26/z0/verify.py`。自 2026-12-04 起，日常复跑使用 frozen 口径，防止外层 uv project sync 因本机索引配置改写 `uv.lock`：
+
 ```bash
-uv run python v26/z0/verify.py
+uv run --frozen python v26/z0/verify.py
 ```
 
-2026-12-03 最终实测：exit 0，stdout 末行 `RESULT PASS`；stderr 只有 `UV_NATIVE_TLS` 弃用警告。该 exit 0 是整条外层 uv gate 的结果，不表示外层 uv project sync 无文件副作用。
+`--frozen` 使用现有 lock 并跳过 lock 更新/新鲜度校验；依赖升级仍必须走独立 lock 更新审查。若必须复现历史正式命令，运行前后都必须检查 `git diff -- uv.lock`。
+
+2026-12-03 最终实测：exit 0，stdout 末行 `RESULT PASS`；stderr 只有 `UV_NATIVE_TLS` 弃用警告。2026-12-04 使用 frozen 口径复跑 exit 0。exit 0 不表示外层 uv project sync 无文件副作用。
 覆盖机检为 8/8，引用机检覆盖 Z1a/Z1b/Z2/Z3/Z4，scratch PostgreSQL 停止条件未触发。
 
 ## 当前键状态

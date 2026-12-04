@@ -19,6 +19,20 @@ v26 当前不是里程碑计划, 是 r2 设计(`docs/designs/cordis-multilang-in
   与 `v25/vectors` conformance 资产（B2/B3 已验收部分）；parity 专用机器
   （tape、journal byte parity、M2 shadow、provider byte parity）**不可复用**。
 
+
+## 执行状态与风险登记（2026-12-04）
+
+| 里程碑 | 当前状态 | 验证入口 | 收尾证据 |
+|---|---|---|---|
+| Z0 toolchain lockfile | gate PASS；已提交 | `uv run --frozen python v26/z0/verify.py` | `docs/reviews/v26-z0-toolchain-lockfile-conformance-matrix-2026-12-03.md` |
+| Z1a WIT/ABI contract | gate PASS；已提交 `6c0e619` | `uv run --frozen python v26/z1a/run_checks.py` | `docs/reviews/v26-z1a-wit-contract-conformance-matrix-2026-12-04.md` |
+| Z1b core schema contract | gate PASS；已提交 `a26c04f` | `uv run --frozen python v26/z1b/run_checks.py` | `docs/reviews/v26-z1b-core-schema-contract-conformance-matrix-2026-12-04.md` |
+| Z5 transaction boundary | structural PASS + digest 一致；closeout 已提交 `2e80963`；语义终审待 owner | `python3 v26/contracts/check_transaction_boundary_v1.py` | `docs/reviews/v26-z5-transaction-boundary-conformance-matrix-2026-12-04.md` |
+
+风险登记：`v26/risk-register-2026-12-04.md` 是所有后续 v26 agent 的必读入口。Z5 的 canonical Q-new 台账仍是 `v26/contracts/transaction-boundary-v1-q-new.md`；不要把 v0-draft digest 快照误读为 owner 语义终审。
+
+日常复跑 Python gate 使用 `uv run --frozen`；普通 `uv run` 可能因本机 uv 索引配置改写 `uv.lock`。依赖升级仍走独立 lock 更新审查。
+
 ## 设计稿
 
 - `designs/pgwasm-1.0-engine-2026-12-03.md` — pgwasm 1.0 库内 WASM Component 执行引擎设计。
