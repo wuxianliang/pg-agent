@@ -1,0 +1,21 @@
+(module
+  (type (;0;) (func (param i32 i32) (result i32)))
+  (type (;1;) (func (param i32)))
+  (type (;2;) (func (param i32 i32 i32 i32) (result i32)))
+  (type (;3;) (func))
+  (memory (;0;) 0)
+  (export "cm32p2||step" (func 0))
+  (export "cm32p2||step_post" (func 1))
+  (export "cm32p2_memory" (memory 0))
+  (export "cm32p2_realloc" (func 2))
+  (export "cm32p2_initialize" (func 3))
+  (func (;0;) (type 0) (param i32 i32) (result i32)
+    unreachable
+  )
+  (func (;1;) (type 1) (param i32))
+  (func (;2;) (type 2) (param i32 i32 i32 i32) (result i32)
+    unreachable
+  )
+  (func (;3;) (type 3))
+  (@custom "component-type" (after code) "\00asm\0d\00\01\00\00\19\16wit-component-encoding\04\00\07B\01A\02\01A\04\01p}\01j\01\00\01s\01@\01\05input\00\00\01\04\00\04step\01\02\04\00\19pgagent:fiber/fiber@0.1.0\04\00\0b\0b\01\00\05fiber\03\00\00\00/\09producers\01\0cprocessed-by\01\0dwit-component\070.263.0")
+)

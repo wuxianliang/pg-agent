@@ -1,0 +1,22 @@
+{
+  "host_api": "wasmtime-c-api component",
+  "component": "v26/z1a/probes/artifacts/step-component.wasm",
+  "ok_case": {
+    "input_hex": "41424300ff",
+    "result_is_ok": true,
+    "payload_len": 37,
+    "magic_hex": "5a314148",
+    "in_ptr": 128,
+    "in_len": 5,
+    "realloc_count": 1,
+    "realloc_align": 1,
+    "realloc_new_len": 5,
+    "realloc_ptr": 128,
+    "ret_ptr": 136,
+    "echo_hex": "41424300ff"
+  },
+  "empty_case": {
+    "result_is_ok": false,
+    "error_string": "empty input"
+  }
+}

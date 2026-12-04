@@ -59,3 +59,6 @@ v13/pi_parity/piswift_driver/.swiftpm/
 
 # v17 project-local Quicklisp env (bootstrapped per host; never commit)
 v17/lisp/quicklisp/
+# v26-Z1a local host probe binary (Mach-O build cache; evidence is host-probe.json)
+v26/z1a/probes/artifacts/host_probe
+

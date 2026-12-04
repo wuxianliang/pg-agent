@@ -1,0 +1,56 @@
+{
+  "worlds": [
+    {
+      "name": "fiber",
+      "imports": {},
+      "exports": {
+        "step": {
+          "function": {
+            "name": "step",
+            "kind": "freestanding",
+            "params": [
+              {
+                "name": "input",
+                "type": 0
+              }
+            ],
+            "result": 1
+          }
+        }
+      },
+      "package": 0,
+      "docs": {
+        "contents": "pgwasm §6.1 pinned P0 world: bytes in, bytes-or-error out.\nThis world is intentionally closed at zero imports for v0.1.0."
+      }
+    }
+  ],
+  "interfaces": [],
+  "types": [
+    {
+      "name": null,
+      "kind": {
+        "list": "u8"
+      },
+      "owner": null
+    },
+    {
+      "name": null,
+      "kind": {
+        "result": {
+          "ok": 0,
+          "err": "string"
+        }
+      },
+      "owner": null
+    }
+  ],
+  "packages": [
+    {
+      "name": "pgagent:fiber@0.1.0",
+      "interfaces": {},
+      "worlds": {
+        "fiber": 0
+      }
+    }
+  ]
+}

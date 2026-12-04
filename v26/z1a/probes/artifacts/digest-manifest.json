@@ -1,0 +1,127 @@
+{
+  "aggregate_sha256": "d3a0e3a6351aea1a20bf212b8685f71621c10dd0c192c4c5b48c9ef4fe618871",
+  "algorithm": "sha256",
+  "inputs": [
+    {
+      "bytes": 740,
+      "path": "v26/contracts/wit/fiber.wit",
+      "sha256": "0f55c429b71be2b291f09014099b7757164970ed7a231f2d1e9dd75427cdf304"
+    },
+    {
+      "bytes": 1946,
+      "path": "v26/contracts/wit/README.md",
+      "sha256": "8d639f0b4fb01f7cdea30a6252f958357af37ae4a5a9bc0d915a4b92be7024c1"
+    },
+    {
+      "bytes": 671,
+      "path": "v26/contracts/wit/reserved-keywords.txt",
+      "sha256": "7c05b7d902d9d0c0d67d79bf3ed044936890d68f2e748eb7721d121bc58e8964"
+    },
+    {
+      "bytes": 11898,
+      "path": "v26/contracts/abi-lock-v0.md",
+      "sha256": "6a9cbe401baa270194dab41f3bc6437fae09183f9edb781f8d9eafb223983964"
+    },
+    {
+      "bytes": 26484,
+      "path": "v26/z1a/run_checks.py",
+      "sha256": "dd23ab5ebf648f199c4369ce07dd01fc3d9d890fae8133e9f460baeaf8f56a3a"
+    },
+    {
+      "bytes": 5184,
+      "path": "v26/z1a/probes/step_probe.wat",
+      "sha256": "f9109bb3cfe83104255c4a36e85ef11bd344eed2b32a7ce992f1e7a3cb797ee2"
+    },
+    {
+      "bytes": 9268,
+      "path": "v26/z1a/probes/host_probe.c",
+      "sha256": "5f15e4ccb563cd8dd5107bb29438ee71c49d69588dfeedef4df689f45100eeab"
+    },
+    {
+      "bytes": 136,
+      "path": "v26/z1a/probes/extra-export.wit",
+      "sha256": "a3e3cb0ee7dde51af13c76477d6b0e76bda519112a662044db0ef2f40c3522dc"
+    },
+    {
+      "bytes": 136,
+      "path": "v26/z1a/probes/extra-import.wit",
+      "sha256": "888bd7c48444aaecbf96b9dc1369e6d3b2394f0d797f71cb524640cdffddaf9e"
+    },
+    {
+      "bytes": 773,
+      "path": "v26/z1a/probes/artifacts/step-core.wasm",
+      "sha256": "cf0022e2c1935ca5ce986566c03b79a6031c87e6abda7a9e7e06c53a203f9939"
+    },
+    {
+      "bytes": 956,
+      "path": "v26/z1a/probes/artifacts/step-embedded.wasm",
+      "sha256": "3c3cc1f49ebb1119d605e4acfd406138cea7cd78c40f199a863b5193a7bfa1e7"
+    },
+    {
+      "bytes": 1331,
+      "path": "v26/z1a/probes/artifacts/step-component.wasm",
+      "sha256": "551df15ccaf970ab7626419be8a644f3680f932e3afbdb04d29ab3a6d495a3cf"
+    },
+    {
+      "bytes": 396,
+      "path": "v26/z1a/probes/artifacts/extra-export-embedded.wasm",
+      "sha256": "fb0903db46de275053b7302484372d649a0acddc192396ae2135e548905f0ec5"
+    },
+    {
+      "bytes": 879,
+      "path": "v26/z1a/probes/artifacts/extra-export-component.wasm",
+      "sha256": "3b3fb3a55c1c9bb46da91dd7cde0d930bec59cf1af14dc46cde1c292bb07d6e3"
+    },
+    {
+      "bytes": 368,
+      "path": "v26/z1a/probes/artifacts/extra-import-embedded.wasm",
+      "sha256": "25ef228a766ef5c0d8a5dba5bb8f4c4387380d9c09e01340e64caa1ca980a7e5"
+    },
+    {
+      "bytes": 795,
+      "path": "v26/z1a/probes/artifacts/extra-import-component.wasm",
+      "sha256": "85fceaedb553ddecdf33baa43ea8a2c21a81c8d71f69d1c77ac650fc33bc8f20"
+    },
+    {
+      "bytes": 6203,
+      "path": "v26/z1a/probes/artifacts/component-print.txt",
+      "sha256": "358e49dc7331f915a57c9601ddb323b08df801b29b92855c03d9ff28a4130979"
+    },
+    {
+      "bytes": 1005,
+      "path": "v26/z1a/probes/artifacts/fiber-wit-json.json",
+      "sha256": "9902bc9f26d02ce58d0415c1a3303429e56a884d51b1444c3d63d0bf58fde0ba"
+    },
+    {
+      "bytes": 827,
+      "path": "v26/z1a/probes/artifacts/component-wit-json.json",
+      "sha256": "c1b2125f378ea9b3c61a9ba222d7ebf3a40c5e40bdd7f4413bb55f9cd8e7ea78"
+    },
+    {
+      "bytes": 909,
+      "path": "v26/z1a/probes/artifacts/dummy-core.wat",
+      "sha256": "be9aa8bd4b413e5ec92fb14a4eb07c28bca8f397e6fecfa1b9ae2c7d36a8cde5"
+    },
+    {
+      "bytes": 504,
+      "path": "v26/z1a/probes/artifacts/host-probe.json",
+      "sha256": "a8d5ae272d6788e33b34b6aa3b515209cbc7734f447b13c61f712b188adead2d"
+    },
+    {
+      "bytes": 710,
+      "path": "v26/z1a/probes/artifacts/closed-schema-probes.json",
+      "sha256": "1ddf7cdf9b74a6ccc15e722ea1db97a070ddc8d15d3e119c6728d04a0f536d91"
+    },
+    {
+      "bytes": 13997,
+      "path": "v26/z1a/probes/artifacts/build-log.json",
+      "sha256": "bb003c741778b9705b08ea6410508d48b1e4c0cc944a3d392b3d44c0f5513ba0"
+    },
+    {
+      "bytes": 12972,
+      "path": "v26/toolchain-lock.toml",
+      "sha256": "48fd20039302502b5549e67287837cb98717aed706f0fc5223b3bef88a6c5d2a"
+    }
+  ],
+  "note": "digest input set is declared in v26/contracts/abi-lock-v0.md; this manifest is generated output and is not part of its own input set"
+}

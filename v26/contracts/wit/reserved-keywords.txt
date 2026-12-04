@@ -1,0 +1,24 @@
+# v26 Z1a 机制/策略倒置保留字清单（单一来源）
+#
+# 规则：run_checks.py 扫描 fiber.wit 经 wasm-tools 解析后的合同声明符号；
+# 任一保留字出现即红。注释与文档散文不是声明符号，不在扫描面内。
+# 裸词 fiber 不列入：package/world 名称 pgagent:fiber/fiber 是 §6.1 的强制身份。
+#
+# 初版必须包含 fiber_ref/episode/pin/ledger/route/target；后续条目是
+# pgwasm §9/§15 中出现的组合面概念名。修改本清单走合同升版纪律。
+
+fiber_ref
+fiber_registry
+episode
+pin
+ledger
+route
+target
+registry
+inverse
+inverse_ledger
+committed_view
+lifecycle
+teardown
+compensation
+retirement

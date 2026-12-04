@@ -1,0 +1,356 @@
+{
+  "artifact_sha256": {
+    "v26/z1a/probes/artifacts/closed-schema-probes.json": "1ddf7cdf9b74a6ccc15e722ea1db97a070ddc8d15d3e119c6728d04a0f536d91",
+    "v26/z1a/probes/artifacts/component-print.txt": "358e49dc7331f915a57c9601ddb323b08df801b29b92855c03d9ff28a4130979",
+    "v26/z1a/probes/artifacts/component-wit-json.json": "c1b2125f378ea9b3c61a9ba222d7ebf3a40c5e40bdd7f4413bb55f9cd8e7ea78",
+    "v26/z1a/probes/artifacts/dummy-core.wat": "be9aa8bd4b413e5ec92fb14a4eb07c28bca8f397e6fecfa1b9ae2c7d36a8cde5",
+    "v26/z1a/probes/artifacts/fiber-wit-json.json": "9902bc9f26d02ce58d0415c1a3303429e56a884d51b1444c3d63d0bf58fde0ba",
+    "v26/z1a/probes/artifacts/host-probe.json": "a8d5ae272d6788e33b34b6aa3b515209cbc7734f447b13c61f712b188adead2d",
+    "v26/z1a/probes/artifacts/step-component.wasm": "551df15ccaf970ab7626419be8a644f3680f932e3afbdb04d29ab3a6d495a3cf",
+    "v26/z1a/probes/artifacts/step-core.wasm": "cf0022e2c1935ca5ce986566c03b79a6031c87e6abda7a9e7e06c53a203f9939",
+    "v26/z1a/probes/artifacts/step-embedded.wasm": "3c3cc1f49ebb1119d605e4acfd406138cea7cd78c40f199a863b5193a7bfa1e7"
+  },
+  "commands": [
+    {
+      "argv": [
+        "wasm-tools",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "wasm-tools 1.263.0",
+      "stdout_sha256": "75dc7bcbd963a4894bc58bb69c5be97bbe8cf951370806acc7792504cc00ccd8"
+    },
+    {
+      "argv": [
+        "wasmtime",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "wasmtime 51.0.0 (32656dc48 2026-11-20)",
+      "stdout_sha256": "e10532d330d997f98ea7187354757e3e55086a21df75d7af42fa16f767a32d71"
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/llvm/bin/clang",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "Homebrew clang version 23.1.6 Target: arm64-apple-darwin25.6.0 Thread model: posix InstalledDir: /opt/homebrew/Cellar/llvm/23.1.6/bin Configuration file: /opt/homebrew/Cellar/llvm/23.1.6/etc/clang/arm64-apple-darwin25.cfg",
+      "stdout_sha256": "cd9e912f44f4fe82369875bbc0038668caa6f717296aa0926b1c36220f78da48"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "wit",
+        "--json",
+        "v26/contracts/wit/fiber.wit"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "{ \"worlds\": [ { \"name\": \"fiber\", \"imports\": {}, \"exports\": { \"step\": { \"function\": { \"name\": \"step\", \"kind\": \"freestanding\", \"params\": [ { \"name\": \"input\", \"type\": 0 } ], \"result\": 1 } } }, \"package\": 0, \"docs\": { \"contents\": \"pgwasm §6.1 …",
+      "stdout_sha256": "9902bc9f26d02ce58d0415c1a3303429e56a884d51b1444c3d63d0bf58fde0ba"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "parse",
+        "v26/z1a/probes/step_probe.wat",
+        "-o",
+        "v26/z1a/probes/artifacts/step-core.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "validate",
+        "v26/z1a/probes/artifacts/step-core.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "embed",
+        "v26/contracts/wit/fiber.wit",
+        "v26/z1a/probes/artifacts/step-core.wasm",
+        "-o",
+        "v26/z1a/probes/artifacts/step-embedded.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "validate",
+        "v26/z1a/probes/artifacts/step-embedded.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "new",
+        "--reject-legacy-names",
+        "v26/z1a/probes/artifacts/step-embedded.wasm",
+        "-o",
+        "v26/z1a/probes/artifacts/step-component.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "validate",
+        "v26/z1a/probes/artifacts/step-component.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "targets",
+        "v26/contracts/wit/fiber.wit",
+        "v26/z1a/probes/artifacts/step-component.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "print",
+        "v26/z1a/probes/artifacts/step-component.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "(component (core module $main (;0;) (type (;0;) (func (param i32 i32) (result i32))) (type (;1;) (func (param i32 i32 i32))) (type (;2;) (func (param i32 i32 i32 i32) (result i32))) (type (;3;) (func (param i32))) (type (;4;) (func)) (memo…",
+      "stdout_sha256": "358e49dc7331f915a57c9601ddb323b08df801b29b92855c03d9ff28a4130979"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "wit",
+        "--json",
+        "v26/z1a/probes/artifacts/step-component.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "{ \"worlds\": [ { \"name\": \"root\", \"imports\": {}, \"exports\": { \"step\": { \"function\": { \"name\": \"step\", \"kind\": \"freestanding\", \"params\": [ { \"name\": \"input\", \"type\": 0 } ], \"result\": 1 } } }, \"package\": 0 } ], \"interfaces\": [], \"types\": [ { \"…",
+      "stdout_sha256": "c1b2125f378ea9b3c61a9ba222d7ebf3a40c5e40bdd7f4413bb55f9cd8e7ea78"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "embed",
+        "--dummy",
+        "v26/contracts/wit/fiber.wit",
+        "-t"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "(module (type (;0;) (func (param i32 i32) (result i32))) (type (;1;) (func (param i32))) (type (;2;) (func (param i32 i32 i32 i32) (result i32))) (type (;3;) (func)) (memory (;0;) 0) (export \"cm32p2||step\" (func 0)) (export \"cm32p2||step_p…",
+      "stdout_sha256": "be9aa8bd4b413e5ec92fb14a4eb07c28bca8f397e6fecfa1b9ae2c7d36a8cde5"
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/llvm/bin/clang",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-I/opt/homebrew/Cellar/wasmtime/51.0.0/include",
+        "v26/z1a/probes/host_probe.c",
+        "-L/opt/homebrew/Cellar/wasmtime/51.0.0/lib",
+        "-Wl,-rpath,/opt/homebrew/Cellar/wasmtime/51.0.0/lib",
+        "-lwasmtime",
+        "-o",
+        "v26/z1a/probes/artifacts/host_probe"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "v26/z1a/probes/artifacts/host_probe",
+        "v26/z1a/probes/artifacts/step-component.wasm",
+        "v26/z1a/probes/artifacts/host-probe.json"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "embed",
+        "--dummy",
+        "v26/z1a/probes/extra-export.wit",
+        "-o",
+        "v26/z1a/probes/artifacts/extra-export-embedded.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "new",
+        "--reject-legacy-names",
+        "v26/z1a/probes/artifacts/extra-export-embedded.wasm",
+        "-o",
+        "v26/z1a/probes/artifacts/extra-export-component.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "wit",
+        "--json",
+        "v26/z1a/probes/artifacts/extra-export-component.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "{ \"worlds\": [ { \"name\": \"root\", \"imports\": {}, \"exports\": { \"step\": { \"function\": { \"name\": \"step\", \"kind\": \"freestanding\", \"params\": [ { \"name\": \"input\", \"type\": 0 } ], \"result\": 1 } }, \"extra\": { \"function\": { \"name\": \"extra\", \"kind\": \"f…",
+      "stdout_sha256": "5ddd8dbff4f331df0100d6091a77bdc16fe5918369d33c2fd1f234be57c9ea4a"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "targets",
+        "v26/contracts/wit/fiber.wit",
+        "v26/z1a/probes/artifacts/extra-export-component.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "embed",
+        "--dummy",
+        "v26/z1a/probes/extra-import.wit",
+        "-o",
+        "v26/z1a/probes/artifacts/extra-import-embedded.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "new",
+        "--reject-legacy-names",
+        "v26/z1a/probes/artifacts/extra-import-embedded.wasm",
+        "-o",
+        "v26/z1a/probes/artifacts/extra-import-component.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "wit",
+        "--json",
+        "v26/z1a/probes/artifacts/extra-import-component.wasm"
+      ],
+      "exit": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "{ \"worlds\": [ { \"name\": \"root\", \"imports\": { \"extra\": { \"function\": { \"name\": \"extra\", \"kind\": \"freestanding\", \"params\": [] } } }, \"exports\": { \"step\": { \"function\": { \"name\": \"step\", \"kind\": \"freestanding\", \"params\": [ { \"name\": \"input\", …",
+      "stdout_sha256": "d338856bd62ee55b5c9120d13675f68621a2519b4e716c82647d9d13240c1ff4"
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "targets",
+        "v26/contracts/wit/fiber.wit",
+        "v26/z1a/probes/artifacts/extra-import-component.wasm"
+      ],
+      "exit": 1,
+      "stderr_preview": "error: failed to validate encoded bytes Caused by: 0: type mismatch for import `fiber` missing import named `extra` (at offset 0x362)",
+      "stderr_sha256": "8cc9d86497033c95322683e9bbaff8dcf6e089d2bd1f28ea76f94fdb8d24ad36",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "tool_versions": {
+    "clang_path": "/opt/homebrew/opt/llvm/bin/clang",
+    "wasm_tools": "wasm-tools 1.263.0",
+    "wasmtime_c_api_cli": "wasmtime 51.0.0 (32656dc48 2026-11-20)"
+  }
+}
