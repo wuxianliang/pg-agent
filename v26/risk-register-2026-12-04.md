@@ -1,11 +1,11 @@
-# v26 风险登记 — Z0 / Z5 / Z1a / Z1b 四会话整理
+# v26 风险登记 — Z0 / Z5 / Z1a / Z1b 四会话整理；附 Z4 残余风险索引
 
-日期：2026-12-04 · 状态：**Oracle 处置后更新版** · 范围：只覆盖指定四个 session 暴露的问题与其直接下游义务；不是 v26 全量风险模型。
+日期：2026-12-04 · 状态：**Oracle 处置后更新版**；2026-12-05 补记 F 节 Z4 索引 · 范围：A–E 节只覆盖指定四个 session 暴露的问题与其直接下游义务；F 节是 Z4 epoch spike 残余风险的索引（Z4 不属原四 session，条目派生自 WI5 closeout review artifacts）；不是 v26 全量风险模型。
 
 ## 使用纪律
 
 1. 本文件是后续 agent 的**必读风险提示**，不是设计语义权威。设计/合同语义仍以 `docs/designs/**`、`v26/designs/**`、`v26/contracts/**` 与 roadmap 为准。
-2. Z5 的 8 个设计空白以 `v26/contracts/transaction-boundary-v1-q-new.md` 为唯一 canonical 台账；本文件只索引其存在与 blocking 时点，不复制一份会漂移的问题正文。
+2. Z5 的 8 个设计空白以 `v26/contracts/transaction-boundary-v1-q-new.md` 为唯一 canonical 台账；本文件只索引其存在与 blocking 时点，不复制一份会漂移的问题正文。同理，Z4 的残余风险以 `docs/reviews/v26-z4-epoch-interrupt-spike-deviation-ledger-2026-12-04.md` 为唯一 canonical 台账；本文件 F 节只索引 ID/状态/关闭责任一行式指针，不复制台账正文。
 3. 状态口径：
    - `ACTIONABLE`：当前可处理，且不依赖 owner 新裁决；
    - `OPEN_FUTURE`：不到处理时机，等指定下游 plan/owner 事件；
@@ -70,21 +70,58 @@
 | R26-Z1B-03 | OPEN_FUTURE | `artifact_approval.approved_builder_identity` 采用单 approval 单 builder 保守绑定。 | 单 approval 多 builder 见证模型暂不支持。 | 若未来需要多 builder，合同升版。 |
 | R26-Z1B-04 | OPEN_FUTURE | `budget_usage` 1024 字节文本帽是草稿裁决，精确 usage schema 未定。 | C4 必须关闭精确 schema/帽语义并触发升版。 | 留 C4。 |
 | R26-Z1B-05 | OPEN_OWNER | 完整信任链形成前的 load/authorization rejection 不产生 `step_receipt`。 | receipt 资格边界会影响审计完整性。 | 协调者复核确认或改合同。 |
-| R26-Z1B-06 | OPEN_FUTURE | `output_hash` 对 canonical outcome/typed error 字节的精确编码依赖 Z2。 | Z1b 只固定非空 digest 形状，不固定编码字节。 | 留 Z2 后合同升版。 |
+| R26-Z1B-06 | DONE | `output_hash` 对 canonical outcome/typed error 字节的精确编码曾依赖 Z2。 | 2026-12-05 `logical-schemas-v2.md` v2-draft 已固定 closed branch/body schema 与 CBOR-array domain-separated preimage；production vectors 与独立 codec oracle 仍属 C6。 | Z2 后合同升版已完成；后续引用 v2-draft。 |
 | R26-Z1B-07 | OPEN_FUTURE | digest/hash/fingerprint 采用 lowercase hex SHA-256 text/64；execution/approval/attestation id 采用 `uuid`。 | 这些是 v0-draft 物理表示裁决，不是上游明确要求。 | 后续合同评审确认。 |
 | R26-Z1B-08 | OPEN_FUTURE | `status`/`build_status` 只做非空白约束，未定义状态机。 | 后续实施合同必须关闭状态枚举/迁移。 | 留 C 线。 |
 | R26-Z1B-09 | OPEN_FUTURE | receipt writer 与 loader/execute_step 管理角色已裁决为不同角色，但权限未实施。 | C1 必须落实 GRANT/RLS/角色边界；当前只是逻辑合同。 | 留 C1。 |
+| R26-Z1B-10 | RECORDED | v2 的 `output_commitment_contract` 是 receipt-only audit metadata，不是 cryptographic proof；receipt 不持久化 output bytes，数据库内不能重算自证。 | 审计者只能用它选择 hash-domain 解释规则；host 必须与 `output_hash` 在同一结算上下文写入。 | C1/C6：保持该边界；production vectors/codec oracle 不得把它误当诚实性证明。 |
 
 ## E. Z5 事务边界风险
 
 | ID | 状态 | 问题 | 后续义务 | 初步处置方向 |
 |---|---|---|---|---|
-| R26-Z5-01 | OPEN_OWNER | Z5 有 8 个 Q-new 设计空白，canonical 台账在 `v26/contracts/transaction-boundary-v1-q-new.md`。 | 不阻塞 Z1a/Z1b；但 Q-new-Z5-3 建议尽早，Q-new-Z5-2/1 阻塞 A2b/A4a 深入，Q-new-Z5-7 阻塞 A6，Q-new-Z5-8 阻塞外部逆实施。 | owner 分批裁决；不要在本文件复制问题正文。 |
+| R26-Z5-01 | OWNER_DECIDED | Z5 的 8 个 Q-new 设计空白已于 2026-12-05 由 owner-delegated Oracle 裁决并落入精确 overlay。 | 不阻塞 Z1a/Z1b；A2b/A4a 深入、A4b/A4c process 接缝、A6 acquisition/seal、retention/GC 与外部逆实施必须引用「v0-draft + 2026-12-05 owner-decision addendum」组合。 | owner 裁决已登记；不要在本文件复制问题正文；完整合同合并见 R26-Z5-07。 |
 | R26-Z5-02 | OPEN_FUTURE | 合同含 19 条 N-Z5 新增裁决；它们不是三份设计稿原文事实。 | 下游引用 v0-draft 自动继承草案地位；owner 归并 Q-new/设计升版时必须重审影响面。 | 保持索引；A 线实施前逐条确认。 |
 | R26-Z5-03 | DONE | “v0-draft 内容快照已冻结”容易被误读为语义终审冻结。 | 下游必须理解为：冻结的是 digest 快照，不是 owner 终审语义。 | 已完成：roadmap §0 与 `v26/README.md` 明示 digest 快照不是 owner 语义终审。 |
 | R26-Z5-04 | RECORDED | `check_transaction_boundary_v1.py` 自述是 document-structure checker，不是 semantic proof。 | 结构机检 exit 0 不能证明事务语义正确，只证明 reviewable structure 完备。 | 不修复；后续评审不要过度宣称。 |
 | R26-Z5-05 | RECORDED | Z5 Oracle lane 1 后半输出不完整；缺失章节未被当作证据。 | 不能把该 lane 当作完整双 lane 一致证明。 | 记录证据边界。 |
 | R26-Z5-06 | DONE | Z5 session 开始时 Z0 前置 artifact 尚不存在，靠协调者人工发现并先补 Z0。 | 依赖纪律目前依赖人工谨慎，不是机器门禁。 | 已通过 roadmap §0 执行状态表处理；长期机器门禁仍非本里程碑范围。 |
+| R26-Z5-07 | OPEN_FUTURE | owner-decision overlay 尚未逐字合并进完整 v1 合同正文、BNF、规则表、W1–W4 walkthrough 或 SQL 伪码。 | 若 A 线只读 v0-draft，会漏掉 Q-new operative semantics；但 Phase Z 收尾不要求立即完成该高风险大合并。 | A 线深入前完成完整 merged contract、重新登记 digest/版本签章并标注受影响 plan；当前只能引用 v0+overlay 组合。 |
+| R26-Z5-08 | RECORDED | Q-new Oracle 证据是单详细 lane partial evidence，不是双 lane unanimous consensus。 | 不能把 owner-decision overlay 表述成双 lane 一致证明。 | 已在 Q-new canonical ledger、addendum、conformance/deviation 中登记；若发现冲突必须回 owner。 |
+| R26-Z5-09 | OPEN_FUTURE | OD-Z5-3 观测域隔离、retention window、archive/tombstone 字节格式、owner 授权物理载体、外部对端证据格式尚未定义。 | 不能宣称逐逆 RetirementTx+最终 L-Unload 已被证明是论文 L-Unload 的物理精确 refinement。 | A 线实施/完整合并前补齐物理隔离与格式裁决；否则保持 conservative blocked/unknown 语义。 |
+
+## F. Z4 epoch interrupt spike 残余风险索引（2026-12-05 补记）
+
+本节只是**索引**：canonical 问题正文与关闭门槛以 `docs/reviews/v26-z4-epoch-interrupt-spike-deviation-ledger-2026-12-04.md` 同 ID 条目为唯一权威，此处一行式指针不得替代阅读台账。状态 token 沿用台账自身词汇（`OPEN_CRITICAL`/`OPEN_RELIABILITY`/`OPEN_OWNER`/`OPEN_ENABLEMENT`/`OPEN_SUPPLY_CHAIN`/`OPEN_TRANSFER`/`OPEN_REVIEW_RISK`/`RECORDED_*`），与本文件 A–E 节口径不完全相同，引用时不要混用。
+
+阅读本节必须同时知道的上下文（2026-12-05 核实）：
+
+- owner semantic/direction 已于 2026-12-05 解决（verbatim 原文在 `v26/designs/epoch-interrupt-decision-v1.md` §0.1）：普通库内执行为 coarse/nondeterministic/best-effort epoch interruption 且 fuel mandatory；backend-local epoch ticker 仅批准为 P0 设计方向；hard wall-clock 调用库内拒绝或路由到经独立验收的 external executor；nested/reentry 与 in-backend threaded worker fibers 在 P0 保持关闭。
+- **生产实现/生产启用未批准**；下列 OPEN 条目是 P0 transfer/生产启用的前置 gate，不得把 owner direction 或 matrix `pass=38` 当作生产可信度。
+- Z4 全部工件（`v26/z4/`、decision、两份 review）当前 **untracked 未提交**；证据 hash 是 working-tree/run-pinned fingerprint（台账 PROC-Z4-6）。
+- 任何引用 Z4 最终矩阵的下游工作必须同时引用 PROC-Z4-1/2/3 的过程限制。
+
+| ID | 状态 | 一行式索引（正文见台账同 ID） | 关闭责任 / 门槛 |
+|---|---|---|---|
+| DEV-Z4-7 | OPEN_CRITICAL | 无 overlapping concurrent backends 同时启用 epoch+fuel 的承重矩阵；design-only 预注册已在 `v26/z4/p0-supplement-design.md` §3 登记但未执行 | P0 transfer gate：单独授权后执行 matrix，或 owner 显式接受残余风险；design 不关闭 gate |
+| DEV-Z4-8 | OPEN_CRITICAL | epoch/fuel 不唤醒 blocking host call；host import、compile/instantiation/serialization、outer SQL time 不在覆盖内 | P1/C4：host import 独立 interrupt-safe checkpoint/deadline 与 F2/F5 boundary；预算/审计另行实现 |
+| DEV-Z4-9 | OPEN_CRITICAL | tight-loop `statement_timeout`、`pg_terminate_backend`、SIGTERM/fast-shutdown 未覆盖 | C4/P0 cancel matrix：预注册 destructive/controlled rows 补齐后再扩展语义 |
+| DEV-Z4-10 | OPEN_CRITICAL | ticker spawn 后到 mask 安装前的 signal window 未关闭；design-only 预注册已在 `v26/z4/p0-supplement-design.md` §4 登记但未执行 | P0：spawning-thread pre-mask/inherited-mask 或等效设计 + 单独授权后执行专门 matrix；design 不关闭 gate |
+| DEV-Z4-11 | OPEN_RELIABILITY | 无 ticker panic/heartbeat loss/pathological join/soak/高负载饥饿 matrix；destructive rows 样本量小 | P0/release gate：fault-injection/soak/load matrix；单次 clean rerun 不是长期可靠性证明 |
+| DEV-Z4-12 | OPEN_OWNER | L4/L9 的 `before_shmem_exit`+JSONL 是 probe-only 观测通道，不是生产 hook/audit channel 批准 | owner/P0：批准生产 backend-exit hook、审计通道与等价真实 join 语义；join failure fail closed |
+| DEV-Z4-14 | OPEN_SUPPLY_CHAIN | dev spike profile + offline candidate-local vendor patch + 精确钉死版本，不是生产 release profile/供应链批准 | release/owner：正式 vendor/lock/checksum 与 release profile 落地后重跑承重 matrix |
+| DEV-Z4-20 | OPEN_TRANSFER | 任一版本/feature/trap policy/panic profile/tick interval/artifact identity 变化使证据不可直接转移 | release/owner：更新 engine fingerprint/trap-policy facts 并重跑 Z4 等价承重 matrix |
+| DEV-Z4-23 | OPEN_ENABLEMENT | umbrella：owner resolution 仅批准 semantic/direction 与 P0 设计方向；生产实现/启用未批准，补证 gates 未关闭 | P0/release owner：生产启用前关闭 DEV-Z4-7/9/10/11/12/14/20 + PROC-Z4-2 independent review + ENV-Z4-4 repeatability 限制 |
+| PROC-Z4-1 | RECORDED_OPEN_RISK | first failing L4/L8/L9、first L6 attempts、first manual/ticker incidents 的完整 first-attempt rows 不可重建；若干 pid/boot-specific exit JSONL 幸存但只是 partial raw evidence，且可能 commingled | independent reviewer/P0 owner：final narrow-spike pass 可维持但只视为 corrected-harness single-sample narrow evidence；exact first-failure root-cause classification 不得高保证引用 |
+| PROC-Z4-2 | OPEN_REVIEW_RISK | 首次失败的 harness/probe defect 分类部分依据 transcript/checkpoint/partial artifacts；exact classifications not uniformly proven，其中 CTRL-PERSISTENT 最强、L6 non-injection 较稳，ticker/L4/L8/L9/artifact/L6 exact chain caveats 更强 | independent reviewer：采用 maintain+caveat；高保证/P0 引用必须携带 caveats，若需更高保证或有具体争议，targeted rerun 是显式下游 gate 决定 |
+| PROC-Z4-3 | RECORDED_CORRECTED | clean rerun 前 runner 已修正为归档隔离；archive 只保存 clean rerun 前仍存在版本，不能恢复更早丢失版本 | 后续 runner：保持 run-id isolation/archive，不得复用或静默覆盖 evidence directories |
+| PROC-Z4-9 | RECORDED_PROCESS | 2026-12-05 owner resolution provenance/scope：verbatim 在 decision §0.1；仅关闭 semantic/direction 与 hard-wall-clock routing policy，不批准生产实现/启用 | 引用 owner resolution 时必须同时引用 open enablement/contract/external-executor gates |
+| PROC-Z4-10 | RECORDED_REVIEW | 2026-12-05 independent-review disposition：final narrow-spike pass may be maintained；narrow semantics 不要求 full repetition 或 mandatory targeted rerun | 下游必须同时引用 narrow validity 与 caveats；未来高保证/P0 repetition 是显式新 gate |
+| PROC-Z4-11 | OPEN_PROCEDURE | corrected-runner future gate hazard：`artifact_hashes` 在 `harness-evidence.json` 写入前计算，未包含该文件 | 单独授权 runner change 修正 hash ordering/post-write artifact set 并重新验证 |
+| PROC-Z4-12 | OPEN_PROCEDURE | corrected-runner future gate hazard：manual-control duration 读取 `elapsed_ms`，underlying fact 为 `duration_ms` | 单独授权 runner change 修正字段来源后再把 duration 用作 future gate |
+| PROC-Z4-13 | OPEN_PROCEDURE | corrected-runner future gate hazard：ordinary `fail` rows 可能不影响 matrix process exit status；exit 0 单独不是 correctness gate | 修正 runner/gate 或同时要求 machine-count/per-state validation；既有 exit-0 只作本次 completion fact |
+| ENV-Z4-1 | RECORDED_ENV | 全部证据为 macOS arm64 + copied scratch PostgreSQL 18.4/私有 socket；不得外推 Linux 或生产平台 | owner/platform gate：Linux/生产平台纳入须独立 matrix 与平台审批 |
+| ENV-Z4-4 | RECORDED_ENV | 样本量小、host load 未受控、单次 clean rerun；timing 落宽窗口，不是精确 deadline/性能测量 | reliability/performance gate：精度/性能结论须受控重复 matrix 与负载模型 |
 
 ---
 

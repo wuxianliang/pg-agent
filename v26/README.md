@@ -20,16 +20,17 @@ v26 当前不是里程碑计划, 是 r2 设计(`docs/designs/cordis-multilang-in
   （tape、journal byte parity、M2 shadow、provider byte parity）**不可复用**。
 
 
-## 执行状态与风险登记（2026-12-04）
+## 执行状态与风险登记（2026-12-04 建立；2026-12-05 补记 Z4 行与 Z3 签认）
 
 | 里程碑 | 当前状态 | 验证入口 | 收尾证据 |
 |---|---|---|---|
 | Z0 toolchain lockfile | gate PASS；已提交 | `uv run --frozen python v26/z0/verify.py` | `docs/reviews/v26-z0-toolchain-lockfile-conformance-matrix-2026-12-03.md` |
 | Z1a WIT/ABI contract | gate PASS；已提交 `6c0e619` | `uv run --frozen python v26/z1a/run_checks.py` | `docs/reviews/v26-z1a-wit-contract-conformance-matrix-2026-12-04.md` |
-| Z1b core schema contract | gate PASS；已提交 `a26c04f` | `uv run --frozen python v26/z1b/run_checks.py` | `docs/reviews/v26-z1b-core-schema-contract-conformance-matrix-2026-12-04.md` |
-| Z2 envelope format spike | gate PASS；已提交 `d954e09`；CBOR 裁决仍待 owner 签认 | `uv run --frozen python v26/z2/run_checks.py` | `docs/reviews/v26-z2-envelope-format-spike-conformance-matrix-2026-12-04.md` |
-| Z3 engine language spike | gate PASS；已提交 `37e63db`；Rust+wasmtime/pgrx 是 spike 载具，不是 C1 批准 | `uv run --frozen python v26/z3/verify_scaffold.py`；`uv run --frozen python v26/z3/pgrx/run_checks.py`；`uv run --frozen python v26/z3/c/run_checks.py` | `docs/reviews/v26-z3-impl-language-spike-conformance-matrix-2026-12-04.md` |
-| Z5 transaction boundary | structural PASS + digest 一致；closeout 已提交 `2e80963`；语义终审待 owner | `python3 v26/contracts/check_transaction_boundary_v1.py` | `docs/reviews/v26-z5-transaction-boundary-conformance-matrix-2026-12-04.md` |
+| Z1b core schema contract | v0 gate PASS；已提交 `a26c04f`；v1 Z4 deadline slice PASS 与 v2 Z2 envelope/output_hash slice PASS（2026-12-05），升版工件仍 untracked/未提交；当前下游引用目标为 `logical-schemas-v2.md` v2-draft | `uv run --frozen python v26/z1b/run_checks.py`；`python3 v26/z1b/check_v1_upgrade.py`；`python3 v26/z1b/check_v2_upgrade.py` | `docs/reviews/v26-z1b-core-schema-contract-conformance-matrix-2026-12-04.md`；`v26/contracts/schema/logical-schemas-v2.md` |
+| Z2 envelope format spike | gate PASS；已提交 `d954e09`；owner-delegated Oracle 方向签认已登记（2026-12-05）：`pgagent-envelope-cbor-v1`、无 in-band wrapper、receipt-level `output_commitment_contract` bundle + CBOR-array preimage；signoff/v2 升版工件仍 untracked/未提交；production vectors/codec approval 仍开放 | `uv run --frozen python v26/z2/run_checks.py`；`python3 v26/z1b/check_v2_upgrade.py` | `docs/reviews/v26-z2-envelope-format-spike-conformance-matrix-2026-12-04.md`；`v26/designs/envelope-format-decision-v1-owner-signoff-2026-12-05.md` |
+| Z3 engine language spike | gate PASS；已提交 `37e63db`；Rust+wasmtime/pgrx 是 spike 载具，不是 C1 批准；**语言方向裁决已获 owner-delegated Oracle 签认（2026-12-05，方向级）**（不是 C1 生产实现批准或 production enablement；纯 C 回退/Rust+极小 C shim 重审保留；Q2 仍为独立 owner gate） | `uv run --frozen python v26/z3/verify_scaffold.py`；`uv run --frozen python v26/z3/pgrx/run_checks.py`；`uv run --frozen python v26/z3/c/run_checks.py` | `docs/reviews/v26-z3-impl-language-spike-conformance-matrix-2026-12-04.md` |
+| Z4 epoch interrupt spike | matrix PASS（run `matrix-20261204T150944Z` exit 0；pass=38/not-applicable=1/fail=0/missing=0）——窄口径：修正后 harness、macOS arm64、单次干净重跑，受 WI3 首次失败原始证据丢失限制；owner semantic/direction 2026-12-05 已批准（coarse/best-effort epoch + fuel mandatory；ticker 仅 P0 设计方向）；**生产启用未批准**；Z1b deadline 强制强度切片已落入 `logical-schemas-v1.md` v1-draft，并随 Z2 切片继承进当前 `logical-schemas-v2.md` v2-draft（均 untracked/未提交）；epoch+fuel overlapping matrix 与 signal/mask hardening 的 design-only 预注册已落于 `v26/z4/p0-supplement-design.md`（未执行、不关闭 gates）；**全部 Z4 工件 untracked 未提交**，证据 hash 为 working-tree fingerprint | `uv run --frozen python v26/z4/run_checks.py --matrix` | `docs/reviews/v26-z4-epoch-interrupt-spike-conformance-matrix-2026-12-04.md`；`docs/reviews/v26-z4-epoch-interrupt-spike-deviation-ledger-2026-12-04.md`；owner 原文见 `v26/designs/epoch-interrupt-decision-v1.md` §0.1 |
+| Z5 transaction boundary | structural PASS + digest 一致；closeout 已提交 `2e80963`；8 个 Q-new 已为 `owner-decided`（2026-12-05 owner-delegated Oracle，单详细 lane partial evidence）；owner-decision overlay 的 roadmap/risk 级联已登记；完整 merged v1 contract/walkthrough 是 A 线深入前债务，不是 Phase Z 完成条件 | `python3 v26/contracts/check_transaction_boundary_v1.py`；`python3 v26/contracts/check_transaction_boundary_v1_owner_decisions.py` | `docs/reviews/v26-z5-transaction-boundary-conformance-matrix-2026-12-04.md`；`v26/contracts/transaction-boundary-v1-owner-decisions-2026-12-05.md` |
 
 风险登记：`v26/risk-register-2026-12-04.md` 是所有后续 v26 agent 的必读入口。Z5 的 canonical Q-new 台账仍是 `v26/contracts/transaction-boundary-v1-q-new.md`；不要把 v0-draft digest 快照误读为 owner 语义终审。
 

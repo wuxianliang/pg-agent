@@ -1,12 +1,30 @@
 # v26-Z3 引擎实现语言裁决：`engine-language-decision-v1`
 
 日期：2026-12-04  
-状态：**Z3 spike 裁决文档（Oracle review 后修订）；不是 C1 生产实现批准，不是 owner 最终签认**  
+状态：**Z3 spike 裁决文档（Oracle review 后修订）；owner-delegated Oracle 方向签认已于 2026-12-05 登记；不是 C1 生产实现批准，不是 production enablement**  
 裁决候选：**Rust + wasmtime crate**；PostgreSQL binding/skeleton **暂定 pgrx**  
 落选候选：**纯 C + wasmtime-c-api**（未失败；作为可回退证据保留）  
 未裁决形态：**Rust 驱动 + 极小 C PostgreSQL boundary shim**（Z3 未评估；只可作为重审时的候选形态）  
 权威上游：`v26/designs/pgwasm-1.0-engine-2026-12-03.md` §1 C1/C2、§4 F1–F5、§5、§10、§14 E1  
 spike plan：`docs/plans/v26-z3-impl-language-spike-plan-2026-12-03.md`
+
+## 0. Owner-delegated signoff addendum（2026-12-05）
+
+2026-12-05 owner 为推进 Z 系列收尾，明确授权 Oracle 裁决疑问。Oracle group `76320041-1BA5-4C33-8CBE-B8800FFEE2B4` 两条 lane（`claude-opus-5-5`、`gpt-6.2-sol`）一致签认本 Z3 方向裁决。可引用签认摘要：
+
+> 据 owner 2026-12-05 授权，Oracle 签认 Z3 主方向为 Rust + wasmtime crate，pgrx 暂定为 PG binding/skeleton。C1 生产实施与生产启用须另批。保留纯 C 回退及 Rust + 极小 C shim 重审，沿用证据边界与重审条款。
+
+签认范围严格限于方向裁决：**Rust + wasmtime crate** 是引擎主实施方向，**pgrx** 是 PostgreSQL binding/skeleton 的暂定方向。该签认：
+
+- 不是 C1 生产实现批准；
+- 不是 production enablement；
+- 不关闭 `DEV-Z3-*` 中任何 `OPEN_CRITICAL`/`OPEN_SUPPLY_CHAIN`/`OPEN_INVARIANT` 条目；
+- 不排除纯 C + wasmtime-c-api 作为有证据的可行回退；
+- 不排除 Rust 驱动 + 极小 C PostgreSQL boundary shim 在未来按 §9 重审；
+- 不替代 r2 §18 Q2 引擎立项 owner gate。
+
+`## 9. 失败重审条款` 全部原样保留并作为本签认的可逆触发条件；尤其 F2 helper、host-callback cancel、persistent engine/epoch/ticker、生产平台证据、供应链/版本策略与 unwind 残留问题仍未关闭。Oracle 证据导出：`prompt-exports/oracle-chat-2026-12-05-025826-new-chat-8b17a2-2735.md`（该目录按仓库规则不入 Git）。
+
 
 ## 1. 裁决
 

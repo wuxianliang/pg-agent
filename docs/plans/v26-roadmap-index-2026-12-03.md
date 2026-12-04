@@ -6,7 +6,7 @@
 
 ---
 
-## §0 执行状态与风险登记（2026-12-04）
+## §0 执行状态与风险登记（2026-12-04 建立；2026-12-05 补记 Z4 行与 Z3 签认）
 
 本节是 v26 当前执行状态入口；plan 正文首页仍保留历史规格状态，不作为实时看板。
 
@@ -14,10 +14,11 @@
 |---|---|---|---|---|
 | Z0 | gate PASS（2026-12-03；2026-12-04 frozen 复跑 PASS） | 已提交 | 无 | `v26/z0/README.md`；Z0 conformance/deviation |
 | Z1a | gate PASS（2026-12-04 frozen 复跑） | 已提交 `6c0e619` | C1 继承 ABI 边界 | `v26/z1a/README.md`；Z1a conformance/deviation |
-| Z1b | gate PASS（2026-12-04 frozen 复跑） | 已提交 `a26c04f` | C1/C4/C5/Z2 继承 schema 边界 | `v26/z1b/README.md`；Z1b conformance/deviation |
-| Z2 | gate PASS（2026-12-04 frozen 复跑；M2 fail=0/missing=0） | 已提交 `d954e09` | CBOR 裁决仍待 owner 签认；Z1b 合同升版未执行 | `v26/z2/README.md`；Z2 conformance/deviation |
-| Z3 | gate PASS（2026-12-04 frozen 复跑；scaffold/pgrx/C 三 gate） | 已提交 `37e63db` | Rust+wasmtime/pgrx 是 spike 载具，不是 C1 批准；macOS mixed trap-config hazard 移交 Z4 | `v26/z3/README.md`；`v26/z3/z4-handoff.md`；Z3 conformance/deviation |
-| Z5 | structural PASS + digest 一致（2026-12-04） | v0-draft 快照已登记；closeout `2e80963` | 8 个 Q-new 待 owner；不阻塞 Z1a/Z1b | `v26/contracts/transaction-boundary-v1-q-new.md`；Z5 conformance/deviation |
+| Z1b | v0 gate PASS（2026-12-04 frozen 复跑）；v1 Z4 deadline slice PASS（2026-12-05）；v2 Z2 envelope/output_hash slice PASS（2026-12-05） | v0 已提交 `a26c04f`；v1/v2 合同升版工件当前 untracked/未提交 | C1/C4/C5 继承 schema 边界；当前逻辑合同为 `logical-schemas-v2.md` v2-draft（v0/v1 快照保留）；production enablement 未批准 | `v26/z1b/README.md`；`v26/contracts/schema/logical-schemas-v2.md`；`v26/z1b/check_v2_upgrade.py`；Z1b conformance/deviation |
+| Z2 | gate PASS（2026-12-04 frozen 复跑；M2 fail=0/missing=0）；owner-delegated Oracle 方向签认已登记（2026-12-05） | spike 已提交 `d954e09`；signoff addendum 与 Z1b v2 合同升版工件当前 untracked/未提交 | `pgagent-envelope-cbor-v1` 方向已签认；无 in-band wrapper；receipt-level `output_commitment_contract` bundle + CBOR-array preimage；production envelope/output_hash vectors、独立 codec oracle 与 C6 验收仍开放；不是 production codec approval | `v26/z2/README.md`；`v26/designs/envelope-format-decision-v1-owner-signoff-2026-12-05.md`；`v26/contracts/schema/logical-schemas-v2.md`；Z2 conformance/deviation |
+| Z3 | gate PASS（2026-12-04 frozen 复跑；scaffold/pgrx/C 三 gate） | 已提交 `37e63db` | Rust+wasmtime/pgrx 是 spike 载具，不是 C1 批准；macOS mixed trap-config hazard 移交 Z4；**语言方向裁决已获 owner-delegated Oracle 签认（2026-12-05，方向级）**——签认 Rust+wasmtime crate 为主方向、pgrx 为暂定 PG binding/skeleton；不是 C1 生产实现批准或 production enablement；纯 C 回退与 Rust+极小 C shim 重审保留；Q2 引擎立项仍是独立 owner gate | `v26/z3/README.md`；`v26/z3/z4-handoff.md`；Z3 conformance/deviation |
+| Z4 | matrix PASS（2026-12-04 run `matrix-20261204T150944Z` exit 0；pass=38/not-applicable=1/fail=0/missing=0；必测格 L2/L4/L6/L8/L9 修正后干净重跑全 pass）——窄口径：修正后 harness、macOS arm64 锁定环境、单次干净重跑，受 WI3 首次失败原始证据丢失与 harness-defect 分类限制（PROC-Z4-1/2/3） | **未提交**：`v26/z4/`、`epoch-interrupt-decision-v1.md` 与两份 review 全部 untracked；证据 hash 是 working-tree/run-pinned fingerprint，不是 commit-level freeze（PROC-Z4-6） | owner semantic/direction 2026-12-05 **已批准**（普通库内 coarse/nondeterministic/best-effort epoch interruption + fuel mandatory；backend-local epoch ticker 仅 P0 设计方向；hard wall-clock 调用库内拒绝或路由到经独立验收的 external executor）；**生产启用未批准**；Z1b `wall_clock_deadline` 强制强度切片已落入 `logical-schemas-v1.md` v1-draft，并随 Z2 切片原样继承进当前 `logical-schemas-v2.md` v2-draft（两者及 checker 均 untracked/未提交）；external executor、生产 exit hook/audit channel 仍开放；epoch+fuel overlapping matrix 与 signal/mask hardening 的 design-only 预注册已落于 `v26/z4/p0-supplement-design.md`（未执行、不关闭 gates）；其余补证 gates（DEV-Z4-9/11/12/14/20 等）全开放 | `v26/z4/README.md`；`v26/designs/epoch-interrupt-decision-v1.md` §0.1（owner 原文）；Z4 conformance/deviation；残余风险索引 `v26/risk-register-2026-12-04.md` F 节 |
+| Z5 | structural PASS + digest 一致（2026-12-04）；owner-decision addendum structural PASS（2026-12-05） | v0-draft 快照已登记；closeout `2e80963`；owner-decision addendum untracked/未提交 | 8 个 Q-new 已为 `owner-decided`（2026-12-05 owner-delegated Oracle，单详细 lane partial evidence）；owner-decision overlay 的 roadmap/risk 级联已登记；完整 merged v1 contract/walkthrough 与受影响 A 线 plan 的逐版本引用仍是 A 线深入前债务，不是 Phase Z 完成条件；不阻塞 Z1a/Z1b | `v26/contracts/transaction-boundary-v1-q-new.md`；`v26/contracts/transaction-boundary-v1-owner-decisions-2026-12-05.md`；Z5 conformance/deviation |
 
 集中风险登记：`v26/risk-register-2026-12-04.md`。Z5 的「digest 快照冻结」不是 owner 语义终审；下游引用 v0-draft 自动继承草案地位。日常 Python gate 使用 `uv run --frozen`，避免外层 uv 改写 `uv.lock`。
 
@@ -201,6 +202,23 @@ v26/
 1. 合同工件（`v26/contracts/**`）版本号独立演进；任何修改升版并在文件头登记变更原因（spike 裁决/设计修订/实施证伪）。
 2. spike 裁决落入合同的流程：裁决文档冻结 → 合同升版 PR → 受影响下游 plan 在 roadmap 标注 → 下游按新版本号引用。
 3. 下游 plan 引用合同时必须写明版本号；引用 v0-draft 的下游产出物自动继承草案地位。
+
+
+### Z1b schema 合同升版登记（2026-12-05）
+
+| 合同工件 | 签章 | digest 输入全集位置 | 本快照 digest | 下游影响 |
+|---|---|---|---|---|
+| `v26/contracts/schema/logical-schemas-v0.md` | `v0-draft` | 文件头「digest 输入全集」五项 | `89f3582e3811aca2bbbaec791d9e6846e2d455de873158d683a6bc2690176cb2` | 历史 v0 快照保留；不再作为当前 Z2/Z4 后下游引用目标 |
+| `v26/contracts/schema/logical-schemas-v1.md` | `v1-draft` | 文件头「digest 输入全集」四项 | `50d6e868148a765dfbe10073414c75650f714b4c328802daba03ffbb67adc8c6` | 仅 Z4 `wall_clock_deadline` 强制强度切片；已被 v2 全量快照继承，通常不再单独引用 |
+| `v26/contracts/schema/logical-schemas-v2.md` | `v2-draft` | 文件头「digest 输入全集」六项 | `df6d1d636585f811ff0a9b553e2726c30ae983da81f164de6ab396ae312f585a` | 当前 Z1b 下游引用目标；包含 Z4 deadline 语义继承与 Z2 envelope/output_hash 切片。受影响下游：C1 schema/角色实施、C4 预算与 receipt usage、C5 query-log/重放边界、C6 production envelope/output_hash vectors、A 线需要 receipt/execution_id 的 plan。以上引用必须写 `logical-schemas-v2` v2-draft；该登记不是 production enablement approval |
+
+补充边界：`0002_pgagent_wasm_catalog.sql` 是 v2 全量版本化 standalone DDL 快照，不是已验收的生产 migration framework；v0/v1/v2 均未被原地改写。production envelope vectors、独立 output_hash vectors、descriptor closed schema/binding 与生产 codec 验收仍属后续 C 线义务。
+
+### Z5 owner-decision overlay 登记（2026-12-05）
+
+`v26/contracts/transaction-boundary-v1-owner-decisions-2026-12-05.md` 是 8 个 Q-new 的精确 owner-decision overlay；它不是完整 merged v1 contract，不改变 v0-draft digest，也不把 Q-new 状态推进到 `contract-updated`。下游引用 Q-new 相关语义时必须引用「`transaction-boundary-v1.md` v0-draft + 2026-12-05 owner-decision addendum」组合。
+
+受影响下游标注：A1/A2a/A3/A4a 仍按 v0-draft 解除 Z5 前置阻塞；但 A2b/A4a 深入、A4b/A4c process 接缝、A6 acquisition/seal、provider/process 外部逆实施与 retention/GC 设计必须同时读取 overlay。完整合同正文/BNF/规则表/W1–W4 walkthrough 合并、新的 digest 输入全集与新版本签章是 A 线深入前债务；本登记刻意不伪装其已完成。
 
 ### Z5 冻结登记（2026-12-03）
 
