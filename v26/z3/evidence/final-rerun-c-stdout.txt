@@ -1,0 +1,10 @@
+| P1 | `pass` | `/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/p1-build-probe.json` |
+| E1 | `pass` | `/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/e1-e5-error-boundary.json` |
+| E2 | `not-applicable` | `/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/e2-layering.json` |
+| E3 | `pass` | `/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/e3-longjmp-experiment.json` |
+| E4 | `pass` | `/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/e4-mixed.json` |
+| E5 | `pass` | `/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/e1-e5-error-boundary.json` |
+| P3 | `pass` | `/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/p3-api-inventory.json` |
+MATRIX_COMPLETE yes
+HARNESS_SELF_CONSISTENT yes
+RESULT PASS

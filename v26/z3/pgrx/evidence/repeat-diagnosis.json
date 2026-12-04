@@ -1,0 +1,378 @@
+{
+  "artifacts": {},
+  "commands": [
+    {
+      "argv": [
+        "/bin/cp",
+        "-cR",
+        "/Users/wxl/Projects/pgembed/src/pgembed/pginstall",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 221.024,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 180
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin/pg_config",
+        "--bindir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 4.653,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 95,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin",
+      "stdout_sha256": "aa4dfe876616f958c9324c65c0f307751d9793cccad335f64af155944b3ea95b",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin/pg_config",
+        "--libdir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.705,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 95,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/lib",
+      "stdout_sha256": "945b1bf47c2ca2eb42cf105e9fda8f793df6897657227e63ff851a91278c3b74",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin/pg_config",
+        "--pkglibdir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.465,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 106,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/lib/postgresql",
+      "stdout_sha256": "874fa43c5fc6cffa247fc6e6956504453cfa75d5e509682336fb70d157e2f0cc",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin/pg_config",
+        "--sharedir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.626,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 108,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/share/postgresql",
+      "stdout_sha256": "f10e66021b81f7ca210d22fff7942288c53beacdc1ef14a3d2d0cb447100eb02",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin/pg_config",
+        "--includedir-server"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.424,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 117,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/include/postgresql/server",
+      "stdout_sha256": "d5e580766eeb87331d75eb564662bceb25795e2d7c900db426ecd80716903278",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin/pg_config",
+        "--pgxs"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.427,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 133,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/lib/postgresql/pgxs/src/makefiles/pgxs.mk",
+      "stdout_sha256": "a655ebfdad2aa94ae03ec67eafed24d1d15d056f5d48db7b273d50bbd5d6fef6",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin/postgres",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 11.441,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 27,
+      "stdout_preview": "postgres (PostgreSQL) 18.4",
+      "stdout_sha256": "a080a971a57f4d92d0e0e9f96bdc77f98f83c304fea7c652fa09569c543f5f48",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin/initdb",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 6.621,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 25,
+      "stdout_preview": "initdb (PostgreSQL) 18.4",
+      "stdout_sha256": "25131910074b082ba2ac55fa7fa84c8f0964bf24344874aa281722aef6e6bbe4",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin/psql",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 5.769,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 23,
+      "stdout_preview": "psql (PostgreSQL) 18.4",
+      "stdout_sha256": "0ccdb959c66ac8535653f7a39f77730442ce3ec1e5e6315d0e052cd164f00744",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin/pg_config",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.322,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 16,
+      "stdout_preview": "PostgreSQL 18.4",
+      "stdout_sha256": "c50f9be6d083cfeda16b39027e2ce4eb73b2a798d76d0ff4191836a9aeb40115",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin/initdb",
+        "-D",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/data",
+        "--no-locale",
+        "-E",
+        "UTF8",
+        "-U",
+        "postgres",
+        "--auth-local=trust"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 394.752,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 215,
+      "stderr_preview": "initdb: warning: enabling \"trust\" authentication for local connections initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.",
+      "stderr_sha256": "7de6bf66471df01568f905a7e72bcebf3c67f3a80f5aa491e738b5ca509a3196",
+      "stdout_bytes": 1000,
+      "stdout_preview": "The files belonging to this database system will be owned by user \"wxl\". This user must also own the server process. The database cluster will be initialized with locale \"C\". The default text search configuration will be set to \"english\". Data page checksums are enabled. creating directory /var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/data ... ok creating subdirectories ... ok selecting dynamic shared memory implementation ... posix selecting default \"max_connections\"…",
+      "stdout_sha256": "672055eeafbeffb14d69f17226c5947a77ab2ce1687471682935078d1f45b4cd",
+      "timed_out": false,
+      "timeout_seconds": 40
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin/pg_ctl",
+        "-w",
+        "-t",
+        "25",
+        "-D",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/data",
+        "-l",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/postgres.log",
+        "start"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 121.572,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 52,
+      "stdout_preview": "waiting for server to start.... done server started",
+      "stdout_sha256": "66afd0411ccc09366e99fdd99b85f21899c8d2d064f5835126859618802153ad",
+      "timed_out": false,
+      "timeout_seconds": 35
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin/psql",
+        "-h",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/sock",
+        "-p",
+        "55380",
+        "-U",
+        "postgres",
+        "-d",
+        "postgres",
+        "-XAt",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-c",
+        "create extension z3_pgrx;"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 17.477,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 17,
+      "stdout_preview": "CREATE EXTENSION",
+      "stdout_sha256": "a61b04e63cc9b9d6e42c085b9ae0f9c64878921ba41e60b4cdf4656345f593e6",
+      "timed_out": false,
+      "timeout_seconds": 20
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin/pg_ctl",
+        "-w",
+        "-t",
+        "15",
+        "-D",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/data",
+        "-m",
+        "fast",
+        "stop"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 117.377,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 56,
+      "stdout_preview": "waiting for server to shut down.... done server stopped",
+      "stdout_sha256": "ca19178a35ab4153b75b494963b66ce8243e1b94c173107c87b44d09db23652d",
+      "timed_out": false,
+      "timeout_seconds": 25
+    }
+  ],
+  "created_at": "2026-12-04T05:31:59.279Z",
+  "events": [
+    {
+      "at": "2026-12-04T05:31:59.502Z",
+      "copy_mode": "apfs-clonefile-or-copy-c",
+      "destination": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall",
+      "kind": "postgresql-install-copied",
+      "source": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall"
+    },
+    {
+      "at": "2026-12-04T05:31:59.547Z",
+      "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall",
+      "copy_mode": "apfs-clonefile-or-copy-c",
+      "kind": "postgresql-install-layout-verified",
+      "pg_config_paths": {
+        "--bindir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin",
+        "--includedir-server": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/include/postgresql/server",
+        "--libdir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/lib",
+        "--pgxs": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/lib/postgresql/pgxs/src/makefiles/pgxs.mk",
+        "--pkglibdir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/lib/postgresql",
+        "--sharedir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/share/postgresql"
+      },
+      "problems": [],
+      "source_install_dir": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall",
+      "versions": {
+        "initdb": "initdb (PostgreSQL) 18.4",
+        "pg_config": "PostgreSQL 18.4",
+        "postgres": "postgres (PostgreSQL) 18.4",
+        "psql": "psql (PostgreSQL) 18.4"
+      },
+      "writability": {
+        "extension_dir": true,
+        "pkglib_dir": true
+      }
+    },
+    {
+      "at": "2026-12-04T05:32:00.064Z",
+      "copied_bin_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/pginstall/bin",
+      "copy_mode": "apfs-clonefile-or-copy-c",
+      "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/data",
+      "kind": "scratch-postgres-started",
+      "locked_source_bin_dir": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin",
+      "port": 55380,
+      "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/sock"
+    },
+    {
+      "at": "2026-12-04T05:32:03.128Z",
+      "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/data",
+      "kind": "scratch-postgres-stopped"
+    }
+  ],
+  "finished_at": "2026-12-04T05:32:03.263Z",
+  "metadata": {},
+  "name": "wasmtime-repeat-diagnosis",
+  "repo_root": "/Users/wxl/Projects/pg-agent",
+  "schema": "v26-z3-evidence-v1",
+  "sql": [
+    {
+      "at": "2026-12-04T05:32:00.352Z",
+      "exit_code": 0,
+      "label": "psql",
+      "outcome": "ok",
+      "statement_preview": "create extension z3_pgrx;",
+      "statement_sha256": "5760e8c66e034565c69d07bbacbf976441f8efb60bca24c26c86047dca26333d",
+      "stderr_preview": "",
+      "stdout_preview": "CREATE EXTENSION"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "artifacts": {},
+  "commands": [
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python3",
+        "/Users/wxl/Projects/pg-agent/v26/z3/build_component.py",
+        "--check",
+        "--evidence-output",
+        "/Users/wxl/Projects/pg-agent/v26/z3/evidence/component-build-check.json"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 254.043,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 12,
+      "stdout_preview": "RESULT PASS",
+      "stdout_sha256": "797bfb6b2cec82b3a4ce475c5968285b6e4e45a4986a81f7bf54236115a57796",
+      "timed_out": false,
+      "timeout_seconds": 300
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python3",
+        "/Users/wxl/Projects/pg-agent/v26/z3/smoke_install_layout.py",
+        "--evidence-output",
+        "/Users/wxl/Projects/pg-agent/v26/z3/evidence/install-layout-smoke.json"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 1452.581,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 12,
+      "stdout_preview": "RESULT PASS",
+      "stdout_sha256": "797bfb6b2cec82b3a4ce475c5968285b6e4e45a4986a81f7bf54236115a57796",
+      "timed_out": false,
+      "timeout_seconds": 300
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python3",
+        "/Users/wxl/Projects/pg-agent/v26/z3/e4_observe.py",
+        "--round-sql-file",
+        "/Users/wxl/Projects/pg-agent/v26/z3/sql/e4_selftest_round.sql",
+        "--evidence-output",
+        "/Users/wxl/Projects/pg-agent/v26/z3/evidence/e4-selftest.json",
+        "--label",
+        "noop-selftest"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 1204.185,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 12,
+      "stdout_preview": "RESULT PASS",
+      "stdout_sha256": "797bfb6b2cec82b3a4ce475c5968285b6e4e45a4986a81f7bf54236115a57796",
+      "timed_out": false,
+      "timeout_seconds": 300
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/.venv/bin/python3",
+        "/Users/wxl/Projects/pg-agent/v26/z3/e4_observe.py",
+        "--round-sql-file",
+        "/Users/wxl/Projects/pg-agent/v26/z3/sql/e4_error_round_example.sql",
+        "--evidence-output",
+        "/Users/wxl/Projects/pg-agent/v26/z3/evidence/e4-error-selftest.json",
+        "--label",
+        "sql-error-selftest"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 1265.576,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 12,
+      "stdout_preview": "RESULT PASS",
+      "stdout_sha256": "797bfb6b2cec82b3a4ce475c5968285b6e4e45a4986a81f7bf54236115a57796",
+      "timed_out": false,
+      "timeout_seconds": 300
+    }
+  ],
+  "created_at": "2026-12-04T08:01:10.072Z",
+  "events": [
+    {
+      "at": "2026-12-04T08:01:14.249Z",
+      "kind": "shared-scaffold-verify-passed",
+      "steps": [
+        "fixed-component-check",
+        "isolated-install-layout-smoke",
+        "e4-noop-selftest",
+        "e4-sql-error-selftest"
+      ]
+    }
+  ],
+  "finished_at": "2026-12-04T08:01:14.249Z",
+  "metadata": {
+    "scope": "WI1 shared scaffold only; no candidate extension implementation"
+  },
+  "name": "z3-shared-scaffold-verify",
+  "pass": true,
+  "repo_root": "/Users/wxl/Projects/pg-agent",
+  "schema": "v26-z3-evidence-v1",
+  "sql": [],
+  "steps": {
+    "e4-noop-selftest": {
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stdout_preview": "RESULT PASS"
+    },
+    "e4-sql-error-selftest": {
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stdout_preview": "RESULT PASS"
+    },
+    "fixed-component-check": {
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stdout_preview": "RESULT PASS"
+    },
+    "isolated-install-layout-smoke": {
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stdout_preview": "RESULT PASS"
+    }
+  }
+}

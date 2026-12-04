@@ -1,0 +1,524 @@
+
+=== iteration 0 exit 101 ===
+     Locking 213 packages to latest compatible versions
+      Adding wasmtime v44.0.0 (available: v51.0.0, requires Rust 1.97.0)
+error: failed to download `convert_case v0.11.0`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+
+
+=== iteration 1 exit 101 ===
+     Locking 1 package to latest compatible version
+      Adding convert_case v0.11.0 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/convert_case)
+error: failed to download `pgrx v0.19.1`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+
+
+=== iteration 2 exit 101 ===
+     Locking 1 package to latest compatible version
+      Adding pgrx v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx)
+error: failed to download `pgrx-bindgen v0.19.1`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+
+
+=== iteration 3 exit 101 ===
+     Locking 1 package to latest compatible version
+      Adding pgrx-bindgen v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-bindgen)
+error: failed to download `pgrx-macros v0.19.1`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+
+
+=== iteration 4 exit 101 ===
+     Locking 1 package to latest compatible version
+      Adding pgrx-macros v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-macros)
+error: failed to download `pgrx-pg-config v0.19.1`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+
+
+=== iteration 5 exit 101 ===
+     Locking 1 package to latest compatible version
+      Adding pgrx-pg-config v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-config)
+error: failed to download `pgrx-pg-sys v0.19.1`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+
+
+=== iteration 6 exit 101 ===
+     Locking 1 package to latest compatible version
+      Adding pgrx-pg-sys v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys)
+error: failed to download `pgrx-sql-entity-graph v0.19.1`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+
+
+=== iteration 7 exit 101 ===
+     Locking 1 package to latest compatible version
+      Adding pgrx-sql-entity-graph v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-sql-entity-graph)
+error: failed to download `shlex v2.0.1`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+
+
+=== iteration 8 exit 101 ===
+     Locking 1 package to latest compatible version
+      Adding shlex v2.0.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/shlex)
+error: failed to download `toml v1.1.2+spec-1.1.0`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+
+
+=== iteration 9 exit 101 ===
+     Locking 1 package to latest compatible version
+      Adding toml v1.1.2+spec-1.1.0 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/toml)
+error: failed to download `toml_datetime v1.1.3+spec-1.1.0`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+
+
+=== iteration 0 exit 101 ===
+error: failed to download `toml_datetime v1.1.3+spec-1.1.0`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+
+
+=== iteration 1 exit 101 ===
+warning: patch `toml_datetime v1.1.1+spec-1.1.0 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/toml_datetime)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+error: failed to download `toml_datetime v1.1.3+spec-1.1.0`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+
+
+=== iteration 0 exit 101 ===
+     Locking 213 packages to latest compatible versions
+      Adding wasmtime v44.0.0 (available: v51.0.0, requires Rust 1.97.0)
+error: failed to download `uuid v1.29.3`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+
+
+=== iteration 1 exit 101 ===
+     Locking 213 packages to latest compatible versions
+      Adding wasmtime v44.0.0 (available: v51.0.0, requires Rust 1.97.0)
+   Compiling proc-macro2 v1.0.106
+   Compiling serde v1.0.228
+    Checking foldhash v0.2.0
+   Compiling serde_core v1.0.228
+   Compiling stable_deref_trait v1.2.1
+   Compiling libc v0.2.186
+   Compiling libm v0.2.16
+    Checking equivalent v1.0.2
+   Compiling wasmtime-internal-core v44.0.0
+    Checking hashbrown v0.17.0
+    Checking hashbrown v0.16.1
+   Compiling eyre v0.6.12
+   Compiling writeable v0.6.3
+   Compiling litemap v0.8.2
+   Compiling anyhow v1.0.102
+   Compiling icu_normalizer_data v2.2.0
+   Compiling utf8_iter v1.0.4
+   Compiling icu_properties_data v2.2.0
+    Checking cfg-if v1.0.4
+   Compiling quote v1.0.45
+   Compiling bitflags v2.13.2 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/bitflags)
+   Compiling syn v2.0.117
+   Compiling thiserror v2.0.18
+   Compiling glob v0.3.3
+   Compiling smallvec v1.15.1
+   Compiling winnow v1.0.2
+   Compiling generic-array v0.14.7
+   Compiling toml_parser v1.1.2+spec-1.1.0
+   Compiling clang-sys v1.8.1
+   Compiling indenter v0.3.4
+    Checking indexmap v2.14.0
+   Compiling once_cell v1.21.4
+   Compiling toml_writer v1.1.1+spec-1.1.0
+    Checking typenum v1.20.0
+   Compiling cranelift-bitset v0.131.0
+    Checking log v0.4.29
+   Compiling target-lexicon v0.13.5
+   Compiling aho-corasick v1.1.4
+   Compiling is_ci v1.2.0
+    Checking fnv v1.0.7
+   Compiling percent-encoding v2.3.2
+   Compiling owo-colors v4.3.0
+   Compiling serde_json v1.0.149
+   Compiling serde_spanned v1.1.1
+   Compiling toml_datetime v0.7.5+spec-1.1.0
+   Compiling winnow v0.7.15
+   Compiling regex-syntax v0.8.10
+    Checking allocator-api2 v0.2.21
+   Compiling minimal-lexical v0.2.1
+   Compiling libloading v0.8.9
+   Compiling nom v7.1.3
+    Checking bumpalo v3.20.2
+    Checking gimli v0.33.0
+   Compiling form_urlencoded v1.2.2
+   Compiling toml_datetime v1.1.1+spec-1.1.0 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/toml_datetime)
+   Compiling supports-color v3.0.2
+   Compiling cranelift-assembler-x64 v0.131.0
+    Checking arbitrary v1.4.2
+   Compiling toml v0.9.12+spec-1.1.0
+    Checking rustc-hash v2.1.2
+   Compiling bindgen v0.72.1
+   Compiling either v1.15.0
+   Compiling regex-automata v0.4.14
+   Compiling synstructure v0.13.2
+    Checking memchr v2.8.0
+   Compiling cexpr v0.6.0
+    Checking cranelift-control v0.131.0
+   Compiling itertools v0.13.0
+   Compiling crc32fast v1.5.0
+   Compiling toml v1.1.2+spec-1.1.0 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/toml)
+    Checking block-buffer v0.10.4
+    Checking crypto-common v0.1.7
+    Checking semver v1.0.28
+   Compiling pathsearch v0.2.0
+   Compiling serde_derive v1.0.228
+   Compiling zerofrom-derive v0.1.7
+   Compiling yoke-derive v0.8.2
+   Compiling zerovec-derive v0.11.3
+   Compiling thiserror-impl v2.0.18
+   Compiling displaydoc v0.2.5
+   Compiling pulley-macros v44.0.0
+   Compiling regex v1.12.3
+   Compiling zerofrom v0.1.7
+   Compiling yoke v0.8.2
+   Compiling zerovec v0.11.6
+   Compiling pulley-interpreter v44.0.0
+   Compiling foldhash v0.1.5
+   Compiling zerotrie v0.2.4
+    Checking cranelift-codegen-shared v0.131.0
+    Checking unicode-ident v1.0.24
+   Compiling tinystr v0.8.3
+   Compiling potential_utf v0.1.5
+   Compiling icu_locale_core v2.2.0
+   Compiling icu_collections v2.2.0
+   Compiling same-file v1.0.6
+   Compiling walkdir v2.5.0
+    Checking cobs v0.3.0
+   Compiling hashbrown v0.15.5
+   Compiling icu_provider v2.2.0
+   Compiling icu_normalizer v2.2.0
+   Compiling icu_properties v2.2.0
+   Compiling cranelift-codegen-meta v0.131.0
+   Compiling object v0.39.1
+    Checking digest v0.10.7
+   Compiling cargo_toml v0.22.3
+    Checking wasmparser v0.246.2
+    Checking regalloc2 v0.15.1
+    Checking cranelift-entity v0.131.0
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+    Checking cranelift-bforest v0.131.0
+   Compiling url v2.5.8
+   Compiling pgrx-pg-config v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-config)
+    Checking cpufeatures v0.2.17
+   Compiling unicode-segmentation v1.13.2
+   Compiling shlex v2.0.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/shlex)
+   Compiling fixedbitset v0.5.7
+    Checking termcolor v1.4.1
+   Compiling cranelift-codegen v0.131.0
+    Checking leb128fmt v0.1.0
+    Checking wasm-encoder v0.246.2
+   Compiling petgraph v0.8.3
+   Compiling pgrx-bindgen v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-bindgen)
+   Compiling convert_case v0.11.0 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/convert_case)
+    Checking sha2 v0.10.9
+    Checking postcard v1.1.3
+    Checking wasmprinter v0.246.2
+   Compiling wasmtime-internal-versioned-export-macros v44.0.0
+   Compiling cee-scape v0.2.0
+   Compiling getrandom v0.4.2
+    Checking wasmtime-internal-component-util v44.0.0
+   Compiling unescape v0.1.0
+   Compiling radium v0.7.0
+   Compiling wasmtime-internal-unwinder v44.0.0
+   Compiling pgrx-sql-entity-graph v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-sql-entity-graph)
+   Compiling pgrx-pg-sys v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys)
+   Compiling zmij v1.0.21
+    Checking tap v1.0.1
+    Checking wyz v0.5.1
+    Checking itertools v0.14.0
+   Compiling rustix v1.1.4
+   Compiling wasmtime v44.0.0
+   Compiling enum-map-derive v0.17.0
+    Checking errno v0.3.14
+    Checking itoa v1.0.18
+    Checking half v1.8.3
+    Checking wasmtime-environ v44.0.0
+    Checking funty v2.0.0
+    Checking serde_cbor v0.11.2
+    Checking enum-map v2.7.3
+    Checking bitvec v1.0.1
+   Compiling wit-parser v0.246.2
+   Compiling wasmtime-internal-wit-bindgen v44.0.0
+    Checking uuid v1.26.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/uuid)
+    Checking wasmtime-internal-jit-icache-coherence v44.0.0
+   Compiling async-trait v0.1.89
+    Checking encoding_rs v0.8.35
+    Checking mach2 v0.4.3
+    Checking seahash v4.1.0
+   Compiling pgrx-macros v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-macros)
+   Compiling wasmtime-internal-component-macro v44.0.0
+    Checking cranelift-frontend v0.131.0
+    Checking cranelift-native v0.131.0
+    Checking wasmtime-internal-cranelift v44.0.0
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim.c:15:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim-static-pg18.c:1:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys/include/pg18.h:14:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/funcapi.h:21:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/executor.h:17:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/execdesc.h:18:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/nodes/execnodes.h:32:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/tupconvert.h:20:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/tuptable.h:18:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/htup_details.h:21:
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/storage/bufpage.h:329:44: warning: unused parameter 'page' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   329 | PageValidateSpecialPointer(const PageData *page)
+warning: pgrx-pg-sys@0.19.1:       |                                            ^
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim.c:15:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim-static-pg18.c:1:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys/include/pg18.h:14:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/funcapi.h:21:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/executor.h:17:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/execdesc.h:18:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/nodes/execnodes.h:35:
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/lib/ilist.h:537:29: warning: unused parameter 'head' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   537 | dlist_next_node(dlist_head *head, dlist_node *node)
+warning: pgrx-pg-sys@0.19.1:       |                             ^
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/lib/ilist.h:547:29: warning: unused parameter 'head' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   547 | dlist_prev_node(dlist_head *head, dlist_node *node)
+warning: pgrx-pg-sys@0.19.1:       |                             ^
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/lib/ilist.h:1054:29: warning: unused parameter 'head' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:  1054 | slist_next_node(slist_head *head, slist_node *node)
+warning: pgrx-pg-sys@0.19.1:       |                             ^
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim.c:15:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim-static-pg18.c:1:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys/include/pg18.h:25:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/heapam.h:23:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/tableam.h:24:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/storage/read_stream.h:17:
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/storage/bufmgr.h:406:26: warning: unused parameter 'buffer' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   406 | BufferGetPageSize(Buffer buffer)
+warning: pgrx-pg-sys@0.19.1:       |                          ^
+warning: pgrx-pg-sys@0.19.1: 5 warnings generated.
+    Checking pgrx v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx)
+    Checking z3_pgrx v0.1.0 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx)
+error[E0599]: no method named `func_wrap` found for struct `wasmtime::component::Linker<T>` in the current scope
+   --> src/lib.rs:149:16
+    |
+149 |         linker.func_wrap("trigger-error", move |_store, ()| -> wasmtime::Result<()> {
+    |         -------^^^^^^^^^ method not found in `wasmtime::component::Linker<HostState>`
+
+warning: use of deprecated method `wasmtime::component::TypedFunc::<Params, Return>::post_return`: no longer needs to be called; this function has no effect
+   --> src/lib.rs:172:15
+    |
+172 |         probe.post_return(&mut store)?;
+    |               ^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+error[E0164]: expected tuple struct or tuple variant, found struct variant `CaughtError::RustPanic`
+   --> src/lib.rs:262:9
+    |
+262 |         CaughtError::RustPanic(payload) => format!("kind=rust-panic message={}", payload.message()),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not a tuple struct or tuple variant
+    |
+help: the struct variant's fields are being ignored
+    |
+262 -         CaughtError::RustPanic(payload) => format!("kind=rust-panic message={}", payload.message()),
+262 +         CaughtError::RustPanic { ereport: _, payload: _ } => format!("kind=rust-panic message={}", payload.message()),
+    |
+
+error[E0164]: expected tuple struct or tuple variant, found struct variant `CaughtError::RustPanic`
+   --> src/lib.rs:270:9
+    |
+270 |         CaughtError::RustPanic(_) => None,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^ not a tuple struct or tuple variant
+    |
+help: the struct variant's fields are being ignored
+    |
+270 -         CaughtError::RustPanic(_) => None,
+270 +         CaughtError::RustPanic { ereport: _, payload: _ } => None,
+    |
+
+error[E0308]: mismatched types
+   --> src/lib.rs:280:31
+    |
+280 |         .catch_others(|error| summarize_caught(&error))
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^ expected `()`, found `String`
+    |
+help: consider using a semicolon here
+    |
+280 |         .catch_others(|error| { summarize_caught(&error); })
+    |                               +                         +++
+
+error[E0277]: `()` doesn't implement `std::fmt::Display`
+   --> src/lib.rs:282:23
+    |
+282 |     format!("{label}=>{outcome}")
+    |                       ^^^^^^^^^ `()` cannot be formatted with the default formatter
+    |
+    = help: the trait `std::fmt::Display` is not implemented for `()`
+    = note: in format strings you may be able to use `{:?}` (or {:#?} for pretty-print) instead
+
+error[E0277]: `TypeId` doesn't implement `std::fmt::Display`
+   --> src/lib.rs:436:13
+    |
+435 |             "catch_unwind caught panic payload_type={} panic_message_extractable={}",
+    |                                                     -- required by this formatting parameter
+436 |             payload.type_id(),
+    |             ^^^^^^^^^^^^^^^^^ `TypeId` cannot be formatted with the default formatter
+    |
+    = help: the trait `std::fmt::Display` is not implemented for `TypeId`
+    = note: in format strings you may be able to use `{:?}` (or {:#?} for pretty-print) instead
+
+error[E0277]: the `?` operator can only be used in a closure that returns `Result` or `Option` (or another type that implements `FromResidual`)
+   --> src/lib.rs:476:80
+    |
+472 |     let fuel_probe = run_pgtry_probe("fuel-and-limiter-compile-runtime", || {
+    |                                                                          -- this function should return `Result` or `Option` to accept `?`
+...
+476 |         let engine = Engine::new(&config).map_err(|e| format!("engine: {e:#}"))?;
+    |                                                                                ^ cannot use the `?` operator in a closure that returns `()`
+
+error[E0277]: the `?` operator can only be used in a closure that returns `Result` or `Option` (or another type that implements `FromResidual`)
+   --> src/lib.rs:477:106
+    |
+472 |     let fuel_probe = run_pgtry_probe("fuel-and-limiter-compile-runtime", || {
+    |                                                                          -- this function should return `Result` or `Option` to accept `?`
+...
+477 |         let component = Component::new(&engine, HELLO_COMPONENT).map_err(|e| format!("component: {e:#}"))?;
+    |                                                                                                          ^ cannot use the `?` operator in a closure that returns `()`
+
+error[E0277]: the `?` operator can only be used in a closure that returns `Result` or `Option` (or another type that implements `FromResidual`)
+   --> src/lib.rs:487:71
+    |
+472 |     let fuel_probe = run_pgtry_probe("fuel-and-limiter-compile-runtime", || {
+    |                                                                          -- this function should return `Result` or `Option` to accept `?`
+...
+487 |         store.set_fuel(10_000).map_err(|e| format!("set fuel: {e:#}"))?;
+    |                                                                       ^ cannot use the `?` operator in a closure that returns `()`
+
+error[E0277]: the `?` operator can only be used in a closure that returns `Result` or `Option` (or another type that implements `FromResidual`)
+   --> src/lib.rs:494:56
+    |
+472 |     let fuel_probe = run_pgtry_probe("fuel-and-limiter-compile-runtime", || {
+    |                                                                          -- this function should return `Result` or `Option` to accept `?`
+...
+494 |             .map_err(|e| format!("instantiate: {e:#}"))?;
+    |                                                        ^ cannot use the `?` operator in a closure that returns `()`
+
+error[E0277]: the `?` operator can only be used in a closure that returns `Result` or `Option` (or another type that implements `FromResidual`)
+   --> src/lib.rs:497:55
+    |
+472 |     let fuel_probe = run_pgtry_probe("fuel-and-limiter-compile-runtime", || {
+    |                                                                          -- this function should return `Result` or `Option` to accept `?`
+...
+497 |             .map_err(|e| format!("typed func: {e:#}"))?;
+    |                                                       ^ cannot use the `?` operator in a closure that returns `()`
+
+error[E0277]: the `?` operator can only be used in a closure that returns `Result` or `Option` (or another type that implements `FromResidual`)
+   --> src/lib.rs:500:49
+    |
+472 |     let fuel_probe = run_pgtry_probe("fuel-and-limiter-compile-runtime", || {
+    |                                                                          -- this function should return `Result` or `Option` to accept `?`
+...
+500 |             .map_err(|e| format!("call: {e:#}"))?;
+    |                                                 ^ cannot use the `?` operator in a closure that returns `()`
+
+error[E0277]: the `?` operator can only be used in a closure that returns `Result` or `Option` (or another type that implements `FromResidual`)
+   --> src/lib.rs:501:81
+    |
+472 |     let fuel_probe = run_pgtry_probe("fuel-and-limiter-compile-runtime", || {
+    |                                                                          -- this function should return `Result` or `Option` to accept `?`
+...
+501 |         let remaining = store.get_fuel().map_err(|e| format!("get fuel: {e:#}"))?;
+    |                                                                                 ^ cannot use the `?` operator in a closure that returns `()`
+
+error[E0308]: mismatched types
+   --> src/lib.rs:502:9
+    |
+502 | /         Ok::<String, String>(format!(
+503 | |             "typed-output={} remaining-fuel={} memory-calls={} table-calls={}",
+504 | |             String::from_utf8_lossy(&out),
+505 | |             remaining,
+506 | |             store.data().limiter.memory_growing_calls,
+507 | |             store.data().limiter.table_growing_calls
+508 | |         ))
+    | |          ^- help: consider using a semicolon here: `;`
+    | |__________|
+    |            expected `()`, found `Result<String, String>`
+    |
+    = note: expected unit type `()`
+                    found enum `std::result::Result<std::string::String, std::string::String>`
+note: return type inferred to be `()` here
+   --> src/lib.rs:476:22
+    |
+476 |         let engine = Engine::new(&config).map_err(|e| format!("engine: {e:#}"))?;
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0597]: `message` does not live long enough
+   --> src/lib.rs:245:9
+    |
+241 |   fn external_error(message: impl AsRef<str>) -> ! {
+    |                     ------- binding `message` declared here
+242 | /     ereport!(
+243 | |         ERROR,
+244 | |         PgSqlErrorCode::ERRCODE_EXTERNAL_ROUTINE_EXCEPTION,
+245 | |         message.as_ref()
+    | |         ^^^^^^^ borrowed value does not live long enough
+246 | |     );
+    | |_____- argument requires that `message` is borrowed for `'static`
+247 |   }
+    |   - `message` dropped here while still borrowed
+
+error[E0310]: the parameter type `impl AsRef<str>` may not live long enough
+   --> src/lib.rs:245:9
+    |
+245 |         message.as_ref()
+    |         ^^^^^^^^^^^^^^^^
+    |         |
+    |         the parameter type `impl AsRef<str>` must be valid for the static lifetime...
+    |         ...so that the type `impl AsRef<str>` will meet its required lifetime bounds
+    |
+help: consider adding an explicit lifetime bound
+    |
+241 | fn external_error(message: impl AsRef<str> + 'static) -> ! {
+    |                                            +++++++++
+
+error: lifetime may not live long enough
+   --> src/lib.rs:361:44
+    |
+361 |         let result = Spi::connect(|client| client.select("select 1/0", None, &[]));
+    |                                    ------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'1` must outlive `'2`
+    |                                    |     |
+    |                                    |     return type of closure is std::result::Result<SpiTupleTable<'2>, pgrx::spi::SpiError>
+    |                                    has type `&SpiClient<'1>`
+
+Some errors have detailed explanations: E0164, E0277, E0308, E0310, E0597, E0599.
+For more information about an error, try `rustc --explain E0164`.
+warning: `z3_pgrx` (lib) generated 1 warning
+error: could not compile `z3_pgrx` (lib) due to 17 previous errors; 1 warning emitted
+

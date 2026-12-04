@@ -1,0 +1,96 @@
+{
+  "archived_output_files": {
+    "final-rerun-c-stderr.txt": {
+      "bytes": 345,
+      "path": "v26/z3/evidence/final-rerun-c-stderr.txt",
+      "sha256": "68d89da141762ad5dbd46d89a2226eb013dd07b02b0126ae9106da2a2aa7f0b2"
+    },
+    "final-rerun-c-stdout.txt": {
+      "bytes": 691,
+      "path": "v26/z3/evidence/final-rerun-c-stdout.txt",
+      "sha256": "6d33c6dff7ebbe28e87680669dfd23a37d66c9f93c85a6f056061af8ca1c041d"
+    },
+    "final-rerun-pgrx-stderr.txt": {
+      "bytes": 499,
+      "path": "v26/z3/evidence/final-rerun-pgrx-stderr.txt",
+      "sha256": "2a338f44d61fd126ed38e003cbf037689bd249d54c5c884e3949143318e63e99"
+    },
+    "final-rerun-pgrx-stdout.txt": {
+      "bytes": 12,
+      "path": "v26/z3/evidence/final-rerun-pgrx-stdout.txt",
+      "sha256": "797bfb6b2cec82b3a4ce475c5968285b6e4e45a4986a81f7bf54236115a57796"
+    }
+  },
+  "commands": [
+    {
+      "command": "uv run --frozen python v26/z3/verify_scaffold.py",
+      "name": "scaffold",
+      "note": "scaffold independently rerun earlier in session with exit 0 / RESULT PASS; see v26/z3/evidence/scaffold-verify.json"
+    },
+    {
+      "command": "uv run --frozen python v26/z3/pgrx/run_checks.py",
+      "exit_code": 0,
+      "name": "pgrx",
+      "result_pass_in_stdout_tail": true,
+      "stderr_sha256": "2a338f44d61fd126ed38e003cbf037689bd249d54c5c884e3949143318e63e99",
+      "stderr_tail_preview": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\nwarning: The `native-tls` setting is deprecated and will be removed in a future release. Use `system-certs` instead.\nWARNING:  resource was not closed: cache pg_proc (47), tuple 3/2 has count 1\nWARNING:  resource was not closed: cache pg_proc (47), tuple 3/2 has count 1\nWARNING:  transaction left non-empty SPI stack\nHINT:  Check for missing \"SPI_finish\" calls.\n",
+      "stdout_sha256": "797bfb6b2cec82b3a4ce475c5968285b6e4e45a4986a81f7bf54236115a57796",
+      "stdout_tail_preview": "RESULT PASS\n"
+    },
+    {
+      "command": "uv run --frozen python v26/z3/c/run_checks.py",
+      "exit_code": 0,
+      "name": "c",
+      "result_pass_in_stdout_tail": true,
+      "stderr_sha256": "68d89da141762ad5dbd46d89a2226eb013dd07b02b0126ae9106da2a2aa7f0b2",
+      "stderr_tail_preview": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\nwarning: The `native-tls` setting is deprecated and will be removed in a future release. Use `system-certs` instead.\nWARNING:  transaction left non-empty SPI stack\nHINT:  Check for missing \"SPI_finish\" calls.\n",
+      "stdout_sha256": "6d33c6dff7ebbe28e87680669dfd23a37d66c9f93c85a6f056061af8ca1c041d",
+      "stdout_tail_preview": "| P1 | `pass` | `/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/p1-build-probe.json` |\n| E1 | `pass` | `/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/e1-e5-error-boundary.json` |\n| E2 | `not-applicable` | `/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/e2-layering.json` |\n| E3 | `pass` | `/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/e3-longjmp-experiment.json` |\n| E4 | `pass` | `/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/e4-mixed.json` |\n| E5 | `pass` | `/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/e1-e5-error-boundary.json` |\n| P3 | `pass` | `/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/p3-api-inventory.json` |\nMATRIX_COMPLETE yes\nHARNESS_SELF_CONSISTENT yes\nRESULT PASS\n"
+    }
+  ],
+  "created_at": "2026-12-04T14:16:06",
+  "git_constraint": "user instructed no git add, no commit, no push; cached diff verified empty at closeout",
+  "matrices": {
+    "c": {
+      "missing_cells": 0,
+      "path": "v26/z3/c/evidence/evidence-matrix.json",
+      "sha256": "94c5133ad026a538f826d721748b5ca912a2fb3d6aead58f0f074630539243a0",
+      "states": {
+        "E1": "pass",
+        "E2": "not-applicable",
+        "E3": "pass",
+        "E4": "pass",
+        "E5": "pass",
+        "P1": "pass",
+        "P3": "pass"
+      }
+    },
+    "pgrx": {
+      "missing_cells": 0,
+      "path": "v26/z3/pgrx/evidence/matrix.json",
+      "sha256": "e0cab0c70d97357ff11f03892bdaf0c758ebb023a3fa8ac0a4f03a4919223a0b",
+      "states": {
+        "E1": "pass",
+        "E2": "pass",
+        "E3": "pass",
+        "E4": "pass",
+        "E5": "pass",
+        "P1": "pass",
+        "P3": "pass"
+      }
+    }
+  },
+  "purpose": "record coordinator-side final reruns after follow-up probes; independent of candidate-agent self-reports",
+  "revised_at": "2026-12-04T15:35:23",
+  "revision": "v2-oracle-review-documentation-repair",
+  "revision_note": "Archived coordinator final stdout/stderr into evidence and structured the earlier scaffold verification reference. No probe was rerun and no source/evidence matrix was modified.",
+  "scaffold_reference": {
+    "all_command_exit_codes_zero": true,
+    "command_count": 4,
+    "finished_at": "2026-12-04T04:50:26.163Z",
+    "note": "scaffold verification was independently rerun before the follow-up probes; shared scaffold inputs were not modified by those probes",
+    "pass": true,
+    "path": "v26/z3/evidence/scaffold-verify.json"
+  },
+  "schema": "v26-z3-coordinator-final-rerun-v1"
+}

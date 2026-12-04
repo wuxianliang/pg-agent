@@ -1,0 +1,16 @@
+2026-12-04 16:01:21.879 CST [62059] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 16:01:21.879 CST [62059] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-pgrx-abort-boh4r81h/sock/.s.PGSQL.58843"
+2026-12-04 16:01:21.881 CST [62067] LOG:  database system was shut down at 2026-12-04 16:01:21 CST
+2026-12-04 16:01:21.883 CST [62059] LOG:  database system is ready to accept connections
+2026-12-04 16:01:22.386 CST [62059] LOG:  client backend (PID 62124) was terminated by signal 6: Abort trap: 6
+2026-12-04 16:01:22.386 CST [62059] DETAIL:  Failed process was running: select z3_e2_panic();
+2026-12-04 16:01:22.386 CST [62059] LOG:  terminating any other active server processes
+2026-12-04 16:01:22.386 CST [62059] LOG:  all server processes terminated; reinitializing
+2026-12-04 16:01:22.389 CST [62129] LOG:  database system was interrupted; last known up at 2026-12-04 16:01:21 CST
+2026-12-04 16:01:22.408 CST [62129] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-04 16:01:22.409 CST [62129] LOG:  redo starts at 0/170FC68
+2026-12-04 16:01:22.410 CST [62129] LOG:  invalid record length at 0/173C7B8: expected at least 24, got 0
+2026-12-04 16:01:22.410 CST [62129] LOG:  redo done at 0/173C380 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-04 16:01:22.411 CST [62130] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-04 16:01:22.413 CST [62130] LOG:  checkpoint complete: wrote 33 buffers (0.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=19, longest=0.001 s, average=0.001 s; distance=178 kB, estimate=178 kB; lsn=0/173C7B8, redo lsn=0/173C7B8
+2026-12-04 16:01:22.413 CST [62059] LOG:  database system is ready to accept connections

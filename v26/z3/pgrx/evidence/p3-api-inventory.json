@@ -1,0 +1,749 @@
+{
+  "cargo_resolution": {
+    "cargo_metadata": {
+      "duration_ms": 304.928,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stdout_preview": "{\"packages\":[{\"name\":\"addr2line\",\"version\":\"0.26.1\",\"id\":\"registry+https://github.com/rust-lang/crates.io-index#addr2line@0.26.1\",\"license\":\"Apache-2.0 OR MIT\",\"license_file\":null,\"description\":\"A cross-platform symbolication library written in Rust, using `gimli`\",\"source\":\"registry+https://github.com/rust-lang/crates.io-index\",\"dependencies\":[{\"name\":\"rustc-std-workspace-alloc\",\"source\":\"registry+https://github.com/rust-lang/crates.io-index\",\"req\":\"^1.0.0\",\"kind\":null,\"rename\":\"alloc\",\"optiona"
+    },
+    "cargo_pgrx_version": {
+      "duration_ms": 52.885,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stdout_preview": "cargo-pgrx 0.19.1"
+    },
+    "cargo_tree_features": {
+      "duration_ms": 87.7,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stdout_preview": "z3_pgrx v0.1.0 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx)\n├── bitflags feature \"default\"\n│   └── bitflags v2.13.2 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/bitflags)\n├── pgrx feature \"default\"\n│   ├── pgrx v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx)\n│   │   ├── bitflags feature \"default\" (*)\n│   │   ├── bitvec feature \"default\"\n│   │   │   ├── bitvec v1.0.1\n│   │   │   │   ├── funty v2.0.0\n│   │   │   │   ├── wyz v0.5.1\n│   │   │   │   │   └── tap feature \"default\"\n│   "
+    },
+    "cargo_version": {
+      "duration_ms": 49.375,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stdout_preview": "cargo 1.96.0 (30a34c682 2026-05-25)"
+    },
+    "offline_patch_manifest": [
+      "bitflags",
+      "convert_case",
+      "pgrx",
+      "pgrx-bindgen",
+      "pgrx-macros",
+      "pgrx-pg-config",
+      "pgrx-pg-sys",
+      "pgrx-sql-entity-graph",
+      "shlex",
+      "toml",
+      "toml_datetime",
+      "uuid"
+    ],
+    "rustc_version": {
+      "duration_ms": 30.528,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stdout_preview": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+    },
+    "selected_package_facts": {
+      "bitflags": {
+        "features": {
+          "arbitrary": [
+            "dep:arbitrary"
+          ],
+          "bytemuck": [
+            "dep:bytemuck"
+          ],
+          "example_generated": [],
+          "serde": [
+            "serde_core"
+          ],
+          "serde_core": [
+            "dep:serde_core"
+          ],
+          "std": []
+        },
+        "manifest_path": "/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/bitflags/Cargo.toml",
+        "version": "2.13.2"
+      },
+      "pgrx": {
+        "features": {
+          "cshim": [
+            "pgrx-pg-sys/cshim"
+          ],
+          "default": [
+            "cshim"
+          ],
+          "nightly": [],
+          "no-schema-generation": [
+            "pgrx-macros/no-schema-generation",
+            "pgrx-sql-entity-graph/no-schema-generation"
+          ],
+          "pg13": [
+            "pgrx-pg-sys/pg13"
+          ],
+          "pg14": [
+            "pgrx-pg-sys/pg14"
+          ],
+          "pg15": [
+            "pgrx-pg-sys/pg15"
+          ],
+          "pg16": [
+            "pgrx-pg-sys/pg16"
+          ],
+          "pg17": [
+            "pgrx-pg-sys/pg17"
+          ],
+          "pg18": [
+            "pgrx-pg-sys/pg18"
+          ],
+          "pg19": [
+            "pgrx-pg-sys/pg19"
+          ],
+          "unsafe-postgres": []
+        },
+        "manifest_path": "/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx/Cargo.toml",
+        "version": "0.19.1"
+      },
+      "pgrx-pg-sys": {
+        "features": {
+          "cshim": [],
+          "default": [],
+          "pg13": [],
+          "pg14": [],
+          "pg15": [],
+          "pg16": [],
+          "pg17": [],
+          "pg18": [],
+          "pg19": []
+        },
+        "manifest_path": "/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys/Cargo.toml",
+        "version": "0.19.1"
+      },
+      "wasmtime": {
+        "features": {
+          "addr2line": [
+            "dep:addr2line",
+            "dep:gimli",
+            "std"
+          ],
+          "all-arch": [
+            "wasmtime-cranelift?/all-arch",
+            "wasmtime-winch?/all-arch",
+            "pulley"
+          ],
+          "anyhow": [
+            "wasmtime-environ/anyhow"
+          ],
+          "async": [
+            "dep:wasmtime-fiber",
+            "wasmtime-component-macro?/async",
+            "runtime"
+          ],
+          "backtrace": [
+            "std",
+            "wasmtime-environ/backtrace"
+          ],
+          "cache": [
+            "dep:wasmtime-cache",
+            "std"
+          ],
+          "call-hook": [],
+          "compile-time-builtins": [
+            "anyhow",
+            "dep:wasm-compose",
+            "dep:tempfile"
+          ],
+          "component-model": [
+            "wasmtime-environ/component-model",
+            "wasmtime-cranelift?/component-model",
+            "wasmtime-winch?/component-model",
+            "dep:wasmtime-component-macro",
+            "dep:wasmtime-component-util",
+            "dep:encoding_rs",
+            "dep:semver"
+          ],
+          "component-model-async": [
+            "async",
+            "component-model",
+            "std",
+            "wasmtime-component-macro?/component-model-async",
+            "dep:futures",
+            "futures/std"
+          ],
+          "component-model-async-bytes": [
+            "component-model-async",
+            "dep:bytes"
+          ],
+          "coredump": [
+            "dep:wasm-encoder",
+            "runtime",
+            "std"
+          ],
+          "cranelift": [
+            "dep:wasmtime-cranelift",
+            "std",
+            "wasmtime-unwinder/cranelift"
+          ],
+          "custom-native-signals": [],
+          "custom-sync-primitives": [],
+          "custom-virtual-memory": [],
+          "debug": [
+            "runtime",
+            "async"
+          ],
+          "debug-builtins": [
+            "wasmtime-jit-debug/gdb_jit_int"
+          ],
+          "default": [
+            "anyhow",
+            "async",
+            "backtrace",
+            "cache",
+            "gc",
+            "gc-drc",
+            "gc-null",
+            "wat",
+            "profiling",
+            "parallel-compilation",
+            "cranelift",
+            "pooling-allocator",
+            "demangle",
+            "addr2line",
+            "coredump",
+            "debug-builtins",
+            "runtime",
+            "component-model",
+            "component-model-async",
+            "threads",
+            "stack-switching",
+            "std",
+            "debug",
+            "compile-time-builtins"
+          ],
+          "demangle": [
+            "wasmtime-environ/demangle"
+          ],
+          "gc": [
+            "wasmtime-environ/gc",
+            "wasmtime-cranelift?/gc",
+            "wasmtime-winch?/gc"
+          ],
+          "gc-drc": [
+            "gc",
+            "wasmtime-environ/gc-drc",
+            "wasmtime-cranelift?/gc-drc",
+            "wasmtime-winch?/gc-drc"
+          ],
+          "gc-null": [
+            "gc",
+            "wasmtime-environ/gc-null",
+            "wasmtime-cranelift?/gc-null",
+            "wasmtime-winch?/gc-null"
+          ],
+          "incremental-cache": [
+            "wasmtime-cranelift?/incremental-cache",
+            "std"
+          ],
+          "memory-protection-keys": [
+            "pooling-allocator"
+          ],
+          "once_cell": [
+            "dep:once_cell"
+          ],
+          "parallel-compilation": [
+            "dep:rayon",
+            "std"
+          ],
+          "pooling-allocator": [
+            "runtime",
+            "std"
+          ],
+          "profile-pulley": [
+            "anyhow",
+            "profiling",
+            "pulley",
+            "pulley-interpreter/interp",
+            "pulley-interpreter/profile"
+          ],
+          "profiling": [
+            "dep:fxprof-processed-profile",
+            "dep:ittapi",
+            "dep:rustix",
+            "rustix/thread",
+            "dep:serde_json",
+            "std",
+            "wasmtime-jit-debug/perf_jitdump"
+          ],
+          "pulley": [],
+          "reexport-wasmparser": [],
+          "rr": [
+            "component-model",
+            "wasmtime-environ/rr"
+          ],
+          "runtime": [
+            "dep:cc",
+            "dep:smallvec",
+            "dep:mach2",
+            "dep:memfd",
+            "dep:wasmtime-versioned-export-macros",
+            "dep:windows-sys",
+            "pulley-interpreter/interp",
+            "dep:wasmtime-unwinder",
+            "dep:async-trait"
+          ],
+          "stack-switching": [
+            "runtime",
+            "std",
+            "wasmtime-environ/stack-switching",
+            "wasmtime-cranelift?/stack-switching",
+            "wasmtime-winch?/stack-switching"
+          ],
+          "std": [
+            "postcard/use-std",
+            "wasmtime-environ/std",
+            "wasmtime-core/std",
+            "object/std",
+            "once_cell",
+            "wasmtime-fiber?/std",
+            "pulley-interpreter/std",
+            "wasmtime-core/std",
+            "addr2line?/std",
+            "dep:rustix",
+            "wasmtime-jit-icache-coherence",
+            "wasmtime-jit-debug?/std"
+          ],
+          "threads": [
+            "wasmtime-cranelift?/threads",
+            "wasmtime-winch?/threads",
+            "std"
+          ],
+          "trace-log": [
+            "wasmtime-cranelift?/trace-log"
+          ],
+          "wasmtime-jit-debug": [
+            "dep:wasmtime-jit-debug"
+          ],
+          "wasmtime-jit-icache-coherence": [
+            "dep:wasmtime-jit-icache-coherence"
+          ],
+          "wat": [
+            "dep:wat"
+          ],
+          "wave": [
+            "dep:wasm-wave",
+            "component-model",
+            "std"
+          ],
+          "winch": [
+            "dep:wasmtime-winch",
+            "std"
+          ],
+          "wmemcheck": [
+            "dep:wasmtime-wmemcheck",
+            "wasmtime-cranelift?/wmemcheck",
+            "wasmtime-winch?/wmemcheck",
+            "wasmtime-environ/wmemcheck",
+            "std"
+          ]
+        },
+        "manifest_path": "/Users/wxl/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/wasmtime-44.0.0/Cargo.toml",
+        "version": "44.0.0"
+      }
+    }
+  },
+  "component_api": {
+    "compile_evidence": "src/lib.rs uses wasmtime::component::{Component, Linker}, Linker::root().func_wrap, Linker::instantiate, Instance::get_typed_func, synchronous TypedFunc::call",
+    "runtime_evidence": {
+      "ok": true,
+      "rows": [
+        [
+          "default=Ok(\"z3-hello:p3\"); conservative=Ok(\"z3-hello:p3\"); fuel_and_epoch=success typed-output=z3-hello:fuel remaining-fuel=9601 memory-calls=1 table-calls=0"
+        ]
+      ]
+    }
+  },
+  "epoch_interruption": {
+    "compile_evidence": "Config::epoch_interruption(true), Store::set_epoch_deadline, Store::epoch_deadline_callback compile",
+    "runtime_evidence": [
+      [
+        "default=Ok(\"z3-hello:p3\"); conservative=Ok(\"z3-hello:p3\"); fuel_and_epoch=success typed-output=z3-hello:fuel remaining-fuel=9601 memory-calls=1 table-calls=0"
+      ]
+    ]
+  },
+  "fuel": {
+    "compile_evidence": "Config::consume_fuel(true), Store::set_fuel, Store::get_fuel compile in wasmtime 44.0.0",
+    "runtime_evidence": [
+      [
+        "default=Ok(\"z3-hello:p3\"); conservative=Ok(\"z3-hello:p3\"); fuel_and_epoch=success typed-output=z3-hello:fuel remaining-fuel=9601 memory-calls=1 table-calls=0"
+      ]
+    ]
+  },
+  "host_import_error_containment_followup": {
+    "controlled_error_to_extension_and_sql_success": true,
+    "copied_message_present": true,
+    "copied_sqlstate_22012_present": true,
+    "copied_sqlstate_present": true,
+    "exception": null,
+    "fresh_backend_validation": true,
+    "nest_level_restored_text_present": true,
+    "outer_sql_ok": true,
+    "residue_pass": true,
+    "rows": [
+      [
+        "host-call-error=component error: error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>: protected PostgreSQL error converted inside host callback: caught kind=postgres-error level=ERROR sqlerrcode=ERRCODE_DIVISION_BY_ZERO sqlstate=22012 message=division by zero; before_nest=1; after_nest=1 fuel_before=Some(1000000) fuel_after=None"
+      ]
+    ],
+    "same_backend_liveness": true,
+    "sqlstate": ""
+  },
+  "host_import_panic_containment_followup": {
+    "controlled_error_to_extension_and_sql_success": true,
+    "exception": null,
+    "fresh_backend_validation": true,
+    "outer_sql_ok": true,
+    "residue_pass": true,
+    "rows": [
+      [
+        "host-call-error=component error: error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>: host Rust panic caught inside host callback and converted to host error: payload_type=TypeId(0xb98b1b7157a6417863eb502cd6cb5d6d) panic_message_extractable=true fuel_before=Some(1000000) fuel_after=None"
+      ]
+    ],
+    "same_backend_liveness": true,
+    "sqlstate": "",
+    "uncaught_contrast": {
+      "meaning": "uncaught host panic bypassed the typed-call error return path and became PostgreSQL XX000 at the SQL boundary",
+      "ok": false,
+      "same_backend_liveness": true,
+      "sqlstate": "XX000"
+    }
+  },
+  "linkage_distribution": {
+    "install": {
+      "duration_ms": 478.742,
+      "exit_code": 0,
+      "profile": "dev/unwind",
+      "stderr_preview": "tion-guide/rust-2024/static-mut-references.html>\n    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default\n\nwarning: `z3_pgrx` (lib) generated 2 warnings\n    Finished `dev` profile [optimized + debuginfo] target(s) in 0.27s\n\u001b[32m\u001b[1m  Discovered\u001b[0m\u001b[39m \u001b[36m\u001b[1m20\u001b[0m\u001b[39m SQL entities: \u001b[36m\u001b[1m0\u001b[0m\u001b[39m schemas (\u001b[36m\u001b[1m0\u001b[0m\u001b[39m unique), \u001b[36m\u001b[1m20\u001b[0m\u001b[39m functions, \u001b[36m\u001b[1m0\u001b[0m\u001b[39m types, \u001b[36m\u001b[1m0\u001b[0m\u001b[39m enums, \u001b[36m\u001b[1m0\u001b[0m\u001b[39m sqls, \u001b[36m\u001b[1m0\u001b[0m\u001b[39m ords, \u001b[36m\u001b[1m0\u001b[0m\u001b[39m hashes, \u001b[36m\u001b[1m0\u001b[0m\u001b[39m aggregates, \u001b[36m\u001b[1m0\u001b[0m\u001b[39m triggers\n\u001b[32m\u001b[1m     Writing\u001b[0m\u001b[39m SQL entities to /private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-pgrx-primary-5ll7e2w9/pginstall/share/postgresql/extension/z3_pgrx--0.1.0.sql\n",
+      "stdout_preview": "39m extension with features \u001b[36mpg18\u001b[39m\n\u001b[32m\u001b[1m     Running\u001b[0m\u001b[39m command \u001b[36m\"/Users/wxl/.rustup/toolchains/1.96.0-aarch64-apple-darwin/bin/cargo\" \"rustc\" \"--lib\" \"--manifest-path\" \"/Users/wxl/Projects/pg-agent/v26/z3/pgrx/Cargo.toml\" \"--features\" \"pg18\" \"--no-default-features\" \"--message-format=json-render-diagnostics\"\u001b[39m\n\u001b[32m\u001b[1m  Installing\u001b[0m\u001b[39m extension\n\u001b[32m\u001b[1m     Copying\u001b[0m\u001b[39m control file to \u001b[36m/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-pgrx-primary-5ll7e2w9/pginstall/share/postgresql/extension/z3_pgrx.control\u001b[39m\n\u001b[32m\u001b[1m     Copying\u001b[0m\u001b[39m shared library to \u001b[36m/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-pgrx-primary-5ll7e2w9/pginstall/lib/postgresql/z3_pgrx.dylib\u001b[39m\n\u001b[32m\u001b[1m    Finished\u001b[0m\u001b[39m installing z3_pgrx\n"
+    },
+    "otool_artifact": "evidence/build/otool-primary.txt",
+    "primary_dylib": {
+      "bytes": 18622816,
+      "sha256": "12b8bcbf220823f7aa37f8f86b93c9a939c54fdf0db883369b71837354150734"
+    }
+  },
+  "macos_signal_axes": {
+    "compile_evidence": "Config::macos_use_mach_ports(false) and Config::signals_based_traps(false) compile in conservative probe",
+    "ordering_interaction_evidence": {
+      "all_conservative_hello_then_trap": {
+        "fresh_backend_validation": true,
+        "label": "p3-all-conservative-hello-then-trap",
+        "results": [
+          {
+            "connection_error_preview": "",
+            "error_preview": "",
+            "index": 0,
+            "ok": true,
+            "rows": [
+              [
+                "\\x7a332d68656c6c6f3a41"
+              ]
+            ],
+            "sqlstate": "",
+            "status": "PGRES_TUPLES_OK"
+          },
+          {
+            "connection_error_preview": "ERROR:  z3 conservative trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+            "error_preview": "ERROR:  z3 conservative trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+            "index": 1,
+            "ok": false,
+            "rows": [],
+            "sqlstate": "38000",
+            "status": "PGRES_FATAL_ERROR"
+          }
+        ],
+        "same_backend_liveness": true,
+        "statements": [
+          "select z3_probe_conservative(decode('41','hex'));",
+          "select z3_trap_probe_conservative(decode('41424300ff','hex'));"
+        ]
+      },
+      "conservative_first_then_default_trap": {
+        "fresh_backend_validation": true,
+        "label": "p3-conservative-first-then-trap",
+        "results": [
+          {
+            "connection_error_preview": "",
+            "error_preview": "",
+            "index": 0,
+            "ok": true,
+            "rows": [
+              [
+                "\\x7a332d68656c6c6f3a41"
+              ]
+            ],
+            "sqlstate": "",
+            "status": "PGRES_TUPLES_OK"
+          },
+          {
+            "connection_error_preview": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.",
+            "error_preview": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.",
+            "index": 1,
+            "ok": false,
+            "rows": [],
+            "sqlstate": "",
+            "status": "PGRES_FATAL_ERROR"
+          }
+        ],
+        "same_backend_liveness": false,
+        "statements": [
+          "select z3_probe_conservative(decode('41','hex'));",
+          "select z3_trap_probe(decode('41424300ff','hex'));"
+        ]
+      },
+      "conservative_trap_fresh": {
+        "fresh_backend_validation": true,
+        "label": "p3-conservative-trap-fresh",
+        "results": [
+          {
+            "connection_error_preview": "ERROR:  z3 conservative trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+            "error_preview": "ERROR:  z3 conservative trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+            "index": 0,
+            "ok": false,
+            "rows": [],
+            "sqlstate": "38000",
+            "status": "PGRES_FATAL_ERROR"
+          }
+        ],
+        "same_backend_liveness": true,
+        "statements": [
+          "select z3_trap_probe_conservative(decode('41424300ff','hex'));"
+        ]
+      },
+      "default_first_then_trap": {
+        "fresh_backend_validation": true,
+        "label": "p3-default-first-then-trap",
+        "results": [
+          {
+            "connection_error_preview": "",
+            "error_preview": "",
+            "index": 0,
+            "ok": true,
+            "rows": [
+              [
+                "\\x7a332d68656c6c6f3a41"
+              ]
+            ],
+            "sqlstate": "",
+            "status": "PGRES_TUPLES_OK"
+          },
+          {
+            "connection_error_preview": "ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+            "error_preview": "ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+            "index": 1,
+            "ok": false,
+            "rows": [],
+            "sqlstate": "38000",
+            "status": "PGRES_FATAL_ERROR"
+          }
+        ],
+        "same_backend_liveness": true,
+        "statements": [
+          "select z3_probe(decode('41','hex'));",
+          "select z3_trap_probe(decode('41424300ff','hex'));"
+        ]
+      },
+      "summary": {
+        "all_conservative": {
+          "fresh_backend_validation": true,
+          "label": "p3-all-conservative-hello-then-trap",
+          "results": [
+            {
+              "connection_error_preview": "",
+              "error_preview": "",
+              "index": 0,
+              "ok": true,
+              "rows": [
+                [
+                  "\\x7a332d68656c6c6f3a41"
+                ]
+              ],
+              "sqlstate": "",
+              "status": "PGRES_TUPLES_OK"
+            },
+            {
+              "connection_error_preview": "ERROR:  z3 conservative trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+              "error_preview": "ERROR:  z3 conservative trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+              "index": 1,
+              "ok": false,
+              "rows": [],
+              "sqlstate": "38000",
+              "status": "PGRES_FATAL_ERROR"
+            }
+          ],
+          "same_backend_liveness": true,
+          "statements": [
+            "select z3_probe_conservative(decode('41','hex'));",
+            "select z3_trap_probe_conservative(decode('41424300ff','hex'));"
+          ]
+        },
+        "all_conservative_controlled": true,
+        "all_default": {
+          "fresh_backend_validation": true,
+          "label": "p3-default-first-then-trap",
+          "results": [
+            {
+              "connection_error_preview": "",
+              "error_preview": "",
+              "index": 0,
+              "ok": true,
+              "rows": [
+                [
+                  "\\x7a332d68656c6c6f3a41"
+                ]
+              ],
+              "sqlstate": "",
+              "status": "PGRES_TUPLES_OK"
+            },
+            {
+              "connection_error_preview": "ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+              "error_preview": "ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+              "index": 1,
+              "ok": false,
+              "rows": [],
+              "sqlstate": "38000",
+              "status": "PGRES_FATAL_ERROR"
+            }
+          ],
+          "same_backend_liveness": true,
+          "statements": [
+            "select z3_probe(decode('41','hex'));",
+            "select z3_trap_probe(decode('41424300ff','hex'));"
+          ]
+        },
+        "all_default_controlled": true,
+        "conservative_trap_fresh": {
+          "fresh_backend_validation": true,
+          "label": "p3-conservative-trap-fresh",
+          "results": [
+            {
+              "connection_error_preview": "ERROR:  z3 conservative trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+              "error_preview": "ERROR:  z3 conservative trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+              "index": 0,
+              "ok": false,
+              "rows": [],
+              "sqlstate": "38000",
+              "status": "PGRES_FATAL_ERROR"
+            }
+          ],
+          "same_backend_liveness": true,
+          "statements": [
+            "select z3_trap_probe_conservative(decode('41424300ff','hex'));"
+          ]
+        },
+        "conservative_trap_fresh_controlled": true,
+        "mixed_conservative_then_default": {
+          "fresh_backend_validation": true,
+          "label": "p3-conservative-first-then-trap",
+          "results": [
+            {
+              "connection_error_preview": "",
+              "error_preview": "",
+              "index": 0,
+              "ok": true,
+              "rows": [
+                [
+                  "\\x7a332d68656c6c6f3a41"
+                ]
+              ],
+              "sqlstate": "",
+              "status": "PGRES_TUPLES_OK"
+            },
+            {
+              "connection_error_preview": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.",
+              "error_preview": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.",
+              "index": 1,
+              "ok": false,
+              "rows": [],
+              "sqlstate": "",
+              "status": "PGRES_FATAL_ERROR"
+            }
+          ],
+          "same_backend_liveness": false,
+          "statements": [
+            "select z3_probe_conservative(decode('41','hex'));",
+            "select z3_trap_probe(decode('41424300ff','hex'));"
+          ]
+        },
+        "mixed_conservative_then_default_backend_lost": true,
+        "ordering_interpretation": "mixed conservative/default ordering crash reproduced; all-conservative and all-default sequences were controlled in this run"
+      }
+    },
+    "runtime_evidence": {
+      "fresh_backend_validation": true,
+      "label": "p3-conservative-hello",
+      "results": [
+        {
+          "connection_error_preview": "",
+          "error_preview": "",
+          "index": 0,
+          "ok": true,
+          "rows": [
+            [
+              "7a332d68656c6c6f3a41424300ff"
+            ]
+          ],
+          "sqlstate": "",
+          "status": "PGRES_TUPLES_OK"
+        }
+      ],
+      "same_backend_liveness": true,
+      "statements": [
+        "select encode(z3_probe_conservative(decode('41424300ff','hex')), 'hex');"
+      ]
+    }
+  },
+  "offline_patch_deviation": "several exact crate archives were absent from the offline cargo cache although extracted sources were present; candidate-local vendor/ patches use those exact cached sources, documented in evidence/offline-patch.log",
+  "resource_limits": {
+    "compile_evidence": "custom AuditLimiter implements wasmtime::ResourceLimiter and delegates to StoreLimitsBuilder limits; Store::limiter installs it",
+    "runtime_evidence": [
+      [
+        "default=Ok(\"z3-hello:p3\"); conservative=Ok(\"z3-hello:p3\"); fuel_and_epoch=success typed-output=z3-hello:fuel remaining-fuel=9601 memory-calls=1 table-calls=0"
+      ]
+    ]
+  },
+  "schema": "v26-z3-pgrx-p3-api-inventory-v1",
+  "store_data_lifecycle": {
+    "baseline": "no global reusable engine/store/instance in probe path",
+    "compile_evidence": "fresh HostState/Store per invocation; limiter counters read through store.data() before drop"
+  },
+  "structured_trap_classification": {
+    "api_compile_evidence": "src/lib.rs uses wasmtime::Error::downcast_ref::<wasmtime::Trap>(), Error::root_cause().is::<wasmtime::Trap>(), and public wasmtime::Trap enum variants",
+    "epoch_interrupt_typed_call_structured": true,
+    "instantiation_out_of_fuel_budgets": [
+      "0",
+      "1"
+    ],
+    "out_of_fuel_instantiate_structured": true,
+    "out_of_fuel_typed_call_structured": true,
+    "probe_ok": true,
+    "rows": [
+      [
+        "unreachable: stage=typed-call error-returned=true downcast_trap=UnreachableCodeReached root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4> | wasm trap: wasm `unreachable` instruction executed; out-of-fuel-budget-0: stage=instantiate error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x19e - <unknown>!<wasm function 6> | wasm trap: all fuel consumed by WebAssembly; out-of-fuel-budget-1: stage=instantiate error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x19e - <unknown>!<wasm function 6> | wasm trap: all fuel consumed by WebAssembly; out-of-fuel-budget-10: stage=typed-call error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:     0xac - <unknown>!ensure_memory\n    1:     0xf8 - <unknown>!alloc\n    2:    0x13f - <unknown>!<wasm function 3> | wasm trap: all fuel consumed by WebAssembly; out-of-fuel-budget-50: stage=typed-call error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x106 - <unknown>!copy\n    1:    0x151 - <unknown>!<wasm function 3> | wasm trap: all fuel consumed by WebAssembly; out-of-fuel-budget-100: stage=typed-call error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:     0xda - <unknown>!alloc\n    1:    0x16e - <unknown>!<wasm function 4> | wasm trap: all fuel consumed by WebAssembly; out-of-fuel-budget-200: stage=typed-call error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x10a - <unknown>!copy\n    1:    0x179 - <unknown>!<wasm function 4> | wasm trap: all fuel consumed by WebAssembly; out-of-fuel-budget-300: stage=typed-call error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x10a - <unknown>!copy\n    1:    0x179 - <unknown>!<wasm function 4> | wasm trap: all fuel consumed by WebAssembly; out-of-fuel-budget-398: stage=typed-call error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x10a - <unknown>!copy\n    1:    0x184 - <unknown>!<wasm function 4> | wasm trap: all fuel consumed by WebAssembly; epoch-interrupt: stage=typed-call error-returned=true downcast_trap=Interrupt root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x131 - <unknown>!<wasm function 3> | wasm trap: interrupt"
+      ]
+    ],
+    "string_matching_not_needed_for_variants": true,
+    "typed_out_of_fuel_budgets": [
+      "10",
+      "50",
+      "100",
+      "200",
+      "300",
+      "398"
+    ],
+    "unreachable_typed_call_structured": true
+  },
+  "sync_async_caveats": {
+    "compile_evidence": "synchronous TypedFunc::call used; wasmtime async/component-model-async feature not enabled",
+    "resolved_features_command": "evidence/build/cargo-tree-features.txt"
+  },
+  "version_skew": "wasmtime crate exactly 44.0.0 is used as required; the locked wasmtime C API/CLI fact is 51.0.0, so crate/API/CLI behavior cannot be treated as the same version"
+}

@@ -1,0 +1,21 @@
+2026-12-04 16:01:26.771 CST [62523] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 16:01:26.772 CST [62523] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-e3-xuhwg3mn/sock/.s.PGSQL.58846"
+2026-12-04 16:01:26.789 CST [62529] LOG:  database system was shut down at 2026-12-04 16:01:26 CST
+2026-12-04 16:01:26.790 CST [62523] LOG:  database system is ready to accept connections
+2026-12-04 16:01:26.893 CST [62535] ERROR:  z3_e3_protected failed at component-call
+2026-12-04 16:01:26.893 CST [62535] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x18a - <unknown>!<wasm function 5>
+	
+	Caused by:
+	    z3 E3 protected host trigger-error
+	
+2026-12-04 16:01:26.893 CST [62535] STATEMENT:  SELECT z3_e3_protected();
+2026-12-04 16:01:26.899 CST [62536] ERROR:  z3 E3 deliberate PostgreSQL longjmp through live wasmtime frames
+2026-12-04 16:01:26.899 CST [62536] STATEMENT:  SELECT z3_e3_longjmp();
+2026-12-04 16:01:26.908 CST [62523] LOG:  received fast shutdown request
+2026-12-04 16:01:26.908 CST [62523] LOG:  aborting any active transactions
+2026-12-04 16:01:26.909 CST [62523] LOG:  background worker "logical replication launcher" (PID 62532) exited with exit code 1
+2026-12-04 16:01:26.909 CST [62527] LOG:  shutting down
+2026-12-04 16:01:26.909 CST [62527] LOG:  checkpoint starting: shutdown immediate
+2026-12-04 16:01:26.911 CST [62527] LOG:  checkpoint complete: wrote 26 buffers (0.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=19, longest=0.001 s, average=0.001 s; distance=134 kB, estimate=134 kB; lsn=0/17317C8, redo lsn=0/17317C8
+2026-12-04 16:01:26.912 CST [62523] LOG:  database system is shut down

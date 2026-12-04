@@ -1,0 +1,5 @@
+# v26-Z3 pure C spike candidate; scratch evidence only, not production.
+comment = 'v26-Z3 pure C wasmtime-c-api spike candidate'
+default_version = '0.1'
+module_pathname = '$libdir/z3_c'
+relocatable = false

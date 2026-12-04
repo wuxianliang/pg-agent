@@ -1,0 +1,5 @@
+comment = 'v26 Z3 pgrx/wasmtime implementation-language spike candidate'
+default_version = '0.1.0'
+module_pathname = '$libdir/z3_pgrx'
+relocatable = false
+superuser = true

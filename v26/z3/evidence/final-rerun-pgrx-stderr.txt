@@ -1,0 +1,6 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `native-tls` setting is deprecated and will be removed in a future release. Use `system-certs` instead.
+WARNING:  resource was not closed: cache pg_proc (47), tuple 3/2 has count 1
+WARNING:  resource was not closed: cache pg_proc (47), tuple 3/2 has count 1
+WARNING:  transaction left non-empty SPI stack
+HINT:  Check for missing "SPI_finish" calls.

@@ -1,0 +1,284 @@
+2026-12-04 16:01:15.755 CST [61875] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 16:01:15.755 CST [61875] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-pgrx-primary-5ll7e2w9/sock/.s.PGSQL.58842"
+2026-12-04 16:01:15.758 CST [61881] LOG:  database system was shut down at 2026-12-04 16:01:15 CST
+2026-12-04 16:01:15.759 CST [61875] LOG:  database system is ready to accept connections
+2026-12-04 16:01:16.393 CST [61909] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.393 CST [61909] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.393 CST [61909] ERROR:  division by zero
+2026-12-04 16:01:16.393 CST [61909] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.393 CST [61909] WARNING:  resource was not closed: cache pg_proc (47), tuple 3/2 has count 1
+2026-12-04 16:01:16.394 CST [61909] ERROR:  z3 deliberate uncaught Rust panic at PostgreSQL callback boundary
+2026-12-04 16:01:16.394 CST [61909] STATEMENT:  select z3_e2_panic();
+2026-12-04 16:01:16.447 CST [61909] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.447 CST [61909] STATEMENT:  select z3_e5_cancel_rethrow_probe();
+2026-12-04 16:01:16.458 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.458 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.462 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.462 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.494 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.494 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.496 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.496 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.498 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.498 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.529 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.529 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.530 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.530 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.532 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.532 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.563 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.563 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.564 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.564 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.566 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.566 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.597 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.597 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.598 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.598 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.600 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.600 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.632 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.632 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.633 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.633 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.636 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.636 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.668 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.668 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.669 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.669 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.672 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.672 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.704 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.704 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.704 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.704 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.706 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.706 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.738 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.738 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.739 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.739 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.742 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.742 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.774 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.774 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.775 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.775 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.777 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.777 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.809 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.809 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.809 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.809 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.811 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.811 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.843 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.843 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.843 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.843 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.846 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.846 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.878 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.878 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.878 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.878 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.880 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.880 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.911 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.911 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.912 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.912 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.915 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.915 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.946 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.946 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.947 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.947 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.950 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.950 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:16.982 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:16.982 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:16.982 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:16.982 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:16.984 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:16.984 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.015 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.015 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.016 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.016 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.018 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.018 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.049 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.049 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.050 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.050 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.052 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.052 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.084 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.084 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.084 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.084 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.087 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.087 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.119 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.119 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.120 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.120 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.122 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.122 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.154 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.154 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.155 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.155 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.158 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.158 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.189 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.189 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.189 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.189 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.194 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.194 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.226 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.226 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.227 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.227 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.232 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.232 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.265 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.265 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.265 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.265 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.269 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.269 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.301 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.301 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.302 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.302 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.305 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.305 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.337 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.337 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.338 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.338 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.340 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.340 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.373 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.373 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.374 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.374 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.382 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.382 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.415 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.415 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.416 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.416 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.423 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.423 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.455 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.455 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.456 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.456 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.461 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.461 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.494 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.494 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.496 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.496 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.502 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.502 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.535 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.535 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.536 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.536 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.541 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.541 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.573 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.573 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.573 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.573 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.576 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.576 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.609 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.609 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.610 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.610 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.614 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.614 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.646 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.646 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.646 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.646 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:17.649 CST [61911] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:17.649 CST [61911] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:17.681 CST [61911] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:17.681 CST [61911] STATEMENT:  select z3_cancel_probe();
+2026-12-04 16:01:17.681 CST [61911] ERROR:  division by zero
+2026-12-04 16:01:17.681 CST [61911] STATEMENT:  select z3_error_probe();
+2026-12-04 16:01:18.117 CST [61976] ERROR:  z3 deliberate Rust panic in host import
+2026-12-04 16:01:18.117 CST [61976] STATEMENT:  select z3_e2_host_panic();
+2026-12-04 16:01:18.338 CST [61978] ERROR:  division by zero
+2026-12-04 16:01:18.338 CST [61978] STATEMENT:  select z3_e3_host_error_natural();
+2026-12-04 16:01:18.544 CST [61980] WARNING:  resource was not closed: cache pg_proc (47), tuple 3/2 has count 1
+2026-12-04 16:01:18.544 CST [61980] WARNING:  transaction left non-empty SPI stack
+2026-12-04 16:01:18.544 CST [61980] HINT:  Check for missing "SPI_finish" calls.
+2026-12-04 16:01:18.768 CST [61982] ERROR:  z3 raw PostgreSQL error bypassing pgrx guard
+2026-12-04 16:01:18.768 CST [61982] STATEMENT:  select z3_e3_longjmp();
+2026-12-04 16:01:19.318 CST [61875] LOG:  client backend (PID 61986) was terminated by signal 4: Illegal instruction: 4
+2026-12-04 16:01:19.318 CST [61875] DETAIL:  Failed process was running: select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:19.318 CST [61875] LOG:  terminating any other active server processes
+2026-12-04 16:01:19.319 CST [61875] LOG:  all server processes terminated; reinitializing
+2026-12-04 16:01:19.323 CST [61990] LOG:  database system was interrupted; last known up at 2026-12-04 16:01:15 CST
+2026-12-04 16:01:19.348 CST [61990] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-04 16:01:19.350 CST [61990] LOG:  redo starts at 0/170FC68
+2026-12-04 16:01:19.351 CST [61990] LOG:  invalid record length at 0/173C7B8: expected at least 24, got 0
+2026-12-04 16:01:19.351 CST [61990] LOG:  redo done at 0/173C380 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-04 16:01:19.352 CST [61991] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-04 16:01:19.354 CST [61991] LOG:  checkpoint complete: wrote 33 buffers (0.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=19, longest=0.001 s, average=0.001 s; distance=178 kB, estimate=178 kB; lsn=0/173C7B8, redo lsn=0/173C7B8
+2026-12-04 16:01:19.354 CST [61875] LOG:  database system is ready to accept connections
+2026-12-04 16:01:19.652 CST [61997] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:19.652 CST [61997] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:19.976 CST [61999] ERROR:  z3 conservative trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:19.976 CST [61999] STATEMENT:  select z3_trap_probe_conservative(decode('41424300ff','hex'));
+2026-12-04 16:01:20.303 CST [62001] ERROR:  z3 conservative trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 16:01:20.303 CST [62001] STATEMENT:  select z3_trap_probe_conservative(decode('41424300ff','hex'));

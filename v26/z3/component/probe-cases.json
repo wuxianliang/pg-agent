@@ -1,0 +1,51 @@
+{
+  "schema": "v26-z3-probe-cases-v2",
+  "sql_contract": {
+    "function": "z3_probe(input bytea) returns bytea",
+    "hello_byte_behavior": "ASCII 'z3-hello:' followed by the exact input bytes"
+  },
+  "components": {
+    "hello": {
+      "artifact": "component/artifacts/z3-hello-component.wasm",
+      "world": "z3:probe/hello@0.1.0",
+      "imports": [],
+      "export": "probe: func(input: list<u8>) -> list<u8>",
+      "behavior": "returns ASCII 'z3-hello:' followed by the exact input bytes"
+    },
+    "trap": {
+      "artifact": "component/artifacts/z3-trap-component.wasm",
+      "world": "z3:probe-trap/trap@0.1.0",
+      "imports": [],
+      "export": "probe: func(input: list<u8>) -> list<u8>",
+      "behavior": "traps unconditionally after canonical-ABI input lifting and never returns output"
+    },
+    "host-import": {
+      "artifact": "component/artifacts/z3-host-import-component.wasm",
+      "world": "z3:host-probe/hosted@0.1.0",
+      "imports": [
+        "trigger-error: func()"
+      ],
+      "export": "probe: func(input: list<u8>) -> list<u8>",
+      "behavior": "calls trigger-error before echo behavior; if it returns normally, returns ASCII 'z3-hello:' followed by the exact input bytes"
+    }
+  },
+  "hello_cases": [
+    {
+      "name": "empty",
+      "input_hex": "",
+      "expected_output_hex": "7a332d68656c6c6f3a"
+    },
+    {
+      "name": "binary-mixed",
+      "input_hex": "41424300ff",
+      "expected_output_hex": "7a332d68656c6c6f3a41424300ff"
+    }
+  ],
+  "trap_cases": [
+    {
+      "name": "binary-mixed-trap",
+      "input_hex": "41424300ff",
+      "expected": "guest trap/nonreturn; exact host-visible SQL or process effect is candidate evidence"
+    }
+  ]
+}

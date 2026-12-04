@@ -1,0 +1,1430 @@
+{
+  "P3": {
+    "cell": "P3",
+    "checks": {
+      "header_symbol_evidence_present": true,
+      "in_postgres_config_ordering_evidence_complete": true,
+      "otool_commands_executed": true,
+      "runtime_scenarios_expected": true,
+      "standalone_compile_exit_zero": true,
+      "standalone_runtime_exit_zero": true,
+      "static_build_exit_zero": true,
+      "static_create_extension_exit_zero": true,
+      "static_probe_correct": true
+    },
+    "evidence_complete": true,
+    "header_evidence": {
+      "features": {
+        "ADDR2LINE": true,
+        "ALL_ARCH": false,
+        "ASYNC": true,
+        "CACHE": true,
+        "COMPILER": true,
+        "COMPONENT_MODEL": true,
+        "COMPONENT_MODEL_ASYNC": true,
+        "COREDUMP": true,
+        "CRANELIFT": true,
+        "DEBUG_BUILTINS": true,
+        "DEMANGLE": true,
+        "DISABLE_LOGGING": false,
+        "GC": true,
+        "GC_DRC": true,
+        "GC_NULL": true,
+        "LOGGING": true,
+        "PARALLEL_COMPILATION": true,
+        "POOLING_ALLOCATOR": true,
+        "PROFILING": true,
+        "PULLEY": true,
+        "THREADS": true,
+        "WASI": true,
+        "WASI_HTTP": true,
+        "WAT": true,
+        "WINCH": true
+      },
+      "include_root": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime",
+      "symbols": {
+        "ResourceLimiter": [],
+        "wasmtime_component_func_call": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/func.h",
+            "line": 60,
+            "text": "WASM_API_EXTERN wasmtime_error_t *wasmtime_component_func_call("
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/func.h",
+            "line": 69,
+            "text": "* if specified, after a #wasmtime_component_func_call had finished.  Now that's"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/func.h",
+            "line": 70,
+            "text": "* taken care of automatically as part of #wasmtime_component_func_call, so this"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/func.h",
+            "line": 83,
+            "text": "* This is the same as #wasmtime_component_func_call except that it is"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/func.h",
+            "line": 93,
+            "text": "WASM_API_EXTERN wasmtime_call_future_t *wasmtime_component_func_call_async("
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/func.hh",
+            "line": 38,
+            "text": "wasmtime_error_t *error = wasmtime_component_func_call("
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/linker.h",
+            "line": 150,
+            "text": "typedef wasmtime_error_t *(*wasmtime_component_func_callback_t)("
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/linker.h",
+            "line": 168,
+            "text": "size_t name_len, wasmtime_component_func_callback_t callback, void *data,"
+          }
+        ],
+        "wasmtime_component_func_call_async": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/func.h",
+            "line": 93,
+            "text": "WASM_API_EXTERN wasmtime_call_future_t *wasmtime_component_func_call_async("
+          }
+        ],
+        "wasmtime_component_linker_instantiate": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/linker.h",
+            "line": 75,
+            "text": "WASM_API_EXTERN wasmtime_error_t *wasmtime_component_linker_instantiate("
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/linker.h",
+            "line": 230,
+            "text": "* This is the same as #wasmtime_component_linker_instantiate except that it"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/linker.h",
+            "line": 247,
+            "text": "wasmtime_component_linker_instantiate_async("
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/linker.hh",
+            "line": 212,
+            "text": "wasmtime_error_t *error = wasmtime_component_linker_instantiate("
+          }
+        ],
+        "wasmtime_component_linker_new": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/linker.h",
+            "line": 37,
+            "text": "wasmtime_component_linker_new(const wasm_engine_t *engine);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/linker.h",
+            "line": 101,
+            "text": "* #wasmtime_component_linker_new"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/linker.hh",
+            "line": 156,
+            "text": ": ptr(wasmtime_component_linker_new(engine.capi())) {}"
+          }
+        ],
+        "wasmtime_component_new": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/component.h",
+            "line": 43,
+            "text": "wasmtime_component_new(const wasm_engine_t *engine, const uint8_t *buf,"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/component.h",
+            "line": 116,
+            "text": "* \\brief Deletes a #wasmtime_component_t created by #wasmtime_component_new"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/component.hh",
+            "line": 75,
+            "text": "wasmtime_component_new(engine.capi(), wasm.data(), wasm.size(), &ret);"
+          }
+        ],
+        "wasmtime_component_val_delete": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.h",
+            "line": 421,
+            "text": "/// Note that `wasmtime_component_val_delete` should not be used for"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.h",
+            "line": 429,
+            "text": "/// This function will perform `wasmtime_component_val_delete` on `ptr` and"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.h",
+            "line": 438,
+            "text": "/// The `dst` value must have `wasmtime_component_val_delete` run to discard"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.h",
+            "line": 456,
+            "text": "wasmtime_component_val_delete(wasmtime_component_val_t *value);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.hh",
+            "line": 571,
+            "text": "void destroy() { wasmtime_component_val_delete(&raw); }"
+          }
+        ],
+        "wasmtime_component_val_free": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.h",
+            "line": 415,
+            "text": "/// must be deallocated with `wasmtime_component_val_free` to deallocate the"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.h",
+            "line": 433,
+            "text": "WASM_API_EXTERN void wasmtime_component_val_free(wasmtime_component_val_t *ptr);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.h",
+            "line": 451,
+            "text": "/// `wasmtime_component_val_free` which not only deallocates the memory that"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.hh",
+            "line": 273,
+            "text": "wasmtime_component_val_free(raw.val);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.hh",
+            "line": 310,
+            "text": "void destroy() { wasmtime_component_val_free(raw); }"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.hh",
+            "line": 344,
+            "text": "wasmtime_component_val_free(raw.val);"
+          }
+        ],
+        "wasmtime_component_val_new": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.h",
+            "line": 425,
+            "text": "wasmtime_component_val_new(wasmtime_component_val_t *val);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.h",
+            "line": 432,
+            "text": "/// allocations made by `wasmtime_component_val_new`."
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.hh",
+            "line": 265,
+            "text": "raw.val = wasmtime_component_val_new(&clone);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.hh",
+            "line": 304,
+            "text": "raw = wasmtime_component_val_new(&clone);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.hh",
+            "line": 336,
+            "text": "raw.val = wasmtime_component_val_new(&clone);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.hh",
+            "line": 958,
+            "text": "raw.val = wasmtime_component_val_new(&x->raw);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.hh",
+            "line": 966,
+            "text": "raw = wasmtime_component_val_new(&v->raw);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.hh",
+            "line": 976,
+            "text": "raw.val = wasmtime_component_val_new(&v->raw);"
+          }
+        ],
+        "wasmtime_component_vallist_new_uninit": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/component/val.hh",
+            "line": 942,
+            "text": "wasmtime_component_vallist_new_uninit(&raw, values.size());"
+          }
+        ],
+        "wasmtime_config_async_support_set": [],
+        "wasmtime_config_consume_fuel_set": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/config.hh",
+            "line": 343,
+            "text": "wasmtime_config_consume_fuel_set(ptr.get(), enable);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/store.h",
+            "line": 156,
+            "text": "* #wasmtime_config_consume_fuel_set. By default a store starts with 0 fuel"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/store.h",
+            "line": 172,
+            "text": "* If fuel consumption is not enabled via #wasmtime_config_consume_fuel_set"
+          }
+        ],
+        "wasmtime_config_epoch_interruption_set": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/config.hh",
+            "line": 335,
+            "text": "wasmtime_config_epoch_interruption_set(ptr.get(), enable);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/engine.h",
+            "line": 35,
+            "text": "* See also #wasmtime_config_epoch_interruption_set."
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/store.h",
+            "line": 220,
+            "text": "* See also #wasmtime_config_epoch_interruption_set and"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/store.h",
+            "line": 251,
+            "text": "* See also #wasmtime_config_epoch_interruption_set and"
+          }
+        ],
+        "wasmtime_config_macos_use_mach_ports_set": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/config.hh",
+            "line": 642,
+            "text": "wasmtime_config_macos_use_mach_ports_set(ptr.get(), enable);"
+          }
+        ],
+        "wasmtime_config_signals_based_traps_set": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/config.hh",
+            "line": 648,
+            "text": "wasmtime_config_signals_based_traps_set(ptr.get(), enable);"
+          }
+        ],
+        "wasmtime_context_get_fuel": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/_store_class.hh",
+            "line": 121,
+            "text": "auto *error = wasmtime_context_get_fuel(ptr, &fuel);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/store.h",
+            "line": 180,
+            "text": "wasmtime_context_get_fuel(const wasmtime_context_t *context, uint64_t *fuel);"
+          }
+        ],
+        "wasmtime_context_set_epoch_deadline": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/_store_class.hh",
+            "line": 162,
+            "text": "wasmtime_context_set_epoch_deadline(ptr, ticks_beyond_current);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/config.h",
+            "line": 162,
+            "text": "* #wasmtime_context_set_epoch_deadline."
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/store.h",
+            "line": 224,
+            "text": "wasmtime_context_set_epoch_deadline(wasmtime_context_t *context,"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/store.h",
+            "line": 252,
+            "text": "* #wasmtime_context_set_epoch_deadline."
+          }
+        ],
+        "wasmtime_context_set_fuel": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/_store_class.hh",
+            "line": 109,
+            "text": "auto *error = wasmtime_context_set_fuel(ptr, fuel);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/store.h",
+            "line": 167,
+            "text": "wasmtime_context_set_fuel(wasmtime_context_t *store, uint64_t fuel);"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/store.h",
+            "line": 177,
+            "text": "* #wasmtime_context_set_fuel."
+          }
+        ],
+        "wasmtime_error_exit_status": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/error.h",
+            "line": 61,
+            "text": "WASM_API_EXTERN bool wasmtime_error_exit_status(const wasmtime_error_t *,"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/error.hh",
+            "line": 45,
+            "text": "if (wasmtime_error_exit_status(ptr.get(), &status)) {"
+          }
+        ],
+        "wasmtime_error_wasm_trace": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/error.h",
+            "line": 71,
+            "text": "WASM_API_EXTERN void wasmtime_error_wasm_trace(const wasmtime_error_t *,"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/trap.hh",
+            "line": 99,
+            "text": "wasmtime_error_wasm_trace(ptr.get(), &frames);"
+          }
+        ],
+        "wasmtime_store_epoch_deadline_callback": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/_store_class.hh",
+            "line": 241,
+            "text": "wasmtime_store_epoch_deadline_callback("
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/profiling.h",
+            "line": 28,
+            "text": "* #wasmtime_store_epoch_deadline_callback."
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/store.h",
+            "line": 221,
+            "text": "* #wasmtime_store_epoch_deadline_callback."
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/store.h",
+            "line": 254,
+            "text": "WASM_API_EXTERN void wasmtime_store_epoch_deadline_callback("
+          }
+        ],
+        "wasmtime_store_limiter": [
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/_store_class.hh",
+            "line": 221,
+            "text": "wasmtime_store_limiter(ptr.get(), memory_size, table_elements, instances,"
+          },
+          {
+            "file": "/opt/homebrew/Cellar/wasmtime/51.0.0/include/wasmtime/store.h",
+            "line": 111,
+            "text": "WASM_API_EXTERN void wasmtime_store_limiter(wasmtime_store_t *store,"
+          }
+        ]
+      }
+    },
+    "inventory": {
+      "async": "component async call symbols exist in headers, but no wasmtime_config_async_support_set core setter was found in this installed C header set; async component execution inside PostgreSQL backend error/recovery paths was not required or validated by this spike, so async remains a caveat rather than runtime evidence",
+      "component_pipeline": "wasmtime_component_component_new compiles a component for an engine; wasmtime_component_linker_new/linker_instantiate instantiate; wasmtime_component_func_call invokes exported functions",
+      "distribution": "dynamic extension is small but depends on libwasmtime at its absolute /opt/homebrew/opt/wasmtime install name with no LC_RPATH in the extension. Static extension experimentally loads and passes hello but is about 21 MiB and produced macOS deployment-version linker warnings recorded in make stderr; this is distribution-cost evidence, not production endorsement",
+      "epoch": "epoch interruption with a store deadline produces component-call errors after pre-incremented epochs; deadline callback was observed and can return a wasmtime_error_t stop error",
+      "fuel": "consume-fuel config plus context set/get fuel. High fuel succeeds with observable remaining fuel; fuel=1 fails at component-call with exact text containing all fuel consumed and remaining fuel 0",
+      "macos_configuration": "wasmtime_config_macos_use_mach_ports_set and wasmtime_config_signals_based_traps_set exist; default and explicit false/false conservative configurations both successfully ran the fixed hello component in the standalone probe. In-PostgreSQL hello/trap ordering outcomes are recorded exactly in macos_config_ordering and evidence/p3-config-ordering.json; those single-run outcomes must not be generalized into safety proof",
+      "store_limiter": "fixed C wasmtime_store_limiter exists and a 1024-byte memory limit rejects this component at instantiation. No custom Rust ResourceLimiter callback abstraction is exposed in the C API; ResourceLimiter symbol search is empty",
+      "trap_classification": "wasmtime_component_func_call returns wasmtime_error_t only. The C component API provides no structured component trap-code accessor; wasmtime_error_exit_status and wasmtime_error_wasm_trace are core/module-oriented error inspection, not a component trap-kind enum. Classification is therefore conservative text plus secondary signals",
+      "typed_list_u8": "list<u8> is a component vallist of per-byte u8 values. Construct/fill/delete costs are runtime_measured in list_value_cost. Values must be wasmtime_component_val_delete'd or heap ownership transferred/freed with val_new/val_free",
+      "version_skew": "this candidate uses system/Homebrew wasmtime C API 51.0.0; the parallel pgrx candidate uses wasmtime crate 44.x per scaffold, so behavior/API evidence is not version-equivalent"
+    },
+    "linking": {
+      "dynamic_depends_on_libwasmtime": true,
+      "dynamic_extension_bytes": 41528,
+      "dynamic_extension_otool_l": {
+        "argv": [
+          "/usr/bin/otool",
+          "-L",
+          "/Users/wxl/Projects/pg-agent/v26/z3/c/build/z3_c-dynamic.dylib"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "/Users/wxl/Projects/pg-agent/v26/z3/c/build/z3_c-dynamic.dylib:\n\t/opt/homebrew/opt/wasmtime/lib/libwasmtime.dylib (compatibility version 0.0.0, current version 0.0.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)\n"
+      },
+      "dynamic_extension_otool_lc_rpath_present": false,
+      "libwasmtime_install_name": "/opt/homebrew/opt/wasmtime/lib/libwasmtime.dylib",
+      "libwasmtime_otool_d": {
+        "argv": [
+          "/usr/bin/otool",
+          "-D",
+          "/opt/homebrew/opt/wasmtime/lib/libwasmtime.dylib"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "/opt/homebrew/opt/wasmtime/lib/libwasmtime.dylib:\n/opt/homebrew/opt/wasmtime/lib/libwasmtime.dylib\n"
+      },
+      "static_depends_on_libwasmtime": false,
+      "static_extension_bytes": 21331688,
+      "static_extension_otool_l": {
+        "argv": [
+          "/usr/bin/otool",
+          "-L",
+          "/Users/wxl/Projects/pg-agent/v26/z3/c/build/z3_c-static.dylib"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "/Users/wxl/Projects/pg-agent/v26/z3/c/build/z3_c-static.dylib:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)\n"
+      }
+    },
+    "macos_config_ordering": {
+      "evidence_complete": true,
+      "evidence_path": "/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/p3-config-ordering.json",
+      "interpretation_limit": "each row is one fresh backend in one fresh scratch cluster; neither survival nor a single crash generalizes into a proof about all backends or safety",
+      "ordering_matrix": {
+        "all_conservative_hello_then_trap": {
+          "backend_signal_description": "",
+          "backend_signal_number": null,
+          "cluster_recovery": "postmaster_alive_no_crash_recovery_observed",
+          "hello_config": "conservative",
+          "monitor_outcome": "recovered_or_alive",
+          "outcome": "controlled_sqlstate_38000_backend_alive",
+          "pg_ctl_status_exit": 0,
+          "trap_config": "conservative",
+          "trap_sqlstate": "38000",
+          "worker_select1_after_trap_ok": true
+        },
+        "all_default_hello_then_trap": {
+          "backend_signal_description": "",
+          "backend_signal_number": null,
+          "cluster_recovery": "postmaster_alive_no_crash_recovery_observed",
+          "hello_config": "default",
+          "monitor_outcome": "recovered_or_alive",
+          "outcome": "controlled_sqlstate_38000_backend_alive",
+          "pg_ctl_status_exit": 0,
+          "trap_config": "default",
+          "trap_sqlstate": "38000",
+          "worker_select1_after_trap_ok": true
+        },
+        "conservative_hello_then_default_trap": {
+          "backend_signal_description": "Illegal instruction: 4",
+          "backend_signal_number": 4,
+          "cluster_recovery": "postmaster_reinitialized_automatic_recovery_completed",
+          "hello_config": "conservative",
+          "monitor_outcome": "recovered_or_alive",
+          "outcome": "backend_death_or_connection_loss",
+          "pg_ctl_status_exit": 0,
+          "trap_config": "default",
+          "trap_sqlstate": "",
+          "worker_select1_after_trap_ok": false
+        },
+        "default_hello_then_conservative_trap": {
+          "backend_signal_description": "",
+          "backend_signal_number": null,
+          "cluster_recovery": "postmaster_alive_no_crash_recovery_observed",
+          "hello_config": "default",
+          "monitor_outcome": "recovered_or_alive",
+          "outcome": "controlled_sqlstate_38000_backend_alive",
+          "pg_ctl_status_exit": 0,
+          "trap_config": "conservative",
+          "trap_sqlstate": "38000",
+          "worker_select1_after_trap_ok": true
+        }
+      }
+    },
+    "runtime_data": {
+      "artifact_sha256": {
+        "hello": "657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87",
+        "host_import": "cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5",
+        "trap": "3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea"
+      },
+      "list_value_cost": [
+        {
+          "construct_fill_delete_ns_per_repeat": 6,
+          "len": 0,
+          "ns_per_value": 0.0,
+          "repeats": 2000
+        },
+        {
+          "construct_fill_delete_ns_per_repeat": 44,
+          "len": 5,
+          "ns_per_value": 8.8,
+          "repeats": 500
+        },
+        {
+          "construct_fill_delete_ns_per_repeat": 4042,
+          "len": 1024,
+          "ns_per_value": 3.947,
+          "repeats": 500
+        },
+        {
+          "construct_fill_delete_ns_per_repeat": 262733,
+          "len": 65536,
+          "ns_per_value": 4.009,
+          "repeats": 30
+        }
+      ],
+      "scenarios": [
+        {
+          "call_ns": 10000,
+          "config": {
+            "conservative": false,
+            "epoch_enabled": false,
+            "epoch_increments_before_call": 0,
+            "fuel_enabled": false,
+            "host_mode": -1,
+            "limiter_enabled": false
+          },
+          "epoch_callback_count": 0,
+          "error": "",
+          "fuel_remaining": 0,
+          "fuel_remaining_valid": false,
+          "name": "component_default_config",
+          "ok": true,
+          "output_hex": "7a332d68656c6c6f3a41424300ff",
+          "output_len": 14,
+          "phase": "ok"
+        },
+        {
+          "call_ns": 4000,
+          "config": {
+            "conservative": true,
+            "epoch_enabled": false,
+            "epoch_increments_before_call": 0,
+            "fuel_enabled": false,
+            "host_mode": -1,
+            "limiter_enabled": false
+          },
+          "epoch_callback_count": 0,
+          "error": "",
+          "fuel_remaining": 0,
+          "fuel_remaining_valid": false,
+          "name": "component_conservative_mach_ports_false_signals_false",
+          "ok": true,
+          "output_hex": "7a332d68656c6c6f3a41424300ff",
+          "output_len": 14,
+          "phase": "ok"
+        },
+        {
+          "call_ns": 3000,
+          "config": {
+            "conservative": false,
+            "epoch_enabled": false,
+            "epoch_increments_before_call": 0,
+            "fuel_enabled": true,
+            "host_mode": -1,
+            "limiter_enabled": false
+          },
+          "epoch_callback_count": 0,
+          "error": "",
+          "fuel_remaining": 99585,
+          "fuel_remaining_valid": true,
+          "name": "fuel_high_success",
+          "ok": true,
+          "output_hex": "7a332d68656c6c6f3a41424300ff",
+          "output_len": 14,
+          "phase": "ok"
+        },
+        {
+          "call_ns": 13000,
+          "config": {
+            "conservative": false,
+            "epoch_enabled": false,
+            "epoch_increments_before_call": 0,
+            "fuel_enabled": true,
+            "host_mode": -1,
+            "limiter_enabled": false
+          },
+          "epoch_callback_count": 0,
+          "error": "error while executing at wasm backtrace:\n    0:    0x131 - <unknown>!<wasm function 3>\n\nCaused by:\n    wasm trap: all fuel consumed by WebAssembly\n",
+          "fuel_remaining": 0,
+          "fuel_remaining_valid": true,
+          "name": "fuel_low_call_error",
+          "ok": false,
+          "output_hex": "",
+          "output_len": 0,
+          "phase": "component-call"
+        },
+        {
+          "call_ns": 0,
+          "config": {
+            "conservative": false,
+            "epoch_enabled": false,
+            "epoch_increments_before_call": 0,
+            "fuel_enabled": false,
+            "host_mode": -1,
+            "limiter_enabled": true
+          },
+          "epoch_callback_count": 0,
+          "error": "memory minimum size of 1 pages exceeds memory limits",
+          "fuel_remaining": 0,
+          "fuel_remaining_valid": false,
+          "name": "fixed_store_limiter_memory_1024",
+          "ok": false,
+          "output_hex": "",
+          "output_len": 0,
+          "phase": "instantiate"
+        },
+        {
+          "call_ns": 5000,
+          "config": {
+            "conservative": false,
+            "epoch_enabled": true,
+            "epoch_increments_before_call": 1001,
+            "fuel_enabled": false,
+            "host_mode": -1,
+            "limiter_enabled": false
+          },
+          "epoch_callback_count": 0,
+          "error": "error while executing at wasm backtrace:\n    0:    0x131 - <unknown>!<wasm function 3>\n\nCaused by:\n    wasm trap: interrupt\n",
+          "fuel_remaining": 0,
+          "fuel_remaining_valid": false,
+          "name": "epoch_increment_due_error",
+          "ok": false,
+          "output_hex": "",
+          "output_len": 0,
+          "phase": "component-call"
+        },
+        {
+          "call_ns": 7000,
+          "config": {
+            "conservative": false,
+            "epoch_enabled": true,
+            "epoch_increments_before_call": 1001,
+            "fuel_enabled": false,
+            "host_mode": -1,
+            "limiter_enabled": false
+          },
+          "epoch_callback_count": 1,
+          "error": "error while executing at wasm backtrace:\n    0:    0x131 - <unknown>!<wasm function 3>\n\nCaused by:\n    z3 epoch deadline callback stop\n",
+          "fuel_remaining": 0,
+          "fuel_remaining_valid": false,
+          "name": "epoch_callback_error",
+          "ok": false,
+          "output_hex": "",
+          "output_len": 0,
+          "phase": "component-call"
+        },
+        {
+          "call_ns": 36000,
+          "config": {
+            "conservative": false,
+            "epoch_enabled": false,
+            "epoch_increments_before_call": 0,
+            "fuel_enabled": false,
+            "host_mode": -1,
+            "limiter_enabled": false
+          },
+          "epoch_callback_count": 0,
+          "error": "error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>\n\nCaused by:\n    wasm trap: wasm `unreachable` instruction executed\n",
+          "fuel_remaining": 0,
+          "fuel_remaining_valid": false,
+          "name": "trap_component_error_text",
+          "ok": false,
+          "output_hex": "",
+          "output_len": 0,
+          "phase": "component-call"
+        },
+        {
+          "call_ns": 11000,
+          "config": {
+            "conservative": false,
+            "epoch_enabled": false,
+            "epoch_increments_before_call": 0,
+            "fuel_enabled": false,
+            "host_mode": 0,
+            "limiter_enabled": false
+          },
+          "epoch_callback_count": 0,
+          "error": "",
+          "fuel_remaining": 0,
+          "fuel_remaining_valid": false,
+          "name": "host_import_normal_return",
+          "ok": true,
+          "output_hex": "7a332d68656c6c6f3a41424300ff",
+          "output_len": 14,
+          "phase": "ok"
+        },
+        {
+          "call_ns": 5000,
+          "config": {
+            "conservative": false,
+            "epoch_enabled": false,
+            "epoch_increments_before_call": 0,
+            "fuel_enabled": false,
+            "host_mode": 1,
+            "limiter_enabled": false
+          },
+          "epoch_callback_count": 0,
+          "error": "error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>\n\nCaused by:\n    z3 host trigger-error synthetic host error\n",
+          "fuel_remaining": 0,
+          "fuel_remaining_valid": false,
+          "name": "host_import_wasmtime_error_return",
+          "ok": false,
+          "output_hex": "",
+          "output_len": 0,
+          "phase": "component-call"
+        }
+      ],
+      "schema": "v26-z3-c-p3-runtime-v1"
+    },
+    "scenario_checks": {
+      "conservative_success": true,
+      "default_success": true,
+      "epoch_callback_error_and_count": true,
+      "epoch_increment_error": true,
+      "fixed_limiter_memory_error": true,
+      "fuel_high_success": true,
+      "fuel_low_error_text": true,
+      "host_import_error": true,
+      "host_import_normal": true,
+      "trap_error_text_unreachable": true
+    },
+    "state": "pass",
+    "static_result": {
+      "build": {
+        "build_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/z3-c-build-static",
+        "built_library": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/z3-c-build-static/z3_c.dylib",
+        "exit_code": 0,
+        "mode": "static",
+        "preserved_bytes": 21331688,
+        "preserved_library": "/Users/wxl/Projects/pg-agent/v26/z3/c/build/z3_c-static.dylib",
+        "preserved_sha256": "6fbb3a62a354bdac7369b064cca683285b4fd69acf17f02b9f3c271ec5705241",
+        "stderr_sha256": "a7fdd76b0f47bdceb7a3816dc7df9be3c464ced38955be9622b42619628971f4",
+        "stdout_sha256": "4e62240d74280ab8289fd3301dcd4568a0872faa632a3f3612e0602acc02715c"
+      },
+      "create_extension_exit": 0,
+      "preserved_library": "/Users/wxl/Projects/pg-agent/v26/z3/c/build/z3_c-static.dylib",
+      "probe_exit": 0,
+      "probe_output": "7a332d68656c6c6f3a41424300ff"
+    }
+  },
+  "artifacts": {
+    "/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/p3-runtime-probe-stdout.json": {
+      "bytes": 5043,
+      "path": "/Users/wxl/Projects/pg-agent/v26/z3/c/evidence/p3-runtime-probe-stdout.json",
+      "role": "p3-runtime-probe-machine-output",
+      "sha256": "c6492703477bea5fc0e3bedaea8485a22e6d88a95364fdf876a5f519fc0affb7"
+    },
+    "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/lib/postgresql/z3_c.dylib": {
+      "bytes": 21331688,
+      "path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/lib/postgresql/z3_c.dylib",
+      "role": "installed-z3-c-extension-library",
+      "sha256": "6fbb3a62a354bdac7369b064cca683285b4fd69acf17f02b9f3c271ec5705241"
+    },
+    "v26/z3/c/build/z3_c-static.dylib": {
+      "bytes": 21331688,
+      "path": "v26/z3/c/build/z3_c-static.dylib",
+      "role": "preserved-static-z3-c-extension-library",
+      "sha256": "6fbb3a62a354bdac7369b064cca683285b4fd69acf17f02b9f3c271ec5705241"
+    },
+    "v26/z3/c/evidence/build-static.stderr.txt": {
+      "bytes": 8107,
+      "path": "v26/z3/c/evidence/build-static.stderr.txt",
+      "role": "static-extension-build-stderr",
+      "sha256": "a7fdd76b0f47bdceb7a3816dc7df9be3c464ced38955be9622b42619628971f4"
+    },
+    "v26/z3/c/evidence/build-static.stdout.txt": {
+      "bytes": 2840,
+      "path": "v26/z3/c/evidence/build-static.stdout.txt",
+      "role": "static-extension-build-stdout",
+      "sha256": "4e62240d74280ab8289fd3301dcd4568a0872faa632a3f3612e0602acc02715c"
+    },
+    "v26/z3/c/evidence/p3-static-postgres.log": {
+      "bytes": 1319,
+      "path": "v26/z3/c/evidence/p3-static-postgres.log",
+      "role": "p3-static-postgresql-server-log",
+      "sha256": "185b9fa6ce5492299219e473780eeefe202710c70921568d0ac95167c001e8aa"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/cc",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wno-unused-parameter",
+        "-I/opt/homebrew/Cellar/wasmtime/51.0.0/include",
+        "-I",
+        "/Users/wxl/Projects/pg-agent/v26/z3/c",
+        "/Users/wxl/Projects/pg-agent/v26/z3/c/p3_runtime_probe.c",
+        "/Users/wxl/Projects/pg-agent/v26/z3/c/component_bytes.c",
+        "-L/opt/homebrew/Cellar/wasmtime/51.0.0/lib",
+        "-lwasmtime",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/z3/c/build/p3_runtime_probe-dynamic"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent/v26/z3/c",
+      "duration_ms": 114.145,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 120.0
+    },
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/v26/z3/c/build/p3_runtime_probe-dynamic"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent/v26/z3/c",
+      "duration_ms": 24.414,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 5043,
+      "stdout_preview": "{\"schema\":\"v26-z3-c-p3-runtime-v1\",\"artifact_sha256\":{\"hello\":\"657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87\",\"trap\":\"3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea\",\"host_import\":\"cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5\"},\"scenarios\":[{\"name\":\"component_default_config\",\"ok\":true,\"phase\":\"ok\",\"error\":\"\",\"output_hex\":\"7a332d68656c6c6f3a41424300ff\",\"output_len\":14,\"call_ns\":10000,\"fuel_remaining_valid\":false,\"fuel_remaining\":0,\"epoch_c…",
+      "stdout_sha256": "c6492703477bea5fc0e3bedaea8485a22e6d88a95364fdf876a5f519fc0affb7",
+      "timed_out": false,
+      "timeout_seconds": 120.0
+    },
+    {
+      "argv": [
+        "/bin/cp",
+        "-cR",
+        "/Users/wxl/Projects/pgembed/src/pgembed/pginstall",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 246.968,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 180
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/pg_config",
+        "--bindir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 5.138,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 99,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin",
+      "stdout_sha256": "728122cbbd3886972dce953fda97afba95db905906964f8c406e475ebde32bfd",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/pg_config",
+        "--libdir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.817,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 99,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/lib",
+      "stdout_sha256": "8410dfc649e4b5b22b9a4b4d4d4ac7cd809ca7ce19ba13b6670b6efe6cbf5056",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/pg_config",
+        "--pkglibdir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.684,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 110,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/lib/postgresql",
+      "stdout_sha256": "85cc4c195bd7fc41dbd4e3a3970ec09ec410b5fd42a26f14611c131efe2658e4",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/pg_config",
+        "--sharedir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.841,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 112,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/share/postgresql",
+      "stdout_sha256": "68dba456b0ce9917fa5554d3b04d5c86713131678e85af9fd4bb57f6b5c8c0bd",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/pg_config",
+        "--includedir-server"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.673,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 121,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/include/postgresql/server",
+      "stdout_sha256": "4428397600817b450e29c211968f60931fbce671a95967006c76e761eed05fb9",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/pg_config",
+        "--pgxs"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.846,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 137,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/lib/postgresql/pgxs/src/makefiles/pgxs.mk",
+      "stdout_sha256": "ee9b0beaeea4a98eecdc9445355e5a1719e90b01d82d94ee1a311a8f3e18a443",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/postgres",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 12.033,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 27,
+      "stdout_preview": "postgres (PostgreSQL) 18.4",
+      "stdout_sha256": "a080a971a57f4d92d0e0e9f96bdc77f98f83c304fea7c652fa09569c543f5f48",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/initdb",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 7.456,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 25,
+      "stdout_preview": "initdb (PostgreSQL) 18.4",
+      "stdout_sha256": "25131910074b082ba2ac55fa7fa84c8f0964bf24344874aa281722aef6e6bbe4",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/psql",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 6.306,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 23,
+      "stdout_preview": "psql (PostgreSQL) 18.4",
+      "stdout_sha256": "0ccdb959c66ac8535653f7a39f77730442ce3ec1e5e6315d0e052cd164f00744",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/pg_config",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.717,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 16,
+      "stdout_preview": "PostgreSQL 18.4",
+      "stdout_sha256": "c50f9be6d083cfeda16b39027e2ce4eb73b2a798d76d0ff4191836a9aeb40115",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/initdb",
+        "-D",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/data",
+        "--no-locale",
+        "-E",
+        "UTF8",
+        "-U",
+        "postgres",
+        "--auth-local=trust"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 486.347,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 215,
+      "stderr_preview": "initdb: warning: enabling \"trust\" authentication for local connections initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.",
+      "stderr_sha256": "7de6bf66471df01568f905a7e72bcebf3c67f3a80f5aa491e738b5ca509a3196",
+      "stdout_bytes": 1012,
+      "stdout_preview": "The files belonging to this database system will be owned by user \"wxl\". This user must also own the server process. The database cluster will be initialized with locale \"C\". The default text search configuration will be set to \"english\". Data page checksums are enabled. creating directory /var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/data ... ok creating subdirectories ... ok selecting dynamic shared memory implementation ... posix selecting default \"max_connecti…",
+      "stdout_sha256": "e19fc59cc6b0d0da0766d3af5b985a5435627e64c0d9d1f34ddc5aab931e5a25",
+      "timed_out": false,
+      "timeout_seconds": 40
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/pg_ctl",
+        "-w",
+        "-t",
+        "25",
+        "-D",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/data",
+        "-l",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/postgres.log",
+        "start"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 125.39,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 52,
+      "stdout_preview": "waiting for server to start.... done server started",
+      "stdout_sha256": "66afd0411ccc09366e99fdd99b85f21899c8d2d064f5835126859618802153ad",
+      "timed_out": false,
+      "timeout_seconds": 35
+    },
+    {
+      "argv": [
+        "/usr/bin/make",
+        "PG_CONFIG=/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/pg_config",
+        "WASMTIME_LINK_MODE=static"
+      ],
+      "cwd": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/z3-c-build-static",
+      "duration_ms": 409.995,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 8107,
+      "stderr_preview": "ld: warning: object file (/opt/homebrew/Cellar/wasmtime/51.0.0/lib/libwasmtime.a[3](25ac62e5b3c53843-curve25519.o)) was built for newer 'macOS' version (27.2) than being linked (26.0) ld: warning: object file (/opt/homebrew/Cellar/wasmtime/51.0.0/lib/libwasmtime.a[4](0bbbd18bda93c05b-aes_nohw.o)) was built for newer 'macOS' version (27.2) than being linked (26.0) ld: warning: object file (/opt/homebrew/Cellar/wasmtime/51.0.0/lib/libwasmtime.a[5](00c879ee3285a50d-montgomery.o)) was built for new…",
+      "stderr_sha256": "a7fdd76b0f47bdceb7a3816dc7df9be3c464ced38955be9622b42619628971f4",
+      "stdout_bytes": 2840,
+      "stdout_preview": "gcc -Wall -Wmissing-prototypes -Wpointer-arith -Wdeclaration-after-statement -Werror=vla -Werror=unguarded-availability-new -Wendif-labels -Wmissing-format-attribute -Wcast-function-type -Wformat-security -Wmissing-variable-declarations -fno-strict-aliasing -fwrapv -fexcess-precision=standard -Wno-unused-command-line-argument -Wno-compound-token-split-by-macro -Wno-format-truncation -Wno-cast-function-type-strict -O2 -fvisibility=hidden -I/opt/homebrew/opt/wasmtime/include -I. -I./ -I/private/v…",
+      "stdout_sha256": "4e62240d74280ab8289fd3301dcd4568a0872faa632a3f3612e0602acc02715c",
+      "timed_out": false,
+      "timeout_seconds": 240
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/psql",
+        "-h",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/sock",
+        "-p",
+        "58849",
+        "-U",
+        "postgres",
+        "-d",
+        "postgres",
+        "-XAt",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-c",
+        "CREATE EXTENSION z3_c;"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 27.87,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 17,
+      "stdout_preview": "CREATE EXTENSION",
+      "stdout_sha256": "a61b04e63cc9b9d6e42c085b9ae0f9c64878921ba41e60b4cdf4656345f593e6",
+      "timed_out": false,
+      "timeout_seconds": 20
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/psql",
+        "-h",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/sock",
+        "-p",
+        "58849",
+        "-U",
+        "postgres",
+        "-d",
+        "postgres",
+        "-XAt",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-c",
+        "select encode(z3_probe(decode('41424300ff','hex')),'hex');"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 11.556,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 29,
+      "stdout_preview": "7a332d68656c6c6f3a41424300ff",
+      "stdout_sha256": "a752288f689914556828dafcc4f0b705416eaaaacf7f7415da1067155bc2a52d",
+      "timed_out": false,
+      "timeout_seconds": 20
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin/pg_ctl",
+        "-w",
+        "-t",
+        "15",
+        "-D",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/data",
+        "-m",
+        "fast",
+        "stop"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 107.915,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 56,
+      "stdout_preview": "waiting for server to shut down.... done server stopped",
+      "stdout_sha256": "ca19178a35ab4153b75b494963b66ce8243e1b94c173107c87b44d09db23652d",
+      "timed_out": false,
+      "timeout_seconds": 25
+    },
+    {
+      "argv": [
+        "/usr/bin/otool",
+        "-L",
+        "/Users/wxl/Projects/pg-agent/v26/z3/c/build/z3_c-dynamic.dylib"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent/v26/z3/c",
+      "duration_ms": 14.795,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 251,
+      "stdout_preview": "/Users/wxl/Projects/pg-agent/v26/z3/c/build/z3_c-dynamic.dylib: /opt/homebrew/opt/wasmtime/lib/libwasmtime.dylib (compatibility version 0.0.0, current version 0.0.0) /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)",
+      "stdout_sha256": "51f7ddb782bb8b6699529110058fc2d49ba4fcc7aa5a71666e1c89af5ae0d5c3",
+      "timed_out": false,
+      "timeout_seconds": 20.0
+    },
+    {
+      "argv": [
+        "/usr/bin/otool",
+        "-L",
+        "/Users/wxl/Projects/pg-agent/v26/z3/c/build/z3_c-static.dylib"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent/v26/z3/c",
+      "duration_ms": 11.757,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 147,
+      "stdout_preview": "/Users/wxl/Projects/pg-agent/v26/z3/c/build/z3_c-static.dylib: /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)",
+      "stdout_sha256": "7ac986c49f242c4eed45dd9f7c61377c3f138e95adcd87302bd134c2ac097a6b",
+      "timed_out": false,
+      "timeout_seconds": 20.0
+    },
+    {
+      "argv": [
+        "/usr/bin/otool",
+        "-D",
+        "/opt/homebrew/opt/wasmtime/lib/libwasmtime.dylib"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent/v26/z3/c",
+      "duration_ms": 12.045,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 99,
+      "stdout_preview": "/opt/homebrew/opt/wasmtime/lib/libwasmtime.dylib: /opt/homebrew/opt/wasmtime/lib/libwasmtime.dylib",
+      "stdout_sha256": "0c350e82edc6e0abeb898d4e338d0380446ee6af10a7dd5a35e70f83f2db72dc",
+      "timed_out": false,
+      "timeout_seconds": 20.0
+    },
+    {
+      "argv": [
+        "/usr/bin/otool",
+        "-l",
+        "/Users/wxl/Projects/pg-agent/v26/z3/c/build/z3_c-dynamic.dylib"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent/v26/z3/c",
+      "duration_ms": 12.081,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 3822,
+      "stdout_preview": "/Users/wxl/Projects/pg-agent/v26/z3/c/build/z3_c-dynamic.dylib: Load command 0 cmd LC_SEGMENT_64 cmdsize 472 segname __TEXT vmaddr 0x0000000000000000 vmsize 0x0000000000004000 fileoff 0 filesize 16384 maxprot 0x00000005 initprot 0x00000005 nsects 5 flags 0x0 Section sectname __text segname __TEXT addr 0x0000000000000480 size 0x00000000000017f4 offset 1152 align 2^2 (4) reloff 0 nreloc 0 flags 0x80000400 reserved1 0 reserved2 0 Section sectname __stubs segname __TEXT addr 0x0000000000001c74 size…",
+      "stdout_sha256": "774150ddd04f1fe35fe74d938f4b7a728463c8717c072e33f0de73ca4fedbdeb",
+      "timed_out": false,
+      "timeout_seconds": 20.0
+    }
+  ],
+  "created_at": "2026-12-04T08:01:29.310Z",
+  "events": [
+    {
+      "at": "2026-12-04T08:01:29.698Z",
+      "copy_mode": "apfs-clonefile-or-copy-c",
+      "destination": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall",
+      "kind": "postgresql-install-copied",
+      "source": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall"
+    },
+    {
+      "at": "2026-12-04T08:01:29.748Z",
+      "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall",
+      "copy_mode": "apfs-clonefile-or-copy-c",
+      "kind": "postgresql-install-layout-verified",
+      "pg_config_paths": {
+        "--bindir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin",
+        "--includedir-server": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/include/postgresql/server",
+        "--libdir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/lib",
+        "--pgxs": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/lib/postgresql/pgxs/src/makefiles/pgxs.mk",
+        "--pkglibdir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/lib/postgresql",
+        "--sharedir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/share/postgresql"
+      },
+      "problems": [],
+      "source_install_dir": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall",
+      "versions": {
+        "initdb": "initdb (PostgreSQL) 18.4",
+        "pg_config": "PostgreSQL 18.4",
+        "postgres": "postgres (PostgreSQL) 18.4",
+        "psql": "psql (PostgreSQL) 18.4"
+      },
+      "writability": {
+        "extension_dir": true,
+        "pkglib_dir": true
+      }
+    },
+    {
+      "at": "2026-12-04T08:01:30.361Z",
+      "copied_bin_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/bin",
+      "copy_mode": "apfs-clonefile-or-copy-c",
+      "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/data",
+      "kind": "scratch-postgres-started",
+      "locked_source_bin_dir": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin",
+      "port": 58849,
+      "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/sock"
+    },
+    {
+      "at": "2026-12-04T08:01:30.835Z",
+      "build_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/z3-c-build-static",
+      "built_library": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/z3-c-build-static/z3_c.dylib",
+      "exit_code": 0,
+      "kind": "z3-c-extension-build",
+      "mode": "static",
+      "preserved_bytes": 21331688,
+      "preserved_library": "/Users/wxl/Projects/pg-agent/v26/z3/c/build/z3_c-static.dylib",
+      "preserved_sha256": "6fbb3a62a354bdac7369b064cca683285b4fd69acf17f02b9f3c271ec5705241",
+      "stderr_sha256": "a7fdd76b0f47bdceb7a3816dc7df9be3c464ced38955be9622b42619628971f4",
+      "stdout_sha256": "4e62240d74280ab8289fd3301dcd4568a0872faa632a3f3612e0602acc02715c"
+    },
+    {
+      "at": "2026-12-04T08:01:30.873Z",
+      "bytes": 21331688,
+      "destination": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/lib/postgresql/z3_c.dylib",
+      "kind": "scratch-shared-library-installed",
+      "source": "/Users/wxl/Projects/pg-agent/v26/z3/c/build/z3_c-static.dylib"
+    },
+    {
+      "at": "2026-12-04T08:01:30.884Z",
+      "extension": "z3_c",
+      "files": {
+        "control": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/share/postgresql/extension/z3_c.control",
+        "z3_c--0.1.sql": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/pginstall/share/postgresql/extension/z3_c--0.1.sql"
+      },
+      "kind": "scratch-extension-files-installed"
+    },
+    {
+      "at": "2026-12-04T08:01:31.032Z",
+      "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-p3-static-386yhuu5/data",
+      "kind": "scratch-postgres-stopped"
+    }
+  ],
+  "finished_at": "2026-12-04T08:01:36.045Z",
+  "metadata": {
+    "candidate": "pure C + wasmtime-c-api",
+    "cell": "P3",
+    "postgresql_version": "18.4",
+    "wasmtime_c_api_version": "51.0.0",
+    "wasmtime_crate_skew_fact": "pgrx candidate lock uses wasmtime crate 44.0.0 while this candidate uses wasmtime-c-api 51.0.0",
+    "wasmtime_version": "51.0.0"
+  },
+  "name": "z3-c-p3-api-inventory",
+  "pass": true,
+  "repo_root": "/Users/wxl/Projects/pg-agent",
+  "schema": "v26-z3-evidence-v1",
+  "sql": [
+    {
+      "at": "2026-12-04T08:01:30.912Z",
+      "exit_code": 0,
+      "label": "p3-static-create-extension",
+      "outcome": "ok",
+      "statement_preview": "CREATE EXTENSION z3_c;",
+      "statement_sha256": "7c185e84a12c5d21c453146a03dec42d5d812e7f3affa1f634e7ebc55ae5d5dc",
+      "stderr_preview": "",
+      "stdout_preview": "CREATE EXTENSION"
+    },
+    {
+      "at": "2026-12-04T08:01:30.924Z",
+      "exit_code": 0,
+      "label": "p3-static-hello-probe",
+      "outcome": "ok",
+      "statement_preview": "select encode(z3_probe(decode('41424300ff','hex')),'hex');",
+      "statement_sha256": "e6453661d8479bbd78e1a7dd8db2ceed8acdf26bf387da774d706d3732de95aa",
+      "stderr_preview": "",
+      "stdout_preview": "7a332d68656c6c6f3a41424300ff"
+    }
+  ]
+}

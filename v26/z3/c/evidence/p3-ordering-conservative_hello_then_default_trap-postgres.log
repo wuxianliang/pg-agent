@@ -1,0 +1,23 @@
+2026-12-04 16:01:34.407 CST [63095] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 16:01:34.408 CST [63095] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z3co-cd-4kc91lvg/sock/.s.PGSQL.58852"
+2026-12-04 16:01:34.411 CST [63103] LOG:  database system was shut down at 2026-12-04 16:01:34 CST
+2026-12-04 16:01:34.412 CST [63095] LOG:  database system is ready to accept connections
+2026-12-04 16:01:34.528 CST [63095] LOG:  client backend (PID 63120) was terminated by signal 4: Illegal instruction: 4
+2026-12-04 16:01:34.528 CST [63095] DETAIL:  Failed process was running: SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:34.528 CST [63095] LOG:  terminating any other active server processes
+2026-12-04 16:01:34.529 CST [63095] LOG:  all server processes terminated; reinitializing
+2026-12-04 16:01:34.532 CST [63127] LOG:  database system was interrupted; last known up at 2026-12-04 16:01:34 CST
+2026-12-04 16:01:34.552 CST [63127] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-04 16:01:34.553 CST [63127] LOG:  redo starts at 0/170FC68
+2026-12-04 16:01:34.554 CST [63127] LOG:  invalid record length at 0/17317C8: expected at least 24, got 0
+2026-12-04 16:01:34.554 CST [63127] LOG:  redo done at 0/17314E0 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-04 16:01:34.554 CST [63128] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-04 16:01:34.556 CST [63128] LOG:  checkpoint complete: wrote 26 buffers (0.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=19, longest=0.001 s, average=0.001 s; distance=134 kB, estimate=134 kB; lsn=0/17317C8, redo lsn=0/17317C8
+2026-12-04 16:01:34.556 CST [63095] LOG:  database system is ready to accept connections
+2026-12-04 16:01:34.644 CST [63095] LOG:  received fast shutdown request
+2026-12-04 16:01:34.644 CST [63095] LOG:  aborting any active transactions
+2026-12-04 16:01:34.645 CST [63095] LOG:  background worker "logical replication launcher" (PID 63136) exited with exit code 1
+2026-12-04 16:01:34.645 CST [63128] LOG:  shutting down
+2026-12-04 16:01:34.645 CST [63128] LOG:  checkpoint starting: shutdown immediate
+2026-12-04 16:01:34.645 CST [63128] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.001 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=121 kB; lsn=0/1731840, redo lsn=0/1731840
+2026-12-04 16:01:34.647 CST [63095] LOG:  database system is shut down

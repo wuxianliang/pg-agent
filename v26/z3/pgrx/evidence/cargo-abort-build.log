@@ -1,0 +1,244 @@
+   Compiling proc-macro2 v1.0.106
+   Compiling quote v1.0.45
+   Compiling unicode-ident v1.0.24
+   Compiling serde_core v1.0.228
+   Compiling serde v1.0.228
+   Compiling libc v0.2.186
+   Compiling libm v0.2.16
+   Compiling foldhash v0.2.0
+   Compiling thiserror v2.0.18
+   Compiling stable_deref_trait v1.2.1
+   Compiling memchr v2.8.0
+   Compiling zmij v1.0.21
+   Compiling hashbrown v0.17.0
+   Compiling hashbrown v0.16.1
+   Compiling equivalent v1.0.2
+   Compiling syn v2.0.117
+   Compiling serde_json v1.0.149
+   Compiling wasmtime-internal-core v44.0.0
+   Compiling cranelift-srcgen v0.131.0
+   Compiling eyre v0.6.12
+   Compiling writeable v0.6.3
+   Compiling shlex v1.3.0
+   Compiling anyhow v1.0.102
+   Compiling litemap v0.8.2
+   Compiling log v0.4.29
+   Compiling cranelift-assembler-x64-meta v0.131.0
+   Compiling icu_properties_data v2.2.0
+   Compiling icu_normalizer_data v2.2.0
+   Compiling cfg-if v1.0.4
+   Compiling find-msvc-tools v0.1.9
+   Compiling utf8_iter v1.0.4
+   Compiling cc v1.2.61
+   Compiling indexmap v2.14.0
+   Compiling itoa v1.0.18
+   Compiling version_check v0.9.5
+   Compiling bitflags v2.13.2 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/bitflags)
+   Compiling heck v0.5.0
+   Compiling cranelift-bitset v0.131.0
+   Compiling generic-array v0.14.7
+   Compiling cranelift-isle v0.131.0
+   Compiling glob v0.3.3
+   Compiling smallvec v1.15.1
+   Compiling winnow v1.0.2
+   Compiling serde_spanned v1.1.1
+   Compiling clang-sys v1.8.1
+   Compiling toml_parser v1.1.2+spec-1.1.0
+   Compiling target-lexicon v0.13.5
+   Compiling once_cell v1.21.4
+   Compiling toml_writer v1.1.1+spec-1.1.0
+   Compiling cranelift-codegen-shared v0.131.0
+   Compiling typenum v1.20.0
+   Compiling indenter v0.3.4
+   Compiling synstructure v0.13.2
+   Compiling cranelift-assembler-x64 v0.131.0
+   Compiling toml_datetime v0.7.5+spec-1.1.0
+   Compiling aho-corasick v1.1.4
+   Compiling percent-encoding v2.3.2
+   Compiling allocator-api2 v0.2.21
+   Compiling is_ci v1.2.0
+   Compiling fnv v1.0.7
+   Compiling minimal-lexical v0.2.1
+   Compiling regex-syntax v0.8.10
+   Compiling winnow v0.7.15
+   Compiling owo-colors v4.3.0
+   Compiling nom v7.1.3
+   Compiling gimli v0.33.0
+   Compiling libloading v0.8.9
+   Compiling supports-color v3.0.2
+   Compiling bumpalo v3.20.2
+   Compiling form_urlencoded v1.2.2
+   Compiling serde_derive v1.0.228
+   Compiling zerofrom-derive v0.1.7
+   Compiling yoke-derive v0.8.2
+   Compiling thiserror-impl v2.0.18
+   Compiling zerovec-derive v0.11.3
+   Compiling displaydoc v0.2.5
+   Compiling pulley-macros v44.0.0
+   Compiling zerofrom v0.1.7
+   Compiling yoke v0.8.2
+   Compiling regex-automata v0.4.14
+   Compiling toml v0.9.12+spec-1.1.0
+   Compiling pulley-interpreter v44.0.0
+   Compiling zerotrie v0.2.4
+   Compiling zerovec v0.11.6
+   Compiling tinystr v0.8.3
+   Compiling potential_utf v0.1.5
+   Compiling icu_locale_core v2.2.0
+   Compiling icu_collections v2.2.0
+   Compiling toml_datetime v1.1.1+spec-1.1.0 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/toml_datetime)
+   Compiling either v1.15.0
+   Compiling crc32fast v1.5.0
+   Compiling icu_provider v2.2.0
+   Compiling cranelift-codegen-meta v0.131.0
+   Compiling icu_properties v2.2.0
+   Compiling icu_normalizer v2.2.0
+   Compiling rustc-hash v2.1.2
+   Compiling bindgen v0.72.1
+   Compiling arbitrary v1.4.2
+   Compiling cranelift-entity v0.131.0
+   Compiling idna_adapter v1.2.2
+   Compiling cranelift-bforest v0.131.0
+   Compiling idna v1.1.0
+   Compiling cranelift-control v0.131.0
+   Compiling regalloc2 v0.15.1
+   Compiling regex v1.12.3
+   Compiling url v2.5.8
+   Compiling cargo_toml v0.22.3
+   Compiling toml v1.1.2+spec-1.1.0 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/toml)
+   Compiling itertools v0.13.0
+   Compiling cranelift-codegen v0.131.0
+   Compiling cexpr v0.6.0
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling pathsearch v0.2.0
+   Compiling semver v1.0.28
+   Compiling foldhash v0.1.5
+   Compiling object v0.39.1
+   Compiling same-file v1.0.6
+   Compiling walkdir v2.5.0
+   Compiling wasmparser v0.246.2
+   Compiling hashbrown v0.15.5
+   Compiling pgrx-pg-config v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-config)
+   Compiling digest v0.10.7
+   Compiling cobs v0.3.0
+   Compiling cpufeatures v0.2.17
+   Compiling shlex v2.0.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/shlex)
+   Compiling leb128fmt v0.1.0
+   Compiling fixedbitset v0.5.7
+   Compiling termcolor v1.4.1
+   Compiling unicode-segmentation v1.13.2
+   Compiling convert_case v0.11.0 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/convert_case)
+   Compiling petgraph v0.8.3
+   Compiling wasm-encoder v0.246.2
+   Compiling pgrx-bindgen v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-bindgen)
+   Compiling wasmprinter v0.246.2
+   Compiling sha2 v0.10.9
+   Compiling postcard v1.1.3
+   Compiling wasmtime-internal-versioned-export-macros v44.0.0
+   Compiling cee-scape v0.2.0
+   Compiling id-arena v2.3.0
+   Compiling unicode-xid v0.2.6
+   Compiling wasmtime-internal-unwinder v44.0.0
+   Compiling unescape v0.1.0
+   Compiling getrandom v0.4.2
+   Compiling radium v0.7.0
+   Compiling wasmtime-internal-component-util v44.0.0
+   Compiling wasmtime-environ v44.0.0
+   Compiling pgrx-sql-entity-graph v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-sql-entity-graph)
+   Compiling wit-parser v0.246.2
+   Compiling pgrx-pg-sys v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys)
+   Compiling tap v1.0.1
+   Compiling rustix v1.1.4
+   Compiling wasmtime-internal-component-macro v44.0.0
+   Compiling cranelift-native v0.131.0
+   Compiling itertools v0.14.0
+   Compiling cranelift-frontend v0.131.0
+   Compiling pgrx-macros v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-macros)
+   Compiling wyz v0.5.1
+   Compiling wasmtime-internal-wit-bindgen v44.0.0
+   Compiling wasmtime v44.0.0
+   Compiling enum-map-derive v0.17.0
+   Compiling errno v0.3.14
+   Compiling half v1.8.3
+   Compiling funty v2.0.0
+   Compiling serde_cbor v0.11.2
+   Compiling bitvec v1.0.1
+   Compiling enum-map v2.7.3
+   Compiling uuid v1.26.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/uuid)
+   Compiling wasmtime-internal-cranelift v44.0.0
+   Compiling wasmtime-internal-jit-icache-coherence v44.0.0
+   Compiling async-trait v0.1.89
+   Compiling encoding_rs v0.8.35
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/abort/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim.c:15:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/abort/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim-static-pg18.c:1:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys/include/pg18.h:14:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/funcapi.h:21:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/executor.h:17:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/execdesc.h:18:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/nodes/execnodes.h:32:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/tupconvert.h:20:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/tuptable.h:18:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/htup_details.h:21:
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/storage/bufpage.h:329:44: warning: unused parameter 'page' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   329 | PageValidateSpecialPointer(const PageData *page)
+warning: pgrx-pg-sys@0.19.1:       |                                            ^
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/abort/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim.c:15:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/abort/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim-static-pg18.c:1:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys/include/pg18.h:14:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/funcapi.h:21:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/executor.h:17:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/execdesc.h:18:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/nodes/execnodes.h:35:
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/lib/ilist.h:537:29: warning: unused parameter 'head' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   537 | dlist_next_node(dlist_head *head, dlist_node *node)
+warning: pgrx-pg-sys@0.19.1:       |                             ^
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/lib/ilist.h:547:29: warning: unused parameter 'head' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   547 | dlist_prev_node(dlist_head *head, dlist_node *node)
+warning: pgrx-pg-sys@0.19.1:       |                             ^
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/lib/ilist.h:1054:29: warning: unused parameter 'head' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:  1054 | slist_next_node(slist_head *head, slist_node *node)
+warning: pgrx-pg-sys@0.19.1:       |                             ^
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/abort/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim.c:15:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/abort/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim-static-pg18.c:1:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys/include/pg18.h:25:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/heapam.h:23:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/tableam.h:24:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/storage/read_stream.h:17:
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/storage/bufmgr.h:406:26: warning: unused parameter 'buffer' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   406 | BufferGetPageSize(Buffer buffer)
+warning: pgrx-pg-sys@0.19.1:       |                          ^
+warning: pgrx-pg-sys@0.19.1: 5 warnings generated.
+   Compiling mach2 v0.4.3
+   Compiling seahash v4.1.0
+   Compiling pgrx v0.19.1 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx)
+   Compiling z3_pgrx v0.1.0 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx)
+warning: fields `memory_growing_calls`, `table_growing_calls`, `instantiate_us`, and `call_us` are never read
+   --> src/lib.rs:97:5
+    |
+ 93 | struct InvokeOutcome {
+    |        ------------- fields in this struct
+...
+ 97 |     memory_growing_calls: usize,
+    |     ^^^^^^^^^^^^^^^^^^^^
+ 98 |     table_growing_calls: usize,
+    |     ^^^^^^^^^^^^^^^^^^^
+ 99 |     instantiate_us: u128,
+    |     ^^^^^^^^^^^^^^
+100 |     call_us: u128,
+    |     ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: creating a shared reference to mutable static
+   --> src/lib.rs:337:13
+    |
+337 |             pg_sys::InterruptPending
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: `z3_pgrx` (lib) generated 2 warnings
+    Finished `abort` profile [optimized + debuginfo] target(s) in 1m 14s

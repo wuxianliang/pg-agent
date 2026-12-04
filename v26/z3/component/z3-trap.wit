@@ -1,0 +1,5 @@
+package z3:probe-trap@0.1.0;
+
+world trap {
+    export probe: func(input: list<u8>) -> list<u8>;
+}

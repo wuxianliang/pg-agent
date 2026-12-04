@@ -1,0 +1,25 @@
+2026-12-04 13:31:59.963 CST [30599] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 13:31:59.963 CST [30599] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/z3-repeat-diag-5rd92j3s/sock/.s.PGSQL.55380"
+2026-12-04 13:31:59.966 CST [30605] LOG:  database system was shut down at 2026-12-04 13:31:59 CST
+2026-12-04 13:31:59.967 CST [30599] LOG:  database system is ready to accept connections
+2026-12-04 13:32:00.391 CST [30633] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 13:32:00.391 CST [30633] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 13:32:01.257 CST [30637] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 13:32:01.257 CST [30637] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 13:32:02.136 CST [30599] LOG:  client backend (PID 30641) was terminated by signal 4: Illegal instruction: 4
+2026-12-04 13:32:02.136 CST [30599] DETAIL:  Failed process was running: select z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 13:32:02.136 CST [30599] LOG:  terminating any other active server processes
+2026-12-04 13:32:02.137 CST [30599] LOG:  all server processes terminated; reinitializing
+2026-12-04 13:32:02.144 CST [30645] LOG:  database system was interrupted; last known up at 2026-12-04 13:31:59 CST
+2026-12-04 13:32:02.176 CST [30645] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-04 13:32:02.177 CST [30645] LOG:  redo starts at 0/170FC68
+2026-12-04 13:32:02.177 CST [30645] LOG:  invalid record length at 0/1737C20: expected at least 24, got 0
+2026-12-04 13:32:02.177 CST [30645] LOG:  redo done at 0/17378A8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-04 13:32:02.178 CST [30646] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-04 13:32:02.180 CST [30646] LOG:  checkpoint complete: wrote 29 buffers (0.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=19, longest=0.001 s, average=0.001 s; distance=160 kB, estimate=160 kB; lsn=0/1737C20, redo lsn=0/1737C20
+2026-12-04 13:32:02.181 CST [30599] LOG:  database system is ready to accept connections
+2026-12-04 13:32:02.591 CST [30652] ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 13:32:02.591 CST [30652] STATEMENT:  select z3_trap_probe(decode('41424300ff','hex'));

@@ -1,0 +1,863 @@
+{
+  "artifacts": {
+    "v26/z3/component/artifacts/z3-hello-component.wasm": {
+      "bytes": 1215,
+      "path": "v26/z3/component/artifacts/z3-hello-component.wasm",
+      "role": "hello-component-artifact",
+      "sha256": "657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87"
+    },
+    "v26/z3/component/artifacts/z3-hello-core.wasm": {
+      "bytes": 656,
+      "path": "v26/z3/component/artifacts/z3-hello-core.wasm",
+      "role": "hello-component-artifact",
+      "sha256": "b2e550c804062d29b1308337a1188194c79e5142c7ffb7998f650d09b6de5e7d"
+    },
+    "v26/z3/component/artifacts/z3-hello-embedded.wasm": {
+      "bytes": 829,
+      "path": "v26/z3/component/artifacts/z3-hello-embedded.wasm",
+      "role": "hello-component-artifact",
+      "sha256": "dce6ef5c87d152019b7fff6760bdd6d475096fa719d02d1a5ba4179c0f5fac2b"
+    },
+    "v26/z3/component/artifacts/z3-hello-print.txt": {
+      "bytes": 4877,
+      "path": "v26/z3/component/artifacts/z3-hello-print.txt",
+      "role": "hello-component-artifact",
+      "sha256": "2912da2213126191cd941f6c090d3793447971ad2099a80a041df9c05f037ece"
+    },
+    "v26/z3/component/artifacts/z3-hello-wit.json": {
+      "bytes": 676,
+      "path": "v26/z3/component/artifacts/z3-hello-wit.json",
+      "role": "hello-component-artifact",
+      "sha256": "36e99ecd15a0a4d1a17e7450c59d40518c39d295748d329904b375ac578ea62e"
+    },
+    "v26/z3/component/artifacts/z3-host-import-component.wasm": {
+      "bytes": 1339,
+      "path": "v26/z3/component/artifacts/z3-host-import-component.wasm",
+      "role": "host-import-component-artifact",
+      "sha256": "cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5"
+    },
+    "v26/z3/component/artifacts/z3-host-import-core.wasm": {
+      "bytes": 693,
+      "path": "v26/z3/component/artifacts/z3-host-import-core.wasm",
+      "role": "host-import-component-artifact",
+      "sha256": "b4f28d257bfb0ad7a1b2776f207acb73d80976c70d6badb475f93d81e578134f"
+    },
+    "v26/z3/component/artifacts/z3-host-import-embedded.wasm": {
+      "bytes": 896,
+      "path": "v26/z3/component/artifacts/z3-host-import-embedded.wasm",
+      "role": "host-import-component-artifact",
+      "sha256": "7c25645ff17d0e4e7bb699b34fc3ac1e8df365d9d991ed7de17a46b4b76fd0bd"
+    },
+    "v26/z3/component/artifacts/z3-host-import-print.txt": {
+      "bytes": 5293,
+      "path": "v26/z3/component/artifacts/z3-host-import-print.txt",
+      "role": "host-import-component-artifact",
+      "sha256": "f612a6cb1d90c3890f57abe37790ee49b8fc1fad9722850503e94bd9200e2d6f"
+    },
+    "v26/z3/component/artifacts/z3-host-import-wit.json": {
+      "bytes": 854,
+      "path": "v26/z3/component/artifacts/z3-host-import-wit.json",
+      "role": "host-import-component-artifact",
+      "sha256": "9f4c1ac69b47a77088aca6589e112d1b200cd61504dbc7d866484a35671f523c"
+    },
+    "v26/z3/component/artifacts/z3-trap-component.wasm": {
+      "bytes": 1115,
+      "path": "v26/z3/component/artifacts/z3-trap-component.wasm",
+      "role": "trap-component-artifact",
+      "sha256": "3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea"
+    },
+    "v26/z3/component/artifacts/z3-trap-core.wasm": {
+      "bytes": 556,
+      "path": "v26/z3/component/artifacts/z3-trap-core.wasm",
+      "role": "trap-component-artifact",
+      "sha256": "b87ec9b6a5f09258f95bdb89a7f694951dd6fbff4d8ca9162405ceb06e0982b3"
+    },
+    "v26/z3/component/artifacts/z3-trap-embedded.wasm": {
+      "bytes": 732,
+      "path": "v26/z3/component/artifacts/z3-trap-embedded.wasm",
+      "role": "trap-component-artifact",
+      "sha256": "22589cef938711e5bc6f5fadee1ba6873359584cb1cc8f0ae886bb4d34e9f8c7"
+    },
+    "v26/z3/component/artifacts/z3-trap-print.txt": {
+      "bytes": 4186,
+      "path": "v26/z3/component/artifacts/z3-trap-print.txt",
+      "role": "trap-component-artifact",
+      "sha256": "0d87243e4974c6dc3dc0385fa3966552d9a88fffdfdc83096125ec38fe52eb8c"
+    },
+    "v26/z3/component/artifacts/z3-trap-wit.json": {
+      "bytes": 676,
+      "path": "v26/z3/component/artifacts/z3-trap-wit.json",
+      "role": "trap-component-artifact",
+      "sha256": "36e99ecd15a0a4d1a17e7450c59d40518c39d295748d329904b375ac578ea62e"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "wasm-tools",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.649,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 19,
+      "stdout_preview": "wasm-tools 1.263.0",
+      "stdout_sha256": "75dc7bcbd963a4894bc58bb69c5be97bbe8cf951370806acc7792504cc00ccd8",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "wasmtime",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.779,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 39,
+      "stdout_preview": "wasmtime 51.0.0 (32656dc48 2026-11-20)",
+      "stdout_sha256": "e10532d330d997f98ea7187354757e3e55086a21df75d7af42fa16f767a32d71",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "parse",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/z3-hello.wat",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-hello-core.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.803,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-hello-core.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.381,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "embed",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/z3-hello.wit",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-hello-core.wasm",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-hello-embedded.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.342,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-hello-embedded.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.249,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "new",
+        "--reject-legacy-names",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-hello-embedded.wasm",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-hello-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.65,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-hello-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.519,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "targets",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/z3-hello.wit",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-hello-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.279,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "print",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-hello-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.302,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 4877,
+      "stdout_preview": "(component (core module $main (;0;) (type (;0;) (func (param i32))) (type (;1;) (func (param i32 i32) (result i32))) (type (;2;) (func (param i32 i32 i32))) (type (;3;) (func (param i32 i32 i32 i32) (result i32))) (type (;4;) (func)) (memory (;0;) 1) (global $arena_off (;0;) (mut i32) i32.const 128) (export \"cm32p2_memory\" (memory 0)) (export \"cm32p2_realloc\" (func 3)) (export \"cm32p2||probe\" (func 4)) (export \"cm32p2||probe_post\" (func 5)) (export \"cm32p2_initialize\" (func 6)) (func $ensure_me…",
+      "stdout_sha256": "2912da2213126191cd941f6c090d3793447971ad2099a80a041df9c05f037ece",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "wit",
+        "--json",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-hello-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.175,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 676,
+      "stdout_preview": "{ \"worlds\": [ { \"name\": \"root\", \"imports\": {}, \"exports\": { \"probe\": { \"function\": { \"name\": \"probe\", \"kind\": \"freestanding\", \"params\": [ { \"name\": \"input\", \"type\": 0 } ], \"result\": 0 } } }, \"package\": 0 } ], \"interfaces\": [], \"types\": [ { \"name\": null, \"kind\": { \"list\": \"u8\" }, \"owner\": null } ], \"packages\": [ { \"name\": \"root:component\", \"interfaces\": {}, \"worlds\": { \"root\": 0 } } ] }",
+      "stdout_sha256": "36e99ecd15a0a4d1a17e7450c59d40518c39d295748d329904b375ac578ea62e",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasmtime",
+        "run",
+        "--invoke",
+        "probe([])",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-hello-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 4.901,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 43,
+      "stdout_preview": "[122, 51, 45, 104, 101, 108, 108, 111, 58]",
+      "stdout_sha256": "076b7b1a30a533e00d5831128ede336337ab3581e1e9cd5abc3b0b20d63c4288",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasmtime",
+        "run",
+        "--invoke",
+        "probe([65,66,67,0,255])",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-hello-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 4.586,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 63,
+      "stdout_preview": "[122, 51, 45, 104, 101, 108, 108, 111, 58, 65, 66, 67, 0, 255]",
+      "stdout_sha256": "cf63d41d0816628a80324bce7f60e462fd01cb0d8c17e5c9e80e38a0404b10b4",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "parse",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/z3-trap.wat",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-trap-core.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.367,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-trap-core.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.231,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "embed",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/z3-trap.wit",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-trap-core.wasm",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-trap-embedded.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.61,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-trap-embedded.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.393,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "new",
+        "--reject-legacy-names",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-trap-embedded.wasm",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-trap-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.52,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-trap-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.309,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "targets",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/z3-trap.wit",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-trap-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.149,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "print",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-trap-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.441,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 4186,
+      "stdout_preview": "(component (core module $main (;0;) (type (;0;) (func (param i32))) (type (;1;) (func (param i32 i32) (result i32))) (type (;2;) (func (param i32 i32 i32))) (type (;3;) (func (param i32 i32 i32 i32) (result i32))) (type (;4;) (func)) (memory (;0;) 1) (global $arena_off (;0;) (mut i32) i32.const 128) (export \"cm32p2_memory\" (memory 0)) (export \"cm32p2_realloc\" (func 3)) (export \"cm32p2||probe\" (func 4)) (export \"cm32p2||probe_post\" (func 5)) (export \"cm32p2_initialize\" (func 6)) (func $ensure_me…",
+      "stdout_sha256": "0d87243e4974c6dc3dc0385fa3966552d9a88fffdfdc83096125ec38fe52eb8c",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "wit",
+        "--json",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-trap-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.347,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 676,
+      "stdout_preview": "{ \"worlds\": [ { \"name\": \"root\", \"imports\": {}, \"exports\": { \"probe\": { \"function\": { \"name\": \"probe\", \"kind\": \"freestanding\", \"params\": [ { \"name\": \"input\", \"type\": 0 } ], \"result\": 0 } } }, \"package\": 0 } ], \"interfaces\": [], \"types\": [ { \"name\": null, \"kind\": { \"list\": \"u8\" }, \"owner\": null } ], \"packages\": [ { \"name\": \"root:component\", \"interfaces\": {}, \"worlds\": { \"root\": 0 } } ] }",
+      "stdout_sha256": "36e99ecd15a0a4d1a17e7450c59d40518c39d295748d329904b375ac578ea62e",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasmtime",
+        "run",
+        "--invoke",
+        "probe([65,66,67,0,255])",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-trap-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 4.458,
+      "error": null,
+      "exit_code": 134,
+      "stderr_bytes": 279,
+      "stderr_preview": "Error: failed to run main module `/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-trap-component.wasm` Caused by: 0: error while executing at wasm backtrace: 0: 0x159 - <unknown>!<wasm function 4> 1: wasm trap: wasm `unreachable` instruction executed",
+      "stderr_sha256": "aca2e250b0f71a7b3051eaac53f796393886c3e1095c6ba29e8f30f04b8a0cf9",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "parse",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/z3-host-import.wat",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-host-import-core.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.235,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-host-import-core.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.627,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "embed",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/z3-host-import.wit",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-host-import-core.wasm",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-host-import-embedded.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.492,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-host-import-embedded.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.489,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "new",
+        "--reject-legacy-names",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-host-import-embedded.wasm",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-host-import-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.517,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-host-import-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.244,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "targets",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/z3-host-import.wit",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-host-import-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.621,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "print",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-host-import-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.488,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 5293,
+      "stdout_preview": "(component (type (;0;) (func)) (import \"trigger-error\" (func $trigger-error (;0;) (type 0))) (core module $main (;0;) (type (;0;) (func)) (type (;1;) (func (param i32))) (type (;2;) (func (param i32 i32) (result i32))) (type (;3;) (func (param i32 i32 i32))) (type (;4;) (func (param i32 i32 i32 i32) (result i32))) (import \"\" \"trigger-error\" (func $trigger_error (;0;) (type 0))) (memory (;0;) 1) (global $arena_off (;0;) (mut i32) i32.const 128) (export \"cm32p2_memory\" (memory 0)) (export \"cm32p2…",
+      "stdout_sha256": "f612a6cb1d90c3890f57abe37790ee49b8fc1fad9722850503e94bd9200e2d6f",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasm-tools",
+        "component",
+        "wit",
+        "--json",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-host-import-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.163,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 854,
+      "stdout_preview": "{ \"worlds\": [ { \"name\": \"root\", \"imports\": { \"trigger-error\": { \"function\": { \"name\": \"trigger-error\", \"kind\": \"freestanding\", \"params\": [] } } }, \"exports\": { \"probe\": { \"function\": { \"name\": \"probe\", \"kind\": \"freestanding\", \"params\": [ { \"name\": \"input\", \"type\": 0 } ], \"result\": 0 } } }, \"package\": 0 } ], \"interfaces\": [], \"types\": [ { \"name\": null, \"kind\": { \"list\": \"u8\" }, \"owner\": null } ], \"packages\": [ { \"name\": \"root:component\", \"interfaces\": {}, \"worlds\": { \"root\": 0 } } ] }",
+      "stdout_sha256": "9f4c1ac69b47a77088aca6589e112d1b200cd61504dbc7d866484a35671f523c",
+      "timed_out": false,
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "wasmtime",
+        "run",
+        "--invoke",
+        "probe([])",
+        "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-host-import-component.wasm"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 5.856,
+      "error": null,
+      "exit_code": 1,
+      "stderr_bytes": 285,
+      "stderr_preview": "Error: failed to run main module `/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts/z3-host-import-component.wasm` Caused by: 0: component imports function `trigger-error`, but a matching implementation was not found in the linker 1: function implementation is missing",
+      "stderr_sha256": "0351b851da7c64a936f0406231ffafad827f3e775b686f5f35094f188120e85e",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 30
+    }
+  ],
+  "created_at": "2026-12-04T04:25:08.304Z",
+  "events": [
+    {
+      "at": "2026-12-04T04:25:08.354Z",
+      "cli": {
+        "cases": {
+          "binary-mixed": [
+            122,
+            51,
+            45,
+            104,
+            101,
+            108,
+            108,
+            111,
+            58,
+            65,
+            66,
+            67,
+            0,
+            255
+          ],
+          "empty": [
+            122,
+            51,
+            45,
+            104,
+            101,
+            108,
+            108,
+            111,
+            58
+          ]
+        },
+        "mode": "success"
+      },
+      "component": "hello",
+      "kind": "component-contract-validated"
+    },
+    {
+      "at": "2026-12-04T04:25:08.390Z",
+      "cli": {
+        "exit_code": 134,
+        "invocation": "probe([65,66,67,0,255])",
+        "matched_fragments": [
+          "unreachable",
+          "trap"
+        ],
+        "mode": "trap"
+      },
+      "component": "trap",
+      "kind": "component-contract-validated"
+    },
+    {
+      "at": "2026-12-04T04:25:08.428Z",
+      "cli": {
+        "exit_code": 1,
+        "invocation": "probe([])",
+        "matched_fragments": [
+          "trigger-error",
+          "implementation"
+        ],
+        "mode": "missing-import"
+      },
+      "component": "host-import",
+      "kind": "component-contract-validated"
+    },
+    {
+      "at": "2026-12-04T04:25:08.430Z",
+      "components": [
+        "hello",
+        "trap",
+        "host-import"
+      ],
+      "directory": "/Users/wxl/Projects/pg-agent/v26/z3/component/artifacts",
+      "kind": "component-artifacts-written"
+    }
+  ],
+  "finished_at": "2026-12-04T04:25:08.430Z",
+  "metadata": {
+    "components": [
+      "hello",
+      "trap",
+      "host-import"
+    ],
+    "mode": "write"
+  },
+  "name": "z3-component-write",
+  "pass": true,
+  "repo_root": "/Users/wxl/Projects/pg-agent",
+  "schema": "v26-z3-evidence-v1",
+  "sql": []
+}

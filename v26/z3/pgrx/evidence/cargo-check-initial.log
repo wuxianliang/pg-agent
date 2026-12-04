@@ -1,0 +1,63 @@
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim.c:15:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim-static-pg18.c:1:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys/include/pg18.h:14:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/funcapi.h:21:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/executor.h:17:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/execdesc.h:18:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/nodes/execnodes.h:32:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/tupconvert.h:20:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/tuptable.h:18:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/htup_details.h:21:
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/storage/bufpage.h:329:44: warning: unused parameter 'page' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   329 | PageValidateSpecialPointer(const PageData *page)
+warning: pgrx-pg-sys@0.19.1:       |                                            ^
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim.c:15:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim-static-pg18.c:1:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys/include/pg18.h:14:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/funcapi.h:21:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/executor.h:17:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/execdesc.h:18:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/nodes/execnodes.h:35:
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/lib/ilist.h:537:29: warning: unused parameter 'head' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   537 | dlist_next_node(dlist_head *head, dlist_node *node)
+warning: pgrx-pg-sys@0.19.1:       |                             ^
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/lib/ilist.h:547:29: warning: unused parameter 'head' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   547 | dlist_prev_node(dlist_head *head, dlist_node *node)
+warning: pgrx-pg-sys@0.19.1:       |                             ^
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/lib/ilist.h:1054:29: warning: unused parameter 'head' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:  1054 | slist_next_node(slist_head *head, slist_node *node)
+warning: pgrx-pg-sys@0.19.1:       |                             ^
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim.c:15:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim-static-pg18.c:1:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys/include/pg18.h:25:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/heapam.h:23:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/tableam.h:24:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/storage/read_stream.h:17:
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/storage/bufmgr.h:406:26: warning: unused parameter 'buffer' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   406 | BufferGetPageSize(Buffer buffer)
+warning: pgrx-pg-sys@0.19.1:       |                          ^
+warning: pgrx-pg-sys@0.19.1: 5 warnings generated.
+    Checking z3_pgrx v0.1.0 (/Users/wxl/Projects/pg-agent/v26/z3/pgrx)
+warning: use of deprecated method `wasmtime::component::TypedFunc::<Params, Return>::post_return`: no longer needs to be called; this function has no effect
+   --> src/lib.rs:172:15
+    |
+172 |         probe.post_return(&mut store)?;
+    |               ^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+error[E0308]: mismatched types
+   --> src/lib.rs:280:31
+    |
+275 | fn run_pgtry_probe<R: std::fmt::Display>(
+    |                    - expected this type parameter
+...
+280 |         .catch_others(|error| summarize_caught(&error))
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^ expected type parameter `R`, found `String`
+    |
+    = note: expected type parameter `R`
+                       found struct `std::string::String`
+
+For more information about this error, try `rustc --explain E0308`.
+warning: `z3_pgrx` (lib) generated 1 warning
+error: could not compile `z3_pgrx` (lib) due to 1 previous error; 1 warning emitted

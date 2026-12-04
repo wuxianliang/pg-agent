@@ -1,0 +1,46 @@
+{
+  "E2": {
+    "candidate_cargo_files": [],
+    "candidate_rust_source_files": [],
+    "cell": "E2",
+    "evidence_complete": true,
+    "fact": "the candidate extension translation unit is pure PostgreSQL C; there is no Rust panic/catch_unwind layer in extension code, so a Rust-vs-SQL error-boundary mechanism cell is structurally not applicable",
+    "implementation_evidence": {
+      "component_bytes_c": "/Users/wxl/Projects/pg-agent/v26/z3/c/component_bytes.c",
+      "makefile": "/Users/wxl/Projects/pg-agent/v26/z3/c/Makefile",
+      "z3_c_c": "/Users/wxl/Projects/pg-agent/v26/z3/c/z3_c.c"
+    },
+    "important_boundary": "libwasmtime underneath is Rust. This not-applicable state does not claim absence of Rust runtime behavior; component failures are observed through wasmtime_error_t text in P1/E3/P3/E4 evidence.",
+    "state": "not-applicable"
+  },
+  "artifacts": {
+    "/Users/wxl/Projects/pg-agent/v26/z3/c/Makefile": {
+      "bytes": 594,
+      "path": "/Users/wxl/Projects/pg-agent/v26/z3/c/Makefile",
+      "role": "e2-pure-c-makefile",
+      "sha256": "5955c3007fe120eddf0635d90cefad1376ae2c8fc37a19c3ef1ec92ef83d7e5c"
+    },
+    "/Users/wxl/Projects/pg-agent/v26/z3/c/z3_c.c": {
+      "bytes": 23754,
+      "path": "/Users/wxl/Projects/pg-agent/v26/z3/c/z3_c.c",
+      "role": "e2-pure-c-extension-source",
+      "sha256": "3b983b7e503ea45bb36a041d3aca0df6499ebe29a40780e5abaccdaedffda7f9"
+    }
+  },
+  "commands": [],
+  "created_at": "2026-12-04T08:01:36.046Z",
+  "events": [],
+  "finished_at": "2026-12-04T08:01:36.046Z",
+  "metadata": {
+    "candidate": "pure C + wasmtime-c-api",
+    "cell": "E2",
+    "postgresql_version": "18.4",
+    "wasmtime_c_api_version": "51.0.0",
+    "wasmtime_crate_skew_fact": "pgrx candidate lock uses wasmtime crate 44.0.0 while this candidate uses wasmtime-c-api 51.0.0"
+  },
+  "name": "z3-c-e2-layering",
+  "pass": true,
+  "repo_root": "/Users/wxl/Projects/pg-agent",
+  "schema": "v26-z3-evidence-v1",
+  "sql": []
+}

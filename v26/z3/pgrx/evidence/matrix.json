@@ -1,0 +1,422 @@
+{
+  "artifact_check": {
+    "artifacts": {
+      "z3-hello-component.wasm": {
+        "expected_bytes": 1215,
+        "expected_sha256": "657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87",
+        "local_match": true,
+        "local_sha256": "657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87",
+        "pass": true,
+        "shared_match": true,
+        "shared_sha256": "657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87"
+      },
+      "z3-host-import-component.wasm": {
+        "expected_bytes": 1339,
+        "expected_sha256": "cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5",
+        "local_match": true,
+        "local_sha256": "cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5",
+        "pass": true,
+        "shared_match": true,
+        "shared_sha256": "cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5"
+      },
+      "z3-trap-component.wasm": {
+        "expected_bytes": 1115,
+        "expected_sha256": "3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea",
+        "local_match": true,
+        "local_sha256": "3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea",
+        "pass": true,
+        "shared_match": true,
+        "shared_sha256": "3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea"
+      }
+    },
+    "manifest_sha256": "a7fbb4c18c9c4efad90a7641d9c98b8279f8c9f824b95c6a885622ce31b0c760",
+    "pass": true
+  },
+  "details_index": "evidence/z3-pgrx-evidence.json",
+  "followup_evidence": {
+    "locally_caught_host_import_panic": {
+      "controlled_error_to_extension_and_sql_success": true,
+      "exception": null,
+      "fresh_backend_validation": true,
+      "outer_sql_ok": true,
+      "residue_pass": true,
+      "rows": [
+        [
+          "host-call-error=component error: error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>: host Rust panic caught inside host callback and converted to host error: payload_type=TypeId(0xb98b1b7157a6417863eb502cd6cb5d6d) panic_message_extractable=true fuel_before=Some(1000000) fuel_after=None"
+        ]
+      ],
+      "same_backend_liveness": true,
+      "sqlstate": "",
+      "uncaught_contrast": {
+        "meaning": "uncaught host panic bypassed the typed-call error return path and became PostgreSQL XX000 at the SQL boundary",
+        "ok": false,
+        "same_backend_liveness": true,
+        "sqlstate": "XX000"
+      }
+    },
+    "macos_conservative_sequences": {
+      "all_conservative": {
+        "fresh_backend_validation": true,
+        "label": "p3-all-conservative-hello-then-trap",
+        "results": [
+          {
+            "connection_error_preview": "",
+            "error_preview": "",
+            "index": 0,
+            "ok": true,
+            "rows": [
+              [
+                "\\x7a332d68656c6c6f3a41"
+              ]
+            ],
+            "sqlstate": "",
+            "status": "PGRES_TUPLES_OK"
+          },
+          {
+            "connection_error_preview": "ERROR:  z3 conservative trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+            "error_preview": "ERROR:  z3 conservative trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+            "index": 1,
+            "ok": false,
+            "rows": [],
+            "sqlstate": "38000",
+            "status": "PGRES_FATAL_ERROR"
+          }
+        ],
+        "same_backend_liveness": true,
+        "statements": [
+          "select z3_probe_conservative(decode('41','hex'));",
+          "select z3_trap_probe_conservative(decode('41424300ff','hex'));"
+        ]
+      },
+      "all_conservative_controlled": true,
+      "all_default": {
+        "fresh_backend_validation": true,
+        "label": "p3-default-first-then-trap",
+        "results": [
+          {
+            "connection_error_preview": "",
+            "error_preview": "",
+            "index": 0,
+            "ok": true,
+            "rows": [
+              [
+                "\\x7a332d68656c6c6f3a41"
+              ]
+            ],
+            "sqlstate": "",
+            "status": "PGRES_TUPLES_OK"
+          },
+          {
+            "connection_error_preview": "ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+            "error_preview": "ERROR:  z3 trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+            "index": 1,
+            "ok": false,
+            "rows": [],
+            "sqlstate": "38000",
+            "status": "PGRES_FATAL_ERROR"
+          }
+        ],
+        "same_backend_liveness": true,
+        "statements": [
+          "select z3_probe(decode('41','hex'));",
+          "select z3_trap_probe(decode('41424300ff','hex'));"
+        ]
+      },
+      "all_default_controlled": true,
+      "conservative_trap_fresh": {
+        "fresh_backend_validation": true,
+        "label": "p3-conservative-trap-fresh",
+        "results": [
+          {
+            "connection_error_preview": "ERROR:  z3 conservative trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+            "error_preview": "ERROR:  z3 conservative trap component failed as controlled error: component error: error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+            "index": 0,
+            "ok": false,
+            "rows": [],
+            "sqlstate": "38000",
+            "status": "PGRES_FATAL_ERROR"
+          }
+        ],
+        "same_backend_liveness": true,
+        "statements": [
+          "select z3_trap_probe_conservative(decode('41424300ff','hex'));"
+        ]
+      },
+      "conservative_trap_fresh_controlled": true,
+      "mixed_conservative_then_default": {
+        "fresh_backend_validation": true,
+        "label": "p3-conservative-first-then-trap",
+        "results": [
+          {
+            "connection_error_preview": "",
+            "error_preview": "",
+            "index": 0,
+            "ok": true,
+            "rows": [
+              [
+                "\\x7a332d68656c6c6f3a41"
+              ]
+            ],
+            "sqlstate": "",
+            "status": "PGRES_TUPLES_OK"
+          },
+          {
+            "connection_error_preview": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.",
+            "error_preview": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.",
+            "index": 1,
+            "ok": false,
+            "rows": [],
+            "sqlstate": "",
+            "status": "PGRES_FATAL_ERROR"
+          }
+        ],
+        "same_backend_liveness": false,
+        "statements": [
+          "select z3_probe_conservative(decode('41','hex'));",
+          "select z3_trap_probe(decode('41424300ff','hex'));"
+        ]
+      },
+      "mixed_conservative_then_default_backend_lost": true,
+      "ordering_interpretation": "mixed conservative/default ordering crash reproduced; all-conservative and all-default sequences were controlled in this run"
+    },
+    "probe_execution_complete": true,
+    "protected_host_import_pg_error": {
+      "controlled_error_to_extension_and_sql_success": true,
+      "copied_message_present": true,
+      "copied_sqlstate_22012_present": true,
+      "copied_sqlstate_present": true,
+      "exception": null,
+      "fresh_backend_validation": true,
+      "nest_level_restored_text_present": true,
+      "outer_sql_ok": true,
+      "residue_pass": true,
+      "rows": [
+        [
+          "host-call-error=component error: error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>: protected PostgreSQL error converted inside host callback: caught kind=postgres-error level=ERROR sqlerrcode=ERRCODE_DIVISION_BY_ZERO sqlstate=22012 message=division by zero; before_nest=1; after_nest=1 fuel_before=Some(1000000) fuel_after=None"
+        ]
+      ],
+      "same_backend_liveness": true,
+      "sqlstate": ""
+    },
+    "schema": "v26-z3-pgrx-followup-evidence-v1",
+    "structured_trap_classification": {
+      "api_compile_evidence": "src/lib.rs uses wasmtime::Error::downcast_ref::<wasmtime::Trap>(), Error::root_cause().is::<wasmtime::Trap>(), and public wasmtime::Trap enum variants",
+      "epoch_interrupt_typed_call_structured": true,
+      "instantiation_out_of_fuel_budgets": [
+        "0",
+        "1"
+      ],
+      "out_of_fuel_instantiate_structured": true,
+      "out_of_fuel_typed_call_structured": true,
+      "probe_ok": true,
+      "rows": [
+        [
+          "unreachable: stage=typed-call error-returned=true downcast_trap=UnreachableCodeReached root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4> | wasm trap: wasm `unreachable` instruction executed; out-of-fuel-budget-0: stage=instantiate error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x19e - <unknown>!<wasm function 6> | wasm trap: all fuel consumed by WebAssembly; out-of-fuel-budget-1: stage=instantiate error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x19e - <unknown>!<wasm function 6> | wasm trap: all fuel consumed by WebAssembly; out-of-fuel-budget-10: stage=typed-call error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:     0xac - <unknown>!ensure_memory\n    1:     0xf8 - <unknown>!alloc\n    2:    0x13f - <unknown>!<wasm function 3> | wasm trap: all fuel consumed by WebAssembly; out-of-fuel-budget-50: stage=typed-call error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x106 - <unknown>!copy\n    1:    0x151 - <unknown>!<wasm function 3> | wasm trap: all fuel consumed by WebAssembly; out-of-fuel-budget-100: stage=typed-call error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:     0xda - <unknown>!alloc\n    1:    0x16e - <unknown>!<wasm function 4> | wasm trap: all fuel consumed by WebAssembly; out-of-fuel-budget-200: stage=typed-call error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x10a - <unknown>!copy\n    1:    0x179 - <unknown>!<wasm function 4> | wasm trap: all fuel consumed by WebAssembly; out-of-fuel-budget-300: stage=typed-call error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x10a - <unknown>!copy\n    1:    0x179 - <unknown>!<wasm function 4> | wasm trap: all fuel consumed by WebAssembly; out-of-fuel-budget-398: stage=typed-call error-returned=true downcast_trap=OutOfFuel root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x10a - <unknown>!copy\n    1:    0x184 - <unknown>!<wasm function 4> | wasm trap: all fuel consumed by WebAssembly; epoch-interrupt: stage=typed-call error-returned=true downcast_trap=Interrupt root_cause_is_trap=true chain_depth=2 chain_preview=error while executing at wasm backtrace:\n    0:    0x131 - <unknown>!<wasm function 3> | wasm trap: interrupt"
+        ]
+      ],
+      "string_matching_not_needed_for_variants": true,
+      "typed_out_of_fuel_budgets": [
+        "10",
+        "50",
+        "100",
+        "200",
+        "300",
+        "398"
+      ],
+      "unreachable_typed_call_structured": true
+    }
+  },
+  "gate_inconsistencies": [],
+  "infrastructure_error": null,
+  "matrix": {
+    "E1": {
+      "raw_output": [
+        [
+          "raw-pgsys-spi=>kind=postgres-error level=ERROR sqlerrcode=ERRCODE_DIVISION_BY_ZERO sqlstate=22012 message=division by zero"
+        ]
+      ],
+      "raw_probe_backend_survived": true,
+      "raw_sqlstate_present": true,
+      "safe_output": [
+        [
+          "pgrx-spi-select=>kind=postgres-error level=ERROR sqlerrcode=ERRCODE_DIVISION_BY_ZERO sqlstate=22012 message=division by zero"
+        ]
+      ],
+      "spi_stack_warning_in_log": true,
+      "state": "pass",
+      "summary": "PgTryBuilder captures pgrx Spi division-by-zero as structured value; raw pg_sys probe is separate and intentionally leaves SPI-stack warnings"
+    },
+    "E2": {
+      "abort_negative_control": {
+        "connection_error_preview": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.",
+        "error_preview": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.",
+        "fresh_backend_validation": true,
+        "label": "e2-panic-abort-negative-control",
+        "ok": false,
+        "rows": [],
+        "same_backend_liveness": false,
+        "sqlstate": "",
+        "statement": "select z3_e2_panic();",
+        "status": "PGRES_FATAL_ERROR"
+      },
+      "catch_unwind": [
+        [
+          "catch_unwind caught panic payload_type=TypeId(0xb98b1b7157a6417863eb502cd6cb5d6d) panic_message_extractable=true"
+        ]
+      ],
+      "followup_locally_caught_host_panic": {
+        "controlled_error_to_extension_and_sql_success": true,
+        "exception": null,
+        "fresh_backend_validation": true,
+        "outer_sql_ok": true,
+        "residue_pass": true,
+        "rows": [
+          [
+            "host-call-error=component error: error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>: host Rust panic caught inside host callback and converted to host error: payload_type=TypeId(0xb98b1b7157a6417863eb502cd6cb5d6d) panic_message_extractable=true fuel_before=Some(1000000) fuel_after=None"
+          ]
+        ],
+        "same_backend_liveness": true,
+        "sqlstate": "",
+        "uncaught_contrast": {
+          "meaning": "uncaught host panic bypassed the typed-call error return path and became PostgreSQL XX000 at the SQL boundary",
+          "ok": false,
+          "same_backend_liveness": true,
+          "sqlstate": "XX000"
+        }
+      },
+      "host_panic_unwind": {
+        "connection_error_preview": "ERROR:  z3 deliberate Rust panic in host import",
+        "error_preview": "ERROR:  z3 deliberate Rust panic in host import",
+        "fresh_backend_validation": true,
+        "label": "e2-host-panic-unwind",
+        "ok": false,
+        "rows": [],
+        "same_backend_liveness": true,
+        "sqlstate": "XX000",
+        "statement": "select z3_e2_host_panic();",
+        "status": "PGRES_FATAL_ERROR"
+      },
+      "normal_panic": {
+        "error_preview": "ERROR:  z3 deliberate uncaught Rust panic at PostgreSQL callback boundary",
+        "liveness": true,
+        "ok": false,
+        "sqlstate": "XX000"
+      },
+      "state": "pass",
+      "summary": "panic=unwind normal and host-import panics become PostgreSQL ERRORs without backend loss in observed runs; panic=abort negative control built and was executed destructively"
+    },
+    "E3": {
+      "followup_protected_host_import_pg_error": {
+        "controlled_error_to_extension_and_sql_success": true,
+        "copied_message_present": true,
+        "copied_sqlstate_22012_present": true,
+        "copied_sqlstate_present": true,
+        "exception": null,
+        "fresh_backend_validation": true,
+        "nest_level_restored_text_present": true,
+        "outer_sql_ok": true,
+        "residue_pass": true,
+        "rows": [
+          [
+            "host-call-error=component error: error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>: protected PostgreSQL error converted inside host callback: caught kind=postgres-error level=ERROR sqlerrcode=ERRCODE_DIVISION_BY_ZERO sqlstate=22012 message=division by zero; before_nest=1; after_nest=1 fuel_before=Some(1000000) fuel_after=None"
+          ]
+        ],
+        "same_backend_liveness": true,
+        "sqlstate": ""
+      },
+      "natural_pgrx": {
+        "connection_error_preview": "ERROR:  division by zero",
+        "error_preview": "ERROR:  division by zero",
+        "fresh_backend_validation": true,
+        "label": "e3-natural-pgrx",
+        "ok": false,
+        "rows": [],
+        "same_backend_liveness": true,
+        "sqlstate": "22012",
+        "statement": "select z3_e3_host_error_natural();",
+        "status": "PGRES_FATAL_ERROR"
+      },
+      "primary_log_crash_evidence": true,
+      "raw_longjmp": {
+        "connection_error_preview": "ERROR:  z3 raw PostgreSQL error bypassing pgrx guard",
+        "error_preview": "ERROR:  z3 raw PostgreSQL error bypassing pgrx guard",
+        "fresh_backend_validation": true,
+        "label": "e3-raw-longjmp",
+        "ok": false,
+        "rows": [],
+        "same_backend_liveness": true,
+        "sqlstate": "38000",
+        "statement": "select z3_e3_longjmp();",
+        "status": "PGRES_FATAL_ERROR"
+      },
+      "raw_observed_no_crash": true,
+      "state": "pass",
+      "summary": "natural pgrx path converts PG error before siglongjmp crosses wasmtime frames; raw bypass reached PostgreSQL error recovery with one observed no-crash, which is not ABI-safety proof"
+    },
+    "E4": {
+      "checks": {
+        "deterministic_cycle": true,
+        "exactly_100_rounds": true,
+        "expected_classifications": true,
+        "final_liveness": true,
+        "memory_baseline_available": true,
+        "memory_final_available": true,
+        "memory_within_10_percent_integer_gate": true,
+        "per_round_liveness": true,
+        "residue_pass": true
+      },
+      "e4_log": {
+        "artifact": "v26/z3/pgrx/evidence/logs/e4-postgres.log",
+        "contains_crash_or_signal": false,
+        "contains_spi_stack_warning": false
+      },
+      "expected_mismatch_count": 0,
+      "liveness_failures": [],
+      "memory_delta": {
+        "abs_delta_percent": 0.0,
+        "delta_bytes": 0,
+        "within_strict_integer_10_percent": true
+      },
+      "state": "pass",
+      "summary": "100 deterministic mixed error/trap/cancel rounds with per-round SELECT 1, memory and residue gates"
+    },
+    "E5": {
+      "cancel_rethrow": {
+        "error_preview": "ERROR:  canceling statement due to statement timeout",
+        "liveness": true,
+        "ok": false,
+        "reset_ok": true,
+        "sqlstate": "57014"
+      },
+      "error_value": [
+        [
+          "caught kind=postgres-error level=ERROR sqlerrcode=ERRCODE_DIVISION_BY_ZERO sqlstate=22012 message=division by zero; before_nest=1; after_nest=1; debug=nest_level=1 is_subtransaction=false interrupt_pending=0"
+        ]
+      ],
+      "state": "pass",
+      "summary": "internal-subtransaction error-to-value prototype preserves sqlstate/message, rolls back/releases, restores nest level, and rethrows 57014 after cleanup"
+    },
+    "P1": {
+      "generated_sql_facts": {
+        "strict": true,
+        "tail_preview": "/* Vec < u8 > */ STRICT LANGUAGE c /* Rust */ AS 'MODULE_PATHNAME', 'z3_probe_wrapper'",
+        "volatility": "VOLATILE-or-default",
+        "z3_probe_statement_found": true
+      },
+      "null_behavior_rows": [
+        [
+          "t"
+        ]
+      ],
+      "probe_cases_pass": true,
+      "state": "pass",
+      "summary": "CREATE EXTENSION plus shared probe_cases exact-output contract; trap converts to controlled SQLSTATE 38000"
+    },
+    "P3": {
+      "inventory": "evidence/p3-api-inventory.json",
+      "state": "pass",
+      "summary": "wasmtime 44 component/fuel/epoch/ResourceLimiter/macOS axes compile; fuel/conservative runtime paths observed; crate 44 vs C API/CLI 51 skew recorded"
+    }
+  },
+  "schema": "v26-z3-pgrx-matrix-v1"
+}

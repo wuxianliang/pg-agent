@@ -1,0 +1,68 @@
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim.c:15:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim-static-pg18.c:1:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys/include/pg18.h:14:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/funcapi.h:21:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/executor.h:17:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/execdesc.h:18:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/nodes/execnodes.h:32:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/tupconvert.h:20:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/tuptable.h:18:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/htup_details.h:21:
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/storage/bufpage.h:329:44: warning: unused parameter 'page' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   329 | PageValidateSpecialPointer(const PageData *page)
+warning: pgrx-pg-sys@0.19.1:       |                                            ^
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim.c:15:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim-static-pg18.c:1:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys/include/pg18.h:14:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/funcapi.h:21:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/executor.h:17:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/executor/execdesc.h:18:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/nodes/execnodes.h:35:
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/lib/ilist.h:537:29: warning: unused parameter 'head' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   537 | dlist_next_node(dlist_head *head, dlist_node *node)
+warning: pgrx-pg-sys@0.19.1:       |                             ^
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/lib/ilist.h:547:29: warning: unused parameter 'head' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   547 | dlist_prev_node(dlist_head *head, dlist_node *node)
+warning: pgrx-pg-sys@0.19.1:       |                             ^
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/lib/ilist.h:1054:29: warning: unused parameter 'head' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:  1054 | slist_next_node(slist_head *head, slist_node *node)
+warning: pgrx-pg-sys@0.19.1:       |                             ^
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim.c:15:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/target/debug/build/pgrx-pg-sys-1c3d03367b67dc14/out/pgrx-cshim-static-pg18.c:1:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pg-agent/v26/z3/pgrx/vendor/pgrx-pg-sys/include/pg18.h:25:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/heapam.h:23:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/access/tableam.h:24:
+warning: pgrx-pg-sys@0.19.1: In file included from /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/storage/read_stream.h:17:
+warning: pgrx-pg-sys@0.19.1: /Users/wxl/Projects/pgembed/src/pgembed/pginstall/include/postgresql/server/storage/bufmgr.h:406:26: warning: unused parameter 'buffer' [-Wunused-parameter]
+warning: pgrx-pg-sys@0.19.1:   406 | BufferGetPageSize(Buffer buffer)
+warning: pgrx-pg-sys@0.19.1:       |                          ^
+warning: pgrx-pg-sys@0.19.1: 5 warnings generated.
+warning: fields `memory_growing_calls`, `table_growing_calls`, `instantiate_us`, and `call_us` are never read
+   --> src/lib.rs:99:5
+    |
+ 95 | struct InvokeOutcome {
+    |        ------------- fields in this struct
+...
+ 99 |     memory_growing_calls: usize,
+    |     ^^^^^^^^^^^^^^^^^^^^
+100 |     table_growing_calls: usize,
+    |     ^^^^^^^^^^^^^^^^^^^
+101 |     instantiate_us: u128,
+    |     ^^^^^^^^^^^^^^
+102 |     call_us: u128,
+    |     ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: creating a shared reference to mutable static
+   --> src/lib.rs:423:13
+    |
+423 |             pg_sys::InterruptPending
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: `z3_pgrx` (lib) generated 2 warnings
+    Finished `dev` profile [optimized + debuginfo] target(s) in 0.07s

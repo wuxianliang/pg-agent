@@ -1,0 +1,422 @@
+2026-12-04 16:01:27.885 CST [62575] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 16:01:27.885 CST [62575] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-z3-c-e4-fzegg2ot/sock/.s.PGSQL.58847"
+2026-12-04 16:01:27.888 CST [62582] LOG:  database system was shut down at 2026-12-04 16:01:27 CST
+2026-12-04 16:01:27.889 CST [62575] LOG:  database system is ready to accept connections
+2026-12-04 16:01:28.003 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.003 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.004 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.004 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.004 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.036 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.036 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.037 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.037 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.038 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.038 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.038 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.069 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.069 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.069 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.069 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.070 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.070 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.070 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.101 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.101 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.101 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.101 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.104 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.104 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.104 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.134 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.134 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.135 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.135 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.136 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.136 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.136 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.167 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.167 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.167 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.167 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.168 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.168 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.168 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.199 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.199 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.199 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.199 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.200 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.200 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.200 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.230 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.230 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.231 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.231 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.232 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.232 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.232 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.263 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.263 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.263 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.263 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.264 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.264 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.264 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.294 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.294 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.295 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.295 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.296 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.296 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.296 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.326 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.326 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.327 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.327 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.328 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.328 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.328 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.358 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.358 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.358 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.358 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.359 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.359 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.359 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.390 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.390 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.390 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.390 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.391 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.391 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.391 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.421 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.421 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.421 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.421 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.423 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.423 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.423 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.453 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.453 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.453 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.453 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.455 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.455 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.455 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.485 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.485 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.485 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.485 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.486 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.486 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.486 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.517 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.517 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.517 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.517 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.519 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.519 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.519 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.549 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.549 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.550 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.550 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.551 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.551 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.551 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.581 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.581 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.581 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.581 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.583 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.583 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.583 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.613 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.613 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.614 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.614 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.615 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.615 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.615 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.646 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.646 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.646 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.646 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.647 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.647 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.647 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.677 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.677 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.678 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.678 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.679 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.679 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.679 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.709 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.709 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.709 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.709 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.711 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.711 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.711 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.741 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.741 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.741 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.741 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.742 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.742 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.742 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.772 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.772 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.773 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.773 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.774 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.774 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.774 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.804 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.804 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.805 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.805 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.806 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.806 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.806 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.836 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.836 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.836 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.836 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.837 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.837 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.837 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.867 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.867 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.867 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.867 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.868 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.868 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.868 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.899 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.899 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.899 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.899 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.900 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.900 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.900 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.930 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.930 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.930 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.930 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.932 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.932 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.932 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.962 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.962 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.962 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.962 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.963 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.963 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.963 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:28.993 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:28.993 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:28.994 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:28.994 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:28.994 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:28.994 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:28.994 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:29.025 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:29.025 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:29.025 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:29.025 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:29.026 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:29.026 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:29.026 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:29.057 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:29.057 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:29.057 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:29.057 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:29.058 CST [62599] ERROR:  z3_trap_probe failed at component-call
+2026-12-04 16:01:29.058 CST [62599] DETAIL:  error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>
+	
+	Caused by:
+	    wasm trap: wasm `unreachable` instruction executed
+	
+2026-12-04 16:01:29.058 CST [62599] STATEMENT:  SELECT z3_trap_probe(decode('41424300ff','hex'));
+2026-12-04 16:01:29.088 CST [62599] ERROR:  canceling statement due to statement timeout
+2026-12-04 16:01:29.088 CST [62599] STATEMENT:  SELECT z3_cancel_probe();
+2026-12-04 16:01:29.089 CST [62599] ERROR:  z3 deliberate ordinary SQL ERROR for mixed E4 rounds
+2026-12-04 16:01:29.089 CST [62599] STATEMENT:  SELECT z3_error_probe();
+2026-12-04 16:01:29.096 CST [62575] LOG:  received fast shutdown request
+2026-12-04 16:01:29.096 CST [62575] LOG:  aborting any active transactions
+2026-12-04 16:01:29.097 CST [62599] FATAL:  terminating connection due to administrator command
+2026-12-04 16:01:29.098 CST [62575] LOG:  background worker "logical replication launcher" (PID 62585) exited with exit code 1
+2026-12-04 16:01:29.098 CST [62580] LOG:  shutting down
+2026-12-04 16:01:29.098 CST [62580] LOG:  checkpoint starting: shutdown immediate
+2026-12-04 16:01:29.099 CST [62580] LOG:  checkpoint complete: wrote 26 buffers (0.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=19, longest=0.001 s, average=0.001 s; distance=134 kB, estimate=134 kB; lsn=0/17317C8, redo lsn=0/17317C8
+2026-12-04 16:01:29.102 CST [62575] LOG:  database system is shut down
