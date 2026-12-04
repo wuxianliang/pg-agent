@@ -1,0 +1,463 @@
+{
+  "artifact_hashes": {
+    "artifacts/z4-exit-pid35317-boot1796396432.jsonl": {
+      "bytes": 362,
+      "sha256": "086701ff8a106482c5c6820a2ae412d101cb06c32522d6e5e731832f7eee413d"
+    },
+    "artifacts/z4-exit-pid35324-boot1796396432.jsonl": {
+      "bytes": 362,
+      "sha256": "53e1fcceb40f7dde12e7a871c7ef1d73669ae42924bc395205b5d60a0a933356"
+    },
+    "postgres.log": {
+      "bytes": 967,
+      "sha256": "4c72d1c43a31d5f15274769005c935f935407ed891ba5c20f378ae545ba76f47"
+    }
+  },
+  "backend_identity": {},
+  "case_id": "S2-HOST-CANCEL",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2-host-cancel",
+    "mandatory": true,
+    "mandatory_class": "m2-required",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": false,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": false,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:00:33.580Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "host_import": "z4-cancel"
+  },
+  "observed_outcome": "controlled-error",
+  "physical_outcome_facts": {
+    "cluster_facts": {
+      "main": {
+        "exit_events": [
+          {
+            "boot": 1796396432,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 35317,
+            "unix_ms": 1796396432798
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396432798
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396432798
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "joined": false,
+            "reason": "no_ticker",
+            "unix_ms": 1796396432798
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396432798
+          },
+          {
+            "boot": 1796396432,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 35324,
+            "unix_ms": 1796396432955
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396432955
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396432955
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "joined": false,
+            "reason": "no_ticker",
+            "unix_ms": 1796396432955
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396432955
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [
+              {
+                "boot": 1796396432,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 35317,
+                "unix_ms": 1796396432798
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396432798
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396432798
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "joined": false,
+                "reason": "no_ticker",
+                "unix_ms": 1796396432798
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396432798
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2-host-cancel/artifacts/z4-exit-pid35317-boot1796396432.jsonl",
+            "sha256": "086701ff8a106482c5c6820a2ae412d101cb06c32522d6e5e731832f7eee413d"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396432,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 35324,
+                "unix_ms": 1796396432955
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396432955
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396432955
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "joined": false,
+                "reason": "no_ticker",
+                "unix_ms": 1796396432955
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396432955
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2-host-cancel/artifacts/z4-exit-pid35324-boot1796396432.jsonl",
+            "sha256": "53e1fcceb40f7dde12e7a871c7ef1d73669ae42924bc395205b5d60a0a933356"
+          }
+        ],
+        "log_scan": {
+          "bytes": 967,
+          "pass": true,
+          "sha256": "4c72d1c43a31d5f15274769005c935f935407ed891ba5c20f378ae545ba76f47",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:00:32.569 CST [35306] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:00:32.569 CST [35306] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-l09jtqkc/sock/.s.PGSQL.52805\"\n2026-12-04 23:00:32.572 CST [35312] LOG:  database system was shut down at 2026-12-04 23:00:32 CST\n2026-12-04 23:00:32.573 CST [35306] LOG:  database system is ready to accept connections\n2026-12-04 23:00:32.798 CST [35317] ERROR:  z4 query_canceled_host_import converted at outer SQL boundary; class_tag=query_canceled_host_import\n2026-12-04 23:00:32.798 CST [35317] STATEMENT:  select z4_host_import_cancel_probe();\n2026-12-04 23:00:32.955 CST [35324] ERROR:  z4 query_canceled_host_import converted at outer SQL boundary; class_tag=query_canceled_host_import\n2026-12-04 23:00:32.955 CST [35324] STATEMENT:  select z4_host_import_cancel_probe();\n",
+        "postgres_log_range": {
+          "bytes": 967,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2-host-cancel/postgres.log",
+          "sha256": "4c72d1c43a31d5f15274769005c935f935407ed891ba5c20f378ae545ba76f47"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-l09jtqkc/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-l09jtqkc/data",
+          "port": 52805,
+          "postmaster_pid": 35306,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-l09jtqkc/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-l09jtqkc/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "pg_cancel": {
+      "boundary": {
+        "cancel_observed_after_request_ns": 1067000,
+        "cancel_observed_at_ns": 1796396432797994000,
+        "cancel_precedes_trap": true,
+        "cancel_requested_at_ns": 1796396432796927000,
+        "class_tag": "query_canceled_host_import",
+        "epoch_at_trap": null,
+        "fuel_before": null,
+        "fuel_remaining": null,
+        "guest_output_after_interruption": false,
+        "host_error_message": "error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>: query_canceled_host_import caught cancel=true kind=postgres-error level=ERROR sqlerrcode=ERRCODE_QUERY_CANCELED message=canceling statement due to user request; before_nest=1; after_nest=1",
+        "ordering_source": "protected host cancel conversion plus observer timeout/cancel timestamp merged by harness",
+        "probe_label": "host_import_cancel",
+        "schema": "v26-z4-boundary-receipt-v1",
+        "sqlstate": "57014",
+        "trap_observed_at_ns": null,
+        "typed_call_returned_error": true,
+        "typed_trap": null
+      },
+      "cancel_requested_at_ns": 1796396432796927000,
+      "cancel_result": [
+        [
+          "true"
+        ]
+      ],
+      "drop_events": [
+        {
+          "dropped_at_ns": 1796396432797910000,
+          "label": "inner_protected_pg_section_boundary"
+        },
+        {
+          "dropped_at_ns": 1796396432797911000,
+          "label": "host_callback_entry_guard"
+        },
+        {
+          "dropped_at_ns": 1796396432797911000,
+          "label": "wasmtime_host_frame_boundary"
+        },
+        {
+          "dropped_at_ns": 1796396432797911000,
+          "label": "typed_call_caller_boundary"
+        }
+      ],
+      "drop_order_ok": true,
+      "fact": {
+        "connection_error": "ERROR:  z4 query_canceled_host_import converted at outer SQL boundary; class_tag=query_canceled_host_import",
+        "done": true,
+        "duration_ms": 115.121,
+        "ended_ns": 1796396432798107000,
+        "error": "ERROR:  z4 query_canceled_host_import converted at outer SQL boundary; class_tag=query_canceled_host_import",
+        "followups": {
+          "boundary": {
+            "duration_ms": 0.08,
+            "error": "",
+            "ok": true,
+            "rows": [
+              [
+                "{\"schema\":\"v26-z4-boundary-receipt-v1\",\"probe_label\":\"host_import_cancel\",\"cancel_requested_at_ns\":null,\"cancel_observed_at_ns\":1796396432797994000,\"typed_trap\":null,\"trap_observed_at_ns\":null,\"fuel_before\":null,\"fuel_remaining\":null,\"epoch_at_trap\":null,\"sqlstate\":\"57014\",\"class_tag\":\"query_canceled_host_import\",\"ordering_source\":\"protected host cancel conversion plus observer timeout/cancel timestamp merged by harness\",\"typed_call_returned_error\":true,\"guest_output_after_interruption\":false,\"host_error_message\":\"error while executing at wasm backtrace:\\n    0:    0x18a - <unknown>!<wasm function 5>: query_canceled_host_import caught cancel=true kind=postgres-error level=ERROR sqlerrcode=ERRCODE_QUERY_CANCELED message=canceling statement due to user request; before_nest=1; after_nest=1\"}"
+              ]
+            ],
+            "sqlstate": ""
+          },
+          "drops": {
+            "duration_ms": 0.044,
+            "error": "",
+            "ok": true,
+            "rows": [
+              [
+                "[{\"label\":\"inner_protected_pg_section_boundary\",\"dropped_at_ns\":1796396432797910000},{\"label\":\"host_callback_entry_guard\",\"dropped_at_ns\":1796396432797911000},{\"label\":\"wasmtime_host_frame_boundary\",\"dropped_at_ns\":1796396432797911000},{\"label\":\"typed_call_caller_boundary\",\"dropped_at_ns\":1796396432797911000}]"
+              ]
+            ],
+            "sqlstate": ""
+          },
+          "select1": {
+            "duration_ms": 0.022,
+            "error": "",
+            "ok": true,
+            "rows": [
+              [
+                "1"
+              ]
+            ],
+            "sqlstate": ""
+          }
+        },
+        "infrastructure_exception": null,
+        "label": "host-cancel-pg",
+        "ok": false,
+        "pid": 35317,
+        "rows": [],
+        "sqlstate": "57014",
+        "started_ns": 1796396432682977000
+      },
+      "ok": true,
+      "status": "completed",
+      "termination_after_cancel_ns": 1180000
+    },
+    "statement_timeout": {
+      "boundary": {
+        "cancel_observed_at_ns": 1796396432955333000,
+        "cancel_requested_at_ns": null,
+        "class_tag": "query_canceled_host_import",
+        "epoch_at_trap": null,
+        "fuel_before": null,
+        "fuel_remaining": null,
+        "guest_output_after_interruption": false,
+        "host_error_message": "error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>: query_canceled_host_import caught cancel=true kind=postgres-error level=ERROR sqlerrcode=ERRCODE_QUERY_CANCELED message=canceling statement due to statement timeout; before_nest=1; after_nest=1",
+        "ordering_source": "protected host cancel conversion plus observer timeout/cancel timestamp merged by harness",
+        "probe_label": "host_import_cancel",
+        "schema": "v26-z4-boundary-receipt-v1",
+        "sqlstate": "57014",
+        "trap_observed_at_ns": null,
+        "typed_call_returned_error": true,
+        "typed_trap": null
+      },
+      "cancel_requested_at_ns": null,
+      "cancel_result": null,
+      "drop_events": [
+        {
+          "dropped_at_ns": 1796396432955288000,
+          "label": "inner_protected_pg_section_boundary"
+        },
+        {
+          "dropped_at_ns": 1796396432955289000,
+          "label": "host_callback_entry_guard"
+        },
+        {
+          "dropped_at_ns": 1796396432955289000,
+          "label": "wasmtime_host_frame_boundary"
+        },
+        {
+          "dropped_at_ns": 1796396432955289000,
+          "label": "typed_call_caller_boundary"
+        }
+      ],
+      "drop_order_ok": true,
+      "fact": {
+        "connection_error": "ERROR:  z4 query_canceled_host_import converted at outer SQL boundary; class_tag=query_canceled_host_import",
+        "done": true,
+        "duration_ms": 154.344,
+        "ended_ns": 1796396432955483000,
+        "error": "ERROR:  z4 query_canceled_host_import converted at outer SQL boundary; class_tag=query_canceled_host_import",
+        "followups": {
+          "boundary": {
+            "duration_ms": 0.113,
+            "error": "",
+            "ok": true,
+            "rows": [
+              [
+                "{\"schema\":\"v26-z4-boundary-receipt-v1\",\"probe_label\":\"host_import_cancel\",\"cancel_requested_at_ns\":null,\"cancel_observed_at_ns\":1796396432955333000,\"typed_trap\":null,\"trap_observed_at_ns\":null,\"fuel_before\":null,\"fuel_remaining\":null,\"epoch_at_trap\":null,\"sqlstate\":\"57014\",\"class_tag\":\"query_canceled_host_import\",\"ordering_source\":\"protected host cancel conversion plus observer timeout/cancel timestamp merged by harness\",\"typed_call_returned_error\":true,\"guest_output_after_interruption\":false,\"host_error_message\":\"error while executing at wasm backtrace:\\n    0:    0x18a - <unknown>!<wasm function 5>: query_canceled_host_import caught cancel=true kind=postgres-error level=ERROR sqlerrcode=ERRCODE_QUERY_CANCELED message=canceling statement due to statement timeout; before_nest=1; after_nest=1\"}"
+              ]
+            ],
+            "sqlstate": ""
+          },
+          "drops": {
+            "duration_ms": 0.046,
+            "error": "",
+            "ok": true,
+            "rows": [
+              [
+                "[{\"label\":\"inner_protected_pg_section_boundary\",\"dropped_at_ns\":1796396432955288000},{\"label\":\"host_callback_entry_guard\",\"dropped_at_ns\":1796396432955289000},{\"label\":\"wasmtime_host_frame_boundary\",\"dropped_at_ns\":1796396432955289000},{\"label\":\"typed_call_caller_boundary\",\"dropped_at_ns\":1796396432955289000}]"
+              ]
+            ],
+            "sqlstate": ""
+          },
+          "select1": {
+            "duration_ms": 0.023,
+            "error": "",
+            "ok": true,
+            "rows": [
+              [
+                "1"
+              ]
+            ],
+            "sqlstate": ""
+          }
+        },
+        "infrastructure_exception": null,
+        "label": "host-cancel-timeout",
+        "ok": false,
+        "pid": 35324,
+        "rows": [],
+        "sqlstate": "57014",
+        "started_ns": 1796396432801123000
+      },
+      "ok": true,
+      "status": "completed",
+      "termination_after_cancel_ns": null
+    }
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "debug_xact_available": true,
+      "no_backend_xid": true,
+      "no_backend_xmin": true,
+      "no_locks": true,
+      "no_xact_start": true,
+      "prepared_xacts_zero": true,
+      "subxact_zero": true,
+      "target_idle": true
+    },
+    "limit": "PostgreSQL memory-context rows do not measure wasmtime/native malloc heap",
+    "pass": true,
+    "snapshot": {
+      "activity": {
+        "backend_type": "client backend",
+        "has_backend_xid": false,
+        "has_backend_xmin": false,
+        "has_xact_start": false,
+        "state": "idle",
+        "wait_event": "ClientRead",
+        "wait_event_type": "Client"
+      },
+      "checks": {
+        "debug_xact_available": true,
+        "no_backend_xid": true,
+        "no_backend_xmin": true,
+        "no_locks": true,
+        "no_xact_start": true,
+        "prepared_xacts_zero": true,
+        "target_idle": true
+      },
+      "debug": [
+        [
+          "nest_level=1 is_subtransaction=false interrupt_pending=0 query_cancel_pending=0"
+        ]
+      ],
+      "lock_count": 0,
+      "memory_row": [
+        "2222304",
+        "132",
+        "1285376"
+      ],
+      "pass": true,
+      "prepared_count": 0
+    },
+    "subxact": {
+      "error": "",
+      "ok": true,
+      "value": 0
+    }
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:00:31.824Z",
+  "state": "pass",
+  "state_reason": "pg_cancel and statement_timeout subcases terminated inside bound as SQLSTATE 57014 with all Drop sentinels in reverse order and cleanup completed",
+  "window_facts": {
+    "cancel_after_ms": 100,
+    "case_wall_ms": 1755.797,
+    "statement_timeout_ms": 150,
+    "termination_bound_ms": 2000
+  }
+}

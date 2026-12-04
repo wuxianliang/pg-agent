@@ -1,0 +1,197 @@
+{
+  "artifact_hashes": {
+    "postgres.log": {
+      "bytes": 1991,
+      "sha256": "9630723d2bd575c7efc9d34f74562d9c89dbbab87ead76d7f923b961e204a1cd"
+    }
+  },
+  "backend_identity": {
+    "pid": 50577
+  },
+  "case_id": "HAZ-MIX-M0S0-THEN-M1S1",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/haz-mix-m0s0-then-m1s1",
+    "mandatory": true,
+    "mandatory_class": "hazard-required",
+    "result_semantics": "capture-only"
+  },
+  "config_echo": {
+    "first_engine": {
+      "async_feature_compiled": false,
+      "async_support_effective": false,
+      "compiler": "cranelift",
+      "component_model": true,
+      "consume_fuel": true,
+      "crate_features": [
+        "runtime",
+        "cranelift",
+        "component-model"
+      ],
+      "default_features": false,
+      "epoch_interruption": false,
+      "macos_use_mach_ports": false,
+      "max_wasm_stack_bytes": 524288,
+      "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+      "panic_profile": "unwind",
+      "parallel_compilation_effective": false,
+      "parallel_compilation_feature_compiled": false,
+      "signals_based_traps": false,
+      "store_limits": {
+        "instances": 16,
+        "memories": 16,
+        "memory_bytes": 536870912,
+        "tables": 16,
+        "trap_on_grow_failure": true
+      }
+    },
+    "mixed_configuration": true,
+    "note": "Top-level scalar booleans are intentionally absent for mixed rows; consumers must use first_engine and second_engine explicitly.",
+    "second_engine": {
+      "async_feature_compiled": false,
+      "async_support_effective": false,
+      "compiler": "cranelift",
+      "component_model": true,
+      "consume_fuel": true,
+      "crate_features": [
+        "runtime",
+        "cranelift",
+        "component-model"
+      ],
+      "default_features": false,
+      "epoch_interruption": false,
+      "macos_use_mach_ports": true,
+      "max_wasm_stack_bytes": 524288,
+      "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+      "panic_profile": "unwind",
+      "parallel_compilation_effective": false,
+      "parallel_compilation_feature_compiled": false,
+      "signals_based_traps": true,
+      "store_limits": {
+        "instances": 16,
+        "memories": 16,
+        "memory_bytes": 536870912,
+        "tables": 16,
+        "trap_on_grow_failure": true
+      }
+    }
+  },
+  "ended_at": "2026-12-04T15:11:07.246Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "hello": "mixed",
+    "trap": "mixed"
+  },
+  "observed_outcome": "backend-signal",
+  "physical_outcome_facts": {
+    "cluster_facts": {
+      "main": {
+        "exit_events": [],
+        "exit_files": [],
+        "log_scan": {
+          "bytes": 1991,
+          "pass": false,
+          "sha256": "9630723d2bd575c7efc9d34f74562d9c89dbbab87ead76d7f923b961e204a1cd",
+          "unexpected_markers": [
+            "signal 4"
+          ]
+        },
+        "log_text_tail": "2026-12-04 23:11:05.995 CST [50566] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:11:05.995 CST [50566] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-b6hilc7n/sock/.s.PGSQL.53021\"\n2026-12-04 23:11:05.998 CST [50572] LOG:  database system was shut down at 2026-12-04 23:11:05 CST\n2026-12-04 23:11:05.999 CST [50566] LOG:  database system is ready to accept connections\n2026-12-04 23:11:06.119 CST [50566] LOG:  client backend (PID 50577) was terminated by signal 4: Illegal instruction: 4\n2026-12-04 23:11:06.119 CST [50566] DETAIL:  Failed process was running: select z4_hazard_mixed_policy('HAZ-MIX-M0S0-THEN-M1S1',false,false,true,true);\n2026-12-04 23:11:06.119 CST [50566] LOG:  terminating any other active server processes\n2026-12-04 23:11:06.120 CST [50566] LOG:  all server processes terminated; reinitializing\n2026-12-04 23:11:06.123 CST [50581] LOG:  database system was interrupted; last known up at 2026-12-04 23:11:05 CST\n2026-12-04 23:11:06.140 CST [50581] LOG:  database system was not properly shut down; automatic recovery in progress\n2026-12-04 23:11:06.141 CST [50581] LOG:  redo starts at 0/170FC68\n2026-12-04 23:11:06.141 CST [50581] LOG:  invalid record length at 0/174E358: expected at least 24, got 0\n2026-12-04 23:11:06.141 CST [50581] LOG:  redo done at 0/174DCF8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s\n2026-12-04 23:11:06.142 CST [50582] LOG:  checkpoint starting: end-of-recovery immediate wait\n2026-12-04 23:11:06.144 CST [50582] LOG:  checkpoint complete: wrote 42 buffers (0.3%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=19, longest=0.001 s, average=0.001 s; distance=249 kB, estimate=249 kB; lsn=0/174E358, redo lsn=0/174E358\n2026-12-04 23:11:06.145 CST [50566] LOG:  database system is ready to accept connections\n",
+        "postgres_log_range": {
+          "bytes": 1991,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/haz-mix-m0s0-then-m1s1/postgres.log",
+          "sha256": "9630723d2bd575c7efc9d34f74562d9c89dbbab87ead76d7f923b961e204a1cd"
+        },
+        "restart_or_recovery_marker_count": 2,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-b6hilc7n/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-b6hilc7n/data",
+          "port": 53021,
+          "postmaster_pid": 50566,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-b6hilc7n/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-b6hilc7n/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "connection_or_signal_loss": true,
+    "first_engine": {
+      "async_feature_compiled": false,
+      "async_support_effective": false,
+      "compiler": "cranelift",
+      "component_model": true,
+      "consume_fuel": true,
+      "crate_features": [
+        "runtime",
+        "cranelift",
+        "component-model"
+      ],
+      "default_features": false,
+      "epoch_interruption": false,
+      "macos_use_mach_ports": false,
+      "max_wasm_stack_bytes": 524288,
+      "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+      "panic_profile": "unwind",
+      "parallel_compilation_effective": false,
+      "parallel_compilation_feature_compiled": false,
+      "signals_based_traps": false,
+      "store_limits": {
+        "instances": 16,
+        "memories": 16,
+        "memory_bytes": 536870912,
+        "tables": 16,
+        "trap_on_grow_failure": true
+      }
+    },
+    "fixed_conclusion": "mixed trap configurations are forbidden regardless of single-run physical outcome",
+    "fresh_validation": true,
+    "result_text": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.\n",
+    "second_engine": {
+      "async_feature_compiled": false,
+      "async_support_effective": false,
+      "compiler": "cranelift",
+      "component_model": true,
+      "consume_fuel": true,
+      "crate_features": [
+        "runtime",
+        "cranelift",
+        "component-model"
+      ],
+      "default_features": false,
+      "epoch_interruption": false,
+      "macos_use_mach_ports": true,
+      "max_wasm_stack_bytes": 524288,
+      "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+      "panic_profile": "unwind",
+      "parallel_compilation_effective": false,
+      "parallel_compilation_feature_compiled": false,
+      "signals_based_traps": true,
+      "store_limits": {
+        "instances": 16,
+        "memories": 16,
+        "memory_bytes": 536870912,
+        "tables": 16,
+        "trap_on_grow_failure": true
+      }
+    },
+    "sqlstate": ""
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "evidence_complete": true,
+      "fresh_backend_validation": true
+    },
+    "pass": true
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:11:05.255Z",
+  "state": "pass",
+  "state_reason": "mixed-policy hazard completely captured as backend-signal; non-reproduction is not permission to mix configurations",
+  "window_facts": {
+    "case_wall_ms": 1991.14
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "by_iteration_count": {
+    "10000": {
+      "consumed_fuel_distribution": {
+        "count": 12,
+        "iqr": 0,
+        "max": 320172,
+        "median": 320172.0,
+        "min": 320172,
+        "p90": 320172,
+        "q1": 320172,
+        "q3": 320172
+      },
+      "fuel_per_ns_rate_distribution": {
+        "count": 12,
+        "iqr": 0.48580090451240654,
+        "max": 6.267682007712938,
+        "median": 6.004878844043358,
+        "min": 5.469192531729899,
+        "p90": 6.267559314070942,
+        "q1": 5.696199829205807,
+        "q3": 6.182000733718214
+      },
+      "successful_rows": 12,
+      "wall_ns_distribution": {
+        "count": 12,
+        "iqr": 4375,
+        "max": 58541,
+        "median": 53333.0,
+        "min": 51083,
+        "p90": 58042,
+        "q1": 51208,
+        "q3": 55583
+      }
+    },
+    "100000": {
+      "consumed_fuel_distribution": {
+        "count": 12,
+        "iqr": 0,
+        "max": 3200172,
+        "median": 3200172.0,
+        "min": 3200172,
+        "p90": 3200172,
+        "q1": 3200172,
+        "q3": 3200172
+      },
+      "fuel_per_ns_rate_distribution": {
+        "count": 12,
+        "iqr": 0.15795185564293224,
+        "max": 6.9317905152209605,
+        "median": 6.6789079031175955,
+        "min": 6.639360995850622,
+        "p90": 6.86854525591468,
+        "q1": 6.649708051948052,
+        "q3": 6.807659907590984
+      },
+      "successful_rows": 12,
+      "wall_ns_distribution": {
+        "count": 12,
+        "iqr": 12958,
+        "max": 482000,
+        "median": 479146.0,
+        "min": 461666,
+        "p90": 481625,
+        "q1": 467500,
+        "q3": 480458
+      }
+    },
+    "1000000": {
+      "consumed_fuel_distribution": {
+        "count": 12,
+        "iqr": 0,
+        "max": 32000172,
+        "median": 32000172.0,
+        "min": 32000172,
+        "p90": 32000172,
+        "q1": 32000172,
+        "q3": 32000172
+      },
+      "fuel_per_ns_rate_distribution": {
+        "count": 12,
+        "iqr": 0.03602896794411947,
+        "max": 6.9784928368336825,
+        "median": 6.734342059411905,
+        "min": 6.711914233942933,
+        "p90": 6.924196040246673,
+        "q1": 6.728202475754948,
+        "q3": 6.764231443699067
+      },
+      "successful_rows": 12,
+      "wall_ns_distribution": {
+        "count": 12,
+        "iqr": 85708,
+        "max": 4767667,
+        "median": 4751791.5,
+        "min": 4585542,
+        "p90": 4757083,
+        "q1": 4670125,
+        "q3": 4755833
+      }
+    },
+    "3000000": {
+      "consumed_fuel_distribution": {
+        "count": 12,
+        "iqr": 0,
+        "max": 96000172,
+        "median": 96000172.0,
+        "min": 96000172,
+        "p90": 96000172,
+        "q1": 96000172,
+        "q3": 96000172
+      },
+      "fuel_per_ns_rate_distribution": {
+        "count": 12,
+        "iqr": 0.12145011048694254,
+        "max": 6.938580374780965,
+        "median": 6.8357815921422524,
+        "min": 6.722112700218818,
+        "p90": 6.889717423769898,
+        "q1": 6.763552408630559,
+        "q3": 6.885002519117502
+      },
+      "successful_rows": 12,
+      "wall_ns_distribution": {
+        "count": 12,
+        "iqr": 240792,
+        "max": 14281250,
+        "median": 14044000.0,
+        "min": 13835708,
+        "p90": 14269500,
+        "q1": 13935500,
+        "q3": 14176292
+      }
+    }
+  },
+  "fuel_ns_regression": {
+    "available": true,
+    "intercept_ns": 13829.431720405817,
+    "method_note": "empirical macOS arm64 scratch distribution only; not benchmark-grade and not a production wall-clock commitment",
+    "residual_abs_ns": {
+      "count": 48,
+      "iqr": 66533.51393730761,
+      "max": 235462.1498781778,
+      "median": 24964.826135180047,
+      "min": 431.80214853788493,
+      "p90": 135670.1498781778,
+      "q1": 5129.336184514592,
+      "q3": 71662.85012182221
+    },
+    "slope_ns_per_fuel": 0.14643037012639698
+  },
+  "method_text": "distribution-only empirical calibration on macOS arm64 scratch PostgreSQL/wasmtime; fuel bounds instruction count, wall-clock conversion is environment-specific and not a production SLA or guarantee"
+}

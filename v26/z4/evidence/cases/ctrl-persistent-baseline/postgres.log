@@ -1,0 +1,29 @@
+2026-12-04 23:09:54.231 CST [47947] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 23:09:54.232 CST [47947] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-3gsp4tt7/sock/.s.PGSQL.52969"
+2026-12-04 23:09:54.235 CST [47953] LOG:  database system was shut down at 2026-12-04 23:09:54 CST
+2026-12-04 23:09:54.236 CST [47947] LOG:  database system is ready to accept connections
+2026-12-04 23:09:54.362 CST [47958] ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 23:09:54.362 CST [47958] STATEMENT:  select z4_trap(decode('41424300ff','hex'));
+2026-12-04 23:09:54.363 CST [47958] ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_epoch trap=Interrupt
+2026-12-04 23:09:54.363 CST [47958] STATEMENT:  select z4_manual_epoch_spin(1);
+2026-12-04 23:09:54.363 CST [47958] ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 23:09:54.363 CST [47958] STATEMENT:  select z4_trap(decode('41424300ff','hex'));
+2026-12-04 23:09:54.363 CST [47958] ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_epoch trap=Interrupt
+2026-12-04 23:09:54.363 CST [47958] STATEMENT:  select z4_manual_epoch_spin(1);
+2026-12-04 23:09:54.364 CST [47958] ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 23:09:54.364 CST [47958] STATEMENT:  select z4_trap(decode('41424300ff','hex'));
+2026-12-04 23:09:54.364 CST [47958] ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_epoch trap=Interrupt
+2026-12-04 23:09:54.364 CST [47958] STATEMENT:  select z4_manual_epoch_spin(1);
+2026-12-04 23:09:54.364 CST [47958] ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 23:09:54.364 CST [47958] STATEMENT:  select z4_trap(decode('41424300ff','hex'));
+2026-12-04 23:09:54.364 CST [47958] ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_epoch trap=Interrupt
+2026-12-04 23:09:54.364 CST [47958] STATEMENT:  select z4_manual_epoch_spin(1);
+2026-12-04 23:09:54.364 CST [47958] ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 23:09:54.364 CST [47958] STATEMENT:  select z4_trap(decode('41424300ff','hex'));
+2026-12-04 23:09:54.365 CST [47958] ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_epoch trap=Interrupt
+2026-12-04 23:09:54.365 CST [47958] STATEMENT:  select z4_manual_epoch_spin(1);

@@ -1,0 +1,8 @@
+2026-12-04 23:10:33.660 CST [48901] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 23:10:33.661 CST [48901] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-83ixrufl/sock/.s.PGSQL.53011"
+2026-12-04 23:10:33.664 CST [48907] LOG:  database system was shut down at 2026-12-04 23:10:33 CST
+2026-12-04 23:10:33.665 CST [48901] LOG:  database system is ready to accept connections
+2026-12-04 23:10:33.885 CST [48912] ERROR:  z4 query_canceled_host_import converted at outer SQL boundary; class_tag=query_canceled_host_import
+2026-12-04 23:10:33.885 CST [48912] STATEMENT:  select z4_host_import_cancel_probe();
+2026-12-04 23:10:34.041 CST [48914] ERROR:  z4 query_canceled_host_import converted at outer SQL boundary; class_tag=query_canceled_host_import
+2026-12-04 23:10:34.041 CST [48914] STATEMENT:  select z4_host_import_cancel_probe();

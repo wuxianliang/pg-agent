@@ -1,0 +1,54 @@
+[package]
+name = "z4_epoch_probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[[bin]]
+name = "z4_s1_host_probe"
+path = "src/bin/z4_s1_host_probe.rs"
+
+[features]
+default = ["pg18"]
+pg18 = ["pgrx/pg18"]
+positive-control = []
+ticker-hazards = []
+
+[dependencies]
+bitflags = "=2.13.2"
+libc = "=0.2.186"
+pgrx = "=0.19.1"
+sha2 = "=0.10.9"
+wasmtime = { version = "=44.0.0", default-features = false, features = ["runtime", "cranelift", "component-model"] }
+
+[profile.dev]
+panic = "unwind"
+lto = false
+opt-level = 1
+codegen-units = 256
+
+[profile.release]
+panic = "unwind"
+lto = false
+opt-level = 3
+
+# Offline spike constraint copied from Z3: several required crate archives are
+# absent from the local cargo cache although their extracted registry sources
+# are present. These candidate-local vendor copies are spike reproducibility
+# plumbing, not production supply-chain design.
+[patch.crates-io]
+bitflags = { path = "vendor/bitflags" }
+convert_case = { path = "vendor/convert_case" }
+pgrx = { path = "vendor/pgrx" }
+pgrx-bindgen = { path = "vendor/pgrx-bindgen" }
+pgrx-macros = { path = "vendor/pgrx-macros" }
+pgrx-pg-config = { path = "vendor/pgrx-pg-config" }
+pgrx-pg-sys = { path = "vendor/pgrx-pg-sys" }
+pgrx-sql-entity-graph = { path = "vendor/pgrx-sql-entity-graph" }
+shlex = { path = "vendor/shlex" }
+toml = { path = "vendor/toml" }
+toml_datetime = { path = "vendor/toml_datetime" }
+uuid = { path = "vendor/uuid" }

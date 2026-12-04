@@ -1,0 +1,79 @@
+{
+  "artifact_hashes": {},
+  "backend_identity": {},
+  "case_id": "S1-NESTED-SHAPE",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s1-nested-shape",
+    "mandatory": false,
+    "mandatory_class": "optional-evidence-label",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": false,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": false,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:10:24.703Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "harness_inspection": "no wasm input"
+  },
+  "observed_outcome": "unclassified",
+  "physical_outcome_facts": {
+    "concurrent_nested_shape_present": false,
+    "design_citation": "case-registry S1-NESTED-SHAPE probe sequence explicitly permits not-applicable when no such shape exists and forbids weakening primary host-external S1",
+    "future_reentry_entry_points": {
+      "run_inner_reentry_spin": true,
+      "z4_future_reentry_probe": true
+    },
+    "inspected_files": {
+      "pgrx/src/lib.rs": "101b934134c0f679c75afa84105d9a2d184363a6ecd288a310a8aead038252a7"
+    },
+    "inspection_result": "the implemented Z4 harness contains only a synchronous serialized future-reentry simulation; no v26-supported concurrent nested guest-host-guest execution shape exists"
+  },
+  "postgres_log_range": {
+    "applicable": false,
+    "reason": "analysis-only row; no PostgreSQL runtime is started"
+  },
+  "residue_results": {
+    "checks": {
+      "does_not_weaken_s1": true,
+      "inspection_recorded": true
+    },
+    "pass": true
+  },
+  "scratch_identity": {
+    "applicable": false,
+    "reason": "analysis-only row; no PostgreSQL runtime is started"
+  },
+  "started_at": "2026-12-04T15:10:24.703Z",
+  "state": "not-applicable",
+  "state_reason": "structural non-applicability declared by the design itself: inspection confirms no v26-supported nested concurrent shape exists; this does not weaken primary host-external S1 evidence",
+  "window_facts": {
+    "case_wall_ms": 0.151
+  }
+}

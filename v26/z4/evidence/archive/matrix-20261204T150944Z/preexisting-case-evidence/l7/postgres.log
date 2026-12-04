@@ -1,0 +1,16 @@
+2026-12-04 22:57:52.128 CST [30281] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 22:57:52.128 CST [30281] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-n3vraf_4/sock/.s.PGSQL.52719"
+2026-12-04 22:57:52.131 CST [30287] LOG:  database system was shut down at 2026-12-04 22:57:52 CST
+2026-12-04 22:57:52.132 CST [30281] LOG:  database system is ready to accept connections
+2026-12-04 22:57:52.260 CST [30281] LOG:  received fast shutdown request
+2026-12-04 22:57:52.260 CST [30281] LOG:  aborting any active transactions
+2026-12-04 22:57:52.260 CST [30292] FATAL:  terminating connection due to administrator command
+2026-12-04 22:57:52.261 CST [30281] LOG:  background worker "logical replication launcher" (PID 30290) exited with exit code 1
+2026-12-04 22:57:52.262 CST [30285] LOG:  shutting down
+2026-12-04 22:57:52.262 CST [30285] LOG:  checkpoint starting: shutdown immediate
+2026-12-04 22:57:52.263 CST [30285] LOG:  checkpoint complete: wrote 42 buffers (0.3%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=19, longest=0.001 s, average=0.001 s; distance=249 kB, estimate=249 kB; lsn=0/174E358, redo lsn=0/174E358
+2026-12-04 22:57:52.265 CST [30281] LOG:  database system is shut down
+2026-12-04 22:57:52.381 CST [30294] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 22:57:52.382 CST [30294] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-n3vraf_4/sock/.s.PGSQL.52719"
+2026-12-04 22:57:52.384 CST [30300] LOG:  database system was shut down at 2026-12-04 22:57:52 CST
+2026-12-04 22:57:52.386 CST [30294] LOG:  database system is ready to accept connections

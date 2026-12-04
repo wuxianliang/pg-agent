@@ -1,0 +1,156 @@
+{
+  "artifact_hashes": {
+    "artifacts/s1-host-probe.json": {
+      "bytes": 1722,
+      "sha256": "72bfbb8a9a47a8e2fd5d1b268074b2318637cb19240bf0e810203cef35dbdd44"
+    }
+  },
+  "backend_identity": {},
+  "case_id": "S1",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s1",
+    "mandatory": true,
+    "mandatory_class": "m2-required",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": false,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": true,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:10:24.695Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "store_a_spin": "",
+    "store_b_spin": ""
+  },
+  "observed_outcome": "controlled-trap",
+  "physical_outcome_facts": {
+    "machine_artifact": {
+      "artifact_validation": {
+        "finite_sha256": "557d7ec474fe2912992bf58e498738f87e559d014f895c68c7d6156360675d1b",
+        "matched_frozen_digests": true,
+        "spin_sha256": "49368b5c69244c9f6fe7b2ea8789257010342eea87253ab4fae413fb8e0d6822"
+      },
+      "capture_complete": true,
+      "evidence_shape": "host-external-multi-store-same-engine",
+      "interpretation_boundary": "wasmtime primitive isolation evidence only; not PostgreSQL backend lifecycle, nested-shape, reentry, or in-backend-threaded-worker evidence",
+      "postgresql_contact": "none",
+      "postgresql_integration_evidence": false,
+      "schema": "v26-z4-s1-host-probe-v1",
+      "ticker": {
+        "interval_ms": 10,
+        "join_error": false,
+        "join_latency_ms": 0,
+        "signal_mask_rc": 0,
+        "ticks": 30
+      },
+      "wasmtime_config": {
+        "async_effective": false,
+        "compiler": "cranelift",
+        "consume_fuel": false,
+        "crate": "44.0.0",
+        "epoch_interruption": true,
+        "macos_use_mach_ports": false,
+        "max_wasm_stack_bytes": 524288,
+        "parallel_compilation_effective": false,
+        "signals_based_traps": false
+      },
+      "worker_a_finished_before_worker_b": true,
+      "worker_join_errors": [],
+      "workers": [
+        {
+          "deadline_ticks": 5,
+          "end_rel_ms": 75,
+          "end_unix_ms": 1796397024333,
+          "error_message": "error while executing at wasm backtrace:\n    0:    0x1b1 - <unknown>!<wasm function 5>: wasm trap: interrupt",
+          "input_bytes_hex": "",
+          "label": "worker_a",
+          "root_cause_is_trap": true,
+          "start_rel_ms": 0,
+          "start_unix_ms": 1796397024258,
+          "thread_id": "ThreadId(3)",
+          "trap_variant": "Interrupt"
+        },
+        {
+          "deadline_ticks": 30,
+          "end_rel_ms": 434,
+          "end_unix_ms": 1796397024693,
+          "error_message": "error while executing at wasm backtrace:\n    0:    0x1b1 - <unknown>!<wasm function 5>: wasm trap: interrupt",
+          "input_bytes_hex": "",
+          "label": "worker_b",
+          "root_cause_is_trap": true,
+          "start_rel_ms": 0,
+          "start_unix_ms": 1796397024258,
+          "thread_id": "ThreadId(4)",
+          "trap_variant": "Interrupt"
+        }
+      ]
+    },
+    "resource_model_recommendation": "per-Store epoch deadlines are selective at wasmtime primitive level in this host-external shape; this is not PostgreSQL integration proof",
+    "worker_predicates": {
+      "a_window": true,
+      "b_not_before_200ms": true,
+      "b_window": true,
+      "selective_order": true
+    }
+  },
+  "postgres_log_range": {
+    "applicable": false,
+    "reason": "host-external standalone row; no PostgreSQL cluster or backend exists"
+  },
+  "residue_results": {
+    "checks": {
+      "artifact_digests": true,
+      "no_postgresql_contact": true,
+      "ticker_joined": true,
+      "workers_joined": true
+    },
+    "pass": true
+  },
+  "scratch_identity": {
+    "applicable": false,
+    "reason": "host-external standalone row; no PostgreSQL cluster or backend exists"
+  },
+  "started_at": "2026-12-04T15:10:24.252Z",
+  "state": "pass",
+  "state_reason": "host-external same-Engine workers trapped selectively in their pre-registered per-Store deadline windows; artifact explicitly does not claim PostgreSQL integration evidence",
+  "window_facts": {
+    "a_end_rel_ms": 75,
+    "b_end_rel_ms": 434,
+    "case_wall_ms": 442.819,
+    "expected_a_ms": [
+      40,
+      150
+    ],
+    "expected_b_ms": [
+      250,
+      500
+    ],
+    "hard_cap_ms": 1000
+  }
+}

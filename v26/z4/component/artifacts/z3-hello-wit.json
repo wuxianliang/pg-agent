@@ -1,0 +1,43 @@
+{
+  "worlds": [
+    {
+      "name": "root",
+      "imports": {},
+      "exports": {
+        "probe": {
+          "function": {
+            "name": "probe",
+            "kind": "freestanding",
+            "params": [
+              {
+                "name": "input",
+                "type": 0
+              }
+            ],
+            "result": 0
+          }
+        }
+      },
+      "package": 0
+    }
+  ],
+  "interfaces": [],
+  "types": [
+    {
+      "name": null,
+      "kind": {
+        "list": "u8"
+      },
+      "owner": null
+    }
+  ],
+  "packages": [
+    {
+      "name": "root:component",
+      "interfaces": {},
+      "worlds": {
+        "root": 0
+      }
+    }
+  ]
+}

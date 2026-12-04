@@ -1,0 +1,526 @@
+{
+  "artifact_hashes": {
+    "artifacts/distribution-analysis.json": {
+      "bytes": 4096,
+      "sha256": "227eacedcbcbba7c061b7709515f58b1c4599d21fa4a6df8c5f6b8be6baa541b"
+    },
+    "artifacts/measurement-rows.json": {
+      "bytes": 29217,
+      "sha256": "5c4b0f6d73bb2a319ea8bd133fb9add058facebb67ec57213f0fe35c47440125"
+    },
+    "artifacts/z4-exit-pid48801-boot1796397028.jsonl": {
+      "bytes": 390,
+      "sha256": "027af59c64abf536e0126e12f2ac8adc60e8d37d849868b770483141b293c188"
+    },
+    "postgres.log": {
+      "bytes": 507,
+      "sha256": "d6b0b493b0c766de6922f91f66aad3a21aa2c8c2d1afac2213b6334828503ca0"
+    }
+  },
+  "backend_identity": {
+    "pid": 48801,
+    "select1": true
+  },
+  "case_id": "P3-EPOCH-COMPANION",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/p3-epoch-companion",
+    "mandatory": false,
+    "mandatory_class": "optional-calibration-control",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": true,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": true,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:10:29.740Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "iteration_levels": [
+      "1027000000000000",
+      "a086010000000000",
+      "40420f0000000000",
+      "c0c62d0000000000"
+    ],
+    "round_robin": "12 repetitions per level, round-robin"
+  },
+  "observed_outcome": "success",
+  "physical_outcome_facts": {
+    "analysis": {
+      "by_iteration_count": {
+        "10000": {
+          "consumed_fuel_distribution": {
+            "count": 12,
+            "iqr": 0,
+            "max": 320172,
+            "median": 320172.0,
+            "min": 320172,
+            "p90": 320172,
+            "q1": 320172,
+            "q3": 320172
+          },
+          "fuel_per_ns_rate_distribution": {
+            "count": 12,
+            "iqr": 0.48580090451240654,
+            "max": 6.267682007712938,
+            "median": 6.004878844043358,
+            "min": 5.469192531729899,
+            "p90": 6.267559314070942,
+            "q1": 5.696199829205807,
+            "q3": 6.182000733718214
+          },
+          "successful_rows": 12,
+          "wall_ns_distribution": {
+            "count": 12,
+            "iqr": 4375,
+            "max": 58541,
+            "median": 53333.0,
+            "min": 51083,
+            "p90": 58042,
+            "q1": 51208,
+            "q3": 55583
+          }
+        },
+        "100000": {
+          "consumed_fuel_distribution": {
+            "count": 12,
+            "iqr": 0,
+            "max": 3200172,
+            "median": 3200172.0,
+            "min": 3200172,
+            "p90": 3200172,
+            "q1": 3200172,
+            "q3": 3200172
+          },
+          "fuel_per_ns_rate_distribution": {
+            "count": 12,
+            "iqr": 0.15795185564293224,
+            "max": 6.9317905152209605,
+            "median": 6.6789079031175955,
+            "min": 6.639360995850622,
+            "p90": 6.86854525591468,
+            "q1": 6.649708051948052,
+            "q3": 6.807659907590984
+          },
+          "successful_rows": 12,
+          "wall_ns_distribution": {
+            "count": 12,
+            "iqr": 12958,
+            "max": 482000,
+            "median": 479146.0,
+            "min": 461666,
+            "p90": 481625,
+            "q1": 467500,
+            "q3": 480458
+          }
+        },
+        "1000000": {
+          "consumed_fuel_distribution": {
+            "count": 12,
+            "iqr": 0,
+            "max": 32000172,
+            "median": 32000172.0,
+            "min": 32000172,
+            "p90": 32000172,
+            "q1": 32000172,
+            "q3": 32000172
+          },
+          "fuel_per_ns_rate_distribution": {
+            "count": 12,
+            "iqr": 0.03602896794411947,
+            "max": 6.9784928368336825,
+            "median": 6.734342059411905,
+            "min": 6.711914233942933,
+            "p90": 6.924196040246673,
+            "q1": 6.728202475754948,
+            "q3": 6.764231443699067
+          },
+          "successful_rows": 12,
+          "wall_ns_distribution": {
+            "count": 12,
+            "iqr": 85708,
+            "max": 4767667,
+            "median": 4751791.5,
+            "min": 4585542,
+            "p90": 4757083,
+            "q1": 4670125,
+            "q3": 4755833
+          }
+        },
+        "3000000": {
+          "consumed_fuel_distribution": {
+            "count": 12,
+            "iqr": 0,
+            "max": 96000172,
+            "median": 96000172.0,
+            "min": 96000172,
+            "p90": 96000172,
+            "q1": 96000172,
+            "q3": 96000172
+          },
+          "fuel_per_ns_rate_distribution": {
+            "count": 12,
+            "iqr": 0.12145011048694254,
+            "max": 6.938580374780965,
+            "median": 6.8357815921422524,
+            "min": 6.722112700218818,
+            "p90": 6.889717423769898,
+            "q1": 6.763552408630559,
+            "q3": 6.885002519117502
+          },
+          "successful_rows": 12,
+          "wall_ns_distribution": {
+            "count": 12,
+            "iqr": 240792,
+            "max": 14281250,
+            "median": 14044000.0,
+            "min": 13835708,
+            "p90": 14269500,
+            "q1": 13935500,
+            "q3": 14176292
+          }
+        }
+      },
+      "fuel_ns_regression": {
+        "available": true,
+        "intercept_ns": 13829.431720405817,
+        "method_note": "empirical macOS arm64 scratch distribution only; not benchmark-grade and not a production wall-clock commitment",
+        "residual_abs_ns": {
+          "count": 48,
+          "iqr": 66533.51393730761,
+          "max": 235462.1498781778,
+          "median": 24964.826135180047,
+          "min": 431.80214853788493,
+          "p90": 135670.1498781778,
+          "q1": 5129.336184514592,
+          "q3": 71662.85012182221
+        },
+        "slope_ns_per_fuel": 0.14643037012639698
+      },
+      "method_text": "distribution-only empirical calibration on macOS arm64 scratch PostgreSQL/wasmtime; fuel bounds instruction count, wall-clock conversion is environment-specific and not a production SLA or guarantee"
+    },
+    "cluster_facts": {
+      "main": {
+        "exit_events": [
+          {
+            "boot": 1796397028,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 48801,
+            "unix_ms": 1796397029123
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796397029123
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796397029123
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 16,
+            "unix_ms": 1796397029123
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796397029123
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [
+              {
+                "boot": 1796397028,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 48801,
+                "unix_ms": 1796397029123
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796397029123
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796397029123
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 16,
+                "unix_ms": 1796397029123
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796397029123
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/p3-epoch-companion/artifacts/z4-exit-pid48801-boot1796397028.jsonl",
+            "sha256": "027af59c64abf536e0126e12f2ac8adc60e8d37d849868b770483141b293c188"
+          }
+        ],
+        "log_scan": {
+          "bytes": 507,
+          "pass": true,
+          "sha256": "d6b0b493b0c766de6922f91f66aad3a21aa2c8c2d1afac2213b6334828503ca0",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:10:28.759 CST [48790] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:10:28.759 CST [48790] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-e92lxy_8/sock/.s.PGSQL.53008\"\n2026-12-04 23:10:28.762 CST [48796] LOG:  database system was shut down at 2026-12-04 23:10:28 CST\n2026-12-04 23:10:28.763 CST [48790] LOG:  database system is ready to accept connections\n",
+        "postgres_log_range": {
+          "bytes": 507,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/p3-epoch-companion/postgres.log",
+          "sha256": "d6b0b493b0c766de6922f91f66aad3a21aa2c8c2d1afac2213b6334828503ca0"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-e92lxy_8/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-e92lxy_8/data",
+          "port": 53008,
+          "postmaster_pid": 48790,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-e92lxy_8/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-e92lxy_8/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "comparison": {
+      "compared_to_p3_result": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/p3/result.json",
+      "epoch_rows_wall_median_ns": {
+        "10000": {
+          "consumed_fuel_distribution": {
+            "count": 12,
+            "iqr": 0,
+            "max": 320172,
+            "median": 320172.0,
+            "min": 320172,
+            "p90": 320172,
+            "q1": 320172,
+            "q3": 320172
+          },
+          "fuel_per_ns_rate_distribution": {
+            "count": 12,
+            "iqr": 0.48580090451240654,
+            "max": 6.267682007712938,
+            "median": 6.004878844043358,
+            "min": 5.469192531729899,
+            "p90": 6.267559314070942,
+            "q1": 5.696199829205807,
+            "q3": 6.182000733718214
+          },
+          "successful_rows": 12,
+          "wall_ns_distribution": {
+            "count": 12,
+            "iqr": 4375,
+            "max": 58541,
+            "median": 53333.0,
+            "min": 51083,
+            "p90": 58042,
+            "q1": 51208,
+            "q3": 55583
+          }
+        },
+        "100000": {
+          "consumed_fuel_distribution": {
+            "count": 12,
+            "iqr": 0,
+            "max": 3200172,
+            "median": 3200172.0,
+            "min": 3200172,
+            "p90": 3200172,
+            "q1": 3200172,
+            "q3": 3200172
+          },
+          "fuel_per_ns_rate_distribution": {
+            "count": 12,
+            "iqr": 0.15795185564293224,
+            "max": 6.9317905152209605,
+            "median": 6.6789079031175955,
+            "min": 6.639360995850622,
+            "p90": 6.86854525591468,
+            "q1": 6.649708051948052,
+            "q3": 6.807659907590984
+          },
+          "successful_rows": 12,
+          "wall_ns_distribution": {
+            "count": 12,
+            "iqr": 12958,
+            "max": 482000,
+            "median": 479146.0,
+            "min": 461666,
+            "p90": 481625,
+            "q1": 467500,
+            "q3": 480458
+          }
+        },
+        "1000000": {
+          "consumed_fuel_distribution": {
+            "count": 12,
+            "iqr": 0,
+            "max": 32000172,
+            "median": 32000172.0,
+            "min": 32000172,
+            "p90": 32000172,
+            "q1": 32000172,
+            "q3": 32000172
+          },
+          "fuel_per_ns_rate_distribution": {
+            "count": 12,
+            "iqr": 0.03602896794411947,
+            "max": 6.9784928368336825,
+            "median": 6.734342059411905,
+            "min": 6.711914233942933,
+            "p90": 6.924196040246673,
+            "q1": 6.728202475754948,
+            "q3": 6.764231443699067
+          },
+          "successful_rows": 12,
+          "wall_ns_distribution": {
+            "count": 12,
+            "iqr": 85708,
+            "max": 4767667,
+            "median": 4751791.5,
+            "min": 4585542,
+            "p90": 4757083,
+            "q1": 4670125,
+            "q3": 4755833
+          }
+        },
+        "3000000": {
+          "consumed_fuel_distribution": {
+            "count": 12,
+            "iqr": 0,
+            "max": 96000172,
+            "median": 96000172.0,
+            "min": 96000172,
+            "p90": 96000172,
+            "q1": 96000172,
+            "q3": 96000172
+          },
+          "fuel_per_ns_rate_distribution": {
+            "count": 12,
+            "iqr": 0.12145011048694254,
+            "max": 6.938580374780965,
+            "median": 6.8357815921422524,
+            "min": 6.722112700218818,
+            "p90": 6.889717423769898,
+            "q1": 6.763552408630559,
+            "q3": 6.885002519117502
+          },
+          "successful_rows": 12,
+          "wall_ns_distribution": {
+            "count": 12,
+            "iqr": 240792,
+            "max": 14281250,
+            "median": 14044000.0,
+            "min": 13835708,
+            "p90": 14269500,
+            "q1": 13935500,
+            "q3": 14176292
+          }
+        }
+      },
+      "material_change_statement": "see per-level distributions; no performance significance is claimed",
+      "note": "descriptive comparison only, not benchmark-grade performance analysis",
+      "p3_state": "pass"
+    },
+    "host_load_caveat": "uncontrolled scratch host load; distribution-only evidence",
+    "successful_rows": 48
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "debug_xact_available": true,
+      "no_backend_xid": true,
+      "no_backend_xmin": true,
+      "no_locks": true,
+      "no_xact_start": true,
+      "prepared_xacts_zero": true,
+      "subxact_zero": true,
+      "target_idle": true
+    },
+    "limit": "PostgreSQL memory-context rows do not measure wasmtime/native malloc heap",
+    "pass": true,
+    "snapshot": {
+      "activity": {
+        "backend_type": "client backend",
+        "has_backend_xid": false,
+        "has_backend_xmin": false,
+        "has_xact_start": false,
+        "state": "idle",
+        "wait_event": "ClientRead",
+        "wait_event_type": "Client"
+      },
+      "checks": {
+        "debug_xact_available": true,
+        "no_backend_xid": true,
+        "no_backend_xmin": true,
+        "no_locks": true,
+        "no_xact_start": true,
+        "prepared_xacts_zero": true,
+        "target_idle": true
+      },
+      "debug": [
+        [
+          "nest_level=1 is_subtransaction=false interrupt_pending=0 query_cancel_pending=0"
+        ]
+      ],
+      "lock_count": 0,
+      "memory_row": [
+        "2222304",
+        "132",
+        "1285376"
+      ],
+      "pass": true,
+      "prepared_count": 0
+    },
+    "subxact": {
+      "error": "",
+      "ok": true,
+      "value": 0
+    }
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:10:28.040Z",
+  "state": "pass",
+  "state_reason": "48/48 epoch-companion rows captured with exact input/output contract and distribution-only method text",
+  "window_facts": {
+    "case_wall_ms": 1699.983,
+    "per_call_cap_ms": 2000,
+    "row_count": 48
+  }
+}

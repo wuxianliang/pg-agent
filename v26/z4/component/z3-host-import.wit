@@ -1,0 +1,6 @@
+package z3:host-probe@0.1.0;
+
+world hosted {
+    import trigger-error: func();
+    export probe: func(input: list<u8>) -> list<u8>;
+}

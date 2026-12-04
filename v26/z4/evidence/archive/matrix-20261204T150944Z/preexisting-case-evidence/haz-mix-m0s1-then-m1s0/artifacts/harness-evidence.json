@@ -1,0 +1,494 @@
+{
+  "artifacts": {
+    "v26/z4/evidence/cases/haz-mix-m0s1-then-m1s0/postgres.log": {
+      "bytes": 507,
+      "path": "v26/z4/evidence/cases/haz-mix-m0s1-then-m1s0/postgres.log",
+      "role": "scratch-postgres-log",
+      "sha256": "6bb223467bf821bdb4211940e103bd4ed974244b019ff88078d7065eb362fb30"
+    }
+  },
+  "case_result_preview": {
+    "case_id": "HAZ-MIX-M0S1-THEN-M1S0",
+    "observed_outcome": "controlled-trap",
+    "state": "pass",
+    "state_reason": "mixed-policy hazard completely captured as controlled-trap; non-reproduction is not permission to mix configurations"
+  },
+  "commands": [
+    {
+      "argv": [
+        "/bin/cp",
+        "-cR",
+        "/Users/wxl/Projects/pgembed/src/pgembed/pginstall",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 225.012,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 180
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin/pg_config",
+        "--bindir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 5.172,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 86,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin",
+      "stdout_sha256": "02859afb21c426f9dbce575ffa7de1145ce4cfcab8c8b54d784d0e93ae7c2b53",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin/pg_config",
+        "--libdir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.858,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 86,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/lib",
+      "stdout_sha256": "853e5d71650804da79b1780e60f568c68eab4c5e910ca7e9cad25597bfda583e",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin/pg_config",
+        "--pkglibdir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.565,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 97,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/lib/postgresql",
+      "stdout_sha256": "68c88e1b371a6d1a6981eda57bea796222047b19b73723c4fee283b45e98dec1",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin/pg_config",
+        "--sharedir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.601,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 99,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/share/postgresql",
+      "stdout_sha256": "75efa57afba2bd02377c15143134118f1894c590117bbdce89b7299984622e94",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin/pg_config",
+        "--includedir-server"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.247,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 108,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/include/postgresql/server",
+      "stdout_sha256": "810d586bf582b1ef0825fde794d811b11bac3cb3d45dc1e0cd33aafdefa35115",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin/pg_config",
+        "--pgxs"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.968,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 124,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/lib/postgresql/pgxs/src/makefiles/pgxs.mk",
+      "stdout_sha256": "4abe9ce037312bc2a45a66ed8037c6f5b4095acfd320e4f970caea4e5b2c9d0a",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin/postgres",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 13.487,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 27,
+      "stdout_preview": "postgres (PostgreSQL) 18.4",
+      "stdout_sha256": "a080a971a57f4d92d0e0e9f96bdc77f98f83c304fea7c652fa09569c543f5f48",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin/initdb",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 8.553,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 25,
+      "stdout_preview": "initdb (PostgreSQL) 18.4",
+      "stdout_sha256": "25131910074b082ba2ac55fa7fa84c8f0964bf24344874aa281722aef6e6bbe4",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin/psql",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 8.381,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 23,
+      "stdout_preview": "psql (PostgreSQL) 18.4",
+      "stdout_sha256": "0ccdb959c66ac8535653f7a39f77730442ce3ec1e5e6315d0e052cd164f00744",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin/pg_config",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.472,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 16,
+      "stdout_preview": "PostgreSQL 18.4",
+      "stdout_sha256": "c50f9be6d083cfeda16b39027e2ce4eb73b2a798d76d0ff4191836a9aeb40115",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin/initdb",
+        "-D",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/data",
+        "--no-locale",
+        "-E",
+        "UTF8",
+        "-U",
+        "postgres",
+        "--auth-local=trust"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 486.632,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 215,
+      "stderr_preview": "initdb: warning: enabling \"trust\" authentication for local connections initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.",
+      "stderr_sha256": "7de6bf66471df01568f905a7e72bcebf3c67f3a80f5aa491e738b5ca509a3196",
+      "stdout_bytes": 973,
+      "stdout_preview": "The files belonging to this database system will be owned by user \"wxl\". This user must also own the server process. The database cluster will be initialized with locale \"C\". The default text search configuration will be set to \"english\". Data page checksums are enabled. creating directory /var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/data ... ok creating subdirectories ... ok selecting dynamic shared memory implementation ... posix selecting default \"max_connections\" ... 100 …",
+      "stdout_sha256": "df6386a94200afcbcfc1227f535a935bd24370560bbc989732914a2b7a05a983",
+      "timed_out": false,
+      "timeout_seconds": 40
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin/pg_ctl",
+        "-w",
+        "-t",
+        "25",
+        "-D",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/data",
+        "-l",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/postgres.log",
+        "start"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 121.31,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 52,
+      "stdout_preview": "waiting for server to start.... done server started",
+      "stdout_sha256": "66afd0411ccc09366e99fdd99b85f21899c8d2d064f5835126859618802153ad",
+      "timed_out": false,
+      "timeout_seconds": 35
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin/pg_ctl",
+        "-w",
+        "-t",
+        "15",
+        "-D",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/data",
+        "-m",
+        "fast",
+        "stop"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 113.118,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 56,
+      "stdout_preview": "waiting for server to shut down.... done server stopped",
+      "stdout_sha256": "ca19178a35ab4153b75b494963b66ce8243e1b94c173107c87b44d09db23652d",
+      "timed_out": false,
+      "timeout_seconds": 25
+    }
+  ],
+  "created_at": "2026-12-04T15:03:18.412Z",
+  "events": [
+    {
+      "at": "2026-12-04T15:03:18.412Z",
+      "case_id": "HAZ-MIX-M0S1-THEN-M1S0",
+      "kind": "case-execution-started",
+      "probe_sequence": [
+        "in one fresh backend, first invoke fixed hello with exact first-engine booleans macos_use_mach_ports=false, signals_based_traps=true, epoch_interruption=false, consume_fuel=true",
+        "then invoke fixed trap with exact second-engine booleans macos_use_mach_ports=true, signals_based_traps=false, epoch_interruption=false, consume_fuel=true",
+        "record exact physical outcome: controlled trap SQLSTATE/class, connection loss, backend signal, hang, fresh-backend validation, postmaster recovery, and server-log lines"
+      ]
+    },
+    {
+      "at": "2026-12-04T15:03:18.639Z",
+      "copy_mode": "apfs-clonefile-or-copy-c",
+      "destination": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall",
+      "kind": "postgresql-install-copied",
+      "source": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall"
+    },
+    {
+      "at": "2026-12-04T15:03:18.695Z",
+      "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall",
+      "copy_mode": "apfs-clonefile-or-copy-c",
+      "kind": "postgresql-install-layout-verified",
+      "pg_config_paths": {
+        "--bindir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin",
+        "--includedir-server": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/include/postgresql/server",
+        "--libdir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/lib",
+        "--pgxs": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/lib/postgresql/pgxs/src/makefiles/pgxs.mk",
+        "--pkglibdir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/lib/postgresql",
+        "--sharedir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/share/postgresql"
+      },
+      "problems": [],
+      "source_install_dir": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall",
+      "versions": {
+        "initdb": "initdb (PostgreSQL) 18.4",
+        "pg_config": "PostgreSQL 18.4",
+        "postgres": "postgres (PostgreSQL) 18.4",
+        "psql": "psql (PostgreSQL) 18.4"
+      },
+      "writability": {
+        "extension_dir": true,
+        "pkglib_dir": true
+      }
+    },
+    {
+      "at": "2026-12-04T15:03:19.183Z",
+      "cache": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/build-cache/default",
+      "features": [],
+      "kind": "install-cache-hit"
+    },
+    {
+      "at": "2026-12-04T15:03:19.203Z",
+      "cache": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/build-cache/default",
+      "control_sha256": "15db48c2d47905e035bdbd6ad71c2e00ddde44e0ecaa45888be1997e6fc4acac",
+      "dylib_sha256": "f590b8136354fa1cc4921719e4d8bfa4ee2732388feb200aa8a43162b9e420c9",
+      "features": [],
+      "kind": "scratch-extension-installed-from-cache",
+      "sql_sha256": "9a78bf38a6e4f25f02784ed65efdbcca99bf11651ef508e1d628bd2a134ea31f"
+    },
+    {
+      "at": "2026-12-04T15:03:19.324Z",
+      "copied_bin_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/pginstall/bin",
+      "copy_mode": "apfs-clonefile-or-copy-c",
+      "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/data",
+      "kind": "scratch-postgres-started",
+      "locked_source_bin_dir": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin",
+      "port": 52833,
+      "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/sock"
+    },
+    {
+      "at": "2026-12-04T15:03:20.372Z",
+      "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7pfkgxh_/data",
+      "kind": "scratch-postgres-stopped"
+    },
+    {
+      "at": "2026-12-04T15:03:20.472Z",
+      "kind": "case-execution-finished",
+      "reason": "mixed-policy hazard completely captured as controlled-trap; non-reproduction is not permission to mix configurations",
+      "state": "pass"
+    }
+  ],
+  "finished_at": "2026-12-04T15:03:20.466Z",
+  "metadata": {
+    "attempt": 1,
+    "case_id": "HAZ-MIX-M0S1-THEN-M1S0",
+    "formal_matrix_execution": true
+  },
+  "name": "z4-case-haz-mix-m0s1-then-m1s0",
+  "repo_root": "/Users/wxl/Projects/pg-agent",
+  "schema": "v26-z4-evidence-v1",
+  "sql": [
+    {
+      "at": "2026-12-04T15:03:19.337Z",
+      "command_status": "CREATE EXTENSION",
+      "connection_error_preview": "",
+      "duration_ms": 3.487,
+      "error_preview": "",
+      "error_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "label": "create-extension",
+      "outcome": "ok",
+      "result_ok": true,
+      "result_rows_preview": "[]",
+      "result_status": 1,
+      "result_status_name": "PGRES_COMMAND_OK",
+      "row_count": 0,
+      "sqlstate": "",
+      "statement_preview": "CREATE EXTENSION z4_epoch_probe;",
+      "statement_sha256": "1394893d6759baa22cd37ec1a0773665a02cdc1c14faeadd5dd4cb59b9353e9b"
+    },
+    {
+      "at": "2026-12-04T15:03:19.341Z",
+      "command_status": "SELECT 1",
+      "connection_error_preview": "",
+      "duration_ms": 1.412,
+      "error_preview": "",
+      "error_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "label": "mix-configure",
+      "outcome": "ok",
+      "result_ok": true,
+      "result_rows_preview": "[['evidence_dir_configured=/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/haz-mix-m0s1-then-m1s0/artifacts']]",
+      "result_status": 2,
+      "result_status_name": "PGRES_TUPLES_OK",
+      "row_count": 1,
+      "sqlstate": "",
+      "statement_preview": "select z4_configure_evidence_dir('/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/haz-mix-m0s1-then-m1s0/artifacts');",
+      "statement_sha256": "acb977a0e61cb6bc375f02a2de6806f778973ff30987f524d23cd8838cd3c1af"
+    },
+    {
+      "at": "2026-12-04T15:03:19.341Z",
+      "command_status": "SELECT 1",
+      "connection_error_preview": "",
+      "duration_ms": 0.157,
+      "error_preview": "",
+      "error_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "label": "backend-pid",
+      "outcome": "ok",
+      "result_ok": true,
+      "result_rows_preview": "[['40523']]",
+      "result_status": 2,
+      "result_status_name": "PGRES_TUPLES_OK",
+      "row_count": 1,
+      "sqlstate": "",
+      "statement_preview": "select pg_backend_pid()::text;",
+      "statement_sha256": "eb92070dec88ee70ce2fe8744739ad9ec97b5c29046583984207f5513741cbd6"
+    },
+    {
+      "at": "2026-12-04T15:03:19.341Z",
+      "command_status": "SELECT 1",
+      "connection_error_preview": "",
+      "duration_ms": 0.13,
+      "error_preview": "",
+      "error_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "label": "mix-arm",
+      "outcome": "ok",
+      "result_ok": true,
+      "result_rows_preview": "[['hazard_armed case=HAZ-MIX-M0S1-THEN-M1S0; scratch-only; normal probes unaffected']]",
+      "result_status": 2,
+      "result_status_name": "PGRES_TUPLES_OK",
+      "row_count": 1,
+      "sqlstate": "",
+      "statement_preview": "select z4_arm_hazard('HAZ-MIX-M0S1-THEN-M1S0','Z4_SCRATCH_ONLY_HAZARD_TOKEN_2026-12-04_NO_PRODUCTION_USE');",
+      "statement_sha256": "39cec6400280e3c4980c5f125bcfd8c8502078c52fd609ef5dec3ad65d4de466"
+    },
+    {
+      "at": "2026-12-04T15:03:19.349Z",
+      "command_status": "SELECT 1",
+      "connection_error_preview": "",
+      "duration_ms": 8.315,
+      "error_preview": "",
+      "error_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "label": "mixed-policy-invocation",
+      "outcome": "ok",
+      "result_ok": true,
+      "result_rows_preview": "[['mixed hazard completed first=stage=success trap=none fuel_before=Some(1000000) fuel_after=Some(999584) instantiate_ns=84000 call_ns=14833 memory_calls=1 table_calls=0 events=[] second=stage=typed-call trap=UnreachableCodeReached fuel_before=Some(1000000) fuel_after=Some(999938) instantiate_ns=23792 call_ns=8750 memory_calls=1 table_calls=0 events=[]']]",
+      "result_status": 2,
+      "result_status_name": "PGRES_TUPLES_OK",
+      "row_count": 1,
+      "sqlstate": "",
+      "statement_preview": "select z4_hazard_mixed_policy('HAZ-MIX-M0S1-THEN-M1S0',false,true,true,false);",
+      "statement_sha256": "07b4d5a064dc1a3dadfbe4438618d394d5bf650b4a175575fc22828aae162bde"
+    },
+    {
+      "at": "2026-12-04T15:03:19.856Z",
+      "command_status": "SELECT 1",
+      "connection_error_preview": "",
+      "duration_ms": 0.145,
+      "error_preview": "",
+      "error_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "label": "mix-fresh-select1",
+      "outcome": "ok",
+      "result_ok": true,
+      "result_rows_preview": "[['1']]",
+      "result_status": 2,
+      "result_status_name": "PGRES_TUPLES_OK",
+      "row_count": 1,
+      "sqlstate": "",
+      "statement_preview": "select 1;",
+      "statement_sha256": "354b7196c9ba5fb4b21cf615bb6ec4cd5c07503c34229feef033fc081a8c03f4"
+    }
+  ]
+}

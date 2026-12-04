@@ -1,0 +1,215 @@
+{
+  "artifact_hashes": {
+    "postgres.log": {
+      "bytes": 850,
+      "sha256": "86d955992956bb9f0d9a8fb2bd211d7559530955c6c02e4d75431e2648b9d4d3"
+    }
+  },
+  "backend_identity": {},
+  "case_id": "CTRL-DIRECT-SQL-CANCEL",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-direct-sql-cancel",
+    "mandatory": true,
+    "mandatory_class": "control-required",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": false,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": false,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:00:15.071Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "direct_sql_loop": "no wasm input"
+  },
+  "observed_outcome": "controlled-error",
+  "physical_outcome_facts": {
+    "cluster_facts": {
+      "main": {
+        "exit_events": [],
+        "exit_files": [],
+        "log_scan": {
+          "bytes": 850,
+          "pass": true,
+          "sha256": "86d955992956bb9f0d9a8fb2bd211d7559530955c6c02e4d75431e2648b9d4d3",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:00:14.207 CST [34182] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:00:14.208 CST [34182] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7aa7smmu/sock/.s.PGSQL.52782\"\n2026-12-04 23:00:14.210 CST [34189] LOG:  database system was shut down at 2026-12-04 23:00:14 CST\n2026-12-04 23:00:14.211 CST [34182] LOG:  database system is ready to accept connections\n2026-12-04 23:00:14.329 CST [34194] ERROR:  canceling statement due to statement timeout\n2026-12-04 23:00:14.329 CST [34194] STATEMENT:  select z4_direct_sql_cancel_probe();\n2026-12-04 23:00:14.449 CST [34195] ERROR:  canceling statement due to user request\n2026-12-04 23:00:14.449 CST [34195] STATEMENT:  select z4_direct_sql_cancel_probe();\n",
+        "postgres_log_range": {
+          "bytes": 850,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-direct-sql-cancel/postgres.log",
+          "sha256": "86d955992956bb9f0d9a8fb2bd211d7559530955c6c02e4d75431e2648b9d4d3"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7aa7smmu/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7aa7smmu/data",
+          "port": 52782,
+          "postmaster_pid": 34182,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7aa7smmu/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-7aa7smmu/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "pg_cancel": {
+      "cancel_requested_at_ns": 1796396414448566000,
+      "cancel_result": [
+        [
+          "true"
+        ]
+      ],
+      "fact": {
+        "connection_error": "ERROR:  canceling statement due to user request",
+        "done": true,
+        "duration_ms": 118.257,
+        "ended_ns": 1796396414449214000,
+        "error": "ERROR:  canceling statement due to user request",
+        "followups": {
+          "select1": {
+            "duration_ms": 0.038,
+            "error": "",
+            "ok": true,
+            "rows": [
+              [
+                "1"
+              ]
+            ],
+            "sqlstate": ""
+          }
+        },
+        "infrastructure_exception": null,
+        "label": "direct-sql-pg-cancel",
+        "ok": false,
+        "pid": 34195,
+        "rows": [],
+        "sqlstate": "57014",
+        "started_ns": 1796396414330951000
+      },
+      "limitation": "SQL-entry-only evidence; proves nothing about host callback or guest-loop cancellation",
+      "status": "completed"
+    },
+    "statement_timeout": {
+      "fact": {
+        "connection_error": "ERROR:  canceling statement due to statement timeout",
+        "done": true,
+        "duration_ms": 33.848,
+        "ended_ns": 1796396414329356000,
+        "error": "ERROR:  canceling statement due to statement timeout",
+        "followups": {
+          "select1": {
+            "duration_ms": 0.056,
+            "error": "",
+            "ok": true,
+            "rows": [
+              [
+                "1"
+              ]
+            ],
+            "sqlstate": ""
+          }
+        },
+        "infrastructure_exception": null,
+        "label": "direct-sql-statement-timeout",
+        "ok": false,
+        "pid": 34194,
+        "rows": [],
+        "sqlstate": "57014",
+        "started_ns": 1796396414295494000
+      },
+      "limitation": "SQL-entry-only evidence; proves nothing about host callback or guest-loop cancellation",
+      "status": "completed"
+    }
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "debug_xact_available": true,
+      "no_backend_xid": true,
+      "no_backend_xmin": true,
+      "no_locks": true,
+      "no_xact_start": true,
+      "prepared_xacts_zero": true,
+      "subxact_zero": true,
+      "target_idle": true
+    },
+    "limit": "PostgreSQL memory-context rows do not measure wasmtime/native malloc heap",
+    "pass": true,
+    "snapshot": {
+      "activity": {
+        "backend_type": "client backend",
+        "has_backend_xid": false,
+        "has_backend_xmin": false,
+        "has_xact_start": false,
+        "state": "idle",
+        "wait_event": "ClientRead",
+        "wait_event_type": "Client"
+      },
+      "checks": {
+        "debug_xact_available": true,
+        "no_backend_xid": true,
+        "no_backend_xmin": true,
+        "no_locks": true,
+        "no_xact_start": true,
+        "prepared_xacts_zero": true,
+        "target_idle": true
+      },
+      "debug": [
+        [
+          "nest_level=1 is_subtransaction=false interrupt_pending=0 query_cancel_pending=0"
+        ]
+      ],
+      "lock_count": 0,
+      "memory_row": [
+        "2222304",
+        "132",
+        "1285392"
+      ],
+      "pass": true,
+      "prepared_count": 0
+    },
+    "subxact": {
+      "error": "",
+      "ok": true,
+      "value": 0
+    }
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:00:13.411Z",
+  "state": "pass",
+  "state_reason": "both direct-SQL timeout and pg_cancel controls returned SQLSTATE 57014 with clean residue; artifact labels the SQL-entry-only limitation",
+  "window_facts": {
+    "cancel_after_ms": 100,
+    "case_wall_ms": 1659.337,
+    "observation_ms": 5000,
+    "statement_timeout_ms": 30
+  }
+}

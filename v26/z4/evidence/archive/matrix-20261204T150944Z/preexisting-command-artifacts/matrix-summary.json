@@ -1,0 +1,21 @@
+{
+  "cases": {
+    "WDG-CANDIDATE-FORM-MAP": {
+      "observed_outcome": "success",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/wdg-candidate-form-map/result.json",
+      "state": "pass"
+    }
+  },
+  "counts": {
+    "pass": 1
+  },
+  "generated_at": "2026-12-04T15:03:36.608Z",
+  "mandatory_lifecycle": {
+    "L2": "not-run-in-this-command",
+    "L4": "not-run-in-this-command",
+    "L6": "not-run-in-this-command",
+    "L8": "not-run-in-this-command",
+    "L9": "not-run-in-this-command"
+  },
+  "schema": "v26-z4-matrix-summary-v1"
+}

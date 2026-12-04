@@ -1,0 +1,327 @@
+{
+  "artifact_hashes": {
+    "artifacts/z4-exit-pid20024-boot1796395649.jsonl": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "artifacts/z4-exit-pid26698-boot1796396144.jsonl": {
+      "bytes": 362,
+      "sha256": "6710cd7f9aa11153a83b7da0e56e88f3d4482d2d485ee9e6c0e99f56e48c86d8"
+    },
+    "postgres.log": {
+      "bytes": 701,
+      "sha256": "804d26f68c14d15d304a734392b602a954ab72689a9d1a0062b03f9a5a47f6a8"
+    }
+  },
+  "backend_identity": {
+    "pid": 26698,
+    "select1": true
+  },
+  "case_id": "CTRL-EPOCH-MANUAL",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-epoch-manual",
+    "mandatory": true,
+    "mandatory_class": "control-required",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": false,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": true,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T14:55:44.839Z",
+  "engine_identity": {
+    "backend_boot": 1796396144,
+    "backend_pid": 26698,
+    "config": {
+      "async_effective": false,
+      "compiler": "cranelift",
+      "consume_fuel": false,
+      "epoch_interruption": true,
+      "macos_use_mach_ports": false,
+      "max_wasm_stack_bytes": 524288,
+      "parallel_compilation_effective": false,
+      "signals_based_traps": false
+    },
+    "engine_age_ms": 0,
+    "engine_creation_ns": 12954541,
+    "engine_id": "z4eng-p26698-b1796396144-1796396144219",
+    "evidence_file": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-epoch-manual/artifacts/z4-exit-pid26698-boot1796396144.jsonl",
+    "exit_hook_registered": true,
+    "runtime_exists": true,
+    "ticker": {
+      "interval_ms": 0,
+      "present": false,
+      "signal_mask_rc": null,
+      "thread": "",
+      "ticks": 0
+    }
+  },
+  "input_bytes_hex": {
+    "spin": ""
+  },
+  "observed_outcome": "controlled-trap",
+  "physical_outcome_facts": {
+    "boundary": {
+      "cancel_observed_at_ns": null,
+      "cancel_requested_at_ns": null,
+      "class_tag": "budget_exhausted_epoch",
+      "epoch_at_trap": null,
+      "fuel_before": null,
+      "fuel_remaining": null,
+      "guest_output_after_interruption": false,
+      "ordering_source": "backend boundary detection plus observer cancel timestamp merged by harness",
+      "probe_label": "manual_epoch_spin",
+      "root_cause_is_trap": true,
+      "schema": "v26-z4-boundary-receipt-v1",
+      "sqlstate": "53000",
+      "stage": "instantiate",
+      "trap_observed_at_ns": 1796396144219652000,
+      "typed_call_returned_error": true,
+      "typed_trap": "Interrupt"
+    },
+    "cluster_facts": {
+      "main": {
+        "exit_events": [
+          {
+            "boot": 1796396144,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 26698,
+            "unix_ms": 1796396144220
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396144220
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396144220
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "joined": false,
+            "reason": "no_ticker",
+            "unix_ms": 1796396144220
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396144220
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-epoch-manual/artifacts/z4-exit-pid20024-boot1796395649.jsonl",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396144,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 26698,
+                "unix_ms": 1796396144220
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396144220
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396144220
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "joined": false,
+                "reason": "no_ticker",
+                "unix_ms": 1796396144220
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396144220
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-epoch-manual/artifacts/z4-exit-pid26698-boot1796396144.jsonl",
+            "sha256": "6710cd7f9aa11153a83b7da0e56e88f3d4482d2d485ee9e6c0e99f56e48c86d8"
+          }
+        ],
+        "log_scan": {
+          "bytes": 701,
+          "pass": true,
+          "sha256": "804d26f68c14d15d304a734392b602a954ab72689a9d1a0062b03f9a5a47f6a8",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 22:55:44.092 CST [26687] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 22:55:44.092 CST [26687] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-h186memm/sock/.s.PGSQL.52700\"\n2026-12-04 22:55:44.095 CST [26693] LOG:  database system was shut down at 2026-12-04 22:55:40 CST\n2026-12-04 22:55:44.096 CST [26687] LOG:  database system is ready to accept connections\n2026-12-04 22:55:44.219 CST [26698] ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_epoch trap=Interrupt\n2026-12-04 22:55:44.219 CST [26698] STATEMENT:  select z4_manual_epoch_spin(1);\n",
+        "postgres_log_range": {
+          "bytes": 701,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-epoch-manual/postgres.log",
+          "sha256": "804d26f68c14d15d304a734392b602a954ab72689a9d1a0062b03f9a5a47f6a8"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-h186memm/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-h186memm/data",
+          "port": 52700,
+          "postmaster_pid": 26687,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-h186memm/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-h186memm/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "error": "ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_epoch trap=Interrupt",
+    "hard_cap": {
+      "cancel": null,
+      "cap_exceeded": false,
+      "cap_ms": 1000,
+      "cleanup_kill": null,
+      "fact": {
+        "connection_error": "ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_epoch trap=Interrupt",
+        "done": true,
+        "duration_ms": 13.411,
+        "ended_ns": 1796396144219905000,
+        "error": "ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_epoch trap=Interrupt",
+        "followups": {
+          "boundary": {
+            "duration_ms": 0.067,
+            "error": "",
+            "ok": true,
+            "rows": [
+              [
+                "{\"schema\":\"v26-z4-boundary-receipt-v1\",\"probe_label\":\"manual_epoch_spin\",\"cancel_requested_at_ns\":null,\"cancel_observed_at_ns\":null,\"typed_trap\":\"Interrupt\",\"trap_observed_at_ns\":1796396144219652000,\"fuel_before\":null,\"fuel_remaining\":null,\"epoch_at_trap\":null,\"sqlstate\":\"53000\",\"class_tag\":\"budget_exhausted_epoch\",\"ordering_source\":\"backend boundary detection plus observer cancel timestamp merged by harness\",\"typed_call_returned_error\":true,\"guest_output_after_interruption\":false,\"stage\":\"instantiate\",\"root_cause_is_trap\":true}"
+              ]
+            ],
+            "sqlstate": ""
+          },
+          "inspect": {
+            "duration_ms": 0.036,
+            "error": "",
+            "ok": true,
+            "rows": [
+              [
+                "{\"runtime_exists\":true,\"backend_pid\":26698,\"backend_boot\":1796396144,\"engine_id\":\"z4eng-p26698-b1796396144-1796396144219\",\"engine_age_ms\":0,\"engine_creation_ns\":12954541,\"config\":{\"macos_use_mach_ports\":false,\"signals_based_traps\":false,\"epoch_interruption\":true,\"consume_fuel\":false,\"async_effective\":false,\"parallel_compilation_effective\":false,\"compiler\":\"cranelift\",\"max_wasm_stack_bytes\":524288},\"ticker\":{\"present\":false,\"ticks\":0,\"interval_ms\":0,\"signal_mask_rc\":null,\"thread\":\"\"},\"exit_hook_registered\":true,\"evidence_file\":\"/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-epoch-manual/artifacts/z4-exit-pid26698-boot1796396144.jsonl\"}"
+              ]
+            ],
+            "sqlstate": ""
+          },
+          "select1": {
+            "duration_ms": 0.023,
+            "error": "",
+            "ok": true,
+            "rows": [
+              [
+                "1"
+              ]
+            ],
+            "sqlstate": ""
+          }
+        },
+        "infrastructure_exception": null,
+        "label": "manual-epoch-target",
+        "ok": false,
+        "pid": 26698,
+        "rows": [],
+        "sqlstate": "53000",
+        "started_ns": 1796396144206486000
+      },
+      "initial_status": "completed",
+      "pid": 26698
+    },
+    "no_ticker": true,
+    "sqlstate": "53000"
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "debug_xact_available": true,
+      "no_backend_xid": true,
+      "no_backend_xmin": true,
+      "no_locks": true,
+      "no_xact_start": true,
+      "prepared_xacts_zero": true,
+      "subxact_zero": true,
+      "target_idle": true
+    },
+    "limit": "PostgreSQL memory-context rows do not measure wasmtime/native malloc heap",
+    "pass": true,
+    "snapshot": {
+      "activity": {
+        "backend_type": "client backend",
+        "has_backend_xid": false,
+        "has_backend_xmin": false,
+        "has_xact_start": false,
+        "state": "idle",
+        "wait_event": "ClientRead",
+        "wait_event_type": "Client"
+      },
+      "checks": {
+        "debug_xact_available": true,
+        "no_backend_xid": true,
+        "no_backend_xmin": true,
+        "no_locks": true,
+        "no_xact_start": true,
+        "prepared_xacts_zero": true,
+        "target_idle": true
+      },
+      "debug": [
+        [
+          "nest_level=1 is_subtransaction=false interrupt_pending=0 query_cancel_pending=0"
+        ]
+      ],
+      "lock_count": 0,
+      "memory_row": [
+        "2222304",
+        "132",
+        "1285376"
+      ],
+      "pass": true,
+      "prepared_count": 0
+    },
+    "subxact": {
+      "error": "",
+      "ok": true,
+      "value": 0
+    }
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T14:55:40.167Z",
+  "state": "pass",
+  "state_reason": "manual Engine::increment_epoch after deadline installation produced structured Trap::Interrupt without a ticker inside the 1000 ms hard cap",
+  "window_facts": {
+    "cap_exceeded": false,
+    "case_wall_ms": 4672.05,
+    "duration_ms": null,
+    "hard_cap_ms": 1000
+  }
+}

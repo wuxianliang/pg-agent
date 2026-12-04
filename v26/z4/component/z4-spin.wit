@@ -1,0 +1,8 @@
+// Z4 non-returning spin probe component contract (spike scaffold only).
+// Zero imports; every invocation uses exactly empty input bytes in the
+// pre-registered matrix. The exported function does not return normally.
+package z4:probe@0.1.0;
+
+world spin {
+  export probe: func(input: list<u8>) -> list<u8>;
+}

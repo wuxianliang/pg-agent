@@ -1,0 +1,240 @@
+{
+  "artifact_hashes": {
+    "artifacts/watchdog-form-analysis.json": {
+      "bytes": 6208,
+      "sha256": "6318e86f3df7760d0f60b1b5ffdcfb76fc664156f8273d1c95d3b243fc9c0c80"
+    }
+  },
+  "backend_identity": {},
+  "case_id": "WDG-CANDIDATE-FORM-MAP",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/wdg-candidate-form-map",
+    "mandatory": true,
+    "mandatory_class": "m2-required",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": false,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": false,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:11:13.267Z",
+  "engine_identity": {},
+  "input_bytes_hex": {},
+  "observed_outcome": "success",
+  "physical_outcome_facts": {
+    "api_structural_inventory": {
+      "evidence": [
+        {
+          "has_epoch_deadline_trap": true,
+          "has_set_epoch_deadline": true,
+          "has_wall_clock_cancel_api_name": false,
+          "path": "/Users/wxl/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/wasmtime-44.0.0/src/runtime/store.rs",
+          "sha256": "125f922cae40559e25b04c96b8b6532a459f471dd67a1207fb681b3ddea26f09"
+        }
+      ],
+      "independent_per_store_wall_clock_cancel_api": "not-found-in-locked-wasmtime-44-source-inventory"
+    },
+    "explicit_runtime_evidence_gaps": {},
+    "forms": [
+      {
+        "classification": "testable-in-process-but-not-a-hard-continuous-guest-deadline",
+        "id": "timer_plus_pg_cancel_backend",
+        "pre_registered_interpretation": "may support cooperative cancellation only at wasmtime/host interruption points; it cannot by itself satisfy a hard wall-clock deadline during continuous zero-import guest execution",
+        "runtime_evidence_rows": [
+          "S2-HOST-CANCEL",
+          "S2-GUEST-NO-INTERRUPT"
+        ],
+        "runtime_states": {
+          "S2-GUEST-NO-INTERRUPT": "pass",
+          "S2-HOST-CANCEL": "pass"
+        }
+      },
+      {
+        "classification": "structurally-excluded-for-zero-import-tight-loop-evidence",
+        "id": "timer_plus_host_checkpoint_flag",
+        "pre_registered_interpretation": "not an enforceable continuous-guest watchdog because the fixed spin workload has no host callback/checkpoint; no separate hazardous runtime case is authorized",
+        "runtime_evidence_rows": [
+          "S2-GUEST-NO-INTERRUPT"
+        ],
+        "runtime_states": {
+          "S2-GUEST-NO-INTERRUPT": "pass"
+        }
+      },
+      {
+        "classification": "structurally-unavailable-in-locked-wasmtime-shape",
+        "id": "timer_plus_supported_per_store_cancel_api",
+        "pre_registered_interpretation": "Z4 may not invent or simulate a nonexistent API; absence in the locked API inventory is structural evidence, not a failed runtime experiment",
+        "runtime_evidence_rows": [],
+        "runtime_states": {}
+      },
+      {
+        "classification": "epoch-ticker-alias-not-an-independent-other-watchdog",
+        "id": "timer_plus_engine_epoch_increment",
+        "pre_registered_interpretation": "this is candidate epoch ticker regardless of whether it is colloquially called a watchdog; it must not be double-counted as independent evidence for an other-watchdog candidate",
+        "runtime_evidence_rows": [
+          "L1-L9",
+          "S1",
+          "S2",
+          "S3",
+          "CTRL-EPOCH-TICKER-BASELINE"
+        ],
+        "runtime_states": {
+          "CTRL-EPOCH-TICKER-BASELINE": "pass",
+          "L1-L9": "not-executed/missing",
+          "S1": "pass",
+          "S2": "pass",
+          "S3": "pass"
+        }
+      },
+      {
+        "classification": "structurally-excluded-as-in-process-typed-cancellation",
+        "id": "timer_plus_signal_or_thread_kill_inside_backend",
+        "pre_registered_interpretation": "process/thread destruction may be cleanup or external isolation evidence, but it is not an in-process typed-error resource boundary and cannot satisfy the pgagent_wasm library step contract",
+        "runtime_evidence_rows": [
+          "S2-GUEST-NO-INTERRUPT"
+        ],
+        "runtime_states": {
+          "S2-GUEST-NO-INTERRUPT": "pass"
+        }
+      },
+      {
+        "classification": "external-executor-only-not-an-in-process-watchdog",
+        "id": "external_supervisor_process_isolation",
+        "pre_registered_interpretation": "relevant only to the no-in-library-epoch degraded-semantics/external-executor branch; it cannot be claimed as in-process watchdog evidence",
+        "runtime_evidence_rows": [],
+        "runtime_states": {}
+      },
+      {
+        "classification": "not-a-wall-clock-watchdog",
+        "id": "fuel_only_instruction_budget",
+        "pre_registered_interpretation": "supports the no-epoch degraded-semantics candidate, not the other-watchdog candidate; calibration cannot be upgraded into a hard wall-clock guarantee",
+        "runtime_evidence_rows": [
+          "P3",
+          "S2-GUEST-CANCEL-FUEL"
+        ],
+        "runtime_states": {
+          "P3": "pass",
+          "S2-GUEST-CANCEL-FUEL": "pass"
+        }
+      }
+    ],
+    "inventory_hits": [
+      "/Users/wxl/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/wasmtime-44.0.0/src/runtime/store.rs"
+    ],
+    "no_new_watchdog_forms_introduced": true,
+    "owner_contract_decision": "explicitly undecided",
+    "three_candidate_inputs": {
+      "backend-local epoch ticker": {
+        "dimension_labels": {
+          "backend/process lifecycle and thread-join safety": "supported",
+          "continuous zero-import guest wall-clock enforceability": "supported",
+          "typed ordinary error boundary": "supported"
+        },
+        "input_rows": [
+          "L1",
+          "L2",
+          "L2-POSITIVE-CONTROL",
+          "L3",
+          "L4",
+          "L5",
+          "L6",
+          "L7",
+          "L8",
+          "L9",
+          "S1",
+          "S2",
+          "S2-HOST-CANCEL",
+          "S2-GUEST-CANCEL-EPOCH",
+          "S2-GUEST-NO-INTERRUPT",
+          "S3",
+          "S3-TICKER-MEMCTX",
+          "CTRL-EPOCH-MANUAL",
+          "CTRL-EPOCH-TICKER-BASELINE"
+        ],
+        "states": {
+          "CTRL-EPOCH-MANUAL": "pass",
+          "CTRL-EPOCH-TICKER-BASELINE": "pass",
+          "L1": "pass",
+          "L2": "pass",
+          "L2-POSITIVE-CONTROL": "pass",
+          "L3": "pass",
+          "L4": "pass",
+          "L5": "pass",
+          "L6": "pass",
+          "L7": "pass",
+          "L8": "pass",
+          "L9": "pass",
+          "S1": "pass",
+          "S2": "pass",
+          "S2-GUEST-CANCEL-EPOCH": "pass",
+          "S2-GUEST-NO-INTERRUPT": "pass",
+          "S2-HOST-CANCEL": "pass",
+          "S3": "pass",
+          "S3-TICKER-MEMCTX": "pass"
+        }
+      },
+      "no in-library epoch / degraded semantics or external executor": {
+        "dimension_labels": {
+          "external executor": "out-of-scope-owner-decision",
+          "fuel instruction-count bounds": "supported",
+          "hard wall-clock guarantee": "refuted"
+        }
+      },
+      "other watchdog": {
+        "dimension_labels": {
+          "continuous zero-import guest wall-clock enforceability": "structurally-excluded",
+          "independent per-Store wall-clock API": "structurally-unavailable-in-locked-wasmtime-shape",
+          "typed ordinary error boundary": "insufficient-evidence"
+        }
+      }
+    }
+  },
+  "postgres_log_range": {
+    "applicable": false,
+    "reason": "analysis-only row; no PostgreSQL runtime is started"
+  },
+  "residue_results": {
+    "checks": {
+      "all_fixed_forms_present": true,
+      "api_inventory_available": true,
+      "no_improvised_forms": true,
+      "owner_contract_left_undecided": true
+    },
+    "pass": true
+  },
+  "scratch_identity": {
+    "applicable": false,
+    "reason": "analysis-only row; no PostgreSQL runtime is started"
+  },
+  "started_at": "2026-12-04T15:11:13.264Z",
+  "state": "pass",
+  "state_reason": "fixed watchdog form map and three-candidate inputs are populated using only pre-registered rows/structural inventory; gaps and owner contract choice remain explicit",
+  "window_facts": {
+    "case_wall_ms": 2.794
+  }
+}

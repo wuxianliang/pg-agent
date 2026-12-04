@@ -1,0 +1,4 @@
+2026-12-04 23:10:28.759 CST [48790] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 23:10:28.759 CST [48790] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-e92lxy_8/sock/.s.PGSQL.53008"
+2026-12-04 23:10:28.762 CST [48796] LOG:  database system was shut down at 2026-12-04 23:10:28 CST
+2026-12-04 23:10:28.763 CST [48790] LOG:  database system is ready to accept connections

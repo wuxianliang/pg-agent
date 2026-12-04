@@ -1,0 +1,137 @@
+{
+  "artifact_hashes": {
+    "postgres.log": {
+      "bytes": 507,
+      "sha256": "383a073f99bf9ff741aa693583bf529b872785d66fe110e3c2932f6e5f4a9c3e"
+    }
+  },
+  "backend_identity": {
+    "postmaster_pid": 48236,
+    "rows": [
+      {
+        "label": "backend-a",
+        "ok": true,
+        "pid": 48247,
+        "text": "positive_control_compiled=true inherited_pre_fork_engine=Some(\"z4-pre-fork-engine-p48236-1796397003530\") backend_pid=48247 backend_boot=1796397003"
+      },
+      {
+        "label": "backend-b",
+        "ok": true,
+        "pid": 48248,
+        "text": "positive_control_compiled=true inherited_pre_fork_engine=Some(\"z4-pre-fork-engine-p48236-1796397003530\") backend_pid=48248 backend_boot=1796397003"
+      }
+    ]
+  },
+  "case_id": "L2-POSITIVE-CONTROL",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l2-positive-control",
+    "mandatory": true,
+    "mandatory_class": "control-required",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": true,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": true,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:10:04.264Z",
+  "engine_identity": {
+    "inherited_values": [
+      "z4-pre-fork-engine-p48236-1796397003530",
+      "z4-pre-fork-engine-p48236-1796397003530"
+    ],
+    "mentions_postmaster_pid": true,
+    "same_inherited_identity": true
+  },
+  "input_bytes_hex": {},
+  "observed_outcome": "success",
+  "physical_outcome_facts": {
+    "cluster_facts": {
+      "main": {
+        "exit_events": [],
+        "exit_files": [],
+        "log_scan": {
+          "bytes": 507,
+          "pass": true,
+          "sha256": "383a073f99bf9ff741aa693583bf529b872785d66fe110e3c2932f6e5f4a9c3e",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:10:03.532 CST [48236] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:10:03.532 CST [48236] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-xo7tqzy0/sock/.s.PGSQL.52974\"\n2026-12-04 23:10:03.537 CST [48242] LOG:  database system was shut down at 2026-12-04 23:10:00 CST\n2026-12-04 23:10:03.538 CST [48236] LOG:  database system is ready to accept connections\n",
+        "postgres_log_range": {
+          "bytes": 507,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l2-positive-control/postgres.log",
+          "sha256": "383a073f99bf9ff741aa693583bf529b872785d66fe110e3c2932f6e5f4a9c3e"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-xo7tqzy0/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-xo7tqzy0/data",
+          "port": 52974,
+          "postmaster_pid": 48236,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-xo7tqzy0/data/postmaster.pid",
+          "preload": true,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-xo7tqzy0/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "feature": "positive-control",
+    "fresh_select1": true,
+    "positive_rows": [
+      {
+        "label": "backend-a",
+        "ok": true,
+        "pid": 48247,
+        "text": "positive_control_compiled=true inherited_pre_fork_engine=Some(\"z4-pre-fork-engine-p48236-1796397003530\") backend_pid=48247 backend_boot=1796397003"
+      },
+      {
+        "label": "backend-b",
+        "ok": true,
+        "pid": 48248,
+        "text": "positive_control_compiled=true inherited_pre_fork_engine=Some(\"z4-pre-fork-engine-p48236-1796397003530\") backend_pid=48248 backend_boot=1796397003"
+      }
+    ]
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "fresh_select1": true,
+      "server_log_scan": true
+    },
+    "pass": true
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:09:59.709Z",
+  "state": "pass",
+  "state_reason": "both backends reported the same postmaster-created pre-fork engine identity, validating inspection sensitivity",
+  "window_facts": {
+    "case_wall_ms": 4554.076,
+    "total_case_ms": 60000
+  }
+}

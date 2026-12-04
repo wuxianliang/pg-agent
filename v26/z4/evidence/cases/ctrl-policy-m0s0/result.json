@@ -1,0 +1,156 @@
+{
+  "artifact_hashes": {
+    "postgres.log": {
+      "bytes": 896,
+      "sha256": "bd4451ffc6e86bbb55fe1036f8d4c0e99aca46ea0479e39b81e2aad44cd3cc24"
+    }
+  },
+  "backend_identity": {
+    "pid": 47481,
+    "same_backend_select1": true
+  },
+  "case_id": "CTRL-POLICY-M0S0",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-policy-m0s0",
+    "mandatory": true,
+    "mandatory_class": "control-required",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": true,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": false,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:09:47.335Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "hello": "41424300ff",
+    "trap": "41424300ff"
+  },
+  "observed_outcome": "controlled-trap",
+  "physical_outcome_facts": {
+    "cluster_facts": {
+      "main": {
+        "exit_events": [],
+        "exit_files": [],
+        "log_scan": {
+          "bytes": 896,
+          "pass": true,
+          "sha256": "bd4451ffc6e86bbb55fe1036f8d4c0e99aca46ea0479e39b81e2aad44cd3cc24",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:09:46.587 CST [47470] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:09:46.587 CST [47470] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-oi9eswtp/sock/.s.PGSQL.52963\"\n2026-12-04 23:09:46.590 CST [47476] LOG:  database system was shut down at 2026-12-04 23:09:46 CST\n2026-12-04 23:09:46.591 CST [47470] LOG:  database system is ready to accept connections\n2026-12-04 23:09:46.710 CST [47481] ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n\t    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed\n2026-12-04 23:09:46.710 CST [47481] STATEMENT:  select z4_fresh_trap(decode('41424300ff','hex'),false,false,false,true);\n",
+        "postgres_log_range": {
+          "bytes": 896,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-policy-m0s0/postgres.log",
+          "sha256": "bd4451ffc6e86bbb55fe1036f8d4c0e99aca46ea0479e39b81e2aad44cd3cc24"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-oi9eswtp/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-oi9eswtp/data",
+          "port": 52963,
+          "postmaster_pid": 47470,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-oi9eswtp/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-oi9eswtp/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "config": {
+      "mach": false,
+      "signals": false
+    },
+    "hello_ok": true,
+    "trap_error": "ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+    "trap_sqlstate": "38000"
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "debug_xact_available": true,
+      "no_backend_xid": true,
+      "no_backend_xmin": true,
+      "no_locks": true,
+      "no_xact_start": true,
+      "prepared_xacts_zero": true,
+      "subxact_zero": true,
+      "target_idle": true
+    },
+    "cluster_log_pass": true,
+    "limit": "PostgreSQL memory-context rows do not measure wasmtime/native malloc heap",
+    "pass": true,
+    "snapshot": {
+      "activity": {
+        "backend_type": "client backend",
+        "has_backend_xid": false,
+        "has_backend_xmin": false,
+        "has_xact_start": false,
+        "state": "idle",
+        "wait_event": "ClientRead",
+        "wait_event_type": "Client"
+      },
+      "checks": {
+        "debug_xact_available": true,
+        "no_backend_xid": true,
+        "no_backend_xmin": true,
+        "no_locks": true,
+        "no_xact_start": true,
+        "prepared_xacts_zero": true,
+        "target_idle": true
+      },
+      "debug": [
+        [
+          "nest_level=1 is_subtransaction=false interrupt_pending=0 query_cancel_pending=0"
+        ]
+      ],
+      "lock_count": 0,
+      "memory_row": [
+        "2222304",
+        "132",
+        "1285392"
+      ],
+      "pass": true,
+      "prepared_count": 0
+    },
+    "subxact": {
+      "error": "",
+      "ok": true,
+      "value": 0
+    }
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:09:45.844Z",
+  "state": "pass",
+  "state_reason": "exact policy control mach=False signals=False completed with controlled trap and clean residue",
+  "window_facts": {
+    "case_wall_ms": 1490.69
+  }
+}

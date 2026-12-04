@@ -1,0 +1,39 @@
+{
+  "artifacts": {},
+  "case_result_preview": {
+    "case_id": "S1-NESTED-SHAPE",
+    "observed_outcome": "unclassified",
+    "state": "not-applicable",
+    "state_reason": "structural non-applicability declared by the design itself: inspection confirms no v26-supported nested concurrent shape exists; this does not weaken primary host-external S1 evidence"
+  },
+  "commands": [],
+  "created_at": "2026-12-04T15:00:15.555Z",
+  "events": [
+    {
+      "at": "2026-12-04T15:00:15.555Z",
+      "case_id": "S1-NESTED-SHAPE",
+      "kind": "case-execution-started",
+      "probe_sequence": [
+        "inspect the implemented Z4 harness and v26/P0 constraints before attempting any nested execution",
+        "record in result.json the exact implemented harness inspection result, including symbols/entry points/config flags examined, and whether a v26-supported nested guest→host→guest concurrent shape exists at the time of execution",
+        "if no such shape exists, mark only this ancillary row not-applicable with the design citation; do not use it to weaken the S1 host-external multi-store result"
+      ]
+    },
+    {
+      "at": "2026-12-04T15:00:15.560Z",
+      "kind": "case-execution-finished",
+      "reason": "structural non-applicability declared by the design itself: inspection confirms no v26-supported nested concurrent shape exists; this does not weaken primary host-external S1 evidence",
+      "state": "not-applicable"
+    }
+  ],
+  "finished_at": "2026-12-04T15:00:15.555Z",
+  "metadata": {
+    "attempt": 1,
+    "case_id": "S1-NESTED-SHAPE",
+    "formal_matrix_execution": true
+  },
+  "name": "z4-case-s1-nested-shape",
+  "repo_root": "/Users/wxl/Projects/pg-agent",
+  "schema": "v26-z4-evidence-v1",
+  "sql": []
+}

@@ -1,0 +1,5 @@
+# Rust/pgrx build artifacts; source, lockfile, offline vendor input, and evidence remain reviewable.
+pgrx/target/
+
+# Local scratch build cache copied for offline/component inspection; not immutable evidence.
+evidence/build-cache/

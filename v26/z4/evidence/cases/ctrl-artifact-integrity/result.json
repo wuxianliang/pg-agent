@@ -1,0 +1,380 @@
+{
+  "artifact_hashes": {
+    "artifacts/z4-exit-pid47444-boot1796396985.jsonl": {
+      "bytes": 389,
+      "sha256": "7eb9c9704f460e343a21d1a055995865af2e3066a45e8ebeec0866f889ba69da"
+    },
+    "postgres.log": {
+      "bytes": 872,
+      "sha256": "581578bbd7a7e3782e2906277d114ca8d4e350a811d2260d9a3cb4df0965cf10"
+    }
+  },
+  "backend_identity": {
+    "backend_pid": 47444,
+    "hello_ok": true,
+    "select1": true,
+    "trap_ok": true,
+    "trap_sqlstate": "38000"
+  },
+  "case_id": "CTRL-ARTIFACT-INTEGRITY",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-artifact-integrity",
+    "mandatory": true,
+    "mandatory_class": "control-required",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": true,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": false,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:09:45.835Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "finite_example": "1027000000000000",
+    "hello": "41424300ff",
+    "spin": "",
+    "trap": "41424300ff"
+  },
+  "observed_outcome": "controlled-trap",
+  "physical_outcome_facts": {
+    "cluster_facts": {
+      "main": {
+        "exit_events": [
+          {
+            "boot": 1796396985,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 47444,
+            "unix_ms": 1796396985219
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396985219
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396985219
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396985219
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396985219
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [
+              {
+                "boot": 1796396985,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 47444,
+                "unix_ms": 1796396985219
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396985219
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396985219
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396985219
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396985219
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-artifact-integrity/artifacts/z4-exit-pid47444-boot1796396985.jsonl",
+            "sha256": "7eb9c9704f460e343a21d1a055995865af2e3066a45e8ebeec0866f889ba69da"
+          }
+        ],
+        "log_scan": {
+          "bytes": 872,
+          "pass": true,
+          "sha256": "581578bbd7a7e3782e2906277d114ca8d4e350a811d2260d9a3cb4df0965cf10",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:09:45.083 CST [47433] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:09:45.083 CST [47433] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-hdo2nptf/sock/.s.PGSQL.52962\"\n2026-12-04 23:09:45.086 CST [47439] LOG:  database system was shut down at 2026-12-04 23:09:45 CST\n2026-12-04 23:09:45.087 CST [47433] LOG:  database system is ready to accept connections\n2026-12-04 23:09:45.215 CST [47444] ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n\t    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed\n2026-12-04 23:09:45.215 CST [47444] STATEMENT:  select z4_trap(decode('41424300ff','hex'));\n",
+        "postgres_log_range": {
+          "bytes": 872,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-artifact-integrity/postgres.log",
+          "sha256": "581578bbd7a7e3782e2906277d114ca8d4e350a811d2260d9a3cb4df0965cf10"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-hdo2nptf/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-hdo2nptf/data",
+          "port": 52962,
+          "postmaster_pid": 47433,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-hdo2nptf/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-hdo2nptf/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "component_facts": {
+      "artifacts": {
+        "z3-hello-component.wasm": {
+          "bytes": 1215,
+          "expected": "657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87",
+          "matches": true,
+          "sha256": "657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87"
+        },
+        "z3-hello-core.wasm": {
+          "bytes": 656,
+          "expected": "b2e550c804062d29b1308337a1188194c79e5142c7ffb7998f650d09b6de5e7d",
+          "matches": true,
+          "sha256": "b2e550c804062d29b1308337a1188194c79e5142c7ffb7998f650d09b6de5e7d"
+        },
+        "z3-hello-embedded.wasm": {
+          "bytes": 829,
+          "expected": "dce6ef5c87d152019b7fff6760bdd6d475096fa719d02d1a5ba4179c0f5fac2b",
+          "matches": true,
+          "sha256": "dce6ef5c87d152019b7fff6760bdd6d475096fa719d02d1a5ba4179c0f5fac2b"
+        },
+        "z3-hello-print.txt": {
+          "bytes": 4877,
+          "expected": "2912da2213126191cd941f6c090d3793447971ad2099a80a041df9c05f037ece",
+          "matches": true,
+          "sha256": "2912da2213126191cd941f6c090d3793447971ad2099a80a041df9c05f037ece"
+        },
+        "z3-hello-wit.json": {
+          "exists": true,
+          "mentions_list_u8": true,
+          "mentions_probe": true
+        },
+        "z3-host-import-component.wasm": {
+          "bytes": 1339,
+          "expected": "cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5",
+          "matches": true,
+          "sha256": "cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5"
+        },
+        "z3-host-import-core.wasm": {
+          "bytes": 693,
+          "expected": "b4f28d257bfb0ad7a1b2776f207acb73d80976c70d6badb475f93d81e578134f",
+          "matches": true,
+          "sha256": "b4f28d257bfb0ad7a1b2776f207acb73d80976c70d6badb475f93d81e578134f"
+        },
+        "z3-host-import-embedded.wasm": {
+          "bytes": 896,
+          "expected": "7c25645ff17d0e4e7bb699b34fc3ac1e8df365d9d991ed7de17a46b4b76fd0bd",
+          "matches": true,
+          "sha256": "7c25645ff17d0e4e7bb699b34fc3ac1e8df365d9d991ed7de17a46b4b76fd0bd"
+        },
+        "z3-host-import-print.txt": {
+          "bytes": 5293,
+          "expected": "f612a6cb1d90c3890f57abe37790ee49b8fc1fad9722850503e94bd9200e2d6f",
+          "matches": true,
+          "sha256": "f612a6cb1d90c3890f57abe37790ee49b8fc1fad9722850503e94bd9200e2d6f"
+        },
+        "z3-host-import-wit.json": {
+          "exists": true,
+          "mentions_list_u8": true,
+          "mentions_probe": true
+        },
+        "z3-trap-component.wasm": {
+          "bytes": 1115,
+          "expected": "3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea",
+          "matches": true,
+          "sha256": "3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea"
+        },
+        "z3-trap-core.wasm": {
+          "bytes": 556,
+          "expected": "b87ec9b6a5f09258f95bdb89a7f694951dd6fbff4d8ca9162405ceb06e0982b3",
+          "matches": true,
+          "sha256": "b87ec9b6a5f09258f95bdb89a7f694951dd6fbff4d8ca9162405ceb06e0982b3"
+        },
+        "z3-trap-embedded.wasm": {
+          "bytes": 732,
+          "expected": "22589cef938711e5bc6f5fadee1ba6873359584cb1cc8f0ae886bb4d34e9f8c7",
+          "matches": true,
+          "sha256": "22589cef938711e5bc6f5fadee1ba6873359584cb1cc8f0ae886bb4d34e9f8c7"
+        },
+        "z3-trap-print.txt": {
+          "bytes": 4186,
+          "expected": "0d87243e4974c6dc3dc0385fa3966552d9a88fffdfdc83096125ec38fe52eb8c",
+          "matches": true,
+          "sha256": "0d87243e4974c6dc3dc0385fa3966552d9a88fffdfdc83096125ec38fe52eb8c"
+        },
+        "z3-trap-wit.json": {
+          "exists": true,
+          "mentions_list_u8": true,
+          "mentions_probe": true
+        },
+        "z4-finite-work-component.wasm": {
+          "bytes": 1362,
+          "expected": "557d7ec474fe2912992bf58e498738f87e559d014f895c68c7d6156360675d1b",
+          "matches": true,
+          "sha256": "557d7ec474fe2912992bf58e498738f87e559d014f895c68c7d6156360675d1b"
+        },
+        "z4-finite-work-core.wasm": {
+          "bytes": 803,
+          "expected": "ff3bf86dcf6e2d8bcab6c3cc1a260a3b4efbd1a731067f29caa084800e03ba86",
+          "matches": true,
+          "sha256": "ff3bf86dcf6e2d8bcab6c3cc1a260a3b4efbd1a731067f29caa084800e03ba86"
+        },
+        "z4-finite-work-embedded.wasm": {
+          "bytes": 988,
+          "expected": "b088b33647987640da8be3503261407b63880ba900eb09d8e8bca9f924ddf6ee",
+          "matches": true,
+          "sha256": "b088b33647987640da8be3503261407b63880ba900eb09d8e8bca9f924ddf6ee"
+        },
+        "z4-finite-work-print.txt": {
+          "bytes": 5843,
+          "expected": "9e7dc26177f8ac11c96cac740a2626bcde92b352c8554cc434faf5dfcb10da47",
+          "matches": true,
+          "sha256": "9e7dc26177f8ac11c96cac740a2626bcde92b352c8554cc434faf5dfcb10da47"
+        },
+        "z4-finite-work-wit.json": {
+          "exists": true,
+          "mentions_list_u8": true,
+          "mentions_probe": true
+        },
+        "z4-spin-component.wasm": {
+          "bytes": 1277,
+          "expected": "49368b5c69244c9f6fe7b2ea8789257010342eea87253ab4fae413fb8e0d6822",
+          "matches": true,
+          "sha256": "49368b5c69244c9f6fe7b2ea8789257010342eea87253ab4fae413fb8e0d6822"
+        },
+        "z4-spin-core.wasm": {
+          "bytes": 718,
+          "expected": "2df01f76531ef1ef3a5aa7915019166c93b1008186d32b96db383cdad8645f27",
+          "matches": true,
+          "sha256": "2df01f76531ef1ef3a5aa7915019166c93b1008186d32b96db383cdad8645f27"
+        },
+        "z4-spin-embedded.wasm": {
+          "bytes": 889,
+          "expected": "238c358afea68490c82d0f547510fa187f5c75228ab6e61376d6dd28cfcaf549",
+          "matches": true,
+          "sha256": "238c358afea68490c82d0f547510fa187f5c75228ab6e61376d6dd28cfcaf549"
+        },
+        "z4-spin-print.txt": {
+          "bytes": 5208,
+          "expected": "703afa41f413023580704e8f9c8b6b3a3c68daba947c44529652d05dd6963525",
+          "matches": true,
+          "sha256": "703afa41f413023580704e8f9c8b6b3a3c68daba947c44529652d05dd6963525"
+        },
+        "z4-spin-wit.json": {
+          "exists": true,
+          "mentions_list_u8": true,
+          "mentions_probe": true
+        }
+      },
+      "check_exit": 0,
+      "manifest_sha256": "8b7afa888131618a73f115c8c483cadc1c966114a72d1b27631de54ade195e6a"
+    },
+    "smoke": {
+      "backend_pid": 47444,
+      "hello_ok": true,
+      "select1": true,
+      "trap_ok": true,
+      "trap_sqlstate": "38000"
+    }
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "debug_xact_available": true,
+      "no_backend_xid": true,
+      "no_backend_xmin": true,
+      "no_locks": true,
+      "no_xact_start": true,
+      "prepared_xacts_zero": true,
+      "subxact_zero": true,
+      "target_idle": true
+    },
+    "cluster_log_pass": true,
+    "limit": "PostgreSQL memory-context rows do not measure wasmtime/native malloc heap",
+    "pass": true,
+    "snapshot": {
+      "activity": {
+        "backend_type": "client backend",
+        "has_backend_xid": false,
+        "has_backend_xmin": false,
+        "has_xact_start": false,
+        "state": "idle",
+        "wait_event": "ClientRead",
+        "wait_event_type": "Client"
+      },
+      "checks": {
+        "debug_xact_available": true,
+        "no_backend_xid": true,
+        "no_backend_xmin": true,
+        "no_locks": true,
+        "no_xact_start": true,
+        "prepared_xacts_zero": true,
+        "target_idle": true
+      },
+      "debug": [
+        [
+          "nest_level=1 is_subtransaction=false interrupt_pending=0 query_cancel_pending=0"
+        ]
+      ],
+      "lock_count": 0,
+      "memory_row": [
+        "2222304",
+        "132",
+        "1285376"
+      ],
+      "pass": true,
+      "prepared_count": 0
+    },
+    "subxact": {
+      "error": "",
+      "ok": true,
+      "value": 0
+    }
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:09:44.243Z",
+  "state": "pass",
+  "state_reason": "artifact digests, world/signature shape, and fixed hello/trap smoke match the frozen contracts",
+  "window_facts": {
+    "case_wall_ms": 1592.391
+  }
+}

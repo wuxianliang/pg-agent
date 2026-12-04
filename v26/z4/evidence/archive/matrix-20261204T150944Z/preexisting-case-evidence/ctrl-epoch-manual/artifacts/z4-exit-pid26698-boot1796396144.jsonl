@@ -1,0 +1,5 @@
+{"event":"exit_hook_enter","unix_ms":1796396144220,"code":0,"pid":26698,"boot":1796396144}
+{"event":"ticker_stop_requested","unix_ms":1796396144220}
+{"event":"join_begin","unix_ms":1796396144220}
+{"event":"join_end_or_join_error","unix_ms":1796396144220,"joined":false,"join_error":false,"reason":"no_ticker"}
+{"event":"exit_hook_leave","unix_ms":1796396144220}

@@ -1,0 +1,19 @@
+2026-12-04 22:47:25.966 CST [19818] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 22:47:25.966 CST [19818] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-z_ucwiow/sock/.s.PGSQL.52548"
+2026-12-04 22:47:25.969 CST [19824] LOG:  database system was shut down at 2026-12-04 22:47:25 CST
+2026-12-04 22:47:25.970 CST [19818] LOG:  database system is ready to accept connections
+2026-12-04 22:47:26.089 CST [19829] ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 22:47:26.089 CST [19829] STATEMENT:  select z4_fresh_trap(decode('41424300ff','hex'),false,false,false,true);
+2026-12-04 22:47:26.093 CST [19829] ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 22:47:26.093 CST [19829] STATEMENT:  select z4_fresh_trap(decode('41424300ff','hex'),false,false,false,true);
+2026-12-04 22:47:26.096 CST [19829] ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 22:47:26.096 CST [19829] STATEMENT:  select z4_fresh_trap(decode('41424300ff','hex'),false,false,false,true);
+2026-12-04 22:47:26.100 CST [19829] ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 22:47:26.100 CST [19829] STATEMENT:  select z4_fresh_trap(decode('41424300ff','hex'),false,false,false,true);
+2026-12-04 22:47:26.104 CST [19829] ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 22:47:26.104 CST [19829] STATEMENT:  select z4_fresh_trap(decode('41424300ff','hex'),false,false,false,true);

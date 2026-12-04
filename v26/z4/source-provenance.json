@@ -1,0 +1,334 @@
+{
+  "schema": "v26-z4-source-provenance-v1",
+  "created_on": "2026-12-04",
+  "status": "digest inventory only; no source copying/adaptation has occurred in WI1",
+  "scope_note": "Only source/config/component/shared-harness inputs are recorded in copy_or_adaptation_candidates. v26/z3/pgrx/target/, cargo build output, generated evidence, PostgreSQL logs, and other regenerated artifacts are intentionally excluded from that inventory.",
+  "git_context": {
+    "repository_head_at_capture": "ae99991a7ca07119a981d28cd87df8e5313de7d8",
+    "z3_worktree_state_at_capture": "git status --short -- v26/z3 was empty when these digests were captured; v26/z4 files are new uncommitted WI1 artifacts"
+  },
+  "environment_identity_not_copy_candidates": {
+    "postgresql_install_source_root": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall",
+    "postgresql_expected_version": "PostgreSQL 18.4",
+    "postgresql_digest_policy": "not tree-hashed here because the installation is an external read-only environment input rather than a Z3 source/config/component/shared-harness copy candidate; scratch harness must validate pg_config/PQlibVersion/PQserverVersion at execution time",
+    "rust_host_only": "1.96.0",
+    "python_uv": "Python 3.12.11 / uv 0.11.26"
+  },
+  "environment_config_inputs": [
+    {
+      "path": "pyproject.toml",
+      "kind": "file",
+      "sha256": "096b0ed50aab6b506a3035dee89c035d2e49b206c71a835c37489fbc36ea3e03",
+      "bytes": 387,
+      "intended_use": "environment-input",
+      "adaptation_reason": "Root Python project metadata used by uv-run harness commands; recorded for environment reproducibility, not copied as Z3 probe source."
+    },
+    {
+      "path": "uv.lock",
+      "kind": "file",
+      "sha256": "464e9d4d4f997c323bc275c435110beaea422b083c6d2acceb62bcb9f45c2610",
+      "bytes": 556709,
+      "intended_use": "environment-input",
+      "adaptation_reason": "Frozen Python dependency resolution used by uv run --frozen harness commands; recorded for environment reproducibility, not copied as Z3 probe source."
+    }
+  ],
+  "tree_digest_algorithm": {
+    "name": "v26-z4-tree-sha256-v1",
+    "definition": "For each regular file under the directory, sorted by UTF-8 POSIX relative path, feed path bytes, NUL, decimal byte size, NUL, lowercase file SHA-256, LF into one SHA-256 after the literal header 'v26-z4-tree-sha256-v1\\n'. Symlinks are rejected; none were present in the recorded trees."
+  },
+  "copy_or_adaptation_candidates": [
+    {
+      "path": "v26/z3/pgrx/src/lib.rs",
+      "kind": "file",
+      "sha256": "2ce50a1a6f5cc0e1e817d5766241dc1eff7d5ec38baf7cb09ad608e09662da39",
+      "bytes": 23279,
+      "intended_use": "adapt",
+      "adaptation_reason": "Base pgrx/wasmtime probe source for component invocation, fuel/epoch APIs, ResourceLimiter, protected host-error construction, and classification probes; Z4 must replace per-call-fresh lifecycle assumptions with backend-local persistent engine/ticker probes and fixed process-wide trap booleans."
+    },
+    {
+      "path": "v26/z3/pgrx/Cargo.toml",
+      "kind": "file",
+      "sha256": "dbd9ccf40744229967d6b2b117b68b96a9bdcef4defa58945b2d0cb3dbbc50a3",
+      "bytes": 1440,
+      "intended_use": "adapt",
+      "adaptation_reason": "Exact offline pgrx 0.19.1/wasmtime 44.0.0 dependency, feature, and panic=unwind profile starting point; Z4 must rename package/extension, preserve unwind, and document any deviation."
+    },
+    {
+      "path": "v26/z3/pgrx/Cargo.lock",
+      "kind": "file",
+      "sha256": "fc2b94ea96025cc3a295e43e071eca5fe9feec0c5d0404c5e3f280d01c703028",
+      "bytes": 52106,
+      "intended_use": "copy-then-review",
+      "adaptation_reason": "Offline dependency resolution fingerprint; implementation may copy as a starting point but must not treat offline vendor patching as production supply-chain design."
+    },
+    {
+      "path": "v26/z3/pgrx/.cargo/config.toml",
+      "kind": "file",
+      "sha256": "454898fbc774b64f3f971831cf3531889a42c5907d900470db2a695e4e94e997",
+      "bytes": 93,
+      "intended_use": "copy",
+      "adaptation_reason": "macOS dynamic-lookup link flag needed for PostgreSQL extension build in this spike environment."
+    },
+    {
+      "path": "v26/z3/pgrx/z3_pgrx.control",
+      "kind": "file",
+      "sha256": "f9826774db15cfa8c823cb466e62eb8e574a943cd597eb381b6bb16a7249c729",
+      "bytes": 172,
+      "intended_use": "adapt",
+      "adaptation_reason": "Extension control-file shape; Z4 must rename the probe extension and keep it scratch-only."
+    },
+    {
+      "path": "v26/z3/pgrx/run_checks.py",
+      "kind": "file",
+      "sha256": "00b46092fa3dd5951b7597184e648a0169137e0e7b014b747ce45083bca6e01c",
+      "bytes": 60210,
+      "intended_use": "adapt",
+      "adaptation_reason": "Candidate gate structure, scratch install/build sequence, residue queries, log capture, libpq observation, and machine evidence shape; Z4 must replace Z3 case logic with this pre-registered lifecycle/epoch matrix."
+    },
+    {
+      "path": "v26/z3/shared/__init__.py",
+      "kind": "file",
+      "sha256": "c535efbd102ae8e81be9948803f21224a3ee9385f6d1b57c0443fa8f5daac9d5",
+      "bytes": 341,
+      "intended_use": "copy/adapt",
+      "adaptation_reason": "Shared harness package marker needed if copying the shared Python harness."
+    },
+    {
+      "path": "v26/z3/shared/evidence.py",
+      "kind": "file",
+      "sha256": "ef6758b2c2b755d76c7d4d855c2c4bd4699b1bdc6bc2b07a0d200a52d5f823c7",
+      "bytes": 6674,
+      "intended_use": "copy/adapt",
+      "adaptation_reason": "Structured command/event/sql/artifact evidence writer with hashes and bounded previews; adapt schema/name to Z4 without losing raw-evidence preservation."
+    },
+    {
+      "path": "v26/z3/shared/pg_scratch.py",
+      "kind": "file",
+      "sha256": "97e60afad981ba73a610916e19d29977572d0606da64b04cd60c62218bb55a21",
+      "bytes": 16921,
+      "intended_use": "copy/adapt",
+      "adaptation_reason": "Disposable copied PostgreSQL 18.4 cluster harness with private Unix socket, copied pg_config validation, extension installation, fast/immediate cleanup; central to safe destructive scratch probes."
+    },
+    {
+      "path": "v26/z3/shared/pq_ctypes.py",
+      "kind": "file",
+      "sha256": "d84bcfb9867cdaeda342ed084c180c14f96f9ba4e81a6a9cbcc2b0ea6c6a1a91",
+      "bytes": 9091,
+      "intended_use": "copy/adapt",
+      "adaptation_reason": "Exact copied-libpq synchronous observation binding and SQLSTATE extraction shape; adapt only with explicit attention to its current lack of asynchronous cancel API."
+    },
+    {
+      "path": "v26/z3/shared/toolchain.py",
+      "kind": "file",
+      "sha256": "ae3d6a3b1332310af8f71d40e8763261d176e9ad80be5612503b52c20849ff55",
+      "bytes": 4636,
+      "intended_use": "copy/adapt",
+      "adaptation_reason": "Lockfile reader, exact PostgreSQL bin_dir enforcement, PG environment scrubbing, and offline cargo environment."
+    },
+    {
+      "path": "v26/z3/build_component.py",
+      "kind": "file",
+      "sha256": "b8d06450c4aa49e33f1784043f7d9f0211d23556eb3aee1b2969fdc1bce22211",
+      "bytes": 17350,
+      "intended_use": "adapt",
+      "adaptation_reason": "Component artifact construction/digest-manifest method reference for freezing the new Z4 finite-work/spin components; fixed Z3 artifacts themselves must be copied byte-for-byte rather than rebuilt."
+    },
+    {
+      "path": "v26/z3/verify_scaffold.py",
+      "kind": "file",
+      "sha256": "7debaaea601b5fec115908b5dbf4975800b9260e4527d4ad40d2aea85ad90024",
+      "bytes": 4015,
+      "intended_use": "adapt",
+      "adaptation_reason": "Lightweight scaffold/inventory verification pattern that can be adapted to validate Z4 pre-execution harness completeness without running experiments."
+    },
+    {
+      "path": "v26/z3/smoke_install_layout.py",
+      "kind": "file",
+      "sha256": "09949228e183f21b159d2457e3cbb0e3b08e84de67718c10ce8cbea9bb024f4e",
+      "bytes": 6368,
+      "intended_use": "adapt",
+      "adaptation_reason": "Scratch install-layout smoke method reference for validating copied PostgreSQL/extension placement before any probe execution."
+    },
+    {
+      "path": "v26/z3/e4_observe.py",
+      "kind": "file",
+      "sha256": "378d918662a919d33e75f4f56e30da9194b72269aca06e86ad257a46eec7481c",
+      "bytes": 20118,
+      "intended_use": "adapt",
+      "adaptation_reason": "Executable residue/liveness observer pattern using copied libpq and PostgreSQL memory/xact/lock/subxact surfaces; adapt for lifecycle and cancellation windows."
+    },
+    {
+      "path": "v26/z3/sql/probe_cases.sql",
+      "kind": "file",
+      "sha256": "dbe74a994fcdae9fc6a81d2a135ff6306fbfcbc8ca07c952b4dadf3909eea73a",
+      "bytes": 757,
+      "intended_use": "adapt",
+      "adaptation_reason": "Fixed byte-exact hello contract smoke shape; useful as an integrity control, not as lifecycle evidence."
+    },
+    {
+      "path": "v26/z3/sql/check_z3_probe_contract.sql",
+      "kind": "file",
+      "sha256": "db43f5b7422d9cf35c12985c0f5eb7086f8ce4573418d8229774adbe3a78ff92",
+      "bytes": 511,
+      "intended_use": "adapt",
+      "adaptation_reason": "SQL function shape-check pattern for bytea-in/bytea-out probe surface."
+    },
+    {
+      "path": "v26/z3/sql/e4_selftest_round.sql",
+      "kind": "file",
+      "sha256": "61c96853169657fd7543153c8cb633dfa3fb00993c27f9941c789e6794e5ebd6",
+      "bytes": 239,
+      "intended_use": "adapt",
+      "adaptation_reason": "No-op observer self-test input shape for validating harness mechanics independent of candidate behavior."
+    },
+    {
+      "path": "v26/z3/sql/e4_error_round_example.sql",
+      "kind": "file",
+      "sha256": "0620d37858bf12bab65b0ca27d3ea1c39a530880d7ac11953f953f97449d7d58",
+      "bytes": 185,
+      "intended_use": "adapt",
+      "adaptation_reason": "Generic SQL-error observer self-test input shape; validates error-round classification without claiming wasm evidence."
+    },
+    {
+      "path": "v26/z3/component/probe-cases.json",
+      "kind": "file",
+      "sha256": "33b583938b517fd08819a4ab16e0642c77a667a1589128aff3b5d2497fdb4eb5",
+      "bytes": 1706,
+      "intended_use": "copy/adapt",
+      "adaptation_reason": "Machine-readable fixed component contract/index shape for hello/trap/host-import cases."
+    },
+    {
+      "path": "v26/z3/component/z3-hello.wat",
+      "kind": "file",
+      "sha256": "fb2b9f71ccccb66c00eb069a9c060565624b17d7b38783bc1bba2f2d0d0a2731",
+      "bytes": 3744,
+      "intended_use": "reference/adapt",
+      "adaptation_reason": "Canonical fixed hello WAT source shape; useful when constructing the separate Z4 finite-work/spin component, which must be frozen and hashed before execution."
+    },
+    {
+      "path": "v26/z3/component/z3-hello.wit",
+      "kind": "file",
+      "sha256": "1e58fe737f8f0caecea76decd5b97c6e6aefbba569f09cd8f97616226aaec4d1",
+      "bytes": 294,
+      "intended_use": "reference/adapt",
+      "adaptation_reason": "Canonical bytes-in/bytes-out WIT shape reused conceptually for Z4 probe components."
+    },
+    {
+      "path": "v26/z3/component/z3-trap.wat",
+      "kind": "file",
+      "sha256": "9b9832a3e0139ee728a89ab87a4b72c76606d9343ad88fa3a12908b64de44e58",
+      "bytes": 2889,
+      "intended_use": "reference/copy",
+      "adaptation_reason": "Fixed unconditional-trap component source/provenance for trap controls."
+    },
+    {
+      "path": "v26/z3/component/z3-trap.wit",
+      "kind": "file",
+      "sha256": "c9282450f2f75a415382d8420c97960c0eae5a4aaf78a8e574b415a37acd6d5a",
+      "bytes": 98,
+      "intended_use": "reference/copy",
+      "adaptation_reason": "Trap component world shape."
+    },
+    {
+      "path": "v26/z3/component/z3-host-import.wat",
+      "kind": "file",
+      "sha256": "0fbb17dd85447e51a58360938deb15896f744c99de79497d75728358931b8841",
+      "bytes": 4141,
+      "intended_use": "reference/adapt",
+      "adaptation_reason": "Host-import component source shape for F2/cancel probes; Z4 will need modified host behavior but must freeze artifacts before execution."
+    },
+    {
+      "path": "v26/z3/component/z3-host-import.wit",
+      "kind": "file",
+      "sha256": "0d86c06965ec75de29df8f00868cfe31db4b37022a2d7e0a2c4e5e203799013b",
+      "bytes": 134,
+      "intended_use": "reference/adapt",
+      "adaptation_reason": "Host-import world shape declaring trigger-error import."
+    },
+    {
+      "path": "v26/z3/component/artifacts/digest-manifest.json",
+      "kind": "file",
+      "sha256": "a7fbb4c18c9c4efad90a7641d9c98b8279f8c9f824b95c6a885622ce31b0c760",
+      "bytes": 6008,
+      "intended_use": "copy/adapt",
+      "adaptation_reason": "Authoritative Z3 artifact digest manifest; copied as provenance baseline, then extended—not edited—if Z4 adds finite-work/spin artifacts."
+    },
+    {
+      "path": "v26/z3/component/artifacts/z3-hello-component.wasm",
+      "kind": "file",
+      "sha256": "657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87",
+      "bytes": 1215,
+      "intended_use": "copy-byte-for-byte",
+      "adaptation_reason": "Fixed success-path component input; must not be rebuilt or semantically altered for Z4 controls."
+    },
+    {
+      "path": "v26/z3/component/artifacts/z3-trap-component.wasm",
+      "kind": "file",
+      "sha256": "3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea",
+      "bytes": 1115,
+      "intended_use": "copy-byte-for-byte",
+      "adaptation_reason": "Fixed trap component input for controlled trap/trap-policy rows."
+    },
+    {
+      "path": "v26/z3/component/artifacts/z3-host-import-component.wasm",
+      "kind": "file",
+      "sha256": "cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5",
+      "bytes": 1339,
+      "intended_use": "copy-byte-for-byte",
+      "adaptation_reason": "Fixed host-import component input for host boundary/cancel probes."
+    },
+    {
+      "path": "v26/z3/pgrx/components",
+      "kind": "directory",
+      "tree_sha256": "fe1796487e7ea990df9859700a945c76865fd4f72dc207b4a244d1c3fb54223a",
+      "file_count": 3,
+      "bytes": 3669,
+      "intended_use": "copy-byte-for-byte-or-replace-with-shared-artifact-copies",
+      "adaptation_reason": "Candidate-local copies of the three fixed component wasm files used by include_bytes; exact member hashes are the same as the shared artifacts."
+    },
+    {
+      "path": "v26/z3/component/artifacts",
+      "kind": "directory",
+      "tree_sha256": "e90e970bd22afb3e162f2770599bb6f965ac266c3100473475491f9204dcdd7f",
+      "file_count": 16,
+      "bytes": 30601,
+      "intended_use": "copy-byte-for-byte",
+      "adaptation_reason": "Complete fixed component artifact tree including digest manifest/core/embedded/print/wit metadata so artifact validation remains self-contained."
+    },
+    {
+      "path": "v26/z3/pgrx/vendor",
+      "kind": "directory",
+      "tree_sha256": "2c45a4094bb744ad65e711d5dbb331375dd34371edaed62e4bc1d01bf2ab97ca",
+      "file_count": 433,
+      "bytes": 17455043,
+      "intended_use": "copy-byte-for-byte-initially",
+      "adaptation_reason": "Offline cargo vendor tree required by the Z3 Cargo.toml patches because exact .crate archives are absent locally; copy only as a spike reproducibility deviation and document that it is not a production supply-chain design. Excludes target/ and all generated evidence by scope."
+    },
+    {
+      "path": "v26/z3/c/p3_config_ordering.py",
+      "kind": "file",
+      "sha256": "e82766e3ce9244be54530764b9fa5644ae66ad3ecc6dde3c1e5321f1569e4087",
+      "bytes": 16794,
+      "intended_use": "adapt-method-not-candidate-code",
+      "adaptation_reason": "Method reference for per-ordering fresh-scratch trap-config hazard matrix and server-log classification; Z4 remains on the pgrx probe vehicle and must not treat pure-C behavior as the same version/root cause."
+    }
+  ],
+  "explicitly_excluded": [
+    {
+      "path": "v26/z3/pgrx/target",
+      "reason": "cargo build output; not a source input and intentionally not hashed"
+    },
+    {
+      "path": "v26/z3/pgrx/evidence",
+      "reason": "generated evidence/logs; useful for reading but not copy/adaptation source inventory"
+    },
+    {
+      "path": "v26/z3/c/evidence",
+      "reason": "generated evidence/logs; not copy/adaptation source inventory"
+    },
+    {
+      "path": "v26/z3/evidence",
+      "reason": "generated scaffold evidence; not copy/adaptation source inventory"
+    }
+  ]
+}

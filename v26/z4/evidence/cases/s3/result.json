@@ -1,0 +1,270 @@
+{
+  "artifact_hashes": {
+    "artifacts/z4-exit-pid49410-boot1796397044.jsonl": {
+      "bytes": 389,
+      "sha256": "a1e4780a114d70db3a1577c8c1dfa5921a6862ce63c14ab82733dbbd4bdc588b"
+    },
+    "postgres.log": {
+      "bytes": 690,
+      "sha256": "bda14aa9f224ee3d9e3979209c94c4bc710b385886ac860f920ab374937878e8"
+    }
+  },
+  "backend_identity": {
+    "pid": 49410,
+    "select1": true
+  },
+  "case_id": "S3",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s3",
+    "mandatory": true,
+    "mandatory_class": "m2-required",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": false,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": true,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:10:45.091Z",
+  "engine_identity": {
+    "backend_boot": 1796397044,
+    "backend_pid": 49410,
+    "config": {
+      "async_effective": false,
+      "compiler": "cranelift",
+      "consume_fuel": false,
+      "epoch_interruption": true,
+      "macos_use_mach_ports": false,
+      "max_wasm_stack_bytes": 524288,
+      "parallel_compilation_effective": false,
+      "signals_based_traps": false
+    },
+    "engine_age_ms": 75,
+    "engine_creation_ns": 14048541,
+    "engine_id": "z4eng-p49410-b1796397044-1796397044394",
+    "evidence_file": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s3/artifacts/z4-exit-pid49410-boot1796397044.jsonl",
+    "exit_hook_registered": true,
+    "runtime_exists": true,
+    "ticker": {
+      "interval_ms": 10,
+      "present": true,
+      "signal_mask_rc": 0,
+      "thread": "ThreadId(1)",
+      "ticks": 5
+    }
+  },
+  "input_bytes_hex": {
+    "spin": ""
+  },
+  "observed_outcome": "controlled-trap",
+  "physical_outcome_facts": {
+    "boundary": {
+      "cancel_observed_at_ns": null,
+      "cancel_requested_at_ns": null,
+      "class_tag": "budget_exhausted_epoch",
+      "epoch_at_trap": 5,
+      "fuel_before": null,
+      "fuel_remaining": null,
+      "guest_output_after_interruption": false,
+      "ordering_source": "backend boundary detection plus observer cancel timestamp merged by harness",
+      "probe_label": "guest_spin",
+      "root_cause_is_trap": true,
+      "schema": "v26-z4-boundary-receipt-v1",
+      "sqlstate": "53000",
+      "stage": "typed-call",
+      "trap_observed_at_ns": 1796397044469912000,
+      "typed_call_returned_error": true,
+      "typed_trap": "Interrupt"
+    },
+    "cluster_facts": {
+      "main": {
+        "exit_events": [
+          {
+            "boot": 1796397044,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 49410,
+            "unix_ms": 1796397044475
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796397044475
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796397044475
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 5,
+            "unix_ms": 1796397044475
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796397044475
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [
+              {
+                "boot": 1796397044,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 49410,
+                "unix_ms": 1796397044475
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796397044475
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796397044475
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 5,
+                "unix_ms": 1796397044475
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796397044475
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s3/artifacts/z4-exit-pid49410-boot1796397044.jsonl",
+            "sha256": "a1e4780a114d70db3a1577c8c1dfa5921a6862ce63c14ab82733dbbd4bdc588b"
+          }
+        ],
+        "log_scan": {
+          "bytes": 690,
+          "pass": true,
+          "sha256": "bda14aa9f224ee3d9e3979209c94c4bc710b385886ac860f920ab374937878e8",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:10:44.265 CST [49399] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:10:44.265 CST [49399] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-qcduax_a/sock/.s.PGSQL.53015\"\n2026-12-04 23:10:44.268 CST [49405] LOG:  database system was shut down at 2026-12-04 23:10:44 CST\n2026-12-04 23:10:44.269 CST [49399] LOG:  database system is ready to accept connections\n2026-12-04 23:10:44.470 CST [49410] ERROR:  z4 guest_spin: class_tag=budget_exhausted_epoch trap=Interrupt\n2026-12-04 23:10:44.470 CST [49410] STATEMENT:  select z4_guest_spin(5,-1);\n",
+        "postgres_log_range": {
+          "bytes": 690,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s3/postgres.log",
+          "sha256": "bda14aa9f224ee3d9e3979209c94c4bc710b385886ac860f920ab374937878e8"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-qcduax_a/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-qcduax_a/data",
+          "port": 53015,
+          "postmaster_pid": 49399,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-qcduax_a/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-qcduax_a/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "sqlstate": "53000",
+    "static_audit": {
+      "audit_ok": true,
+      "forbidden_references": {
+        "memory_context_reference": false,
+        "pg_sys_reference": false,
+        "pgrx_reference": false,
+        "spi_reference": false
+      },
+      "ticker_rs_sha256": "2c58a0f74dfedb35068657e4728da69536134f6516df9092b1a2f757911fecf2"
+    }
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "debug_xact_available": true,
+      "no_backend_xid": true,
+      "no_backend_xmin": true,
+      "no_locks": true,
+      "no_xact_start": true,
+      "prepared_xacts_zero": true,
+      "subxact_zero": true,
+      "target_idle": true
+    },
+    "limit": "PostgreSQL memory-context rows do not measure wasmtime/native malloc heap",
+    "pass": true,
+    "snapshot": {
+      "activity": {
+        "backend_type": "client backend",
+        "has_backend_xid": false,
+        "has_backend_xmin": false,
+        "has_xact_start": false,
+        "state": "idle",
+        "wait_event": "ClientRead",
+        "wait_event_type": "Client"
+      },
+      "checks": {
+        "debug_xact_available": true,
+        "no_backend_xid": true,
+        "no_backend_xmin": true,
+        "no_locks": true,
+        "no_xact_start": true,
+        "prepared_xacts_zero": true,
+        "target_idle": true
+      },
+      "debug": [
+        [
+          "nest_level=1 is_subtransaction=false interrupt_pending=0 query_cancel_pending=0"
+        ]
+      ],
+      "lock_count": 0,
+      "memory_row": [
+        "2222304",
+        "132",
+        "1285376"
+      ],
+      "pass": true,
+      "prepared_count": 0
+    },
+    "subxact": {
+      "error": "",
+      "ok": true,
+      "value": 0
+    }
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:10:43.521Z",
+  "state": "pass",
+  "state_reason": "static ticker audit and dynamic execution agree: ticker uses Rust/wasmtime primitives only, signal mask rc=0, epoch interruption works, and residue is clean",
+  "window_facts": {
+    "case_wall_ms": 1570.125
+  }
+}

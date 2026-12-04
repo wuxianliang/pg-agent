@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "basic_residue": false,
+    "cargo_pgrx_install_exit_0": true,
+    "create_extension": true,
+    "evidence_dir_configured": true,
+    "exit_join_event_present": true,
+    "exit_jsonl_present": true,
+    "hello_exact_bytes": true,
+    "inspect_before_ok": true,
+    "persistent_info_ok": true,
+    "same_backend_liveness": true,
+    "server_log_scan": true,
+    "trap_sqlstate_38000": true
+  },
+  "pass": false,
+  "run_dir": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/runs/wi2-smoke-20261204T140135Z",
+  "scope": "harness validation only; formal matrix untouched"
+}

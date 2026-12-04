@@ -1,0 +1,564 @@
+{
+  "artifact_hashes": {
+    "artifacts/postgres-crash.log": {
+      "bytes": 1947,
+      "sha256": "053f3f5712c8074d2dd1703f4e1b9793d0def7cabc7fb75aebed19993122428b"
+    },
+    "artifacts/postgres-fatal.log": {
+      "bytes": 667,
+      "sha256": "a6a105953090d81810056443ae7c3abf434cb7e46f68b698bd9060a0d19f2489"
+    },
+    "artifacts/z4-exit-pid49454-boot1796397045.jsonl": {
+      "bytes": 389,
+      "sha256": "024a7994e1ecb888bbec7159dafea33f9772816883a0fe9cdb7ca722a18113bd"
+    },
+    "artifacts/z4-exit-pid49466-boot1796397046.jsonl": {
+      "bytes": 389,
+      "sha256": "854478cf89c7974904bdef32fbc8884ec0b6c41f0f8678702c217187f25871d6"
+    },
+    "artifacts/z4-exit-pid49563-boot1796397048.jsonl": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "artifacts/z4-exit-pid49564-boot1796397048.jsonl": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "backend_identity": {
+    "crash_target_pid": 49563,
+    "fatal_pid": 49454,
+    "sibling_pid": 49564
+  },
+  "case_id": "L6",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6",
+    "mandatory": true,
+    "mandatory_class": "m1-hard",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": true,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": true,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:10:51.161Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "armed_store_no_execution": "1e00000000000000",
+    "hello": "41424300ff"
+  },
+  "observed_outcome": "postmaster-recovery",
+  "physical_outcome_facts": {
+    "cluster_facts": {
+      "crash": {
+        "exit_events": [
+          {
+            "boot": 1796397045,
+            "code": 1,
+            "event": "exit_hook_enter",
+            "pid": 49454,
+            "unix_ms": 1796397045951
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796397045951
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796397045951
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796397045951
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796397045951
+          },
+          {
+            "boot": 1796397046,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 49466,
+            "unix_ms": 1796397046976
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796397046976
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796397046976
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796397046977
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796397046977
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [
+              {
+                "boot": 1796397045,
+                "code": 1,
+                "event": "exit_hook_enter",
+                "pid": 49454,
+                "unix_ms": 1796397045951
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796397045951
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796397045951
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796397045951
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796397045951
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid49454-boot1796397045.jsonl",
+            "sha256": "024a7994e1ecb888bbec7159dafea33f9772816883a0fe9cdb7ca722a18113bd"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796397046,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 49466,
+                "unix_ms": 1796397046976
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796397046976
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796397046976
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796397046977
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796397046977
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid49466-boot1796397046.jsonl",
+            "sha256": "854478cf89c7974904bdef32fbc8884ec0b6c41f0f8678702c217187f25871d6"
+          },
+          {
+            "events": [],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid49563-boot1796397048.jsonl",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "events": [],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid49564-boot1796397048.jsonl",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "log_scan": {
+          "bytes": 1947,
+          "pass": true,
+          "sha256": "053f3f5712c8074d2dd1703f4e1b9793d0def7cabc7fb75aebed19993122428b",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:10:48.398 CST [49539] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:10:48.398 CST [49539] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-pk0l3_1v/sock/.s.PGSQL.53017\"\n2026-12-04 23:10:48.400 CST [49546] LOG:  database system was shut down at 2026-12-04 23:10:48 CST\n2026-12-04 23:10:48.401 CST [49539] LOG:  database system is ready to accept connections\n2026-12-04 23:10:48.533 CST [49539] LOG:  client backend (PID 49563) was terminated by signal 11: Segmentation fault: 11\n2026-12-04 23:10:48.533 CST [49539] DETAIL:  Failed process was running: select z4_prepare_idle_store(30);\n2026-12-04 23:10:48.533 CST [49539] LOG:  terminating any other active server processes\n2026-12-04 23:10:48.534 CST [49539] LOG:  all server processes terminated; reinitializing\n2026-12-04 23:10:48.537 CST [49571] LOG:  database system was interrupted; last known up at 2026-12-04 23:10:48 CST\n2026-12-04 23:10:48.554 CST [49571] LOG:  database system was not properly shut down; automatic recovery in progress\n2026-12-04 23:10:48.555 CST [49571] LOG:  redo starts at 0/170FC68\n2026-12-04 23:10:48.556 CST [49571] LOG:  invalid record length at 0/174E358: expected at least 24, got 0\n2026-12-04 23:10:48.556 CST [49571] LOG:  redo done at 0/174DCF8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s\n2026-12-04 23:10:48.556 CST [49572] LOG:  checkpoint starting: end-of-recovery immediate wait\n2026-12-04 23:10:48.558 CST [49572] LOG:  checkpoint complete: wrote 42 buffers (0.3%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=19, longest=0.001 s, average=0.001 s; distance=249 kB, estimate=249 kB; lsn=0/174E358, redo lsn=0/174E358\n2026-12-04 23:10:48.559 CST [49539] LOG:  database system is ready to accept connections\n",
+        "postgres_log_range": {
+          "bytes": 1947,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/postgres-crash.log",
+          "sha256": "053f3f5712c8074d2dd1703f4e1b9793d0def7cabc7fb75aebed19993122428b"
+        },
+        "restart_or_recovery_marker_count": 2,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-pk0l3_1v/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-pk0l3_1v/data",
+          "port": 53017,
+          "postmaster_pid": 49539,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-pk0l3_1v/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-pk0l3_1v/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      },
+      "fatal": {
+        "exit_events": [
+          {
+            "boot": 1796397045,
+            "code": 1,
+            "event": "exit_hook_enter",
+            "pid": 49454,
+            "unix_ms": 1796397045951
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796397045951
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796397045951
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796397045951
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796397045951
+          },
+          {
+            "boot": 1796397046,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 49466,
+            "unix_ms": 1796397046976
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796397046976
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796397046976
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796397046977
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796397046977
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [
+              {
+                "boot": 1796397045,
+                "code": 1,
+                "event": "exit_hook_enter",
+                "pid": 49454,
+                "unix_ms": 1796397045951
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796397045951
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796397045951
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796397045951
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796397045951
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid49454-boot1796397045.jsonl",
+            "sha256": "024a7994e1ecb888bbec7159dafea33f9772816883a0fe9cdb7ca722a18113bd"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796397046,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 49466,
+                "unix_ms": 1796397046976
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796397046976
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796397046976
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796397046977
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796397046977
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid49466-boot1796397046.jsonl",
+            "sha256": "854478cf89c7974904bdef32fbc8884ec0b6c41f0f8678702c217187f25871d6"
+          }
+        ],
+        "log_scan": {
+          "bytes": 667,
+          "pass": true,
+          "sha256": "a6a105953090d81810056443ae7c3abf434cb7e46f68b698bd9060a0d19f2489",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:10:45.830 CST [49443] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:10:45.830 CST [49443] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-2vmgvhub/sock/.s.PGSQL.53016\"\n2026-12-04 23:10:45.833 CST [49449] LOG:  database system was shut down at 2026-12-04 23:10:45 CST\n2026-12-04 23:10:45.834 CST [49443] LOG:  database system is ready to accept connections\n2026-12-04 23:10:45.951 CST [49454] FATAL:  z4 controlled scratch FATAL probe\n2026-12-04 23:10:45.951 CST [49454] STATEMENT:  select z4_controlled_fatal('L6');\n",
+        "postgres_log_range": {
+          "bytes": 667,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/postgres-fatal.log",
+          "sha256": "a6a105953090d81810056443ae7c3abf434cb7e46f68b698bd9060a0d19f2489"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-2vmgvhub/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-2vmgvhub/data",
+          "port": 53016,
+          "postmaster_pid": 49443,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-2vmgvhub/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-2vmgvhub/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "crash": {
+      "fresh_validation": true,
+      "identity_validation": {
+        "executable_image": "postgres: postgres postgres [local] idle",
+        "executable_is_postgres": true,
+        "label": "l6-sigsegv-target-b",
+        "parent_matches_postmaster": true,
+        "parent_pid": 49539,
+        "pid_file_first_line": "49539",
+        "pid_file_matches_postmaster": true,
+        "postmaster_pid": 49539,
+        "ps_output": "49563 49539 postgres: postgres postgres [local] idle",
+        "target_pid": 49563,
+        "valid": true
+      },
+      "injection": {
+        "sent": true,
+        "sent_at_ns": 1796397048533514000,
+        "signal": "SIGSEGV",
+        "validation": {
+          "executable_image": "postgres: postgres postgres [local] idle",
+          "executable_is_postgres": true,
+          "label": "l6-sigsegv-target-b",
+          "parent_matches_postmaster": true,
+          "parent_pid": 49539,
+          "pid_file_first_line": "49539",
+          "pid_file_matches_postmaster": true,
+          "postmaster_pid": 49539,
+          "ps_output": "49563 49539 postgres: postgres postgres [local] idle",
+          "target_pid": 49563,
+          "valid": true
+        }
+      },
+      "log_tail": "49539] LOG:  database system is ready to accept connections\n2026-12-04 23:10:48.533 CST [49539] LOG:  client backend (PID 49563) was terminated by signal 11: Segmentation fault: 11\n2026-12-04 23:10:48.533 CST [49539] DETAIL:  Failed process was running: select z4_prepare_idle_store(30);\n2026-12-04 23:10:48.533 CST [49539] LOG:  terminating any other active server processes\n2026-12-04 23:10:48.534 CST [49539] LOG:  all server processes terminated; reinitializing\n2026-12-04 23:10:48.537 CST [49571] LOG:  database system was interrupted; last known up at 2026-12-04 23:10:48 CST\n2026-12-04 23:10:48.554 CST [49571] LOG:  database system was not properly shut down; automatic recovery in progress\n2026-12-04 23:10:48.555 CST [49571] LOG:  redo starts at 0/170FC68\n2026-12-04 23:10:48.556 CST [49571] LOG:  invalid record length at 0/174E358: expected at least 24, got 0\n2026-12-04 23:10:48.556 CST [49571] LOG:  redo done at 0/174DCF8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s\n2026-12-04 23:10:48.556 CST [49572] LOG:  checkpoint starting: end-of-recovery immediate wait\n2026-12-04 23:10:48.558 CST [49572] LOG:  checkpoint complete: wrote 42 buffers (0.3%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=19, longest=0.001 s, average=0.001 s; distance=249 kB, estimate=249 kB; lsn=0/174E358, redo lsn=0/174E358\n2026-12-04 23:10:48.559 CST [49539] LOG:  database system is ready to accept connections\n",
+      "restart_count": 2,
+      "sibling_fact": {
+        "connection_error": "",
+        "done": true,
+        "duration_ms": 15.497,
+        "ended_ns": 1796397048529485000,
+        "error": "",
+        "followups": {},
+        "infrastructure_exception": null,
+        "label": "l6-crash-sibling-c",
+        "ok": true,
+        "pid": 49564,
+        "rows": [
+          [
+            "idle_store_prepared engine_id=z4eng-p49564-b1796397048-1796397048529 deadline=30; store_dropped_without_typed_call"
+          ]
+        ],
+        "sqlstate": "",
+        "started_ns": 1796397048513978000
+      },
+      "sibling_pid": 49564,
+      "target_fact": {
+        "connection_error": "",
+        "done": true,
+        "duration_ms": 15.434,
+        "ended_ns": 1796397048529410000,
+        "error": "",
+        "followups": {},
+        "infrastructure_exception": null,
+        "label": "l6-crash-target-b",
+        "ok": true,
+        "pid": 49563,
+        "rows": [
+          [
+            "idle_store_prepared engine_id=z4eng-p49563-b1796397048-1796397048529 deadline=30; store_dropped_without_typed_call"
+          ]
+        ],
+        "sqlstate": "",
+        "started_ns": 1796397048513967000
+      },
+      "target_pid": 49563
+    },
+    "fatal": {
+      "arm_ok": true,
+      "cluster": {
+        "exit_events": [
+          {
+            "boot": 1796397045,
+            "code": 1,
+            "event": "exit_hook_enter",
+            "pid": 49454,
+            "unix_ms": 1796397045951
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796397045951
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796397045951
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796397045951
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796397045951
+          },
+          {
+            "boot": 1796397046,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 49466,
+            "unix_ms": 1796397046976
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796397046976
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796397046976
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796397046977
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796397046977
+          }
+        ],
+        "restart_count": 0
+      },
+      "error": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.",
+      "fresh_validation": true,
+      "hello_created": true,
+      "pid": 49454,
+      "sqlstate": ""
+    }
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "crash_fresh_validation": true,
+      "fatal_fresh_validation": true,
+      "restart_cycles_at_most_two": true,
+      "sigsegv_identity_validated": true
+    },
+    "pass": true
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:10:45.099Z",
+  "state": "pass",
+  "state_reason": "controlled FATAL and externally injected SIGSEGV were both captured with verified scratch target identity; postmaster/fresh-backend recovery validated without a restart loop above two cycles",
+  "window_facts": {
+    "case_wall_ms": 6061.763,
+    "crash_observation_ms": 30000,
+    "fatal_observation_ms": 10000
+  }
+}

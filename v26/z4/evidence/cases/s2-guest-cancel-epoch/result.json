@@ -1,0 +1,281 @@
+{
+  "artifact_hashes": {
+    "artifacts/z4-exit-pid48959-boot1796397035.jsonl": {
+      "bytes": 390,
+      "sha256": "4f2cd5823a685931b0a0dcb106fac30e34f2b0853ca1cf90f40d289a45f16981"
+    },
+    "postgres.log": {
+      "bytes": 668,
+      "sha256": "f9816652542e6aae7a25e514e95bb756545615d48f08b2b921bac250d4c2a9ed"
+    }
+  },
+  "backend_identity": {},
+  "case_id": "S2-GUEST-CANCEL-EPOCH",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2-guest-cancel-epoch",
+    "mandatory": true,
+    "mandatory_class": "m2-required",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": false,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": true,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:10:36.664Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "fuel_budget_units": null,
+    "spin": ""
+  },
+  "observed_outcome": "controlled-trap",
+  "physical_outcome_facts": {
+    "cancel_result": [
+      [
+        "true"
+      ]
+    ],
+    "cluster_facts": {
+      "main": {
+        "exit_events": [
+          {
+            "boot": 1796397035,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 48959,
+            "unix_ms": 1796397036047
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796397036047
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796397036047
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 30,
+            "unix_ms": 1796397036047
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796397036047
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [
+              {
+                "boot": 1796397035,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 48959,
+                "unix_ms": 1796397036047
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796397036047
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796397036047
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 30,
+                "unix_ms": 1796397036047
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796397036047
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2-guest-cancel-epoch/artifacts/z4-exit-pid48959-boot1796397035.jsonl",
+            "sha256": "4f2cd5823a685931b0a0dcb106fac30e34f2b0853ca1cf90f40d289a45f16981"
+          }
+        ],
+        "log_scan": {
+          "bytes": 668,
+          "pass": true,
+          "sha256": "f9816652542e6aae7a25e514e95bb756545615d48f08b2b921bac250d4c2a9ed",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:10:35.474 CST [48948] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:10:35.474 CST [48948] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-u6kbmapu/sock/.s.PGSQL.53012\"\n2026-12-04 23:10:35.477 CST [48954] LOG:  database system was shut down at 2026-12-04 23:10:35 CST\n2026-12-04 23:10:35.478 CST [48948] LOG:  database system is ready to accept connections\n2026-12-04 23:10:36.046 CST [48959] ERROR:  canceling statement due to user request\n2026-12-04 23:10:36.046 CST [48959] STATEMENT:  select z4_guest_spin(30,-1);\n",
+        "postgres_log_range": {
+          "bytes": 668,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2-guest-cancel-epoch/postgres.log",
+          "sha256": "f9816652542e6aae7a25e514e95bb756545615d48f08b2b921bac250d4c2a9ed"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-u6kbmapu/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-u6kbmapu/data",
+          "port": 53012,
+          "postmaster_pid": 48948,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-u6kbmapu/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-u6kbmapu/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "fact": {
+      "connection_error": "ERROR:  canceling statement due to user request",
+      "done": true,
+      "duration_ms": 456.493,
+      "ended_ns": 1796397036047002000,
+      "error": "ERROR:  canceling statement due to user request",
+      "followups": {
+        "boundary": {
+          "duration_ms": 0.122,
+          "error": "",
+          "ok": true,
+          "rows": [
+            [
+              "{\"schema\":\"v26-z4-boundary-receipt-v1\",\"probe_label\":\"guest_spin\",\"cancel_requested_at_ns\":null,\"cancel_observed_at_ns\":1796397036046706000,\"typed_trap\":\"Interrupt\",\"trap_observed_at_ns\":1796397036046706000,\"fuel_before\":null,\"fuel_remaining\":null,\"epoch_at_trap\":30,\"sqlstate\":\"57014\",\"class_tag\":\"cancel_with_epoch_interruption\",\"ordering_source\":\"backend boundary detection plus observer cancel timestamp merged by harness\",\"typed_call_returned_error\":true,\"guest_output_after_interruption\":false,\"stage\":\"typed-call\",\"root_cause_is_trap\":true}"
+            ]
+          ],
+          "sqlstate": ""
+        },
+        "select1": {
+          "duration_ms": 0.032,
+          "error": "",
+          "ok": true,
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "sqlstate": ""
+        }
+      },
+      "infrastructure_exception": null,
+      "label": "guest-cancel-target",
+      "ok": false,
+      "pid": 48959,
+      "rows": [],
+      "sqlstate": "57014",
+      "started_ns": 1796397035590498000
+    },
+    "joint_receipt": {
+      "cancel_observed_after_request_ns": 340244000,
+      "cancel_observed_at_ns": 1796397036046706000,
+      "cancel_precedes_trap": true,
+      "cancel_requested_at_ns": 1796397035706462000,
+      "class_tag": "cancel_with_epoch_interruption",
+      "epoch_at_trap": 30,
+      "fuel_before": null,
+      "fuel_remaining": null,
+      "guest_output_after_interruption": false,
+      "ordering_source": "backend boundary detection plus observer cancel timestamp merged by harness",
+      "probe_label": "guest_spin",
+      "root_cause_is_trap": true,
+      "schema": "v26-z4-boundary-receipt-v1",
+      "sqlstate": "57014",
+      "stage": "typed-call",
+      "trap_observed_at_ns": 1796397036046706000,
+      "typed_call_returned_error": true,
+      "typed_trap": "Interrupt"
+    },
+    "status": "completed"
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "debug_xact_available": true,
+      "no_backend_xid": true,
+      "no_backend_xmin": true,
+      "no_locks": true,
+      "no_xact_start": true,
+      "prepared_xacts_zero": true,
+      "subxact_zero": true,
+      "target_idle": true
+    },
+    "limit": "PostgreSQL memory-context rows do not measure wasmtime/native malloc heap",
+    "pass": true,
+    "snapshot": {
+      "activity": {
+        "backend_type": "client backend",
+        "has_backend_xid": false,
+        "has_backend_xmin": false,
+        "has_xact_start": false,
+        "state": "idle",
+        "wait_event": "ClientRead",
+        "wait_event_type": "Client"
+      },
+      "checks": {
+        "debug_xact_available": true,
+        "no_backend_xid": true,
+        "no_backend_xmin": true,
+        "no_locks": true,
+        "no_xact_start": true,
+        "prepared_xacts_zero": true,
+        "target_idle": true
+      },
+      "debug": [
+        [
+          "nest_level=1 is_subtransaction=false interrupt_pending=0 query_cancel_pending=0"
+        ]
+      ],
+      "lock_count": 0,
+      "memory_row": [
+        "2222304",
+        "132",
+        "1285376"
+      ],
+      "pass": true,
+      "prepared_count": 0
+    },
+    "subxact": {
+      "error": "",
+      "ok": true,
+      "value": 0
+    }
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:10:34.670Z",
+  "state": "pass",
+  "state_reason": "cancel was observed before Interrupt; outer boundary preserved SQLSTATE 57014/class cancel_with_epoch_interruption with joint receipt inside bound",
+  "window_facts": {
+    "bound_ns": 1000000000,
+    "cancel_after_ms": 100,
+    "case_wall_ms": 1994.169,
+    "fuel_budget_formula": null,
+    "termination_after_cancel_ns": 340540000
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "artifacts": {
+    "v26/z4/evidence/cases/s1/artifacts/s1-host-probe.json": {
+      "bytes": 1722,
+      "path": "v26/z4/evidence/cases/s1/artifacts/s1-host-probe.json",
+      "role": "host-external-s1-machine-artifact",
+      "sha256": "72bfbb8a9a47a8e2fd5d1b268074b2318637cb19240bf0e810203cef35dbdd44"
+    }
+  },
+  "case_result_preview": {
+    "case_id": "S1",
+    "observed_outcome": "controlled-trap",
+    "state": "pass",
+    "state_reason": "host-external same-Engine workers trapped selectively in their pre-registered per-Store deadline windows; artifact explicitly does not claim PostgreSQL integration evidence"
+  },
+  "commands": [
+    {
+      "argv": [
+        "/Users/wxl/Projects/pg-agent/v26/z4/pgrx/target/debug/z4_s1_host_probe",
+        "--spin-artifact",
+        "/Users/wxl/Projects/pg-agent/v26/z4/component/artifacts/z4-spin-component.wasm",
+        "--finite-artifact",
+        "/Users/wxl/Projects/pg-agent/v26/z4/component/artifacts/z4-finite-work-component.wasm",
+        "--spin-sha256",
+        "49368b5c69244c9f6fe7b2ea8789257010342eea87253ab4fae413fb8e0d6822",
+        "--finite-sha256",
+        "557d7ec474fe2912992bf58e498738f87e559d014f895c68c7d6156360675d1b",
+        "--output",
+        "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s1/artifacts/s1-host-probe.json"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 442.246,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 1723,
+      "stdout_preview": "{\"schema\":\"v26-z4-s1-host-probe-v1\",\"evidence_shape\":\"host-external-multi-store-same-engine\",\"postgresql_integration_evidence\":false,\"postgresql_contact\":\"none\",\"artifact_validation\":{\"spin_sha256\":\"49368b5c69244c9f6fe7b2ea8789257010342eea87253ab4fae413fb8e0d6822\",\"finite_sha256\":\"557d7ec474fe2912992bf58e498738f87e559d014f895c68c7d6156360675d1b\",\"matched_frozen_digests\":true},\"wasmtime_config\":{\"crate\":\"44.0.0\",\"macos_use_mach_ports\":false,\"signals_based_traps\":false,\"epoch_interruption\":true,\"…",
+      "stdout_sha256": "45b669cf2714c376264a256b87c38acc1106c52f4361dc36814ad1f56f0202bf",
+      "timed_out": false,
+      "timeout_seconds": 10
+    }
+  ],
+  "created_at": "2026-12-04T15:10:24.252Z",
+  "events": [
+    {
+      "archive_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/archive/matrix-20261204T150944Z/preexisting-case-evidence/s1",
+      "at": "2026-12-04T15:10:24.252Z",
+      "kind": "preexisting-case-evidence-archived",
+      "run_id": "matrix-20261204T150944Z"
+    },
+    {
+      "at": "2026-12-04T15:10:24.252Z",
+      "case_id": "S1",
+      "kind": "case-execution-started",
+      "probe_sequence": [
+        "validate the frozen finite-work/spin artifact digests and exact wasmtime config before creating any engine",
+        "in one standalone probe host process outside PostgreSQL, create one Engine and one probe-process-local 10 ms ticker",
+        "spawn two probe-only non-PostgreSQL worker threads; on worker A create a fresh Store/Instance pair with deadline +5 ticks, and on worker B create a fresh Store/Instance pair with deadline +30 ticks, all on the same Engine",
+        "start both fixed spin components concurrently with exactly empty input bytes and record per-store start/end timestamps, structured trap variant, thread identity, and epoch values",
+        "join both worker threads and then the ticker within the hard cap; the analysis artifact must record per-store isolation as yes/no with timestamps rather than a narrative-only claim"
+      ]
+    },
+    {
+      "at": "2026-12-04T15:10:24.701Z",
+      "kind": "case-execution-finished",
+      "reason": "host-external same-Engine workers trapped selectively in their pre-registered per-Store deadline windows; artifact explicitly does not claim PostgreSQL integration evidence",
+      "state": "pass"
+    }
+  ],
+  "finished_at": "2026-12-04T15:10:24.695Z",
+  "metadata": {
+    "attempt": 1,
+    "case_id": "S1",
+    "formal_matrix_execution": true
+  },
+  "name": "z4-case-s1",
+  "repo_root": "/Users/wxl/Projects/pg-agent",
+  "schema": "v26-z4-evidence-v1",
+  "sql": []
+}

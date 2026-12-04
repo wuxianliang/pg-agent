@@ -1,0 +1,297 @@
+{
+  "archive_root": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/archive/matrix-20261204T150944Z",
+  "case_count": 39,
+  "cases": [
+    {
+      "artifact_count": 2,
+      "case_id": "L1",
+      "result": "v26/z4/evidence/cases/l1/result.json",
+      "started_at": "2026-12-04T15:10:04.273Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 7,
+      "case_id": "L2",
+      "result": "v26/z4/evidence/cases/l2/result.json",
+      "started_at": "2026-12-04T15:10:09.083Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 1,
+      "case_id": "L2-POSITIVE-CONTROL",
+      "result": "v26/z4/evidence/cases/l2-positive-control/result.json",
+      "started_at": "2026-12-04T15:09:59.709Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 6,
+      "case_id": "L3",
+      "result": "v26/z4/evidence/cases/l3/result.json",
+      "started_at": "2026-12-04T15:10:12.532Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 6,
+      "case_id": "L4",
+      "result": "v26/z4/evidence/cases/l4/result.json",
+      "started_at": "2026-12-04T15:10:14.374Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "L5",
+      "result": "v26/z4/evidence/cases/l5/result.json",
+      "started_at": "2026-12-04T15:10:16.617Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 7,
+      "case_id": "L6",
+      "result": "v26/z4/evidence/cases/l6/result.json",
+      "started_at": "2026-12-04T15:10:45.099Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 3,
+      "case_id": "L7",
+      "result": "v26/z4/evidence/cases/l7/result.json",
+      "started_at": "2026-12-04T15:10:18.121Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 5,
+      "case_id": "L8",
+      "result": "v26/z4/evidence/cases/l8/result.json",
+      "started_at": "2026-12-04T15:10:20.176Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 11,
+      "case_id": "L9",
+      "result": "v26/z4/evidence/cases/l9/result.json",
+      "started_at": "2026-12-04T15:10:22.065Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "S1",
+      "result": "v26/z4/evidence/cases/s1/result.json",
+      "started_at": "2026-12-04T15:10:24.252Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 1,
+      "case_id": "S1-NESTED-SHAPE",
+      "result": "v26/z4/evidence/cases/s1-nested-shape/result.json",
+      "started_at": "2026-12-04T15:10:24.703Z",
+      "state": "not-applicable"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "S1-FUTURE-REENTRY",
+      "result": "v26/z4/evidence/cases/s1-future-reentry/result.json",
+      "started_at": "2026-12-04T15:10:24.710Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "S2",
+      "result": "v26/z4/evidence/cases/s2/result.json",
+      "started_at": "2026-12-04T15:10:31.332Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 3,
+      "case_id": "S2-HOST-CANCEL",
+      "result": "v26/z4/evidence/cases/s2-host-cancel/result.json",
+      "started_at": "2026-12-04T15:10:32.900Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "S2-GUEST-CANCEL-EPOCH",
+      "result": "v26/z4/evidence/cases/s2-guest-cancel-epoch/result.json",
+      "started_at": "2026-12-04T15:10:34.670Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "S2-GUEST-CANCEL-FUEL",
+      "result": "v26/z4/evidence/cases/s2-guest-cancel-fuel/result.json",
+      "started_at": "2026-12-04T15:10:36.674Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "S2-GUEST-NO-INTERRUPT",
+      "result": "v26/z4/evidence/cases/s2-guest-no-interrupt/result.json",
+      "started_at": "2026-12-04T15:10:38.915Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "S3",
+      "result": "v26/z4/evidence/cases/s3/result.json",
+      "started_at": "2026-12-04T15:10:43.521Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "S3-TICKER-MEMCTX",
+      "result": "v26/z4/evidence/cases/s3-ticker-memctx/result.json",
+      "started_at": "2026-12-04T15:10:51.171Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "S3-TICKER-EREPORT",
+      "result": "v26/z4/evidence/cases/s3-ticker-ereport/result.json",
+      "started_at": "2026-12-04T15:10:58.216Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "WDG-CANDIDATE-FORM-MAP",
+      "result": "v26/z4/evidence/cases/wdg-candidate-form-map/result.json",
+      "started_at": "2026-12-04T15:11:13.264Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 4,
+      "case_id": "P3",
+      "result": "v26/z4/evidence/cases/p3/result.json",
+      "started_at": "2026-12-04T15:10:26.296Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 4,
+      "case_id": "P3-EPOCH-COMPANION",
+      "result": "v26/z4/evidence/cases/p3-epoch-companion/result.json",
+      "started_at": "2026-12-04T15:10:28.040Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 4,
+      "case_id": "P3-NO-FUEL-BASELINE",
+      "result": "v26/z4/evidence/cases/p3-no-fuel-baseline/result.json",
+      "started_at": "2026-12-04T15:10:29.749Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "CTRL-ARTIFACT-INTEGRITY",
+      "result": "v26/z4/evidence/cases/ctrl-artifact-integrity/result.json",
+      "started_at": "2026-12-04T15:09:44.243Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 1,
+      "case_id": "CTRL-POLICY-M0S0",
+      "result": "v26/z4/evidence/cases/ctrl-policy-m0s0/result.json",
+      "started_at": "2026-12-04T15:09:45.844Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 1,
+      "case_id": "CTRL-POLICY-M1S1",
+      "result": "v26/z4/evidence/cases/ctrl-policy-m1s1/result.json",
+      "started_at": "2026-12-04T15:09:47.344Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 1,
+      "case_id": "CTRL-POLICY-M0S1",
+      "result": "v26/z4/evidence/cases/ctrl-policy-m0s1/result.json",
+      "started_at": "2026-12-04T15:09:48.817Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 1,
+      "case_id": "CTRL-POLICY-M1S0",
+      "result": "v26/z4/evidence/cases/ctrl-policy-m1s0/result.json",
+      "started_at": "2026-12-04T15:09:50.403Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 1,
+      "case_id": "CTRL-FRESH-PER-CALL",
+      "result": "v26/z4/evidence/cases/ctrl-fresh-per-call/result.json",
+      "started_at": "2026-12-04T15:09:51.907Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "CTRL-PERSISTENT-BASELINE",
+      "result": "v26/z4/evidence/cases/ctrl-persistent-baseline/result.json",
+      "started_at": "2026-12-04T15:09:53.472Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "CTRL-EPOCH-MANUAL",
+      "result": "v26/z4/evidence/cases/ctrl-epoch-manual/result.json",
+      "started_at": "2026-12-04T15:09:54.989Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 2,
+      "case_id": "CTRL-EPOCH-TICKER-BASELINE",
+      "result": "v26/z4/evidence/cases/ctrl-epoch-ticker-baseline/result.json",
+      "started_at": "2026-12-04T15:09:56.487Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 1,
+      "case_id": "CTRL-DIRECT-SQL-CANCEL",
+      "result": "v26/z4/evidence/cases/ctrl-direct-sql-cancel/result.json",
+      "started_at": "2026-12-04T15:09:58.041Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 1,
+      "case_id": "HAZ-MIX-M0S0-THEN-M1S1",
+      "result": "v26/z4/evidence/cases/haz-mix-m0s0-then-m1s1/result.json",
+      "started_at": "2026-12-04T15:11:05.255Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 1,
+      "case_id": "HAZ-MIX-M1S1-THEN-M0S0",
+      "result": "v26/z4/evidence/cases/haz-mix-m1s1-then-m0s0/result.json",
+      "started_at": "2026-12-04T15:11:07.255Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 1,
+      "case_id": "HAZ-MIX-M0S1-THEN-M1S0",
+      "result": "v26/z4/evidence/cases/haz-mix-m0s1-then-m1s0/result.json",
+      "started_at": "2026-12-04T15:11:09.273Z",
+      "state": "pass"
+    },
+    {
+      "artifact_count": 1,
+      "case_id": "HAZ-MIX-M1S0-THEN-M0S1",
+      "result": "v26/z4/evidence/cases/haz-mix-m1s0-then-m0s1/result.json",
+      "started_at": "2026-12-04T15:11:11.268Z",
+      "state": "pass"
+    }
+  ],
+  "command": "uv run --frozen python v26/z4/run_checks.py --matrix",
+  "command_exit_code": 0,
+  "counts_by_state": {
+    "not-applicable": 1,
+    "pass": 38
+  },
+  "disposition_ledger": "v26/z4/wi3-rerun-disposition-ledger.md",
+  "evidence_isolation": "pre-existing case dirs and top-level matrix artifacts were archived before this run; current case dirs were created empty for this run id",
+  "irrecoverable_loss": "original complete raw first-failure evidence for L4/L8/L9, first L6 attempts, first manual/ticker incidents, and early artifact-control harness failures is irrecoverably lost as documented in the ledger",
+  "mandatory_states": {
+    "L2": "pass",
+    "L4": "pass",
+    "L6": "pass",
+    "L8": "pass",
+    "L9": "pass"
+  },
+  "matrix_run_id": "matrix-20261204T150944Z",
+  "schema": "v26-z4-wi3-final-summary-v2"
+}

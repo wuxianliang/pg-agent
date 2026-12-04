@@ -1,0 +1,5 @@
+comment = 'v26 Z4 scratch-only epoch/ticker lifecycle spike probe; not production pgagent_wasm'
+default_version = '0.1.0'
+module_pathname = '$libdir/z4_epoch_probe'
+relocatable = false
+superuser = true

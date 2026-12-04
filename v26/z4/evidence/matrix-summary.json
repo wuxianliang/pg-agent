@@ -1,0 +1,213 @@
+{
+  "cases": {
+    "CTRL-ARTIFACT-INTEGRITY": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-artifact-integrity/result.json",
+      "state": "pass"
+    },
+    "CTRL-DIRECT-SQL-CANCEL": {
+      "observed_outcome": "controlled-error",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-direct-sql-cancel/result.json",
+      "state": "pass"
+    },
+    "CTRL-EPOCH-MANUAL": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-epoch-manual/result.json",
+      "state": "pass"
+    },
+    "CTRL-EPOCH-TICKER-BASELINE": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-epoch-ticker-baseline/result.json",
+      "state": "pass"
+    },
+    "CTRL-FRESH-PER-CALL": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-fresh-per-call/result.json",
+      "state": "pass"
+    },
+    "CTRL-PERSISTENT-BASELINE": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-persistent-baseline/result.json",
+      "state": "pass"
+    },
+    "CTRL-POLICY-M0S0": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-policy-m0s0/result.json",
+      "state": "pass"
+    },
+    "CTRL-POLICY-M0S1": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-policy-m0s1/result.json",
+      "state": "pass"
+    },
+    "CTRL-POLICY-M1S0": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-policy-m1s0/result.json",
+      "state": "pass"
+    },
+    "CTRL-POLICY-M1S1": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-policy-m1s1/result.json",
+      "state": "pass"
+    },
+    "HAZ-MIX-M0S0-THEN-M1S1": {
+      "observed_outcome": "backend-signal",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/haz-mix-m0s0-then-m1s1/result.json",
+      "state": "pass"
+    },
+    "HAZ-MIX-M0S1-THEN-M1S0": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/haz-mix-m0s1-then-m1s0/result.json",
+      "state": "pass"
+    },
+    "HAZ-MIX-M1S0-THEN-M0S1": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/haz-mix-m1s0-then-m0s1/result.json",
+      "state": "pass"
+    },
+    "HAZ-MIX-M1S1-THEN-M0S0": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/haz-mix-m1s1-then-m0s0/result.json",
+      "state": "pass"
+    },
+    "L1": {
+      "observed_outcome": "success",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l1/result.json",
+      "state": "pass"
+    },
+    "L2": {
+      "observed_outcome": "success",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l2/result.json",
+      "state": "pass"
+    },
+    "L2-POSITIVE-CONTROL": {
+      "observed_outcome": "success",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l2-positive-control/result.json",
+      "state": "pass"
+    },
+    "L3": {
+      "observed_outcome": "success",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l3/result.json",
+      "state": "pass"
+    },
+    "L4": {
+      "observed_outcome": "success",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l4/result.json",
+      "state": "pass"
+    },
+    "L5": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l5/result.json",
+      "state": "pass"
+    },
+    "L6": {
+      "observed_outcome": "postmaster-recovery",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/result.json",
+      "state": "pass"
+    },
+    "L7": {
+      "observed_outcome": "success",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l7/result.json",
+      "state": "pass"
+    },
+    "L8": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l8/result.json",
+      "state": "pass"
+    },
+    "L9": {
+      "observed_outcome": "success",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l9/result.json",
+      "state": "pass"
+    },
+    "P3": {
+      "observed_outcome": "success",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/p3/result.json",
+      "state": "pass"
+    },
+    "P3-EPOCH-COMPANION": {
+      "observed_outcome": "success",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/p3-epoch-companion/result.json",
+      "state": "pass"
+    },
+    "P3-NO-FUEL-BASELINE": {
+      "observed_outcome": "success",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/p3-no-fuel-baseline/result.json",
+      "state": "pass"
+    },
+    "S1": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s1/result.json",
+      "state": "pass"
+    },
+    "S1-FUTURE-REENTRY": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s1-future-reentry/result.json",
+      "state": "pass"
+    },
+    "S1-NESTED-SHAPE": {
+      "observed_outcome": "unclassified",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s1-nested-shape/result.json",
+      "state": "not-applicable"
+    },
+    "S2": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2/result.json",
+      "state": "pass"
+    },
+    "S2-GUEST-CANCEL-EPOCH": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2-guest-cancel-epoch/result.json",
+      "state": "pass"
+    },
+    "S2-GUEST-CANCEL-FUEL": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2-guest-cancel-fuel/result.json",
+      "state": "pass"
+    },
+    "S2-GUEST-NO-INTERRUPT": {
+      "observed_outcome": "connection-loss",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2-guest-no-interrupt/result.json",
+      "state": "pass"
+    },
+    "S2-HOST-CANCEL": {
+      "observed_outcome": "controlled-error",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2-host-cancel/result.json",
+      "state": "pass"
+    },
+    "S3": {
+      "observed_outcome": "controlled-trap",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s3/result.json",
+      "state": "pass"
+    },
+    "S3-TICKER-EREPORT": {
+      "observed_outcome": "no-immediate-symptom",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s3-ticker-ereport/result.json",
+      "state": "pass"
+    },
+    "S3-TICKER-MEMCTX": {
+      "observed_outcome": "no-immediate-symptom",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s3-ticker-memctx/result.json",
+      "state": "pass"
+    },
+    "WDG-CANDIDATE-FORM-MAP": {
+      "observed_outcome": "success",
+      "result_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/wdg-candidate-form-map/result.json",
+      "state": "pass"
+    }
+  },
+  "counts": {
+    "not-applicable": 1,
+    "pass": 38
+  },
+  "generated_at": "2026-12-04T15:11:13.322Z",
+  "mandatory_lifecycle": {
+    "L2": "pass",
+    "L4": "pass",
+    "L6": "pass",
+    "L8": "pass",
+    "L9": "pass"
+  },
+  "run_id": "matrix-20261204T150944Z",
+  "schema": "v26-z4-matrix-summary-v1"
+}

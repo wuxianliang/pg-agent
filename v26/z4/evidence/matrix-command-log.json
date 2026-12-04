@@ -1,0 +1,254 @@
+{
+  "archive_root": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/archive/matrix-20261204T150944Z",
+  "archived_preexisting_top_level": {
+    "matrix-command-log.json": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/archive/matrix-20261204T150944Z/preexisting-command-artifacts/matrix-command-log.json",
+    "matrix-summary.json": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/archive/matrix-20261204T150944Z/preexisting-command-artifacts/matrix-summary.json"
+  },
+  "argv": [
+    "v26/z4/run_checks.py",
+    "--matrix"
+  ],
+  "case_ids": [
+    "CTRL-ARTIFACT-INTEGRITY",
+    "CTRL-POLICY-M0S0",
+    "CTRL-POLICY-M1S1",
+    "CTRL-POLICY-M0S1",
+    "CTRL-POLICY-M1S0",
+    "CTRL-FRESH-PER-CALL",
+    "CTRL-PERSISTENT-BASELINE",
+    "CTRL-EPOCH-MANUAL",
+    "CTRL-EPOCH-TICKER-BASELINE",
+    "CTRL-DIRECT-SQL-CANCEL",
+    "L2-POSITIVE-CONTROL",
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L7",
+    "L8",
+    "L9",
+    "S1",
+    "S1-NESTED-SHAPE",
+    "S1-FUTURE-REENTRY",
+    "P3",
+    "P3-EPOCH-COMPANION",
+    "P3-NO-FUEL-BASELINE",
+    "S2",
+    "S2-HOST-CANCEL",
+    "S2-GUEST-CANCEL-EPOCH",
+    "S2-GUEST-CANCEL-FUEL",
+    "S2-GUEST-NO-INTERRUPT",
+    "S3",
+    "L6",
+    "S3-TICKER-MEMCTX",
+    "S3-TICKER-EREPORT",
+    "HAZ-MIX-M0S0-THEN-M1S1",
+    "HAZ-MIX-M1S1-THEN-M0S0",
+    "HAZ-MIX-M0S1-THEN-M1S0",
+    "HAZ-MIX-M1S0-THEN-M0S1",
+    "WDG-CANDIDATE-FORM-MAP"
+  ],
+  "ended_at": "2026-12-04T15:11:13.273Z",
+  "registry_backup": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/case-registry-before-matrix-20261204T150944Z.json",
+  "results": [
+    {
+      "case_id": "CTRL-ARTIFACT-INTEGRITY",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "CTRL-POLICY-M0S0",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "CTRL-POLICY-M1S1",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "CTRL-POLICY-M0S1",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "CTRL-POLICY-M1S0",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "CTRL-FRESH-PER-CALL",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "CTRL-PERSISTENT-BASELINE",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "CTRL-EPOCH-MANUAL",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "CTRL-EPOCH-TICKER-BASELINE",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "CTRL-DIRECT-SQL-CANCEL",
+      "observed_outcome": "controlled-error",
+      "state": "pass"
+    },
+    {
+      "case_id": "L2-POSITIVE-CONTROL",
+      "observed_outcome": "success",
+      "state": "pass"
+    },
+    {
+      "case_id": "L1",
+      "observed_outcome": "success",
+      "state": "pass"
+    },
+    {
+      "case_id": "L2",
+      "observed_outcome": "success",
+      "state": "pass"
+    },
+    {
+      "case_id": "L3",
+      "observed_outcome": "success",
+      "state": "pass"
+    },
+    {
+      "case_id": "L4",
+      "observed_outcome": "success",
+      "state": "pass"
+    },
+    {
+      "case_id": "L5",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "L7",
+      "observed_outcome": "success",
+      "state": "pass"
+    },
+    {
+      "case_id": "L8",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "L9",
+      "observed_outcome": "success",
+      "state": "pass"
+    },
+    {
+      "case_id": "S1",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "S1-NESTED-SHAPE",
+      "observed_outcome": "unclassified",
+      "state": "not-applicable"
+    },
+    {
+      "case_id": "S1-FUTURE-REENTRY",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "P3",
+      "observed_outcome": "success",
+      "state": "pass"
+    },
+    {
+      "case_id": "P3-EPOCH-COMPANION",
+      "observed_outcome": "success",
+      "state": "pass"
+    },
+    {
+      "case_id": "P3-NO-FUEL-BASELINE",
+      "observed_outcome": "success",
+      "state": "pass"
+    },
+    {
+      "case_id": "S2",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "S2-HOST-CANCEL",
+      "observed_outcome": "controlled-error",
+      "state": "pass"
+    },
+    {
+      "case_id": "S2-GUEST-CANCEL-EPOCH",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "S2-GUEST-CANCEL-FUEL",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "S2-GUEST-NO-INTERRUPT",
+      "observed_outcome": "connection-loss",
+      "state": "pass"
+    },
+    {
+      "case_id": "S3",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "L6",
+      "observed_outcome": "postmaster-recovery",
+      "state": "pass"
+    },
+    {
+      "case_id": "S3-TICKER-MEMCTX",
+      "observed_outcome": "no-immediate-symptom",
+      "state": "pass"
+    },
+    {
+      "case_id": "S3-TICKER-EREPORT",
+      "observed_outcome": "no-immediate-symptom",
+      "state": "pass"
+    },
+    {
+      "case_id": "HAZ-MIX-M0S0-THEN-M1S1",
+      "observed_outcome": "backend-signal",
+      "state": "pass"
+    },
+    {
+      "case_id": "HAZ-MIX-M1S1-THEN-M0S0",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "HAZ-MIX-M0S1-THEN-M1S0",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "HAZ-MIX-M1S0-THEN-M0S1",
+      "observed_outcome": "controlled-trap",
+      "state": "pass"
+    },
+    {
+      "case_id": "WDG-CANDIDATE-FORM-MAP",
+      "observed_outcome": "success",
+      "state": "pass"
+    }
+  ],
+  "run_id": "matrix-20261204T150944Z",
+  "schema": "v26-z4-matrix-command-v1",
+  "started_at": "2026-12-04T15:09:44.241Z"
+}

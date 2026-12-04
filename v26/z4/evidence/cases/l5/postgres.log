@@ -1,0 +1,7 @@
+2026-12-04 23:10:17.369 CST [48528] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 23:10:17.370 CST [48528] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-73i8epan/sock/.s.PGSQL.52981"
+2026-12-04 23:10:17.373 CST [48534] LOG:  database system was shut down at 2026-12-04 23:10:17 CST
+2026-12-04 23:10:17.374 CST [48528] LOG:  database system is ready to accept connections
+2026-12-04 23:10:17.501 CST [48539] ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:
+	    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed
+2026-12-04 23:10:17.501 CST [48539] STATEMENT:  select z4_trap(decode('41424300ff','hex'));

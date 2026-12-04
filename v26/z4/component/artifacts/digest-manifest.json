@@ -1,0 +1,201 @@
+{
+  "artifacts": {
+    "z3-hello-component.wasm": {
+      "bytes": 1215,
+      "sha256": "657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87"
+    },
+    "z3-hello-core.wasm": {
+      "bytes": 656,
+      "sha256": "b2e550c804062d29b1308337a1188194c79e5142c7ffb7998f650d09b6de5e7d"
+    },
+    "z3-hello-embedded.wasm": {
+      "bytes": 829,
+      "sha256": "dce6ef5c87d152019b7fff6760bdd6d475096fa719d02d1a5ba4179c0f5fac2b"
+    },
+    "z3-hello-print.txt": {
+      "bytes": 4877,
+      "sha256": "2912da2213126191cd941f6c090d3793447971ad2099a80a041df9c05f037ece"
+    },
+    "z3-hello-wit.json": {
+      "bytes": 676,
+      "sha256": "36e99ecd15a0a4d1a17e7450c59d40518c39d295748d329904b375ac578ea62e"
+    },
+    "z3-host-import-component.wasm": {
+      "bytes": 1339,
+      "sha256": "cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5"
+    },
+    "z3-host-import-core.wasm": {
+      "bytes": 693,
+      "sha256": "b4f28d257bfb0ad7a1b2776f207acb73d80976c70d6badb475f93d81e578134f"
+    },
+    "z3-host-import-embedded.wasm": {
+      "bytes": 896,
+      "sha256": "7c25645ff17d0e4e7bb699b34fc3ac1e8df365d9d991ed7de17a46b4b76fd0bd"
+    },
+    "z3-host-import-print.txt": {
+      "bytes": 5293,
+      "sha256": "f612a6cb1d90c3890f57abe37790ee49b8fc1fad9722850503e94bd9200e2d6f"
+    },
+    "z3-host-import-wit.json": {
+      "bytes": 854,
+      "sha256": "9f4c1ac69b47a77088aca6589e112d1b200cd61504dbc7d866484a35671f523c"
+    },
+    "z3-trap-component.wasm": {
+      "bytes": 1115,
+      "sha256": "3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea"
+    },
+    "z3-trap-core.wasm": {
+      "bytes": 556,
+      "sha256": "b87ec9b6a5f09258f95bdb89a7f694951dd6fbff4d8ca9162405ceb06e0982b3"
+    },
+    "z3-trap-embedded.wasm": {
+      "bytes": 732,
+      "sha256": "22589cef938711e5bc6f5fadee1ba6873359584cb1cc8f0ae886bb4d34e9f8c7"
+    },
+    "z3-trap-print.txt": {
+      "bytes": 4186,
+      "sha256": "0d87243e4974c6dc3dc0385fa3966552d9a88fffdfdc83096125ec38fe52eb8c"
+    },
+    "z3-trap-wit.json": {
+      "bytes": 676,
+      "sha256": "36e99ecd15a0a4d1a17e7450c59d40518c39d295748d329904b375ac578ea62e"
+    }
+  },
+  "components": {
+    "hello": {
+      "artifact_names": [
+        "z3-hello-core.wasm",
+        "z3-hello-embedded.wasm",
+        "z3-hello-component.wasm",
+        "z3-hello-print.txt",
+        "z3-hello-wit.json"
+      ],
+      "behavior": "output bytes are ASCII 'z3-hello:' followed by the exact input bytes",
+      "cli_validation": {
+        "cases": {
+          "binary-mixed": [
+            122,
+            51,
+            45,
+            104,
+            101,
+            108,
+            108,
+            111,
+            58,
+            65,
+            66,
+            67,
+            0,
+            255
+          ],
+          "empty": [
+            122,
+            51,
+            45,
+            104,
+            101,
+            108,
+            108,
+            111,
+            58
+          ]
+        },
+        "mode": "success"
+      },
+      "exports": {
+        "probe": "func(input: list<u8>) -> list<u8>"
+      },
+      "imports": [],
+      "wat": "component/z3-hello.wat",
+      "wit": "component/z3-hello.wit",
+      "world": "z3:probe/hello@0.1.0"
+    },
+    "host-import": {
+      "artifact_names": [
+        "z3-host-import-core.wasm",
+        "z3-host-import-embedded.wasm",
+        "z3-host-import-component.wasm",
+        "z3-host-import-print.txt",
+        "z3-host-import-wit.json"
+      ],
+      "behavior": "probe calls imported trigger-error first; if it returns normally, output bytes are ASCII 'z3-hello:' followed by the exact input bytes",
+      "cli_validation": {
+        "exit_code": 1,
+        "invocation": "probe([])",
+        "matched_fragments": [
+          "trigger-error",
+          "implementation"
+        ],
+        "mode": "missing-import"
+      },
+      "exports": {
+        "probe": "func(input: list<u8>) -> list<u8>"
+      },
+      "imports": [
+        "trigger-error"
+      ],
+      "wat": "component/z3-host-import.wat",
+      "wit": "component/z3-host-import.wit",
+      "world": "z3:host-probe/hosted@0.1.0"
+    },
+    "trap": {
+      "artifact_names": [
+        "z3-trap-core.wasm",
+        "z3-trap-embedded.wasm",
+        "z3-trap-component.wasm",
+        "z3-trap-print.txt",
+        "z3-trap-wit.json"
+      ],
+      "behavior": "probe traps unconditionally after canonical-ABI input lifting and never returns output",
+      "cli_validation": {
+        "exit_code": 134,
+        "invocation": "probe([65,66,67,0,255])",
+        "matched_fragments": [
+          "unreachable",
+          "trap"
+        ],
+        "mode": "trap"
+      },
+      "exports": {
+        "probe": "func(input: list<u8>) -> list<u8>"
+      },
+      "imports": [],
+      "wat": "component/z3-trap.wat",
+      "wit": "component/z3-trap.wit",
+      "world": "z3:probe-trap/trap@0.1.0"
+    }
+  },
+  "schema": "v26-z3-component-manifest-v2",
+  "sources": {
+    "component/z3-hello.wat": {
+      "bytes": 3744,
+      "sha256": "fb2b9f71ccccb66c00eb069a9c060565624b17d7b38783bc1bba2f2d0d0a2731"
+    },
+    "component/z3-hello.wit": {
+      "bytes": 294,
+      "sha256": "1e58fe737f8f0caecea76decd5b97c6e6aefbba569f09cd8f97616226aaec4d1"
+    },
+    "component/z3-host-import.wat": {
+      "bytes": 4141,
+      "sha256": "0fbb17dd85447e51a58360938deb15896f744c99de79497d75728358931b8841"
+    },
+    "component/z3-host-import.wit": {
+      "bytes": 134,
+      "sha256": "0d86c06965ec75de29df8f00868cfe31db4b37022a2d7e0a2c4e5e203799013b"
+    },
+    "component/z3-trap.wat": {
+      "bytes": 2889,
+      "sha256": "9b9832a3e0139ee728a89ab87a4b72c76606d9343ad88fa3a12908b64de44e58"
+    },
+    "component/z3-trap.wit": {
+      "bytes": 98,
+      "sha256": "c9282450f2f75a415382d8420c97960c0eae5a4aaf78a8e574b415a37acd6d5a"
+    }
+  },
+  "toolchain": {
+    "wasm_tools_executable": "wasm-tools",
+    "wasm_tools_version_output": "wasm-tools 1.263.0",
+    "wasmtime_cli_version_output": "wasmtime 51.0.0 (32656dc48 2026-11-20)"
+  }
+}

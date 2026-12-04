@@ -1,0 +1,8 @@
+2026-12-04 23:09:58.811 CST [48060] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 23:09:58.811 CST [48060] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-qal5s3wk/sock/.s.PGSQL.52973"
+2026-12-04 23:09:58.814 CST [48066] LOG:  database system was shut down at 2026-12-04 23:09:58 CST
+2026-12-04 23:09:58.815 CST [48060] LOG:  database system is ready to accept connections
+2026-12-04 23:09:58.958 CST [48071] ERROR:  canceling statement due to statement timeout
+2026-12-04 23:09:58.958 CST [48071] STATEMENT:  select z4_direct_sql_cancel_probe();
+2026-12-04 23:09:59.078 CST [48072] ERROR:  canceling statement due to user request
+2026-12-04 23:09:59.078 CST [48072] STATEMENT:  select z4_direct_sql_cancel_probe();

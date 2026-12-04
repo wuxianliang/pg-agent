@@ -1,0 +1,455 @@
+{
+  "artifact_hashes": {
+    "artifacts/z4-exit-pid19962-boot1796395647.jsonl": {
+      "bytes": 389,
+      "sha256": "aa6e187c933ad1df78db209e4d918085699815a35587da8052fb351a5c3269d5"
+    },
+    "postgres.log": {
+      "bytes": 3297,
+      "sha256": "f4a6435bf30ee63cac250be91735e4fe6d345a60e7346467644ad498ef9b2a35"
+    }
+  },
+  "backend_identity": {
+    "pid": 19962
+  },
+  "case_id": "CTRL-PERSISTENT-BASELINE",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-persistent-baseline",
+    "mandatory": true,
+    "mandatory_class": "control-required",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": true,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": true,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T14:47:28.365Z",
+  "engine_identity": {
+    "first": {
+      "backend_boot": 1796395647,
+      "backend_pid": 19962,
+      "config": {
+        "async_effective": false,
+        "compiler": "cranelift",
+        "consume_fuel": true,
+        "epoch_interruption": true,
+        "macos_use_mach_ports": false,
+        "max_wasm_stack_bytes": 524288,
+        "parallel_compilation_effective": false,
+        "signals_based_traps": false
+      },
+      "engine_age_ms": 0,
+      "engine_creation_ns": 24990500,
+      "engine_id": "z4eng-p19962-b1796395647-1796395647707",
+      "evidence_file": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-persistent-baseline/artifacts/z4-exit-pid19962-boot1796395647.jsonl",
+      "exit_hook_registered": true,
+      "runtime_exists": true,
+      "ticker": {
+        "interval_ms": 10,
+        "present": true,
+        "signal_mask_rc": null,
+        "thread": "",
+        "ticks": 0
+      }
+    },
+    "last": {
+      "backend_boot": 1796395647,
+      "backend_pid": 19962,
+      "config": {
+        "async_effective": false,
+        "compiler": "cranelift",
+        "consume_fuel": true,
+        "epoch_interruption": true,
+        "macos_use_mach_ports": false,
+        "max_wasm_stack_bytes": 524288,
+        "parallel_compilation_effective": false,
+        "signals_based_traps": false
+      },
+      "engine_age_ms": 9,
+      "engine_creation_ns": 24990500,
+      "engine_id": "z4eng-p19962-b1796395647-1796395647707",
+      "evidence_file": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-persistent-baseline/artifacts/z4-exit-pid19962-boot1796395647.jsonl",
+      "exit_hook_registered": true,
+      "runtime_exists": true,
+      "ticker": {
+        "interval_ms": 10,
+        "present": true,
+        "signal_mask_rc": 0,
+        "thread": "ThreadId(1)",
+        "ticks": 0
+      }
+    },
+    "same_engine": true
+  },
+  "input_bytes_hex": {
+    "hello_trap_input": "41424300ff",
+    "spin": ""
+  },
+  "observed_outcome": "controlled-trap",
+  "physical_outcome_facts": {
+    "cluster_facts": {
+      "main": {
+        "exit_events": [
+          {
+            "boot": 1796395647,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 19962,
+            "unix_ms": 1796395647721
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796395647721
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796395647721
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796395647721
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796395647721
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [
+              {
+                "boot": 1796395647,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 19962,
+                "unix_ms": 1796395647721
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796395647721
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796395647721
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796395647721
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796395647721
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-persistent-baseline/artifacts/z4-exit-pid19962-boot1796395647.jsonl",
+            "sha256": "aa6e187c933ad1df78db209e4d918085699815a35587da8052fb351a5c3269d5"
+          }
+        ],
+        "log_scan": {
+          "bytes": 3297,
+          "pass": true,
+          "sha256": "f4a6435bf30ee63cac250be91735e4fe6d345a60e7346467644ad498ef9b2a35",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 22:47:27.567 CST [19951] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 22:47:27.567 CST [19951] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-bqc9490u/sock/.s.PGSQL.52549\"\n2026-12-04 22:47:27.570 CST [19957] LOG:  database system was shut down at 2026-12-04 22:47:27 CST\n2026-12-04 22:47:27.571 CST [19951] LOG:  database system is ready to accept connections\n2026-12-04 22:47:27.708 CST [19962] ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n\t    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed\n2026-12-04 22:47:27.708 CST [19962] STATEMENT:  select z4_trap(decode('41424300ff','hex'));\n2026-12-04 22:47:27.709 CST [19962] ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_fuel trap=OutOfFuel\n2026-12-04 22:47:27.709 CST [19962] STATEMENT:  select z4_manual_epoch_spin(1);\n2026-12-04 22:47:27.709 CST [19962] ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n\t    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed\n2026-12-04 22:47:27.709 CST [19962] STATEMENT:  select z4_trap(decode('41424300ff','hex'));\n2026-12-04 22:47:27.709 CST [19962] ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_fuel trap=OutOfFuel\n2026-12-04 22:47:27.709 CST [19962] STATEMENT:  select z4_manual_epoch_spin(1);\n2026-12-04 22:47:27.710 CST [19962] ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n\t    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed\n2026-12-04 22:47:27.710 CST [19962] STATEMENT:  select z4_trap(decode('41424300ff','hex'));\n2026-12-04 22:47:27.716 CST [19962] ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_fuel trap=OutOfFuel\n2026-12-04 22:47:27.716 CST [19962] STATEMENT:  select z4_manual_epoch_spin(1);\n2026-12-04 22:47:27.716 CST [19962] ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n\t    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed\n2026-12-04 22:47:27.716 CST [19962] STATEMENT:  select z4_trap(decode('41424300ff','hex'));\n2026-12-04 22:47:27.716 CST [19962] ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_fuel trap=OutOfFuel\n2026-12-04 22:47:27.716 CST [19962] STATEMENT:  select z4_manual_epoch_spin(1);\n2026-12-04 22:47:27.717 CST [19962] ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n\t    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed\n2026-12-04 22:47:27.717 CST [19962] STATEMENT:  select z4_trap(decode('41424300ff','hex'));\n2026-12-04 22:47:27.717 CST [19962] ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_fuel trap=OutOfFuel\n2026-12-04 22:47:27.717 CST [19962] STATEMENT:  select z4_manual_epoch_spin(1);\n",
+        "postgres_log_range": {
+          "bytes": 3297,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-persistent-baseline/postgres.log",
+          "sha256": "f4a6435bf30ee63cac250be91735e4fe6d345a60e7346467644ad498ef9b2a35"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-bqc9490u/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-bqc9490u/data",
+          "port": 52549,
+          "postmaster_pid": 19951,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-bqc9490u/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-bqc9490u/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "row_count": 20,
+    "rows": [
+      {
+        "cycle": 0,
+        "error": "",
+        "kind": "hello",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "",
+        "text": "7a332d68656c6c6f3a41424300ff"
+      },
+      {
+        "cycle": 0,
+        "error": "ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+        "kind": "trap",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "38000",
+        "text": ""
+      },
+      {
+        "cycle": 0,
+        "error": "",
+        "kind": "host-pg-error",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "",
+        "text": "host_pg_error_result=stage=typed-call trap=none fuel_before=Some(1000000) fuel_after=Some(999937) instantiate_ns=21541 call_ns=181292 memory_calls=1 table_calls=0 events=[] metrics=error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>: protected_pg_error_converted ca"
+      },
+      {
+        "cycle": 0,
+        "error": "ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_fuel trap=OutOfFuel",
+        "kind": "manual-epoch",
+        "ok": false,
+        "select1": true,
+        "sqlstate": "53000",
+        "text": ""
+      },
+      {
+        "cycle": 1,
+        "error": "",
+        "kind": "hello",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "",
+        "text": "7a332d68656c6c6f3a41424300ff"
+      },
+      {
+        "cycle": 1,
+        "error": "ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+        "kind": "trap",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "38000",
+        "text": ""
+      },
+      {
+        "cycle": 1,
+        "error": "",
+        "kind": "host-pg-error",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "",
+        "text": "host_pg_error_result=stage=typed-call trap=none fuel_before=Some(1000000) fuel_after=Some(999937) instantiate_ns=12333 call_ns=33916 memory_calls=1 table_calls=0 events=[] metrics=error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>: protected_pg_error_converted cau"
+      },
+      {
+        "cycle": 1,
+        "error": "ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_fuel trap=OutOfFuel",
+        "kind": "manual-epoch",
+        "ok": false,
+        "select1": true,
+        "sqlstate": "53000",
+        "text": ""
+      },
+      {
+        "cycle": 2,
+        "error": "",
+        "kind": "hello",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "",
+        "text": "7a332d68656c6c6f3a41424300ff"
+      },
+      {
+        "cycle": 2,
+        "error": "ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+        "kind": "trap",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "38000",
+        "text": ""
+      },
+      {
+        "cycle": 2,
+        "error": "",
+        "kind": "host-pg-error",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "",
+        "text": "host_pg_error_result=stage=typed-call trap=none fuel_before=Some(1000000) fuel_after=Some(999937) instantiate_ns=23583 call_ns=32042 memory_calls=1 table_calls=0 events=[] metrics=error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>: protected_pg_error_converted cau"
+      },
+      {
+        "cycle": 2,
+        "error": "ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_fuel trap=OutOfFuel",
+        "kind": "manual-epoch",
+        "ok": false,
+        "select1": true,
+        "sqlstate": "53000",
+        "text": ""
+      },
+      {
+        "cycle": 3,
+        "error": "",
+        "kind": "hello",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "",
+        "text": "7a332d68656c6c6f3a41424300ff"
+      },
+      {
+        "cycle": 3,
+        "error": "ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+        "kind": "trap",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "38000",
+        "text": ""
+      },
+      {
+        "cycle": 3,
+        "error": "",
+        "kind": "host-pg-error",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "",
+        "text": "host_pg_error_result=stage=typed-call trap=none fuel_before=Some(1000000) fuel_after=Some(999937) instantiate_ns=12458 call_ns=27500 memory_calls=1 table_calls=0 events=[] metrics=error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>: protected_pg_error_converted cau"
+      },
+      {
+        "cycle": 3,
+        "error": "ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_fuel trap=OutOfFuel",
+        "kind": "manual-epoch",
+        "ok": false,
+        "select1": true,
+        "sqlstate": "53000",
+        "text": ""
+      },
+      {
+        "cycle": 4,
+        "error": "",
+        "kind": "hello",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "",
+        "text": "7a332d68656c6c6f3a41424300ff"
+      },
+      {
+        "cycle": 4,
+        "error": "ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+        "kind": "trap",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "38000",
+        "text": ""
+      },
+      {
+        "cycle": 4,
+        "error": "",
+        "kind": "host-pg-error",
+        "ok": true,
+        "select1": true,
+        "sqlstate": "",
+        "text": "host_pg_error_result=stage=typed-call trap=none fuel_before=Some(1000000) fuel_after=Some(999937) instantiate_ns=10916 call_ns=23625 memory_calls=1 table_calls=0 events=[] metrics=error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>: protected_pg_error_converted cau"
+      },
+      {
+        "cycle": 4,
+        "error": "ERROR:  z4 manual_epoch_spin: class_tag=budget_exhausted_fuel trap=OutOfFuel",
+        "kind": "manual-epoch",
+        "ok": false,
+        "select1": true,
+        "sqlstate": "53000",
+        "text": ""
+      }
+    ]
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "debug_xact_available": true,
+      "no_backend_xid": true,
+      "no_backend_xmin": true,
+      "no_locks": true,
+      "no_xact_start": true,
+      "prepared_xacts_zero": true,
+      "subxact_zero": true,
+      "target_idle": true
+    },
+    "cluster_log_pass": true,
+    "limit": "PostgreSQL memory-context rows do not measure wasmtime/native malloc heap",
+    "pass": true,
+    "snapshot": {
+      "activity": {
+        "backend_type": "client backend",
+        "has_backend_xid": false,
+        "has_backend_xmin": false,
+        "has_xact_start": false,
+        "state": "idle",
+        "wait_event": "ClientRead",
+        "wait_event_type": "Client"
+      },
+      "checks": {
+        "debug_xact_available": true,
+        "no_backend_xid": true,
+        "no_backend_xmin": true,
+        "no_locks": true,
+        "no_xact_start": true,
+        "prepared_xacts_zero": true,
+        "target_idle": true
+      },
+      "debug": [
+        [
+          "nest_level=1 is_subtransaction=false interrupt_pending=0 query_cancel_pending=0"
+        ]
+      ],
+      "lock_count": 0,
+      "memory_row": [
+        "2222304",
+        "132",
+        "1285360"
+      ],
+      "pass": true,
+      "prepared_count": 0
+    },
+    "subxact": {
+      "error": "",
+      "ok": true,
+      "value": 0
+    }
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T14:47:26.739Z",
+  "state": "fail",
+  "state_reason": "persistent engine corruption, misclassification, or residue",
+  "window_facts": {
+    "case_wall_ms": 1625.749
+  }
+}

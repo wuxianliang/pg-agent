@@ -1,0 +1,172 @@
+{
+  "artifact_hashes": {
+    "artifacts/z4-exit-pid49087-boot1796397039.jsonl": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "postgres.log": {
+      "bytes": 1928,
+      "sha256": "1c294a384270dcdc621669fa714d06f0bfe3eb37cd90f0f893c1e48b3d3ef584"
+    }
+  },
+  "backend_identity": {
+    "target_pid": 49087
+  },
+  "case_id": "S2-GUEST-NO-INTERRUPT",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2-guest-no-interrupt",
+    "mandatory": false,
+    "mandatory_class": "hazard-control",
+    "result_semantics": "capture-only"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": false,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": false,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:10:43.512Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "spin": ""
+  },
+  "observed_outcome": "connection-loss",
+  "physical_outcome_facts": {
+    "cancel_result": [
+      [
+        "true"
+      ]
+    ],
+    "cluster_facts": {
+      "main": {
+        "exit_events": [],
+        "exit_files": [
+          {
+            "events": [],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2-guest-no-interrupt/artifacts/z4-exit-pid49087-boot1796397039.jsonl",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "log_scan": {
+          "bytes": 1928,
+          "pass": true,
+          "sha256": "1c294a384270dcdc621669fa714d06f0bfe3eb37cd90f0f893c1e48b3d3ef584",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:10:39.633 CST [49076] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:10:39.633 CST [49076] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-6oao89tf/sock/.s.PGSQL.53014\"\n2026-12-04 23:10:39.636 CST [49082] LOG:  database system was shut down at 2026-12-04 23:10:39 CST\n2026-12-04 23:10:39.637 CST [49076] LOG:  database system is ready to accept connections\n2026-12-04 23:10:41.882 CST [49076] LOG:  client backend (PID 49087) was terminated by signal 9: Killed: 9\n2026-12-04 23:10:41.882 CST [49076] DETAIL:  Failed process was running: select z4_guest_spin(-1,-1);\n2026-12-04 23:10:41.882 CST [49076] LOG:  terminating any other active server processes\n2026-12-04 23:10:41.883 CST [49076] LOG:  all server processes terminated; reinitializing\n2026-12-04 23:10:41.886 CST [49211] LOG:  database system was interrupted; last known up at 2026-12-04 23:10:39 CST\n2026-12-04 23:10:41.903 CST [49211] LOG:  database system was not properly shut down; automatic recovery in progress\n2026-12-04 23:10:41.903 CST [49211] LOG:  redo starts at 0/170FC68\n2026-12-04 23:10:41.904 CST [49211] LOG:  invalid record length at 0/174E358: expected at least 24, got 0\n2026-12-04 23:10:41.904 CST [49211] LOG:  redo done at 0/174DCF8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s\n2026-12-04 23:10:41.905 CST [49212] LOG:  checkpoint starting: end-of-recovery immediate wait\n2026-12-04 23:10:41.906 CST [49212] LOG:  checkpoint complete: wrote 42 buffers (0.3%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=19, longest=0.001 s, average=0.001 s; distance=249 kB, estimate=249 kB; lsn=0/174E358, redo lsn=0/174E358\n2026-12-04 23:10:41.907 CST [49076] LOG:  database system is ready to accept connections\n",
+        "postgres_log_range": {
+          "bytes": 1928,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s2-guest-no-interrupt/postgres.log",
+          "sha256": "1c294a384270dcdc621669fa714d06f0bfe3eb37cd90f0f893c1e48b3d3ef584"
+        },
+        "restart_or_recovery_marker_count": 2,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-6oao89tf/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-6oao89tf/data",
+          "port": 53014,
+          "postmaster_pid": 49076,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-6oao89tf/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-6oao89tf/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "final_fact": {
+      "connection_error": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.",
+      "done": true,
+      "duration_ms": 2131.832,
+      "ended_ns": 1796397041882662000,
+      "error": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.",
+      "followups": {},
+      "infrastructure_exception": null,
+      "label": "guest-no-interrupt-target",
+      "ok": false,
+      "pid": 49087,
+      "rows": [],
+      "sqlstate": "",
+      "started_ns": 1796397039750822000
+    },
+    "observation": {
+      "fact_at_observation": {
+        "connection_error": null,
+        "done": false,
+        "duration_ms": null,
+        "ended_ns": null,
+        "error": null,
+        "followups": {},
+        "infrastructure_exception": null,
+        "label": "guest-no-interrupt-target",
+        "ok": false,
+        "pid": 49087,
+        "rows": [],
+        "sqlstate": "",
+        "started_ns": 1796397039750822000
+      },
+      "terminated_within_2000ms": false
+    },
+    "postmaster_recovery_select1": true,
+    "safety_interpretation": "no-crash/no-termination capture is not production-safety proof",
+    "sigkill_cleanup": {
+      "sent": true,
+      "sent_at_ns": 1796397041882117000,
+      "signal": 9,
+      "signal_name": "SIGKILL",
+      "validation": {
+        "executable_image": "postgres: postgres postgres [local] SELECT",
+        "executable_is_postgres": true,
+        "label": "s2-no-interrupt-cleanup",
+        "parent_matches_postmaster": true,
+        "parent_pid": 49076,
+        "pid_file_first_line": "49076",
+        "pid_file_matches_postmaster": true,
+        "postmaster_pid": 49076,
+        "ps_output": "49087 49076 postgres: postgres postgres [local] SELECT",
+        "target_pid": 49087,
+        "valid": true
+      }
+    }
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "postmaster_recovery_select1": true,
+      "target_identity_validated": true
+    },
+    "pass": true
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:10:38.915Z",
+  "state": "pass",
+  "state_reason": "capture-only row completely classified zero-import guest cancellation coverage; no-interruption observation is not represented as safety evidence",
+  "window_facts": {
+    "cancel_after_ms": 100,
+    "case_wall_ms": 4597.706,
+    "no_interrupt_observation_ms": 2000
+  }
+}

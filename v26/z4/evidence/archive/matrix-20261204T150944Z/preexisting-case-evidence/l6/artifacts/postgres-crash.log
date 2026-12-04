@@ -1,0 +1,16 @@
+2026-12-04 23:02:17.383 CST [38929] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 23:02:17.384 CST [38929] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-jnv_2nm1/sock/.s.PGSQL.52821"
+2026-12-04 23:02:17.387 CST [38935] LOG:  database system was shut down at 2026-12-04 23:02:17 CST
+2026-12-04 23:02:17.388 CST [38929] LOG:  database system is ready to accept connections
+2026-12-04 23:02:17.518 CST [38929] LOG:  client backend (PID 38948) was terminated by signal 11: Segmentation fault: 11
+2026-12-04 23:02:17.518 CST [38929] DETAIL:  Failed process was running: select z4_prepare_idle_store(30);
+2026-12-04 23:02:17.518 CST [38929] LOG:  terminating any other active server processes
+2026-12-04 23:02:17.519 CST [38929] LOG:  all server processes terminated; reinitializing
+2026-12-04 23:02:17.522 CST [38957] LOG:  database system was interrupted; last known up at 2026-12-04 23:02:17 CST
+2026-12-04 23:02:17.539 CST [38957] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-04 23:02:17.540 CST [38957] LOG:  redo starts at 0/170FC68
+2026-12-04 23:02:17.541 CST [38957] LOG:  invalid record length at 0/174E358: expected at least 24, got 0
+2026-12-04 23:02:17.541 CST [38957] LOG:  redo done at 0/174DCF8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-04 23:02:17.542 CST [38958] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-04 23:02:17.543 CST [38958] LOG:  checkpoint complete: wrote 42 buffers (0.3%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=19, longest=0.001 s, average=0.001 s; distance=249 kB, estimate=249 kB; lsn=0/174E358, redo lsn=0/174E358
+2026-12-04 23:02:17.544 CST [38929] LOG:  database system is ready to accept connections

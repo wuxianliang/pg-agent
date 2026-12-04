@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "v26/z4/run_checks.py",
+    "--matrix-case",
+    "WDG-CANDIDATE-FORM-MAP"
+  ],
+  "case_ids": [
+    "WDG-CANDIDATE-FORM-MAP"
+  ],
+  "ended_at": "2026-12-04T15:03:36.607Z",
+  "registry_backup": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/case-registry-before-current-matrix-command.json",
+  "results": [
+    {
+      "case_id": "WDG-CANDIDATE-FORM-MAP",
+      "observed_outcome": "success",
+      "state": "pass"
+    }
+  ],
+  "schema": "v26-z4-matrix-command-v1",
+  "started_at": "2026-12-04T15:03:36.593Z"
+}

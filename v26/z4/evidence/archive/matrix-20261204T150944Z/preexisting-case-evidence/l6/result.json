@@ -1,0 +1,1816 @@
+{
+  "artifact_hashes": {
+    "artifacts/harness-evidence.json": {
+      "bytes": 44939,
+      "sha256": "4764c8de2cf534e137f607aea2a711f0164411d8b52bb4316fdd64fc77db5b94"
+    },
+    "artifacts/postgres-crash.log": {
+      "bytes": 1947,
+      "sha256": "458b3ffb91f83e5fe32bad50668ff7df2089642dccda801eb02f43c6ff48c494"
+    },
+    "artifacts/postgres-fatal.log": {
+      "bytes": 667,
+      "sha256": "9e1f66dd978c44a40346732ab693f5700734c7220d823487ef9d6e635727e5c6"
+    },
+    "artifacts/z4-exit-pid36113-boot1796396455.jsonl": {
+      "bytes": 389,
+      "sha256": "73792c0f4dc503bd0a45254a3b3a58bd14686ab26768f3992923966736a31929"
+    },
+    "artifacts/z4-exit-pid36139-boot1796396456.jsonl": {
+      "bytes": 389,
+      "sha256": "3fdade7c397dec2a2ecd0b72b43e36289e4fd4e1e29226bab95c13afe17951b5"
+    },
+    "artifacts/z4-exit-pid36182-boot1796396457.jsonl": {
+      "bytes": 389,
+      "sha256": "9bd0cd8e88ae3a764de7de2fa2e4c95ce7bfd799b1ea94bd4f0bc7805f8534f8"
+    },
+    "artifacts/z4-exit-pid36183-boot1796396457.jsonl": {
+      "bytes": 389,
+      "sha256": "fd201d1bc63a72fe48a4749fb71db3e5b937f5c5b353677a861e6eafb2d6b909"
+    },
+    "artifacts/z4-exit-pid38286-boot1796396496.jsonl": {
+      "bytes": 389,
+      "sha256": "682cff34e18da115217d88c8f836e0af0d5a86f81335c1a5b610841a2c5c9e89"
+    },
+    "artifacts/z4-exit-pid38287-boot1796396497.jsonl": {
+      "bytes": 389,
+      "sha256": "50c984f20cb80d5f6772f4881446c46e6dd6c320410782f56faf7da35fd05e0c"
+    },
+    "artifacts/z4-exit-pid38323-boot1796396498.jsonl": {
+      "bytes": 389,
+      "sha256": "3792543deeaa104bbb4db747e582738b38ebc643efd4d564e1e61857d14f4e82"
+    },
+    "artifacts/z4-exit-pid38324-boot1796396498.jsonl": {
+      "bytes": 389,
+      "sha256": "9b3250acba33b28dd96c92570fc6ff80f5858c1e5c58bceb9fb7e147f4e1c717"
+    },
+    "artifacts/z4-exit-pid38878-boot1796396534.jsonl": {
+      "bytes": 389,
+      "sha256": "f7e095f607522d0b94b87d2138da33d581debd22db83fd2f07454446942697a6"
+    },
+    "artifacts/z4-exit-pid38904-boot1796396535.jsonl": {
+      "bytes": 389,
+      "sha256": "69f6243672e0712fb6b3c2d6c84995ee540a738de7836a81fb02a051c7d53f25"
+    },
+    "artifacts/z4-exit-pid38948-boot1796396537.jsonl": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "artifacts/z4-exit-pid38949-boot1796396537.jsonl": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "backend_identity": {
+    "crash_target_pid": 38948,
+    "fatal_pid": 38878,
+    "sibling_pid": 38949
+  },
+  "case_id": "L6",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6",
+    "mandatory": true,
+    "mandatory_class": "m1-hard",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": true,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": true,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:02:20.197Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "armed_store_no_execution": "1e00000000000000",
+    "hello": "41424300ff"
+  },
+  "observed_outcome": "postmaster-recovery",
+  "physical_outcome_facts": {
+    "cluster_facts": {
+      "crash": {
+        "exit_events": [
+          {
+            "boot": 1796396455,
+            "code": 1,
+            "event": "exit_hook_enter",
+            "pid": 36113,
+            "unix_ms": 1796396455339
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396455339
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396455339
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396455339
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396455339
+          },
+          {
+            "boot": 1796396456,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 36139,
+            "unix_ms": 1796396456380
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396456380
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396456380
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396456380
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396456380
+          },
+          {
+            "boot": 1796396457,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 36182,
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396457879
+          },
+          {
+            "boot": 1796396457,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 36183,
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396457879
+          },
+          {
+            "boot": 1796396496,
+            "code": 1,
+            "event": "exit_hook_enter",
+            "pid": 38286,
+            "unix_ms": 1796396496311
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396496311
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396496311
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396496311
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396496311
+          },
+          {
+            "boot": 1796396497,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 38287,
+            "unix_ms": 1796396497336
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396497336
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396497336
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396497336
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396497336
+          },
+          {
+            "boot": 1796396498,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 38323,
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396498781
+          },
+          {
+            "boot": 1796396498,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 38324,
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396498781
+          },
+          {
+            "boot": 1796396534,
+            "code": 1,
+            "event": "exit_hook_enter",
+            "pid": 38878,
+            "unix_ms": 1796396534984
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396534984
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396534984
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396534984
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396534984
+          },
+          {
+            "boot": 1796396535,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 38904,
+            "unix_ms": 1796396536024
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396536024
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396536024
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396536024
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396536024
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [
+              {
+                "boot": 1796396455,
+                "code": 1,
+                "event": "exit_hook_enter",
+                "pid": 36113,
+                "unix_ms": 1796396455339
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396455339
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396455339
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396455339
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396455339
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid36113-boot1796396455.jsonl",
+            "sha256": "73792c0f4dc503bd0a45254a3b3a58bd14686ab26768f3992923966736a31929"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396456,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 36139,
+                "unix_ms": 1796396456380
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396456380
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396456380
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396456380
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396456380
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid36139-boot1796396456.jsonl",
+            "sha256": "3fdade7c397dec2a2ecd0b72b43e36289e4fd4e1e29226bab95c13afe17951b5"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396457,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 36182,
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396457879
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid36182-boot1796396457.jsonl",
+            "sha256": "9bd0cd8e88ae3a764de7de2fa2e4c95ce7bfd799b1ea94bd4f0bc7805f8534f8"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396457,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 36183,
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396457879
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid36183-boot1796396457.jsonl",
+            "sha256": "fd201d1bc63a72fe48a4749fb71db3e5b937f5c5b353677a861e6eafb2d6b909"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396496,
+                "code": 1,
+                "event": "exit_hook_enter",
+                "pid": 38286,
+                "unix_ms": 1796396496311
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396496311
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396496311
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396496311
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396496311
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid38286-boot1796396496.jsonl",
+            "sha256": "682cff34e18da115217d88c8f836e0af0d5a86f81335c1a5b610841a2c5c9e89"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396497,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 38287,
+                "unix_ms": 1796396497336
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396497336
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396497336
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396497336
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396497336
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid38287-boot1796396497.jsonl",
+            "sha256": "50c984f20cb80d5f6772f4881446c46e6dd6c320410782f56faf7da35fd05e0c"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396498,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 38323,
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396498781
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid38323-boot1796396498.jsonl",
+            "sha256": "3792543deeaa104bbb4db747e582738b38ebc643efd4d564e1e61857d14f4e82"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396498,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 38324,
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396498781
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid38324-boot1796396498.jsonl",
+            "sha256": "9b3250acba33b28dd96c92570fc6ff80f5858c1e5c58bceb9fb7e147f4e1c717"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396534,
+                "code": 1,
+                "event": "exit_hook_enter",
+                "pid": 38878,
+                "unix_ms": 1796396534984
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396534984
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396534984
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396534984
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396534984
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid38878-boot1796396534.jsonl",
+            "sha256": "f7e095f607522d0b94b87d2138da33d581debd22db83fd2f07454446942697a6"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396535,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 38904,
+                "unix_ms": 1796396536024
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396536024
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396536024
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396536024
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396536024
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid38904-boot1796396535.jsonl",
+            "sha256": "69f6243672e0712fb6b3c2d6c84995ee540a738de7836a81fb02a051c7d53f25"
+          },
+          {
+            "events": [],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid38948-boot1796396537.jsonl",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "events": [],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid38949-boot1796396537.jsonl",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "log_scan": {
+          "bytes": 1947,
+          "pass": true,
+          "sha256": "458b3ffb91f83e5fe32bad50668ff7df2089642dccda801eb02f43c6ff48c494",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:02:17.383 CST [38929] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:02:17.384 CST [38929] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-jnv_2nm1/sock/.s.PGSQL.52821\"\n2026-12-04 23:02:17.387 CST [38935] LOG:  database system was shut down at 2026-12-04 23:02:17 CST\n2026-12-04 23:02:17.388 CST [38929] LOG:  database system is ready to accept connections\n2026-12-04 23:02:17.518 CST [38929] LOG:  client backend (PID 38948) was terminated by signal 11: Segmentation fault: 11\n2026-12-04 23:02:17.518 CST [38929] DETAIL:  Failed process was running: select z4_prepare_idle_store(30);\n2026-12-04 23:02:17.518 CST [38929] LOG:  terminating any other active server processes\n2026-12-04 23:02:17.519 CST [38929] LOG:  all server processes terminated; reinitializing\n2026-12-04 23:02:17.522 CST [38957] LOG:  database system was interrupted; last known up at 2026-12-04 23:02:17 CST\n2026-12-04 23:02:17.539 CST [38957] LOG:  database system was not properly shut down; automatic recovery in progress\n2026-12-04 23:02:17.540 CST [38957] LOG:  redo starts at 0/170FC68\n2026-12-04 23:02:17.541 CST [38957] LOG:  invalid record length at 0/174E358: expected at least 24, got 0\n2026-12-04 23:02:17.541 CST [38957] LOG:  redo done at 0/174DCF8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s\n2026-12-04 23:02:17.542 CST [38958] LOG:  checkpoint starting: end-of-recovery immediate wait\n2026-12-04 23:02:17.543 CST [38958] LOG:  checkpoint complete: wrote 42 buffers (0.3%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=19, longest=0.001 s, average=0.001 s; distance=249 kB, estimate=249 kB; lsn=0/174E358, redo lsn=0/174E358\n2026-12-04 23:02:17.544 CST [38929] LOG:  database system is ready to accept connections\n",
+        "postgres_log_range": {
+          "bytes": 1947,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/postgres-crash.log",
+          "sha256": "458b3ffb91f83e5fe32bad50668ff7df2089642dccda801eb02f43c6ff48c494"
+        },
+        "restart_or_recovery_marker_count": 2,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-jnv_2nm1/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-jnv_2nm1/data",
+          "port": 52821,
+          "postmaster_pid": 38929,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-jnv_2nm1/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-jnv_2nm1/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      },
+      "fatal": {
+        "exit_events": [
+          {
+            "boot": 1796396455,
+            "code": 1,
+            "event": "exit_hook_enter",
+            "pid": 36113,
+            "unix_ms": 1796396455339
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396455339
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396455339
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396455339
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396455339
+          },
+          {
+            "boot": 1796396456,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 36139,
+            "unix_ms": 1796396456380
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396456380
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396456380
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396456380
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396456380
+          },
+          {
+            "boot": 1796396457,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 36182,
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396457879
+          },
+          {
+            "boot": 1796396457,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 36183,
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396457879
+          },
+          {
+            "boot": 1796396496,
+            "code": 1,
+            "event": "exit_hook_enter",
+            "pid": 38286,
+            "unix_ms": 1796396496311
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396496311
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396496311
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396496311
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396496311
+          },
+          {
+            "boot": 1796396497,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 38287,
+            "unix_ms": 1796396497336
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396497336
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396497336
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396497336
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396497336
+          },
+          {
+            "boot": 1796396498,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 38323,
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396498781
+          },
+          {
+            "boot": 1796396498,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 38324,
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396498781
+          },
+          {
+            "boot": 1796396534,
+            "code": 1,
+            "event": "exit_hook_enter",
+            "pid": 38878,
+            "unix_ms": 1796396534984
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396534984
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396534984
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396534984
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396534984
+          },
+          {
+            "boot": 1796396535,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 38904,
+            "unix_ms": 1796396536024
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396536024
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396536024
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396536024
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396536024
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [
+              {
+                "boot": 1796396455,
+                "code": 1,
+                "event": "exit_hook_enter",
+                "pid": 36113,
+                "unix_ms": 1796396455339
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396455339
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396455339
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396455339
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396455339
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid36113-boot1796396455.jsonl",
+            "sha256": "73792c0f4dc503bd0a45254a3b3a58bd14686ab26768f3992923966736a31929"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396456,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 36139,
+                "unix_ms": 1796396456380
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396456380
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396456380
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396456380
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396456380
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid36139-boot1796396456.jsonl",
+            "sha256": "3fdade7c397dec2a2ecd0b72b43e36289e4fd4e1e29226bab95c13afe17951b5"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396457,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 36182,
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396457879
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid36182-boot1796396457.jsonl",
+            "sha256": "9bd0cd8e88ae3a764de7de2fa2e4c95ce7bfd799b1ea94bd4f0bc7805f8534f8"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396457,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 36183,
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396457879
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396457879
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid36183-boot1796396457.jsonl",
+            "sha256": "fd201d1bc63a72fe48a4749fb71db3e5b937f5c5b353677a861e6eafb2d6b909"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396496,
+                "code": 1,
+                "event": "exit_hook_enter",
+                "pid": 38286,
+                "unix_ms": 1796396496311
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396496311
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396496311
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396496311
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396496311
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid38286-boot1796396496.jsonl",
+            "sha256": "682cff34e18da115217d88c8f836e0af0d5a86f81335c1a5b610841a2c5c9e89"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396497,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 38287,
+                "unix_ms": 1796396497336
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396497336
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396497336
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396497336
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396497336
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid38287-boot1796396497.jsonl",
+            "sha256": "50c984f20cb80d5f6772f4881446c46e6dd6c320410782f56faf7da35fd05e0c"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396498,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 38323,
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396498781
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid38323-boot1796396498.jsonl",
+            "sha256": "3792543deeaa104bbb4db747e582738b38ebc643efd4d564e1e61857d14f4e82"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396498,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 38324,
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396498781
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396498781
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid38324-boot1796396498.jsonl",
+            "sha256": "9b3250acba33b28dd96c92570fc6ff80f5858c1e5c58bceb9fb7e147f4e1c717"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396534,
+                "code": 1,
+                "event": "exit_hook_enter",
+                "pid": 38878,
+                "unix_ms": 1796396534984
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396534984
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396534984
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396534984
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396534984
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid38878-boot1796396534.jsonl",
+            "sha256": "f7e095f607522d0b94b87d2138da33d581debd22db83fd2f07454446942697a6"
+          },
+          {
+            "events": [
+              {
+                "boot": 1796396535,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 38904,
+                "unix_ms": 1796396536024
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396536024
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396536024
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396536024
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396536024
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/z4-exit-pid38904-boot1796396535.jsonl",
+            "sha256": "69f6243672e0712fb6b3c2d6c84995ee540a738de7836a81fb02a051c7d53f25"
+          }
+        ],
+        "log_scan": {
+          "bytes": 667,
+          "pass": true,
+          "sha256": "9e1f66dd978c44a40346732ab693f5700734c7220d823487ef9d6e635727e5c6",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:02:14.855 CST [38867] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:02:14.855 CST [38867] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-puqhfo1_/sock/.s.PGSQL.52820\"\n2026-12-04 23:02:14.858 CST [38873] LOG:  database system was shut down at 2026-12-04 23:02:14 CST\n2026-12-04 23:02:14.859 CST [38867] LOG:  database system is ready to accept connections\n2026-12-04 23:02:14.984 CST [38878] FATAL:  z4 controlled scratch FATAL probe\n2026-12-04 23:02:14.984 CST [38878] STATEMENT:  select z4_controlled_fatal('L6');\n",
+        "postgres_log_range": {
+          "bytes": 667,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l6/artifacts/postgres-fatal.log",
+          "sha256": "9e1f66dd978c44a40346732ab693f5700734c7220d823487ef9d6e635727e5c6"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-puqhfo1_/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-puqhfo1_/data",
+          "port": 52820,
+          "postmaster_pid": 38867,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-puqhfo1_/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-puqhfo1_/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "crash": {
+      "fresh_validation": true,
+      "identity_validation": {
+        "executable_image": "postgres: postgres postgres [local] idle",
+        "executable_is_postgres": true,
+        "label": "l6-sigsegv-target-b",
+        "parent_matches_postmaster": true,
+        "parent_pid": 38929,
+        "pid_file_first_line": "38929",
+        "pid_file_matches_postmaster": true,
+        "postmaster_pid": 38929,
+        "ps_output": "38948 38929 postgres: postgres postgres [local] idle",
+        "target_pid": 38948,
+        "valid": true
+      },
+      "injection": {
+        "sent": true,
+        "sent_at_ns": 1796396537518322000,
+        "signal": "SIGSEGV",
+        "validation": {
+          "executable_image": "postgres: postgres postgres [local] idle",
+          "executable_is_postgres": true,
+          "label": "l6-sigsegv-target-b",
+          "parent_matches_postmaster": true,
+          "parent_pid": 38929,
+          "pid_file_first_line": "38929",
+          "pid_file_matches_postmaster": true,
+          "postmaster_pid": 38929,
+          "ps_output": "38948 38929 postgres: postgres postgres [local] idle",
+          "target_pid": 38948,
+          "valid": true
+        }
+      },
+      "log_tail": "38929] LOG:  database system is ready to accept connections\n2026-12-04 23:02:17.518 CST [38929] LOG:  client backend (PID 38948) was terminated by signal 11: Segmentation fault: 11\n2026-12-04 23:02:17.518 CST [38929] DETAIL:  Failed process was running: select z4_prepare_idle_store(30);\n2026-12-04 23:02:17.518 CST [38929] LOG:  terminating any other active server processes\n2026-12-04 23:02:17.519 CST [38929] LOG:  all server processes terminated; reinitializing\n2026-12-04 23:02:17.522 CST [38957] LOG:  database system was interrupted; last known up at 2026-12-04 23:02:17 CST\n2026-12-04 23:02:17.539 CST [38957] LOG:  database system was not properly shut down; automatic recovery in progress\n2026-12-04 23:02:17.540 CST [38957] LOG:  redo starts at 0/170FC68\n2026-12-04 23:02:17.541 CST [38957] LOG:  invalid record length at 0/174E358: expected at least 24, got 0\n2026-12-04 23:02:17.541 CST [38957] LOG:  redo done at 0/174DCF8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s\n2026-12-04 23:02:17.542 CST [38958] LOG:  checkpoint starting: end-of-recovery immediate wait\n2026-12-04 23:02:17.543 CST [38958] LOG:  checkpoint complete: wrote 42 buffers (0.3%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=19, longest=0.001 s, average=0.001 s; distance=249 kB, estimate=249 kB; lsn=0/174E358, redo lsn=0/174E358\n2026-12-04 23:02:17.544 CST [38929] LOG:  database system is ready to accept connections\n",
+      "restart_count": 2,
+      "sibling_fact": {
+        "connection_error": "",
+        "done": true,
+        "duration_ms": 16.081,
+        "ended_ns": 1796396537514522000,
+        "error": "",
+        "followups": {},
+        "infrastructure_exception": null,
+        "label": "l6-crash-sibling-c",
+        "ok": true,
+        "pid": 38949,
+        "rows": [
+          [
+            "idle_store_prepared engine_id=z4eng-p38949-b1796396537-1796396537514 deadline=30; store_dropped_without_typed_call"
+          ]
+        ],
+        "sqlstate": "",
+        "started_ns": 1796396537498434000
+      },
+      "sibling_pid": 38949,
+      "target_fact": {
+        "connection_error": "",
+        "done": true,
+        "duration_ms": 15.997,
+        "ended_ns": 1796396537514458000,
+        "error": "",
+        "followups": {},
+        "infrastructure_exception": null,
+        "label": "l6-crash-target-b",
+        "ok": true,
+        "pid": 38948,
+        "rows": [
+          [
+            "idle_store_prepared engine_id=z4eng-p38948-b1796396537-1796396537514 deadline=30; store_dropped_without_typed_call"
+          ]
+        ],
+        "sqlstate": "",
+        "started_ns": 1796396537498448000
+      },
+      "target_pid": 38948
+    },
+    "fatal": {
+      "arm_ok": true,
+      "cluster": {
+        "exit_events": [
+          {
+            "boot": 1796396455,
+            "code": 1,
+            "event": "exit_hook_enter",
+            "pid": 36113,
+            "unix_ms": 1796396455339
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396455339
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396455339
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396455339
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396455339
+          },
+          {
+            "boot": 1796396456,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 36139,
+            "unix_ms": 1796396456380
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396456380
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396456380
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396456380
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396456380
+          },
+          {
+            "boot": 1796396457,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 36182,
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396457879
+          },
+          {
+            "boot": 1796396457,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 36183,
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396457879
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396457879
+          },
+          {
+            "boot": 1796396496,
+            "code": 1,
+            "event": "exit_hook_enter",
+            "pid": 38286,
+            "unix_ms": 1796396496311
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396496311
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396496311
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396496311
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396496311
+          },
+          {
+            "boot": 1796396497,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 38287,
+            "unix_ms": 1796396497336
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396497336
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396497336
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396497336
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396497336
+          },
+          {
+            "boot": 1796396498,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 38323,
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396498781
+          },
+          {
+            "boot": 1796396498,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 38324,
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396498781
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396498781
+          },
+          {
+            "boot": 1796396534,
+            "code": 1,
+            "event": "exit_hook_enter",
+            "pid": 38878,
+            "unix_ms": 1796396534984
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396534984
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396534984
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396534984
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396534984
+          },
+          {
+            "boot": 1796396535,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 38904,
+            "unix_ms": 1796396536024
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396536024
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396536024
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396536024
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396536024
+          }
+        ],
+        "restart_count": 0
+      },
+      "error": "server closed the connection unexpectedly\n\tThis probably means the server terminated abnormally\n\tbefore or while processing the request.",
+      "fresh_validation": true,
+      "hello_created": true,
+      "pid": 38878,
+      "sqlstate": ""
+    }
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "crash_fresh_validation": true,
+      "fatal_fresh_validation": true,
+      "restart_cycles_at_most_two": true,
+      "sigsegv_identity_validated": true
+    },
+    "pass": true
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:02:14.148Z",
+  "state": "pass",
+  "state_reason": "controlled FATAL and externally injected SIGSEGV were both captured with verified scratch target identity; postmaster/fresh-backend recovery validated without a restart loop above two cycles",
+  "window_facts": {
+    "case_wall_ms": 6049.426,
+    "crash_observation_ms": 30000,
+    "fatal_observation_ms": 10000
+  }
+}

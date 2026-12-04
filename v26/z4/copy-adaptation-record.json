@@ -1,0 +1,255 @@
+{
+  "adaptation_summary": [
+    "Z3 fixed component bytes were copied unchanged and independently validated by build_components.py --check.",
+    "The Z4 extension and probe names were renamed to z4_epoch_probe/z4_s1_host_probe; no production pgagent_wasm identity is used.",
+    "Generated target/, evidence/, logs, and Z3 result artifacts were not copied as source inputs; target/evidence under Z4 are newly generated WI2 outputs.",
+    "The implementation remains scratch-only spike evidence infrastructure and does not alter Z3 or the formal matrix registry state."
+  ],
+  "created_during": "WI2 implementation",
+  "fixed_z3_artifacts": [
+    {
+      "artifact": "digest-manifest.json",
+      "copied_unchanged": true,
+      "z3_sha256": "a7fbb4c18c9c4efad90a7641d9c98b8279f8c9f824b95c6a885622ce31b0c760",
+      "z4_sha256": "a7fbb4c18c9c4efad90a7641d9c98b8279f8c9f824b95c6a885622ce31b0c760"
+    },
+    {
+      "artifact": "z3-hello-component.wasm",
+      "copied_unchanged": true,
+      "z3_sha256": "657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87",
+      "z4_sha256": "657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87"
+    },
+    {
+      "artifact": "z3-hello-core.wasm",
+      "copied_unchanged": true,
+      "z3_sha256": "b2e550c804062d29b1308337a1188194c79e5142c7ffb7998f650d09b6de5e7d",
+      "z4_sha256": "b2e550c804062d29b1308337a1188194c79e5142c7ffb7998f650d09b6de5e7d"
+    },
+    {
+      "artifact": "z3-hello-embedded.wasm",
+      "copied_unchanged": true,
+      "z3_sha256": "dce6ef5c87d152019b7fff6760bdd6d475096fa719d02d1a5ba4179c0f5fac2b",
+      "z4_sha256": "dce6ef5c87d152019b7fff6760bdd6d475096fa719d02d1a5ba4179c0f5fac2b"
+    },
+    {
+      "artifact": "z3-hello-print.txt",
+      "copied_unchanged": true,
+      "z3_sha256": "2912da2213126191cd941f6c090d3793447971ad2099a80a041df9c05f037ece",
+      "z4_sha256": "2912da2213126191cd941f6c090d3793447971ad2099a80a041df9c05f037ece"
+    },
+    {
+      "artifact": "z3-hello-wit.json",
+      "copied_unchanged": true,
+      "z3_sha256": "36e99ecd15a0a4d1a17e7450c59d40518c39d295748d329904b375ac578ea62e",
+      "z4_sha256": "36e99ecd15a0a4d1a17e7450c59d40518c39d295748d329904b375ac578ea62e"
+    },
+    {
+      "artifact": "z3-host-import-component.wasm",
+      "copied_unchanged": true,
+      "z3_sha256": "cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5",
+      "z4_sha256": "cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5"
+    },
+    {
+      "artifact": "z3-host-import-core.wasm",
+      "copied_unchanged": true,
+      "z3_sha256": "b4f28d257bfb0ad7a1b2776f207acb73d80976c70d6badb475f93d81e578134f",
+      "z4_sha256": "b4f28d257bfb0ad7a1b2776f207acb73d80976c70d6badb475f93d81e578134f"
+    },
+    {
+      "artifact": "z3-host-import-embedded.wasm",
+      "copied_unchanged": true,
+      "z3_sha256": "7c25645ff17d0e4e7bb699b34fc3ac1e8df365d9d991ed7de17a46b4b76fd0bd",
+      "z4_sha256": "7c25645ff17d0e4e7bb699b34fc3ac1e8df365d9d991ed7de17a46b4b76fd0bd"
+    },
+    {
+      "artifact": "z3-host-import-print.txt",
+      "copied_unchanged": true,
+      "z3_sha256": "f612a6cb1d90c3890f57abe37790ee49b8fc1fad9722850503e94bd9200e2d6f",
+      "z4_sha256": "f612a6cb1d90c3890f57abe37790ee49b8fc1fad9722850503e94bd9200e2d6f"
+    },
+    {
+      "artifact": "z3-host-import-wit.json",
+      "copied_unchanged": true,
+      "z3_sha256": "9f4c1ac69b47a77088aca6589e112d1b200cd61504dbc7d866484a35671f523c",
+      "z4_sha256": "9f4c1ac69b47a77088aca6589e112d1b200cd61504dbc7d866484a35671f523c"
+    },
+    {
+      "artifact": "z3-trap-component.wasm",
+      "copied_unchanged": true,
+      "z3_sha256": "3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea",
+      "z4_sha256": "3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea"
+    },
+    {
+      "artifact": "z3-trap-core.wasm",
+      "copied_unchanged": true,
+      "z3_sha256": "b87ec9b6a5f09258f95bdb89a7f694951dd6fbff4d8ca9162405ceb06e0982b3",
+      "z4_sha256": "b87ec9b6a5f09258f95bdb89a7f694951dd6fbff4d8ca9162405ceb06e0982b3"
+    },
+    {
+      "artifact": "z3-trap-embedded.wasm",
+      "copied_unchanged": true,
+      "z3_sha256": "22589cef938711e5bc6f5fadee1ba6873359584cb1cc8f0ae886bb4d34e9f8c7",
+      "z4_sha256": "22589cef938711e5bc6f5fadee1ba6873359584cb1cc8f0ae886bb4d34e9f8c7"
+    },
+    {
+      "artifact": "z3-trap-print.txt",
+      "copied_unchanged": true,
+      "z3_sha256": "0d87243e4974c6dc3dc0385fa3966552d9a88fffdfdc83096125ec38fe52eb8c",
+      "z4_sha256": "0d87243e4974c6dc3dc0385fa3966552d9a88fffdfdc83096125ec38fe52eb8c"
+    },
+    {
+      "artifact": "z3-trap-wit.json",
+      "copied_unchanged": true,
+      "z3_sha256": "36e99ecd15a0a4d1a17e7450c59d40518c39d295748d329904b375ac578ea62e",
+      "z4_sha256": "36e99ecd15a0a4d1a17e7450c59d40518c39d295748d329904b375ac578ea62e"
+    }
+  ],
+  "key_file_records": [
+    {
+      "copied_unchanged": true,
+      "rationale": "copied unchanged; macOS dynamic lookup linker setting required for pgrx cdylib",
+      "z3_path": "v26/z3/pgrx/.cargo/config.toml",
+      "z3_sha256": "454898fbc774b64f3f971831cf3531889a42c5907d900470db2a695e4e94e997",
+      "z4_path": "v26/z4/pgrx/.cargo/config.toml",
+      "z4_sha256": "454898fbc774b64f3f971831cf3531889a42c5907d900470db2a695e4e94e997"
+    },
+    {
+      "copied_unchanged": false,
+      "rationale": "initially copied as frozen dependency graph; cargo normalized only the root package name/version metadata after Z4 rename",
+      "z3_path": "v26/z3/pgrx/Cargo.lock",
+      "z3_sha256": "fc2b94ea96025cc3a295e43e071eca5fe9feec0c5d0404c5e3f280d01c703028",
+      "z4_path": "v26/z4/pgrx/Cargo.lock",
+      "z4_sha256": "06b0fa0812d29b61fac6c2299660a2dc6e07b5e353126a466b84eadccda8696c"
+    },
+    {
+      "copied_unchanged": false,
+      "rationale": "adapted: package/control identity renamed z4_epoch_probe; wasmtime/pgrx versions and vendor patch strategy retained; libc/sha2 added for ticker and host probe",
+      "z3_path": "v26/z3/pgrx/Cargo.toml",
+      "z3_sha256": "dbd9ccf40744229967d6b2b117b68b96a9bdcef4defa58945b2d0cb3dbbc50a3",
+      "z4_path": "v26/z4/pgrx/Cargo.toml",
+      "z4_sha256": "fcc6714f4e9aa4b2103a7fef3211bab120d35540899f4f8503bfce604df984c3"
+    },
+    {
+      "copied_unchanged": false,
+      "rationale": "renamed/adapted control file so spike surface cannot be confused with Z3 or production pgagent_wasm",
+      "z3_path": "v26/z3/pgrx/z3_pgrx.control",
+      "z3_sha256": "f9826774db15cfa8c823cb466e62eb8e574a943cd597eb381b6bb16a7249c729",
+      "z4_path": "v26/z4/pgrx/z4_epoch_probe.control",
+      "z4_sha256": "15db48c2d47905e035bdbd6ad71c2e00ddde44e0ecaa45888be1997e6fc4acac"
+    },
+    {
+      "copied_unchanged": false,
+      "rationale": "adapted/rewritten for backend-local persistent Engine, fresh Store/Instance per typed call, ticker lifecycle, exit hook, and Z4 probe surface",
+      "z3_path": "v26/z3/pgrx/src/lib.rs",
+      "z3_sha256": "2ce50a1a6f5cc0e1e817d5766241dc1eff7d5ec38baf7cb09ad608e09662da39",
+      "z4_path": "v26/z4/pgrx/src/lib.rs",
+      "z4_sha256": "249c7ca4f1cd72b9131ee5a9ca785aab8167dd2f004e8a9fff1c21262d09d947"
+    },
+    {
+      "copied_unchanged": false,
+      "rationale": "copied reusable structured evidence primitives unchanged",
+      "z3_path": "v26/z3/shared/evidence.py",
+      "z3_sha256": "ef6758b2c2b755d76c7d4d855c2c4bd4699b1bdc6bc2b07a0d200a52d5f823c7",
+      "z4_path": "v26/z4/shared/evidence.py",
+      "z4_sha256": "13b9636bddfd7bb8dcd52f27532e9d6f4e114cea684323c49b8df1f173aa009f"
+    },
+    {
+      "copied_unchanged": false,
+      "rationale": "copied disposable copied-PostgreSQL scratch lifecycle unchanged",
+      "z3_path": "v26/z3/shared/pg_scratch.py",
+      "z3_sha256": "97e60afad981ba73a610916e19d29977572d0606da64b04cd60c62218bb55a21",
+      "z4_path": "v26/z4/shared/pg_scratch.py",
+      "z4_sha256": "a910b37def859d51f15afddeaec8ad7acecfe1200f374f7b99e28db4fae1549c"
+    },
+    {
+      "copied_unchanged": false,
+      "rationale": "copied copied-libpq ctypes helper unchanged",
+      "z3_path": "v26/z3/shared/pq_ctypes.py",
+      "z3_sha256": "d84bcfb9867cdaeda342ed084c180c14f96f9ba4e81a6a9cbcc2b0ea6c6a1a91",
+      "z4_path": "v26/z4/shared/pq_ctypes.py",
+      "z4_sha256": "e1ecce0e00e3ba2c065cdea8814738b5ccea761fd6643ba6d04e057d0ae5261a"
+    },
+    {
+      "copied_unchanged": false,
+      "rationale": "copied offline/toolchain environment helper unchanged",
+      "z3_path": "v26/z3/shared/toolchain.py",
+      "z3_sha256": "ae3d6a3b1332310af8f71d40e8763261d176e9ad80be5612503b52c20849ff55",
+      "z4_path": "v26/z4/shared/toolchain.py",
+      "z4_sha256": "7daa5618056d29347d1bb25cce774d679437dfa801a7144dc758ae804609df6b"
+    },
+    {
+      "copied_unchanged": false,
+      "rationale": "adapted component pipeline filename/interface while preserving wasm-tools artifact semantics",
+      "z3_path": "v26/z3/build_component.py",
+      "z3_sha256": "b8d06450c4aa49e33f1784043f7d9f0211d23556eb3aee1b2969fdc1bce22211",
+      "z4_path": "v26/z4/build_components.py",
+      "z4_sha256": "01d88350ffb22bf7b0dab829e90f133e8e257954e527367d7be18eae5ea6d387"
+    },
+    {
+      "copied_unchanged": true,
+      "rationale": "copied fixed Z3 control component source unchanged",
+      "z3_path": "v26/z3/component/z3-hello.wat",
+      "z3_sha256": "fb2b9f71ccccb66c00eb069a9c060565624b17d7b38783bc1bba2f2d0d0a2731",
+      "z4_path": "v26/z4/component/z3-hello.wat",
+      "z4_sha256": "fb2b9f71ccccb66c00eb069a9c060565624b17d7b38783bc1bba2f2d0d0a2731"
+    },
+    {
+      "copied_unchanged": true,
+      "rationale": "copied fixed Z3 control component interface unchanged",
+      "z3_path": "v26/z3/component/z3-hello.wit",
+      "z3_sha256": "1e58fe737f8f0caecea76decd5b97c6e6aefbba569f09cd8f97616226aaec4d1",
+      "z4_path": "v26/z4/component/z3-hello.wit",
+      "z4_sha256": "1e58fe737f8f0caecea76decd5b97c6e6aefbba569f09cd8f97616226aaec4d1"
+    },
+    {
+      "copied_unchanged": true,
+      "rationale": "copied fixed Z3 trap component source unchanged",
+      "z3_path": "v26/z3/component/z3-trap.wat",
+      "z3_sha256": "9b9832a3e0139ee728a89ab87a4b72c76606d9343ad88fa3a12908b64de44e58",
+      "z4_path": "v26/z4/component/z3-trap.wat",
+      "z4_sha256": "9b9832a3e0139ee728a89ab87a4b72c76606d9343ad88fa3a12908b64de44e58"
+    },
+    {
+      "copied_unchanged": true,
+      "rationale": "copied fixed Z3 trap component interface unchanged",
+      "z3_path": "v26/z3/component/z3-trap.wit",
+      "z3_sha256": "c9282450f2f75a415382d8420c97960c0eae5a4aaf78a8e574b415a37acd6d5a",
+      "z4_path": "v26/z4/component/z3-trap.wit",
+      "z4_sha256": "c9282450f2f75a415382d8420c97960c0eae5a4aaf78a8e574b415a37acd6d5a"
+    },
+    {
+      "copied_unchanged": true,
+      "rationale": "copied fixed Z3 host-import component source unchanged",
+      "z3_path": "v26/z3/component/z3-host-import.wat",
+      "z3_sha256": "0fbb17dd85447e51a58360938deb15896f744c99de79497d75728358931b8841",
+      "z4_path": "v26/z4/component/z3-host-import.wat",
+      "z4_sha256": "0fbb17dd85447e51a58360938deb15896f744c99de79497d75728358931b8841"
+    },
+    {
+      "copied_unchanged": true,
+      "rationale": "copied fixed Z3 host-import component interface unchanged",
+      "z3_path": "v26/z3/component/z3-host-import.wit",
+      "z3_sha256": "0d86c06965ec75de29df8f00868cfe31db4b37022a2d7e0a2c4e5e203799013b",
+      "z4_path": "v26/z4/component/z3-host-import.wit",
+      "z4_sha256": "0d86c06965ec75de29df8f00868cfe31db4b37022a2d7e0a2c4e5e203799013b"
+    }
+  ],
+  "new_z4_artifacts": {
+    "z4-finite-work-component.wasm": "557d7ec474fe2912992bf58e498738f87e559d014f895c68c7d6156360675d1b",
+    "z4-finite-work-core.wasm": "ff3bf86dcf6e2d8bcab6c3cc1a260a3b4efbd1a731067f29caa084800e03ba86",
+    "z4-finite-work-embedded.wasm": "b088b33647987640da8be3503261407b63880ba900eb09d8e8bca9f924ddf6ee",
+    "z4-spin-component.wasm": "49368b5c69244c9f6fe7b2ea8789257010342eea87253ab4fae413fb8e0d6822",
+    "z4-spin-core.wasm": "2df01f76531ef1ef3a5aa7915019166c93b1008186d32b96db383cdad8645f27",
+    "z4-spin-embedded.wasm": "238c358afea68490c82d0f547510fa187f5c75228ab6e61376d6dd28cfcaf549"
+  },
+  "schema": "v26-z4-copy-adaptation-record-v1",
+  "vendor_tree": {
+    "copied_unchanged": true,
+    "mismatched_files": [],
+    "rationale": "offline spike reproducibility deviation explicitly pre-registered in source-provenance.json; not production supply-chain design",
+    "z3_file_count": 433,
+    "z3_tree_digest": "b322f7a05b755f951993ba095b24232b453dd4ada63d5284c2c022bd15dc3f59",
+    "z4_file_count": 433,
+    "z4_tree_digest": "b322f7a05b755f951993ba095b24232b453dd4ada63d5284c2c022bd15dc3f59"
+  }
+}

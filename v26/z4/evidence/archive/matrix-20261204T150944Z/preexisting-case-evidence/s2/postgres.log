@@ -1,0 +1,6 @@
+2026-12-04 23:00:30.993 CST [35269] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-04 23:00:30.993 CST [35269] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-5lqv2w9a/sock/.s.PGSQL.52804"
+2026-12-04 23:00:30.996 CST [35275] LOG:  database system was shut down at 2026-12-04 23:00:30 CST
+2026-12-04 23:00:30.997 CST [35269] LOG:  database system is ready to accept connections
+2026-12-04 23:00:31.196 CST [35280] ERROR:  z4 guest_spin: class_tag=budget_exhausted_epoch trap=Interrupt
+2026-12-04 23:00:31.196 CST [35280] STATEMENT:  select z4_guest_spin(5,-1);

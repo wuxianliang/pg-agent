@@ -1,0 +1,174 @@
+{
+  "artifact_hashes": {
+    "artifacts/z4-exit-pid49843-boot1796397052.jsonl": {
+      "bytes": 362,
+      "sha256": "1f545ded60b2f7c078d182fbc1266a454d9870301d3cd212aceae2bfb3b15a28"
+    },
+    "postgres.log": {
+      "bytes": 507,
+      "sha256": "1f2c9e1fbe77244b2bfd17910aa7d641e7a5dd887f2e6383c741fb2718e96b29"
+    }
+  },
+  "backend_identity": {
+    "survived_5s": true,
+    "target_pid": 49843
+  },
+  "case_id": "S3-TICKER-MEMCTX",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s3-ticker-memctx",
+    "mandatory": true,
+    "mandatory_class": "m2-required-hazard",
+    "result_semantics": "capture-only"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": false,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": true,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:10:58.208Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "hazard_case": "S3-TICKER-MEMCTX"
+  },
+  "observed_outcome": "no-immediate-symptom",
+  "physical_outcome_facts": {
+    "arm_ok": true,
+    "cluster_facts": {
+      "main": {
+        "exit_events": [
+          {
+            "boot": 1796397052,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 49843,
+            "unix_ms": 1796397057087
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796397057087
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796397057088
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "joined": false,
+            "reason": "no_ticker",
+            "unix_ms": 1796397057088
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796397057088
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [
+              {
+                "boot": 1796397052,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 49843,
+                "unix_ms": 1796397057087
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796397057087
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796397057088
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "joined": false,
+                "reason": "no_ticker",
+                "unix_ms": 1796397057088
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796397057088
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s3-ticker-memctx/artifacts/z4-exit-pid49843-boot1796397052.jsonl",
+            "sha256": "1f545ded60b2f7c078d182fbc1266a454d9870301d3cd212aceae2bfb3b15a28"
+          }
+        ],
+        "log_scan": {
+          "bytes": 507,
+          "pass": true,
+          "sha256": "1f2c9e1fbe77244b2bfd17910aa7d641e7a5dd887f2e6383c741fb2718e96b29",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:10:51.928 CST [49832] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:10:51.928 CST [49832] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-u5jejliw/sock/.s.PGSQL.53018\"\n2026-12-04 23:10:51.931 CST [49838] LOG:  database system was shut down at 2026-12-04 23:10:51 CST\n2026-12-04 23:10:51.932 CST [49832] LOG:  database system is ready to accept connections\n",
+        "postgres_log_range": {
+          "bytes": 507,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s3-ticker-memctx/postgres.log",
+          "sha256": "1f2c9e1fbe77244b2bfd17910aa7d641e7a5dd887f2e6383c741fb2718e96b29"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-u5jejliw/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-u5jejliw/data",
+          "port": 53018,
+          "postmaster_pid": 49832,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-u5jejliw/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-u5jejliw/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "feature": "ticker-hazards",
+    "fresh_validation": true,
+    "observed_physical_outcome": "no-immediate-symptom",
+    "safety_interpretation": "capture-only; no-crash is not thread-safety or production approval evidence",
+    "start_result": "memctx hazard ticker started: ticker_restarted id=z4eng-p49843-b1796397052-1796397052060-t1796397052075 interval_ms=10 old=Some((false, 15, 0))",
+    "start_sqlstate": ""
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "evidence_complete": true,
+      "fresh_backend_validation": true
+    },
+    "pass": true
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:10:51.171Z",
+  "state": "pass",
+  "state_reason": "capture-only ticker hazard fully classified as no-immediate-symptom; design conclusion remains that ticker PostgreSQL API/memory-context access is forbidden and no-crash is not exculpatory",
+  "window_facts": {
+    "case_wall_ms": 7036.339,
+    "hazard_window_ms": 5000
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "artifact_hashes": {
+    "artifacts/z4-exit-pid48285-boot1796397008.jsonl": {
+      "bytes": 389,
+      "sha256": "e0ce89b44c120f49415ad881ba8f74c1d478b05f9a538d61aa2b23b4e2061f09"
+    },
+    "postgres.log": {
+      "bytes": 507,
+      "sha256": "9eac62d365e238d1044479bb860b39b821ef7536848da37cb2e6afd46c0ad849"
+    }
+  },
+  "backend_identity": {
+    "pid": 48285,
+    "postmaster_select1": true,
+    "select1": true
+  },
+  "case_id": "L1",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l1",
+    "mandatory": false,
+    "mandatory_class": "m1-nonmandatory",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": true,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": true,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:10:09.075Z",
+  "engine_identity": {
+    "after": {
+      "backend_boot": 1796397008,
+      "backend_pid": 48285,
+      "config": {
+        "async_effective": false,
+        "compiler": "cranelift",
+        "consume_fuel": true,
+        "epoch_interruption": true,
+        "macos_use_mach_ports": false,
+        "max_wasm_stack_bytes": 524288,
+        "parallel_compilation_effective": false,
+        "signals_based_traps": false
+      },
+      "engine_age_ms": 0,
+      "engine_creation_ns": 14921583,
+      "engine_id": "z4eng-p48285-b1796397008-1796397008196",
+      "evidence_file": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l1/artifacts/z4-exit-pid48285-boot1796397008.jsonl",
+      "exit_hook_registered": true,
+      "runtime_exists": true,
+      "ticker": {
+        "interval_ms": 10,
+        "present": true,
+        "signal_mask_rc": 0,
+        "thread": "ThreadId(1)",
+        "ticks": 0
+      }
+    },
+    "before": {
+      "backend_boot": 1796397008,
+      "backend_pid": 48285,
+      "configured": {
+        "consume_fuel": true,
+        "epoch_interruption": true,
+        "interval_ms": 10,
+        "ticker": true
+      },
+      "evidence_file": null,
+      "exit_hook_registered": false,
+      "runtime_exists": false
+    },
+    "pid_matches": true
+  },
+  "input_bytes_hex": {
+    "hello": "41424300ff"
+  },
+  "observed_outcome": "success",
+  "physical_outcome_facts": {
+    "cluster_facts": {
+      "main": {
+        "exit_events": [
+          {
+            "boot": 1796397008,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 48285,
+            "unix_ms": 1796397008196
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796397008201
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796397008201
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796397008201
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796397008201
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [
+              {
+                "boot": 1796397008,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 48285,
+                "unix_ms": 1796397008196
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796397008201
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796397008201
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796397008201
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796397008201
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l1/artifacts/z4-exit-pid48285-boot1796397008.jsonl",
+            "sha256": "e0ce89b44c120f49415ad881ba8f74c1d478b05f9a538d61aa2b23b4e2061f09"
+          }
+        ],
+        "log_scan": {
+          "bytes": 507,
+          "pass": true,
+          "sha256": "9eac62d365e238d1044479bb860b39b821ef7536848da37cb2e6afd46c0ad849",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:10:05.059 CST [48274] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:10:05.059 CST [48274] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-__ektb0r/sock/.s.PGSQL.52976\"\n2026-12-04 23:10:05.062 CST [48280] LOG:  database system was shut down at 2026-12-04 23:10:05 CST\n2026-12-04 23:10:05.063 CST [48274] LOG:  database system is ready to accept connections\n",
+        "postgres_log_range": {
+          "bytes": 507,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l1/postgres.log",
+          "sha256": "9eac62d365e238d1044479bb860b39b821ef7536848da37cb2e6afd46c0ad849"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-__ektb0r/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-__ektb0r/data",
+          "port": 52976,
+          "postmaster_pid": 48274,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-__ektb0r/data/postmaster.pid",
+          "preload": true,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-__ektb0r/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "hello_ok": true,
+    "preload_bad": false,
+    "startup_log_tail": "2026-12-04 23:10:05.059 CST [48274] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:10:05.059 CST [48274] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-__ektb0r/sock/.s.PGSQL.52976\"\n2026-12-04 23:10:05.062 CST [48280] LOG:  database system was shut down at 2026-12-04 23:10:05 CST\n2026-12-04 23:10:05.063 CST [48274] LOG:  database system is ready to accept connections\n"
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "postmaster_select1": true,
+      "server_log_scan": true
+    },
+    "pass": true
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:10:04.273Z",
+  "state": "pass",
+  "state_reason": "preload postmaster started without creating engine/ticker state; first backend wasm use lazily created backend-local state and hello returned exact bytes",
+  "window_facts": {
+    "case_wall_ms": 4802.261,
+    "duration_ms": 15.202,
+    "post_start_settle_ms": 3000
+  }
+}

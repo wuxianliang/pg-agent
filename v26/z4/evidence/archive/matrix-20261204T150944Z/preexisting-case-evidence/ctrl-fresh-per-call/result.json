@@ -1,0 +1,230 @@
+{
+  "artifact_hashes": {
+    "postgres.log": {
+      "bytes": 2452,
+      "sha256": "6f9cd29b8515353b581b501a4342ba620943f51fd4928cf4efbe68e9d66723d9"
+    }
+  },
+  "backend_identity": {
+    "pid": 19829
+  },
+  "case_id": "CTRL-FRESH-PER-CALL",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-fresh-per-call",
+    "mandatory": false,
+    "mandatory_class": "optional-control",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": true,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": false,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T14:47:26.729Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "alternating_input": "41424300ff"
+  },
+  "observed_outcome": "controlled-trap",
+  "physical_outcome_facts": {
+    "cluster_facts": {
+      "main": {
+        "exit_events": [],
+        "exit_files": [],
+        "log_scan": {
+          "bytes": 2452,
+          "pass": true,
+          "sha256": "6f9cd29b8515353b581b501a4342ba620943f51fd4928cf4efbe68e9d66723d9",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 22:47:25.966 CST [19818] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 22:47:25.966 CST [19818] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-z_ucwiow/sock/.s.PGSQL.52548\"\n2026-12-04 22:47:25.969 CST [19824] LOG:  database system was shut down at 2026-12-04 22:47:25 CST\n2026-12-04 22:47:25.970 CST [19818] LOG:  database system is ready to accept connections\n2026-12-04 22:47:26.089 CST [19829] ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n\t    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed\n2026-12-04 22:47:26.089 CST [19829] STATEMENT:  select z4_fresh_trap(decode('41424300ff','hex'),false,false,false,true);\n2026-12-04 22:47:26.093 CST [19829] ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n\t    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed\n2026-12-04 22:47:26.093 CST [19829] STATEMENT:  select z4_fresh_trap(decode('41424300ff','hex'),false,false,false,true);\n2026-12-04 22:47:26.096 CST [19829] ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n\t    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed\n2026-12-04 22:47:26.096 CST [19829] STATEMENT:  select z4_fresh_trap(decode('41424300ff','hex'),false,false,false,true);\n2026-12-04 22:47:26.100 CST [19829] ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n\t    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed\n2026-12-04 22:47:26.100 CST [19829] STATEMENT:  select z4_fresh_trap(decode('41424300ff','hex'),false,false,false,true);\n2026-12-04 22:47:26.104 CST [19829] ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n\t    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed\n2026-12-04 22:47:26.104 CST [19829] STATEMENT:  select z4_fresh_trap(decode('41424300ff','hex'),false,false,false,true);\n",
+        "postgres_log_range": {
+          "bytes": 2452,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/ctrl-fresh-per-call/postgres.log",
+          "sha256": "6f9cd29b8515353b581b501a4342ba620943f51fd4928cf4efbe68e9d66723d9"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-z_ucwiow/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-z_ucwiow/data",
+          "port": 52548,
+          "postmaster_pid": 19818,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-z_ucwiow/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-z_ucwiow/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "row_count": 10,
+    "rows": [
+      {
+        "error": "",
+        "expected": "hello",
+        "index": 0,
+        "ok": true,
+        "select1": true,
+        "sqlstate": ""
+      },
+      {
+        "error": "ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+        "expected": "trap-38000",
+        "index": 1,
+        "ok": true,
+        "select1": true,
+        "sqlstate": "38000"
+      },
+      {
+        "error": "",
+        "expected": "hello",
+        "index": 2,
+        "ok": true,
+        "select1": true,
+        "sqlstate": ""
+      },
+      {
+        "error": "ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+        "expected": "trap-38000",
+        "index": 3,
+        "ok": true,
+        "select1": true,
+        "sqlstate": "38000"
+      },
+      {
+        "error": "",
+        "expected": "hello",
+        "index": 4,
+        "ok": true,
+        "select1": true,
+        "sqlstate": ""
+      },
+      {
+        "error": "ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+        "expected": "trap-38000",
+        "index": 5,
+        "ok": true,
+        "select1": true,
+        "sqlstate": "38000"
+      },
+      {
+        "error": "",
+        "expected": "hello",
+        "index": 6,
+        "ok": true,
+        "select1": true,
+        "sqlstate": ""
+      },
+      {
+        "error": "ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+        "expected": "trap-38000",
+        "index": 7,
+        "ok": true,
+        "select1": true,
+        "sqlstate": "38000"
+      },
+      {
+        "error": "",
+        "expected": "hello",
+        "index": 8,
+        "ok": true,
+        "select1": true,
+        "sqlstate": ""
+      },
+      {
+        "error": "ERROR:  z4 fresh_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+        "expected": "trap-38000",
+        "index": 9,
+        "ok": true,
+        "select1": true,
+        "sqlstate": "38000"
+      }
+    ]
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "debug_xact_available": true,
+      "no_backend_xid": true,
+      "no_backend_xmin": true,
+      "no_locks": true,
+      "no_xact_start": true,
+      "prepared_xacts_zero": true,
+      "subxact_zero": true,
+      "target_idle": true
+    },
+    "cluster_log_pass": true,
+    "limit": "PostgreSQL memory-context rows do not measure wasmtime/native malloc heap",
+    "pass": true,
+    "snapshot": {
+      "activity": {
+        "backend_type": "client backend",
+        "has_backend_xid": false,
+        "has_backend_xmin": false,
+        "has_xact_start": false,
+        "state": "idle",
+        "wait_event": "ClientRead",
+        "wait_event_type": "Client"
+      },
+      "checks": {
+        "debug_xact_available": true,
+        "no_backend_xid": true,
+        "no_backend_xmin": true,
+        "no_locks": true,
+        "no_xact_start": true,
+        "prepared_xacts_zero": true,
+        "target_idle": true
+      },
+      "debug": [
+        [
+          "nest_level=1 is_subtransaction=false interrupt_pending=0 query_cancel_pending=0"
+        ]
+      ],
+      "lock_count": 0,
+      "memory_row": [
+        "2222304",
+        "132",
+        "1285392"
+      ],
+      "pass": true,
+      "prepared_count": 0
+    },
+    "subxact": {
+      "error": "",
+      "ok": true,
+      "value": 0
+    }
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T14:47:25.116Z",
+  "state": "pass",
+  "state_reason": "10/10 alternating fresh-per-call hello/trap calls classified exactly with clean residue",
+  "window_facts": {
+    "case_wall_ms": 1613.241
+  }
+}

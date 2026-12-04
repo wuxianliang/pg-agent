@@ -1,0 +1,8 @@
+// Z3 shared probe component contract (spike scaffold only).
+// The component deliberately has zero imports; both implementation-language
+// candidates exercise the same minimal byte-list call surface.
+package z3:probe@0.1.0;
+
+world hello {
+  export probe: func(input: list<u8>) -> list<u8>;
+}

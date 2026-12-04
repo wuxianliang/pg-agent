@@ -1,0 +1,8 @@
+// Z4 finite-work probe component contract (spike scaffold only).
+// Zero imports; input is exactly eight bytes encoding a little-endian u64
+// iteration count and output is exactly eight bytes encoding completed count.
+package z4:probe@0.1.0;
+
+world finite-work {
+  export probe: func(input: list<u8>) -> list<u8>;
+}

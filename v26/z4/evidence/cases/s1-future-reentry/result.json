@@ -1,0 +1,227 @@
+{
+  "artifact_hashes": {
+    "artifacts/z4-exit-pid48727-boot1796397025.jsonl": {
+      "bytes": 389,
+      "sha256": "ef116b91118315445c0443c11fe36dc1cb85bfc8c79375885d24c76dd2407e3f"
+    },
+    "postgres.log": {
+      "bytes": 507,
+      "sha256": "59d0e1377e1124d2bf0397187b0d076b95c396fafcef5235caf271df5fb041d7"
+    }
+  },
+  "backend_identity": {
+    "pid": 48727,
+    "select1": true
+  },
+  "case_id": "S1-FUTURE-REENTRY",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s1-future-reentry",
+    "mandatory": false,
+    "mandatory_class": "optional-evidence-label",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": false,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": true,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T15:10:26.287Z",
+  "engine_identity": {},
+  "input_bytes_hex": {
+    "inner_spin": "",
+    "outer_host_import": "z4-reentry"
+  },
+  "observed_outcome": "controlled-trap",
+  "physical_outcome_facts": {
+    "cluster_facts": {
+      "main": {
+        "exit_events": [
+          {
+            "boot": 1796397025,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 48727,
+            "unix_ms": 1796397025675
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796397025675
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796397025675
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 5,
+            "unix_ms": 1796397025675
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796397025675
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [
+              {
+                "boot": 1796397025,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 48727,
+                "unix_ms": 1796397025675
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796397025675
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796397025675
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 5,
+                "unix_ms": 1796397025675
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796397025675
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s1-future-reentry/artifacts/z4-exit-pid48727-boot1796397025.jsonl",
+            "sha256": "ef116b91118315445c0443c11fe36dc1cb85bfc8c79375885d24c76dd2407e3f"
+          }
+        ],
+        "log_scan": {
+          "bytes": 507,
+          "pass": true,
+          "sha256": "59d0e1377e1124d2bf0397187b0d076b95c396fafcef5235caf271df5fb041d7",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 23:10:25.470 CST [48716] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 23:10:25.470 CST [48716] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-f3_jj2yp/sock/.s.PGSQL.52991\"\n2026-12-04 23:10:25.473 CST [48722] LOG:  database system was shut down at 2026-12-04 23:10:25 CST\n2026-12-04 23:10:25.474 CST [48716] LOG:  database system is ready to accept connections\n",
+        "postgres_log_range": {
+          "bytes": 507,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/s1-future-reentry/postgres.log",
+          "sha256": "59d0e1377e1124d2bf0397187b0d076b95c396fafcef5235caf271df5fb041d7"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-f3_jj2yp/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-f3_jj2yp/data",
+          "port": 52991,
+          "postmaster_pid": 48716,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-f3_jj2yp/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-f3_jj2yp/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "evidence_label": "future-reentry simulation only",
+    "inner_interrupt": true,
+    "outer_completed": true,
+    "result_text": "future_reentry_outer_completed output=z3-hello:z4-reentry events=[\"future_reentry_inner=inner_error trap=Interrupt root_trap=true elapsed_ms=72 stage=inner-typed-call\"] metrics=stage=success trap=none fuel_before=None fuel_after=None instantiate_ns=97041 call_ns=72740417 memory_calls=1 table_calls=0 events=[\"future_reentry_inner=inner_error trap=Interrupt root_trap=true elapsed_ms=72 stage=inner-typed-call\"]",
+    "sqlstate": ""
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "debug_xact_available": true,
+      "no_backend_xid": true,
+      "no_backend_xmin": true,
+      "no_locks": true,
+      "no_xact_start": true,
+      "prepared_xacts_zero": true,
+      "subxact_zero": true,
+      "target_idle": true
+    },
+    "limit": "PostgreSQL memory-context rows do not measure wasmtime/native malloc heap",
+    "pass": true,
+    "snapshot": {
+      "activity": {
+        "backend_type": "client backend",
+        "has_backend_xid": false,
+        "has_backend_xmin": false,
+        "has_xact_start": false,
+        "state": "idle",
+        "wait_event": "ClientRead",
+        "wait_event_type": "Client"
+      },
+      "checks": {
+        "debug_xact_available": true,
+        "no_backend_xid": true,
+        "no_backend_xmin": true,
+        "no_locks": true,
+        "no_xact_start": true,
+        "prepared_xacts_zero": true,
+        "target_idle": true
+      },
+      "debug": [
+        [
+          "nest_level=1 is_subtransaction=false interrupt_pending=0 query_cancel_pending=0"
+        ]
+      ],
+      "lock_count": 0,
+      "memory_row": [
+        "2222304",
+        "132",
+        "1285376"
+      ],
+      "pass": true,
+      "prepared_count": 0
+    },
+    "subxact": {
+      "error": "",
+      "ok": true,
+      "value": 0
+    }
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T15:10:24.710Z",
+  "state": "pass",
+  "state_reason": "serialized future-reentry simulation classified inner Trap::Interrupt while outer completed before its own longer deadline; evidence remains future-reentry-only",
+  "window_facts": {
+    "case_wall_ms": 1577.605,
+    "duration_ms": 88.221,
+    "inner_expected_window_ms": [
+      40,
+      150
+    ],
+    "outer_deadline_ticks": 60
+  }
+}

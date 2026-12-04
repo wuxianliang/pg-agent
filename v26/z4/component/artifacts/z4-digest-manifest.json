@@ -1,0 +1,224 @@
+{
+  "artifacts": {
+    "z3-hello-component.wasm": {
+      "bytes": 1215,
+      "sha256": "657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87"
+    },
+    "z3-hello-core.wasm": {
+      "bytes": 656,
+      "sha256": "b2e550c804062d29b1308337a1188194c79e5142c7ffb7998f650d09b6de5e7d"
+    },
+    "z3-hello-embedded.wasm": {
+      "bytes": 829,
+      "sha256": "dce6ef5c87d152019b7fff6760bdd6d475096fa719d02d1a5ba4179c0f5fac2b"
+    },
+    "z3-hello-print.txt": {
+      "bytes": 4877,
+      "sha256": "2912da2213126191cd941f6c090d3793447971ad2099a80a041df9c05f037ece"
+    },
+    "z3-hello-wit.json": {
+      "bytes": 676,
+      "sha256": "36e99ecd15a0a4d1a17e7450c59d40518c39d295748d329904b375ac578ea62e"
+    },
+    "z3-host-import-component.wasm": {
+      "bytes": 1339,
+      "sha256": "cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5"
+    },
+    "z3-host-import-core.wasm": {
+      "bytes": 693,
+      "sha256": "b4f28d257bfb0ad7a1b2776f207acb73d80976c70d6badb475f93d81e578134f"
+    },
+    "z3-host-import-embedded.wasm": {
+      "bytes": 896,
+      "sha256": "7c25645ff17d0e4e7bb699b34fc3ac1e8df365d9d991ed7de17a46b4b76fd0bd"
+    },
+    "z3-host-import-print.txt": {
+      "bytes": 5293,
+      "sha256": "f612a6cb1d90c3890f57abe37790ee49b8fc1fad9722850503e94bd9200e2d6f"
+    },
+    "z3-host-import-wit.json": {
+      "bytes": 854,
+      "sha256": "9f4c1ac69b47a77088aca6589e112d1b200cd61504dbc7d866484a35671f523c"
+    },
+    "z3-trap-component.wasm": {
+      "bytes": 1115,
+      "sha256": "3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea"
+    },
+    "z3-trap-core.wasm": {
+      "bytes": 556,
+      "sha256": "b87ec9b6a5f09258f95bdb89a7f694951dd6fbff4d8ca9162405ceb06e0982b3"
+    },
+    "z3-trap-embedded.wasm": {
+      "bytes": 732,
+      "sha256": "22589cef938711e5bc6f5fadee1ba6873359584cb1cc8f0ae886bb4d34e9f8c7"
+    },
+    "z3-trap-print.txt": {
+      "bytes": 4186,
+      "sha256": "0d87243e4974c6dc3dc0385fa3966552d9a88fffdfdc83096125ec38fe52eb8c"
+    },
+    "z3-trap-wit.json": {
+      "bytes": 676,
+      "sha256": "36e99ecd15a0a4d1a17e7450c59d40518c39d295748d329904b375ac578ea62e"
+    },
+    "z4-finite-work-component.wasm": {
+      "bytes": 1362,
+      "sha256": "557d7ec474fe2912992bf58e498738f87e559d014f895c68c7d6156360675d1b"
+    },
+    "z4-finite-work-core.wasm": {
+      "bytes": 803,
+      "sha256": "ff3bf86dcf6e2d8bcab6c3cc1a260a3b4efbd1a731067f29caa084800e03ba86"
+    },
+    "z4-finite-work-embedded.wasm": {
+      "bytes": 988,
+      "sha256": "b088b33647987640da8be3503261407b63880ba900eb09d8e8bca9f924ddf6ee"
+    },
+    "z4-finite-work-print.txt": {
+      "bytes": 5843,
+      "sha256": "9e7dc26177f8ac11c96cac740a2626bcde92b352c8554cc434faf5dfcb10da47"
+    },
+    "z4-finite-work-wit.json": {
+      "bytes": 676,
+      "sha256": "36e99ecd15a0a4d1a17e7450c59d40518c39d295748d329904b375ac578ea62e"
+    },
+    "z4-spin-component.wasm": {
+      "bytes": 1277,
+      "sha256": "49368b5c69244c9f6fe7b2ea8789257010342eea87253ab4fae413fb8e0d6822"
+    },
+    "z4-spin-core.wasm": {
+      "bytes": 718,
+      "sha256": "2df01f76531ef1ef3a5aa7915019166c93b1008186d32b96db383cdad8645f27"
+    },
+    "z4-spin-embedded.wasm": {
+      "bytes": 889,
+      "sha256": "238c358afea68490c82d0f547510fa187f5c75228ab6e61376d6dd28cfcaf549"
+    },
+    "z4-spin-print.txt": {
+      "bytes": 5208,
+      "sha256": "703afa41f413023580704e8f9c8b6b3a3c68daba947c44529652d05dd6963525"
+    },
+    "z4-spin-wit.json": {
+      "bytes": 676,
+      "sha256": "36e99ecd15a0a4d1a17e7450c59d40518c39d295748d329904b375ac578ea62e"
+    }
+  },
+  "finite_cli_validation": {
+    "invocation": "probe([1,0,0,0,0,0,0,0])",
+    "mode": "one-iteration",
+    "output": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "fixed_z3_inputs": {
+    "baseline_manifest": {
+      "bytes": 6008,
+      "sha256": "a7fbb4c18c9c4efad90a7641d9c98b8279f8c9f824b95c6a885622ce31b0c760"
+    },
+    "copy_rule": "z3 hello/trap/host-import component bytes are copied byte-for-byte and never rebuilt by Z4",
+    "verified_components": {
+      "z3-hello-component.wasm": {
+        "actual": {
+          "bytes": 1215,
+          "sha256": "657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87"
+        },
+        "expected": {
+          "bytes": 1215,
+          "sha256": "657ebf771f20f8f5d20c1fd40c671e6eed2e0fa80af7325881efed2f919c1a87"
+        },
+        "match": true
+      },
+      "z3-host-import-component.wasm": {
+        "actual": {
+          "bytes": 1339,
+          "sha256": "cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5"
+        },
+        "expected": {
+          "bytes": 1339,
+          "sha256": "cafd708281620d016d669ac88617c3982c7e30f29bc3a8438bf922bef233e5a5"
+        },
+        "match": true
+      },
+      "z3-trap-component.wasm": {
+        "actual": {
+          "bytes": 1115,
+          "sha256": "3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea"
+        },
+        "expected": {
+          "bytes": 1115,
+          "sha256": "3bb4ddfe2f4224f1242cbe5625203a78bdebd167dbd7c0dab1d4596b7cb987ea"
+        },
+        "match": true
+      }
+    }
+  },
+  "schema": "v26-z4-digest-manifest-v1",
+  "status": "frozen-before-experiment-execution",
+  "toolchain": {
+    "wasm_tools_version_output": "wasm-tools 1.263.0",
+    "wasmtime_cli_version_output": "wasmtime 51.0.0 (32656dc48 2026-11-20)"
+  },
+  "z4_components": {
+    "z4-finite-work": {
+      "artifact_names": [
+        "z4-finite-work-core.wasm",
+        "z4-finite-work-embedded.wasm",
+        "z4-finite-work-component.wasm",
+        "z4-finite-work-print.txt",
+        "z4-finite-work-wit.json"
+      ],
+      "semantics": "zero-import probe(input: list<u8>) -> list<u8>; input exactly 8 bytes little-endian u64 iteration count; output exactly 8 bytes little-endian u64 completed-iteration count",
+      "shape": {
+        "exports": {
+          "probe": "func(input: list<u8>) -> list<u8>"
+        },
+        "imports": [],
+        "world": "root"
+      },
+      "wat": "component/z4-finite-work.wat",
+      "wit": "component/z4-finite-work.wit"
+    },
+    "z4-spin": {
+      "artifact_names": [
+        "z4-spin-core.wasm",
+        "z4-spin-embedded.wasm",
+        "z4-spin-component.wasm",
+        "z4-spin-print.txt",
+        "z4-spin-wit.json"
+      ],
+      "semantics": "zero-import probe(input: list<u8>) -> list<u8>; same work-unit loop shape as finite-work but no normal return; pre-registered invocations use exactly empty input bytes",
+      "shape": {
+        "exports": {
+          "probe": "func(input: list<u8>) -> list<u8>"
+        },
+        "imports": [],
+        "world": "root"
+      },
+      "wat": "component/z4-spin.wat",
+      "wit": "component/z4-spin.wit"
+    }
+  },
+  "z4_sources": {
+    "component/z4-finite-work.wat": {
+      "bytes": 4606,
+      "sha256": "fa413f100b122dc4b8025f016283a1a2f90ed7cdae5ef55dc81d2876ed77fb06"
+    },
+    "component/z4-finite-work.wit": {
+      "bytes": 318,
+      "sha256": "477e1bc0af07d7527d2f793bb1e87db7275c573567284e187427494074cca56c"
+    },
+    "component/z4-spin.wat": {
+      "bytes": 4077,
+      "sha256": "15765a8ee5c5457f30b819841d4e9e8722404adfd3cda79896b788fff82d8633"
+    },
+    "component/z4-spin.wit": {
+      "bytes": 310,
+      "sha256": "619d7e58329916b2fa30af4a433fa9834dc8990622db2612852340f2b2d2a9fb"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "artifacts": {},
+  "case_result_preview": {
+    "case_id": "WDG-CANDIDATE-FORM-MAP",
+    "observed_outcome": "success",
+    "state": "pass",
+    "state_reason": "fixed watchdog form map and three-candidate inputs are populated using only pre-registered rows/structural inventory; gaps and owner contract choice remain explicit"
+  },
+  "commands": [],
+  "created_at": "2026-12-04T15:11:13.264Z",
+  "events": [
+    {
+      "archive_path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/archive/matrix-20261204T150944Z/preexisting-case-evidence/wdg-candidate-form-map",
+      "at": "2026-12-04T15:11:13.264Z",
+      "kind": "preexisting-case-evidence-archived",
+      "run_id": "matrix-20261204T150944Z"
+    },
+    {
+      "at": "2026-12-04T15:11:13.264Z",
+      "case_id": "WDG-CANDIDATE-FORM-MAP",
+      "kind": "case-execution-started",
+      "probe_sequence": [
+        "consume the pre-registered watchdog_form_matrix and verify every fixed form is classified as testable-in-process, structurally excluded/unavailable, epoch-ticker alias, external-executor-only, or not-a-watchdog",
+        "for each form, attach only the pre-registered runtime evidence rows or structural API/source inventory evidence named in the matrix; absent runtime evidence must remain an explicit gap",
+        "audit the wasmtime crate 44 API/source inventory and exact locked feature set for any independent per-Store wall-clock cancellation API; if absent, record structural unavailability rather than inventing a runtime test",
+        "populate the fixed three_candidate_comparison_rule input matrix for backend-local epoch ticker, other watchdog, and no-in-library-epoch/degraded/external-executor candidates using only completed pre-registered rows",
+        "write explicit outcome labels supported/refuted/insufficient-evidence/structurally-excluded/out-of-scope-owner-decision for each required dimension; do not choose or revise the production contract"
+      ]
+    },
+    {
+      "at": "2026-12-04T15:11:13.273Z",
+      "kind": "case-execution-finished",
+      "reason": "fixed watchdog form map and three-candidate inputs are populated using only pre-registered rows/structural inventory; gaps and owner contract choice remain explicit",
+      "state": "pass"
+    }
+  ],
+  "finished_at": "2026-12-04T15:11:13.267Z",
+  "metadata": {
+    "attempt": 1,
+    "case_id": "WDG-CANDIDATE-FORM-MAP",
+    "formal_matrix_execution": true
+  },
+  "name": "z4-case-wdg-candidate-form-map",
+  "repo_root": "/Users/wxl/Projects/pg-agent",
+  "schema": "v26-z4-evidence-v1",
+  "sql": []
+}

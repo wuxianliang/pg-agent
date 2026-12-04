@@ -1,0 +1,278 @@
+{
+  "artifact_hashes": {
+    "artifacts/z4-exit-pid30230-boot1796396270.jsonl": {
+      "bytes": 389,
+      "sha256": "d7b4240fc1ee317157c692c36b6c949bf82d8b08afe6f9edd5cb779aad3d1871"
+    },
+    "postgres.log": {
+      "bytes": 872,
+      "sha256": "73e39861757c1a272094bba33ba3b69ac32174467fe8aa951f52a68e40f2fb11"
+    }
+  },
+  "backend_identity": {
+    "pid": 30230,
+    "select1_after_errors": true
+  },
+  "case_id": "L5",
+  "case_metadata": {
+    "attempt": 1,
+    "evidence_directory": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l5",
+    "mandatory": false,
+    "mandatory_class": "m1-nonmandatory",
+    "result_semantics": "predicate"
+  },
+  "config_echo": {
+    "async_feature_compiled": false,
+    "async_support_effective": false,
+    "compiler": "cranelift",
+    "component_model": true,
+    "consume_fuel": true,
+    "crate_features": [
+      "runtime",
+      "cranelift",
+      "component-model"
+    ],
+    "default_features": false,
+    "epoch_interruption": true,
+    "macos_use_mach_ports": false,
+    "max_wasm_stack_bytes": 524288,
+    "notes": "The two trap-policy booleans and epoch/fuel booleans are set explicitly by the Z4 harness for every engine. async and parallel-compilation are absent effective capabilities because the Z3-style wasmtime crate build uses default-features=false with only runtime/cranelift/component-model.",
+    "panic_profile": "unwind",
+    "parallel_compilation_effective": false,
+    "parallel_compilation_feature_compiled": false,
+    "signals_based_traps": false,
+    "store_limits": {
+      "instances": 16,
+      "memories": 16,
+      "memory_bytes": 536870912,
+      "tables": 16,
+      "trap_on_grow_failure": true
+    }
+  },
+  "ended_at": "2026-12-04T14:57:51.374Z",
+  "engine_identity": {
+    "post": {
+      "backend_boot": 1796396270,
+      "backend_pid": 30230,
+      "config": {
+        "async_effective": false,
+        "compiler": "cranelift",
+        "consume_fuel": true,
+        "epoch_interruption": true,
+        "macos_use_mach_ports": false,
+        "max_wasm_stack_bytes": 524288,
+        "parallel_compilation_effective": false,
+        "signals_based_traps": false
+      },
+      "engine_age_ms": 1,
+      "engine_creation_ns": 14733750,
+      "engine_id": "z4eng-p30230-b1796396270-1796396270757",
+      "evidence_file": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l5/artifacts/z4-exit-pid30230-boot1796396270.jsonl",
+      "exit_hook_registered": true,
+      "runtime_exists": true,
+      "ticker": {
+        "interval_ms": 10,
+        "present": true,
+        "signal_mask_rc": 0,
+        "thread": "ThreadId(1)",
+        "ticks": 0
+      }
+    },
+    "pre": {
+      "backend_boot": 1796396270,
+      "backend_pid": 30230,
+      "config": {
+        "async_effective": false,
+        "compiler": "cranelift",
+        "consume_fuel": true,
+        "epoch_interruption": true,
+        "macos_use_mach_ports": false,
+        "max_wasm_stack_bytes": 524288,
+        "parallel_compilation_effective": false,
+        "signals_based_traps": false
+      },
+      "engine_age_ms": 0,
+      "engine_creation_ns": 14733750,
+      "engine_id": "z4eng-p30230-b1796396270-1796396270757",
+      "evidence_file": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l5/artifacts/z4-exit-pid30230-boot1796396270.jsonl",
+      "exit_hook_registered": true,
+      "runtime_exists": true,
+      "ticker": {
+        "interval_ms": 10,
+        "present": true,
+        "signal_mask_rc": 0,
+        "thread": "ThreadId(1)",
+        "ticks": 0
+      }
+    },
+    "same_engine": true,
+    "ticker_coherent": true
+  },
+  "input_bytes_hex": {
+    "hello_trap": "41424300ff",
+    "host_import": "z4-host"
+  },
+  "observed_outcome": "controlled-trap",
+  "physical_outcome_facts": {
+    "cluster_facts": {
+      "main": {
+        "exit_events": [
+          {
+            "boot": 1796396270,
+            "code": 0,
+            "event": "exit_hook_enter",
+            "pid": 30230,
+            "unix_ms": 1796396270762
+          },
+          {
+            "event": "ticker_stop_requested",
+            "unix_ms": 1796396270762
+          },
+          {
+            "event": "join_begin",
+            "unix_ms": 1796396270762
+          },
+          {
+            "event": "join_end_or_join_error",
+            "join_error": false,
+            "join_latency_ms": 0,
+            "joined": true,
+            "signal_mask_rc": 0,
+            "ticks": 0,
+            "unix_ms": 1796396270762
+          },
+          {
+            "event": "exit_hook_leave",
+            "unix_ms": 1796396270762
+          }
+        ],
+        "exit_files": [
+          {
+            "events": [
+              {
+                "boot": 1796396270,
+                "code": 0,
+                "event": "exit_hook_enter",
+                "pid": 30230,
+                "unix_ms": 1796396270762
+              },
+              {
+                "event": "ticker_stop_requested",
+                "unix_ms": 1796396270762
+              },
+              {
+                "event": "join_begin",
+                "unix_ms": 1796396270762
+              },
+              {
+                "event": "join_end_or_join_error",
+                "join_error": false,
+                "join_latency_ms": 0,
+                "joined": true,
+                "signal_mask_rc": 0,
+                "ticks": 0,
+                "unix_ms": 1796396270762
+              },
+              {
+                "event": "exit_hook_leave",
+                "unix_ms": 1796396270762
+              }
+            ],
+            "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l5/artifacts/z4-exit-pid30230-boot1796396270.jsonl",
+            "sha256": "d7b4240fc1ee317157c692c36b6c949bf82d8b08afe6f9edd5cb779aad3d1871"
+          }
+        ],
+        "log_scan": {
+          "bytes": 872,
+          "pass": true,
+          "sha256": "73e39861757c1a272094bba33ba3b69ac32174467fe8aa951f52a68e40f2fb11",
+          "unexpected_markers": []
+        },
+        "log_text_tail": "2026-12-04 22:57:50.631 CST [30219] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n2026-12-04 22:57:50.631 CST [30219] LOG:  listening on Unix socket \"/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-ifznsd9r/sock/.s.PGSQL.52718\"\n2026-12-04 22:57:50.634 CST [30225] LOG:  database system was shut down at 2026-12-04 22:57:50 CST\n2026-12-04 22:57:50.635 CST [30219] LOG:  database system is ready to accept connections\n2026-12-04 22:57:50.758 CST [30230] ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n\t    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed\n2026-12-04 22:57:50.758 CST [30230] STATEMENT:  select z4_trap(decode('41424300ff','hex'));\n",
+        "postgres_log_range": {
+          "bytes": 872,
+          "copied_before_scratch_cleanup": true,
+          "path": "/Users/wxl/Projects/pg-agent/v26/z4/evidence/cases/l5/postgres.log",
+          "sha256": "73e39861757c1a272094bba33ba3b69ac32174467fe8aa951f52a68e40f2fb11"
+        },
+        "restart_or_recovery_marker_count": 0,
+        "scratch_identity": {
+          "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-ifznsd9r/pginstall",
+          "copy_mode": "apfs-clonefile-or-copy-c",
+          "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-ifznsd9r/data",
+          "port": 52718,
+          "postmaster_pid": 30219,
+          "postmaster_pid_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-ifznsd9r/data/postmaster.pid",
+          "preload": false,
+          "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26z4-ifznsd9r/sock"
+        },
+        "unexpected_markers_after_expected_filter": []
+      }
+    },
+    "hello_ok": true,
+    "host_ok": true,
+    "host_text": "host_pg_error_result=stage=typed-call trap=none fuel_before=Some(1000000) fuel_after=Some(999937) instantiate_ns=22916 call_ns=274833 memory_calls=1 table_calls=0 events=[] metrics=error while executing at wasm backtrace:\n    0:    0x18a - <unknown>!<wasm function 5>: protected_pg_error_converted caught cancel=false kind=postgres-error level=ERROR sqlerrcode=ERRCODE_DIVISION_BY_ZERO message=division by zero; before_nest=1; after_nest=1",
+    "trap_error": "ERROR:  z4 persistent_trap: wasm trap/error stage=typed-call trap=UnreachableCodeReached message=error while executing at wasm backtrace:\n    0:    0x159 - <unknown>!<wasm function 4>: wasm trap: wasm `unreachable` instruction executed",
+    "trap_sqlstate": "38000"
+  },
+  "postgres_log_range": {},
+  "residue_results": {
+    "checks": {
+      "debug_xact_available": true,
+      "no_backend_xid": true,
+      "no_backend_xmin": true,
+      "no_locks": true,
+      "no_xact_start": true,
+      "prepared_xacts_zero": true,
+      "subxact_zero": true,
+      "target_idle": true
+    },
+    "limit": "PostgreSQL memory-context rows do not measure wasmtime/native malloc heap",
+    "pass": true,
+    "snapshot": {
+      "activity": {
+        "backend_type": "client backend",
+        "has_backend_xid": false,
+        "has_backend_xmin": false,
+        "has_xact_start": false,
+        "state": "idle",
+        "wait_event": "ClientRead",
+        "wait_event_type": "Client"
+      },
+      "checks": {
+        "debug_xact_available": true,
+        "no_backend_xid": true,
+        "no_backend_xmin": true,
+        "no_locks": true,
+        "no_xact_start": true,
+        "prepared_xacts_zero": true,
+        "target_idle": true
+      },
+      "debug": [
+        [
+          "nest_level=1 is_subtransaction=false interrupt_pending=0 query_cancel_pending=0"
+        ]
+      ],
+      "lock_count": 0,
+      "memory_row": [
+        "2222304",
+        "132",
+        "1285360"
+      ],
+      "pass": true,
+      "prepared_count": 0
+    },
+    "subxact": {
+      "error": "",
+      "ok": true,
+      "value": 0
+    }
+  },
+  "scratch_identity": {},
+  "started_at": "2026-12-04T14:57:49.850Z",
+  "state": "pass",
+  "state_reason": "ordinary protected PostgreSQL ERROR and guest trap were classified without connection loss; same engine/ticker remained usable for later fresh Store calls",
+  "window_facts": {
+    "case_wall_ms": 1523.961
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "by_iteration_count": {
+    "10000": {
+      "consumed_fuel_distribution": {
+        "count": 0
+      },
+      "fuel_per_ns_rate_distribution": {
+        "count": 12,
+        "iqr": 0.0,
+        "max": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "p90": 0.0,
+        "q1": 0.0,
+        "q3": 0.0
+      },
+      "successful_rows": 12,
+      "wall_ns_distribution": {
+        "count": 12,
+        "iqr": 2082,
+        "max": 34541,
+        "median": 21521.0,
+        "min": 19708,
+        "p90": 23958,
+        "q1": 20584,
+        "q3": 22666
+      }
+    },
+    "100000": {
+      "consumed_fuel_distribution": {
+        "count": 0
+      },
+      "fuel_per_ns_rate_distribution": {
+        "count": 12,
+        "iqr": 0.0,
+        "max": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "p90": 0.0,
+        "q1": 0.0,
+        "q3": 0.0
+      },
+      "successful_rows": 12,
+      "wall_ns_distribution": {
+        "count": 12,
+        "iqr": 584,
+        "max": 180459,
+        "median": 171895.5,
+        "min": 160250,
+        "p90": 177042,
+        "q1": 171458,
+        "q3": 172042
+      }
+    },
+    "1000000": {
+      "consumed_fuel_distribution": {
+        "count": 0
+      },
+      "fuel_per_ns_rate_distribution": {
+        "count": 12,
+        "iqr": 0.0,
+        "max": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "p90": 0.0,
+        "q1": 0.0,
+        "q3": 0.0
+      },
+      "successful_rows": 12,
+      "wall_ns_distribution": {
+        "count": 12,
+        "iqr": 67749,
+        "max": 1772333,
+        "median": 1687541.5,
+        "min": 1620750,
+        "p90": 1734167,
+        "q1": 1625959,
+        "q3": 1693708
+      }
+    },
+    "3000000": {
+      "consumed_fuel_distribution": {
+        "count": 0
+      },
+      "fuel_per_ns_rate_distribution": {
+        "count": 12,
+        "iqr": 0.0,
+        "max": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "p90": 0.0,
+        "q1": 0.0,
+        "q3": 0.0
+      },
+      "successful_rows": 12,
+      "wall_ns_distribution": {
+        "count": 12,
+        "iqr": 76584,
+        "max": 5075625,
+        "median": 5022750.0,
+        "min": 4962750,
+        "p90": 5068750,
+        "q1": 4969333,
+        "q3": 5045917
+      }
+    }
+  },
+  "fuel_ns_regression": {
+    "available": false,
+    "reason": "insufficient paired rows"
+  },
+  "method_text": "distribution-only empirical calibration on macOS arm64 scratch PostgreSQL/wasmtime; fuel bounds instruction count, wall-clock conversion is environment-specific and not a production SLA or guarantee"
+}
