@@ -74,3 +74,14 @@ Oracle 裁决：`docs/reviews/v26-w4-oracle-adjudication-2026-12-05.md`
 - W2/W3 已提交：`7e17c81`、`014b831`。
 - W4 代码与证据保持**未提交**，因为权威 gate 为红；不得拆出「完成提交」绕过验收。
 - 本 W9 裁决文档与 Oracle 裁决记录可作为拒绝结论提交；它们不把 W4 标记为完成。
+
+## 7. Oracle root-cause addendum（2026-12-05）
+
+最终 Oracle 复核见 `docs/reviews/v26-w4-root-cause-oracle-confirmation-2026-12-05.md`。本增补不改写上述历史，只修正权威措辞并留下返工线索：
+
+1. `141521` 的正式分类是 **diagnostic / infrastructure confirmation**，不是 authoritative，也不是第二次 repair rerun；`140531` 仍是唯一有明确授权记录的 Oracle-mandated frozen-tree repair rerun。
+2. W4 当前红色已定位为 **Lane B 在 `run_intent_vs_seal` 的 `evaluation.active_status_scan_matrix` 聚合处丢失 `evidence_origin` / `fixture_injected`**。`141521` 的 42 个 fail cells 是一个缺陷的 42 个证据单元表现，不是 42 个独立缺陷。
+3. 停止依据是 stop rule，不是技术不可修复；当前证据下未观察到 SQL 锁协议或 seal-scan 语义违反。
+4. `construct_independent_post_commit_projection` 的 pass 只证明 projection 形状存在并继承 schedule semantics，不构成独立投影证据；这是一条新 deviation。
+5. 未来若获新授权，最小返工只在 Lane B 聚合处补传两个 provenance 字段；SQL 030–033、Lane C provenance 检查、admission、锁序、角色与硬断言均不得改动。
+6. W4 停止、W5 blocked、W9 rejection path 继续有效。
