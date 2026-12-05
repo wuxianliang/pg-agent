@@ -75,5 +75,13 @@ W6（双语言）─────────────────────
 ## 5. 本轮动作
 
 1. 提交本排程；
-2. 并行启动 **W3** 与 **W4** 的 Deep Plan；
+2. ~~并行启动 W3 与 W4 的 Deep Plan~~（改为本地执行，见 §6）；
 3. 两份计划落盘后各自评审（结构 + 与本排程的一致性），再决定 Orchestrate 串并行（预计 W3 先跑，W4 紧随，避免同时编译两套 pgrx）。
+
+---
+
+## 6. 执行记录
+
+- 2026-12-05：RepoPrompt 的 Agent admission 被阻断（canonical workspace 存在非本窗口产生的未保存改动，`dirtyWithoutLiveSave`），无法启动 Deep Plan/Orchestrate 会话。改为**本地执行 Deep Plan**：W3、W4 两份计划已按同一模板产出并提交（`07de291`）。
+- Oracle 裁决通道（`ask_oracle`）与本阻断无关，需要裁决时仍按 §1 协议调用。
+- 恢复 RepoPrompt 代理的代价：在 RepoPrompt 中保存或丢弃该 canonical 改动后重试即可；不阻塞本地执行。
