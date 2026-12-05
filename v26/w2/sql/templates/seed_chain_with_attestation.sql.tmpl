@@ -1,0 +1,83 @@
+-- v26 W2 Lane A generated catalog seed: complete trust chain with exact attestation.
+-- Template schema: v26-w2-seed-chain-with-attestation-v1
+-- Case: @CASE_ID@; artifact role: @ARTIFACT_ROLE@
+-- This file is generated deterministically. Manual edits are not authoritative.
+-- @W2_REPO_ROOT@ is intentionally left unresolved for the harness to substitute.
+
+BEGIN;
+
+INSERT INTO pgagent_wasm.artifact (
+    artifact_digest,
+    source_digest,
+    source_blob,
+    source_ref,
+    descriptor,
+    descriptor_digest,
+    status
+) VALUES (
+    '@ARTIFACT_DIGEST@',
+    '@SOURCE_DIGEST@',
+    NULL,
+    '@SOURCE_REF@',
+    '@DESCRIPTOR_JSON@'::jsonb,
+    '@DESCRIPTOR_DIGEST@',
+    'spike-active'
+);
+
+INSERT INTO pgagent_wasm.artifact_approval (
+    approval_id,
+    artifact_digest,
+    approved_by,
+    approved_at,
+    policy_version,
+    build_policy_digest,
+    approved_builder_identity
+) VALUES (
+    '@APPROVAL_ID@'::uuid,
+    '@ARTIFACT_DIGEST@',
+    'w2-spike-approver',
+    TIMESTAMP WITH TIME ZONE '2026-12-05 00:00:00+00',
+    'w2-spike-policy-v1',
+    '@BUILD_POLICY_DIGEST@',
+    '@BUILDER_IDENTITY@'
+);
+
+INSERT INTO pgagent_wasm.artifact_build (
+    artifact_digest,
+    engine_fingerprint,
+    compiler_options_digest,
+    cwasm_digest,
+    cwasm_blob,
+    cwasm_ref,
+    build_status
+) VALUES (
+    '@ARTIFACT_DIGEST@',
+    '@ENGINE_FINGERPRINT@',
+    '@COMPILER_OPTIONS_DIGEST@',
+    '@CWASM_DIGEST@',
+    NULL,
+    '@CWASM_REF@',
+    'spike-built'
+);
+
+INSERT INTO pgagent_wasm.artifact_build_attestation (
+    attestation_id,
+    artifact_digest,
+    engine_fingerprint,
+    compiler_options_digest,
+    cwasm_digest,
+    artifact_approval_id,
+    builder_identity,
+    created_at
+) VALUES (
+    '@ATTESTATION_ID@'::uuid,
+    '@ARTIFACT_DIGEST@',
+    '@ENGINE_FINGERPRINT@',
+    '@COMPILER_OPTIONS_DIGEST@',
+    '@CWASM_DIGEST@',
+    '@APPROVAL_ID@'::uuid,
+    '@BUILDER_IDENTITY@',
+    TIMESTAMP WITH TIME ZONE '2026-12-05 00:00:01+00'
+);
+
+COMMIT;

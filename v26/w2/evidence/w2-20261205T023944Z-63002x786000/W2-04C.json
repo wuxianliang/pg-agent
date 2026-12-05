@@ -1,0 +1,423 @@
+{
+  "artifacts": {},
+  "boundary_text": "本证据仅支持 W2/P1 在指定版本、夹具、角色、调度及故障窗口下的对应四态判断；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "case_id": "W2-04C",
+  "case_red": true,
+  "cell_counts": {
+    "fail": 0,
+    "missing": 5,
+    "not-applicable": 0,
+    "pass": 0
+  },
+  "cells": {
+    "chain_order_exact": {
+      "expected": "A→B→C→D→deserialize→ABI order",
+      "observed": {
+        "deserialize_attempted": false,
+        "events": [
+          "admission/admission_begin",
+          "admission/admission_end",
+          "artifact_source_verify/artifact_resolve_begin",
+          "artifact_source_verify/artifact_source_bytes_read"
+        ],
+        "failure_stage": "artifact_source_verify",
+        "guest_entered": false,
+        "missing_loader_stages": [
+          "approval_resolve",
+          "build_coordinate_verify",
+          "cwasm_bytes_verify",
+          "attestation_verify",
+          "cwasm_deserialize",
+          "abi_validate"
+        ],
+        "status": "load_rejected"
+      },
+      "reason": "loader/lifecycle event evidence is absent or incomplete",
+      "required": true,
+      "state": "missing"
+    },
+    "fresh_creation": {
+      "expected": "one complete fresh Store/Instance lifecycle per invocation",
+      "observed": {
+        "complete": false,
+        "duplicate_store_instance_pairs": [],
+        "ordering_ok": true,
+        "per_invocation": [
+          {
+            "attempt": 1,
+            "execution_id": "65861e88-6e00-5905-8ce5-ea4dcf1215c4",
+            "instance_ids": [],
+            "label": "backend-a",
+            "missing_phases": [
+              "store_create_begin",
+              "store_create_end",
+              "instance_create_begin",
+              "instance_create_end",
+              "guest_enter",
+              "guest_exit",
+              "instance_drop_begin",
+              "instance_drop_end",
+              "store_drop_begin",
+              "store_drop_end"
+            ],
+            "phase_positions": [],
+            "store_ids": []
+          },
+          {
+            "attempt": 1,
+            "execution_id": "d72068a3-26a8-58f6-82c6-c48e246908fe",
+            "instance_ids": [],
+            "label": "backend-b",
+            "missing_phases": [
+              "store_create_begin",
+              "store_create_end",
+              "instance_create_begin",
+              "instance_create_end",
+              "guest_enter",
+              "guest_exit",
+              "instance_drop_begin",
+              "instance_drop_end",
+              "store_drop_begin",
+              "store_drop_end"
+            ],
+            "phase_positions": [],
+            "store_ids": []
+          }
+        ],
+        "unique_pair_count": 0
+      },
+      "reason": "required lifecycle events or IDs are absent",
+      "required": true,
+      "state": "missing"
+    },
+    "guest_inherited_markers": {
+      "expected": "at least two parseable probe outputs",
+      "observed": {
+        "parse_errors": [
+          "backend-a: output_hex absent",
+          "backend-b: output_hex absent"
+        ]
+      },
+      "reason": "not enough probe outputs to compare inheritance",
+      "required": true,
+      "state": "missing"
+    },
+    "guest_initial": {
+      "expected": "fixed fresh initial values / control inherited values",
+      "observed": {
+        "details": [],
+        "expect_inherited": false,
+        "parse_errors": [
+          "backend-a: output_hex absent",
+          "backend-b: output_hex absent"
+        ]
+      },
+      "reason": "probe output is absent or unparseable",
+      "required": true,
+      "state": "missing"
+    },
+    "guest_write_readback": {
+      "expected": "exact per-invocation marker write/readback",
+      "observed": {
+        "details": [],
+        "parse_errors": [
+          "backend-a: output_hex absent",
+          "backend-b: output_hex absent"
+        ]
+      },
+      "reason": "probe output or marker input is absent/unparseable",
+      "required": true,
+      "state": "missing"
+    }
+  },
+  "created_at": "2026-12-05T02:39:50.772Z",
+  "inputs": {},
+  "kind": "positive",
+  "level": "reference",
+  "observations": {
+    "backend_pid_pair": [
+      63362,
+      63364
+    ],
+    "control_inherited": null,
+    "executed": true,
+    "invocations": [
+      {
+        "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+        "attempt": 1,
+        "execution_id": "65861e88-6e00-5905-8ce5-ea4dcf1215c4",
+        "expect_receipt": true,
+        "input_hex": "012e0c2b502f879765",
+        "label": "backend-a",
+        "marker8_hex": "2e0c2b502f879765",
+        "parse_error": null,
+        "receipt_after_count": 0,
+        "receipt_before_count": 0,
+        "receipt_count_for_attempt": 0,
+        "receipt_delta": 0,
+        "receipt_projection": null,
+        "result": {
+          "attempt": 1,
+          "backend_pid": 63362,
+          "backend_start_token": 1796438390,
+          "budget_usage": null,
+          "caller": {
+            "backend_start": "2026-12-05 10:39:50.489604+08",
+            "capability_count": 0,
+            "scratch_role": "postgres",
+            "scratch_user": "postgres",
+            "sql_text_sha256": "f7a8a33b3195ba2fac57414f4ea50c0fe526a8f2548fbcb3734ed5e3e11db4ba"
+          },
+          "deserialize_attempted": false,
+          "events": [
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390557",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "budget_required_field_count": 13,
+              "capability_count": 0,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 49,
+              "execution_id": "65861e88-6e00-5905-8ce5-ea4dcf1215c4",
+              "phase": "admission_begin",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "admission",
+              "stage_order": 0,
+              "step_label": "backend-a"
+            },
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390558",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "budget_required_field_count": 13,
+              "capability_count": 0,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 50,
+              "execution_id": "65861e88-6e00-5905-8ce5-ea4dcf1215c4",
+              "fuel_finite": true,
+              "fuel_limit": 1000000,
+              "input_bytes": 9,
+              "phase": "admission_end",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "admission",
+              "stage_order": 0,
+              "step_label": "backend-a"
+            },
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390558",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 51,
+              "execution_id": "65861e88-6e00-5905-8ce5-ea4dcf1215c4",
+              "phase": "artifact_resolve_begin",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "artifact_source_verify",
+              "stage_order": 10,
+              "step_label": "backend-a"
+            },
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390558",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "error_sha256": "4b06940d09ea0fdfb2a14f55d6ca25b77ff7c96e4bea0b68d32868de7939d7cc",
+              "event_seq": 52,
+              "execution_id": "65861e88-6e00-5905-8ce5-ea4dcf1215c4",
+              "failure_class": "source_ref_resolve_failed",
+              "phase": "artifact_source_bytes_read",
+              "result": "error",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "artifact_source_verify",
+              "stage_order": 10,
+              "step_label": "backend-a"
+            }
+          ],
+          "execution_id": "65861e88-6e00-5905-8ce5-ea4dcf1215c4",
+          "failure_class": "source_ref_resolve_failed",
+          "failure_detail": "W2_FIXTURE_ROOT is not set; external test-refs are unavailable",
+          "failure_stage": "artifact_source_verify",
+          "fuel_consumed": null,
+          "guest_entered": false,
+          "output_hex": null,
+          "schema_version": "w2-execute-step-result-v1",
+          "status": "load_rejected",
+          "step_label": "backend-a",
+          "typed_error": null,
+          "validated": {
+            "artifact_digest_requested": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+            "byte_validation_token": null,
+            "cache_generation": null,
+            "cache_hit": false,
+            "cache_key": null,
+            "execution_id_normalized": "65861e88-6e00-5905-8ce5-ea4dcf1215c4",
+            "production_canonical_fingerprint_status": "missing",
+            "runtime_compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+            "runtime_engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+            "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+            "runtime_manifest_label": "spike-local-runtime-fingerprint-not-production-canonical",
+            "validation_generation": null
+          }
+        },
+        "sql_error": "",
+        "sql_ok": true,
+        "sqlstate": "",
+        "step_label": "backend-a"
+      },
+      {
+        "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+        "attempt": 1,
+        "execution_id": "d72068a3-26a8-58f6-82c6-c48e246908fe",
+        "expect_receipt": true,
+        "input_hex": "01569b18dd80e6b396",
+        "label": "backend-b",
+        "marker8_hex": "569b18dd80e6b396",
+        "parse_error": null,
+        "receipt_after_count": 0,
+        "receipt_before_count": 0,
+        "receipt_count_for_attempt": 0,
+        "receipt_delta": 0,
+        "receipt_projection": null,
+        "result": {
+          "attempt": 1,
+          "backend_pid": 63364,
+          "backend_start_token": 1796438390,
+          "budget_usage": null,
+          "caller": {
+            "backend_start": "2026-12-05 10:39:50.556915+08",
+            "capability_count": 0,
+            "scratch_role": "postgres",
+            "scratch_user": "postgres",
+            "sql_text_sha256": "1d49bbf68b152b79e5bbf0b080f9756fcd650bd27c1a30973a7b667eeaae35b5"
+          },
+          "deserialize_attempted": false,
+          "events": [
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390559",
+              "attempt": 1,
+              "backend_pid": 63364,
+              "backend_start_token": 1796438390,
+              "budget_required_field_count": 13,
+              "capability_count": 0,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 1,
+              "execution_id": "d72068a3-26a8-58f6-82c6-c48e246908fe",
+              "phase": "admission_begin",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "admission",
+              "stage_order": 0,
+              "step_label": "backend-b"
+            },
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390560",
+              "attempt": 1,
+              "backend_pid": 63364,
+              "backend_start_token": 1796438390,
+              "budget_required_field_count": 13,
+              "capability_count": 0,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 2,
+              "execution_id": "d72068a3-26a8-58f6-82c6-c48e246908fe",
+              "fuel_finite": true,
+              "fuel_limit": 1000000,
+              "input_bytes": 9,
+              "phase": "admission_end",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "admission",
+              "stage_order": 0,
+              "step_label": "backend-b"
+            },
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390560",
+              "attempt": 1,
+              "backend_pid": 63364,
+              "backend_start_token": 1796438390,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 3,
+              "execution_id": "d72068a3-26a8-58f6-82c6-c48e246908fe",
+              "phase": "artifact_resolve_begin",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "artifact_source_verify",
+              "stage_order": 10,
+              "step_label": "backend-b"
+            },
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390560",
+              "attempt": 1,
+              "backend_pid": 63364,
+              "backend_start_token": 1796438390,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "error_sha256": "4b06940d09ea0fdfb2a14f55d6ca25b77ff7c96e4bea0b68d32868de7939d7cc",
+              "event_seq": 4,
+              "execution_id": "d72068a3-26a8-58f6-82c6-c48e246908fe",
+              "failure_class": "source_ref_resolve_failed",
+              "phase": "artifact_source_bytes_read",
+              "result": "error",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "artifact_source_verify",
+              "stage_order": 10,
+              "step_label": "backend-b"
+            }
+          ],
+          "execution_id": "d72068a3-26a8-58f6-82c6-c48e246908fe",
+          "failure_class": "source_ref_resolve_failed",
+          "failure_detail": "W2_FIXTURE_ROOT is not set; external test-refs are unavailable",
+          "failure_stage": "artifact_source_verify",
+          "fuel_consumed": null,
+          "guest_entered": false,
+          "output_hex": null,
+          "schema_version": "w2-execute-step-result-v1",
+          "status": "load_rejected",
+          "step_label": "backend-b",
+          "typed_error": null,
+          "validated": {
+            "artifact_digest_requested": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+            "byte_validation_token": null,
+            "cache_generation": null,
+            "cache_hit": false,
+            "cache_key": null,
+            "execution_id_normalized": "d72068a3-26a8-58f6-82c6-c48e246908fe",
+            "production_canonical_fingerprint_status": "missing",
+            "runtime_compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+            "runtime_engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+            "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+            "runtime_manifest_label": "spike-local-runtime-fingerprint-not-production-canonical",
+            "validation_generation": null
+          }
+        },
+        "sql_error": "",
+        "sql_ok": true,
+        "sqlstate": "",
+        "step_label": "backend-b"
+      }
+    ]
+  },
+  "run_id": "w2-20261205T023944Z-63002x786000",
+  "schema": "v26-w2-case-evidence-v1"
+}

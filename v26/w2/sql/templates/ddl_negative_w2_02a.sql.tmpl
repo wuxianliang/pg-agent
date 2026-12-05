@@ -1,0 +1,47 @@
+-- v26 W2 Lane A DDL-negative input for W2-02A.
+-- Expected write-time rejection: CHECK constraint artifact_build_cwasm_blob_digest_match.
+-- Run as a standalone psql input script (normally with ON_ERROR_STOP=1), not inside an outer transaction.
+-- The first INSERT is transaction-local DDL scaffolding for the build row FK; it is rolled back.
+-- Template schema: v26-w2-ddl-negative-w2-02a-v1
+
+BEGIN;
+
+INSERT INTO pgagent_wasm.artifact (
+    artifact_digest,
+    source_digest,
+    source_blob,
+    source_ref,
+    descriptor,
+    descriptor_digest,
+    status
+) VALUES (
+    '@SCAFFOLD_ARTIFACT_DIGEST@',
+    '@SOURCE_DIGEST@',
+    NULL,
+    '@SOURCE_REF@',
+    '@SCAFFOLD_DESCRIPTOR_JSON@'::jsonb,
+    '@SCAFFOLD_DESCRIPTOR_DIGEST@',
+    'spike-active'
+);
+
+INSERT INTO pgagent_wasm.artifact_build (
+    artifact_digest,
+    engine_fingerprint,
+    compiler_options_digest,
+    cwasm_digest,
+    cwasm_blob,
+    cwasm_ref,
+    build_status
+) VALUES (
+    '@SCAFFOLD_ARTIFACT_DIGEST@',
+    '@ENGINE_FINGERPRINT@',
+    '@COMPILER_OPTIONS_DIGEST@',
+    '@CWASM_DIGEST@',
+    @TAMPERED_CWASM_BYTEA_SQL@,
+    NULL,
+    'spike-built'
+);
+
+-- Reached only if the DDL constraint unexpectedly fails to fire.  In that case the
+-- harness must still report the case as failed; this rollback merely prevents scaffold residue.
+ROLLBACK;

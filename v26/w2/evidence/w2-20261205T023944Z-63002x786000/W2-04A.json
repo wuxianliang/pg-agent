@@ -1,0 +1,456 @@
+{
+  "artifacts": {},
+  "boundary_text": "本证据仅支持 W2/P1 在指定版本、夹具、角色、调度及故障窗口下的对应四态判断；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "case_id": "W2-04A",
+  "case_red": true,
+  "cell_counts": {
+    "fail": 0,
+    "missing": 6,
+    "not-applicable": 0,
+    "pass": 0
+  },
+  "cells": {
+    "chain_order_exact": {
+      "expected": "A→B→C→D→deserialize→ABI order",
+      "observed": {
+        "deserialize_attempted": false,
+        "events": [
+          "admission/admission_begin",
+          "admission/admission_end",
+          "artifact_source_verify/artifact_resolve_begin",
+          "artifact_source_verify/artifact_source_bytes_read"
+        ],
+        "failure_stage": "artifact_source_verify",
+        "guest_entered": false,
+        "missing_loader_stages": [
+          "approval_resolve",
+          "build_coordinate_verify",
+          "cwasm_bytes_verify",
+          "attestation_verify",
+          "cwasm_deserialize",
+          "abi_validate"
+        ],
+        "status": "load_rejected"
+      },
+      "reason": "loader/lifecycle event evidence is absent or incomplete",
+      "required": true,
+      "state": "missing"
+    },
+    "fresh_creation": {
+      "expected": "one complete fresh Store/Instance lifecycle per invocation",
+      "observed": {
+        "complete": false,
+        "duplicate_store_instance_pairs": [],
+        "ordering_ok": true,
+        "per_invocation": [
+          {
+            "attempt": 1,
+            "execution_id": "4a885e0e-4a86-5861-b401-0ce0bf5eda35",
+            "instance_ids": [],
+            "label": "fiber-alpha-step1",
+            "missing_phases": [
+              "store_create_begin",
+              "store_create_end",
+              "instance_create_begin",
+              "instance_create_end",
+              "guest_enter",
+              "guest_exit",
+              "instance_drop_begin",
+              "instance_drop_end",
+              "store_drop_begin",
+              "store_drop_end"
+            ],
+            "phase_positions": [],
+            "store_ids": []
+          },
+          {
+            "attempt": 1,
+            "execution_id": "9a7a002f-35d3-5144-a3a0-c805bdd7388e",
+            "instance_ids": [],
+            "label": "fiber-alpha-step2",
+            "missing_phases": [
+              "store_create_begin",
+              "store_create_end",
+              "instance_create_begin",
+              "instance_create_end",
+              "guest_enter",
+              "guest_exit",
+              "instance_drop_begin",
+              "instance_drop_end",
+              "store_drop_begin",
+              "store_drop_end"
+            ],
+            "phase_positions": [],
+            "store_ids": []
+          }
+        ],
+        "unique_pair_count": 0
+      },
+      "reason": "required lifecycle events or IDs are absent",
+      "required": true,
+      "state": "missing"
+    },
+    "guest_inherited_markers": {
+      "expected": "at least two parseable probe outputs",
+      "observed": {
+        "parse_errors": [
+          "fiber-alpha-step1: output_hex absent",
+          "fiber-alpha-step2: output_hex absent"
+        ]
+      },
+      "reason": "not enough probe outputs to compare inheritance",
+      "required": true,
+      "state": "missing"
+    },
+    "guest_initial": {
+      "expected": "fixed fresh initial values / control inherited values",
+      "observed": {
+        "details": [],
+        "expect_inherited": false,
+        "parse_errors": [
+          "fiber-alpha-step1: output_hex absent",
+          "fiber-alpha-step2: output_hex absent"
+        ]
+      },
+      "reason": "probe output is absent or unparseable",
+      "required": true,
+      "state": "missing"
+    },
+    "guest_write_readback": {
+      "expected": "exact per-invocation marker write/readback",
+      "observed": {
+        "details": [],
+        "parse_errors": [
+          "fiber-alpha-step1: output_hex absent",
+          "fiber-alpha-step2: output_hex absent"
+        ]
+      },
+      "reason": "probe output or marker input is absent/unparseable",
+      "required": true,
+      "state": "missing"
+    },
+    "receipt_coordinates_exact": {
+      "expected": "one receipt whose coordinates equal the validated chain tuple",
+      "observed": {
+        "coordinate_keys": [
+          "artifact_digest",
+          "source_digest",
+          "cwasm_digest",
+          "engine_fingerprint",
+          "compiler_options_digest",
+          "approval_id",
+          "build_attestation_id",
+          "abi_version"
+        ],
+        "rows": [
+          {
+            "label": "fiber-alpha-step1",
+            "mismatches": [],
+            "missing_keys": [
+              "receipt_projection"
+            ],
+            "receipt_count": 0
+          },
+          {
+            "label": "fiber-alpha-step2",
+            "mismatches": [],
+            "missing_keys": [
+              "receipt_projection"
+            ],
+            "receipt_count": 0
+          }
+        ],
+        "skipped_no_receipt_expected": []
+      },
+      "reason": "receipt projection or validated coordinates are incomplete",
+      "required": true,
+      "state": "missing"
+    }
+  },
+  "created_at": "2026-12-05T02:39:50.772Z",
+  "inputs": {},
+  "kind": "adversarial",
+  "level": "gate",
+  "observations": {
+    "control_inherited": null,
+    "executed": true,
+    "invocations": [
+      {
+        "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+        "attempt": 1,
+        "execution_id": "4a885e0e-4a86-5861-b401-0ce0bf5eda35",
+        "expect_receipt": true,
+        "input_hex": "01aa9373d653f135be",
+        "label": "fiber-alpha-step1",
+        "marker8_hex": "aa9373d653f135be",
+        "parse_error": null,
+        "receipt_after_count": 0,
+        "receipt_before_count": 0,
+        "receipt_count_for_attempt": 0,
+        "receipt_delta": 0,
+        "receipt_projection": null,
+        "result": {
+          "attempt": 1,
+          "backend_pid": 63362,
+          "backend_start_token": 1796438390,
+          "budget_usage": null,
+          "caller": {
+            "backend_start": "2026-12-05 10:39:50.489604+08",
+            "capability_count": 0,
+            "scratch_role": "postgres",
+            "scratch_user": "postgres",
+            "sql_text_sha256": "f6ff05fae7f7553716827d105c44a191335e8a4a7a92b218acd94a8a3de2edab"
+          },
+          "deserialize_attempted": false,
+          "events": [
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390554",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "budget_required_field_count": 13,
+              "capability_count": 0,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 33,
+              "execution_id": "4a885e0e-4a86-5861-b401-0ce0bf5eda35",
+              "phase": "admission_begin",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "admission",
+              "stage_order": 0,
+              "step_label": "fiber-alpha-step1"
+            },
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390554",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "budget_required_field_count": 13,
+              "capability_count": 0,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 34,
+              "execution_id": "4a885e0e-4a86-5861-b401-0ce0bf5eda35",
+              "fuel_finite": true,
+              "fuel_limit": 1000000,
+              "input_bytes": 9,
+              "phase": "admission_end",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "admission",
+              "stage_order": 0,
+              "step_label": "fiber-alpha-step1"
+            },
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390554",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 35,
+              "execution_id": "4a885e0e-4a86-5861-b401-0ce0bf5eda35",
+              "phase": "artifact_resolve_begin",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "artifact_source_verify",
+              "stage_order": 10,
+              "step_label": "fiber-alpha-step1"
+            },
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390554",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "error_sha256": "4b06940d09ea0fdfb2a14f55d6ca25b77ff7c96e4bea0b68d32868de7939d7cc",
+              "event_seq": 36,
+              "execution_id": "4a885e0e-4a86-5861-b401-0ce0bf5eda35",
+              "failure_class": "source_ref_resolve_failed",
+              "phase": "artifact_source_bytes_read",
+              "result": "error",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "artifact_source_verify",
+              "stage_order": 10,
+              "step_label": "fiber-alpha-step1"
+            }
+          ],
+          "execution_id": "4a885e0e-4a86-5861-b401-0ce0bf5eda35",
+          "failure_class": "source_ref_resolve_failed",
+          "failure_detail": "W2_FIXTURE_ROOT is not set; external test-refs are unavailable",
+          "failure_stage": "artifact_source_verify",
+          "fuel_consumed": null,
+          "guest_entered": false,
+          "output_hex": null,
+          "schema_version": "w2-execute-step-result-v1",
+          "status": "load_rejected",
+          "step_label": "fiber-alpha-step1",
+          "typed_error": null,
+          "validated": {
+            "artifact_digest_requested": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+            "byte_validation_token": null,
+            "cache_generation": null,
+            "cache_hit": false,
+            "cache_key": null,
+            "execution_id_normalized": "4a885e0e-4a86-5861-b401-0ce0bf5eda35",
+            "production_canonical_fingerprint_status": "missing",
+            "runtime_compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+            "runtime_engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+            "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+            "runtime_manifest_label": "spike-local-runtime-fingerprint-not-production-canonical",
+            "validation_generation": null
+          }
+        },
+        "sql_error": "",
+        "sql_ok": true,
+        "sqlstate": "",
+        "step_label": "fiber-alpha-step1"
+      },
+      {
+        "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+        "attempt": 1,
+        "execution_id": "9a7a002f-35d3-5144-a3a0-c805bdd7388e",
+        "expect_receipt": true,
+        "input_hex": "01eb6261d51fe011cf",
+        "label": "fiber-alpha-step2",
+        "marker8_hex": "eb6261d51fe011cf",
+        "parse_error": null,
+        "receipt_after_count": 0,
+        "receipt_before_count": 0,
+        "receipt_count_for_attempt": 0,
+        "receipt_delta": 0,
+        "receipt_projection": null,
+        "result": {
+          "attempt": 1,
+          "backend_pid": 63362,
+          "backend_start_token": 1796438390,
+          "budget_usage": null,
+          "caller": {
+            "backend_start": "2026-12-05 10:39:50.489604+08",
+            "capability_count": 0,
+            "scratch_role": "postgres",
+            "scratch_user": "postgres",
+            "sql_text_sha256": "760841eb2f3ee1425a6b90eaec0bcd3f6fce9911617d64756eddecd30e669094"
+          },
+          "deserialize_attempted": false,
+          "events": [
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390555",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "budget_required_field_count": 13,
+              "capability_count": 0,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 37,
+              "execution_id": "9a7a002f-35d3-5144-a3a0-c805bdd7388e",
+              "phase": "admission_begin",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "admission",
+              "stage_order": 0,
+              "step_label": "fiber-alpha-step2"
+            },
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390555",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "budget_required_field_count": 13,
+              "capability_count": 0,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 38,
+              "execution_id": "9a7a002f-35d3-5144-a3a0-c805bdd7388e",
+              "fuel_finite": true,
+              "fuel_limit": 1000000,
+              "input_bytes": 9,
+              "phase": "admission_end",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "admission",
+              "stage_order": 0,
+              "step_label": "fiber-alpha-step2"
+            },
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390555",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 39,
+              "execution_id": "9a7a002f-35d3-5144-a3a0-c805bdd7388e",
+              "phase": "artifact_resolve_begin",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "artifact_source_verify",
+              "stage_order": 10,
+              "step_label": "fiber-alpha-step2"
+            },
+            {
+              "artifact_digest": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+              "at_unix_ms": "1796438390555",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "error_sha256": "4b06940d09ea0fdfb2a14f55d6ca25b77ff7c96e4bea0b68d32868de7939d7cc",
+              "event_seq": 40,
+              "execution_id": "9a7a002f-35d3-5144-a3a0-c805bdd7388e",
+              "failure_class": "source_ref_resolve_failed",
+              "phase": "artifact_source_bytes_read",
+              "result": "error",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "artifact_source_verify",
+              "stage_order": 10,
+              "step_label": "fiber-alpha-step2"
+            }
+          ],
+          "execution_id": "9a7a002f-35d3-5144-a3a0-c805bdd7388e",
+          "failure_class": "source_ref_resolve_failed",
+          "failure_detail": "W2_FIXTURE_ROOT is not set; external test-refs are unavailable",
+          "failure_stage": "artifact_source_verify",
+          "fuel_consumed": null,
+          "guest_entered": false,
+          "output_hex": null,
+          "schema_version": "w2-execute-step-result-v1",
+          "status": "load_rejected",
+          "step_label": "fiber-alpha-step2",
+          "typed_error": null,
+          "validated": {
+            "artifact_digest_requested": "a0b1d7973d8a64b7333d748d3a0aa3cce87b327146001527df6da54f7e3fcef1",
+            "byte_validation_token": null,
+            "cache_generation": null,
+            "cache_hit": false,
+            "cache_key": null,
+            "execution_id_normalized": "9a7a002f-35d3-5144-a3a0-c805bdd7388e",
+            "production_canonical_fingerprint_status": "missing",
+            "runtime_compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+            "runtime_engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+            "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+            "runtime_manifest_label": "spike-local-runtime-fingerprint-not-production-canonical",
+            "validation_generation": null
+          }
+        },
+        "sql_error": "",
+        "sql_ok": true,
+        "sqlstate": "",
+        "step_label": "fiber-alpha-step2"
+      }
+    ]
+  },
+  "run_id": "w2-20261205T023944Z-63002x786000",
+  "schema": "v26-w2-case-evidence-v1"
+}

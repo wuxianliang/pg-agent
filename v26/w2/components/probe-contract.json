@@ -1,0 +1,632 @@
+{
+  "abi_version": "w2-pgagent-fiber-step-v1",
+  "artifacts": {
+    "w2-host-import-negative-core.wasm": {
+      "bytes": 643,
+      "sha256": "6d168c816b27c1379ac0a2b2547b66274dd1906ae71c254b24724c1f07cf8822"
+    },
+    "w2-host-import-negative-embedded.wasm": {
+      "bytes": 876,
+      "sha256": "ae54688dcbf929b7a0c3d5417fa9d59f8e0f79118d5bb0c98224f9b06f121db9"
+    },
+    "w2-host-import-negative-print.txt": {
+      "bytes": 5016,
+      "sha256": "e1435e192f68273be6f72df2ebd46f8e740fc822da7dada22ed0067c2717ef4f"
+    },
+    "w2-host-import-negative-wit.json": {
+      "bytes": 850,
+      "sha256": "55919356fdbe85675d615b6dc9d715c5232fc7b60f06bdcaa7764786b8cfb92d"
+    },
+    "w2-host-import-negative.component.wasm": {
+      "bytes": 1278,
+      "sha256": "a6cb543fd0ff6408d989177af4cb230d558f6e979a397b7b02209d5e04ac1da0"
+    },
+    "w2-state-probe-print.txt": {
+      "bytes": 9680,
+      "sha256": "d2f4b38d5a933f6fb114d2dd59db6a8ffb059be24fc928d2becfd3adbc6ff54e"
+    },
+    "w2-state-probe-wit.json": {
+      "bytes": 674,
+      "sha256": "876ed39120d4dc401ea72f1849df0e2baa28ade20fecb02b10a38f727e5c3bfa"
+    },
+    "w2-state-probe.component.wasm": {
+      "bytes": 2052,
+      "sha256": "aa460cb246576821a21dc3634f01600484494399d89ca71af20bd476d1badf34"
+    },
+    "w2-unknown-export-negative-core.wasm": {
+      "bytes": 636,
+      "sha256": "9691d2d21f96edb2bca2cae21e12ae34504c52cf5a344d48f8d537b2ded62b5b"
+    },
+    "w2-unknown-export-negative-embedded.wasm": {
+      "bytes": 876,
+      "sha256": "b4cd497e695cdcafb192697ab813c603a13e2394ea084f040fb5af5a0b99652d"
+    },
+    "w2-unknown-export-negative-print.txt": {
+      "bytes": 4986,
+      "sha256": "00f79ec9c8febd009ead70bea2f8e33e31e47bb8a241c69a1bdc42ab7d2c2775"
+    },
+    "w2-unknown-export-negative-wit.json": {
+      "bytes": 846,
+      "sha256": "6cc3f8877f1b1f903b0a511beba332492c8397c8f1cc9305774070810444460c"
+    },
+    "w2-unknown-export-negative.component.wasm": {
+      "bytes": 1306,
+      "sha256": "ae0758d72c74bef84cce480ffcc1a85cc69bdb99b357ea45790d6e95c8a51a18"
+    }
+  },
+  "boundary": "spike-local W2 probe contract only; not a production ABI or production pgwasm approval",
+  "build_commands": {
+    "host-import-negative": [
+      [
+        "wasm-tools",
+        "parse",
+        "v26/w2/components/w2-host-import-negative.wat",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-host-import-negative-core.wasm"
+      ],
+      [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-host-import-negative-core.wasm"
+      ],
+      [
+        "wasm-tools",
+        "component",
+        "embed",
+        "v26/w2/components/w2-host-import-negative.wit",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-host-import-negative-core.wasm",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-host-import-negative-embedded.wasm"
+      ],
+      [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-host-import-negative-embedded.wasm"
+      ],
+      [
+        "wasm-tools",
+        "component",
+        "new",
+        "--reject-legacy-names",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-host-import-negative-embedded.wasm",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-host-import-negative.component.wasm"
+      ],
+      [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-host-import-negative.component.wasm"
+      ],
+      [
+        "wasm-tools",
+        "component",
+        "targets",
+        "v26/w2/components/w2-host-import-negative.wit",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-host-import-negative.component.wasm"
+      ],
+      [
+        "wasm-tools",
+        "print",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-host-import-negative.component.wasm"
+      ],
+      [
+        "wasm-tools",
+        "component",
+        "wit",
+        "--json",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-host-import-negative.component.wasm"
+      ]
+    ],
+    "positive-state-probe": [
+      [
+        "wasm-tools",
+        "parse",
+        "v26/w2/components/w2-state-probe.component.wat",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-state-probe.component.wasm"
+      ],
+      [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-state-probe.component.wasm"
+      ],
+      [
+        "wasm-tools",
+        "component",
+        "targets",
+        "v26/w2/components/w2-state-probe.wit",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-state-probe.component.wasm"
+      ],
+      [
+        "wasm-tools",
+        "print",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-state-probe.component.wasm"
+      ],
+      [
+        "wasm-tools",
+        "component",
+        "wit",
+        "--json",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-state-probe.component.wasm"
+      ]
+    ],
+    "unknown-export-negative": [
+      [
+        "wasm-tools",
+        "parse",
+        "v26/w2/components/w2-unknown-export-negative.wat",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-unknown-export-negative-core.wasm"
+      ],
+      [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-unknown-export-negative-core.wasm"
+      ],
+      [
+        "wasm-tools",
+        "component",
+        "embed",
+        "v26/w2/components/w2-unknown-export-negative.wit",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-unknown-export-negative-core.wasm",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-unknown-export-negative-embedded.wasm"
+      ],
+      [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-unknown-export-negative-embedded.wasm"
+      ],
+      [
+        "wasm-tools",
+        "component",
+        "new",
+        "--reject-legacy-names",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-unknown-export-negative-embedded.wasm",
+        "-o",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-unknown-export-negative.component.wasm"
+      ],
+      [
+        "wasm-tools",
+        "validate",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-unknown-export-negative.component.wasm"
+      ],
+      [
+        "wasm-tools",
+        "component",
+        "targets",
+        "v26/w2/components/w2-unknown-export-negative.wit",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-unknown-export-negative.component.wasm"
+      ],
+      [
+        "wasm-tools",
+        "print",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-unknown-export-negative.component.wasm"
+      ],
+      [
+        "wasm-tools",
+        "component",
+        "wit",
+        "--json",
+        "/Users/wxl/Projects/pg-agent/v26/w2/components/artifacts/w2-unknown-export-negative.component.wasm"
+      ]
+    ]
+  },
+  "components": {
+    "host-import-negative": {
+      "artifact": "w2-host-import-negative.component.wasm",
+      "cli_smoke": {
+        "exit_code": 1,
+        "expectedly_failed": true,
+        "invocation": "step([1,2,3])"
+      },
+      "inventory": {
+        "exports": [
+          "step"
+        ],
+        "imports": [
+          "host-trigger"
+        ],
+        "inventory_sha256": "9372d218bbb0c88c6af22fe251100c074355f54117903344585e8cb57411d3ec",
+        "step": "step: func(input: list<u8>) -> list<u8>"
+      }
+    },
+    "positive-state-probe": {
+      "artifact": "w2-state-probe.component.wasm",
+      "cli_smoke": {
+        "input": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "invocation": "step([1,2,3,4,5,6,7,8,9])",
+        "output": [
+          87,
+          50,
+          80,
+          49,
+          1,
+          15,
+          87,
+          50,
+          73,
+          78,
+          73,
+          84,
+          48,
+          48,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          0,
+          0,
+          0,
+          0,
+          2,
+          3,
+          4,
+          5,
+          2,
+          3,
+          4,
+          5,
+          0,
+          0,
+          0,
+          0,
+          161,
+          0,
+          0,
+          0,
+          161,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          193,
+          0,
+          0,
+          0,
+          193,
+          0,
+          0,
+          0
+        ],
+        "output_hex": "57325031010f5732494e495430300203040506070809020304050607080900000000020304050203040500000000a1000000a100000000000000c1000000c1000000"
+      },
+      "internal_resource_evidence": {
+        "fragments": [
+          "(type $w2_handle_resource (resource (rep i32)))",
+          "(core func $w2_handle_new (canon resource.new $w2_handle_resource))",
+          "(core func $w2_handle_rep (canon resource.rep $w2_handle_resource))",
+          "(core func $w2_handle_drop (canon resource.drop $w2_handle_resource))"
+        ],
+        "initial_handle_tag_u32": 0,
+        "readback_handle_tag_u32": 193,
+        "required_print_fragments_present": true,
+        "written_handle_tag_u32": 193
+      },
+      "inventory": {
+        "exports": [
+          "step"
+        ],
+        "imports": [],
+        "inventory_sha256": "d4272c45f5f46afbaecd69c0ca1a51c652ff58b6710fd99e6cb1b3bfb0ca1372",
+        "step": "step: func(input: list<u8>) -> list<u8>"
+      }
+    },
+    "unknown-export-negative": {
+      "artifact": "w2-unknown-export-negative.component.wasm",
+      "cli_smoke": {
+        "invocation": "step([1,2,3])",
+        "output": [
+          1,
+          2,
+          3
+        ]
+      },
+      "inventory": {
+        "exports": [
+          "step",
+          "unknown-extra"
+        ],
+        "imports": [],
+        "inventory_sha256": "20742b82d332dce1f49f4dbead0f5cb04778a31b0b4b2f7722fa6b392ba1d306",
+        "step": "step: func(input: list<u8>) -> list<u8>"
+      }
+    }
+  },
+  "created_by": "v26/w2/components/build_components.py --write",
+  "export_shape": "step: func(input: list<u8>) -> list<u8>",
+  "handle_feasibility": {
+    "conclusion": "feasible-zero-host-import-internal-component-resource",
+    "limits": [
+      "wasmtime CLI smoke creates one fresh component instance; cross-call inheritance is intentionally left to the W2 known-reuse control and executor harness",
+      "the probe deliberately does not drop the created resource inside step because doing so would erase the cross-call signal under test; instance destruction owns cleanup"
+    ],
+    "measured_state_category": "component-model resource table entry representation, private to the component instance",
+    "mechanism": [
+      "(type $w2_handle_resource (resource (rep i32)))",
+      "(core func $w2_handle_new (canon resource.new $w2_handle_resource))",
+      "(core func $w2_handle_rep (canon resource.rep $w2_handle_resource))",
+      "(core func $w2_handle_drop (canon resource.drop $w2_handle_resource))",
+      "core probe instantiation receives an internal core instance exporting those canonical intrinsic functions"
+    ],
+    "not_a_fake_substitute": "mutable guest globals/table entries are not used as the measured handle value; one global stores only the resource-table index needed to find the handle across calls",
+    "observed_handle_tags": {
+      "initial": 0,
+      "readback": 193,
+      "written": 193
+    },
+    "runtime_smoke": {
+      "input": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "invocation": "step([1,2,3,4,5,6,7,8,9])",
+      "output": [
+        87,
+        50,
+        80,
+        49,
+        1,
+        15,
+        87,
+        50,
+        73,
+        78,
+        73,
+        84,
+        48,
+        48,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        0,
+        0,
+        0,
+        0,
+        2,
+        3,
+        4,
+        5,
+        2,
+        3,
+        4,
+        5,
+        0,
+        0,
+        0,
+        0,
+        161,
+        0,
+        0,
+        0,
+        161,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        193,
+        0,
+        0,
+        0,
+        193,
+        0,
+        0,
+        0
+      ],
+      "output_hex": "57325031010f5732494e495430300203040506070809020304050607080900000000020304050203040500000000a1000000a100000000000000c1000000c1000000"
+    },
+    "schema": "v26-w2-handle-feasibility-v1",
+    "shape": {
+      "component_exports": [
+        "step"
+      ],
+      "component_imports": [],
+      "exported_step": "step: func(input: list<u8>) -> list<u8>",
+      "host_import_required": false,
+      "resource_type_exported": false
+    }
+  },
+  "immutable_layout": {
+    "abi_version": "w2-pgagent-fiber-step-v1",
+    "input": {
+      "fields": [
+        {
+          "bytes": 1,
+          "meaning": "state_probe",
+          "name": "mode",
+          "offset": 0,
+          "value": "0x01"
+        },
+        {
+          "bytes": 8,
+          "name": "marker8",
+          "offset": 1,
+          "value": "sha256(run_id || '|' || case_id || '|' || execution_id || '|' || attempt || '|' || step_label)[0..8]"
+        }
+      ],
+      "length_bytes": 9,
+      "malformed_input_behavior": "trap; probes are only valid for the exact fixture shape"
+    },
+    "output": {
+      "endianness": "little-endian for all u32 scalar fields",
+      "fields": [
+        {
+          "bytes": 4,
+          "name": "magic",
+          "offset": 0,
+          "value": "W2P1"
+        },
+        {
+          "bytes": 1,
+          "name": "version",
+          "offset": 4,
+          "value": 1
+        },
+        {
+          "bits": {
+            "0": "memory",
+            "1": "global",
+            "2": "table",
+            "3": "handle"
+          },
+          "bytes": 1,
+          "name": "category_mask",
+          "offset": 5
+        },
+        {
+          "bytes": 8,
+          "fresh_expected_hex": "5732494e49543030",
+          "name": "memory_initial",
+          "offset": 6
+        },
+        {
+          "bytes": 8,
+          "name": "memory_written",
+          "offset": 14,
+          "value": "marker8"
+        },
+        {
+          "bytes": 8,
+          "name": "memory_readback",
+          "offset": 22,
+          "value": "marker8"
+        },
+        {
+          "bytes": 4,
+          "fresh_expected": 0,
+          "name": "global_initial",
+          "offset": 30
+        },
+        {
+          "bytes": 4,
+          "name": "global_written",
+          "offset": 34,
+          "value": "input[1] | input[2]<<8 | input[3]<<16 | input[4]<<24"
+        },
+        {
+          "bytes": 4,
+          "name": "global_readback",
+          "offset": 38,
+          "value": "global_written"
+        },
+        {
+          "bytes": 4,
+          "fresh_expected": 0,
+          "name": "table_initial_tag",
+          "offset": 42
+        },
+        {
+          "bytes": 4,
+          "name": "table_written_tag",
+          "offset": 46,
+          "value": "0x000000a1 when input[1] bit0 is 0; 0x000000b1 when input[1] bit0 is 1"
+        },
+        {
+          "bytes": 4,
+          "name": "table_readback_tag",
+          "offset": 50,
+          "value": "table_written_tag"
+        },
+        {
+          "bytes": 4,
+          "fresh_expected": 0,
+          "name": "handle_initial_tag",
+          "offset": 54
+        },
+        {
+          "bytes": 4,
+          "name": "handle_written_tag",
+          "offset": 58,
+          "value": "0x000000c1 when input[1] bit0 is 0; 0x000000c2 when input[1] bit0 is 1"
+        },
+        {
+          "bytes": 4,
+          "name": "handle_readback_tag",
+          "offset": 62,
+          "value": "handle_written_tag"
+        }
+      ],
+      "length_bytes": 66
+    }
+  },
+  "reproducibility_check": "uv run --frozen python v26/w2/components/build_components.py --check",
+  "schema": "v26-w2-probe-contract-v1",
+  "sources": {
+    "v26/w2/components/w2-host-import-negative.wat": {
+      "bytes": 3114,
+      "sha256": "056ab944e37adcf6da6739cc2d043f77bd09f4f73725fad8573f3a3beafd6769"
+    },
+    "v26/w2/components/w2-host-import-negative.wit": {
+      "bytes": 209,
+      "sha256": "27c09b4203bb5900dbd82ed8586f789815d35087e2ba2b0799be91c32cfbf5e2"
+    },
+    "v26/w2/components/w2-state-probe.component.wat": {
+      "bytes": 11427,
+      "sha256": "268b0f9883cff78da8d3b6b879b036990d5e8106e4d71da261f51f1e16024d1b"
+    },
+    "v26/w2/components/w2-state-probe.wit": {
+      "bytes": 247,
+      "sha256": "1a8dc1de280cd7f3d23a7009e5ee9a7d4e2e87792ddafdc55e7dc248145ae561"
+    },
+    "v26/w2/components/w2-unknown-export-negative.wat": {
+      "bytes": 2919,
+      "sha256": "bb6fe735ee0a90254f363f135033465651a27184a874bd340f35301a12fff4a3"
+    },
+    "v26/w2/components/w2-unknown-export-negative.wit": {
+      "bytes": 216,
+      "sha256": "84a2f6489fe862e990808b2b7d40b3410fff48f6a389194a4b32c067826f836b"
+    }
+  },
+  "tool_versions": {
+    "wasm_tools": "wasm-tools 1.263.0",
+    "wasmtime_cli": "wasmtime 51.0.0 (32656dc48 2026-11-20)"
+  }
+}

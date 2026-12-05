@@ -1,0 +1,29 @@
+-- v26 W2 Lane A DDL-negative input for W2-01A.
+-- Expected write-time rejection: CHECK constraint artifact_source_blob_digest_match.
+-- Run as a standalone psql input script (normally with ON_ERROR_STOP=1), not inside an outer transaction.
+-- If the expected error occurs, closing/rolling back this transaction leaves zero catalog delta.
+-- Template schema: v26-w2-ddl-negative-w2-01a-v1
+
+BEGIN;
+
+INSERT INTO pgagent_wasm.artifact (
+    artifact_digest,
+    source_digest,
+    source_blob,
+    source_ref,
+    descriptor,
+    descriptor_digest,
+    status
+) VALUES (
+    '@ARTIFACT_DIGEST@',
+    '@SOURCE_DIGEST@',
+    @TAMPERED_SOURCE_BYTEA_SQL@,
+    NULL,
+    '@DESCRIPTOR_JSON@'::jsonb,
+    '@DESCRIPTOR_DIGEST@',
+    'spike-active'
+);
+
+-- Reached only if the DDL constraint unexpectedly fails to fire.  In that case the
+-- harness must still report the case as failed; this rollback merely prevents scaffold residue.
+ROLLBACK;

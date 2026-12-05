@@ -1,0 +1,136 @@
+{
+  "artifacts": {},
+  "boundary_text": "本证据仅支持 W2/P1 在指定版本、夹具、角色、调度及故障窗口下的对应四态判断；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "case_id": "W2-02C",
+  "case_red": true,
+  "cell_counts": {
+    "fail": 0,
+    "missing": 4,
+    "not-applicable": 0,
+    "pass": 1
+  },
+  "cells": {
+    "attestation_rejection": {
+      "expected": "attestation_verify",
+      "observed": {
+        "failure_class": null,
+        "failure_stage": null,
+        "status": null
+      },
+      "reason": "attestation failure stage was not reported",
+      "required": true,
+      "state": "missing"
+    },
+    "chain_order_exact": {
+      "expected": "stop at attestation_verify without later phases",
+      "observed": {
+        "deserialize_attempted": null,
+        "events": [],
+        "failure_stage": null,
+        "guest_entered": null,
+        "status": null
+      },
+      "reason": "loader/lifecycle event evidence is absent or incomplete",
+      "required": true,
+      "state": "missing"
+    },
+    "ddl_write_rejection": {
+      "expected": {
+        "constraint": null,
+        "sqlstate": "23503"
+      },
+      "observed": {
+        "ddl_results": [
+          {
+            "command_status": "",
+            "connection_error_preview": "ERROR:  insert or update on table \"artifact_build_attestation\" violates foreign key constraint \"artifact_build_attestation_exact_build_fk\"\nDETAIL:  Key (artifact_digest, engine_fingerprint, compiler_options_digest, cwasm_digest)=(e4158cc9d2c711ff1897cecaca821caca503c81db4d88aae3a94017a8cd3e460, f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe, 1f1eb8de865d8989257ffb471e1935a5a673ab",
+            "duration_ms": 2.281,
+            "error_message": "ERROR:  insert or update on table \"artifact_build_attestation\" violates foreign key constraint \"artifact_build_attestation_exact_build_fk\"\nDETAIL:  Key (artifact_digest, engine_fingerprint, compiler_options_digest, cwasm_digest)=(e4158cc9d2c711ff1897cecaca821caca503c81db4d88aae3a94017a8cd3e460, f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe, 1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752, bbf6859f27a7112168c0a4b31f9017e088635957f33436bfa61e2a709d1a37d1) is not present in table \"artifact_build\".\n",
+            "error_preview": "ERROR:  insert or update on table \"artifact_build_attestation\" violates foreign key constraint \"artifact_build_attestation_exact_build_fk\"\nDETAIL:  Key (artifact_digest, engine_fingerprint, compiler_options_digest, cwasm_digest)=(e4158cc9d2c711ff1897cecaca821caca503c81db4d88aae3a94017a8cd3e460, f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe, 1f1eb8de865d8989257ffb471e1935a5a673ab",
+            "ok": false,
+            "path": "v26/w2/sql/generated/112_ddl_negative_w2_02c_attestation_fk.sql",
+            "result_ok": false,
+            "result_rows_preview": "[]",
+            "result_status": 7,
+            "result_status_name": "PGRES_FATAL_ERROR",
+            "rollback_ok": true,
+            "row_count": 0,
+            "sqlstate": "23503"
+          }
+        ],
+        "expected_constraint": null,
+        "expected_sqlstate": "23503"
+      },
+      "reason": "DDL rejected the tamper at the expected write-time constraint",
+      "required": true,
+      "state": "pass"
+    },
+    "guest_entry_absent": {
+      "expected": false,
+      "observed": {
+        "guest_enter_events": 0,
+        "guest_entered": null,
+        "store_create_begin_events": 0
+      },
+      "reason": "guest_entered was not reported by the executor result",
+      "required": true,
+      "state": "missing"
+    },
+    "receipt_zero_delta": {
+      "expected": 0,
+      "observed": {
+        "after": null,
+        "before": null,
+        "delta": null
+      },
+      "reason": "receipt count delta was not observed",
+      "required": true,
+      "state": "missing"
+    }
+  },
+  "created_at": "2026-12-05T02:42:11.183Z",
+  "inputs": {},
+  "kind": "adversarial",
+  "level": "gate",
+  "observations": {
+    "catalog_counts": {
+      "after": {
+        "artifact": 8,
+        "artifact_approval": 8,
+        "artifact_build": 8,
+        "artifact_build_attestation": 7,
+        "step_receipt": 0
+      },
+      "before": {
+        "artifact": 8,
+        "artifact_approval": 8,
+        "artifact_build": 8,
+        "artifact_build_attestation": 7,
+        "step_receipt": 0
+      }
+    },
+    "ddl_results": [
+      {
+        "command_status": "",
+        "connection_error_preview": "ERROR:  insert or update on table \"artifact_build_attestation\" violates foreign key constraint \"artifact_build_attestation_exact_build_fk\"\nDETAIL:  Key (artifact_digest, engine_fingerprint, compiler_options_digest, cwasm_digest)=(e4158cc9d2c711ff1897cecaca821caca503c81db4d88aae3a94017a8cd3e460, f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe, 1f1eb8de865d8989257ffb471e1935a5a673ab",
+        "duration_ms": 2.281,
+        "error_message": "ERROR:  insert or update on table \"artifact_build_attestation\" violates foreign key constraint \"artifact_build_attestation_exact_build_fk\"\nDETAIL:  Key (artifact_digest, engine_fingerprint, compiler_options_digest, cwasm_digest)=(e4158cc9d2c711ff1897cecaca821caca503c81db4d88aae3a94017a8cd3e460, f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe, 1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752, bbf6859f27a7112168c0a4b31f9017e088635957f33436bfa61e2a709d1a37d1) is not present in table \"artifact_build\".\n",
+        "error_preview": "ERROR:  insert or update on table \"artifact_build_attestation\" violates foreign key constraint \"artifact_build_attestation_exact_build_fk\"\nDETAIL:  Key (artifact_digest, engine_fingerprint, compiler_options_digest, cwasm_digest)=(e4158cc9d2c711ff1897cecaca821caca503c81db4d88aae3a94017a8cd3e460, f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe, 1f1eb8de865d8989257ffb471e1935a5a673ab",
+        "ok": false,
+        "path": "v26/w2/sql/generated/112_ddl_negative_w2_02c_attestation_fk.sql",
+        "result_ok": false,
+        "result_rows_preview": "[]",
+        "result_status": 7,
+        "result_status_name": "PGRES_FATAL_ERROR",
+        "rollback_ok": true,
+        "row_count": 0,
+        "sqlstate": "23503"
+      }
+    ],
+    "executed": false,
+    "expected_constraint": "artifact_build_attestation_exact_build_fk",
+    "invocations": []
+  },
+  "run_id": "w2-20261205T024206Z-69744x724000",
+  "schema": "v26-w2-case-evidence-v1"
+}

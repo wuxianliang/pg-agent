@@ -1,0 +1,50 @@
+{
+  "worlds": [
+    {
+      "name": "root",
+      "imports": {},
+      "exports": {
+        "step": {
+          "function": {
+            "name": "step",
+            "kind": "freestanding",
+            "params": [
+              {
+                "name": "input",
+                "type": 0
+              }
+            ],
+            "result": 0
+          }
+        },
+        "unknown-extra": {
+          "function": {
+            "name": "unknown-extra",
+            "kind": "freestanding",
+            "params": []
+          }
+        }
+      },
+      "package": 0
+    }
+  ],
+  "interfaces": [],
+  "types": [
+    {
+      "name": null,
+      "kind": {
+        "list": "u8"
+      },
+      "owner": null
+    }
+  ],
+  "packages": [
+    {
+      "name": "root:component",
+      "interfaces": {},
+      "worlds": {
+        "root": 0
+      }
+    }
+  ]
+}

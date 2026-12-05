@@ -1,0 +1,87 @@
+-- v26 W2 Lane A DDL-negative input for the W2-02C coordinate-mismatch variant.
+-- Expected write-time rejection: composite FK constraint artifact_build_attestation_exact_build_fk.
+-- Run as a standalone psql input script (normally with ON_ERROR_STOP=1), not inside an outer transaction.
+-- The valid artifact/approval/build rows are transaction-local scaffolding and are rolled back.
+-- Template schema: v26-w2-ddl-negative-w2-02c-v1
+
+BEGIN;
+
+INSERT INTO pgagent_wasm.artifact (
+    artifact_digest,
+    source_digest,
+    source_blob,
+    source_ref,
+    descriptor,
+    descriptor_digest,
+    status
+) VALUES (
+    '@SCAFFOLD_ARTIFACT_DIGEST@',
+    '@SOURCE_DIGEST@',
+    NULL,
+    '@SOURCE_REF@',
+    '@SCAFFOLD_DESCRIPTOR_JSON@'::jsonb,
+    '@SCAFFOLD_DESCRIPTOR_DIGEST@',
+    'spike-active'
+);
+
+INSERT INTO pgagent_wasm.artifact_approval (
+    approval_id,
+    artifact_digest,
+    approved_by,
+    approved_at,
+    policy_version,
+    build_policy_digest,
+    approved_builder_identity
+) VALUES (
+    '@SCAFFOLD_APPROVAL_ID@'::uuid,
+    '@SCAFFOLD_ARTIFACT_DIGEST@',
+    'w2-spike-approver',
+    TIMESTAMP WITH TIME ZONE '2026-12-05 00:00:00+00',
+    'w2-spike-policy-v1',
+    '@BUILD_POLICY_DIGEST@',
+    '@BUILDER_IDENTITY@'
+);
+
+INSERT INTO pgagent_wasm.artifact_build (
+    artifact_digest,
+    engine_fingerprint,
+    compiler_options_digest,
+    cwasm_digest,
+    cwasm_blob,
+    cwasm_ref,
+    build_status
+) VALUES (
+    '@SCAFFOLD_ARTIFACT_DIGEST@',
+    '@ENGINE_FINGERPRINT@',
+    '@COMPILER_OPTIONS_DIGEST@',
+    '@CWASM_DIGEST@',
+    NULL,
+    '@CWASM_REF@',
+    'spike-built'
+);
+
+-- The approval+builder coordinate is valid, but cwasm_digest is deliberately not the
+-- scaffold build's cwasm digest.  The exact composite build FK must reject this row.
+INSERT INTO pgagent_wasm.artifact_build_attestation (
+    attestation_id,
+    artifact_digest,
+    engine_fingerprint,
+    compiler_options_digest,
+    cwasm_digest,
+    artifact_approval_id,
+    builder_identity,
+    created_at
+) VALUES (
+    '@SCAFFOLD_ATTESTATION_ID@'::uuid,
+    '@SCAFFOLD_ARTIFACT_DIGEST@',
+    '@ENGINE_FINGERPRINT@',
+    '@COMPILER_OPTIONS_DIGEST@',
+    '@MISMATCHED_CWASM_DIGEST@',
+    '@SCAFFOLD_APPROVAL_ID@'::uuid,
+    '@BUILDER_IDENTITY@',
+    TIMESTAMP WITH TIME ZONE '2026-12-05 00:00:01+00'
+);
+
+-- Reached only if the composite FK unexpectedly fails to fire.  In that case the
+-- harness must still report the case as failed; this rollback merely prevents scaffold residue.
+ROLLBACK;

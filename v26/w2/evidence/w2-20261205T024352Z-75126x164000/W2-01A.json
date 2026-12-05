@@ -1,0 +1,112 @@
+{
+  "artifacts": {},
+  "boundary_text": "本证据仅支持 W2/P1 在指定版本、夹具、角色、调度及故障窗口下的对应四态判断；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "case_id": "W2-01A",
+  "case_red": false,
+  "cell_counts": {
+    "fail": 0,
+    "missing": 0,
+    "not-applicable": 0,
+    "pass": 2
+  },
+  "cells": {
+    "catalog_zero_delta": {
+      "expected": "catalog row counts unchanged by rejected DDL fixture",
+      "observed": {
+        "after": {
+          "artifact": 8,
+          "artifact_approval": 8,
+          "artifact_build": 8,
+          "artifact_build_attestation": 7,
+          "step_receipt": 0
+        },
+        "before": {
+          "artifact": 8,
+          "artifact_approval": 8,
+          "artifact_build": 8,
+          "artifact_build_attestation": 7,
+          "step_receipt": 0
+        }
+      },
+      "reason": "catalog row counts are unchanged",
+      "required": true,
+      "state": "pass"
+    },
+    "ddl_write_rejection": {
+      "expected": {
+        "constraint": "artifact_source_blob_digest_match",
+        "sqlstate": "23514"
+      },
+      "observed": {
+        "ddl_results": [
+          {
+            "command_status": "",
+            "connection_error_preview": "ERROR:  new row for relation \"artifact\" violates check constraint \"artifact_source_blob_digest_match\"\nDETAIL:  Failing row contains (a984a856ead436885ca334832e14055264a3537f3a22dba9496470fe780e39ea, aa460cb246576821a21dc3634f01600484494399d89ca71af20bd476d1badf34, \\x0061736d0d00010001800b0061736d01000000012a086000017f60017f017f..., null, {\"case_id\": \"W2-01A\", \"abi_version\": \"w2-pgagent-fiber-step-",
+            "duration_ms": 0.889,
+            "error_message": "ERROR:  new row for relation \"artifact\" violates check constraint \"artifact_source_blob_digest_match\"\nDETAIL:  Failing row contains (a984a856ead436885ca334832e14055264a3537f3a22dba9496470fe780e39ea, aa460cb246576821a21dc3634f01600484494399d89ca71af20bd476d1badf34, \\x0061736d0d00010001800b0061736d01000000012a086000017f60017f017f..., null, {\"case_id\": \"W2-01A\", \"abi_version\": \"w2-pgagent-fiber-step-v1\",..., 72557f3d1e49f6a287ac39b4a794fe7194d7ee82faceae8d7b8c0dfb0ce50fe9, spike-active).\n",
+            "error_preview": "ERROR:  new row for relation \"artifact\" violates check constraint \"artifact_source_blob_digest_match\"\nDETAIL:  Failing row contains (a984a856ead436885ca334832e14055264a3537f3a22dba9496470fe780e39ea, aa460cb246576821a21dc3634f01600484494399d89ca71af20bd476d1badf34, \\x0061736d0d00010001800b0061736d01000000012a086000017f60017f017f..., null, {\"case_id\": \"W2-01A\", \"abi_version\": \"w2-pgagent-fiber-step-",
+            "ok": false,
+            "path": "v26/w2/sql/generated/110_ddl_negative_w2_01a_source_inline.sql",
+            "result_ok": false,
+            "result_rows_preview": "[]",
+            "result_status": 7,
+            "result_status_name": "PGRES_FATAL_ERROR",
+            "rollback_ok": true,
+            "row_count": 0,
+            "sqlstate": "23514"
+          }
+        ],
+        "expected_constraint": "artifact_source_blob_digest_match",
+        "expected_sqlstate": "23514"
+      },
+      "reason": "DDL rejected the tamper at the expected write-time constraint",
+      "required": true,
+      "state": "pass"
+    }
+  },
+  "created_at": "2026-12-05T02:43:56.745Z",
+  "inputs": {},
+  "kind": "adversarial",
+  "level": "gate",
+  "observations": {
+    "catalog_counts": {
+      "after": {
+        "artifact": 8,
+        "artifact_approval": 8,
+        "artifact_build": 8,
+        "artifact_build_attestation": 7,
+        "step_receipt": 0
+      },
+      "before": {
+        "artifact": 8,
+        "artifact_approval": 8,
+        "artifact_build": 8,
+        "artifact_build_attestation": 7,
+        "step_receipt": 0
+      }
+    },
+    "ddl_results": [
+      {
+        "command_status": "",
+        "connection_error_preview": "ERROR:  new row for relation \"artifact\" violates check constraint \"artifact_source_blob_digest_match\"\nDETAIL:  Failing row contains (a984a856ead436885ca334832e14055264a3537f3a22dba9496470fe780e39ea, aa460cb246576821a21dc3634f01600484494399d89ca71af20bd476d1badf34, \\x0061736d0d00010001800b0061736d01000000012a086000017f60017f017f..., null, {\"case_id\": \"W2-01A\", \"abi_version\": \"w2-pgagent-fiber-step-",
+        "duration_ms": 0.889,
+        "error_message": "ERROR:  new row for relation \"artifact\" violates check constraint \"artifact_source_blob_digest_match\"\nDETAIL:  Failing row contains (a984a856ead436885ca334832e14055264a3537f3a22dba9496470fe780e39ea, aa460cb246576821a21dc3634f01600484494399d89ca71af20bd476d1badf34, \\x0061736d0d00010001800b0061736d01000000012a086000017f60017f017f..., null, {\"case_id\": \"W2-01A\", \"abi_version\": \"w2-pgagent-fiber-step-v1\",..., 72557f3d1e49f6a287ac39b4a794fe7194d7ee82faceae8d7b8c0dfb0ce50fe9, spike-active).\n",
+        "error_preview": "ERROR:  new row for relation \"artifact\" violates check constraint \"artifact_source_blob_digest_match\"\nDETAIL:  Failing row contains (a984a856ead436885ca334832e14055264a3537f3a22dba9496470fe780e39ea, aa460cb246576821a21dc3634f01600484494399d89ca71af20bd476d1badf34, \\x0061736d0d00010001800b0061736d01000000012a086000017f60017f017f..., null, {\"case_id\": \"W2-01A\", \"abi_version\": \"w2-pgagent-fiber-step-",
+        "ok": false,
+        "path": "v26/w2/sql/generated/110_ddl_negative_w2_01a_source_inline.sql",
+        "result_ok": false,
+        "result_rows_preview": "[]",
+        "result_status": 7,
+        "result_status_name": "PGRES_FATAL_ERROR",
+        "rollback_ok": true,
+        "row_count": 0,
+        "sqlstate": "23514"
+      }
+    ],
+    "executed": true,
+    "expected_constraint": "artifact_source_blob_digest_match",
+    "invocations": []
+  },
+  "run_id": "w2-20261205T024352Z-75126x164000",
+  "schema": "v26-w2-case-evidence-v1"
+}

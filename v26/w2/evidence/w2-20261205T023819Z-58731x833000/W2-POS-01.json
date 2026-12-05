@@ -1,0 +1,108 @@
+{
+  "artifacts": {},
+  "boundary_text": "本证据仅支持 W2/P1 在指定版本、夹具、角色、调度及故障窗口下的对应四态判断；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "case_id": "W2-POS-01",
+  "case_red": true,
+  "cell_counts": {
+    "fail": 0,
+    "missing": 6,
+    "not-applicable": 0,
+    "pass": 0
+  },
+  "cells": {
+    "chain_order_exact": {
+      "expected": "A→B→C→D→deserialize→ABI order",
+      "observed": {
+        "deserialize_attempted": null,
+        "events": [],
+        "failure_stage": null,
+        "guest_entered": null,
+        "status": null
+      },
+      "reason": "loader/lifecycle event evidence is absent or incomplete",
+      "required": true,
+      "state": "missing"
+    },
+    "fresh_creation": {
+      "expected": "one complete fresh Store/Instance lifecycle per invocation",
+      "observed": {
+        "complete": false,
+        "duplicate_store_instance_pairs": [],
+        "ordering_ok": true,
+        "per_invocation": [],
+        "unique_pair_count": 0
+      },
+      "reason": "required lifecycle events or IDs are absent",
+      "required": true,
+      "state": "missing"
+    },
+    "guest_write_readback": {
+      "expected": "exact per-invocation marker write/readback",
+      "observed": {
+        "details": [],
+        "parse_errors": []
+      },
+      "reason": "probe output or marker input is absent/unparseable",
+      "required": true,
+      "state": "missing"
+    },
+    "output_commitment_spot_check": {
+      "expected": "independent canonical-CBOR output_hash spot check",
+      "observed": {
+        "rows": []
+      },
+      "reason": "output bytes or receipt hash is absent",
+      "required": true,
+      "state": "missing"
+    },
+    "receipt_coordinates_exact": {
+      "expected": "one receipt whose coordinates equal the validated chain tuple",
+      "observed": {
+        "coordinate_keys": [
+          "artifact_digest",
+          "source_digest",
+          "cwasm_digest",
+          "engine_fingerprint",
+          "compiler_options_digest",
+          "approval_id",
+          "build_attestation_id",
+          "abi_version"
+        ],
+        "rows": [],
+        "skipped_no_receipt_expected": []
+      },
+      "reason": "receipt projection or validated coordinates are incomplete",
+      "required": true,
+      "state": "missing"
+    },
+    "zero_import_closed_world": {
+      "expected": "closed-world import/export inventory",
+      "observed": {
+        "export_count": null,
+        "exports_digest_list": null,
+        "failure_class": null,
+        "failure_stage": null,
+        "import_count": null,
+        "imports_digest_list": null,
+        "inventory_digest": null,
+        "status": null
+      },
+      "reason": "component import/export inventory was not reported",
+      "required": true,
+      "state": "missing"
+    }
+  },
+  "created_at": "2026-12-05T02:38:19.630Z",
+  "inputs": {
+    "missing_prerequisite": "Lane A fixture manifest /Users/wxl/Projects/pg-agent/v26/w2/fixtures/manifest.json lacks object key 'cases'; the W2 interface does not define a fallback filename protocol"
+  },
+  "kind": "positive",
+  "level": "gate",
+  "observations": {
+    "executed": false,
+    "invocations": [],
+    "missing_reason": "Lane A fixture manifest /Users/wxl/Projects/pg-agent/v26/w2/fixtures/manifest.json lacks object key 'cases'; the W2 interface does not define a fallback filename protocol"
+  },
+  "run_id": "w2-20261205T023819Z-58731x833000",
+  "schema": "v26-w2-case-evidence-v1"
+}

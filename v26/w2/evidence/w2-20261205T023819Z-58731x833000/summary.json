@@ -1,0 +1,268 @@
+{
+  "boundary_text": "本证据仅支持 W2/P1 在指定版本、夹具、角色、调度及故障窗口下的对应四态判断；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cases": [
+    {
+      "case_id": "W2-POS-01",
+      "case_red": true,
+      "cell_counts": {
+        "fail": 0,
+        "missing": 6,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "kind": "positive",
+      "level": "gate",
+      "path": "W2-POS-01.json"
+    },
+    {
+      "case_id": "W2-ZI-01",
+      "case_red": true,
+      "cell_counts": {
+        "fail": 0,
+        "missing": 4,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "kind": "adversarial",
+      "level": "gate",
+      "path": "W2-ZI-01.json"
+    },
+    {
+      "case_id": "W2-01A",
+      "case_red": true,
+      "cell_counts": {
+        "fail": 0,
+        "missing": 2,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "kind": "adversarial",
+      "level": "gate",
+      "path": "W2-01A.json"
+    },
+    {
+      "case_id": "W2-01B",
+      "case_red": true,
+      "cell_counts": {
+        "fail": 0,
+        "missing": 5,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "kind": "adversarial",
+      "level": "gate",
+      "path": "W2-01B.json"
+    },
+    {
+      "case_id": "W2-02A",
+      "case_red": true,
+      "cell_counts": {
+        "fail": 0,
+        "missing": 2,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "kind": "adversarial",
+      "level": "gate",
+      "path": "W2-02A.json"
+    },
+    {
+      "case_id": "W2-02B",
+      "case_red": true,
+      "cell_counts": {
+        "fail": 0,
+        "missing": 5,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "kind": "adversarial",
+      "level": "gate",
+      "path": "W2-02B.json"
+    },
+    {
+      "case_id": "W2-02C",
+      "case_red": true,
+      "cell_counts": {
+        "fail": 0,
+        "missing": 5,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "kind": "adversarial",
+      "level": "gate",
+      "path": "W2-02C.json"
+    },
+    {
+      "case_id": "W2-03A",
+      "case_red": true,
+      "cell_counts": {
+        "fail": 0,
+        "missing": 5,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "kind": "adversarial",
+      "level": "gate",
+      "path": "W2-03A.json"
+    },
+    {
+      "case_id": "W2-03B",
+      "case_red": true,
+      "cell_counts": {
+        "fail": 0,
+        "missing": 5,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "kind": "adversarial",
+      "level": "gate",
+      "path": "W2-03B.json"
+    },
+    {
+      "case_id": "W2-03C",
+      "case_red": true,
+      "cell_counts": {
+        "fail": 0,
+        "missing": 4,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "kind": "adversarial",
+      "level": "reference",
+      "path": "W2-03C.json"
+    },
+    {
+      "case_id": "W2-04A",
+      "case_red": true,
+      "cell_counts": {
+        "fail": 0,
+        "missing": 6,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "kind": "adversarial",
+      "level": "gate",
+      "path": "W2-04A.json"
+    },
+    {
+      "case_id": "W2-04B",
+      "case_red": true,
+      "cell_counts": {
+        "fail": 0,
+        "missing": 6,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "kind": "adversarial",
+      "level": "gate",
+      "path": "W2-04B.json"
+    },
+    {
+      "case_id": "W2-04C",
+      "case_red": true,
+      "cell_counts": {
+        "fail": 0,
+        "missing": 5,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "kind": "positive",
+      "level": "reference",
+      "path": "W2-04C.json"
+    },
+    {
+      "case_id": "W2-04D",
+      "case_red": true,
+      "cell_counts": {
+        "fail": 0,
+        "missing": 4,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "kind": "control",
+      "level": "gate",
+      "path": "W2-04D.json"
+    }
+  ],
+  "cell_counts": {
+    "fail": 0,
+    "missing": 64,
+    "not-applicable": 0,
+    "pass": 0
+  },
+  "created_at": "2026-12-05T02:38:19.632Z",
+  "environment": {
+    "offline_env": {
+      "CARGO_NET_OFFLINE": "true",
+      "RUSTUP_AUTO_INSTALL": "0",
+      "UV_OFFLINE": "1",
+      "UV_PYTHON_DOWNLOADS": "never"
+    },
+    "python": "3.12.11",
+    "run_id": "w2-20261205T023819Z-58731x833000",
+    "started_at": "2026-12-05T02:38:19.629Z"
+  },
+  "fixture_integrity": {
+    "files": {
+      "authoritative_ddl": {
+        "path": "v26/contracts/schema/0002_pgagent_wasm_catalog.sql",
+        "sha256": "d67a0defe1870bdfef72e8cf3e9cbeb999c3d4e72badd4885411f5234f087852"
+      },
+      "positive_component": {
+        "bytes": 2052,
+        "matches_contract": true,
+        "path": "v26/w2/components/artifacts/w2-state-probe.component.wasm",
+        "sha256": "aa460cb246576821a21dc3634f01600484494399d89ca71af20bd476d1badf34"
+      },
+      "probe_contract": {
+        "path": "v26/w2/components/probe-contract.json",
+        "sha256": "7f9a95264573ff067e9d96ba154d699b7f4d3511294bbf01a483c0407c507cf9"
+      },
+      "v26/w2/pgrx/Cargo.lock": {
+        "bytes": 52130,
+        "sha256": "018e74b53ba9d57c0e749bd1797cf20ca4f2b06b45235b6b782c20489e7c43dd"
+      },
+      "v26/w2/pgrx/Cargo.toml": {
+        "bytes": 1488,
+        "sha256": "eaa4fe0e9696d4af9c3fe25e5033e431fff226ee6d34cc019703ed333763a8a8"
+      },
+      "v26/w2/pgrx/runtime-manifest.json": {
+        "bytes": 3342,
+        "sha256": "360c346d9323c31b9d68a48eec6de1274861b8457940957f7fde6a24e3b986ba"
+      },
+      "v26/w2/pgrx/src/lib.rs": {
+        "bytes": 105677,
+        "sha256": "89ea184d36d6e4c97ac705482e81cb172698ffb5f5a1dbf365e4d552fe700e79"
+      },
+      "v26/w2/pgrx/w2_pgrx.control": {
+        "bytes": 191,
+        "sha256": "fab1cc134498a7e039212ceae50599c51cb1a7a2342af4aefdec86d16175a379"
+      }
+    },
+    "fixture_plan_error": "Lane A fixture manifest /Users/wxl/Projects/pg-agent/v26/w2/fixtures/manifest.json lacks object key 'cases'; the W2 interface does not define a fallback filename protocol",
+    "missing": [
+      "Lane A fixture manifest /Users/wxl/Projects/pg-agent/v26/w2/fixtures/manifest.json lacks object key 'cases'; the W2 interface does not define a fallback filename protocol"
+    ],
+    "probe_positive_sha256": "aa460cb246576821a21dc3634f01600484494399d89ca71af20bd476d1badf34"
+  },
+  "pass": false,
+  "red_cases": [
+    "W2-POS-01",
+    "W2-ZI-01",
+    "W2-01A",
+    "W2-01B",
+    "W2-02A",
+    "W2-02B",
+    "W2-02C",
+    "W2-03A",
+    "W2-03B",
+    "W2-03C",
+    "W2-04A",
+    "W2-04B",
+    "W2-04C",
+    "W2-04D"
+  ],
+  "red_rule": "any required cell whose state is fail, missing, or not-applicable makes the case and gate red",
+  "run_id": "w2-20261205T023819Z-58731x833000",
+  "schema": "v26-w2-summary-v1"
+}

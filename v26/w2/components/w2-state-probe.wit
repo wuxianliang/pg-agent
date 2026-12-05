@@ -1,0 +1,7 @@
+// v26 W2 state-probe external component contract (spike scaffold only).
+// The positive artifact must have zero imports and exactly this one export.
+package w2:probe@0.1.0;
+
+world state-probe {
+  export step: func(input: list<u8>) -> list<u8>;
+}

@@ -1,0 +1,7 @@
+// v26 W2 unknown-export negative contract (spike scaffold only).
+package w2:probe-negative@0.1.0;
+
+world unknown-export-negative {
+  export step: func(input: list<u8>) -> list<u8>;
+  export unknown-extra: func();
+}

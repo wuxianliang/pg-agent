@@ -1,0 +1,5 @@
+comment = 'v26 W2 spike catalog-driven pgrx/wasmtime trust-chain executor (non-production)'
+default_version = '0.1.0'
+module_pathname = '$libdir/w2_pgrx'
+relocatable = false
+superuser = true

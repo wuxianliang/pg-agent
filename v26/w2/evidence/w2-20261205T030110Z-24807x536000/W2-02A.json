@@ -1,0 +1,112 @@
+{
+  "artifacts": {},
+  "boundary_text": "本证据仅支持 W2/P1 在指定版本、夹具、角色、调度及故障窗口下的对应四态判断；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "case_id": "W2-02A",
+  "case_red": false,
+  "cell_counts": {
+    "fail": 0,
+    "missing": 0,
+    "not-applicable": 0,
+    "pass": 2
+  },
+  "cells": {
+    "catalog_zero_delta": {
+      "expected": "catalog row counts unchanged by rejected DDL fixture",
+      "observed": {
+        "after": {
+          "artifact": 8,
+          "artifact_approval": 8,
+          "artifact_build": 8,
+          "artifact_build_attestation": 7,
+          "step_receipt": 0
+        },
+        "before": {
+          "artifact": 8,
+          "artifact_approval": 8,
+          "artifact_build": 8,
+          "artifact_build_attestation": 7,
+          "step_receipt": 0
+        }
+      },
+      "reason": "catalog row counts are unchanged",
+      "required": true,
+      "state": "pass"
+    },
+    "ddl_write_rejection": {
+      "expected": {
+        "constraint": "artifact_build_cwasm_blob_digest_match",
+        "sqlstate": "23514"
+      },
+      "observed": {
+        "ddl_results": [
+          {
+            "command_status": "",
+            "connection_error_preview": "ERROR:  new row for relation \"artifact_build\" violates check constraint \"artifact_build_cwasm_blob_digest_match\"\nDETAIL:  Failing row contains (fa686cca1d3cf56e15d225b2f85e28d04ecf4a80e28f329fb68fcde9e0fa3105, f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe, 1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752, 5f5b583dc66f9f84d4e9c56ade2396e62de26d025f7954c2aa5b42c4e5",
+            "duration_ms": 1.304,
+            "error_message": "ERROR:  new row for relation \"artifact_build\" violates check constraint \"artifact_build_cwasm_blob_digest_match\"\nDETAIL:  Failing row contains (fa686cca1d3cf56e15d225b2f85e28d04ecf4a80e28f329fb68fcde9e0fa3105, f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe, 1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752, 5f5b583dc66f9f84d4e9c56ade2396e62de26d025f7954c2aa5b42c4e5e722d9, \\x7f454c46020101c800000000000000000100b7000100000000000000000000..., null, spike-built).\n",
+            "error_preview": "ERROR:  new row for relation \"artifact_build\" violates check constraint \"artifact_build_cwasm_blob_digest_match\"\nDETAIL:  Failing row contains (fa686cca1d3cf56e15d225b2f85e28d04ecf4a80e28f329fb68fcde9e0fa3105, f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe, 1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752, 5f5b583dc66f9f84d4e9c56ade2396e62de26d025f7954c2aa5b42c4e5",
+            "ok": false,
+            "path": "v26/w2/sql/generated/111_ddl_negative_w2_02a_cwasm_inline.sql",
+            "result_ok": false,
+            "result_rows_preview": "[]",
+            "result_status": 7,
+            "result_status_name": "PGRES_FATAL_ERROR",
+            "rollback_ok": true,
+            "row_count": 0,
+            "sqlstate": "23514"
+          }
+        ],
+        "expected_constraint": "artifact_build_cwasm_blob_digest_match",
+        "expected_sqlstate": "23514"
+      },
+      "reason": "DDL rejected the tamper at the expected write-time constraint",
+      "required": true,
+      "state": "pass"
+    }
+  },
+  "created_at": "2026-12-05T03:01:11.413Z",
+  "inputs": {},
+  "kind": "adversarial",
+  "level": "gate",
+  "observations": {
+    "catalog_counts": {
+      "after": {
+        "artifact": 8,
+        "artifact_approval": 8,
+        "artifact_build": 8,
+        "artifact_build_attestation": 7,
+        "step_receipt": 0
+      },
+      "before": {
+        "artifact": 8,
+        "artifact_approval": 8,
+        "artifact_build": 8,
+        "artifact_build_attestation": 7,
+        "step_receipt": 0
+      }
+    },
+    "ddl_results": [
+      {
+        "command_status": "",
+        "connection_error_preview": "ERROR:  new row for relation \"artifact_build\" violates check constraint \"artifact_build_cwasm_blob_digest_match\"\nDETAIL:  Failing row contains (fa686cca1d3cf56e15d225b2f85e28d04ecf4a80e28f329fb68fcde9e0fa3105, f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe, 1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752, 5f5b583dc66f9f84d4e9c56ade2396e62de26d025f7954c2aa5b42c4e5",
+        "duration_ms": 1.304,
+        "error_message": "ERROR:  new row for relation \"artifact_build\" violates check constraint \"artifact_build_cwasm_blob_digest_match\"\nDETAIL:  Failing row contains (fa686cca1d3cf56e15d225b2f85e28d04ecf4a80e28f329fb68fcde9e0fa3105, f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe, 1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752, 5f5b583dc66f9f84d4e9c56ade2396e62de26d025f7954c2aa5b42c4e5e722d9, \\x7f454c46020101c800000000000000000100b7000100000000000000000000..., null, spike-built).\n",
+        "error_preview": "ERROR:  new row for relation \"artifact_build\" violates check constraint \"artifact_build_cwasm_blob_digest_match\"\nDETAIL:  Failing row contains (fa686cca1d3cf56e15d225b2f85e28d04ecf4a80e28f329fb68fcde9e0fa3105, f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe, 1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752, 5f5b583dc66f9f84d4e9c56ade2396e62de26d025f7954c2aa5b42c4e5",
+        "ok": false,
+        "path": "v26/w2/sql/generated/111_ddl_negative_w2_02a_cwasm_inline.sql",
+        "result_ok": false,
+        "result_rows_preview": "[]",
+        "result_status": 7,
+        "result_status_name": "PGRES_FATAL_ERROR",
+        "rollback_ok": true,
+        "row_count": 0,
+        "sqlstate": "23514"
+      }
+    ],
+    "executed": true,
+    "expected_constraint": "artifact_build_cwasm_blob_digest_match",
+    "invocations": []
+  },
+  "run_id": "w2-20261205T030110Z-24807x536000",
+  "schema": "v26-w2-case-evidence-v1"
+}

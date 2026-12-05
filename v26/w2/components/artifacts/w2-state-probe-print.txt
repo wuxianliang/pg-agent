@@ -1,0 +1,365 @@
+(component
+  (core module $main (;0;)
+    (type $tag_fn_type (;0;) (func (result i32)))
+    (type (;1;) (func (param i32) (result i32)))
+    (type (;2;) (func (param i32)))
+    (type (;3;) (func (param i32 i32) (result i32)))
+    (type (;4;) (func (param i32 i32 i32)))
+    (type (;5;) (func (param i32 i32 i32 i32) (result i32)))
+    (type (;6;) (func (param i32 i32)))
+    (type (;7;) (func))
+    (import "w2:probe/internal-handle-intrinsics" "[resource-new]w2-handle" (func $handle_new (;0;) (type 1) (param i32) (result i32)))
+    (import "w2:probe/internal-handle-intrinsics" "[resource-rep]w2-handle" (func $handle_rep (;1;) (type 1) (param i32) (result i32)))
+    (import "w2:probe/internal-handle-intrinsics" "[resource-drop]w2-handle" (func $handle_drop (;2;) (type 2) (param i32)))
+    (table $state_table (;0;) 1 funcref)
+    (memory (;0;) 1)
+    (global $arena_off (;0;) (mut i32) i32.const 128)
+    (global $probe_global (;1;) (mut i32) i32.const 0)
+    (global $handle_slot (;2;) (mut i32) i32.const -1)
+    (export "cm32p2_memory" (memory 0))
+    (export "cm32p2_realloc" (func 8))
+    (export "cm32p2||step" (func 11))
+    (export "cm32p2||step_post" (func 12))
+    (export "cm32p2_initialize" (func 13))
+    (elem (;0;) declare func $tag_a $tag_b)
+    (func $tag_a (;3;) (type $tag_fn_type) (result i32)
+      i32.const 161
+    )
+    (func $tag_b (;4;) (type $tag_fn_type) (result i32)
+      i32.const 177
+    )
+    (func $ensure_memory (;5;) (type 2) (param $end i32)
+      (local $needed_pages i32) (local $current_pages i32)
+      local.get $end
+      i32.const 65535
+      i32.add
+      i32.const 65536
+      i32.div_u
+      local.set $needed_pages
+      memory.size
+      local.set $current_pages
+      local.get $needed_pages
+      local.get $current_pages
+      i32.gt_u
+      if ;; label = @1
+        local.get $needed_pages
+        local.get $current_pages
+        i32.sub
+        memory.grow
+        i32.const -1
+        i32.ne
+        i32.eqz
+        if ;; label = @2
+          unreachable
+        end
+      end
+    )
+    (func $alloc (;6;) (type 3) (param $len i32) (param $align i32) (result i32)
+      (local $cur i32) (local $base i32)
+      global.get $arena_off
+      local.set $cur
+      local.get $cur
+      local.get $align
+      i32.const 1
+      i32.sub
+      i32.add
+      local.get $align
+      i32.const 1
+      i32.sub
+      i32.const -1
+      i32.xor
+      i32.and
+      local.set $base
+      local.get $base
+      local.get $len
+      i32.add
+      call $ensure_memory
+      local.get $base
+      local.get $len
+      i32.add
+      global.set $arena_off
+      local.get $base
+    )
+    (func $copy (;7;) (type 4) (param $dst i32) (param $src i32) (param $len i32)
+      (local $i i32)
+      block $done
+        loop $loop
+          local.get $i
+          local.get $len
+          i32.ge_u
+          br_if $done
+          local.get $dst
+          local.get $i
+          i32.add
+          local.get $src
+          local.get $i
+          i32.add
+          i32.load8_u
+          i32.store8
+          local.get $i
+          i32.const 1
+          i32.add
+          local.set $i
+          br $loop
+        end
+      end
+    )
+    (func (;8;) (type 5) (param $old_ptr i32) (param $old_len i32) (param $align i32) (param $new_len i32) (result i32)
+      (local $ptr i32)
+      local.get $new_len
+      i32.eqz
+      if (result i32) ;; label = @1
+        i32.const 0
+      else
+        local.get $new_len
+        local.get $align
+        call $alloc
+        local.set $ptr
+        local.get $ptr
+        local.get $old_ptr
+        local.get $old_len
+        local.get $new_len
+        local.get $old_len
+        local.get $new_len
+        i32.lt_u
+        select
+        call $copy
+        local.get $ptr
+      end
+    )
+    (func $table_tag_at (;9;) (type 1) (param $index i32) (result i32)
+      local.get $index
+      table.get $state_table
+      ref.is_null
+      if (result i32) ;; label = @1
+        i32.const 0
+      else
+        local.get $index
+        call_indirect (type $tag_fn_type)
+      end
+    )
+    (func $store32le (;10;) (type 6) (param $addr i32) (param $value i32)
+      local.get $addr
+      local.get $value
+      i32.store
+    )
+    (func (;11;) (type 3) (param $in_ptr i32) (param $in_len i32) (result i32)
+      (local $ret i32) (local $out i32) (local $marker_u32 i32) (local $selector i32) (local $tag i32) (local $handle_index i32)
+      local.get $in_len
+      i32.const 9
+      i32.ne
+      if ;; label = @1
+        unreachable
+      end
+      local.get $in_ptr
+      i32.load8_u
+      i32.const 1
+      i32.ne
+      if ;; label = @1
+        unreachable
+      end
+      i32.const 8
+      i32.const 4
+      call $alloc
+      local.set $ret
+      i32.const 66
+      i32.const 1
+      call $alloc
+      local.set $out
+      local.get $in_ptr
+      i32.const 1
+      i32.add
+      i32.load
+      local.set $marker_u32
+      local.get $in_ptr
+      i32.const 1
+      i32.add
+      i32.load8_u
+      i32.const 1
+      i32.and
+      local.set $selector
+      local.get $out
+      i32.const 87
+      i32.store8
+      local.get $out
+      i32.const 1
+      i32.add
+      i32.const 50
+      i32.store8
+      local.get $out
+      i32.const 2
+      i32.add
+      i32.const 80
+      i32.store8
+      local.get $out
+      i32.const 3
+      i32.add
+      i32.const 49
+      i32.store8
+      local.get $out
+      i32.const 4
+      i32.add
+      i32.const 1
+      i32.store8
+      local.get $out
+      i32.const 5
+      i32.add
+      i32.const 15
+      i32.store8
+      local.get $out
+      i32.const 6
+      i32.add
+      i32.const 0
+      i32.const 8
+      call $copy
+      i32.const 0
+      local.get $in_ptr
+      i32.const 1
+      i32.add
+      i32.const 8
+      call $copy
+      local.get $out
+      i32.const 14
+      i32.add
+      local.get $in_ptr
+      i32.const 1
+      i32.add
+      i32.const 8
+      call $copy
+      local.get $out
+      i32.const 22
+      i32.add
+      i32.const 0
+      i32.const 8
+      call $copy
+      local.get $out
+      i32.const 30
+      i32.add
+      global.get $probe_global
+      call $store32le
+      local.get $marker_u32
+      global.set $probe_global
+      local.get $out
+      i32.const 34
+      i32.add
+      local.get $marker_u32
+      call $store32le
+      local.get $out
+      i32.const 38
+      i32.add
+      global.get $probe_global
+      call $store32le
+      local.get $out
+      i32.const 42
+      i32.add
+      i32.const 0
+      call $table_tag_at
+      call $store32le
+      local.get $selector
+      i32.eqz
+      if ;; label = @1
+        i32.const 0
+        ref.func $tag_a
+        table.set $state_table
+      else
+        i32.const 0
+        ref.func $tag_b
+        table.set $state_table
+      end
+      local.get $out
+      i32.const 46
+      i32.add
+      i32.const 0
+      call $table_tag_at
+      call $store32le
+      local.get $out
+      i32.const 50
+      i32.add
+      i32.const 0
+      call $table_tag_at
+      call $store32le
+      global.get $handle_slot
+      local.set $handle_index
+      local.get $handle_index
+      i32.const -1
+      i32.eq
+      if ;; label = @1
+        i32.const 0
+        local.set $tag
+      else
+        local.get $handle_index
+        call $handle_rep
+        local.set $tag
+      end
+      local.get $out
+      i32.const 54
+      i32.add
+      local.get $tag
+      call $store32le
+      i32.const 194
+      i32.const 193
+      local.get $selector
+      select
+      local.set $tag
+      local.get $tag
+      call $handle_new
+      local.set $handle_index
+      local.get $handle_index
+      global.set $handle_slot
+      local.get $out
+      i32.const 58
+      i32.add
+      local.get $handle_index
+      call $handle_rep
+      call $store32le
+      local.get $out
+      i32.const 62
+      i32.add
+      local.get $handle_index
+      call $handle_rep
+      call $store32le
+      local.get $ret
+      local.get $out
+      i32.store
+      local.get $ret
+      i32.const 4
+      i32.add
+      i32.const 66
+      i32.store
+      local.get $ret
+    )
+    (func (;12;) (type 2) (param i32))
+    (func (;13;) (type 7))
+    (data (;0;) (i32.const 0) "W2INIT00")
+  )
+  (type $w2_handle_resource (;0;) (resource (rep i32)))
+  (core func $w2_handle_new (;0;) (canon resource.new $w2_handle_resource))
+  (core func $w2_handle_rep (;1;) (canon resource.rep $w2_handle_resource))
+  (core func $w2_handle_drop (;2;) (canon resource.drop $w2_handle_resource))
+  (core instance $w2_handle_intrinsics (;0;)
+    (export "[resource-new]w2-handle" (func $w2_handle_new))
+    (export "[resource-rep]w2-handle" (func $w2_handle_rep))
+    (export "[resource-drop]w2-handle" (func $w2_handle_drop))
+  )
+  (core instance $main (;1;) (instantiate $main
+      (with "w2:probe/internal-handle-intrinsics" (instance $w2_handle_intrinsics))
+    )
+  )
+  (core module $wit-component-fixup (;1;)
+    (type $init_fn (;0;) (func))
+    (import "main" "cm32p2_initialize" (func $cm32p2_initialize (;0;) (type $init_fn)))
+    (start $cm32p2_initialize)
+  )
+  (core instance $fixup (;2;) (instantiate $wit-component-fixup
+      (with "main" (instance $main))
+    )
+  )
+  (type $u8_list (;1;) (list u8))
+  (type $step_type (;2;) (func (param "input" $u8_list) (result $u8_list)))
+  (alias core export $main "cm32p2_memory" (core memory $memory (;0;)))
+  (alias core export $main "cm32p2||step" (core func $core_step (;3;)))
+  (alias core export $main "cm32p2_realloc" (core func $core_realloc (;4;)))
+  (alias core export $main "cm32p2||step_post" (core func $core_step_post (;5;)))
+  (func $step (;0;) (type $step_type) (canon lift (core func $core_step) (memory $memory) (realloc $core_realloc) (post-return $core_step_post)))
+  (export (;1;) "step" (func $step))
+)

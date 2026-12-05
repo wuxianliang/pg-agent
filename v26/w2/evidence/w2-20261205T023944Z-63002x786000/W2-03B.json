@@ -1,0 +1,225 @@
+{
+  "artifacts": {},
+  "boundary_text": "本证据仅支持 W2/P1 在指定版本、夹具、角色、调度及故障窗口下的对应四态判断；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "case_id": "W2-03B",
+  "case_red": true,
+  "cell_counts": {
+    "fail": 2,
+    "missing": 0,
+    "not-applicable": 0,
+    "pass": 3
+  },
+  "cells": {
+    "build_coordinate_rejection": {
+      "assertion_hint": "build_coordinate_rejection",
+      "expected": "build_coordinate_verify",
+      "observed": {
+        "failure_class": "source_ref_resolve_failed",
+        "failure_stage": "artifact_source_verify",
+        "status": "load_rejected"
+      },
+      "reason": "rejection stage was not build_coordinate_verify",
+      "required": true,
+      "state": "fail"
+    },
+    "chain_order_exact": {
+      "expected": "stop at build_coordinate_verify without later phases",
+      "observed": {
+        "deserialize_attempted": false,
+        "events": [
+          "admission/admission_begin",
+          "admission/admission_end",
+          "artifact_source_verify/artifact_resolve_begin",
+          "artifact_source_verify/artifact_source_bytes_read"
+        ],
+        "failure_stage": "artifact_source_verify",
+        "guest_entered": false,
+        "problem": "failure_stage is not build_coordinate_verify",
+        "status": "load_rejected"
+      },
+      "reason": "observed phases violate the required order or terminal failure stage",
+      "required": true,
+      "state": "fail"
+    },
+    "deserialize_not_attempted": {
+      "expected": false,
+      "observed": {
+        "deserialize_attempted": false,
+        "failure_stage": "artifact_source_verify"
+      },
+      "reason": "deserialization was not attempted before the trust-chain rejection",
+      "required": true,
+      "state": "pass"
+    },
+    "guest_entry_absent": {
+      "expected": "no Store creation or guest entry",
+      "observed": {
+        "guest_enter_events": 0,
+        "guest_entered": false,
+        "store_create_begin_events": 0
+      },
+      "reason": "no Store/Instance lifecycle or guest entry occurred",
+      "required": true,
+      "state": "pass"
+    },
+    "receipt_zero_delta": {
+      "expected": 0,
+      "observed": {
+        "after": 0,
+        "before": 0,
+        "delta": 0
+      },
+      "reason": "step_receipt count delta is exactly zero",
+      "required": true,
+      "state": "pass"
+    }
+  },
+  "created_at": "2026-12-05T02:39:50.771Z",
+  "inputs": {},
+  "kind": "adversarial",
+  "level": "gate",
+  "observations": {
+    "executed": true,
+    "invocations": [
+      {
+        "artifact_digest": "cbe15bc78a633ce3992b10b10b30c46af3dbc4a24cea718c4672dd6471c362d5",
+        "attempt": 1,
+        "execution_id": "93ea2b10-7aa4-5ec0-a26c-a2426bd7efc3",
+        "expect_receipt": true,
+        "input_hex": "01e2f721783ae148c3",
+        "label": "call1",
+        "marker8_hex": "e2f721783ae148c3",
+        "parse_error": null,
+        "receipt_after_count": 0,
+        "receipt_before_count": 0,
+        "receipt_count_for_attempt": 0,
+        "receipt_delta": 0,
+        "receipt_projection": null,
+        "result": {
+          "attempt": 1,
+          "backend_pid": 63362,
+          "backend_start_token": 1796438390,
+          "budget_usage": null,
+          "caller": {
+            "backend_start": "2026-12-05 10:39:50.489604+08",
+            "capability_count": 0,
+            "scratch_role": "postgres",
+            "scratch_user": "postgres",
+            "sql_text_sha256": "6fa8a8f630e1a0ca9ee04e08f65da422aa3175a9f615f7587957b466b42b6c52"
+          },
+          "deserialize_attempted": false,
+          "events": [
+            {
+              "artifact_digest": "cbe15bc78a633ce3992b10b10b30c46af3dbc4a24cea718c4672dd6471c362d5",
+              "at_unix_ms": "1796438390553",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "budget_required_field_count": 13,
+              "capability_count": 0,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 25,
+              "execution_id": "93ea2b10-7aa4-5ec0-a26c-a2426bd7efc3",
+              "phase": "admission_begin",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "admission",
+              "stage_order": 0,
+              "step_label": "call1"
+            },
+            {
+              "artifact_digest": "cbe15bc78a633ce3992b10b10b30c46af3dbc4a24cea718c4672dd6471c362d5",
+              "at_unix_ms": "1796438390553",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "budget_required_field_count": 13,
+              "capability_count": 0,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 26,
+              "execution_id": "93ea2b10-7aa4-5ec0-a26c-a2426bd7efc3",
+              "fuel_finite": true,
+              "fuel_limit": 1000000,
+              "input_bytes": 9,
+              "phase": "admission_end",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "admission",
+              "stage_order": 0,
+              "step_label": "call1"
+            },
+            {
+              "artifact_digest": "cbe15bc78a633ce3992b10b10b30c46af3dbc4a24cea718c4672dd6471c362d5",
+              "at_unix_ms": "1796438390553",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "event_seq": 27,
+              "execution_id": "93ea2b10-7aa4-5ec0-a26c-a2426bd7efc3",
+              "phase": "artifact_resolve_begin",
+              "result": "ok",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "artifact_source_verify",
+              "stage_order": 10,
+              "step_label": "call1"
+            },
+            {
+              "artifact_digest": "cbe15bc78a633ce3992b10b10b30c46af3dbc4a24cea718c4672dd6471c362d5",
+              "at_unix_ms": "1796438390554",
+              "attempt": 1,
+              "backend_pid": 63362,
+              "backend_start_token": 1796438390,
+              "compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+              "engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+              "error_sha256": "4b06940d09ea0fdfb2a14f55d6ca25b77ff7c96e4bea0b68d32868de7939d7cc",
+              "event_seq": 28,
+              "execution_id": "93ea2b10-7aa4-5ec0-a26c-a2426bd7efc3",
+              "failure_class": "source_ref_resolve_failed",
+              "phase": "artifact_source_bytes_read",
+              "result": "error",
+              "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+              "stage": "artifact_source_verify",
+              "stage_order": 10,
+              "step_label": "call1"
+            }
+          ],
+          "execution_id": "93ea2b10-7aa4-5ec0-a26c-a2426bd7efc3",
+          "failure_class": "source_ref_resolve_failed",
+          "failure_detail": "W2_FIXTURE_ROOT is not set; external test-refs are unavailable",
+          "failure_stage": "artifact_source_verify",
+          "fuel_consumed": null,
+          "guest_entered": false,
+          "output_hex": null,
+          "schema_version": "w2-execute-step-result-v1",
+          "status": "load_rejected",
+          "step_label": "call1",
+          "typed_error": null,
+          "validated": {
+            "artifact_digest_requested": "cbe15bc78a633ce3992b10b10b30c46af3dbc4a24cea718c4672dd6471c362d5",
+            "byte_validation_token": null,
+            "cache_generation": null,
+            "cache_hit": false,
+            "cache_key": null,
+            "execution_id_normalized": "93ea2b10-7aa4-5ec0-a26c-a2426bd7efc3",
+            "production_canonical_fingerprint_status": "missing",
+            "runtime_compiler_options_digest": "1f1eb8de865d8989257ffb471e1935a5a673ab38c0f5e22468c5ba730808d752",
+            "runtime_engine_fingerprint": "f002258d1b3049e045f0bb4e991db5178e6135776ba723879011a26d87a10ffe",
+            "runtime_manifest_digest": "696f578965050489f29f64b8e2913b79c7d21ed7c9e33ac49e9955f7915350cb",
+            "runtime_manifest_label": "spike-local-runtime-fingerprint-not-production-canonical",
+            "validation_generation": null
+          }
+        },
+        "sql_error": "",
+        "sql_ok": true,
+        "sqlstate": "",
+        "step_label": "call1"
+      }
+    ]
+  },
+  "run_id": "w2-20261205T023944Z-63002x786000",
+  "schema": "v26-w2-case-evidence-v1"
+}

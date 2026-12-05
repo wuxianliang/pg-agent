@@ -1,0 +1,7 @@
+// v26 W2 host-import negative contract (spike scaffold only).
+package w2:probe-negative@0.1.0;
+
+world host-import-negative {
+  import host-trigger: func();
+  export step: func(input: list<u8>) -> list<u8>;
+}

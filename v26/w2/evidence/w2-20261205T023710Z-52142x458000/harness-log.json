@@ -1,0 +1,61 @@
+{
+  "artifacts": {},
+  "commands": [],
+  "created_at": "2026-12-05T02:37:10.340Z",
+  "events": [
+    {
+      "at": "2026-12-05T02:37:10.341Z",
+      "files": {
+        "authoritative_ddl": {
+          "path": "v26/contracts/schema/0002_pgagent_wasm_catalog.sql",
+          "sha256": "d67a0defe1870bdfef72e8cf3e9cbeb999c3d4e72badd4885411f5234f087852"
+        },
+        "positive_component": {
+          "bytes": 2052,
+          "matches_contract": true,
+          "path": "v26/w2/components/artifacts/w2-state-probe.component.wasm",
+          "sha256": "aa460cb246576821a21dc3634f01600484494399d89ca71af20bd476d1badf34"
+        },
+        "probe_contract": {
+          "path": "v26/w2/components/probe-contract.json",
+          "sha256": "7f9a95264573ff067e9d96ba154d699b7f4d3511294bbf01a483c0407c507cf9"
+        },
+        "v26/w2/pgrx/Cargo.lock": {
+          "bytes": 52130,
+          "sha256": "018e74b53ba9d57c0e749bd1797cf20ca4f2b06b45235b6b782c20489e7c43dd"
+        },
+        "v26/w2/pgrx/Cargo.toml": {
+          "bytes": 1488,
+          "sha256": "eaa4fe0e9696d4af9c3fe25e5033e431fff226ee6d34cc019703ed333763a8a8"
+        },
+        "v26/w2/pgrx/runtime-manifest.json": {
+          "bytes": 3342,
+          "sha256": "360c346d9323c31b9d68a48eec6de1274861b8457940957f7fde6a24e3b986ba"
+        },
+        "v26/w2/pgrx/src/lib.rs": {
+          "bytes": 104464,
+          "sha256": "5c8ddff71014cbc822f27f9889063f1beb3d527082e5687aef02a927c3ef55f0"
+        },
+        "v26/w2/pgrx/w2_pgrx.control": {
+          "bytes": 191,
+          "sha256": "fab1cc134498a7e039212ceae50599c51cb1a7a2342af4aefdec86d16175a379"
+        }
+      },
+      "fixture_plan_error": "Lane A fixture manifest is absent (looked for harness-manifest.json, digest-manifest.json, manifest.json); concrete SQL filenames/protocol were not frozen in the W2 interface",
+      "kind": "w2-preflight",
+      "missing": [
+        "Lane A fixture manifest is absent (looked for harness-manifest.json, digest-manifest.json, manifest.json); concrete SQL filenames/protocol were not frozen in the W2 interface"
+      ],
+      "probe_positive_sha256": "aa460cb246576821a21dc3634f01600484494399d89ca71af20bd476d1badf34"
+    }
+  ],
+  "finished_at": "2026-12-05T02:37:10.344Z",
+  "metadata": {
+    "run_id": "w2-20261205T023710Z-52142x458000"
+  },
+  "name": "v26-w2-gate",
+  "pass": false,
+  "repo_root": "/Users/wxl/Projects/pg-agent",
+  "schema": "v26-w2-evidence-v1",
+  "sql": []
+}
