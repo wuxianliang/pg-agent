@@ -1,5 +1,8 @@
 # v26 W3 · 错误防火墙与预算 Deep Plan
 
+> **已被取代（2026-12-05）**：权威 W3 计划是 `docs/plans/v26-w3-firewall-budget-plan-repoprompt-2026-12-05.md`（RepoPrompt Deep Plan 产出，610 行，含注入点绑定表与生产外推 missing 列）。本文件保留为本地先导稿与差异对照。
+
+
 日期：2026-12-05 · 状态：**W3 计划（自主执行，Oracle 裁决兜底）** · 性质：spike 计划，不授权生产实现
 上游：`docs/plans/v26-exploratory-validation-plan-2026-12-05.md` §5 W3；W1 §3.3/§3.7 W3/§3.9 W3；`docs/plans/v26-w3-w9-autonomous-schedule-2026-12-05.md`
 基线：W2 已交付 `v26/w2/pgrx` 的 `w2_execute_step(artifact_digest, execution_id, attempt, step_label, abi_version, input, budget_context)` 与 `w2_known_reuse_control`，以及 scratch PG harness。

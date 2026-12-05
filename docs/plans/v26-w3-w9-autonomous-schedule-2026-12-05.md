@@ -98,3 +98,9 @@ owner 要求必须使用 RepoPrompt CE。实际排查：
 6. **未尝试**：删除 `~/Library/Application Support/RepoPrompt CE` 下的 working 状态（有破坏用户会话状态的风险）；GUI 的 Save/Discard 动作（osascript UI scripting 因辅助功能权限被拒，`-10004`）。
 
 **解除条件**：在 RepoPrompt CE 界面里保存或丢弃该未保存改动（或走应用的 recovery 流程）后，`agent_run` 即可恢复；MCP 侧已绑定 pg-agent，无需再配置。
+
+### 2026-12-05 RepoPrompt admission 解除记录（已解决）
+
+- 根因不是 admission，而是 **窗口 MCP 工具目录注册**：重启后窗口的 tool catalog 句柄失效，表现为 `agent_run → Tool not found`、CLI `Window 1 not found or MCP tools not enabled`、`tool_execution_window_terminal`。
+- 解除动作：Settings → MCP Server → Tools → **"Enable MCP tools for this window"** 关/开一次（源码 `MCPToolsSettingsView.swift:55`）。canonical workspace 本身在 owner 按 ⌘S 后已干净（journal `savedRevision 2418 = workingRevision 2418`，无 `dirtyRevision`）。
+- 解除后实测：W3 Deep Plan 会话 `E4554FCB-AA2A-45EB-8801-7EA236B24006` 启动并完成，产出 `docs/plans/v26-w3-firewall-budget-plan-repoprompt-2026-12-05.md`；命令形态 `rpce-cli --backend app -w 1 -t <context_id> -e 'agent_run ...'`（必须给显式 tab context）。
