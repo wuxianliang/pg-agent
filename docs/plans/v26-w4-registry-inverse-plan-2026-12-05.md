@@ -1,5 +1,8 @@
 # v26 W4 · 权威行锁与逆账本 Deep Plan
 
+> **已被取代（2026-12-05）**：权威 W4 计划是 `docs/plans/v26-w4-registry-inverse-plan-repoprompt-2026-12-05.md`（RepoPrompt Deep Plan 产出，592 行）。本文件保留为本地先导稿。
+
+
 日期：2026-12-05 · 状态：**W4 计划（自主执行，Oracle 裁决兜底）** · 性质：spike 计划，不授权生产实现
 上游：`v26/contracts/transaction-boundary-v1.md`（下称 TB）+ `transaction-boundary-v1-owner-decisions-2026-12-05.md`（OD）；W1 §3.4/§3.7 W4/§3.9 W4；`docs/plans/v26-w3-w9-autonomous-schedule-2026-12-05.md`
 基线：W2 的 scratch PG harness 与 SQL fixture 生成器写法（`v26/w2/sql/README.md`、`v26/w2/harness/pg_scratch.py`）

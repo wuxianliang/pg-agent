@@ -59,7 +59,7 @@ W6（双语言）─────────────────────
 | 步 | 状态 | Deep Plan 只读输入 | Orchestrate lane | Gate 要点 |
 |---|---|---|---|---|
 | **W3** | **完成（2026-12-05，RepoPrompt 两轮：Deep Plan + Orchestrate）** | `v26/designs/pgwasm-1.0-engine-2026-12-03.md` §4/§5/§10；`v26/designs/epoch-interrupt-decision-v1.md` §0.1；`v26/contracts/schema/logical-schemas-v2.md` §4.1/§6；W1 §3.3/§3.7 W3；W2 evidence 的 cancel/OOM 缺口（DEV-W2-9） | A 故障注入器（trap/PG ERROR/cancel）；B 预算与 fuel；C 存活观测夹具（进程/连接/残留/下一请求） | 三类故障各 N 轮后 backend 存活、无残留；超帽 fail-closed；`57014` 不被吞 |
-| **W4** | 本轮启动 | `v26/contracts/transaction-boundary-v1.md` TB1–TB5；`transaction-boundary-v1-owner-decisions-2026-12-05.md`；`logical-schemas-v2.md`；W1 §3.4/§3.7 W4；W2 的 SQL fixture 写法 | A registry/写面清单与角色；B 权威行锁与并发驱动；C 逆账本与证据比较器 | 旁路写集合为空；并发不能绕过锁；逆严格 `seq DESC`、身份精确 |
+| **W4** | Deep Plan 完成（RepoPrompt，`docs/plans/v26-w4-registry-inverse-plan-repoprompt-2026-12-05.md`）；Orchestrate 启动 | `v26/contracts/transaction-boundary-v1.md` TB1–TB5；`transaction-boundary-v1-owner-decisions-2026-12-05.md`；`logical-schemas-v2.md`；W1 §3.4/§3.7 W4；W2 的 SQL fixture 写法 | A registry/写面清单与角色；B 权威行锁与并发驱动；C 逆账本与证据比较器 | 旁路写集合为空；并发不能绕过锁；逆严格 `seq DESC`、身份精确 |
 | **W5** | 等 W4 | W4 证据 + 事务边界 TB4.7–TB4.14 + OD-Z5-2/3；W1 §3.4.2/§3.7 W5 | A 退役事务；B A→B→C 反例夹具；C 观察隔离（普通读者 vs 权威读者） | A→B→C 全拦截；退役不损毁新版本；部分补偿前缀不可被普通读者依赖 |
 | **W6** | 与 W5 并行 | `v26/contracts/wit/`（Z1a）；`v26/designs/engine-language-decision-v1.md`；`v26/z3/pgrx` 构建链；W1 §3.5/§3.7 W6 | A 语言一（Rust）；B 语言二（C 或 Swift，按 D1 证据定）；C ABI 形状比较与负例 | 两语言各自正例；双向交叉负例在 ABI 阶段精确拒绝 |
 | **W7** | 等 W3/W5/W6 | 三步证据 + 引擎 §3.3/§8 + envelope 裁决 §0.1 + W2/W4 的 PG 行映射 | A 组合事务与 pin；B 两语言链与 invoke；C 重放与冷启动基线 | 整链落账；只凭 receipt+envelope 可复现；无旁路写；fresh-instance 相对成本可判 |
