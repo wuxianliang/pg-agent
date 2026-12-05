@@ -2,6 +2,11 @@
 
 日期：2026-12-03（同日按 Oracle 双 lane 审查修订：A2b 提前封退役窗口、B6 独占发布、capability 传播并入 C7/C8-M2、新增 Z0/启动表/级联表、依赖表单一权威化） · 状态：**路线稿，未经 owner 裁决** · 上游权威：`docs/designs/cordis-multilang-interplugin-r2-2026-12-02.md`、`v26/designs/pgwasm-1.0-engine-2026-12-03.md`、`v26/designs/agent-foundation-postgres-pgwasm-2026-12-03.md` · 裁决依据：`prompt-exports/oracle-plan-2026-12-03-192330-new-chat-ecbb5a-a52d.md`（划分裁决）、`prompt-exports/oracle-review-2026-12-03-194642-new-chat-ecbb5a-fd25.md`（文档审查，本稿是其修复版）
 
+> **2026-12-05 范围变更（owner 裁决）**：v26 首发范围由
+> `docs/plans/v26-exploratory-validation-plan-2026-12-05.md` 取代——v26 只做
+> `pgwasm` + `pg_cordis` 的探索性可行性验证（W0–W9）。本文件保留 Z 线执行记录；
+> A/B/C/D 中未开工的 plan 视为**正式版 backlog**，不再是 v26 首发承诺。
+
 本文件只记录**划分、依赖与总则**。设计语义以三份设计稿为唯一权威；plan 正文独立成文。**逐 plan 前置表（§4）是依赖关系的唯一权威**——§3 依赖图从该表派生，只做视觉辅助；两者冲突时以前置表为准并修图。
 
 ---
