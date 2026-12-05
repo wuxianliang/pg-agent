@@ -1,0 +1,429 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pgagent:v26:w3:fault-spec:v1",
+  "title": "v26 W3 spike-only closed fault_spec schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "spike_only",
+    "params"
+  ],
+  "properties": {
+    "kind": {
+      "enum": [
+        "none",
+        "guest_trap",
+        "protected_pg_error",
+        "outer_pg_error",
+        "cancel_barrier",
+        "fuel_exhaustion",
+        "budget_cap",
+        "classification_barrier"
+      ]
+    },
+    "spike_only": {
+      "const": true
+    },
+    "params": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "none"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "params": {
+            "$ref": "#/$defs/empty_params"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "guest_trap"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "params": {
+            "$ref": "#/$defs/empty_params"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "protected_pg_error"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "params": {
+            "$ref": "#/$defs/protected_pg_error_params"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "outer_pg_error"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "params": {
+            "$ref": "#/$defs/outer_pg_error_params"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "cancel_barrier"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "params": {
+            "$ref": "#/$defs/cancel_barrier_params"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "fuel_exhaustion"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "params": {
+            "$ref": "#/$defs/empty_params"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "budget_cap"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "params": {
+            "$ref": "#/$defs/budget_cap_params"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "classification_barrier"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "params": {
+            "$ref": "#/$defs/classification_barrier_params"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "empty_params": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "protected_pg_error_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host_action"
+      ],
+      "properties": {
+        "host_action": {
+          "const": "division_by_zero"
+        }
+      }
+    },
+    "outer_pg_error_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outer_action"
+      ],
+      "properties": {
+        "outer_action": {
+          "const": "raise_after_cleanup"
+        }
+      }
+    },
+    "cancel_barrier_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cancel_channel"
+      ],
+      "properties": {
+        "cancel_channel": {
+          "enum": [
+            "explicit_pg_cancel",
+            "statement_timeout"
+          ]
+        }
+      }
+    },
+    "classification_barrier_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "barrier",
+        "trap_source",
+        "hold_ms"
+      ],
+      "properties": {
+        "barrier": {
+          "const": "after_trap_before_classification"
+        },
+        "trap_source": {
+          "enum": [
+            "fuel",
+            "epoch"
+          ]
+        },
+        "hold_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        }
+      }
+    },
+    "budget_cap_params": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cap_field",
+            "deadline_construct"
+          ],
+          "properties": {
+            "cap_field": {
+              "const": "wall_clock_deadline"
+            },
+            "deadline_construct": {
+              "enum": [
+                "finite_coarse_epoch",
+                "invalid_nonfinite"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cap_field"
+          ],
+          "properties": {
+            "cap_field": {
+              "const": "guest_memory_limit"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cap_field"
+          ],
+          "properties": {
+            "cap_field": {
+              "const": "table_limit"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cap_field",
+            "host_delay_ms"
+          ],
+          "properties": {
+            "cap_field": {
+              "const": "host_sql_time_limit"
+            },
+            "host_delay_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cap_field",
+            "host_rows"
+          ],
+          "properties": {
+            "cap_field": {
+              "const": "host_sql_row_limit"
+            },
+            "host_rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cap_field",
+            "host_bytes"
+          ],
+          "properties": {
+            "cap_field": {
+              "const": "host_sql_bytes_limit"
+            },
+            "host_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1048576
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cap_field"
+          ],
+          "properties": {
+            "cap_field": {
+              "const": "input_bytes_limit"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cap_field"
+          ],
+          "properties": {
+            "cap_field": {
+              "const": "output_bytes_limit"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cap_field"
+          ],
+          "properties": {
+            "cap_field": {
+              "const": "compile_time_limit"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cap_field"
+          ],
+          "properties": {
+            "cap_field": {
+              "const": "instantiation_time_limit"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cap_field"
+          ],
+          "properties": {
+            "cap_field": {
+              "const": "serialization_bytes_limit"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cap_field"
+          ],
+          "properties": {
+            "cap_field": {
+              "const": "max_nesting_depth"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

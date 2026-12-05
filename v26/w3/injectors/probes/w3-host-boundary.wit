@@ -1,0 +1,8 @@
+// v26 W3 test-only host-boundary component contract (spike only).
+// The import name and shape are frozen exactly; this does not open production imports.
+package w3:probe@0.1.0;
+
+world host-boundary {
+  import trigger-error: func();
+  export step: func(input: list<u8>) -> list<u8>;
+}

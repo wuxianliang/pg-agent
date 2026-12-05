@@ -1,0 +1,70 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "cancel_contract": {
+    "never_swallowable_as_typed_outcome": true,
+    "priority_over_budget_classification": true,
+    "sqlstate": "57014",
+    "w3_evidence_status": "spike_green_for_explicit_cancel_and_statement_timeout; deterministic_overlap_remains_preauthorized_missing"
+  },
+  "forbidden_dependencies": [
+    "hard_wall_clock_guarantee",
+    "production_epoch_enablement",
+    "production_host_import_or_capability_or_resource_transfer",
+    "production_memory_rss_threshold",
+    "native_heap_real_exhaustion",
+    "nested_reentry_or_threaded_fibers",
+    "fatal_crash_recovery",
+    "multi_backend_or_platform_soak_matrix",
+    "deterministic_cancel_fuel_epoch_overlap_construction",
+    "timeout_interrupt_source_machine_distinction",
+    "production_sqlstate_typed_error_metadata_mapping"
+  ],
+  "fresh_instance_required_after": [
+    "guest_trap",
+    "budget_exhausted",
+    "outer_abort"
+  ],
+  "gate_result": "pass_green_spike_only",
+  "handoff_generation": "generated_by_authoritative_gate_run_checks",
+  "preauthorized_missing": [
+    "W3-MISS-01",
+    "W3-MISS-02",
+    "W3-MISS-03",
+    "W3-MISS-04",
+    "W3-MISS-05",
+    "W3-MISS-06",
+    "W3-MISS-07",
+    "W3-MISS-08",
+    "W3-MISS-09",
+    "W3-MISS-11"
+  ],
+  "run_id": "w3-20261205T065602Z-7313x989000",
+  "schema_version": "w3-to-w7-v1",
+  "summary_sha256": "7d8b424d28ac360042998046a941685fe88c2b57c530364aeab8e5707e19ea6e",
+  "supported_spike_invariants": [
+    "zero_import_echo_control_success_control",
+    "guest_trap_typed_guest_trap_no_output_fresh_store_instance_and_four_dimensional_survival",
+    "protected_test_only_host_pg_error_preserves_source_sqlstate_rolls_back_internal_subtransaction_and_types_host_sql_error",
+    "outer_pg_error_raw_sqlstate_reaches_client_after_cleanup_never_typed_and_leaves_zero_authorized_residue",
+    "explicit_pg_cancel_during_guest_spin_reaches_client_as_sqlstate_57014_not_typed_no_guest_output_after_cancel_and_survives",
+    "statement_timeout_during_guest_spin_reaches_client_as_sqlstate_57014_not_typed_within_controlled_spike_window_and_survives",
+    "fuel_exhaustion_types_budget_exhausted_records_measurement_requires_fresh_instance_and_survives",
+    "missing_or_nonfinite_fuel_and_invalid_or_nonfinite_deadline_fail_closed_before_guest_entry",
+    "guest_memory_table_input_output_and_serialization_caps_fail_closed_at_correct_spike_stage_as_budget_exhausted",
+    "compile_and_instantiation_cap_mechanisms_fail_closed_at_correct_stage_without_blocking_backend_but_deterministic_timeout_construction_remains_missing",
+    "test_only_host_sql_time_row_and_byte_caps_fail_closed_at_host_sql_stage_as_budget_exhausted",
+    "scratch_backend_rss_observation_and_cross_iteration_trend_report_present_without_production_threshold"
+  ],
+  "usable_zero_import_success_control": {
+    "abi_version": "w3-pgagent-fiber-step-v1",
+    "artifact_digest": "700037e46f599c294c7c3b069debc1d69bdce63a872f604aef4b2b93ca1cce62",
+    "input_hash_or_spike_preimage_ref": "sha256:38d7ac4c92af37c351d85dd9e75afaa23f7641fb01bb405fd7e7fc8733621179; spike preimage ascii:w3-warmup"
+  },
+  "wall_clock_contract": {
+    "fuel_mandatory": true,
+    "hard_wall_clock_guarantee": false,
+    "production_epoch_enablement_approved": false,
+    "strength": "coarse_nondeterministic_best_effort_epoch_interruption",
+    "w3_evidence_status": "spike_green_for_invalid_deadline_fail_closed_and_coarse_epoch_placeholder_only"
+  }
+}

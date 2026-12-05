@@ -1,0 +1,1442 @@
+{
+  "artifact": {
+    "abi_version": "w3-pgagent-fiber-step-v1",
+    "artifact_digest": "700037e46f599c294c7c3b069debc1d69bdce63a872f604aef4b2b93ca1cce62",
+    "component_sha256": "700037e46f599c294c7c3b069debc1d69bdce63a872f604aef4b2b93ca1cce62",
+    "spike_only": true
+  },
+  "attempt_kind": "valid",
+  "authorization_boundary": "spike_only_not_production",
+  "budget": {
+    "actual_measurements": {},
+    "armed_fuel": 1000000,
+    "declared_context": {
+      "compile_time_limit": 10000000,
+      "fuel_limit": 1000000,
+      "guest_memory_limit": 4194304,
+      "host_sql_bytes_limit": 4194304,
+      "host_sql_row_limit": 1024,
+      "host_sql_time_limit": 5000000,
+      "input_bytes_limit": 4096,
+      "instantiation_time_limit": 5000000,
+      "max_nesting_depth": 0,
+      "output_bytes_limit": 4096,
+      "serialization_bytes_limit": 1000000,
+      "table_limit": 1024,
+      "wall_clock_deadline": "not-a-timestamp"
+    },
+    "fail_closed": true,
+    "finite_deadline": "not-a-timestamp",
+    "first_failing_stage": "admission",
+    "floor_tick_budget": {
+      "coarse_spike_only": true,
+      "deadline_ticks": 250,
+      "ticker_interval_ms": 2
+    }
+  },
+  "case_id": "W3-04C",
+  "cells": [
+    {
+      "cell_id": "executor_surface_available",
+      "expected": "required SQL surface available",
+      "observed": "available",
+      "reason": "surface inspection",
+      "state": "pass"
+    },
+    {
+      "cell_id": "deadline_floor_tick_accounting",
+      "expected": "invalid deadline is rejected before tick accounting; finite coarse spike deadline records tick facts",
+      "observed": {
+        "construct": "invalid_finite_deadline",
+        "deadline": "not-a-timestamp",
+        "epoch_events": [],
+        "invalid_rejected_before_tick_accounting": true
+      },
+      "reason": "spike coarse epoch accounting; not hard wall-clock",
+      "state": "pass"
+    },
+    {
+      "cell_id": "invalid_deadline_fail_closed",
+      "expected": "invalid finite/nonfinite deadline rejected fail-closed; hard-encoding probe documents are accounted with the sibling invalid-construct evidence",
+      "observed": {
+        "case_invalid_constructs": [
+          "invalid_finite_deadline",
+          "nonfinite_deadline"
+        ],
+        "failure_class": "invalid_budget_context",
+        "sqlstate": null,
+        "status": "admission_error"
+      },
+      "reason": "deadline validation",
+      "state": "pass"
+    },
+    {
+      "cell_id": "hard_wall_clock_request_rejected",
+      "expected": "case-specific machine observation required by the W3 plan",
+      "observed": "not observed",
+      "preauthorized_missing_id": "W3-MISS-05",
+      "reason": "frozen budget_context has no machine encoding for a hard-wall-clock request; there is nothing valid to reject as hard-vs-coarse in the spike executor; preauthorized by plan §13 as W3-MISS-05",
+      "state": "missing"
+    },
+    {
+      "cell_id": "no_guest_entry_for_invalid_deadline",
+      "expected": "invalid deadline never enters guest; hard-encoding probe documents are accounted with sibling invalid-construct evidence",
+      "observed": {
+        "case_invalid_constructs": [
+          "invalid_finite_deadline",
+          "nonfinite_deadline"
+        ],
+        "events": [
+          "admission_begin",
+          "classification"
+        ],
+        "guest_entered": false
+      },
+      "reason": "no guest entry",
+      "state": "pass"
+    },
+    {
+      "cell_id": "production_epoch_enablement",
+      "expected": "case-specific machine observation required by the W3 plan",
+      "observed": "not observed",
+      "preauthorized_missing_id": "W3-MISS-08",
+      "reason": "backend-local spike ticker evidence does not authorize production epoch enablement; preauthorized by plan §13 as W3-MISS-08",
+      "state": "missing"
+    }
+  ],
+  "classification": {
+    "cancel_precedence_applied": false,
+    "f5_rethrown_or_transaction_failed": false,
+    "guest_output_after_cancel_observed": false,
+    "outer_sqlstate": null,
+    "parent_swallowable": null,
+    "typed_error": null
+  },
+  "construct": "invalid_finite_deadline",
+  "elapsed_ms": 0.1299580035265535,
+  "environment": {
+    "arch": "arm64",
+    "epoch_enabled": false,
+    "offline_env": {
+      "CARGO_NET_OFFLINE": "true",
+      "RUSTUP_AUTO_INSTALL": "0",
+      "UV_OFFLINE": "1",
+      "UV_PYTHON_DOWNLOADS": "never"
+    },
+    "os": "Darwin",
+    "postgres_version": "PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+    "python": "3.12.11",
+    "wasmtime_version": "not_observed_in_wi1"
+  },
+  "events": [
+    {
+      "artifact_digest": "700037e46f599c294c7c3b069debc1d69bdce63a872f604aef4b2b93ca1cce62",
+      "at_unix_ms": 1796453518556,
+      "attempt": 702,
+      "backend_pid": 96682,
+      "details": {},
+      "event": "admission_begin",
+      "event_seq": 5854,
+      "execution_id": "00000000-0000-0000-0000-000000000400",
+      "instance_id": null,
+      "stage": "admission",
+      "step_label": "w3-04c-invalid_finite_deadline-702",
+      "store_id": null
+    },
+    {
+      "artifact_digest": "700037e46f599c294c7c3b069debc1d69bdce63a872f604aef4b2b93ca1cce62",
+      "at_unix_ms": 1796453518556,
+      "attempt": 702,
+      "backend_pid": 96682,
+      "details": {
+        "failure_class": "invalid_budget_context",
+        "message": "wall_clock_deadline must be a finite ISO/timestamptz-shaped timestamp string"
+      },
+      "event": "classification",
+      "event_seq": 5855,
+      "execution_id": "00000000-0000-0000-0000-000000000400",
+      "instance_id": null,
+      "stage": "admission",
+      "step_label": "w3-04c-invalid_finite_deadline-702",
+      "store_id": null
+    }
+  ],
+  "executor_result_status": "admission_error",
+  "fault_spec_digest": "e9e751983fa1cef5b0468184af13a1369c5fcb99a39cd09b5fab4cb96d116a03",
+  "four_dimensional_survival": {
+    "connection": {
+      "reason": "not required by this budget case",
+      "state": "not_applicable"
+    },
+    "next_request": {
+      "probe": {
+        "select_one": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.021,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['1']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "returned_one": true,
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "success_control_execute_step": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 2.274,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['{\"events\": [{\"event\": \"admission_begin\", \"stage\": \"admission\", \"attempt\": 2, \"details\": {}, \"store_id\": null, \"event_seq\": 5856, \"at_unix_ms\": 1796453518561, \"step_label\": \"next-request-echo-control\", \"backend_pid\": 96682, \"instance_id\": null, \"execution_id\": \"00000000-0000-0000-0000-000000000000\", \"artifact_digest\": \"700037e46f599c294c7c3b069debc1d69bdce63a872f604aef4b2b93ca1cce62\"}, {\"event\":",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        }
+      },
+      "state": "pass"
+    },
+    "process": {
+      "reason": "not required by this budget case",
+      "state": "not_applicable"
+    },
+    "residue": {
+      "state": "pass"
+    }
+  },
+  "injection": {
+    "armed_at_event_seq": 0,
+    "binding": "echo-control:invalid_finite_deadline",
+    "hit_confirmed": true,
+    "hit_evidence_event_seq": [
+      5855
+    ],
+    "invalid_reason": null,
+    "kind": "budget_cap"
+  },
+  "iteration": 1,
+  "parse_error": null,
+  "pg_deltas": {
+    "effect_delta": [],
+    "receipt_delta": [],
+    "unexpected_rows": []
+  },
+  "run_id": "w3-20261205T065150Z-96589x299000",
+  "samples": {
+    "S_ARMED": {
+      "captured_at": "2026-12-05T06:51:58.563Z",
+      "connection": {
+        "reason": "synchronous budget construct cannot be externally sampled mid-armed-state",
+        "status": "missing"
+      },
+      "harness_monotonic_ns": 66487856406916,
+      "process": {
+        "reason": "synchronous budget construct cannot be externally sampled mid-armed-state",
+        "status": "missing"
+      },
+      "reason": "synchronous budget construct cannot be externally sampled mid-armed-state",
+      "residue": {
+        "reason": "synchronous budget construct cannot be externally sampled mid-armed-state",
+        "status": "missing"
+      },
+      "sample_point": "S_ARMED",
+      "status": "missing"
+    },
+    "S_DURING": [],
+    "S_FINAL": {
+      "captured_at": "2026-12-05T06:51:59.135Z",
+      "connection": {
+        "automatic_reconnect_used": false,
+        "observer_application_name": "w3-observer",
+        "observer_connection_status": 0,
+        "observer_libpq_backend_pid": 96683,
+        "observer_transaction_status": "PQTRANS_IDLE",
+        "target_application_name": "w3-target",
+        "target_backend_pid": 96682,
+        "target_backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.042,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "target_connection_status": 0,
+        "target_libpq_backend_pid": 96682,
+        "target_transaction_status": "PQTRANS_IDLE"
+      },
+      "db_clock_query": {
+        "command_status": "SELECT 1",
+        "connection_error_preview": "",
+        "duration_ms": 0.028,
+        "error_preview": "",
+        "result_ok": true,
+        "result_rows_preview": "[['2026-12-05 14:51:59.135328+08']]",
+        "result_status": 2,
+        "result_status_name": "PGRES_TUPLES_OK",
+        "row_count": 1,
+        "sqlstate": ""
+      },
+      "db_clock_timestamp": "2026-12-05 14:51:59.135328+08",
+      "harness_monotonic_ns": 66488428366500,
+      "process": {
+        "activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.214,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:59.135351+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:59.135351+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        },
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.023,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "pid_exists": true,
+        "rss": {
+          "argv": [
+            "ps",
+            "-o",
+            "rss=",
+            "-p",
+            "96682"
+          ],
+          "duration_ms": 3.044,
+          "exit_code": 0,
+          "rss_bytes": 28426240,
+          "status": "observed",
+          "stderr_preview": ""
+        }
+      },
+      "residue": {
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.023,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "executor_internal_state": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.046,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"event_ring\": {\"dropped\": 0, \"capacity\": 4096, \"occupancy\": 0}, \"spike_only\": true, \"backend_pid\": 96683, \"epoch_ticker\": {\"ticks\": 0, \"started\": false, \"spike_only\": true, \"signal_mask_rc\": null}, \"last_store_id\": 0, \"schema_version\": \"w3-debug-internal-state-v1\", \"last_instance_id\": 0, \"active_call_count\": 0, \"interrupt_pending\": false, \"backend_start_token\": 1796453511, \"transaction_nesting",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "schema": "public",
+          "status": "observed",
+          "value": {
+            "active_call_count": 0,
+            "backend_pid": 96683,
+            "backend_start_token": 1796453511,
+            "epoch_ticker": {
+              "signal_mask_rc": null,
+              "spike_only": true,
+              "started": false,
+              "ticks": 0
+            },
+            "event_ring": {
+              "capacity": 4096,
+              "dropped": 0,
+              "occupancy": 0
+            },
+            "interrupt_pending": false,
+            "last_instance_id": 0,
+            "last_store_id": 0,
+            "query_cancel_pending": false,
+            "schema_version": "w3-debug-internal-state-v1",
+            "spike_only": true,
+            "subtransaction_state": "not_observed_in_vertical_slice",
+            "transaction_nesting": "not_observed_in_vertical_slice"
+          }
+        },
+        "pg_locks": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.103,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "pg_stat_activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.228,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:59.138719+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:59.138719+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        }
+      },
+      "sample_point": "S_FINAL"
+    },
+    "S_NEXT": {
+      "captured_at": "2026-12-05T06:51:58.557Z",
+      "connection": {
+        "automatic_reconnect_used": false,
+        "observer_application_name": "w3-observer",
+        "observer_connection_status": 0,
+        "observer_libpq_backend_pid": 96683,
+        "observer_transaction_status": "PQTRANS_IDLE",
+        "target_application_name": "w3-target",
+        "target_backend_pid": 96682,
+        "target_backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.042,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "target_connection_status": 0,
+        "target_libpq_backend_pid": 96682,
+        "target_transaction_status": "PQTRANS_IDLE"
+      },
+      "db_clock_query": {
+        "command_status": "SELECT 1",
+        "connection_error_preview": "",
+        "duration_ms": 0.023,
+        "error_preview": "",
+        "result_ok": true,
+        "result_rows_preview": "[['2026-12-05 14:51:58.55703+08']]",
+        "result_status": 2,
+        "result_status_name": "PGRES_TUPLES_OK",
+        "row_count": 1,
+        "sqlstate": ""
+      },
+      "db_clock_timestamp": "2026-12-05 14:51:58.55703+08",
+      "harness_monotonic_ns": 66487850085416,
+      "process": {
+        "activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.203,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:58.557072+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:58.557072+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        },
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.022,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "pid_exists": true,
+        "rss": {
+          "argv": [
+            "ps",
+            "-o",
+            "rss=",
+            "-p",
+            "96682"
+          ],
+          "duration_ms": 2.903,
+          "exit_code": 0,
+          "rss_bytes": 28164096,
+          "status": "observed",
+          "stderr_preview": ""
+        }
+      },
+      "residue": {
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.024,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "executor_internal_state": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.038,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"event_ring\": {\"dropped\": 0, \"capacity\": 4096, \"occupancy\": 0}, \"spike_only\": true, \"backend_pid\": 96683, \"epoch_ticker\": {\"ticks\": 0, \"started\": false, \"spike_only\": true, \"signal_mask_rc\": null}, \"last_store_id\": 0, \"schema_version\": \"w3-debug-internal-state-v1\", \"last_instance_id\": 0, \"active_call_count\": 0, \"interrupt_pending\": false, \"backend_start_token\": 1796453511, \"transaction_nesting",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "schema": "public",
+          "status": "observed",
+          "value": {
+            "active_call_count": 0,
+            "backend_pid": 96683,
+            "backend_start_token": 1796453511,
+            "epoch_ticker": {
+              "signal_mask_rc": null,
+              "spike_only": true,
+              "started": false,
+              "ticks": 0
+            },
+            "event_ring": {
+              "capacity": 4096,
+              "dropped": 0,
+              "occupancy": 0
+            },
+            "interrupt_pending": false,
+            "last_instance_id": 0,
+            "last_store_id": 0,
+            "query_cancel_pending": false,
+            "schema_version": "w3-debug-internal-state-v1",
+            "spike_only": true,
+            "subtransaction_state": "not_observed_in_vertical_slice",
+            "transaction_nesting": "not_observed_in_vertical_slice"
+          }
+        },
+        "pg_locks": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.101,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "pg_stat_activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.218,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:58.560293+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:58.560293+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        }
+      },
+      "sample_point": "S_POST_ERROR"
+    },
+    "S_POST_ERROR": {
+      "captured_at": "2026-12-05T06:51:58.557Z",
+      "connection": {
+        "automatic_reconnect_used": false,
+        "observer_application_name": "w3-observer",
+        "observer_connection_status": 0,
+        "observer_libpq_backend_pid": 96683,
+        "observer_transaction_status": "PQTRANS_IDLE",
+        "target_application_name": "w3-target",
+        "target_backend_pid": 96682,
+        "target_backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.042,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "target_connection_status": 0,
+        "target_libpq_backend_pid": 96682,
+        "target_transaction_status": "PQTRANS_IDLE"
+      },
+      "db_clock_query": {
+        "command_status": "SELECT 1",
+        "connection_error_preview": "",
+        "duration_ms": 0.023,
+        "error_preview": "",
+        "result_ok": true,
+        "result_rows_preview": "[['2026-12-05 14:51:58.55703+08']]",
+        "result_status": 2,
+        "result_status_name": "PGRES_TUPLES_OK",
+        "row_count": 1,
+        "sqlstate": ""
+      },
+      "db_clock_timestamp": "2026-12-05 14:51:58.55703+08",
+      "harness_monotonic_ns": 66487850085416,
+      "process": {
+        "activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.203,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:58.557072+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:58.557072+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        },
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.022,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "pid_exists": true,
+        "rss": {
+          "argv": [
+            "ps",
+            "-o",
+            "rss=",
+            "-p",
+            "96682"
+          ],
+          "duration_ms": 2.903,
+          "exit_code": 0,
+          "rss_bytes": 28164096,
+          "status": "observed",
+          "stderr_preview": ""
+        }
+      },
+      "residue": {
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.024,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "executor_internal_state": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.038,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"event_ring\": {\"dropped\": 0, \"capacity\": 4096, \"occupancy\": 0}, \"spike_only\": true, \"backend_pid\": 96683, \"epoch_ticker\": {\"ticks\": 0, \"started\": false, \"spike_only\": true, \"signal_mask_rc\": null}, \"last_store_id\": 0, \"schema_version\": \"w3-debug-internal-state-v1\", \"last_instance_id\": 0, \"active_call_count\": 0, \"interrupt_pending\": false, \"backend_start_token\": 1796453511, \"transaction_nesting",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "schema": "public",
+          "status": "observed",
+          "value": {
+            "active_call_count": 0,
+            "backend_pid": 96683,
+            "backend_start_token": 1796453511,
+            "epoch_ticker": {
+              "signal_mask_rc": null,
+              "spike_only": true,
+              "started": false,
+              "ticks": 0
+            },
+            "event_ring": {
+              "capacity": 4096,
+              "dropped": 0,
+              "occupancy": 0
+            },
+            "interrupt_pending": false,
+            "last_instance_id": 0,
+            "last_store_id": 0,
+            "query_cancel_pending": false,
+            "schema_version": "w3-debug-internal-state-v1",
+            "spike_only": true,
+            "subtransaction_state": "not_observed_in_vertical_slice",
+            "transaction_nesting": "not_observed_in_vertical_slice"
+          }
+        },
+        "pg_locks": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.101,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "pg_stat_activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.218,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:58.560293+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:58.560293+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        }
+      },
+      "sample_point": "S_POST_ERROR"
+    },
+    "S_POST_RECOVERY": {
+      "captured_at": "2026-12-05T06:51:58.557Z",
+      "connection": {
+        "automatic_reconnect_used": false,
+        "observer_application_name": "w3-observer",
+        "observer_connection_status": 0,
+        "observer_libpq_backend_pid": 96683,
+        "observer_transaction_status": "PQTRANS_IDLE",
+        "target_application_name": "w3-target",
+        "target_backend_pid": 96682,
+        "target_backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.042,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "target_connection_status": 0,
+        "target_libpq_backend_pid": 96682,
+        "target_transaction_status": "PQTRANS_IDLE"
+      },
+      "db_clock_query": {
+        "command_status": "SELECT 1",
+        "connection_error_preview": "",
+        "duration_ms": 0.023,
+        "error_preview": "",
+        "result_ok": true,
+        "result_rows_preview": "[['2026-12-05 14:51:58.55703+08']]",
+        "result_status": 2,
+        "result_status_name": "PGRES_TUPLES_OK",
+        "row_count": 1,
+        "sqlstate": ""
+      },
+      "db_clock_timestamp": "2026-12-05 14:51:58.55703+08",
+      "harness_monotonic_ns": 66487850085416,
+      "process": {
+        "activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.203,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:58.557072+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:58.557072+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        },
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.022,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "pid_exists": true,
+        "rss": {
+          "argv": [
+            "ps",
+            "-o",
+            "rss=",
+            "-p",
+            "96682"
+          ],
+          "duration_ms": 2.903,
+          "exit_code": 0,
+          "rss_bytes": 28164096,
+          "status": "observed",
+          "stderr_preview": ""
+        }
+      },
+      "residue": {
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.024,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "executor_internal_state": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.038,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"event_ring\": {\"dropped\": 0, \"capacity\": 4096, \"occupancy\": 0}, \"spike_only\": true, \"backend_pid\": 96683, \"epoch_ticker\": {\"ticks\": 0, \"started\": false, \"spike_only\": true, \"signal_mask_rc\": null}, \"last_store_id\": 0, \"schema_version\": \"w3-debug-internal-state-v1\", \"last_instance_id\": 0, \"active_call_count\": 0, \"interrupt_pending\": false, \"backend_start_token\": 1796453511, \"transaction_nesting",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "schema": "public",
+          "status": "observed",
+          "value": {
+            "active_call_count": 0,
+            "backend_pid": 96683,
+            "backend_start_token": 1796453511,
+            "epoch_ticker": {
+              "signal_mask_rc": null,
+              "spike_only": true,
+              "started": false,
+              "ticks": 0
+            },
+            "event_ring": {
+              "capacity": 4096,
+              "dropped": 0,
+              "occupancy": 0
+            },
+            "interrupt_pending": false,
+            "last_instance_id": 0,
+            "last_store_id": 0,
+            "query_cancel_pending": false,
+            "schema_version": "w3-debug-internal-state-v1",
+            "spike_only": true,
+            "subtransaction_state": "not_observed_in_vertical_slice",
+            "transaction_nesting": "not_observed_in_vertical_slice"
+          }
+        },
+        "pg_locks": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.101,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "pg_stat_activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.218,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:58.560293+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:58.560293+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        }
+      },
+      "sample_point": "S_POST_ERROR"
+    },
+    "S_PRE": {
+      "captured_at": "2026-12-05T06:51:58.553Z",
+      "connection": {
+        "automatic_reconnect_used": false,
+        "observer_application_name": "w3-observer",
+        "observer_connection_status": 0,
+        "observer_libpq_backend_pid": 96683,
+        "observer_transaction_status": "PQTRANS_IDLE",
+        "target_application_name": "w3-target",
+        "target_backend_pid": 96682,
+        "target_backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.041,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "target_connection_status": 0,
+        "target_libpq_backend_pid": 96682,
+        "target_transaction_status": "PQTRANS_IDLE"
+      },
+      "db_clock_query": {
+        "command_status": "SELECT 1",
+        "connection_error_preview": "",
+        "duration_ms": 0.028,
+        "error_preview": "",
+        "result_ok": true,
+        "result_rows_preview": "[['2026-12-05 14:51:58.55308+08']]",
+        "result_status": 2,
+        "result_status_name": "PGRES_TUPLES_OK",
+        "row_count": 1,
+        "sqlstate": ""
+      },
+      "db_clock_timestamp": "2026-12-05 14:51:58.55308+08",
+      "harness_monotonic_ns": 66487846115958,
+      "process": {
+        "activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.203,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:58.553104+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:58.553104+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        },
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.026,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "pid_exists": true,
+        "rss": {
+          "argv": [
+            "ps",
+            "-o",
+            "rss=",
+            "-p",
+            "96682"
+          ],
+          "duration_ms": 2.901,
+          "exit_code": 0,
+          "rss_bytes": 28164096,
+          "status": "observed",
+          "stderr_preview": ""
+        }
+      },
+      "residue": {
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.023,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "executor_internal_state": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.038,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"event_ring\": {\"dropped\": 0, \"capacity\": 4096, \"occupancy\": 0}, \"spike_only\": true, \"backend_pid\": 96683, \"epoch_ticker\": {\"ticks\": 0, \"started\": false, \"spike_only\": true, \"signal_mask_rc\": null}, \"last_store_id\": 0, \"schema_version\": \"w3-debug-internal-state-v1\", \"last_instance_id\": 0, \"active_call_count\": 0, \"interrupt_pending\": false, \"backend_start_token\": 1796453511, \"transaction_nesting",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "schema": "public",
+          "status": "observed",
+          "value": {
+            "active_call_count": 0,
+            "backend_pid": 96683,
+            "backend_start_token": 1796453511,
+            "epoch_ticker": {
+              "signal_mask_rc": null,
+              "spike_only": true,
+              "started": false,
+              "ticks": 0
+            },
+            "event_ring": {
+              "capacity": 4096,
+              "dropped": 0,
+              "occupancy": 0
+            },
+            "interrupt_pending": false,
+            "last_instance_id": 0,
+            "last_store_id": 0,
+            "query_cancel_pending": false,
+            "schema_version": "w3-debug-internal-state-v1",
+            "spike_only": true,
+            "subtransaction_state": "not_observed_in_vertical_slice",
+            "transaction_nesting": "not_observed_in_vertical_slice"
+          }
+        },
+        "pg_locks": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.102,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "pg_stat_activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.233,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:58.556316+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:58.556316+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        }
+      },
+      "sample_point": "S_PRE"
+    },
+    "S_WARM": {
+      "captured_at": "2026-12-05T06:51:51.829Z",
+      "connection": {
+        "automatic_reconnect_used": false,
+        "observer_application_name": "w3-observer",
+        "observer_connection_status": 0,
+        "observer_libpq_backend_pid": 96683,
+        "observer_transaction_status": "PQTRANS_IDLE",
+        "target_application_name": "w3-target",
+        "target_backend_pid": 96682,
+        "target_backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.057,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "target_connection_status": 0,
+        "target_libpq_backend_pid": 96682,
+        "target_transaction_status": "PQTRANS_IDLE"
+      },
+      "db_clock_query": {
+        "command_status": "SELECT 1",
+        "connection_error_preview": "",
+        "duration_ms": 0.074,
+        "error_preview": "",
+        "result_ok": true,
+        "result_rows_preview": "[['2026-12-05 14:51:51.829886+08']]",
+        "result_status": 2,
+        "result_status_name": "PGRES_TUPLES_OK",
+        "row_count": 1,
+        "sqlstate": ""
+      },
+      "db_clock_timestamp": "2026-12-05 14:51:51.829886+08",
+      "harness_monotonic_ns": 66481122919666,
+      "interpretation": "post-success-control warmup sample",
+      "process": {
+        "activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.599,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:51.82993+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:51.82993+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        },
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.024,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "pid_exists": true,
+        "rss": {
+          "argv": [
+            "ps",
+            "-o",
+            "rss=",
+            "-p",
+            "96682"
+          ],
+          "duration_ms": 3.726,
+          "exit_code": 0,
+          "rss_bytes": 27230208,
+          "status": "observed",
+          "stderr_preview": ""
+        }
+      },
+      "residue": {
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.028,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "executor_internal_state": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.967,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"event_ring\": {\"dropped\": 0, \"capacity\": 4096, \"occupancy\": 0}, \"spike_only\": true, \"backend_pid\": 96683, \"epoch_ticker\": {\"ticks\": 0, \"started\": false, \"spike_only\": true, \"signal_mask_rc\": null}, \"last_store_id\": 0, \"schema_version\": \"w3-debug-internal-state-v1\", \"last_instance_id\": 0, \"active_call_count\": 0, \"interrupt_pending\": false, \"backend_start_token\": 1796453511, \"transaction_nesting",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "schema": "public",
+          "status": "observed",
+          "value": {
+            "active_call_count": 0,
+            "backend_pid": 96683,
+            "backend_start_token": 1796453511,
+            "epoch_ticker": {
+              "signal_mask_rc": null,
+              "spike_only": true,
+              "started": false,
+              "ticks": 0
+            },
+            "event_ring": {
+              "capacity": 4096,
+              "dropped": 0,
+              "occupancy": 0
+            },
+            "interrupt_pending": false,
+            "last_instance_id": 0,
+            "last_store_id": 0,
+            "query_cancel_pending": false,
+            "schema_version": "w3-debug-internal-state-v1",
+            "spike_only": true,
+            "subtransaction_state": "not_observed_in_vertical_slice",
+            "transaction_nesting": "not_observed_in_vertical_slice"
+          }
+        },
+        "pg_locks": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.401,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "pg_stat_activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.283,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:51.834413+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:51.834413+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        }
+      },
+      "sample_point": "S_WARM",
+      "warmup_executed": true,
+      "wi1_scaffold_only": false
+    }
+  },
+  "schema_version": "w3-evidence-v1",
+  "vector": "budget_cap"
+}

@@ -1,0 +1,6688 @@
+{
+  "artifact": {
+    "abi_version": "w3-pgagent-fiber-step-v1",
+    "artifact_digest": "700037e46f599c294c7c3b069debc1d69bdce63a872f604aef4b2b93ca1cce62",
+    "component_sha256": "700037e46f599c294c7c3b069debc1d69bdce63a872f604aef4b2b93ca1cce62",
+    "spike_only": true
+  },
+  "attempt_kind": "valid",
+  "authorization_boundary": "spike_only_not_production",
+  "budget": {
+    "actual_measurements": {
+      "rss_trend": {
+        "delta_rss_bytes": 1196032,
+        "final_rss_basis": "latest captured iteration sample; post-close final sample is attached separately in samples.S_FINAL",
+        "final_rss_bytes": 28426240,
+        "interpretation": "observational scratch-backend RSS only; no leak or production-threshold conclusion",
+        "max_rss_bytes": 28426240,
+        "min_rss_bytes": 27230208,
+        "sample_count": 1005,
+        "warm_rss_bytes": 27230208
+      }
+    },
+    "armed_fuel": null,
+    "declared_context": {},
+    "fail_closed": false,
+    "finite_deadline": null,
+    "first_failing_stage": null,
+    "floor_tick_budget": null
+  },
+  "case_id": "W3-05",
+  "cells": [
+    {
+      "cell_id": "warm_baseline_captured",
+      "expected": "S_WARM backend RSS baseline captured",
+      "observed": {
+        "warm_rss_bytes": 27230208
+      },
+      "reason": "warm baseline",
+      "state": "pass"
+    },
+    {
+      "cell_id": "iteration_memory_rss_samples_present",
+      "expected": "per-iteration backend RSS samples captured",
+      "observed": {
+        "first_points": [
+          {
+            "case_id": "W3-01",
+            "iteration": 0,
+            "rss_bytes": 27230208,
+            "sample_point": "S_WARM"
+          },
+          {
+            "case_id": "W3-01",
+            "iteration": 0,
+            "rss_bytes": 27230208,
+            "sample_point": "S_PRE"
+          },
+          {
+            "case_id": "W3-01",
+            "iteration": 0,
+            "rss_bytes": 27328512,
+            "sample_point": "S_POST_ERROR"
+          }
+        ],
+        "sample_count": 1005
+      },
+      "reason": "RSS samples present",
+      "state": "pass"
+    },
+    {
+      "cell_id": "cross_iteration_trend_report_present",
+      "expected": "cross-iteration min/max/delta trend report present",
+      "observed": {
+        "delta_rss_bytes": 1196032,
+        "final_rss_basis": "latest captured iteration sample; post-close final sample is attached separately in samples.S_FINAL",
+        "final_rss_bytes": 28426240,
+        "interpretation": "observational scratch-backend RSS only; no leak or production-threshold conclusion",
+        "max_rss_bytes": 28426240,
+        "min_rss_bytes": 27230208,
+        "sample_count": 1005,
+        "warm_rss_bytes": 27230208
+      },
+      "reason": "trend report present",
+      "state": "pass"
+    },
+    {
+      "cell_id": "production_memory_rss_threshold",
+      "expected": "case-specific machine observation required by the W3 plan",
+      "observed": "not observed",
+      "preauthorized_missing_id": "W3-MISS-02",
+      "reason": "RSS observations are PostgreSQL backend process RSS in a scratch cluster; Wasmtime linear memory/native allocator attribution and production thresholds are not established by this spike surface. Preauthorized by plan §13 as W3-MISS-02.",
+      "state": "missing"
+    },
+    {
+      "cell_id": "native_heap_real_exhaustion",
+      "expected": "case-specific machine observation required by the W3 plan",
+      "observed": "not observed",
+      "preauthorized_missing_id": "W3-MISS-11",
+      "reason": "the spike does not construct real native heap exhaustion; process RSS is observed only and no allocator-level exhaustion injection exists. Preauthorized by plan §13 as W3-MISS-11.",
+      "state": "missing"
+    }
+  ],
+  "classification": {
+    "cancel_precedence_applied": false,
+    "f5_rethrown_or_transaction_failed": false,
+    "guest_output_after_cancel_observed": false,
+    "outer_sqlstate": null,
+    "parent_swallowable": null,
+    "typed_error": null
+  },
+  "construct": null,
+  "environment": {
+    "arch": "arm64",
+    "epoch_enabled": false,
+    "offline_env": {
+      "CARGO_NET_OFFLINE": "true",
+      "RUSTUP_AUTO_INSTALL": "0",
+      "UV_OFFLINE": "1",
+      "UV_PYTHON_DOWNLOADS": "never"
+    },
+    "os": "Darwin",
+    "postgres_version": "PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+    "python": "3.12.11",
+    "wasmtime_version": "not_observed_in_wi1"
+  },
+  "events": [],
+  "fault_spec_digest": "15749673cca60cd4a83241ffada52ae44a8f8ead6677e4ff6d7f647c525960ee",
+  "four_dimensional_survival": {
+    "connection": {
+      "state": "not_applicable"
+    },
+    "next_request": {
+      "state": "not_applicable"
+    },
+    "process": {
+      "state": "pass"
+    },
+    "residue": {
+      "state": "not_applicable"
+    }
+  },
+  "injection": {
+    "armed_at_event_seq": 0,
+    "binding": "rss-observation-only",
+    "hit_confirmed": true,
+    "hit_evidence_event_seq": [],
+    "invalid_reason": null,
+    "kind": "none"
+  },
+  "iteration": 0,
+  "pg_deltas": {
+    "effect_delta": [],
+    "receipt_delta": [],
+    "unexpected_rows": []
+  },
+  "rss_points": [
+    {
+      "case_id": "W3-01",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 0,
+      "rss_bytes": 27328512,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 0,
+      "rss_bytes": 27328512,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 0,
+      "rss_bytes": 27344896,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 1,
+      "rss_bytes": 27344896,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 1,
+      "rss_bytes": 27361280,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 1,
+      "rss_bytes": 27361280,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 1,
+      "rss_bytes": 27377664,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 2,
+      "rss_bytes": 27377664,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 2,
+      "rss_bytes": 27377664,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 2,
+      "rss_bytes": 27377664,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 2,
+      "rss_bytes": 27394048,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 3,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 3,
+      "rss_bytes": 27394048,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 3,
+      "rss_bytes": 27410432,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 3,
+      "rss_bytes": 27410432,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 3,
+      "rss_bytes": 27410432,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 4,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 4,
+      "rss_bytes": 27410432,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 4,
+      "rss_bytes": 27426816,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 4,
+      "rss_bytes": 27426816,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 4,
+      "rss_bytes": 27426816,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 5,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 5,
+      "rss_bytes": 27426816,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 5,
+      "rss_bytes": 27459584,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 5,
+      "rss_bytes": 27459584,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 5,
+      "rss_bytes": 27459584,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 6,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 6,
+      "rss_bytes": 27459584,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 6,
+      "rss_bytes": 27459584,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 6,
+      "rss_bytes": 27459584,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 6,
+      "rss_bytes": 27459584,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 7,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 7,
+      "rss_bytes": 27459584,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 7,
+      "rss_bytes": 27459584,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 7,
+      "rss_bytes": 27459584,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 7,
+      "rss_bytes": 27459584,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 8,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 8,
+      "rss_bytes": 27459584,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 8,
+      "rss_bytes": 27459584,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 8,
+      "rss_bytes": 27459584,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 8,
+      "rss_bytes": 27459584,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 9,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 9,
+      "rss_bytes": 27459584,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 9,
+      "rss_bytes": 27459584,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 9,
+      "rss_bytes": 27459584,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 9,
+      "rss_bytes": 27475968,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 10,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 10,
+      "rss_bytes": 27475968,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 10,
+      "rss_bytes": 27475968,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 10,
+      "rss_bytes": 27475968,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 10,
+      "rss_bytes": 27492352,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 11,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 11,
+      "rss_bytes": 27492352,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 11,
+      "rss_bytes": 27492352,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 11,
+      "rss_bytes": 27492352,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 11,
+      "rss_bytes": 27492352,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 12,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 12,
+      "rss_bytes": 27492352,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 12,
+      "rss_bytes": 27492352,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 12,
+      "rss_bytes": 27492352,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 12,
+      "rss_bytes": 27492352,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 13,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 13,
+      "rss_bytes": 27492352,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 13,
+      "rss_bytes": 27508736,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 13,
+      "rss_bytes": 27508736,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 13,
+      "rss_bytes": 27508736,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 14,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 14,
+      "rss_bytes": 27508736,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 14,
+      "rss_bytes": 27508736,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 14,
+      "rss_bytes": 27508736,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 14,
+      "rss_bytes": 27508736,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 15,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 15,
+      "rss_bytes": 27508736,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 15,
+      "rss_bytes": 27508736,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 15,
+      "rss_bytes": 27508736,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 15,
+      "rss_bytes": 27508736,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 16,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 16,
+      "rss_bytes": 27508736,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 16,
+      "rss_bytes": 27508736,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 16,
+      "rss_bytes": 27508736,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 16,
+      "rss_bytes": 27525120,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 17,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 17,
+      "rss_bytes": 27525120,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 17,
+      "rss_bytes": 27525120,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 17,
+      "rss_bytes": 27525120,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 17,
+      "rss_bytes": 27525120,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 18,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 18,
+      "rss_bytes": 27525120,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 18,
+      "rss_bytes": 27525120,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 18,
+      "rss_bytes": 27525120,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 18,
+      "rss_bytes": 27525120,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 19,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 19,
+      "rss_bytes": 27525120,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 19,
+      "rss_bytes": 27525120,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 19,
+      "rss_bytes": 27525120,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 19,
+      "rss_bytes": 27525120,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 20,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 20,
+      "rss_bytes": 27525120,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 20,
+      "rss_bytes": 27525120,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 20,
+      "rss_bytes": 27525120,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 20,
+      "rss_bytes": 27525120,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 21,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 21,
+      "rss_bytes": 27525120,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 21,
+      "rss_bytes": 27525120,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 21,
+      "rss_bytes": 27525120,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 21,
+      "rss_bytes": 27525120,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 22,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 22,
+      "rss_bytes": 27525120,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 22,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 22,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 22,
+      "rss_bytes": 27541504,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 23,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 23,
+      "rss_bytes": 27541504,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 23,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 23,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 23,
+      "rss_bytes": 27541504,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 24,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 24,
+      "rss_bytes": 27541504,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 24,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 24,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 24,
+      "rss_bytes": 27541504,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 25,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 25,
+      "rss_bytes": 27541504,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 25,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 25,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 25,
+      "rss_bytes": 27541504,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 26,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 26,
+      "rss_bytes": 27541504,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 26,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 26,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 26,
+      "rss_bytes": 27541504,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 27,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 27,
+      "rss_bytes": 27541504,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 27,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 27,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 27,
+      "rss_bytes": 27541504,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 28,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 28,
+      "rss_bytes": 27541504,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 28,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 28,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 28,
+      "rss_bytes": 27541504,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 29,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 29,
+      "rss_bytes": 27541504,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 29,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 29,
+      "rss_bytes": 27541504,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-01",
+      "iteration": 29,
+      "rss_bytes": 27541504,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 0,
+      "rss_bytes": 27557888,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 0,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 0,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 0,
+      "rss_bytes": 27885568,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 1,
+      "rss_bytes": 27885568,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 1,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 1,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 1,
+      "rss_bytes": 27885568,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 2,
+      "rss_bytes": 27885568,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 2,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 2,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 2,
+      "rss_bytes": 27885568,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 3,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 3,
+      "rss_bytes": 27885568,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 3,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 3,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 3,
+      "rss_bytes": 27885568,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 4,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 4,
+      "rss_bytes": 27885568,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 4,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 4,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 4,
+      "rss_bytes": 27885568,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 5,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 5,
+      "rss_bytes": 27885568,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 5,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 5,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 5,
+      "rss_bytes": 27885568,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 6,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 6,
+      "rss_bytes": 27885568,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 6,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 6,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 6,
+      "rss_bytes": 27885568,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 7,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 7,
+      "rss_bytes": 27885568,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 7,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 7,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 7,
+      "rss_bytes": 27885568,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 8,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 8,
+      "rss_bytes": 27885568,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 8,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 8,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 8,
+      "rss_bytes": 27885568,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 9,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 9,
+      "rss_bytes": 27885568,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 9,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 9,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 9,
+      "rss_bytes": 27885568,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 10,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 10,
+      "rss_bytes": 27885568,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 10,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 10,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 10,
+      "rss_bytes": 27885568,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 11,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 11,
+      "rss_bytes": 27885568,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 11,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 11,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 11,
+      "rss_bytes": 27885568,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 12,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 12,
+      "rss_bytes": 27885568,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 12,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 12,
+      "rss_bytes": 27885568,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 12,
+      "rss_bytes": 27885568,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 13,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 13,
+      "rss_bytes": 27901952,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 13,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 13,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 13,
+      "rss_bytes": 27901952,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 14,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 14,
+      "rss_bytes": 27901952,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 14,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 14,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 14,
+      "rss_bytes": 27901952,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 15,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 15,
+      "rss_bytes": 27901952,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 15,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 15,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 15,
+      "rss_bytes": 27901952,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 16,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 16,
+      "rss_bytes": 27901952,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 16,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 16,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 16,
+      "rss_bytes": 27901952,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 17,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 17,
+      "rss_bytes": 27901952,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 17,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 17,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 17,
+      "rss_bytes": 27901952,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 18,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 18,
+      "rss_bytes": 27901952,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 18,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 18,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 18,
+      "rss_bytes": 27901952,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 19,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 19,
+      "rss_bytes": 27901952,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 19,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 19,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 19,
+      "rss_bytes": 27901952,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 20,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 20,
+      "rss_bytes": 27901952,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 20,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 20,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 20,
+      "rss_bytes": 27901952,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 21,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 21,
+      "rss_bytes": 27901952,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 21,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 21,
+      "rss_bytes": 27901952,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 21,
+      "rss_bytes": 27901952,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 22,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 22,
+      "rss_bytes": 27901952,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 22,
+      "rss_bytes": 27918336,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 22,
+      "rss_bytes": 27918336,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 22,
+      "rss_bytes": 27918336,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 23,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 23,
+      "rss_bytes": 27918336,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 23,
+      "rss_bytes": 27918336,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 23,
+      "rss_bytes": 27918336,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 23,
+      "rss_bytes": 27918336,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 24,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 24,
+      "rss_bytes": 27918336,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 24,
+      "rss_bytes": 27918336,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 24,
+      "rss_bytes": 27918336,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 24,
+      "rss_bytes": 27918336,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 25,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 25,
+      "rss_bytes": 27918336,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 25,
+      "rss_bytes": 27918336,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 25,
+      "rss_bytes": 27918336,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 25,
+      "rss_bytes": 27918336,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 26,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 26,
+      "rss_bytes": 27918336,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 26,
+      "rss_bytes": 27918336,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 26,
+      "rss_bytes": 27918336,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 26,
+      "rss_bytes": 27918336,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 27,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 27,
+      "rss_bytes": 27918336,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 27,
+      "rss_bytes": 27918336,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 27,
+      "rss_bytes": 27918336,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 27,
+      "rss_bytes": 27918336,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 28,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 28,
+      "rss_bytes": 27918336,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 28,
+      "rss_bytes": 27918336,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 28,
+      "rss_bytes": 27918336,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 28,
+      "rss_bytes": 27918336,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 29,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 29,
+      "rss_bytes": 27918336,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 29,
+      "rss_bytes": 27934720,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 29,
+      "rss_bytes": 27934720,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02A",
+      "iteration": 29,
+      "rss_bytes": 27934720,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 0,
+      "rss_bytes": 27934720,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 0,
+      "rss_bytes": 28049408,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 0,
+      "rss_bytes": 28049408,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 0,
+      "rss_bytes": 28049408,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 1,
+      "rss_bytes": 28049408,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 1,
+      "rss_bytes": 28049408,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 1,
+      "rss_bytes": 28049408,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 1,
+      "rss_bytes": 28049408,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 2,
+      "rss_bytes": 28049408,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 2,
+      "rss_bytes": 28049408,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 2,
+      "rss_bytes": 28049408,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 2,
+      "rss_bytes": 28049408,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 3,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 3,
+      "rss_bytes": 28049408,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 3,
+      "rss_bytes": 28049408,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 3,
+      "rss_bytes": 28049408,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 3,
+      "rss_bytes": 28049408,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 4,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 4,
+      "rss_bytes": 28049408,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 4,
+      "rss_bytes": 28049408,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 4,
+      "rss_bytes": 28049408,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 4,
+      "rss_bytes": 28049408,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 5,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 5,
+      "rss_bytes": 28049408,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 5,
+      "rss_bytes": 28065792,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 5,
+      "rss_bytes": 28065792,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 5,
+      "rss_bytes": 28065792,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 6,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 6,
+      "rss_bytes": 28065792,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 6,
+      "rss_bytes": 28065792,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 6,
+      "rss_bytes": 28065792,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 6,
+      "rss_bytes": 28065792,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 7,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 7,
+      "rss_bytes": 28065792,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 7,
+      "rss_bytes": 28065792,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 7,
+      "rss_bytes": 28065792,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 7,
+      "rss_bytes": 28065792,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 8,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 8,
+      "rss_bytes": 28065792,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 8,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 8,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 8,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 9,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 9,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 9,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 9,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 9,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 10,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 10,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 10,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 10,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 10,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 11,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 11,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 11,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 11,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 11,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 12,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 12,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 12,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 12,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 12,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 13,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 13,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 13,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 13,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 13,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 14,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 14,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 14,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 14,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 14,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 15,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 15,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 15,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 15,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 15,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 16,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 16,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 16,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 16,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 16,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 17,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 17,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 17,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 17,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 17,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 18,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 18,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 18,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 18,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 18,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 19,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 19,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 19,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 19,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 19,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 20,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 20,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 20,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 20,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 20,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 21,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 21,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 21,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 21,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 21,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 22,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 22,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 22,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 22,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 22,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 23,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 23,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 23,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 23,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 23,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 24,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 24,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 24,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 24,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 24,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 25,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 25,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 25,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 25,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 25,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 26,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 26,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 26,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 26,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 26,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 27,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 27,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 27,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 27,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 27,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 28,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 28,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 28,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 28,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 28,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 29,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 29,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 29,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 29,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-02B",
+      "iteration": 29,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 0,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 0,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 0,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 0,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 1,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 1,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 1,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 1,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 2,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 2,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 2,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 2,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 3,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 3,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 3,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 3,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 3,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 4,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 4,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 4,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 4,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 4,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 5,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 5,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 5,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 5,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 5,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 6,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 6,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 6,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 6,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 6,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 7,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 7,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 7,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 7,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 7,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 8,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 8,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 8,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 8,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 8,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 9,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 9,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 9,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 9,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 9,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 10,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 10,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 10,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 10,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 10,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 11,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 11,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 11,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 11,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 11,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 12,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 12,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 12,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 12,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 12,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 13,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 13,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 13,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 13,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 13,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 14,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 14,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 14,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 14,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 14,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 15,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 15,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 15,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 15,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 15,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 16,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 16,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 16,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 16,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 16,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 17,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 17,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 17,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 17,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 17,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 18,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 18,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 18,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 18,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 18,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 19,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 19,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 19,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 19,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 19,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 20,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 20,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 20,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 20,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 20,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 21,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 21,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 21,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 21,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 21,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 22,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 22,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 22,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 22,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 22,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 23,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 23,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 23,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 23,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 23,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 24,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 24,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 24,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 24,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 24,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 25,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 25,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 25,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 25,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 25,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 26,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 26,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 26,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 26,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 26,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 27,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 27,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 27,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 27,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 27,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 28,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 28,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 28,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 28,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 28,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 29,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 29,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 29,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 29,
+      "rss_bytes": 28082176,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03A",
+      "iteration": 29,
+      "rss_bytes": 28082176,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 0,
+      "rss_bytes": 28082176,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 0,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 0,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 0,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 1,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 1,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 1,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 1,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 2,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 2,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 2,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 2,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 3,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 3,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 3,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 3,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 3,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 4,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 4,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 4,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 4,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 4,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 5,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 5,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 5,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 5,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 5,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 6,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 6,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 6,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 6,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 6,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 7,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 7,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 7,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 7,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 7,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 8,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 8,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 8,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 8,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 8,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 9,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 9,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 9,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 9,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 9,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 10,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 10,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 10,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 10,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 10,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 11,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 11,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 11,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 11,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 11,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 12,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 12,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 12,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 12,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 12,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 13,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 13,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 13,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 13,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 13,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 14,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 14,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 14,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 14,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 14,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 15,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 15,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 15,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 15,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 15,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 16,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 16,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 16,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 16,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 16,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 17,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 17,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 17,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 17,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 17,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 18,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 18,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 18,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 18,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 18,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 19,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 19,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 19,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 19,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 19,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 20,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 20,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 20,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 20,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 20,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 21,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 21,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 21,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 21,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 21,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 22,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 22,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 22,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 22,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 22,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 23,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 23,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 23,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 23,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 23,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 24,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 24,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 24,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 24,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 24,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 25,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 25,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 25,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 25,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 25,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 26,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 26,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 26,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 26,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 26,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 27,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 27,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 27,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 27,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 27,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 28,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 28,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 28,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 28,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 28,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 29,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 29,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 29,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 29,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-03B",
+      "iteration": 29,
+      "rss_bytes": 28147712,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 0,
+      "rss_bytes": 27541504,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 0,
+      "rss_bytes": 27557888,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 0,
+      "rss_bytes": 27557888,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 0,
+      "rss_bytes": 27557888,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 1,
+      "rss_bytes": 27557888,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 1,
+      "rss_bytes": 27557888,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 1,
+      "rss_bytes": 27557888,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 1,
+      "rss_bytes": 27557888,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 2,
+      "rss_bytes": 27557888,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 2,
+      "rss_bytes": 27557888,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 2,
+      "rss_bytes": 27557888,
+      "sample_point": "S_POST_RECOVERY"
+    },
+    {
+      "case_id": "W3-04B",
+      "iteration": 2,
+      "rss_bytes": 27557888,
+      "sample_point": "S_NEXT"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 0,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 0,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 0,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 0,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 1,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 1,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 1,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 1,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 2,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 2,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 2,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 2,
+      "rss_bytes": 28147712,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 0,
+      "rss_bytes": 28147712,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04A",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 1,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04C",
+      "iteration": 2,
+      "rss_bytes": 28164096,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28164096,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28246016,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28246016,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28246016,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28246016,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28246016,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28246016,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28246016,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28246016,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28246016,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28246016,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28246016,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28246016,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04D",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 1,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04E",
+      "iteration": 2,
+      "rss_bytes": 28262400,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 28262400,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 28377088,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 28377088,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 28377088,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 28377088,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 28377088,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 28377088,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 28377088,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 28377088,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 28377088,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 28377088,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 28377088,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 28377088,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 28409856,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 28409856,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 28409856,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 28409856,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 28409856,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 28409856,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 28409856,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 28409856,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 28409856,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 28409856,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 28409856,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 28409856,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 0,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 28426240,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 1,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 28426240,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04F",
+      "iteration": 2,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 0,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 0,
+      "rss_bytes": 28426240,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 0,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 0,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 0,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 1,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 1,
+      "rss_bytes": 28426240,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 1,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 1,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 1,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 2,
+      "rss_bytes": 27230208,
+      "sample_point": "S_WARM"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 2,
+      "rss_bytes": 28426240,
+      "sample_point": "S_PRE"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 2,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 2,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    },
+    {
+      "case_id": "W3-04G",
+      "iteration": 2,
+      "rss_bytes": 28426240,
+      "sample_point": "S_POST_ERROR"
+    }
+  ],
+  "run_id": "w3-20261205T065150Z-96589x299000",
+  "samples": {
+    "S_ARMED": {
+      "captured_at": "2026-12-05T06:51:59.135Z",
+      "connection": {
+        "reason": "no injection armed state",
+        "status": "missing"
+      },
+      "harness_monotonic_ns": 66488428310208,
+      "process": {
+        "reason": "no injection armed state",
+        "status": "missing"
+      },
+      "reason": "no injection armed state",
+      "residue": {
+        "reason": "no injection armed state",
+        "status": "missing"
+      },
+      "sample_point": "S_ARMED",
+      "status": "missing"
+    },
+    "S_DURING": [],
+    "S_FINAL": {
+      "captured_at": "2026-12-05T06:51:59.135Z",
+      "connection": {
+        "automatic_reconnect_used": false,
+        "observer_application_name": "w3-observer",
+        "observer_connection_status": 0,
+        "observer_libpq_backend_pid": 96683,
+        "observer_transaction_status": "PQTRANS_IDLE",
+        "target_application_name": "w3-target",
+        "target_backend_pid": 96682,
+        "target_backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.042,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "target_connection_status": 0,
+        "target_libpq_backend_pid": 96682,
+        "target_transaction_status": "PQTRANS_IDLE"
+      },
+      "db_clock_query": {
+        "command_status": "SELECT 1",
+        "connection_error_preview": "",
+        "duration_ms": 0.028,
+        "error_preview": "",
+        "result_ok": true,
+        "result_rows_preview": "[['2026-12-05 14:51:59.135328+08']]",
+        "result_status": 2,
+        "result_status_name": "PGRES_TUPLES_OK",
+        "row_count": 1,
+        "sqlstate": ""
+      },
+      "db_clock_timestamp": "2026-12-05 14:51:59.135328+08",
+      "harness_monotonic_ns": 66488428366500,
+      "process": {
+        "activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.214,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:59.135351+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:59.135351+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        },
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.023,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "pid_exists": true,
+        "rss": {
+          "argv": [
+            "ps",
+            "-o",
+            "rss=",
+            "-p",
+            "96682"
+          ],
+          "duration_ms": 3.044,
+          "exit_code": 0,
+          "rss_bytes": 28426240,
+          "status": "observed",
+          "stderr_preview": ""
+        }
+      },
+      "residue": {
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.023,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "executor_internal_state": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.046,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"event_ring\": {\"dropped\": 0, \"capacity\": 4096, \"occupancy\": 0}, \"spike_only\": true, \"backend_pid\": 96683, \"epoch_ticker\": {\"ticks\": 0, \"started\": false, \"spike_only\": true, \"signal_mask_rc\": null}, \"last_store_id\": 0, \"schema_version\": \"w3-debug-internal-state-v1\", \"last_instance_id\": 0, \"active_call_count\": 0, \"interrupt_pending\": false, \"backend_start_token\": 1796453511, \"transaction_nesting",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "schema": "public",
+          "status": "observed",
+          "value": {
+            "active_call_count": 0,
+            "backend_pid": 96683,
+            "backend_start_token": 1796453511,
+            "epoch_ticker": {
+              "signal_mask_rc": null,
+              "spike_only": true,
+              "started": false,
+              "ticks": 0
+            },
+            "event_ring": {
+              "capacity": 4096,
+              "dropped": 0,
+              "occupancy": 0
+            },
+            "interrupt_pending": false,
+            "last_instance_id": 0,
+            "last_store_id": 0,
+            "query_cancel_pending": false,
+            "schema_version": "w3-debug-internal-state-v1",
+            "spike_only": true,
+            "subtransaction_state": "not_observed_in_vertical_slice",
+            "transaction_nesting": "not_observed_in_vertical_slice"
+          }
+        },
+        "pg_locks": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.103,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "pg_stat_activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.228,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:59.138719+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:59.138719+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        }
+      },
+      "sample_point": "S_FINAL"
+    },
+    "S_NEXT": {
+      "captured_at": "2026-12-05T06:51:59.135Z",
+      "connection": {
+        "reason": "no error injection",
+        "status": "missing"
+      },
+      "harness_monotonic_ns": 66488428315916,
+      "process": {
+        "reason": "no error injection",
+        "status": "missing"
+      },
+      "reason": "no error injection",
+      "residue": {
+        "reason": "no error injection",
+        "status": "missing"
+      },
+      "sample_point": "S_NEXT",
+      "status": "missing"
+    },
+    "S_POST_ERROR": {
+      "captured_at": "2026-12-05T06:51:59.135Z",
+      "connection": {
+        "reason": "no error injection",
+        "status": "missing"
+      },
+      "harness_monotonic_ns": 66488428312916,
+      "process": {
+        "reason": "no error injection",
+        "status": "missing"
+      },
+      "reason": "no error injection",
+      "residue": {
+        "reason": "no error injection",
+        "status": "missing"
+      },
+      "sample_point": "S_POST_ERROR",
+      "status": "missing"
+    },
+    "S_POST_RECOVERY": {
+      "captured_at": "2026-12-05T06:51:59.135Z",
+      "connection": {
+        "reason": "no error injection",
+        "status": "missing"
+      },
+      "harness_monotonic_ns": 66488428314500,
+      "process": {
+        "reason": "no error injection",
+        "status": "missing"
+      },
+      "reason": "no error injection",
+      "residue": {
+        "reason": "no error injection",
+        "status": "missing"
+      },
+      "sample_point": "S_POST_RECOVERY",
+      "status": "missing"
+    },
+    "S_PRE": {
+      "captured_at": "2026-12-05T06:51:59.135Z",
+      "connection": {
+        "reason": "observation row aggregates already captured iteration samples",
+        "status": "missing"
+      },
+      "harness_monotonic_ns": 66488428308333,
+      "process": {
+        "reason": "observation row aggregates already captured iteration samples",
+        "status": "missing"
+      },
+      "reason": "observation row aggregates already captured iteration samples",
+      "residue": {
+        "reason": "observation row aggregates already captured iteration samples",
+        "status": "missing"
+      },
+      "sample_point": "S_PRE",
+      "status": "missing"
+    },
+    "S_WARM": {
+      "captured_at": "2026-12-05T06:51:51.829Z",
+      "connection": {
+        "automatic_reconnect_used": false,
+        "observer_application_name": "w3-observer",
+        "observer_connection_status": 0,
+        "observer_libpq_backend_pid": 96683,
+        "observer_transaction_status": "PQTRANS_IDLE",
+        "target_application_name": "w3-target",
+        "target_backend_pid": 96682,
+        "target_backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.057,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "target_connection_status": 0,
+        "target_libpq_backend_pid": 96682,
+        "target_transaction_status": "PQTRANS_IDLE"
+      },
+      "db_clock_query": {
+        "command_status": "SELECT 1",
+        "connection_error_preview": "",
+        "duration_ms": 0.074,
+        "error_preview": "",
+        "result_ok": true,
+        "result_rows_preview": "[['2026-12-05 14:51:51.829886+08']]",
+        "result_status": 2,
+        "result_status_name": "PGRES_TUPLES_OK",
+        "row_count": 1,
+        "sqlstate": ""
+      },
+      "db_clock_timestamp": "2026-12-05 14:51:51.829886+08",
+      "harness_monotonic_ns": 66481122919666,
+      "interpretation": "post-success-control warmup sample",
+      "process": {
+        "activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.599,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:51.82993+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:51.82993+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        },
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.024,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "pid_exists": true,
+        "rss": {
+          "argv": [
+            "ps",
+            "-o",
+            "rss=",
+            "-p",
+            "96682"
+          ],
+          "duration_ms": 3.726,
+          "exit_code": 0,
+          "rss_bytes": 27230208,
+          "status": "observed",
+          "stderr_preview": ""
+        }
+      },
+      "residue": {
+        "backend_pid": 96682,
+        "backend_pid_query": {
+          "command_status": "SELECT 1",
+          "connection_error_preview": "",
+          "duration_ms": 0.028,
+          "error_preview": "",
+          "result_ok": true,
+          "result_rows_preview": "[['96682']]",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "executor_internal_state": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.967,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"event_ring\": {\"dropped\": 0, \"capacity\": 4096, \"occupancy\": 0}, \"spike_only\": true, \"backend_pid\": 96683, \"epoch_ticker\": {\"ticks\": 0, \"started\": false, \"spike_only\": true, \"signal_mask_rc\": null}, \"last_store_id\": 0, \"schema_version\": \"w3-debug-internal-state-v1\", \"last_instance_id\": 0, \"active_call_count\": 0, \"interrupt_pending\": false, \"backend_start_token\": 1796453511, \"transaction_nesting",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "schema": "public",
+          "status": "observed",
+          "value": {
+            "active_call_count": 0,
+            "backend_pid": 96683,
+            "backend_start_token": 1796453511,
+            "epoch_ticker": {
+              "signal_mask_rc": null,
+              "spike_only": true,
+              "started": false,
+              "ticks": 0
+            },
+            "event_ring": {
+              "capacity": 4096,
+              "dropped": 0,
+              "occupancy": 0
+            },
+            "interrupt_pending": false,
+            "last_instance_id": 0,
+            "last_store_id": 0,
+            "query_cancel_pending": false,
+            "schema_version": "w3-debug-internal-state-v1",
+            "spike_only": true,
+            "subtransaction_state": "not_observed_in_vertical_slice",
+            "transaction_nesting": "not_observed_in_vertical_slice"
+          }
+        },
+        "pg_locks": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.401,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "pg_stat_activity": {
+          "query": {
+            "command_status": "SELECT 1",
+            "connection_error_preview": "",
+            "duration_ms": 0.283,
+            "error_preview": "",
+            "result_ok": true,
+            "result_rows_preview": "[['{\"pid\":96682,\"backend_start\":\"2026-12-05 14:51:51.801433+08\",\"state\":\"idle\",\"xact_start\":null,\"query_start\":\"2026-12-05 14:51:51.834413+08\",\"backend_xid\":null,\"backend_xmin\":null,\"wait_event_type\":\"Client\",\"wait_event\":\"ClientRead\",\"query\":\"SELECT pg_backend_pid()::text\"}']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row": {
+            "backend_start": "2026-12-05 14:51:51.801433+08",
+            "backend_xid": null,
+            "backend_xmin": null,
+            "pid": 96682,
+            "query": "SELECT pg_backend_pid()::text",
+            "query_start": "2026-12-05 14:51:51.834413+08",
+            "state": "idle",
+            "wait_event": "ClientRead",
+            "wait_event_type": "Client",
+            "xact_start": null
+          },
+          "status": "observed"
+        }
+      },
+      "sample_point": "S_WARM",
+      "warmup_executed": true,
+      "wi1_scaffold_only": false
+    }
+  },
+  "schema_version": "w3-evidence-v1",
+  "vector": "observation"
+}

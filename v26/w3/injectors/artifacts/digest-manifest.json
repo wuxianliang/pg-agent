@@ -1,0 +1,1007 @@
+{
+  "abi_version": "w3-pgagent-fiber-step-v1",
+  "artifact_digest_formula": {
+    "algorithm": "sha256",
+    "artifact_digest_equals_component_sha256": true,
+    "input": "exact bytes of the generated *.component.wasm file"
+  },
+  "artifacts": {
+    "w3-echo-control-core.wasm": {
+      "bytes": 608,
+      "sha256": "9db0063b09a58a82d2e823328e9b08f0686a960a3d7fc8bab9801621573c689a"
+    },
+    "w3-echo-control-embedded.wasm": {
+      "bytes": 794,
+      "sha256": "677ae0627554c729eb71e7d5fe70ea233815c8a4d1db5c2a5958abac9dea0754"
+    },
+    "w3-echo-control-print.txt": {
+      "bytes": 4609,
+      "sha256": "76c65c47557e0c6547fed0ea3a5520b2f86ea2679a7a433f5a12c58a285af54b"
+    },
+    "w3-echo-control-wit.json": {
+      "bytes": 674,
+      "sha256": "876ed39120d4dc401ea72f1849df0e2baa28ade20fecb02b10a38f727e5c3bfa"
+    },
+    "w3-echo-control.component.wasm": {
+      "bytes": 1160,
+      "sha256": "700037e46f599c294c7c3b069debc1d69bdce63a872f604aef4b2b93ca1cce62"
+    },
+    "w3-guest-trap-core.wasm": {
+      "bytes": 554,
+      "sha256": "2474246c7243db9622d68e8fb210bea75f4d4daded338b6a122628bb5a359c4d"
+    },
+    "w3-guest-trap-embedded.wasm": {
+      "bytes": 736,
+      "sha256": "5b87e280435600cef6f6193129df88cd7178b3dbe8fdc26e9bf5a529bce4aa61"
+    },
+    "w3-guest-trap-print.txt": {
+      "bytes": 4173,
+      "sha256": "d8595cd86029123f95e8d00e332875076cc8ac3b70bf036d85bef9ce65b47541"
+    },
+    "w3-guest-trap-wit.json": {
+      "bytes": 674,
+      "sha256": "876ed39120d4dc401ea72f1849df0e2baa28ade20fecb02b10a38f727e5c3bfa"
+    },
+    "w3-guest-trap.component.wasm": {
+      "bytes": 1106,
+      "sha256": "e663428c1c0070ac73b31a63d32b0800e48697a742fc224dd1e29e78360e2e49"
+    },
+    "w3-host-boundary-core.wasm": {
+      "bytes": 645,
+      "sha256": "39cc8558af9c2e3077ebbebb8bc1804f61b2dc57768b31d9cc8adea9cab4cfd4"
+    },
+    "w3-host-boundary-embedded.wasm": {
+      "bytes": 856,
+      "sha256": "3b2f02af37555268e0f1204944b3b68549b51ca284723bc9a679aac63c4d61ee"
+    },
+    "w3-host-boundary-print.txt": {
+      "bytes": 5025,
+      "sha256": "10ac8bde5dab23fc8deaf03dff096f8de7710bf90d40e6ba9eea9945980ff728"
+    },
+    "w3-host-boundary-wit.json": {
+      "bytes": 852,
+      "sha256": "c77420830cd993a80c0ddaefa24643e1f3062943cbf7e52ed28d86ca4f7b50ef"
+    },
+    "w3-host-boundary.component.wasm": {
+      "bytes": 1284,
+      "sha256": "684bdb1701171a2de5af4fd756e9927199245efddd82152139dcadb1e60ef368"
+    },
+    "w3-memory-growth-core.wasm": {
+      "bytes": 696,
+      "sha256": "33e2b90d31eb8c4897f17e52c3a91d8c11779d74e4bf712d0744c3dbd4984d45"
+    },
+    "w3-memory-growth-embedded.wasm": {
+      "bytes": 884,
+      "sha256": "8a7910fa348a8687f28bb863045396e7522f0732be4f51235d8e9c60a44074bd"
+    },
+    "w3-memory-growth-print.txt": {
+      "bytes": 5265,
+      "sha256": "32d63a4b0926901eb897e2030798dc3b288ec06ec69a3e8d2990f6c808e8862e"
+    },
+    "w3-memory-growth-wit.json": {
+      "bytes": 674,
+      "sha256": "876ed39120d4dc401ea72f1849df0e2baa28ade20fecb02b10a38f727e5c3bfa"
+    },
+    "w3-memory-growth.component.wasm": {
+      "bytes": 1248,
+      "sha256": "b9e97d14c24997a9fd84abae2eea85c3b37e118a61309d61875715d3d100f9b2"
+    },
+    "w3-spin-core.wasm": {
+      "bytes": 716,
+      "sha256": "6acda6dc3eb83dcfd55a029dd2e5ac0d3365f8f32651002b706a45749665a6b6"
+    },
+    "w3-spin-embedded.wasm": {
+      "bytes": 886,
+      "sha256": "de07f3d490c7df40671873bf9380d606f77690e662abcdb5b775175210ac5cfa"
+    },
+    "w3-spin-print.txt": {
+      "bytes": 5195,
+      "sha256": "08226cc2dbdb25c2d0c89aa0221b04bb4961a740a005a82433fce0e9f47751d5"
+    },
+    "w3-spin-wit.json": {
+      "bytes": 674,
+      "sha256": "876ed39120d4dc401ea72f1849df0e2baa28ade20fecb02b10a38f727e5c3bfa"
+    },
+    "w3-spin.component.wasm": {
+      "bytes": 1268,
+      "sha256": "1903ee56362d43f6c65c8919e1b9fb579dccf3449938d2d0271c097accff34c5"
+    },
+    "w3-table-growth-core.wasm": {
+      "bytes": 733,
+      "sha256": "031b74cfdc57fe7804ffe75cf5d280b3f367018e1b5da2e7df216211ababc49f"
+    },
+    "w3-table-growth-embedded.wasm": {
+      "bytes": 919,
+      "sha256": "8137c64258536436645718f77ccb2492ac3d4d19f8de9f277b21633dcd4e828e"
+    },
+    "w3-table-growth-print.txt": {
+      "bytes": 5388,
+      "sha256": "572722783ad37da6b2b43d9c1a75620df09d474a7bea22f89e5b7b0c6b1e3e03"
+    },
+    "w3-table-growth-wit.json": {
+      "bytes": 674,
+      "sha256": "876ed39120d4dc401ea72f1849df0e2baa28ade20fecb02b10a38f727e5c3bfa"
+    },
+    "w3-table-growth.component.wasm": {
+      "bytes": 1285,
+      "sha256": "b6e08d66835d05a672b1eedeb21d9aa63b2cb56a1562a2aaffe5994ea32cc5ed"
+    }
+  },
+  "authorization_boundary": "spike_only_not_production",
+  "build_commands": {
+    "echo-control": [
+      {
+        "argv": [
+          "wasm-tools",
+          "parse",
+          "v26/w3/injectors/probes/w3-echo-control.wat",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-echo-control-core.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-echo-control-core.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "embed",
+          "v26/w3/injectors/probes/w3-echo-control.wit",
+          "v26/w3/injectors/artifacts/w3-echo-control-core.wasm",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-echo-control-embedded.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-echo-control-embedded.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "new",
+          "--reject-legacy-names",
+          "v26/w3/injectors/artifacts/w3-echo-control-embedded.wasm",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-echo-control.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-echo-control.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "targets",
+          "v26/w3/injectors/probes/w3-echo-control.wit",
+          "v26/w3/injectors/artifacts/w3-echo-control.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "print",
+          "v26/w3/injectors/artifacts/w3-echo-control.component.wasm"
+        ],
+        "stdout_to": "v26/w3/injectors/artifacts/w3-echo-control-print.txt"
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "wit",
+          "--json",
+          "v26/w3/injectors/artifacts/w3-echo-control.component.wasm"
+        ],
+        "stdout_to": "v26/w3/injectors/artifacts/w3-echo-control-wit.json"
+      }
+    ],
+    "guest-trap": [
+      {
+        "argv": [
+          "wasm-tools",
+          "parse",
+          "v26/w3/injectors/probes/w3-guest-trap.wat",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-guest-trap-core.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-guest-trap-core.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "embed",
+          "v26/w3/injectors/probes/w3-guest-trap.wit",
+          "v26/w3/injectors/artifacts/w3-guest-trap-core.wasm",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-guest-trap-embedded.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-guest-trap-embedded.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "new",
+          "--reject-legacy-names",
+          "v26/w3/injectors/artifacts/w3-guest-trap-embedded.wasm",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-guest-trap.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-guest-trap.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "targets",
+          "v26/w3/injectors/probes/w3-guest-trap.wit",
+          "v26/w3/injectors/artifacts/w3-guest-trap.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "print",
+          "v26/w3/injectors/artifacts/w3-guest-trap.component.wasm"
+        ],
+        "stdout_to": "v26/w3/injectors/artifacts/w3-guest-trap-print.txt"
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "wit",
+          "--json",
+          "v26/w3/injectors/artifacts/w3-guest-trap.component.wasm"
+        ],
+        "stdout_to": "v26/w3/injectors/artifacts/w3-guest-trap-wit.json"
+      }
+    ],
+    "host-boundary": [
+      {
+        "argv": [
+          "wasm-tools",
+          "parse",
+          "v26/w3/injectors/probes/w3-host-boundary.wat",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-host-boundary-core.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-host-boundary-core.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "embed",
+          "v26/w3/injectors/probes/w3-host-boundary.wit",
+          "v26/w3/injectors/artifacts/w3-host-boundary-core.wasm",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-host-boundary-embedded.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-host-boundary-embedded.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "new",
+          "--reject-legacy-names",
+          "v26/w3/injectors/artifacts/w3-host-boundary-embedded.wasm",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-host-boundary.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-host-boundary.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "targets",
+          "v26/w3/injectors/probes/w3-host-boundary.wit",
+          "v26/w3/injectors/artifacts/w3-host-boundary.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "print",
+          "v26/w3/injectors/artifacts/w3-host-boundary.component.wasm"
+        ],
+        "stdout_to": "v26/w3/injectors/artifacts/w3-host-boundary-print.txt"
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "wit",
+          "--json",
+          "v26/w3/injectors/artifacts/w3-host-boundary.component.wasm"
+        ],
+        "stdout_to": "v26/w3/injectors/artifacts/w3-host-boundary-wit.json"
+      }
+    ],
+    "memory-growth": [
+      {
+        "argv": [
+          "wasm-tools",
+          "parse",
+          "v26/w3/injectors/probes/w3-memory-growth.wat",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-memory-growth-core.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-memory-growth-core.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "embed",
+          "v26/w3/injectors/probes/w3-memory-growth.wit",
+          "v26/w3/injectors/artifacts/w3-memory-growth-core.wasm",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-memory-growth-embedded.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-memory-growth-embedded.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "new",
+          "--reject-legacy-names",
+          "v26/w3/injectors/artifacts/w3-memory-growth-embedded.wasm",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-memory-growth.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-memory-growth.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "targets",
+          "v26/w3/injectors/probes/w3-memory-growth.wit",
+          "v26/w3/injectors/artifacts/w3-memory-growth.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "print",
+          "v26/w3/injectors/artifacts/w3-memory-growth.component.wasm"
+        ],
+        "stdout_to": "v26/w3/injectors/artifacts/w3-memory-growth-print.txt"
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "wit",
+          "--json",
+          "v26/w3/injectors/artifacts/w3-memory-growth.component.wasm"
+        ],
+        "stdout_to": "v26/w3/injectors/artifacts/w3-memory-growth-wit.json"
+      }
+    ],
+    "spin": [
+      {
+        "argv": [
+          "wasm-tools",
+          "parse",
+          "v26/w3/injectors/probes/w3-spin.wat",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-spin-core.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-spin-core.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "embed",
+          "v26/w3/injectors/probes/w3-spin.wit",
+          "v26/w3/injectors/artifacts/w3-spin-core.wasm",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-spin-embedded.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-spin-embedded.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "new",
+          "--reject-legacy-names",
+          "v26/w3/injectors/artifacts/w3-spin-embedded.wasm",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-spin.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-spin.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "targets",
+          "v26/w3/injectors/probes/w3-spin.wit",
+          "v26/w3/injectors/artifacts/w3-spin.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "print",
+          "v26/w3/injectors/artifacts/w3-spin.component.wasm"
+        ],
+        "stdout_to": "v26/w3/injectors/artifacts/w3-spin-print.txt"
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "wit",
+          "--json",
+          "v26/w3/injectors/artifacts/w3-spin.component.wasm"
+        ],
+        "stdout_to": "v26/w3/injectors/artifacts/w3-spin-wit.json"
+      }
+    ],
+    "table-growth": [
+      {
+        "argv": [
+          "wasm-tools",
+          "parse",
+          "v26/w3/injectors/probes/w3-table-growth.wat",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-table-growth-core.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-table-growth-core.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "embed",
+          "v26/w3/injectors/probes/w3-table-growth.wit",
+          "v26/w3/injectors/artifacts/w3-table-growth-core.wasm",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-table-growth-embedded.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-table-growth-embedded.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "new",
+          "--reject-legacy-names",
+          "v26/w3/injectors/artifacts/w3-table-growth-embedded.wasm",
+          "-o",
+          "v26/w3/injectors/artifacts/w3-table-growth.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "validate",
+          "v26/w3/injectors/artifacts/w3-table-growth.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "targets",
+          "v26/w3/injectors/probes/w3-table-growth.wit",
+          "v26/w3/injectors/artifacts/w3-table-growth.component.wasm"
+        ]
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "print",
+          "v26/w3/injectors/artifacts/w3-table-growth.component.wasm"
+        ],
+        "stdout_to": "v26/w3/injectors/artifacts/w3-table-growth-print.txt"
+      },
+      {
+        "argv": [
+          "wasm-tools",
+          "component",
+          "wit",
+          "--json",
+          "v26/w3/injectors/artifacts/w3-table-growth.component.wasm"
+        ],
+        "stdout_to": "v26/w3/injectors/artifacts/w3-table-growth-wit.json"
+      }
+    ]
+  },
+  "components": {
+    "echo-control": {
+      "abi_version": "w3-pgagent-fiber-step-v1",
+      "artifact": "w3-echo-control.component.wasm",
+      "artifact_digest": "700037e46f599c294c7c3b069debc1d69bdce63a872f604aef4b2b93ca1cce62",
+      "behavior": "zero-import success control; output bytes are exactly the input bytes",
+      "cli_validation": {
+        "cases": {
+          "binary-mixed": {
+            "input": [
+              65,
+              66,
+              67,
+              0,
+              255
+            ],
+            "output": [
+              65,
+              66,
+              67,
+              0,
+              255
+            ]
+          },
+          "empty": {
+            "input": [],
+            "output": []
+          }
+        },
+        "mode": "echo"
+      },
+      "component_sha256": "700037e46f599c294c7c3b069debc1d69bdce63a872f604aef4b2b93ca1cce62",
+      "export_shape": "step: func(input: list<u8>) -> list<u8>",
+      "exports": [
+        "step"
+      ],
+      "imports": [],
+      "input_contract": {
+        "hex_examples": [
+          "",
+          "41424300ff"
+        ],
+        "shape": "arbitrary list<u8>"
+      },
+      "inventory": {
+        "exports": [
+          "step"
+        ],
+        "imports": [],
+        "inventory_sha256": "d4272c45f5f46afbaecd69c0ca1a51c652ff58b6710fd99e6cb1b3bfb0ca1372",
+        "step": "step: func(input: list<u8>) -> list<u8>"
+      },
+      "output_contract": {
+        "length_rule": "len(output) == len(input)",
+        "shape": "exact echo of input bytes"
+      },
+      "source_files": [
+        "v26/w3/injectors/probes/w3-echo-control.wat",
+        "v26/w3/injectors/probes/w3-echo-control.wit"
+      ],
+      "spike_only": true,
+      "stem": "w3-echo-control"
+    },
+    "guest-trap": {
+      "abi_version": "w3-pgagent-fiber-step-v1",
+      "artifact": "w3-guest-trap.component.wasm",
+      "artifact_digest": "e663428c1c0070ac73b31a63d32b0800e48697a742fc224dd1e29e78360e2e49",
+      "behavior": "zero-import probe traps unconditionally after canonical-ABI input lifting",
+      "cli_validation": {
+        "exit_code": 134,
+        "expectedly_failed": true,
+        "input": [
+          65,
+          66,
+          67,
+          0,
+          255
+        ],
+        "matched_fragments": [
+          "unreachable",
+          "trap"
+        ],
+        "mode": "trap"
+      },
+      "component_sha256": "e663428c1c0070ac73b31a63d32b0800e48697a742fc224dd1e29e78360e2e49",
+      "export_shape": "step: func(input: list<u8>) -> list<u8>",
+      "exports": [
+        "step"
+      ],
+      "imports": [],
+      "input_contract": {
+        "shape": "arbitrary list<u8>; bytes are only used to exercise canonical input lifting"
+      },
+      "inventory": {
+        "exports": [
+          "step"
+        ],
+        "imports": [],
+        "inventory_sha256": "d4272c45f5f46afbaecd69c0ca1a51c652ff58b6710fd99e6cb1b3bfb0ca1372",
+        "step": "step: func(input: list<u8>) -> list<u8>"
+      },
+      "output_contract": {
+        "shape": "no normal output; the invocation traps or otherwise does not return normally"
+      },
+      "source_files": [
+        "v26/w3/injectors/probes/w3-guest-trap.wat",
+        "v26/w3/injectors/probes/w3-guest-trap.wit"
+      ],
+      "spike_only": true,
+      "stem": "w3-guest-trap"
+    },
+    "host-boundary": {
+      "abi_version": "w3-pgagent-fiber-step-v1",
+      "artifact": "w3-host-boundary.component.wasm",
+      "artifact_digest": "684bdb1701171a2de5af4fd756e9927199245efddd82152139dcadb1e60ef368",
+      "behavior": "test-only host-boundary probe calls trigger-error first; if the import returns normally, output bytes are exactly the input bytes",
+      "cli_validation": {
+        "exit_code": 1,
+        "expectedly_failed": true,
+        "input": [],
+        "matched_fragments": [
+          "trigger-error",
+          "implementation"
+        ],
+        "mode": "missing-import"
+      },
+      "component_sha256": "684bdb1701171a2de5af4fd756e9927199245efddd82152139dcadb1e60ef368",
+      "export_shape": "step: func(input: list<u8>) -> list<u8>",
+      "exports": [
+        "step"
+      ],
+      "imports": [
+        "trigger-error"
+      ],
+      "input_contract": {
+        "hex_examples": [
+          "",
+          "41424300ff"
+        ],
+        "shape": "arbitrary list<u8>"
+      },
+      "inventory": {
+        "exports": [
+          "step"
+        ],
+        "imports": [
+          "trigger-error"
+        ],
+        "inventory_sha256": "70dac22d0921de77a55cc3368bb69e4369c69523ac0b4c0fe8164d114a26dc01",
+        "step": "step: func(input: list<u8>) -> list<u8>"
+      },
+      "output_contract": {
+        "shape": "exact echo of input bytes if trigger-error returns normally; no output if it raises/traps"
+      },
+      "source_files": [
+        "v26/w3/injectors/probes/w3-host-boundary.wat",
+        "v26/w3/injectors/probes/w3-host-boundary.wit"
+      ],
+      "spike_only": true,
+      "stem": "w3-host-boundary"
+    },
+    "memory-growth": {
+      "abi_version": "w3-pgagent-fiber-step-v1",
+      "artifact": "w3-memory-growth.component.wasm",
+      "artifact_digest": "b9e97d14c24997a9fd84abae2eea85c3b37e118a61309d61875715d3d100f9b2",
+      "behavior": "zero-import probe performs one memory.grow(delta_pages) request; growth failure traps instead of becoming a business return",
+      "cli_validation": {
+        "input": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "mode": "memory-growth",
+        "output": [
+          1,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ]
+      },
+      "component_sha256": "b9e97d14c24997a9fd84abae2eea85c3b37e118a61309d61875715d3d100f9b2",
+      "export_shape": "step: func(input: list<u8>) -> list<u8>",
+      "exports": [
+        "step"
+      ],
+      "imports": [],
+      "input_contract": {
+        "example_one_page_hex": "01000000",
+        "range": "0 <= delta_pages <= 16",
+        "shape": "exactly 4 bytes: little-endian u32 delta_pages"
+      },
+      "inventory": {
+        "exports": [
+          "step"
+        ],
+        "imports": [],
+        "inventory_sha256": "d4272c45f5f46afbaecd69c0ca1a51c652ff58b6710fd99e6cb1b3bfb0ca1372",
+        "step": "step: func(input: list<u8>) -> list<u8>"
+      },
+      "output_contract": {
+        "shape": "exactly 8 bytes: u32le old memory pages followed by u32le new memory pages",
+        "success_example_input_hex": "01000000",
+        "success_example_output_hex": "0100000002000000"
+      },
+      "source_files": [
+        "v26/w3/injectors/probes/w3-memory-growth.wat",
+        "v26/w3/injectors/probes/w3-memory-growth.wit"
+      ],
+      "spike_only": true,
+      "stem": "w3-memory-growth"
+    },
+    "spin": {
+      "abi_version": "w3-pgagent-fiber-step-v1",
+      "artifact": "w3-spin.component.wasm",
+      "artifact_digest": "1903ee56362d43f6c65c8919e1b9fb579dccf3449938d2d0271c097accff34c5",
+      "behavior": "zero-import non-returning spin probe; input must be empty and the guest loop has no normal return edge",
+      "cli_validation": {
+        "empty_input_nonreturning_smoke": {
+          "input": [],
+          "observed": "timeout",
+          "timeout_ms": 1000
+        },
+        "malformed_input": {
+          "exit_code": 134,
+          "expectedly_failed": true,
+          "input": [
+            1
+          ],
+          "matched_fragments": [
+            "unreachable",
+            "trap"
+          ]
+        },
+        "mode": "spin-malformed-input"
+      },
+      "component_sha256": "1903ee56362d43f6c65c8919e1b9fb579dccf3449938d2d0271c097accff34c5",
+      "export_shape": "step: func(input: list<u8>) -> list<u8>",
+      "exports": [
+        "step"
+      ],
+      "imports": [],
+      "input_contract": {
+        "hex": "",
+        "malformed_input_behavior": "guest trap before entering the spin loop",
+        "shape": "exactly empty list<u8>"
+      },
+      "inventory": {
+        "exports": [
+          "step"
+        ],
+        "imports": [],
+        "inventory_sha256": "d4272c45f5f46afbaecd69c0ca1a51c652ff58b6710fd99e6cb1b3bfb0ca1372",
+        "step": "step: func(input: list<u8>) -> list<u8>"
+      },
+      "output_contract": {
+        "shape": "no normal output; the invocation traps or otherwise does not return normally"
+      },
+      "source_files": [
+        "v26/w3/injectors/probes/w3-spin.wat",
+        "v26/w3/injectors/probes/w3-spin.wit"
+      ],
+      "spike_only": true,
+      "stem": "w3-spin"
+    },
+    "table-growth": {
+      "abi_version": "w3-pgagent-fiber-step-v1",
+      "artifact": "w3-table-growth.component.wasm",
+      "artifact_digest": "b6e08d66835d05a672b1eedeb21d9aa63b2cb56a1562a2aaffe5994ea32cc5ed",
+      "behavior": "zero-import probe performs one table.grow(delta_elements) request on a private funcref table; growth failure traps instead of becoming a business return",
+      "cli_validation": {
+        "input": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "mode": "table-growth",
+        "output": [
+          1,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0
+        ]
+      },
+      "component_sha256": "b6e08d66835d05a672b1eedeb21d9aa63b2cb56a1562a2aaffe5994ea32cc5ed",
+      "export_shape": "step: func(input: list<u8>) -> list<u8>",
+      "exports": [
+        "step"
+      ],
+      "imports": [],
+      "input_contract": {
+        "example_two_elements_hex": "02000000",
+        "range": "0 <= delta_elements <= 1024",
+        "shape": "exactly 4 bytes: little-endian u32 delta_elements"
+      },
+      "inventory": {
+        "exports": [
+          "step"
+        ],
+        "imports": [],
+        "inventory_sha256": "d4272c45f5f46afbaecd69c0ca1a51c652ff58b6710fd99e6cb1b3bfb0ca1372",
+        "step": "step: func(input: list<u8>) -> list<u8>"
+      },
+      "output_contract": {
+        "shape": "exactly 8 bytes: u32le old table elements followed by u32le new table elements",
+        "success_example_input_hex": "02000000",
+        "success_example_output_hex": "0100000003000000"
+      },
+      "source_files": [
+        "v26/w3/injectors/probes/w3-table-growth.wat",
+        "v26/w3/injectors/probes/w3-table-growth.wit"
+      ],
+      "spike_only": true,
+      "stem": "w3-table-growth"
+    }
+  },
+  "created_by": "v26/w3/injectors/build_probes.py --write",
+  "executor_runtime_compatibility": {
+    "lane_a_status": "unverified",
+    "reason": "Lane A artifact smoke uses the available local wasmtime CLI 51.0.0; wasmtime-44 executor compatibility is Lane B runtime evidence, not a Lane A claim",
+    "required_by_frozen_interface": "wasmtime 44"
+  },
+  "export_shape": "step: func(input: list<u8>) -> list<u8>",
+  "reproducibility_check": "uv run --frozen python v26/w3/injectors/build_probes.py --check",
+  "schema_version": "w3-injector-digest-manifest-v1",
+  "sources": {
+    "v26/w3/injectors/probes/w3-echo-control.wat": {
+      "bytes": 3417,
+      "sha256": "292d3c919fcb79b44fa0eac61376771c1aa882927e9128bef109c702f7aa248b"
+    },
+    "v26/w3/injectors/probes/w3-echo-control.wit": {
+      "bytes": 174,
+      "sha256": "a88afe052cd184fa12891d203774dd3290922531c015047ce3684829e2825f16"
+    },
+    "v26/w3/injectors/probes/w3-guest-trap.wat": {
+      "bytes": 2847,
+      "sha256": "7a41a12602a22bc2d4acca8882b32f8261a20ce11f7ad543ecebacec497e51b8"
+    },
+    "v26/w3/injectors/probes/w3-guest-trap.wit": {
+      "bytes": 176,
+      "sha256": "f50f77b1763ffac414ebb476fe225400af695fadd50c0d469fe17e999b67fe0a"
+    },
+    "v26/w3/injectors/probes/w3-host-boundary.wat": {
+      "bytes": 3719,
+      "sha256": "8fc8152fb3924298ab5b3e2c2078c187f3b9c998180aaf76f611a82259a4cb42"
+    },
+    "v26/w3/injectors/probes/w3-host-boundary.wit": {
+      "bytes": 286,
+      "sha256": "f2b113680933b72cd19e8043980ca200950fc5f0e631f02d571e2b27f5484fa4"
+    },
+    "v26/w3/injectors/probes/w3-memory-growth.wat": {
+      "bytes": 4181,
+      "sha256": "20f5f33eb9d2589b949e67f95e8f155b39a1e8deb1bcf257439732e7a0e316cf"
+    },
+    "v26/w3/injectors/probes/w3-memory-growth.wit": {
+      "bytes": 168,
+      "sha256": "e5653c63011a0d8e735e4563b154366738f973850d91aee672daaec5de4377b9"
+    },
+    "v26/w3/injectors/probes/w3-spin.wat": {
+      "bytes": 4185,
+      "sha256": "e1625c734b212291e487ded6c3c6e1ee0d2ead6ad20d86f8bc27a1a394ed7901"
+    },
+    "v26/w3/injectors/probes/w3-spin.wit": {
+      "bytes": 253,
+      "sha256": "cc70f29d68b36917293891c2e7c464d1479b8e3192f569ba5740a5b357180c0f"
+    },
+    "v26/w3/injectors/probes/w3-table-growth.wat": {
+      "bytes": 4152,
+      "sha256": "5c6692563d53fde67d94e437f77a6d750f014b9b3b51b9afe64153d0c1c26ab8"
+    },
+    "v26/w3/injectors/probes/w3-table-growth.wit": {
+      "bytes": 166,
+      "sha256": "300412e0210607cd78ff58683f06f238bb527f0addd674aa3f86cca1ae3f8821"
+    }
+  },
+  "tool_versions": {
+    "wasm_tools": "wasm-tools 1.263.0",
+    "wasmtime_cli": "wasmtime 51.0.0 (32656dc48 2026-11-20)"
+  }
+}

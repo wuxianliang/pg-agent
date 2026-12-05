@@ -58,7 +58,7 @@ W6（双语言）─────────────────────
 
 | 步 | 状态 | Deep Plan 只读输入 | Orchestrate lane | Gate 要点 |
 |---|---|---|---|---|
-| **W3** | 本轮启动 | `v26/designs/pgwasm-1.0-engine-2026-12-03.md` §4/§5/§10；`v26/designs/epoch-interrupt-decision-v1.md` §0.1；`v26/contracts/schema/logical-schemas-v2.md` §4.1/§6；W1 §3.3/§3.7 W3；W2 evidence 的 cancel/OOM 缺口（DEV-W2-9） | A 故障注入器（trap/PG ERROR/cancel）；B 预算与 fuel；C 存活观测夹具（进程/连接/残留/下一请求） | 三类故障各 N 轮后 backend 存活、无残留；超帽 fail-closed；`57014` 不被吞 |
+| **W3** | **完成（2026-12-05，RepoPrompt 两轮：Deep Plan + Orchestrate）** | `v26/designs/pgwasm-1.0-engine-2026-12-03.md` §4/§5/§10；`v26/designs/epoch-interrupt-decision-v1.md` §0.1；`v26/contracts/schema/logical-schemas-v2.md` §4.1/§6；W1 §3.3/§3.7 W3；W2 evidence 的 cancel/OOM 缺口（DEV-W2-9） | A 故障注入器（trap/PG ERROR/cancel）；B 预算与 fuel；C 存活观测夹具（进程/连接/残留/下一请求） | 三类故障各 N 轮后 backend 存活、无残留；超帽 fail-closed；`57014` 不被吞 |
 | **W4** | 本轮启动 | `v26/contracts/transaction-boundary-v1.md` TB1–TB5；`transaction-boundary-v1-owner-decisions-2026-12-05.md`；`logical-schemas-v2.md`；W1 §3.4/§3.7 W4；W2 的 SQL fixture 写法 | A registry/写面清单与角色；B 权威行锁与并发驱动；C 逆账本与证据比较器 | 旁路写集合为空；并发不能绕过锁；逆严格 `seq DESC`、身份精确 |
 | **W5** | 等 W4 | W4 证据 + 事务边界 TB4.7–TB4.14 + OD-Z5-2/3；W1 §3.4.2/§3.7 W5 | A 退役事务；B A→B→C 反例夹具；C 观察隔离（普通读者 vs 权威读者） | A→B→C 全拦截；退役不损毁新版本；部分补偿前缀不可被普通读者依赖 |
 | **W6** | 与 W5 并行 | `v26/contracts/wit/`（Z1a）；`v26/designs/engine-language-decision-v1.md`；`v26/z3/pgrx` 构建链；W1 §3.5/§3.7 W6 | A 语言一（Rust）；B 语言二（C 或 Swift，按 D1 证据定）；C ABI 形状比较与负例 | 两语言各自正例；双向交叉负例在 ABI 阶段精确拒绝 |
@@ -104,3 +104,10 @@ owner 要求必须使用 RepoPrompt CE。实际排查：
 - 根因不是 admission，而是 **窗口 MCP 工具目录注册**：重启后窗口的 tool catalog 句柄失效，表现为 `agent_run → Tool not found`、CLI `Window 1 not found or MCP tools not enabled`、`tool_execution_window_terminal`。
 - 解除动作：Settings → MCP Server → Tools → **"Enable MCP tools for this window"** 关/开一次（源码 `MCPToolsSettingsView.swift:55`）。canonical workspace 本身在 owner 按 ⌘S 后已干净（journal `savedRevision 2418 = workingRevision 2418`，无 `dirtyRevision`）。
 - 解除后实测：W3 Deep Plan 会话 `E4554FCB-AA2A-45EB-8801-7EA236B24006` 启动并完成，产出 `docs/plans/v26-w3-firewall-budget-plan-repoprompt-2026-12-05.md`；命令形态 `rpce-cli --backend app -w 1 -t <context_id> -e 'agent_run ...'`（必须给显式 tab context）。
+
+### 2026-12-05 W3 收尾
+
+- 权威 run：`w3-20261205T065150Z-96589x299000`，exit 0，`RESULT PASS`，`pass=2100 / fail=0 / missing=113（全部 preauthorized）`，unexpected missing=0。
+- 协调者独立复跑：`w3-20261205T065602Z-7313x989000`，同样 `RESULT PASS` / 2100 pass。
+- 反造假：第一轮 14:45 的 green 被 Orchestrate 自己否决（spin guest 可能先被 coarse epoch 打断，不能证明 cancel-before-budget），修正 executor/harness 后才收尾。
+- 提交与 .gitignore：`v26/w3/.gitignore` 只保留上述两个 run，中间 run 留本地；`pgrx/target/` 忽略。

@@ -1,0 +1,6 @@
+// v26 W3 zero-import memory-growth component contract (spike only).
+package w3:probe@0.1.0;
+
+world memory-growth {
+  export step: func(input: list<u8>) -> list<u8>;
+}

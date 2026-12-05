@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+pgrx/target/
+# 只保留最终权威 run 与协调者独立复跑；其余中间 run 留在本地（见 README）
+evidence/*/
+!evidence/w3-20261205T065150Z-96589x299000/
+!evidence/w3-20261205T065602Z-7313x989000/

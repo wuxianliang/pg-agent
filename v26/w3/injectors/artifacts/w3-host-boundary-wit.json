@@ -1,0 +1,51 @@
+{
+  "worlds": [
+    {
+      "name": "root",
+      "imports": {
+        "trigger-error": {
+          "function": {
+            "name": "trigger-error",
+            "kind": "freestanding",
+            "params": []
+          }
+        }
+      },
+      "exports": {
+        "step": {
+          "function": {
+            "name": "step",
+            "kind": "freestanding",
+            "params": [
+              {
+                "name": "input",
+                "type": 0
+              }
+            ],
+            "result": 0
+          }
+        }
+      },
+      "package": 0
+    }
+  ],
+  "interfaces": [],
+  "types": [
+    {
+      "name": null,
+      "kind": {
+        "list": "u8"
+      },
+      "owner": null
+    }
+  ],
+  "packages": [
+    {
+      "name": "root:component",
+      "interfaces": {},
+      "worlds": {
+        "root": 0
+      }
+    }
+  ]
+}

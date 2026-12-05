@@ -1,0 +1,5 @@
+comment = 'v26 W3 spike-only error firewall and budget executor (non-production)'
+default_version = '0.1.0'
+module_pathname = '$libdir/w3_pgrx'
+relocatable = false
+superuser = true

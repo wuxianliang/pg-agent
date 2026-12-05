@@ -1,0 +1,7 @@
+// v26 W3 non-returning zero-import spin component contract (spike only).
+// Every invocation uses exactly empty input bytes; the export does not return normally.
+package w3:probe@0.1.0;
+
+world spin {
+  export step: func(input: list<u8>) -> list<u8>;
+}
