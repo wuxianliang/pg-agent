@@ -1,0 +1,79 @@
+# v26 W3–W9 自主执行排程
+
+日期：2026-12-05 · 状态：**owner 已授权自主执行** · 授权原文：「你自己将任务写进一个文档，然后串行并行由你决定，要求是先 Deep plan 再 orchestrate，不用让我裁决，Oracle 裁决，你执行。」
+
+权威范围：`docs/plans/v26-exploratory-validation-plan-2026-12-05.md`（W0–W9）。本文件只排程，不改语义。
+
+---
+
+## 0. 执行纪律（每步固定）
+
+```
+Deep Plan（只读指定输入，产出 docs/plans/v26-w<n>-*-plan-2026-12-05.md）
+  → Orchestrate（lane 分工，路径独占，落盘即证据）
+  → Gate（uv run --frozen python v26/w<n>/run_checks.py，exit 0）
+  → 收尾（conformance matrix + deviation ledger + README）
+  → 逐路径单次提交 + push
+```
+
+- 每一步只允许 **一次修复性重跑**；第二次仍红即按停止条件处理。
+- `missing` 可以接受，**伪造 pass 不可以**；每条证据必须带「不授权边界」。
+- 禁止修改：`v26/contracts/**`、`v26/designs/**`、`v26/z*/**`、根 `pyproject.toml`/`uv.lock`、既有 plan 文档。
+
+## 1. Oracle 裁决协议（替代 owner 裁决）
+
+**触发条件**（满足任一即启动，不自行拍板）：
+
+1. 计划内部两条约束冲突，且证据无法区分哪条优先；
+2. 需要在两种都可行的生产语义之间取舍（例如 teardown 归属、fence 边界）；
+3. 某格连续两轮红且根因不在实现而在语义；
+4. 发现总计划的命题/停止条件需要修订。
+
+**调用方式**：`ask_oracle(mode="plan"|"review", export_response=true)`，问题必须写成「给定证据 X，选 A 还是 B，代价分别是什么」的可裁决形式，不写开放讨论。
+
+**记录**：`docs/reviews/v26-w<n>-oracle-adjudication-2026-mm-dd.md`，内容只含：问题、证据引用、Oracle 结论、落点（改哪个文档/哪条 gate）。引用 `prompt-exports/oracle-*.md` 的导出路径。
+
+**限制**：Oracle 裁决**不能**替代实测；任何被裁决的语义仍须在 W 步里有对应证据格。
+
+## 2. 串并行决定（本次授权范围内）
+
+```
+W3（防火墙/预算）──┐
+W4（registry/逆账本）─┴→ W5（退役/逆回放）─┐
+W6（双语言）──────────────────────────────┴→ W7（端到端）→ W8（崩溃）→ W9（裁决）
+```
+
+| 决定 | 理由 |
+|---|---|
+| **W3 与 W4 并行** | 路径完全 disjoint（`v26/w3/` vs `v26/w4/`），输入不重叠；W3 读引擎 §4/§5 + epoch 裁决，W4 读事务边界 + owner addendum |
+| **W5 依赖 W4，不与 W3 并行** | W5 的逆回放必须复用 W4 的锁与账本语义；并行会造两套锁模型 |
+| **W6 与 W5 并行** | 语言载体与组合面无关；W6 只需 Z1a ABI + 组件构建链 |
+| **W7 串行等待 W3+W5+W6** | 端到端要同时具备防火墙、逆账本、双语言 |
+| **W8 串行等待 W7** | 崩溃矩阵需要真实的 PG 行映射与冻结夹具 |
+| **W9 收尾** | 汇总四态、失败清单、integration debt 定稿 |
+
+预算：W3–W9 共 7 个里程碑提交；每步 ≤1 次修复性重跑、≤2 次 Oracle 裁决。
+
+## 3. 逐步排程
+
+| 步 | 状态 | Deep Plan 只读输入 | Orchestrate lane | Gate 要点 |
+|---|---|---|---|---|
+| **W3** | 本轮启动 | `v26/designs/pgwasm-1.0-engine-2026-12-03.md` §4/§5/§10；`v26/designs/epoch-interrupt-decision-v1.md` §0.1；`v26/contracts/schema/logical-schemas-v2.md` §4.1/§6；W1 §3.3/§3.7 W3；W2 evidence 的 cancel/OOM 缺口（DEV-W2-9） | A 故障注入器（trap/PG ERROR/cancel）；B 预算与 fuel；C 存活观测夹具（进程/连接/残留/下一请求） | 三类故障各 N 轮后 backend 存活、无残留；超帽 fail-closed；`57014` 不被吞 |
+| **W4** | 本轮启动 | `v26/contracts/transaction-boundary-v1.md` TB1–TB5；`transaction-boundary-v1-owner-decisions-2026-12-05.md`；`logical-schemas-v2.md`；W1 §3.4/§3.7 W4；W2 的 SQL fixture 写法 | A registry/写面清单与角色；B 权威行锁与并发驱动；C 逆账本与证据比较器 | 旁路写集合为空；并发不能绕过锁；逆严格 `seq DESC`、身份精确 |
+| **W5** | 等 W4 | W4 证据 + 事务边界 TB4.7–TB4.14 + OD-Z5-2/3；W1 §3.4.2/§3.7 W5 | A 退役事务；B A→B→C 反例夹具；C 观察隔离（普通读者 vs 权威读者） | A→B→C 全拦截；退役不损毁新版本；部分补偿前缀不可被普通读者依赖 |
+| **W6** | 与 W5 并行 | `v26/contracts/wit/`（Z1a）；`v26/designs/engine-language-decision-v1.md`；`v26/z3/pgrx` 构建链；W1 §3.5/§3.7 W6 | A 语言一（Rust）；B 语言二（C 或 Swift，按 D1 证据定）；C ABI 形状比较与负例 | 两语言各自正例；双向交叉负例在 ABI 阶段精确拒绝 |
+| **W7** | 等 W3/W5/W6 | 三步证据 + 引擎 §3.3/§8 + envelope 裁决 §0.1 + W2/W4 的 PG 行映射 | A 组合事务与 pin；B 两语言链与 invoke；C 重放与冷启动基线 | 整链落账；只凭 receipt+envelope 可复现；无旁路写；fresh-instance 相对成本可判 |
+| **W8** | 等 W7 | W7 证据 + 事务边界 TB3/TB4.5–6 + W1 §3.6/§3.7 W8 | A 故障驱动（kill -9/应答丢失）；B 对账器；C 前缀 `k=0…n` 复算 | 不重复效果、不丢逆、unknown 不当失败重试 |
+| **W9** | 收尾 | 全部 W 证据 + 总计划 §6 | 无 lane（判断与写作） | P1–P5 逐条四态、失败清单、integration debt 定稿、owner 签认 |
+
+## 4. 停止与升级
+
+继承总计划 §6 四条。新增一条自主升级规则：**任一 W 步的 Oracle 裁决与实测证据冲突时，以实测为准**，冲突本身写进该步 deviation ledger 并升级到 W9 结论。
+
+命中停止条件即：停止后续 W 步 → 直接进 W9 → 出否决结论（否定是成功产出）。
+
+## 5. 本轮动作
+
+1. 提交本排程；
+2. 并行启动 **W3** 与 **W4** 的 Deep Plan；
+3. 两份计划落盘后各自评审（结构 + 与本排程的一致性），再决定 Orchestrate 串并行（预计 W3 先跑，W4 紧随，避免同时编译两套 pgrx）。
