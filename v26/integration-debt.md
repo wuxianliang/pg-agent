@@ -86,6 +86,17 @@ v26 的五层（L0 执行 / L1 账本 / L2 组合面 / L3 host / L4 检索）分
 
 ---
 
+## W4 探索结论（2026-12-05）
+
+**状态**：W4 red / W9 rejection path；W5–W8 未启动。
+
+- P3（组合面权威行锁与逆账本）未建立：写面封闭、23/23 deterministic inverse、append drain、backend-scoped marker、合法并发 root 已取得 spike 证据，但 `intent-vs-seal` 的 fixture/runtime 证据形状仍使 hard assertions fail。
+- 对 D1 的新增输入：正式版必须先定义 append/intent Active 准入、Unloading drain、seal 扫描三者的权威边界，以及 fixture-injected 与 runtime-produced 证据的 schema 级区分。
+- 对 D2 的新增输入：transaction-local root guard 不能变成跨 backend 全局锁；正式版需重新证明同事务第二根拒绝与跨 backend 并发可共存。
+- W4 spike schema、角色、fixture identity、global marker 与 evidence evaluator 不得直接晋升为生产实现。
+
+---
+
 ## 使用方式
 
 - v26 的每个 W 步收尾时，若发现新的接缝问题，**追加到本文件**，不改答案。

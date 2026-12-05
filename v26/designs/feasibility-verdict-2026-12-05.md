@@ -1,0 +1,76 @@
+# v26 可行性裁决：当前探索未建立完整可行性
+
+日期：2026-12-05 · 状态：**W9 rejection path — 探索停止，不进入 W5** · 性质：探索性验证裁决，不是生产批准
+权威排程：`docs/plans/v26-exploratory-validation-plan-2026-12-05.md` §6；`docs/plans/v26-w3-w9-autonomous-schedule-2026-12-05.md`
+Oracle 裁决：`docs/reviews/v26-w4-oracle-adjudication-2026-12-05.md`
+
+## 0. 结论
+
+**当前 `pgwasm` + `pg_cordis` 探索没有建立完整可行性。** P1/P2 在 spike 范围取得正向证据，P3 在 W4 仍为红色，P4/P5 未执行。按排程停止条件，W4 不再进行第三轮修复，W5–W8 不启动。
+
+这不是「pgwasm + pg_cordis 不可能」的证明，而是「当前 W4 状态机、锁与证据实现不足以支撑继续」的否决结论。正式版必须把 W4 作为失败样本重新设计接缝，不能把局部 pass 当作底座可用。
+
+## 1. P1–P5 四态
+
+| 命题 | 状态 | 证据 | 边界 |
+|---|---|---|---|
+| **P1** 受信纯计算 body 可在 PG 库内加载执行，且每 step/attempt 不共享可变 guest 状态 | **pass（spike）** | W2 `7e17c81`；两次独立 gate 66/66 pass；memory/global/table/handle freshness + known-reuse control | 不覆盖生产 artifact policy、external ref、权限、Linux |
+| **P2** 引擎故障不杀死 backend，trap/ERROR/cancel 后可继续服务 | **pass（spike）** | W3 `014b831`；两次独立 gate 2100 pass；trap/受保护 PG ERROR/外层 ERROR/cancel/timeout/fuel 循环 | 不覆盖 hard wall-clock、nested/reentry、threaded worker、生产启用 |
+| **P3** 组合面权威在 PG 行内可证明：并发无旁路写、逆回放只回收自己的贡献 | **fail / partial** | W4 最终独立复跑 `w4-20261205T141521Z-82917x493000`：pass=1051, fail=42, missing=9（全部 preauthorized），unexpected missing=0 | 写面封闭、23/23 deterministic inverse、append drain、concurrent roots 已 pass；intent-vs-seal evidence shape 仍红 |
+| **P4** 至少两种语言 body 共享同一 ABI 并被同一引擎执行 | **missing** | W6 未启动 | 不能从 W2 的单语言 zero-import probe 外推 |
+| **P5** 崩溃后从 PG 行恢复，不重复效果、不丢逆、unknown 不当失败重试 | **missing** | W8 未启动 | W3 的故障注入不等于 W8 的崩溃恢复矩阵 |
+
+## 2. W4 最终证据
+
+### 2.1 权威 run
+
+- command：`uv run --frozen python v26/w4/run_checks.py`
+- run id：`w4-20261205T141521Z-82917x493000`
+- exit：1 / `RESULT FAIL`
+- counts：`pass=1051, fail=42, missing=9, not-applicable=0`
+- unexpected missing：0
+- preauthorized missing：`W4-MISS-04/06/08/09/10/15/16/17/18`
+- evidence：`v26/w4/evidence/w4-20261205T141521Z-82917x493000/summary.json`
+
+### 2.2 已真实成立
+
+- 写面封闭与旁路写机检（W4-01 pass）；
+- 23/23 deterministic inverse constructs（W4-03 pass）；
+- exact-retry precedence、canonical key order、consumer rollback comparator 已修；
+- backend-scoped root marker 与合法并发 root 共存（valid-concurrent-roots pass）；
+- append-vs-seal 的 runtime holder → transition_unloading drain → seal 因果链 pass；
+- `W4-MISS-17/18` 正确登记，未伪造直接成功 overlap。
+
+### 2.3 仍未成立
+
+- `intent-vs-seal` 的 evaluation scan matrix 未传播 `evidence_origin=fixture_injected` / `fixture_injected=true`，Lane C 按 Oracle 裁决判 `active_status_matrix_exact=false`；
+- 上述差异传导为 `writes_without_required_lock` 与 `post_commit_observer_exact` 两个 hard assertion fail；
+- 42 个 explicit fail cells 全部集中在 intent schedule 及其 post-commit projection；
+- W4 handoff 仍 `gate_result=fail`、`sealed_rosters=[]`。
+
+## 3. 停止理由
+
+1. Oracle-mandated frozen-tree repair rerun 已消耗；继续修复会违反「一次修复性重跑」纪律。
+2. 剩余红色是证据形状与状态机接缝问题，不是单个代码 bug；需要正式版重新定义 W4 的验收接口，而不是在 spike 内继续补丁。
+3. W5 依赖 W4 的 green handoff 与 sealed rosters；当前条件不满足。
+4. W6/W8 是独立命题，不能绕过 P3 先做。
+
+## 4. 对正式版的输入
+
+正式版应从以下问题重新开始，而不是复制 W4 实现：
+
+1. **状态机**：append/intent 的 Active 准入、Unloading drain、seal 扫描三者的权威边界如何表达；直接成功 overlap 是否应作为需求，还是只验收 drain 因果链。
+2. **root marker**：正式版是否需要 transaction-local root guard；若需要，如何同时满足同事务第二根拒绝与跨 backend 并发不被全局串行化。
+3. **证据形状**：fixture-injected 与 runtime-produced 证据如何在 schema 层区分，避免 evaluator 依赖嵌套 key 传播。
+4. **基础设施**：并发 schedule 的 timeout 必须与语义失败分离；基础设施重跑不能消耗语义修复额度。
+5. **W4 不可复用项**：spike schema、角色、fixture identity、global marker、evidence evaluator 均不得直接晋升为生产实现。
+
+## 5. Integration debt 更新
+
+`v26/integration-debt.md` 增加 W4 探索结论：L1↔L2 的权威行锁与逆账本接缝仍未闭合；正式版必须先解决状态机/锁/证据形状，再讨论生产 schema。
+
+## 6. 提交与保留状态
+
+- W2/W3 已提交：`7e17c81`、`014b831`。
+- W4 代码与证据保持**未提交**，因为权威 gate 为红；不得拆出「完成提交」绕过验收。
+- 本 W9 裁决文档与 Oracle 裁决记录可作为拒绝结论提交；它们不把 W4 标记为完成。
