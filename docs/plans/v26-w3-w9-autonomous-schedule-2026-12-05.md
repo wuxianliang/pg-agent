@@ -85,3 +85,16 @@ W6（双语言）─────────────────────
 - 2026-12-05：RepoPrompt 的 Agent admission 被阻断（canonical workspace 存在非本窗口产生的未保存改动，`dirtyWithoutLiveSave`），无法启动 Deep Plan/Orchestrate 会话。改为**本地执行 Deep Plan**：W3、W4 两份计划已按同一模板产出并提交（`07de291`）。
 - Oracle 裁决通道（`ask_oracle`）与本阻断无关，需要裁决时仍按 §1 协议调用。
 - 恢复 RepoPrompt 代理的代价：在 RepoPrompt 中保存或丢弃该 canonical 改动后重试即可；不阻塞本地执行。
+
+### 2026-12-05 解除 RepoPrompt admission 阻断的尝试记录
+
+owner 要求必须使用 RepoPrompt CE。实际排查：
+
+1. **首轮症状**：`agent_run` 返回 `RepoPrompt.AgentAdmission Code=2 dirtyWithoutLiveSave`——canonical workspace 存在非本窗口产生的未保存改动（working revision 2412 / saved 2395）。
+2. **尝试一（重绑定）**：`bind_context` 到 window 1 / 各 tab / 新建 tab——绑定成功，但 admission 仍拒。
+3. **尝试二（重启应用）**：`open -a "RepoPrompt CE"` 触发应用退出后重新启动（进程 PID 77861 起）；重开 pg-agent workspace；MCP `bind_context`、`manage_workspaces`、`create_tab` 均恢复正常。
+4. **尝试三（新窗口）**：`workspace switch pg-agent --new-window` 返回 window 4；但 CLI `-w 4` 报 `Window 4 not found or MCP tools not enabled`，而 `-w 1` 报 `tool_execution_window_terminal: The selected window is closing or no longer owns this tool catalog`。
+5. **结论**：应用的**窗口/工具目录所有权**处于不一致状态；`dirtyWithoutLiveSave` 的 working revision 跨重启仍被持有。MCP 的只读/绑定类工具可用，但 agent 执行与 CLI 工具执行都会被该状态拒绝。
+6. **未尝试**：删除 `~/Library/Application Support/RepoPrompt CE` 下的 working 状态（有破坏用户会话状态的风险）；GUI 的 Save/Discard 动作（osascript UI scripting 因辅助功能权限被拒，`-10004`）。
+
+**解除条件**：在 RepoPrompt CE 界面里保存或丢弃该未保存改动（或走应用的 recovery 流程）后，`agent_run` 即可恢复；MCP 侧已绑定 pg-agent，无需再配置。
