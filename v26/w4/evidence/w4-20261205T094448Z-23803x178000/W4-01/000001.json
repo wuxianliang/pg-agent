@@ -1,0 +1,281 @@
+{
+  "attempt_kind": "valid",
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持 P3/v26 W4 在 spike schema、PostgreSQL 18.4、命名角色与显式调度下的 pass/fail/not-applicable/missing 判断；证据等级为闸门级，执行状态为实际状态，未覆盖项逐项列举；对应总计划 §6 条目 4（组合面/锁/写面停止条件）已核对；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "case_id": "W4-01",
+  "catalog_observation": {
+    "absent_approved_write_surfaces": [],
+    "uncovered_write_surfaces": [],
+    "write_surfaces": []
+  },
+  "cells": [
+    {
+      "cell_id": "lane_a_sql_available",
+      "expected": "Lane A SQL installed",
+      "obligation_class": "spike_local",
+      "observed": {
+        "error": null,
+        "files": [
+          {
+            "duration_ms": 0.292,
+            "error_preview": "",
+            "file": "001_roles.sql",
+            "ok": true,
+            "sha256": "70ffe0d631a0d9a796caad46e2d6ef2f86404b23095c7844d802c800d84a6245",
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 9.494,
+            "error_preview": "",
+            "file": "010_schema.sql",
+            "ok": true,
+            "sha256": "81a254577b58babb055b665a97ce323f4ce02f134f854847a60d0136406d0520",
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 2.983,
+            "error_preview": "",
+            "file": "020_leaf_writers.sql",
+            "ok": true,
+            "sha256": "b8556c88a97889214d6eca71e6730010b5dd9865b383937d2e9108510737d8c3",
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 1.334,
+            "error_preview": "",
+            "file": "030_runtime_lifecycle.sql",
+            "ok": true,
+            "sha256": "8cb9e697ce1194af119a7af19a479fc6b5f4ea0350f3fb43ae498b51982b7ed9",
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 1.138,
+            "error_preview": "",
+            "file": "031_runtime_invoke_process.sql",
+            "ok": true,
+            "sha256": "b1001753d19a98f688f2df51b34ade94b2ff06da66303176b349bee17093532e",
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 0.922,
+            "error_preview": "",
+            "file": "032_runtime_compensation_intent.sql",
+            "ok": true,
+            "sha256": "717c460934c37a3d72ff554debf9953850786b83e867b8c16868b2d39991df92",
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 2.033,
+            "error_preview": "",
+            "file": "033_runtime_consume_inverse.sql",
+            "ok": true,
+            "sha256": "90703e9cf96054aa1dc6a22394a510791bebb3cb33f66a1bf496e0b41f93c8cd",
+            "sqlstate": ""
+          }
+        ],
+        "status": "installed"
+      },
+      "reason": "lane input availability",
+      "state": "pass"
+    },
+    {
+      "cell_id": "lane_a_fixture_manifest_available",
+      "expected": "Lane A manifest exact",
+      "obligation_class": "spike_local",
+      "observed": {
+        "manifest_mismatch": []
+      },
+      "reason": "lane input availability",
+      "state": "pass"
+    },
+    {
+      "cell_id": "catalog_baseline_scan_completed",
+      "expected": "baseline scan completed",
+      "obligation_class": "spike_local",
+      "observed": {
+        "complete": false,
+        "errors": [
+          "baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42704' error='ERROR:  role \"PUBLIC\" does not exist'"
+        ]
+      },
+      "reason": "scanner execution",
+      "state": "missing"
+    },
+    {
+      "cell_id": "uncovered_write_surfaces",
+      "expected": "empty set",
+      "obligation_class": "contract_required",
+      "observed": [],
+      "reason": "catalog measured reachable write paths minus authorized closure",
+      "state": "missing"
+    },
+    {
+      "cell_id": "absent_approved_write_surfaces",
+      "expected": "empty set",
+      "obligation_class": "contract_required",
+      "observed": [],
+      "reason": "authorized closure objects must exist",
+      "state": "missing"
+    },
+    {
+      "cell_id": "manifest_mismatch",
+      "expected": "empty symmetric difference",
+      "obligation_class": "contract_required",
+      "observed": [],
+      "reason": "Lane A manifest versus coordinator closure",
+      "state": "pass"
+    },
+    {
+      "cell_id": "unauthorized_accepted",
+      "expected": "empty set",
+      "obligation_class": "contract_required",
+      "observed": "not observed",
+      "reason": "unauthorized probe matrix expansion is not yet implemented",
+      "state": "missing"
+    },
+    {
+      "cell_id": "unauthorized_committed_delta",
+      "expected": "case-specific machine observation required by the W4 plan",
+      "obligation_class": "contract_required",
+      "observed": "not observed",
+      "reason": "committed-delta probe matrix requires complete Lane A role/function surface",
+      "state": "missing"
+    },
+    {
+      "cell_id": "ddl_write_surface_probes_closed",
+      "expected": "case-specific machine observation required by the W4 plan",
+      "obligation_class": "contract_required",
+      "observed": "not observed",
+      "reason": "DDL probe matrix requires complete Lane A schema/role surface",
+      "state": "missing"
+    },
+    {
+      "cell_id": "detector_positive_controls_all_detected",
+      "expected": "all drift controls detected and rolled back",
+      "obligation_class": "contract_required",
+      "observed": {},
+      "reason": "transactional positive controls",
+      "state": "missing"
+    },
+    {
+      "cell_id": "select_grant_closure_exact",
+      "expected": "zero violating SELECT grants",
+      "obligation_class": "contract_required",
+      "observed": {},
+      "reason": "tightened SELECT closure",
+      "state": "missing"
+    },
+    {
+      "cell_id": "default_acl_zero_rows",
+      "expected": "zero default ACL rows",
+      "obligation_class": "spike_local",
+      "observed": {},
+      "reason": "pg_default_acl zero-row oracle",
+      "state": "missing"
+    },
+    {
+      "cell_id": "function_acl_source_digest_inventory_exact",
+      "expected": "exact ACL/source digest/security-definer inventory",
+      "obligation_class": "contract_required",
+      "observed": {
+        "signature_findings": []
+      },
+      "reason": "function inventory",
+      "state": "missing"
+    },
+    {
+      "cell_id": "implicit_write_surface_zero_rows",
+      "expected": "zero FK/default/cascade/partition/rule/trigger/event-trigger rows",
+      "obligation_class": "contract_required",
+      "observed": [],
+      "reason": "implicit write/lock behavior zero-row oracle",
+      "state": "missing"
+    }
+  ],
+  "construct": null,
+  "environment": {
+    "arch": "arm64",
+    "os": "Darwin",
+    "postgres_version": "PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+    "server_version_num": "180004"
+  },
+  "execution_observed": false,
+  "fixture": {
+    "fixture_ids": [],
+    "manifest_sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7",
+    "spike_only": true
+  },
+  "inverse_observation": {
+    "failure": null,
+    "identity_comparisons": [],
+    "positional_prefix": {},
+    "seal": {},
+    "selection": null,
+    "seq_desc_roster": []
+  },
+  "iteration": 0,
+  "lane_inputs": {
+    "coordinator_manifest_path": "/Users/wxl/Projects/pg-agent/v26/w4/manifest/authorized_write_surfaces.json",
+    "coordinator_manifest_sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7",
+    "lane_b_concurrency_present": true,
+    "lane_b_pq_ctypes_import_error": null,
+    "lane_b_pq_ctypes_present": true,
+    "lane_manifest_error": null,
+    "lane_manifest_path": "/Users/wxl/Projects/pg-agent/v26/w4/fixtures/write_surface_manifest.json",
+    "lane_manifest_sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7",
+    "manifest_mismatch": [],
+    "sql_file_digests": {
+      "001_roles.sql": "70ffe0d631a0d9a796caad46e2d6ef2f86404b23095c7844d802c800d84a6245",
+      "010_schema.sql": "81a254577b58babb055b665a97ce323f4ce02f134f854847a60d0136406d0520",
+      "020_leaf_writers.sql": "b8556c88a97889214d6eca71e6730010b5dd9865b383937d2e9108510737d8c3",
+      "030_runtime_lifecycle.sql": "8cb9e697ce1194af119a7af19a479fc6b5f4ea0350f3fb43ae498b51982b7ed9",
+      "031_runtime_invoke_process.sql": "b1001753d19a98f688f2df51b34ade94b2ff06da66303176b349bee17093532e",
+      "032_runtime_compensation_intent.sql": "717c460934c37a3d72ff554debf9953850786b83e867b8c16868b2d39991df92",
+      "033_runtime_consume_inverse.sql": "90703e9cf96054aa1dc6a22394a510791bebb3cb33f66a1bf496e0b41f93c8cd"
+    },
+    "sql_files": [
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/001_roles.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/010_schema.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/020_leaf_writers.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/030_runtime_lifecycle.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/031_runtime_invoke_process.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/032_runtime_compensation_intent.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/033_runtime_consume_inverse.sql"
+    ]
+  },
+  "lock_observation": {
+    "actors": [],
+    "blocking_pids_samples": [],
+    "holder_outcome": null,
+    "pg_locks_samples": [],
+    "tuple_coordinates": [],
+    "wait_edges": []
+  },
+  "ordinary_observation": {
+    "auditor_projection_digest": "",
+    "observer_projection": {}
+  },
+  "pg_deltas": {
+    "expected": [],
+    "unexpected": [],
+    "unexplained_committed_rows": []
+  },
+  "roles": {
+    "actor": "postgres/harness",
+    "current_user": "postgres",
+    "session_user": "postgres"
+  },
+  "run_id": "w4-20261205T094448Z-23803x178000",
+  "scaffold_missing_only": true,
+  "schema_version": "w4-evidence-v1",
+  "transaction_observation": {
+    "before_after_projections": {},
+    "begin_isolation": "read committed",
+    "commit_order": [],
+    "committed_deltas": {},
+    "nontransactional_sequence_effects": [],
+    "outcome_write_sets": {},
+    "post_commit_observer": {},
+    "returned_outcomes": []
+  }
+}

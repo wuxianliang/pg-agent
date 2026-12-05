@@ -1,0 +1,1017 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "case_states": {
+    "W4-00": {
+      "construct_required_iterations": {},
+      "fail_cells": 4,
+      "invalid_timing_attempts": 0,
+      "required_valid_iterations": 1,
+      "state": "fail",
+      "title": "fixture/source/environment control",
+      "unexpected_missing_cells": 2,
+      "valid_iterations": {
+        "total": 1
+      }
+    },
+    "W4-01": {
+      "construct_required_iterations": {},
+      "fail_cells": 0,
+      "invalid_timing_attempts": 0,
+      "required_valid_iterations": 1,
+      "state": "fail",
+      "title": "write surface bypass",
+      "unexpected_missing_cells": 11,
+      "valid_iterations": {
+        "total": 0
+      }
+    },
+    "W4-02": {
+      "construct_required_iterations": {
+        "append-vs-seal:COMMIT": 10,
+        "append-vs-seal:ROLLBACK": 10,
+        "authority-reread:COMMIT": 10,
+        "authority-reread:ROLLBACK": 10,
+        "canonical-key-order:COMMIT": 10,
+        "canonical-key-order:ROLLBACK": 10,
+        "consumer-episode-share:COMMIT": 10,
+        "consumer-episode-share:ROLLBACK": 10,
+        "intent-vs-seal:COMMIT": 10,
+        "intent-vs-seal:ROLLBACK": 10,
+        "invalid-root": 1,
+        "inverse-consumers:COMMIT": 10,
+        "inverse-consumers:ROLLBACK": 10,
+        "inverse-error-lock-retention:COMMIT": 10,
+        "inverse-error-lock-retention:ROLLBACK": 10,
+        "lower-tier-lock-probes:COMMIT": 10,
+        "lower-tier-lock-probes:ROLLBACK": 10,
+        "unloading-transition-matrix": 1
+      },
+      "fail_cells": 0,
+      "invalid_timing_attempts": 0,
+      "required_valid_iterations": 0,
+      "state": "fail",
+      "title": "authority row locks and concurrency schedules",
+      "unexpected_missing_cells": 9,
+      "valid_iterations": {
+        "append-vs-seal:COMMIT": 0,
+        "append-vs-seal:ROLLBACK": 0,
+        "authority-reread:COMMIT": 0,
+        "authority-reread:ROLLBACK": 0,
+        "canonical-key-order:COMMIT": 0,
+        "canonical-key-order:ROLLBACK": 0,
+        "consumer-episode-share:COMMIT": 0,
+        "consumer-episode-share:ROLLBACK": 0,
+        "intent-vs-seal:COMMIT": 0,
+        "intent-vs-seal:ROLLBACK": 0,
+        "invalid-root": 0,
+        "inverse-consumers:COMMIT": 0,
+        "inverse-consumers:ROLLBACK": 0,
+        "inverse-error-lock-retention:COMMIT": 0,
+        "inverse-error-lock-retention:ROLLBACK": 0,
+        "lower-tier-lock-probes:COMMIT": 0,
+        "lower-tier-lock-probes:ROLLBACK": 0,
+        "unloading-transition-matrix": 0
+      }
+    },
+    "W4-03": {
+      "construct_required_iterations": {
+        "active_intent_seal_matrix": 1,
+        "compensated_unknown_frontier": 1,
+        "compensation_reject_identity_fence_ownership": 1,
+        "concurrent_compensation_adopt_conflict": 1,
+        "consumed_below_compensated_unknown": 1,
+        "consumed_below_inverse_failed": 1,
+        "consumed_below_pending": 1,
+        "deterministic_local_inverse_error": 1,
+        "duplicate_effect_identity": 1,
+        "duplicate_settlement_evidence": 1,
+        "exact_consumed_retry": 1,
+        "healthy_gap_roster": 1,
+        "inverse-consumers-race:COMMIT": 10,
+        "inverse-consumers-race:ROLLBACK": 10,
+        "inverse_failed_frontier": 1,
+        "missing_target": 1,
+        "observed_domain_mismatch": 1,
+        "owner_effect_id_mismatch": 1,
+        "owner_effect_version_mismatch": 1,
+        "post_seal_acquisition_reject": 1,
+        "post_seal_compensation_planned": 1,
+        "post_seal_forward_append_reject": 1,
+        "prefix_gap": 1,
+        "terminal_intents_seal": 1,
+        "wrong_input_hash_or_descriptor": 1
+      },
+      "fail_cells": 0,
+      "invalid_timing_attempts": 0,
+      "required_valid_iterations": 0,
+      "state": "fail",
+      "title": "inverse ledger deterministic matrix",
+      "unexpected_missing_cells": 12,
+      "valid_iterations": {
+        "active_intent_seal_matrix": 0,
+        "compensated_unknown_frontier": 0,
+        "compensation_reject_identity_fence_ownership": 0,
+        "concurrent_compensation_adopt_conflict": 0,
+        "consumed_below_compensated_unknown": 0,
+        "consumed_below_inverse_failed": 0,
+        "consumed_below_pending": 0,
+        "deterministic_local_inverse_error": 0,
+        "duplicate_effect_identity": 0,
+        "duplicate_settlement_evidence": 0,
+        "exact_consumed_retry": 0,
+        "healthy_gap_roster": 0,
+        "inverse-consumers-race:COMMIT": 0,
+        "inverse-consumers-race:ROLLBACK": 0,
+        "inverse_failed_frontier": 0,
+        "missing_target": 0,
+        "observed_domain_mismatch": 0,
+        "owner_effect_id_mismatch": 0,
+        "owner_effect_version_mismatch": 0,
+        "post_seal_acquisition_reject": 0,
+        "post_seal_compensation_planned": 0,
+        "post_seal_forward_append_reject": 0,
+        "prefix_gap": 0,
+        "terminal_intents_seal": 0,
+        "wrong_input_hash_or_descriptor": 0
+      }
+    },
+    "W4-04": {
+      "construct_required_iterations": {},
+      "fail_cells": 0,
+      "invalid_timing_attempts": 0,
+      "required_valid_iterations": 1,
+      "state": "fail",
+      "title": "preliminary observation isolation",
+      "unexpected_missing_cells": 4,
+      "valid_iterations": {
+        "total": 0
+      }
+    }
+  },
+  "cell_counts": {
+    "fail": 4,
+    "missing": 45,
+    "not_applicable": 0,
+    "pass": 10
+  },
+  "comparator_selftest": {
+    "checks": [
+      {
+        "name": "healthy_seq_desc_head_eligible",
+        "observed": "ELIGIBLE_FRONTIER_PENDING",
+        "pass": true
+      },
+      {
+        "name": "position_prefix_not_numeric_contiguity",
+        "observed": "OUT_OF_ORDER_REJECT",
+        "pass": true
+      },
+      {
+        "name": "prefix_gap_corrupt_stop",
+        "observed": "CORRUPT_STOP",
+        "pass": true
+      },
+      {
+        "name": "first_seal_write_set_includes_episode_update",
+        "observed": {
+          "first_seal_in_transaction": true,
+          "outcome": "CONSUMED",
+          "rows": [
+            {
+              "count": 1,
+              "kind": "compensation",
+              "operation": "INSERT",
+              "table": "receipt_journal"
+            },
+            {
+              "count": 1,
+              "operation": "INSERT",
+              "result": "advance",
+              "table": "lifecycle_progress"
+            },
+            {
+              "count": 1,
+              "operation": "UPDATE",
+              "status": "consumed",
+              "table": "inverse_ledger"
+            },
+            {
+              "count": 1,
+              "operation": "UPDATE",
+              "restore": "before_state",
+              "table": "effect_target"
+            },
+            {
+              "column": "inverse_intake_sealed",
+              "count": 1,
+              "operation": "UPDATE",
+              "table": "episode",
+              "value": true
+            }
+          ],
+          "zero_delta": false
+        },
+        "pass": true
+      }
+    ],
+    "status": "pass"
+  },
+  "concurrency_lane": {
+    "exported_names": [],
+    "module_imported": true,
+    "reason": "Lane B concurrency.py does not expose a frozen run_w4_schedules integration point",
+    "schedules": {},
+    "status": "missing"
+  },
+  "connections": {
+    "w4_auditor": {
+      "application_name": "w4-auditor",
+      "backend_pid": 13739,
+      "broken": false,
+      "closed": false,
+      "connection_status": "CONNECTION_OK",
+      "conninfo": "host='/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/sock' port=24921 dbname='postgres' user='w4_auditor' application_name='w4-auditor' connect_timeout=5 client_encoding=UTF8",
+      "current_user": "w4_auditor",
+      "pending_statement": false,
+      "server_version": 180004,
+      "session_user": "w4_auditor",
+      "transaction_isolation": "read committed",
+      "transaction_status": "PQTRANS_IDLE",
+      "user": "w4_auditor"
+    },
+    "w4_caller": {
+      "application_name": "w4-caller",
+      "backend_pid": 13737,
+      "broken": false,
+      "closed": false,
+      "connection_status": "CONNECTION_OK",
+      "conninfo": "host='/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/sock' port=24921 dbname='postgres' user='w4_caller' application_name='w4-caller' connect_timeout=5 client_encoding=UTF8",
+      "current_user": "w4_caller",
+      "pending_statement": false,
+      "server_version": 180004,
+      "session_user": "w4_caller",
+      "transaction_isolation": "read committed",
+      "transaction_status": "PQTRANS_IDLE",
+      "user": "w4_caller"
+    },
+    "w4_fixture": {
+      "application_name": "w4-fixture",
+      "backend_pid": 13736,
+      "broken": false,
+      "closed": false,
+      "connection_status": "CONNECTION_OK",
+      "conninfo": "host='/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/sock' port=24921 dbname='postgres' user='w4_fixture' application_name='w4-fixture' connect_timeout=5 client_encoding=UTF8",
+      "current_user": "w4_fixture",
+      "pending_statement": false,
+      "server_version": 180004,
+      "session_user": "w4_fixture",
+      "transaction_isolation": "read committed",
+      "transaction_status": "PQTRANS_IDLE",
+      "user": "w4_fixture"
+    },
+    "w4_observer": {
+      "application_name": "w4-observer",
+      "backend_pid": 13738,
+      "broken": false,
+      "closed": false,
+      "connection_status": "CONNECTION_OK",
+      "conninfo": "host='/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/sock' port=24921 dbname='postgres' user='w4_observer' application_name='w4-observer' connect_timeout=5 client_encoding=UTF8",
+      "current_user": "w4_observer",
+      "pending_statement": false,
+      "server_version": 180004,
+      "session_user": "w4_observer",
+      "transaction_isolation": "read committed",
+      "transaction_status": "PQTRANS_IDLE",
+      "user": "w4_observer"
+    },
+    "w4_owner": {
+      "application_name": "w4-owner",
+      "backend_pid": 13735,
+      "broken": false,
+      "closed": false,
+      "connection_status": "CONNECTION_OK",
+      "conninfo": "host='/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/sock' port=24921 dbname='postgres' user='w4_owner' application_name='w4-owner' connect_timeout=5 client_encoding=UTF8",
+      "current_user": "w4_owner",
+      "pending_statement": false,
+      "server_version": 180004,
+      "session_user": "w4_owner",
+      "transaction_isolation": "read committed",
+      "transaction_status": "PQTRANS_IDLE",
+      "user": "w4_owner"
+    }
+  },
+  "environment": {
+    "arch": "arm64",
+    "os": "Darwin",
+    "postgres_version": "PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+    "python": "3.12.11",
+    "server_version_num": "180004"
+  },
+  "evidence_sha256": {
+    "catalog.json": "f455f096d763f11163e326cbf528e1b01ac7b96dee151c8ba790a42e2e46ae14",
+    "inverse.json": "c40ffb1405d5afe272de7edd121aeb655bdcf5b3bff17df0c676aa596a0a4089",
+    "schedules.json": "4081e62936dee20aa60f533836a9eea9195977d6dfb0a38434a72ebc8fb6eaba"
+  },
+  "evidence_write_discipline": {
+    "broken_backend_exit_confirmation_required": true,
+    "index_last": true,
+    "writer": "transaction-idle O_EXCL"
+  },
+  "evidence_write_errors": [
+    "W4-00/000001: EvidenceWriteError: refusing to write schema-invalid iteration evidence: fixture.spike_only must be true",
+    "W4-01/000001: EvidenceWriteError: refusing to write schema-invalid iteration evidence: fixture.spike_only must be true",
+    "W4-02/000001: EvidenceWriteError: refusing to write schema-invalid iteration evidence: fixture.spike_only must be true",
+    "W4-03/000001: EvidenceWriteError: refusing to write schema-invalid iteration evidence: fixture.spike_only must be true",
+    "W4-04/000001: EvidenceWriteError: refusing to write schema-invalid iteration evidence: fixture.spike_only must be true"
+  ],
+  "generated_at": "2026-12-05T09:43:31.327Z",
+  "hard_assertions": {
+    "absent_approved_write_surfaces": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "authority_free_not_lifecycle_coverage": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "authority_lock_retained_through_failure_commit": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "compensation_intent_seal_shape_exact": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "corrupt_stop_exact": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "ddl_write_surface_probes_closed": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "detector_positive_controls_all_detected": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "evidence_write_outside_transaction": {
+      "fail_count": 0,
+      "missing_count": 0,
+      "not_applicable_count": 0,
+      "pass_count": 1,
+      "reason": "all observed hard-assertion cells passed",
+      "state": "pass"
+    },
+    "expected_write_sets_exact": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "invalid_root_accepted": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "inverse_failed_not_auto_retried": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "inverse_identity_exact": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "inverse_prefix_exact": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "inverse_success_atomic": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "lock_after_reread_exact": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "manifest_mismatch": {
+      "fail_count": 0,
+      "missing_count": 0,
+      "not_applicable_count": 0,
+      "pass_count": 1,
+      "reason": "all observed hard-assertion cells passed",
+      "state": "pass"
+    },
+    "ordinary_status_view_hides_inverse_prefix": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "post_commit_observer_exact": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "post_seal_forward_inverse_append": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "required_lock_tier_edges_bound": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "seal_active_intent_bypass": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "unauthorized_accepted": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "unauthorized_committed_delta": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "uncovered_write_surfaces": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "unexpected_missing": {
+      "fail_count": 0,
+      "missing_count": 0,
+      "pass_count": 0,
+      "reason": "hard assertion absent from all case evidence",
+      "state": "missing"
+    },
+    "unexplained_committed_rows": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "unloading_precondition_enforced": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    },
+    "writes_without_required_lock": {
+      "fail_count": 0,
+      "missing_count": 1,
+      "not_applicable_count": 0,
+      "pass_count": 0,
+      "reason": "at least one hard-assertion cell is missing",
+      "state": "missing"
+    }
+  },
+  "infrastructure_errors": [
+    "baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+  ],
+  "invalid_attempt_counts": {
+    "W4-00": 0,
+    "W4-01": 0,
+    "W4-02": 0,
+    "W4-03": 0,
+    "W4-04": 0
+  },
+  "lane_inputs": {
+    "coordinator_manifest_path": "/Users/wxl/Projects/pg-agent/v26/w4/manifest/authorized_write_surfaces.json",
+    "coordinator_manifest_sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7",
+    "lane_b_concurrency_present": true,
+    "lane_b_pq_ctypes_import_error": null,
+    "lane_b_pq_ctypes_present": true,
+    "lane_manifest_error": null,
+    "lane_manifest_path": "/Users/wxl/Projects/pg-agent/v26/w4/fixtures/write_surface_manifest.json",
+    "lane_manifest_sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7",
+    "manifest_mismatch": [],
+    "sql_file_digests": {
+      "001_roles.sql": "70ffe0d631a0d9a796caad46e2d6ef2f86404b23095c7844d802c800d84a6245",
+      "010_schema.sql": "81a254577b58babb055b665a97ce323f4ce02f134f854847a60d0136406d0520",
+      "020_leaf_writers.sql": "b8556c88a97889214d6eca71e6730010b5dd9865b383937d2e9108510737d8c3",
+      "030_runtime_lifecycle.sql": "8cb9e697ce1194af119a7af19a479fc6b5f4ea0350f3fb43ae498b51982b7ed9",
+      "031_runtime_invoke_process.sql": "b1001753d19a98f688f2df51b34ade94b2ff06da66303176b349bee17093532e",
+      "032_runtime_compensation_intent.sql": "717c460934c37a3d72ff554debf9953850786b83e867b8c16868b2d39991df92",
+      "033_runtime_consume_inverse.sql": "90703e9cf96054aa1dc6a22394a510791bebb3cb33f66a1bf496e0b41f93c8cd"
+    },
+    "sql_files": [
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/001_roles.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/010_schema.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/020_leaf_writers.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/030_runtime_lifecycle.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/031_runtime_invoke_process.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/032_runtime_compensation_intent.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/033_runtime_consume_inverse.sql"
+    ]
+  },
+  "libpq": {
+    "available": true,
+    "path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/pginstall/lib/libpq.5.dylib",
+    "threadsafe": true,
+    "version": 180004,
+    "version_text": "18.0.4"
+  },
+  "obligation_class_counts": {
+    "contract_required": {
+      "fail": 3,
+      "missing": 38,
+      "not_applicable": 0,
+      "pass": 3
+    },
+    "spike_local": {
+      "fail": 1,
+      "missing": 7,
+      "not_applicable": 0,
+      "pass": 7
+    }
+  },
+  "positive_controls": null,
+  "preauthorized_missing": [
+    "W4-MISS-04",
+    "W4-MISS-06",
+    "W4-MISS-08",
+    "W4-MISS-09",
+    "W4-MISS-10",
+    "W4-MISS-15",
+    "W4-MISS-16"
+  ],
+  "repair_rerun_count": 0,
+  "result": "fail",
+  "result_reasons": [
+    "5 evidence write error(s)",
+    "hard assertion missing: uncovered_write_surfaces,absent_approved_write_surfaces,unauthorized_accepted,unauthorized_committed_delta,ddl_write_surface_probes_closed,detector_positive_controls_all_detected,writes_without_required_lock,required_lock_tier_edges_bound",
+    "5 evidence schema error(s)",
+    "38 unexpected missing cell(s)",
+    "4 explicit fail cell(s)",
+    "W4-01 has insufficient valid iterations: observed {'total': 0}",
+    "W4-02 has insufficient valid iterations: observed {'authority-reread:COMMIT': 0, 'authority-reread:ROLLBACK': 0, 'consumer-episode-share:COMMIT': 0, 'consumer-episode-share:ROLLBACK': 0, 'canonical-key-order:COMMIT': 0, 'canonical-key-order:ROLLBACK': 0, 'append-vs-seal:COMMIT': 0, 'append-vs-seal:ROLLBACK': 0, 'intent-vs-seal:COMMIT': 0, 'intent-vs-seal:ROLLBACK': 0, 'lower-tier-lock-probes:COMMIT': 0, 'lower-tier-lock-probes:ROLLBACK': 0, 'inverse-consumers:COMMIT': 0, 'inverse-consumers:ROLLBACK': 0, 'inverse-error-lock-retention:COMMIT': 0, 'inverse-error-lock-retention:ROLLBACK': 0, 'invalid-root': 0, 'unloading-transition-matrix': 0}",
+    "W4-03 has insufficient valid iterations: observed {'healthy_gap_roster': 0, 'active_intent_seal_matrix': 0, 'terminal_intents_seal': 0, 'post_seal_forward_append_reject': 0, 'post_seal_acquisition_reject': 0, 'post_seal_compensation_planned': 0, 'compensation_reject_identity_fence_ownership': 0, 'concurrent_compensation_adopt_conflict': 0, 'exact_consumed_retry': 0, 'wrong_input_hash_or_descriptor': 0, 'prefix_gap': 0, 'consumed_below_pending': 0, 'consumed_below_inverse_failed': 0, 'consumed_below_compensated_unknown': 0, 'duplicate_effect_identity': 0, 'duplicate_settlement_evidence': 0, 'inverse_failed_frontier': 0, 'owner_effect_id_mismatch': 0, 'owner_effect_version_mismatch': 0, 'observed_domain_mismatch': 0, 'missing_target': 0, 'deterministic_local_inverse_error': 0, 'compensated_unknown_frontier': 0, 'inverse-consumers-race:COMMIT': 0, 'inverse-consumers-race:ROLLBACK': 0}",
+    "W4-04 has insufficient valid iterations: observed {'total': 0}"
+  ],
+  "run_id": "w4-20261205T094330Z-13643x353000",
+  "runtime_positive_smoke": {
+    "reason": "required implemented-slice entrypoints absent: w4spike.w4ep_register_fiber,w4spike.w4ep_begin_episode,w4spike.w4ep_change_target,w4spike.w4ep_transition_unloading,w4spike.w4ep_invoke_inverse_write,w4spike.w4ep_process_intent_planned",
+    "status": "missing",
+    "steps": []
+  },
+  "schema_errors": [
+    {
+      "case_id": "W4-00",
+      "error": "document 0: fixture.spike_only must be true"
+    },
+    {
+      "case_id": "W4-01",
+      "error": "document 0: fixture.spike_only must be true"
+    },
+    {
+      "case_id": "W4-02",
+      "error": "document 0: fixture.spike_only must be true"
+    },
+    {
+      "case_id": "W4-03",
+      "error": "document 0: fixture.spike_only must be true"
+    },
+    {
+      "case_id": "W4-04",
+      "error": "document 0: fixture.spike_only must be true"
+    }
+  ],
+  "schema_version": "w4-summary-v1",
+  "scratch_postgres": {
+    "copy_mode": "apfs-clonefile-or-copy-c",
+    "layout_facts": {
+      "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/pginstall",
+      "copied_libpq_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/pginstall/lib/libpq.5.dylib",
+      "copy_mode": "apfs-clonefile-or-copy-c",
+      "layout_exists": {
+        "copied_libpq": true,
+        "extension_dir": true,
+        "pkglib_dir": true
+      },
+      "pg_config_paths": {
+        "--bindir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/pginstall/bin",
+        "--includedir-server": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/pginstall/include/postgresql/server",
+        "--libdir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/pginstall/lib",
+        "--pgxs": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/pginstall/lib/postgresql/pgxs/src/makefiles/pgxs.mk",
+        "--pkglibdir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/pginstall/lib/postgresql",
+        "--sharedir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/pginstall/share/postgresql"
+      },
+      "source_install_dir": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall",
+      "versions": {
+        "initdb": "initdb (PostgreSQL) 18.4",
+        "pg_config": "PostgreSQL 18.4",
+        "postgres": "postgres (PostgreSQL) 18.4",
+        "psql": "psql (PostgreSQL) 18.4"
+      }
+    },
+    "port": 24921,
+    "postmaster_pid": 13724,
+    "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-p5yussxn/sock",
+    "started": true,
+    "temporary_paths_removed_after_close": true
+  },
+  "sql_install": {
+    "error": null,
+    "files": [
+      {
+        "duration_ms": 0.274,
+        "error_preview": "",
+        "file": "001_roles.sql",
+        "ok": true,
+        "sha256": "70ffe0d631a0d9a796caad46e2d6ef2f86404b23095c7844d802c800d84a6245",
+        "sqlstate": ""
+      },
+      {
+        "duration_ms": 9.439,
+        "error_preview": "",
+        "file": "010_schema.sql",
+        "ok": true,
+        "sha256": "81a254577b58babb055b665a97ce323f4ce02f134f854847a60d0136406d0520",
+        "sqlstate": ""
+      },
+      {
+        "duration_ms": 2.973,
+        "error_preview": "",
+        "file": "020_leaf_writers.sql",
+        "ok": true,
+        "sha256": "b8556c88a97889214d6eca71e6730010b5dd9865b383937d2e9108510737d8c3",
+        "sqlstate": ""
+      },
+      {
+        "duration_ms": 1.407,
+        "error_preview": "",
+        "file": "030_runtime_lifecycle.sql",
+        "ok": true,
+        "sha256": "8cb9e697ce1194af119a7af19a479fc6b5f4ea0350f3fb43ae498b51982b7ed9",
+        "sqlstate": ""
+      },
+      {
+        "duration_ms": 1.183,
+        "error_preview": "",
+        "file": "031_runtime_invoke_process.sql",
+        "ok": true,
+        "sha256": "b1001753d19a98f688f2df51b34ade94b2ff06da66303176b349bee17093532e",
+        "sqlstate": ""
+      },
+      {
+        "duration_ms": 0.872,
+        "error_preview": "",
+        "file": "032_runtime_compensation_intent.sql",
+        "ok": true,
+        "sha256": "717c460934c37a3d72ff554debf9953850786b83e867b8c16868b2d39991df92",
+        "sqlstate": ""
+      },
+      {
+        "duration_ms": 1.797,
+        "error_preview": "",
+        "file": "033_runtime_consume_inverse.sql",
+        "ok": true,
+        "sha256": "90703e9cf96054aa1dc6a22394a510791bebb3cb33f66a1bf496e0b41f93c8cd",
+        "sqlstate": ""
+      }
+    ],
+    "status": "installed"
+  },
+  "stop_condition_state": {
+    "first_red_evidence_preserved": true,
+    "repair_rerun_allowed_once": true,
+    "state": "red_missing_or_failed",
+    "stop_condition_4_triggered": true
+  },
+  "summary_shape_sha256": "7a44eac284d946421b779830c47c97b1fe9e713439734b4d66efb9b16abea321",
+  "unexpected_missing": [
+    {
+      "case_id": "W4-00",
+      "cell_id": "derived_digest_version_rules_exact",
+      "reason": "runtime positive control; full derivation matrix requires complete Lane A"
+    },
+    {
+      "case_id": "W4-00",
+      "cell_id": "positive_control_delta_identifiable",
+      "reason": "catalog drift control execution"
+    },
+    {
+      "case_id": "W4-01",
+      "cell_id": "catalog_baseline_scan_completed",
+      "reason": "scanner execution"
+    },
+    {
+      "case_id": "W4-01",
+      "cell_id": "uncovered_write_surfaces",
+      "reason": "catalog measured reachable write paths minus authorized closure"
+    },
+    {
+      "case_id": "W4-01",
+      "cell_id": "absent_approved_write_surfaces",
+      "reason": "authorized closure objects must exist"
+    },
+    {
+      "case_id": "W4-01",
+      "cell_id": "unauthorized_accepted",
+      "reason": "unauthorized probe matrix expansion is not yet implemented"
+    },
+    {
+      "case_id": "W4-01",
+      "cell_id": "unauthorized_committed_delta",
+      "reason": "committed-delta probe matrix requires complete Lane A role/function surface"
+    },
+    {
+      "case_id": "W4-01",
+      "cell_id": "ddl_write_surface_probes_closed",
+      "reason": "DDL probe matrix requires complete Lane A schema/role surface"
+    },
+    {
+      "case_id": "W4-01",
+      "cell_id": "detector_positive_controls_all_detected",
+      "reason": "transactional positive controls"
+    },
+    {
+      "case_id": "W4-01",
+      "cell_id": "select_grant_closure_exact",
+      "reason": "tightened SELECT closure"
+    },
+    {
+      "case_id": "W4-01",
+      "cell_id": "default_acl_zero_rows",
+      "reason": "pg_default_acl zero-row oracle"
+    },
+    {
+      "case_id": "W4-01",
+      "cell_id": "function_acl_source_digest_inventory_exact",
+      "reason": "function inventory"
+    },
+    {
+      "case_id": "W4-01",
+      "cell_id": "implicit_write_surface_zero_rows",
+      "reason": "implicit write/lock behavior zero-row oracle"
+    },
+    {
+      "case_id": "W4-02",
+      "cell_id": "lane_b_pq_ctypes_available",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-02",
+      "cell_id": "lane_b_concurrency_available",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-02",
+      "cell_id": "writes_without_required_lock",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-02",
+      "cell_id": "required_lock_tier_edges_bound",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-02",
+      "cell_id": "lock_after_reread_exact",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-02",
+      "cell_id": "post_commit_observer_exact",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-02",
+      "cell_id": "invalid_root_accepted",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-02",
+      "cell_id": "unloading_precondition_enforced",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-02",
+      "cell_id": "authority_lock_retained_through_failure_commit",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-03",
+      "cell_id": "inverse_fixture_execution_available",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-03",
+      "cell_id": "seal_active_intent_bypass",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-03",
+      "cell_id": "compensation_intent_seal_shape_exact",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-03",
+      "cell_id": "authority_free_not_lifecycle_coverage",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-03",
+      "cell_id": "post_seal_forward_inverse_append",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-03",
+      "cell_id": "inverse_prefix_exact",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-03",
+      "cell_id": "inverse_identity_exact",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-03",
+      "cell_id": "inverse_success_atomic",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-03",
+      "cell_id": "inverse_failed_not_auto_retried",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-03",
+      "cell_id": "corrupt_stop_exact",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-03",
+      "cell_id": "expected_write_sets_exact",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-03",
+      "cell_id": "unexplained_committed_rows",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-04",
+      "cell_id": "ordinary_observation_execution_available",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-04",
+      "cell_id": "ordinary_status_view_hides_inverse_prefix",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-04",
+      "cell_id": "observer_base_table_select_closed",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    },
+    {
+      "case_id": "W4-04",
+      "cell_id": "auditor_projection_complete",
+      "reason": "Lane A inverse consumer/compensation entrypoints absent: w4spike.w4ep_compensation_intent_planned,w4spike.w4ep_consume_inverse; Lane A fixture/corruption functions absent: w4spike.w4fx_delete_effect_target,w4spike.w4fx_update_inverse_status,w4spike.w4fx_write_acquire_intent,w4spike.w4fx_write_compensation_intent,w4spike.w4fx_write_effect_target,w4spike.w4fx_write_inverse_row,w4spike.w4fx_write_progress_row,w4spike.w4fx_write_receipt_row,w4spike.w4probe_lock_row; baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+    }
+  ],
+  "valid_iteration_counts": {
+    "W4-00": {
+      "total": 1
+    },
+    "W4-01": {
+      "total": 0
+    },
+    "W4-02": {
+      "append-vs-seal:COMMIT": 0,
+      "append-vs-seal:ROLLBACK": 0,
+      "authority-reread:COMMIT": 0,
+      "authority-reread:ROLLBACK": 0,
+      "canonical-key-order:COMMIT": 0,
+      "canonical-key-order:ROLLBACK": 0,
+      "consumer-episode-share:COMMIT": 0,
+      "consumer-episode-share:ROLLBACK": 0,
+      "intent-vs-seal:COMMIT": 0,
+      "intent-vs-seal:ROLLBACK": 0,
+      "invalid-root": 0,
+      "inverse-consumers:COMMIT": 0,
+      "inverse-consumers:ROLLBACK": 0,
+      "inverse-error-lock-retention:COMMIT": 0,
+      "inverse-error-lock-retention:ROLLBACK": 0,
+      "lower-tier-lock-probes:COMMIT": 0,
+      "lower-tier-lock-probes:ROLLBACK": 0,
+      "unloading-transition-matrix": 0
+    },
+    "W4-03": {
+      "active_intent_seal_matrix": 0,
+      "compensated_unknown_frontier": 0,
+      "compensation_reject_identity_fence_ownership": 0,
+      "concurrent_compensation_adopt_conflict": 0,
+      "consumed_below_compensated_unknown": 0,
+      "consumed_below_inverse_failed": 0,
+      "consumed_below_pending": 0,
+      "deterministic_local_inverse_error": 0,
+      "duplicate_effect_identity": 0,
+      "duplicate_settlement_evidence": 0,
+      "exact_consumed_retry": 0,
+      "healthy_gap_roster": 0,
+      "inverse-consumers-race:COMMIT": 0,
+      "inverse-consumers-race:ROLLBACK": 0,
+      "inverse_failed_frontier": 0,
+      "missing_target": 0,
+      "observed_domain_mismatch": 0,
+      "owner_effect_id_mismatch": 0,
+      "owner_effect_version_mismatch": 0,
+      "post_seal_acquisition_reject": 0,
+      "post_seal_compensation_planned": 0,
+      "post_seal_forward_append_reject": 0,
+      "prefix_gap": 0,
+      "terminal_intents_seal": 0,
+      "wrong_input_hash_or_descriptor": 0
+    },
+    "W4-04": {
+      "total": 0
+    }
+  }
+}

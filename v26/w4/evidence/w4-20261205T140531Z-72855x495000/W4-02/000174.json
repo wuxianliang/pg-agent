@@ -1,0 +1,4550 @@
+{
+  "attempt_kind": "valid",
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持 P3/v26 W4 在 spike schema、PostgreSQL 18.4、命名角色与显式调度下的 pass/fail/not-applicable/missing 判断；证据等级为闸门级，执行状态为实际状态，未覆盖项逐项列举；对应总计划 §6 条目 4（组合面/锁/写面停止条件）已核对；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "case_id": "W4-02",
+  "catalog_observation": {
+    "absent_approved_write_surfaces": [],
+    "uncovered_write_surfaces": [],
+    "write_surfaces": []
+  },
+  "cells": [
+    {
+      "cell_id": "construct_schedule_semantics_exact",
+      "expected": "schedule-specific outcome/write/lock semantics exact",
+      "obligation_class": "contract_required",
+      "observed": {
+        "observed": {
+          "coexistence": {
+            "append_backend_pid": 78207,
+            "append_episode_rowshare_relation_locks": [
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "episode",
+                "relation_oid": "16414",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              }
+            ],
+            "append_marker_rows": [
+              {
+                "classid": "1463025665",
+                "database": "5",
+                "fastpath": false,
+                "granted": true,
+                "locktype": "advisory",
+                "mode": "ExclusiveLock",
+                "objid": "78207",
+                "objsubid": "2",
+                "page": null,
+                "relation_name": null,
+                "relation_oid": null,
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              }
+            ],
+            "both_open_in_transaction_after_return": true,
+            "distinct_backends": true,
+            "exact_episode_ctids_match": true,
+            "intent_backend_pid": 78208,
+            "intent_episode_rowshare_relation_locks": [
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "episode",
+                "relation_oid": "16414",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              }
+            ],
+            "intent_marker_rows": [
+              {
+                "classid": "1463025665",
+                "database": "5",
+                "fastpath": false,
+                "granted": true,
+                "locktype": "advisory",
+                "mode": "ExclusiveLock",
+                "objid": "78208",
+                "objsubid": "2",
+                "page": null,
+                "relation_name": null,
+                "relation_oid": null,
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              }
+            ]
+          },
+          "flags": {
+            "business_write_results_exact": true,
+            "concurrent_roots_coexisted": true,
+            "distinct_backends": true,
+            "neither_invalid_root": true,
+            "release_results_exact": true
+          },
+          "required": {
+            "business_write_results_exact": true,
+            "concurrent_roots_coexisted": true,
+            "neither_invalid_root": true,
+            "release_results_exact": true
+          }
+        },
+        "reason": "backend-scoped valid concurrent roots coexist without INVALID_ROOT",
+        "state": "pass"
+      },
+      "reason": "Lane C semantic evaluation of Lane B machine observations",
+      "state": "pass"
+    },
+    {
+      "cell_id": "construct_runtime_roles_exact",
+      "expected": "runtime actor session_user multiset exactly matches the frozen role boundary",
+      "obligation_class": "contract_required",
+      "observed": {
+        "connection_close_rows": [
+          {
+            "application_name": "w4.W4-02.observer.O-bootstrap.i3",
+            "closed": true,
+            "transaction_was_open_at_close": false,
+            "user": "postgres"
+          },
+          {
+            "application_name": "w4.W4-02.valid-concurrent-roots.A-append.i3",
+            "closed": true,
+            "transaction_was_open_at_close": null,
+            "user": "w4_owner"
+          },
+          {
+            "application_name": "w4.W4-02.valid-concurrent-roots.I-intent.i3",
+            "closed": true,
+            "transaction_was_open_at_close": null,
+            "user": "w4_owner"
+          }
+        ],
+        "exact": true,
+        "expected_counts": {
+          "w4_owner": 2
+        },
+        "observed_counts": {
+          "w4_owner": 2
+        }
+      },
+      "reason": "libpq connection close/application identity evidence",
+      "state": "pass"
+    },
+    {
+      "cell_id": "construct_independent_post_commit_projection",
+      "expected": "independent post-commit projection exactly reflects release semantics and nontransactional sequence effects",
+      "obligation_class": "contract_required",
+      "observed": {
+        "exact_derivation": "row-level projection plus fine-grained schedule release semantic comparator",
+        "exact_flag": null,
+        "failures": [],
+        "missing": [],
+        "projection_present": true,
+        "reason": "independent post-commit projection and nontransactional sequence record match release semantics",
+        "sequence_effects": {
+          "advanced": true,
+          "after": {
+            "is_called": true,
+            "last_value": "1"
+          },
+          "before": {
+            "is_called": false,
+            "last_value": "1"
+          }
+        },
+        "state": "pass",
+        "write_count": 6
+      },
+      "reason": "Lane C postgres audit projection outside actor transactions",
+      "state": "pass"
+    }
+  ],
+  "construct": "valid-concurrent-roots:ROLLBACK",
+  "environment": {
+    "arch": "arm64",
+    "os": "Darwin",
+    "postgres_version": "PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+    "server_version_num": "180004"
+  },
+  "execution_observed": true,
+  "fixture": {
+    "episode_id": "e-valid-concurrent-roots-rollback-i3",
+    "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+    "fixture_ids": [],
+    "manifest_sha256": "af81699e50022b454d103ac50970dac7ed9eac515af96d108c4137eb47bb6fe5",
+    "release": "rollback",
+    "schedule": "valid-concurrent-roots",
+    "spike_only": true
+  },
+  "invalid_timing_excluded_from_valid_counts": false,
+  "inverse_observation": {
+    "failure": null,
+    "identity_comparisons": [],
+    "positional_prefix": {},
+    "seal": {},
+    "selection": null,
+    "seq_desc_roster": []
+  },
+  "iteration": 3,
+  "lane_b_result": {
+    "actor_close": {
+      "actor_close": {
+        "A-append": {
+          "actor": "A-append",
+          "cancel_requested_before_close": null,
+          "closed_cleanly": true,
+          "connection_closed": true,
+          "second_cancel": null,
+          "thread_alive_after_close": false,
+          "worker_close_error": ""
+        },
+        "I-intent": {
+          "actor": "I-intent",
+          "cancel_requested_before_close": null,
+          "closed_cleanly": true,
+          "connection_closed": true,
+          "second_cancel": null,
+          "thread_alive_after_close": false,
+          "worker_close_error": ""
+        }
+      },
+      "connection_close": [
+        {
+          "application_name": "w4.W4-02.observer.O-bootstrap.i3",
+          "closed": true,
+          "transaction_was_open_at_close": false,
+          "user": "postgres"
+        },
+        {
+          "application_name": "w4.W4-02.valid-concurrent-roots.A-append.i3",
+          "closed": true,
+          "transaction_was_open_at_close": null,
+          "user": "w4_owner"
+        },
+        {
+          "application_name": "w4.W4-02.valid-concurrent-roots.I-intent.i3",
+          "closed": true,
+          "transaction_was_open_at_close": null,
+          "user": "w4_owner"
+        }
+      ]
+    },
+    "actors": {},
+    "api_version": "w4-concurrency-v1",
+    "append_root": {
+      "dispatched_monotonic_ns": 92732332501000,
+      "finished_monotonic_ns": 92732945377750,
+      "outcome": "forward_success",
+      "query_binding": null,
+      "result_ok": true,
+      "returned_json": {
+        "decision_facts": {
+          "episode_id": "e-valid-concurrent-roots-rollback-i3",
+          "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+          "program_order_seqs": [
+            "1"
+          ],
+          "seq_allocation_after_canonical_key_locks": true,
+          "target_keys_ascending": [
+            "ta-valid-root-e-valid-concurrent-roots-rollback-i3"
+          ]
+        },
+        "diagnostic": {
+          "nontransactional_sequence_effects": "sequence allocation is not proof of committed inverse rows"
+        },
+        "observed_episode_version": "1",
+        "operation": "invoke_inverse_write",
+        "outcome": "forward_success",
+        "receipt_id": "w4spike:forward:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:1-1",
+        "role_evidence": {
+          "current_user": "w4_catalog_owner",
+          "session_user": "w4_owner",
+          "transaction_isolation": "read committed"
+        },
+        "write_summary": {
+          "effect_journal_inserted": "1",
+          "effect_target_inserted": "1",
+          "effect_target_updated": "0",
+          "inverse_ledger_inserted": "1",
+          "lifecycle_progress_inserted": "0",
+          "receipt_journal_inserted": "1"
+        }
+      },
+      "sql_sha256": "3dd9d3c4f6e0828ae8a041de22d1721350949757cb83f236900e4ec25d03e5bf",
+      "sqlstate": null,
+      "transaction_status_after": "PQTRANS_INTRANS"
+    },
+    "attempt_kind": "valid",
+    "authorization_boundary": "spike_only_not_production",
+    "brackets": {
+      "after_release": {
+        "monotonic_ns": 92732962568333,
+        "query": {
+          "command_status": "SELECT 1",
+          "command_tuples": "1",
+          "connection_error_preview": "",
+          "duration_ms": 0.204,
+          "error_fields": {},
+          "error_preview": "",
+          "monotonic_ns": 92732962522958,
+          "result_ok": true,
+          "result_rows_preview": "[['[{\"key\": {\"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\"}, \"row\": {\"outcome\": null, \"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"episode_version\": 1, \"lifecycle_state\": \"Active\", \"committed_view_digest\": \"d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f\", \"inve",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "rows": {
+          "episode:fiber_id=f-valid-concurrent-roots-rollback-i3,episode_id=e-valid-concurrent-roots-rollback-i3": {
+            "ctid": "(0,1)",
+            "key": {
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3"
+            },
+            "kind": "episode",
+            "label": "episode:fiber_id=f-valid-concurrent-roots-rollback-i3,episode_id=e-valid-concurrent-roots-rollback-i3",
+            "page": 0,
+            "relation": "w4spike.episode",
+            "relation_oid": "16414",
+            "row": {
+              "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "episode_version": "1",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "inverse_intake_sealed": false,
+              "lifecycle_state": "Active",
+              "outcome": null
+            },
+            "status": "observed",
+            "tuple": 1,
+            "xmax": "346",
+            "xmin": "6389"
+          }
+        },
+        "status": "observed"
+      },
+      "before": {
+        "monotonic_ns": 92732327280416,
+        "query": {
+          "command_status": "SELECT 1",
+          "command_tuples": "1",
+          "connection_error_preview": "",
+          "duration_ms": 0.199,
+          "error_fields": {},
+          "error_preview": "",
+          "monotonic_ns": 92732327245166,
+          "result_ok": true,
+          "result_rows_preview": "[['[{\"key\": {\"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\"}, \"row\": {\"outcome\": null, \"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"episode_version\": 1, \"lifecycle_state\": \"Active\", \"committed_view_digest\": \"d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f\", \"inve",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "rows": {
+          "episode:fiber_id=f-valid-concurrent-roots-rollback-i3,episode_id=e-valid-concurrent-roots-rollback-i3": {
+            "ctid": "(0,1)",
+            "key": {
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3"
+            },
+            "kind": "episode",
+            "label": "episode:fiber_id=f-valid-concurrent-roots-rollback-i3,episode_id=e-valid-concurrent-roots-rollback-i3",
+            "page": 0,
+            "relation": "w4spike.episode",
+            "relation_oid": "16414",
+            "row": {
+              "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "episode_version": "1",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "inverse_intake_sealed": false,
+              "lifecycle_state": "Active",
+              "outcome": null
+            },
+            "status": "observed",
+            "tuple": 1,
+            "xmax": "0",
+            "xmin": "6389"
+          }
+        },
+        "status": "observed"
+      },
+      "coexist": {
+        "monotonic_ns": 92732950124125,
+        "query": {
+          "command_status": "SELECT 1",
+          "command_tuples": "1",
+          "connection_error_preview": "",
+          "duration_ms": 0.32,
+          "error_fields": {},
+          "error_preview": "",
+          "monotonic_ns": 92732950063375,
+          "result_ok": true,
+          "result_rows_preview": "[['[{\"key\": {\"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\"}, \"row\": {\"outcome\": null, \"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"episode_version\": 1, \"lifecycle_state\": \"Active\", \"committed_view_digest\": \"d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f\", \"inve",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "sqlstate": ""
+        },
+        "rows": {
+          "episode:fiber_id=f-valid-concurrent-roots-rollback-i3,episode_id=e-valid-concurrent-roots-rollback-i3": {
+            "ctid": "(0,1)",
+            "key": {
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3"
+            },
+            "kind": "episode",
+            "label": "episode:fiber_id=f-valid-concurrent-roots-rollback-i3,episode_id=e-valid-concurrent-roots-rollback-i3",
+            "page": 0,
+            "relation": "w4spike.episode",
+            "relation_oid": "16414",
+            "row": {
+              "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "episode_version": "1",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "inverse_intake_sealed": false,
+              "lifecycle_state": "Active",
+              "outcome": null
+            },
+            "status": "observed",
+            "tuple": 1,
+            "xmax": "346",
+            "xmin": "6389"
+          }
+        },
+        "status": "observed"
+      }
+    },
+    "case_id": "W4-02",
+    "committed_deltas": {
+      "before_vs_after_release": {
+        "acquire_intent": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "compensation_intent": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "effect_journal": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "effect_target": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "episode": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "inverse_ledger": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "lifecycle_progress": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "receipt_journal": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        }
+      }
+    },
+    "episode_id": "e-valid-concurrent-roots-rollback-i3",
+    "evaluation": {
+      "append_outcome": "forward_success",
+      "business_writes": {
+        "commit_exact": false,
+        "delta_summary": {
+          "acquire_intent": {
+            "added_count": 0,
+            "added_keys": [],
+            "after_count": 0,
+            "before_count": 0,
+            "removed_count": 0,
+            "removed_keys": []
+          },
+          "compensation_intent": {
+            "added_count": 0,
+            "added_keys": [],
+            "after_count": 0,
+            "before_count": 0,
+            "removed_count": 0,
+            "removed_keys": []
+          },
+          "effect_journal": {
+            "added_count": 0,
+            "added_keys": [],
+            "after_count": 0,
+            "before_count": 0,
+            "removed_count": 0,
+            "removed_keys": []
+          },
+          "effect_target": {
+            "added_count": 0,
+            "added_keys": [],
+            "after_count": 0,
+            "before_count": 0,
+            "removed_count": 0,
+            "removed_keys": []
+          },
+          "episode": {
+            "added_count": 0,
+            "added_keys": [],
+            "after_count": 1,
+            "before_count": 1,
+            "removed_count": 0,
+            "removed_keys": []
+          },
+          "inverse_ledger": {
+            "added_count": 0,
+            "added_keys": [],
+            "after_count": 0,
+            "before_count": 0,
+            "removed_count": 0,
+            "removed_keys": []
+          },
+          "lifecycle_progress": {
+            "added_count": 0,
+            "added_keys": [],
+            "after_count": 1,
+            "before_count": 1,
+            "removed_count": 0,
+            "removed_keys": []
+          },
+          "receipt_journal": {
+            "added_count": 0,
+            "added_keys": [],
+            "after_count": 1,
+            "before_count": 1,
+            "removed_count": 0,
+            "removed_keys": []
+          }
+        },
+        "effect_journal_row_count_for_append_effect": 0,
+        "inverse_row_count_for_append_effect": 0,
+        "owned_target_row_count": 0,
+        "planned_acquire_row_count": 0,
+        "rollback_exact": true
+      },
+      "coexistence": {
+        "append_backend_pid": 78207,
+        "append_episode_rowshare_relation_locks": [
+          {
+            "classid": null,
+            "database": "5",
+            "fastpath": true,
+            "granted": true,
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "objid": null,
+            "objsubid": null,
+            "page": null,
+            "relation_name": "episode",
+            "relation_oid": "16414",
+            "transactionid": null,
+            "tuple": null,
+            "virtualxid": null,
+            "waitstart": null
+          }
+        ],
+        "append_marker_rows": [
+          {
+            "classid": "1463025665",
+            "database": "5",
+            "fastpath": false,
+            "granted": true,
+            "locktype": "advisory",
+            "mode": "ExclusiveLock",
+            "objid": "78207",
+            "objsubid": "2",
+            "page": null,
+            "relation_name": null,
+            "relation_oid": null,
+            "transactionid": null,
+            "tuple": null,
+            "virtualxid": null,
+            "waitstart": null
+          }
+        ],
+        "both_open_in_transaction_after_return": true,
+        "distinct_backends": true,
+        "exact_episode_ctids_match": true,
+        "intent_backend_pid": 78208,
+        "intent_episode_rowshare_relation_locks": [
+          {
+            "classid": null,
+            "database": "5",
+            "fastpath": true,
+            "granted": true,
+            "locktype": "relation",
+            "mode": "RowShareLock",
+            "objid": null,
+            "objsubid": null,
+            "page": null,
+            "relation_name": "episode",
+            "relation_oid": "16414",
+            "transactionid": null,
+            "tuple": null,
+            "virtualxid": null,
+            "waitstart": null
+          }
+        ],
+        "intent_marker_rows": [
+          {
+            "classid": "1463025665",
+            "database": "5",
+            "fastpath": false,
+            "granted": true,
+            "locktype": "advisory",
+            "mode": "ExclusiveLock",
+            "objid": "78208",
+            "objsubid": "2",
+            "page": null,
+            "relation_name": null,
+            "relation_oid": null,
+            "transactionid": null,
+            "tuple": null,
+            "virtualxid": null,
+            "waitstart": null
+          }
+        ]
+      },
+      "intent_outcome": "acquisition_planned_success",
+      "release": "rollback",
+      "root_execution_overlap": true,
+      "sleep_barrier": {
+        "backend": {
+          "activity": {
+            "row": {
+              "application_name": "w4.W4-02.valid-concurrent-roots.A-append.i3",
+              "backend_type": "client backend",
+              "backend_xid": "6390",
+              "backend_xmin": "6390",
+              "pid": "78207",
+              "query_length": "734",
+              "query_md5": "f8be3df2bf5b29b7f5c03911f9fd5a70",
+              "query_preview": "SELECT w4spike.w4ep_invoke_inverse_write('[{\"fiber_id\":\"f-valid-concurrent-roots-rollback-i3\",\"episode_id\":\"e-valid-concurrent-roots-rollback-i3\",\"effect_id\":\"valid-append-e-valid-concurrent-roots-rollback-i3\",\"effect_version\":1,\"target_key\":\"ta-valid-root-e-valid-concurrent-roots-rollback-i3\",\"obse",
+              "query_start": "2026-12-05 22:09:23.047521+08",
+              "state": "active",
+              "wait_event": "PgSleep",
+              "wait_event_type": "Timeout",
+              "xact_start": "2026-12-05 22:09:23.042377+08"
+            },
+            "status": "observed"
+          },
+          "blocking_pids": [],
+          "locks": {
+            "rows": [
+              {
+                "classid": "1463025665",
+                "database": "5",
+                "fastpath": false,
+                "granted": true,
+                "locktype": "advisory",
+                "mode": "ExclusiveLock",
+                "objid": "78207",
+                "objsubid": "2",
+                "page": null,
+                "relation_name": null,
+                "relation_oid": null,
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "pg_locks",
+                "relation_oid": "12073",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "0",
+                "fastpath": false,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "pg_database",
+                "relation_oid": "1262",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "fiber_registry",
+                "relation_oid": "16402",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "fiber_registry_pkey",
+                "relation_oid": "16412",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "episode",
+                "relation_oid": "16414",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "episode_pkey",
+                "relation_oid": "16427",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_target",
+                "relation_oid": "16429",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_target_pkey",
+                "relation_oid": "16440",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_journal",
+                "relation_oid": "16442",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_journal_pkey",
+                "relation_oid": "16460",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "0",
+                "fastpath": false,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "pg_database_datname_index",
+                "relation_oid": "2671",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "0",
+                "fastpath": false,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "pg_database_oid_index",
+                "relation_oid": "2672",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "episode",
+                "relation_oid": "16414",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "episode_pkey",
+                "relation_oid": "16427",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_target",
+                "relation_oid": "16429",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_target_pkey",
+                "relation_oid": "16440",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": null,
+                "fastpath": false,
+                "granted": true,
+                "locktype": "transactionid",
+                "mode": "ExclusiveLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": null,
+                "relation_oid": null,
+                "transactionid": "6390",
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": null,
+                "fastpath": true,
+                "granted": true,
+                "locktype": "virtualxid",
+                "mode": "ExclusiveLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": null,
+                "relation_oid": null,
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": "71/121",
+                "waitstart": null
+              }
+            ],
+            "status": "observed"
+          },
+          "pid": 78207
+        },
+        "monotonic_ns": 92732360388333,
+        "pid": 78207,
+        "samples": [
+          {
+            "activity_status": "observed",
+            "monotonic_ns": 92732332473833,
+            "pid": 78207,
+            "state": "active",
+            "wait_event": null,
+            "wait_event_type": null
+          },
+          {
+            "activity_status": "observed",
+            "monotonic_ns": 92732360388333,
+            "pid": 78207,
+            "state": "active",
+            "wait_event": "PgSleep",
+            "wait_event_type": "Timeout"
+          }
+        ],
+        "status": "observed",
+        "wait_event": "PgSleep",
+        "wait_event_type": "Timeout"
+      },
+      "valid_concurrent_roots": {
+        "business_write_results_exact": true,
+        "concurrent_roots_coexisted": true,
+        "neither_invalid_root": true,
+        "release_results_exact": true
+      },
+      "valid_concurrent_roots_rejected": []
+    },
+    "exact_episode_rows": {
+      "after_release": {
+        "ctid": "(0,1)",
+        "key": {
+          "episode_id": "e-valid-concurrent-roots-rollback-i3",
+          "fiber_id": "f-valid-concurrent-roots-rollback-i3"
+        },
+        "relation": "w4spike.episode",
+        "relation_oid": "16414",
+        "row": {
+          "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+          "episode_id": "e-valid-concurrent-roots-rollback-i3",
+          "episode_version": "1",
+          "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+          "inverse_intake_sealed": false,
+          "lifecycle_state": "Active",
+          "outcome": null
+        },
+        "status": "observed",
+        "target": {
+          "controlled_single_conflicting_key": true,
+          "independent_fixture_probe_bound": false,
+          "kind": "episode",
+          "logical_key": {
+            "episode_id": "e-valid-concurrent-roots-rollback-i3",
+            "fiber_id": "f-valid-concurrent-roots-rollback-i3"
+          },
+          "relation": "w4spike.episode"
+        },
+        "xmax": "346",
+        "xmin": "6389"
+      },
+      "before": {
+        "ctid": "(0,1)",
+        "key": {
+          "episode_id": "e-valid-concurrent-roots-rollback-i3",
+          "fiber_id": "f-valid-concurrent-roots-rollback-i3"
+        },
+        "relation": "w4spike.episode",
+        "relation_oid": "16414",
+        "row": {
+          "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+          "episode_id": "e-valid-concurrent-roots-rollback-i3",
+          "episode_version": "1",
+          "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+          "inverse_intake_sealed": false,
+          "lifecycle_state": "Active",
+          "outcome": null
+        },
+        "status": "observed",
+        "target": {
+          "controlled_single_conflicting_key": true,
+          "independent_fixture_probe_bound": false,
+          "kind": "episode",
+          "logical_key": {
+            "episode_id": "e-valid-concurrent-roots-rollback-i3",
+            "fiber_id": "f-valid-concurrent-roots-rollback-i3"
+          },
+          "relation": "w4spike.episode"
+        },
+        "xmax": "0",
+        "xmin": "6389"
+      },
+      "coexist": {
+        "ctid": "(0,1)",
+        "key": {
+          "episode_id": "e-valid-concurrent-roots-rollback-i3",
+          "fiber_id": "f-valid-concurrent-roots-rollback-i3"
+        },
+        "relation": "w4spike.episode",
+        "relation_oid": "16414",
+        "row": {
+          "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+          "episode_id": "e-valid-concurrent-roots-rollback-i3",
+          "episode_version": "1",
+          "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+          "inverse_intake_sealed": false,
+          "lifecycle_state": "Active",
+          "outcome": null
+        },
+        "status": "observed",
+        "target": {
+          "controlled_single_conflicting_key": true,
+          "independent_fixture_probe_bound": false,
+          "kind": "episode",
+          "logical_key": {
+            "episode_id": "e-valid-concurrent-roots-rollback-i3",
+            "fiber_id": "f-valid-concurrent-roots-rollback-i3"
+          },
+          "relation": "w4spike.episode"
+        },
+        "xmax": "346",
+        "xmin": "6389"
+      }
+    },
+    "failure": null,
+    "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+    "intent_root": {
+      "dispatched_monotonic_ns": 92732366850125,
+      "finished_monotonic_ns": 92732376975750,
+      "outcome": "acquisition_planned_success",
+      "query_binding": null,
+      "result_ok": true,
+      "returned_json": {
+        "decision_facts": {
+          "attempt": "1",
+          "execution_id": "exec-valid-root-e-valid-concurrent-roots-rollback-i3",
+          "fencing_token": "1",
+          "input_hash": "sha256:exec-valid-root-e-valid-concurrent-roots-rollback-i3"
+        },
+        "diagnostic": {},
+        "observed_episode_version": "1",
+        "operation": "process_intent_planned",
+        "outcome": "acquisition_planned_success",
+        "receipt_id": null,
+        "role_evidence": {
+          "current_user": "w4_catalog_owner",
+          "session_user": "w4_owner",
+          "transaction_isolation": "read committed"
+        },
+        "write_summary": {
+          "acquire_intent_inserted": "1",
+          "lifecycle_progress_inserted": "0",
+          "receipt_journal_inserted": "0"
+        }
+      },
+      "sql_sha256": "0ac80113b8ec59e41c3d2387d240e36de25c249b1358496243b493f7acaabfd7",
+      "sqlstate": null,
+      "transaction_status_after": "PQTRANS_INTRANS"
+    },
+    "iteration": 3,
+    "lane_c_integration": {
+      "connection_facts": [
+        {
+          "application_name": "w4.W4-02.observer.O-bootstrap.i3",
+          "backend_pid": null,
+          "broken": false,
+          "closed": true,
+          "connection_status": null,
+          "conninfo": "host='/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-0dv4fex_/sock' port=30548 dbname='postgres' user='postgres' application_name='w4.W4-02.observer.O-bootstrap.i3' connect_timeout=5 client_encoding=UTF8",
+          "current_user": null,
+          "pending_statement": false,
+          "server_version": null,
+          "session_user": null,
+          "transaction_isolation": null,
+          "transaction_status": "PQTRANS_IDLE",
+          "user": "postgres"
+        },
+        {
+          "application_name": "w4.W4-02.valid-concurrent-roots.A-append.i3",
+          "backend_pid": null,
+          "broken": false,
+          "closed": true,
+          "connection_status": null,
+          "conninfo": "host='/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-0dv4fex_/sock' port=30548 dbname='postgres' user='w4_owner' application_name='w4.W4-02.valid-concurrent-roots.A-append.i3' connect_timeout=5 client_encoding=UTF8",
+          "current_user": null,
+          "pending_statement": false,
+          "server_version": null,
+          "session_user": null,
+          "transaction_isolation": null,
+          "transaction_status": "PQTRANS_IDLE",
+          "user": "w4_owner"
+        },
+        {
+          "application_name": "w4.W4-02.valid-concurrent-roots.I-intent.i3",
+          "backend_pid": null,
+          "broken": false,
+          "closed": true,
+          "connection_status": null,
+          "conninfo": "host='/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-0dv4fex_/sock' port=30548 dbname='postgres' user='w4_owner' application_name='w4.W4-02.valid-concurrent-roots.I-intent.i3' connect_timeout=5 client_encoding=UTF8",
+          "current_user": null,
+          "pending_statement": false,
+          "server_version": null,
+          "session_user": null,
+          "transaction_isolation": null,
+          "transaction_status": "PQTRANS_IDLE",
+          "user": "w4_owner"
+        }
+      ],
+      "endpoint": {
+        "dbname": "postgres",
+        "port": "30548",
+        "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-0dv4fex_/sock"
+      },
+      "harness_close_after_call": {
+        "already_closed": true
+      },
+      "independent_post_commit_projection": {
+        "after_schedule_connections_closed": {
+          "acquire_intent": {
+            "row_count": 0,
+            "rows": [],
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "compensation_intent": {
+            "row_count": 0,
+            "rows": [],
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "cordis_authority": {
+            "row_count": 1,
+            "rows": [
+              {
+                "authority_scope": "w4-spike-cordis",
+                "creation_note": "v26 W4 spike-only singleton authority row; not production"
+              }
+            ],
+            "sha256": "9dedf9af9f1b6d300e491df9bbd6b3632fcac9f5235a82192d3c12e53177c64a"
+          },
+          "effect_journal": {
+            "row_count": 0,
+            "rows": [],
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "effect_target": {
+            "row_count": 0,
+            "rows": [],
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "episode": {
+            "row_count": 1,
+            "rows": [
+              {
+                "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+                "episode_id": "e-valid-concurrent-roots-rollback-i3",
+                "episode_version": "1",
+                "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+                "inverse_intake_sealed": false,
+                "lifecycle_state": "Active",
+                "outcome": null
+              }
+            ],
+            "sha256": "d520cfb3367d1b1b22b4f91ea3677e028b1826f7fd1aa3b0cf22a5768bca28f9"
+          },
+          "fiber_registry": {
+            "row_count": 1,
+            "rows": [
+              {
+                "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+                "parent_fiber_id": null,
+                "retired": false,
+                "target_digest": "sha256:w4-initial",
+                "target_version": "1"
+              }
+            ],
+            "sha256": "61621678a5101f85e7e7a38d5674067dc1f54d1da83cc84b00c5b9ce2f56a8b6"
+          },
+          "inverse_ledger": {
+            "row_count": 0,
+            "rows": [],
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "lifecycle_progress": {
+            "row_count": 2,
+            "rows": [
+              {
+                "episode_id": "e-valid-concurrent-roots-rollback-i3",
+                "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+                "observed_fact": {
+                  "episode_version": "1",
+                  "operation": "begin_episode"
+                },
+                "progress_index": "1",
+                "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+                "result": "advance",
+                "rule_id": "L-Begin",
+                "step_key": "episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin",
+                "tx_kind": "LifecycleTx"
+              },
+              {
+                "episode_id": "w4-fiber-control",
+                "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+                "observed_fact": {
+                  "operation": "register_fiber",
+                  "target_version": "1"
+                },
+                "progress_index": "1",
+                "receipt_id": "w4spike:register-fiber:f-valid-concurrent-roots-rollback-i3",
+                "result": "advance",
+                "rule_id": "O-Insert",
+                "step_key": "fiber:f-valid-concurrent-roots-rollback-i3:register",
+                "tx_kind": "LifecycleTx"
+              }
+            ],
+            "sha256": "dbea4a0f9f6356a4aaeac2125c1f3f374839d23c1d49cc0b16065a5d58078d6c"
+          },
+          "receipt_journal": {
+            "row_count": 2,
+            "rows": [
+              {
+                "diagnostic": {
+                  "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+                  "operation": "begin_episode"
+                },
+                "episode_id": "e-valid-concurrent-roots-rollback-i3",
+                "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+                "input_hash": "sha256:f4261bb15e71306e9051a57942d3063a0ef6e211863b262d920f0551cae11086",
+                "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+                "receipt_kind": "lifecycle",
+                "step_key": "episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin"
+              },
+              {
+                "diagnostic": {
+                  "operation": "register_fiber",
+                  "parent_fiber_id": null
+                },
+                "episode_id": "w4-fiber-control",
+                "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+                "input_hash": "sha256:dc1d4338178895a4c175f025e253d2d7af3dba8080dfb3912482815d6d2723a1",
+                "receipt_id": "w4spike:register-fiber:f-valid-concurrent-roots-rollback-i3",
+                "receipt_kind": "lifecycle",
+                "step_key": "fiber:f-valid-concurrent-roots-rollback-i3:register"
+              }
+            ],
+            "sha256": "37740f8c91ac385c4283c1201d824e725beae4ac56abc0d47028e373a0c52ef2"
+          }
+        },
+        "baseline_after_reset": {
+          "acquire_intent": {
+            "row_count": 0,
+            "rows": [],
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "compensation_intent": {
+            "row_count": 0,
+            "rows": [],
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "cordis_authority": {
+            "row_count": 1,
+            "rows": [
+              {
+                "authority_scope": "w4-spike-cordis",
+                "creation_note": "v26 W4 spike-only singleton authority row; not production"
+              }
+            ],
+            "sha256": "9dedf9af9f1b6d300e491df9bbd6b3632fcac9f5235a82192d3c12e53177c64a"
+          },
+          "effect_journal": {
+            "row_count": 0,
+            "rows": [],
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "effect_target": {
+            "row_count": 0,
+            "rows": [],
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "episode": {
+            "row_count": 0,
+            "rows": [],
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "fiber_registry": {
+            "row_count": 0,
+            "rows": [],
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "inverse_ledger": {
+            "row_count": 0,
+            "rows": [],
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "lifecycle_progress": {
+            "row_count": 0,
+            "rows": [],
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "receipt_journal": {
+            "row_count": 0,
+            "rows": [],
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        },
+        "measurement_scope": "post-reset iteration baseline through post-schedule closed connections; setup commits are included, so fine-grained Lane B scope facts remain authoritative for transaction-release exactness",
+        "nontransactional_sequence_effects": {
+          "advanced": true,
+          "after": {
+            "is_called": true,
+            "last_value": "1"
+          },
+          "before": {
+            "is_called": false,
+            "last_value": "1"
+          }
+        },
+        "observer": "postgres scratch superuser audit connection, independent of schedule actors; never a runtime writer",
+        "operation_classification": {
+          "episode": {
+            "DELETE": 0,
+            "INSERT": 1,
+            "UPDATE": 0,
+            "changed_rows": 1
+          },
+          "fiber_registry": {
+            "DELETE": 0,
+            "INSERT": 1,
+            "UPDATE": 0,
+            "changed_rows": 1
+          },
+          "lifecycle_progress": {
+            "DELETE": 0,
+            "INSERT": 2,
+            "UPDATE": 0,
+            "changed_rows": 2
+          },
+          "receipt_journal": {
+            "DELETE": 0,
+            "INSERT": 2,
+            "UPDATE": 0,
+            "changed_rows": 2
+          }
+        },
+        "row_level_delta": {
+          "acquire_intent": {
+            "added": [],
+            "after_count": 0,
+            "before_count": 0,
+            "removed": []
+          },
+          "compensation_intent": {
+            "added": [],
+            "after_count": 0,
+            "before_count": 0,
+            "removed": []
+          },
+          "cordis_authority": {
+            "added": [],
+            "after_count": 1,
+            "before_count": 1,
+            "removed": []
+          },
+          "effect_journal": {
+            "added": [],
+            "after_count": 0,
+            "before_count": 0,
+            "removed": []
+          },
+          "effect_target": {
+            "added": [],
+            "after_count": 0,
+            "before_count": 0,
+            "removed": []
+          },
+          "episode": {
+            "added": [
+              {
+                "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+                "episode_id": "e-valid-concurrent-roots-rollback-i3",
+                "episode_version": "1",
+                "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+                "inverse_intake_sealed": false,
+                "lifecycle_state": "Active",
+                "outcome": null
+              }
+            ],
+            "after_count": 1,
+            "before_count": 0,
+            "removed": []
+          },
+          "fiber_registry": {
+            "added": [
+              {
+                "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+                "parent_fiber_id": null,
+                "retired": false,
+                "target_digest": "sha256:w4-initial",
+                "target_version": "1"
+              }
+            ],
+            "after_count": 1,
+            "before_count": 0,
+            "removed": []
+          },
+          "inverse_ledger": {
+            "added": [],
+            "after_count": 0,
+            "before_count": 0,
+            "removed": []
+          },
+          "lifecycle_progress": {
+            "added": [
+              {
+                "episode_id": "e-valid-concurrent-roots-rollback-i3",
+                "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+                "observed_fact": {
+                  "episode_version": "1",
+                  "operation": "begin_episode"
+                },
+                "progress_index": "1",
+                "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+                "result": "advance",
+                "rule_id": "L-Begin",
+                "step_key": "episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin",
+                "tx_kind": "LifecycleTx"
+              },
+              {
+                "episode_id": "w4-fiber-control",
+                "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+                "observed_fact": {
+                  "operation": "register_fiber",
+                  "target_version": "1"
+                },
+                "progress_index": "1",
+                "receipt_id": "w4spike:register-fiber:f-valid-concurrent-roots-rollback-i3",
+                "result": "advance",
+                "rule_id": "O-Insert",
+                "step_key": "fiber:f-valid-concurrent-roots-rollback-i3:register",
+                "tx_kind": "LifecycleTx"
+              }
+            ],
+            "after_count": 2,
+            "before_count": 0,
+            "removed": []
+          },
+          "receipt_journal": {
+            "added": [
+              {
+                "diagnostic": {
+                  "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+                  "operation": "begin_episode"
+                },
+                "episode_id": "e-valid-concurrent-roots-rollback-i3",
+                "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+                "input_hash": "sha256:f4261bb15e71306e9051a57942d3063a0ef6e211863b262d920f0551cae11086",
+                "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+                "receipt_kind": "lifecycle",
+                "step_key": "episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin"
+              },
+              {
+                "diagnostic": {
+                  "operation": "register_fiber",
+                  "parent_fiber_id": null
+                },
+                "episode_id": "w4-fiber-control",
+                "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+                "input_hash": "sha256:dc1d4338178895a4c175f025e253d2d7af3dba8080dfb3912482815d6d2723a1",
+                "receipt_id": "w4spike:register-fiber:f-valid-concurrent-roots-rollback-i3",
+                "receipt_kind": "lifecycle",
+                "step_key": "fiber:f-valid-concurrent-roots-rollback-i3:register"
+              }
+            ],
+            "after_count": 2,
+            "before_count": 0,
+            "removed": []
+          }
+        }
+      },
+      "orchestrator": "Lane C invokes Lane B run_schedule; no Lane B source modified",
+      "reset_fixture": [
+        {
+          "error_preview": "",
+          "infrastructure_setup": true,
+          "iteration": 3,
+          "label": "truncate-runtime-tables",
+          "ok": true,
+          "schedule": "valid-concurrent-roots",
+          "sql_sha256": "84643ace6dfe625cd5a904f9358bb240f4d660f62a16fdfac26830d69c1d5c68",
+          "sqlstate": ""
+        },
+        {
+          "error_preview": "",
+          "infrastructure_setup": true,
+          "iteration": 3,
+          "label": "restart-inverse-seq",
+          "ok": true,
+          "schedule": "valid-concurrent-roots",
+          "sql_sha256": "50a414c2884b3e555341ff8a9529d1ce81ef64261149c8400a9c747a33006c52",
+          "sqlstate": ""
+        },
+        {
+          "error_preview": "",
+          "infrastructure_setup": true,
+          "iteration": 3,
+          "label": "restore-authority-singleton",
+          "ok": true,
+          "schedule": "valid-concurrent-roots",
+          "sql_sha256": "57b8f277b1c3b535b4b058b04fec5fd701a22ac1ca569eb1ef670720e248e206",
+          "sqlstate": ""
+        }
+      ]
+    },
+    "missing": null,
+    "overlap_snapshot": {
+      "actor_phases": {},
+      "backends": {
+        "78207": {
+          "activity": {
+            "row": {
+              "application_name": "w4.W4-02.valid-concurrent-roots.A-append.i3",
+              "backend_type": "client backend",
+              "backend_xid": "6390",
+              "backend_xmin": null,
+              "pid": "78207",
+              "query_length": "734",
+              "query_md5": "f8be3df2bf5b29b7f5c03911f9fd5a70",
+              "query_preview": "SELECT w4spike.w4ep_invoke_inverse_write('[{\"fiber_id\":\"f-valid-concurrent-roots-rollback-i3\",\"episode_id\":\"e-valid-concurrent-roots-rollback-i3\",\"effect_id\":\"valid-append-e-valid-concurrent-roots-rollback-i3\",\"effect_version\":1,\"target_key\":\"ta-valid-root-e-valid-concurrent-roots-rollback-i3\",\"obse",
+              "query_start": "2026-12-05 22:09:23.047521+08",
+              "state": "idle in transaction",
+              "wait_event": "ClientRead",
+              "wait_event_type": "Client",
+              "xact_start": "2026-12-05 22:09:23.042377+08"
+            },
+            "status": "observed"
+          },
+          "blocking_pids": [],
+          "locks": {
+            "rows": [
+              {
+                "classid": "1463025665",
+                "database": "5",
+                "fastpath": false,
+                "granted": true,
+                "locktype": "advisory",
+                "mode": "ExclusiveLock",
+                "objid": "78207",
+                "objsubid": "2",
+                "page": null,
+                "relation_name": null,
+                "relation_oid": null,
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "pg_locks",
+                "relation_oid": "12073",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "0",
+                "fastpath": false,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "pg_database",
+                "relation_oid": "1262",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "fiber_registry",
+                "relation_oid": "16402",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "fiber_registry_pkey",
+                "relation_oid": "16412",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "episode",
+                "relation_oid": "16414",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "episode_pkey",
+                "relation_oid": "16427",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_target",
+                "relation_oid": "16429",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_target_pkey",
+                "relation_oid": "16440",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_journal",
+                "relation_oid": "16442",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_journal_pkey",
+                "relation_oid": "16460",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "0",
+                "fastpath": false,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "pg_database_datname_index",
+                "relation_oid": "2671",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "0",
+                "fastpath": false,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "pg_database_oid_index",
+                "relation_oid": "2672",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_target",
+                "relation_oid": "16429",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_target_pkey",
+                "relation_oid": "16440",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_journal",
+                "relation_oid": "16442",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "inverse_ledger",
+                "relation_oid": "16462",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "receipt_journal",
+                "relation_oid": "16506",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "inverse_seq",
+                "relation_oid": "16559",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "episode",
+                "relation_oid": "16414",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "episode_pkey",
+                "relation_oid": "16427",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_target",
+                "relation_oid": "16429",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "effect_target_pkey",
+                "relation_oid": "16440",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": null,
+                "fastpath": false,
+                "granted": true,
+                "locktype": "transactionid",
+                "mode": "ExclusiveLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": null,
+                "relation_oid": null,
+                "transactionid": "6390",
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": null,
+                "fastpath": true,
+                "granted": true,
+                "locktype": "virtualxid",
+                "mode": "ExclusiveLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": null,
+                "relation_oid": null,
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": "71/121",
+                "waitstart": null
+              }
+            ],
+            "status": "observed"
+          },
+          "pid": 78207
+        },
+        "78208": {
+          "activity": {
+            "row": {
+              "application_name": "w4.W4-02.valid-concurrent-roots.I-intent.i3",
+              "backend_type": "client backend",
+              "backend_xid": "6391",
+              "backend_xmin": null,
+              "pid": "78208",
+              "query_length": "308",
+              "query_md5": "2ee61411323aad8e0769f27c3a4e586c",
+              "query_preview": "SELECT w4spike.w4ep_process_intent_planned('exec-valid-root-e-valid-concurrent-roots-rollback-i3',1,'f-valid-concurrent-roots-rollback-i3','e-valid-concurrent-roots-rollback-i3','idem-exec-valid-root-e-valid-concurrent-roots-rollback-i3','sha256:exec-valid-root-e-valid-concurrent-roots-rollback-i3',",
+              "query_start": "2026-12-05 22:09:23.081873+08",
+              "state": "idle in transaction",
+              "wait_event": "ClientRead",
+              "wait_event_type": "Client",
+              "xact_start": "2026-12-05 22:09:23.076609+08"
+            },
+            "status": "observed"
+          },
+          "blocking_pids": [],
+          "locks": {
+            "rows": [
+              {
+                "classid": "1463025665",
+                "database": "5",
+                "fastpath": false,
+                "granted": true,
+                "locktype": "advisory",
+                "mode": "ExclusiveLock",
+                "objid": "78208",
+                "objsubid": "2",
+                "page": null,
+                "relation_name": null,
+                "relation_oid": null,
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "pg_locks",
+                "relation_oid": "12073",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "0",
+                "fastpath": false,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "pg_database",
+                "relation_oid": "1262",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "fiber_registry",
+                "relation_oid": "16402",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "fiber_registry_pkey",
+                "relation_oid": "16412",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "episode",
+                "relation_oid": "16414",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "episode_pkey",
+                "relation_oid": "16427",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "0",
+                "fastpath": false,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "pg_database_datname_index",
+                "relation_oid": "2671",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "0",
+                "fastpath": false,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "pg_database_oid_index",
+                "relation_oid": "2672",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "acquire_intent",
+                "relation_oid": "16522",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "acquire_intent_pkey",
+                "relation_oid": "16538",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "episode",
+                "relation_oid": "16414",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": "5",
+                "fastpath": true,
+                "granted": true,
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": "episode_pkey",
+                "relation_oid": "16427",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": null,
+                "fastpath": false,
+                "granted": true,
+                "locktype": "transactionid",
+                "mode": "ExclusiveLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": null,
+                "relation_oid": null,
+                "transactionid": "6391",
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "classid": null,
+                "database": null,
+                "fastpath": true,
+                "granted": true,
+                "locktype": "virtualxid",
+                "mode": "ExclusiveLock",
+                "objid": null,
+                "objsubid": null,
+                "page": null,
+                "relation_name": null,
+                "relation_oid": null,
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": "68/488",
+                "waitstart": null
+              }
+            ],
+            "status": "observed"
+          },
+          "pid": 78208
+        }
+      },
+      "db_clock": "2026-12-05 22:09:23.662598+08",
+      "duration_ms": 3.58,
+      "monotonic_ns": 92732945878958,
+      "observer_pid": 78206,
+      "query": {
+        "command_status": "SELECT 1",
+        "command_tuples": "1",
+        "connection_error_preview": "",
+        "duration_ms": 3.206,
+        "error_fields": {},
+        "error_preview": "",
+        "monotonic_ns": 92732949166666,
+        "result_ok": true,
+        "result_rows_preview": "[['{\"backends\": [{\"pid\": 78207, \"locks\": [{\"mode\": \"ExclusiveLock\", \"page\": null, \"objid\": \"78207\", \"tuple\": null, \"classid\": \"1463025665\", \"granted\": true, \"database\": \"5\", \"fastpath\": false, \"locktype\": \"advisory\", \"objsubid\": \"2\", \"waitstart\": null, \"virtualxid\": null, \"relation_oid\": null, \"relation_name\": null, \"transactionid\": null}, {\"mode\": \"AccessShareLock\", \"page\": null, \"objid\": null, \"",
+        "result_status": 2,
+        "result_status_name": "PGRES_TUPLES_OK",
+        "row_count": 1,
+        "sqlstate": ""
+      },
+      "sample_index": 0,
+      "status": "observed",
+      "targets": [
+        {
+          "controlled_single_conflicting_key": true,
+          "independent_fixture_probe_bound": false,
+          "kind": "episode",
+          "logical_key": {
+            "episode_id": "e-valid-concurrent-roots-rollback-i3",
+            "fiber_id": "f-valid-concurrent-roots-rollback-i3"
+          },
+          "relation": "w4spike.episode"
+        }
+      ],
+      "watch_rows": {
+        "rows": [
+          {
+            "ctid": "(0,1)",
+            "key": {
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3"
+            },
+            "kind": "episode",
+            "label": "episode:fiber_id=f-valid-concurrent-roots-rollback-i3,episode_id=e-valid-concurrent-roots-rollback-i3",
+            "relation": "w4spike.episode",
+            "relation_oid": "16414",
+            "row": {
+              "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "episode_version": "1",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "inverse_intake_sealed": false,
+              "lifecycle_state": "Active",
+              "outcome": null
+            },
+            "xmax": "346",
+            "xmin": "6389"
+          }
+        ],
+        "status": "observed"
+      }
+    },
+    "post_commit_observer": {
+      "acquire_intents": [],
+      "compensation_intents": [],
+      "effect_targets": [],
+      "episode": {
+        "episode_version": "1",
+        "inverse_intake_sealed": false,
+        "lifecycle_state": "Active",
+        "outcome_is_null": true
+      },
+      "inverse_seq": {
+        "is_called": true,
+        "last_value": "1",
+        "status": "observed"
+      },
+      "observer": "independent bootstrap observer connection; post-commit READ COMMITTED projection",
+      "progress": {
+        "advance_count": 1,
+        "count": 1,
+        "no_advance_count": 0
+      },
+      "projection_digests": {
+        "acquire_intent": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "compensation_intent": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "effect_journal": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "effect_target": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "episode": "272d15c5ca7549c3fe1bf0b2d45ddbebcf8901bd03813173bc542b3a7d4d5753",
+        "inverse_ledger": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "lifecycle_progress": "090966b981079c811f86ec5b26f7a79f7f68932db0bb504a6eb575851a8982ea",
+        "receipt_journal": "dffd337f92e2391355ebb871c672776ad4cb425ea57bc340537dd524058dce7d"
+      },
+      "receipts": {
+        "by_kind": [
+          [
+            "lifecycle",
+            1
+          ]
+        ],
+        "count": 1
+      },
+      "seq_desc_roster": []
+    },
+    "projections": {
+      "after_release": {
+        "acquire_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.137,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732961846666,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "compensation_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.129,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732962013416,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "effect_journal": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.163,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732961673333,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "effect_target": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.126,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732962175166,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "episode": {
+          "digest": "272d15c5ca7549c3fe1bf0b2d45ddbebcf8901bd03813173bc542b3a7d4d5753",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.336,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732960461958,
+            "result_ok": true,
+            "result_rows_preview": "[['[{\"outcome\": null, \"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"episode_version\": 1, \"lifecycle_state\": \"Active\", \"committed_view_digest\": \"d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f\", \"inverse_intake_sealed\": false}]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 1,
+          "rows": [
+            {
+              "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "episode_version": "1",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "inverse_intake_sealed": false,
+              "lifecycle_state": "Active",
+              "outcome": null
+            }
+          ],
+          "status": "observed"
+        },
+        "inverse_ledger": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.232,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732960807791,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "inverse_seq": {
+          "is_called": true,
+          "last_value": "1",
+          "status": "observed"
+        },
+        "lifecycle_progress": {
+          "digest": "090966b981079c811f86ec5b26f7a79f7f68932db0bb504a6eb575851a8982ea",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.263,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732961175083,
+            "result_ok": true,
+            "result_rows_preview": "[['[{\"result\": \"advance\", \"rule_id\": \"L-Begin\", \"tx_kind\": \"LifecycleTx\", \"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"step_key\": \"episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"receipt_id\": \"w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3\", \"obs",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 1,
+          "rows": [
+            {
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "observed_fact": {
+                "episode_version": "1",
+                "operation": "begin_episode"
+              },
+              "progress_index": "1",
+              "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+              "result": "advance",
+              "rule_id": "L-Begin",
+              "step_key": "episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin",
+              "tx_kind": "LifecycleTx"
+            }
+          ],
+          "status": "observed"
+        },
+        "receipt_journal": {
+          "digest": "dffd337f92e2391355ebb871c672776ad4cb425ea57bc340537dd524058dce7d",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.188,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732961446666,
+            "result_ok": true,
+            "result_rows_preview": "[['[{\"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"step_key\": \"episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin\", \"diagnostic\": {\"operation\": \"begin_episode\", \"committed_view_digest\": \"d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f\"}, \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"input_hash\": \"sha256:f4261bb15e71306e9051a5794",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 1,
+          "rows": [
+            {
+              "diagnostic": {
+                "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+                "operation": "begin_episode"
+              },
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "input_hash": "sha256:f4261bb15e71306e9051a57942d3063a0ef6e211863b262d920f0551cae11086",
+              "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+              "receipt_kind": "lifecycle",
+              "step_key": "episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin"
+            }
+          ],
+          "status": "observed"
+        }
+      },
+      "before": {
+        "acquire_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.176,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732326605708,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "compensation_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.145,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732326769000,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "effect_journal": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.323,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732326405166,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "effect_target": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.122,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732326908791,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "episode": {
+          "digest": "272d15c5ca7549c3fe1bf0b2d45ddbebcf8901bd03813173bc542b3a7d4d5753",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.686,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732325113125,
+            "result_ok": true,
+            "result_rows_preview": "[['[{\"outcome\": null, \"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"episode_version\": 1, \"lifecycle_state\": \"Active\", \"committed_view_digest\": \"d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f\", \"inverse_intake_sealed\": false}]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 1,
+          "rows": [
+            {
+              "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "episode_version": "1",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "inverse_intake_sealed": false,
+              "lifecycle_state": "Active",
+              "outcome": null
+            }
+          ],
+          "status": "observed"
+        },
+        "inverse_ledger": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.326,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732325519791,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "inverse_seq": {
+          "is_called": false,
+          "last_value": "1",
+          "status": "observed"
+        },
+        "lifecycle_progress": {
+          "digest": "090966b981079c811f86ec5b26f7a79f7f68932db0bb504a6eb575851a8982ea",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.19,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732325754416,
+            "result_ok": true,
+            "result_rows_preview": "[['[{\"result\": \"advance\", \"rule_id\": \"L-Begin\", \"tx_kind\": \"LifecycleTx\", \"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"step_key\": \"episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"receipt_id\": \"w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3\", \"obs",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 1,
+          "rows": [
+            {
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "observed_fact": {
+                "episode_version": "1",
+                "operation": "begin_episode"
+              },
+              "progress_index": "1",
+              "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+              "result": "advance",
+              "rule_id": "L-Begin",
+              "step_key": "episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin",
+              "tx_kind": "LifecycleTx"
+            }
+          ],
+          "status": "observed"
+        },
+        "receipt_journal": {
+          "digest": "dffd337f92e2391355ebb871c672776ad4cb425ea57bc340537dd524058dce7d",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.201,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732326010125,
+            "result_ok": true,
+            "result_rows_preview": "[['[{\"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"step_key\": \"episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin\", \"diagnostic\": {\"operation\": \"begin_episode\", \"committed_view_digest\": \"d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f\"}, \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"input_hash\": \"sha256:f4261bb15e71306e9051a5794",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 1,
+          "rows": [
+            {
+              "diagnostic": {
+                "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+                "operation": "begin_episode"
+              },
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "input_hash": "sha256:f4261bb15e71306e9051a57942d3063a0ef6e211863b262d920f0551cae11086",
+              "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+              "receipt_kind": "lifecycle",
+              "step_key": "episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin"
+            }
+          ],
+          "status": "observed"
+        }
+      }
+    },
+    "release": "rollback",
+    "release_records": {
+      "append": {
+        "finished_monotonic_ns": 92732955410250,
+        "result_ok": true,
+        "transaction_status_after": "PQTRANS_IDLE"
+      },
+      "intent": {
+        "finished_monotonic_ns": 92732960022583,
+        "result_ok": true,
+        "transaction_status_after": "PQTRANS_IDLE"
+      }
+    },
+    "schedule": "valid-concurrent-roots",
+    "schema_version": "w4-lock-schedule-v1",
+    "status": "observed",
+    "steps": {
+      "A-append.A-append-begin": {
+        "actor": "A-append",
+        "backend_pid": 78207,
+        "barrier_outcome": "not_used",
+        "barrier_wait_ms": null,
+        "cancel_requested": false,
+        "dispatched_monotonic_ns": 92732327357416,
+        "error": "",
+        "finished_monotonic_ns": 92732332397791,
+        "kind": "begin",
+        "label": "A-append-begin",
+        "outcome": null,
+        "result": {
+          "command_status": "BEGIN",
+          "command_tuples": "",
+          "connection_error_preview": "",
+          "duration_ms": 0.008,
+          "error_fields": {},
+          "error_preview": "",
+          "fields": [],
+          "monotonic_ns": 92732332397791,
+          "result_ok": true,
+          "result_rows_preview": "[]",
+          "result_status": 1,
+          "result_status_name": "PGRES_COMMAND_OK",
+          "row_count": 0,
+          "rows": [],
+          "sqlstate": ""
+        },
+        "returned_json": null,
+        "returned_json_normalized": null,
+        "sequence": 7,
+        "sql_length": 36,
+        "sql_md5": "126f2b495601e1d24f35d894aaf066a9",
+        "sql_preview": "BEGIN ISOLATION LEVEL READ COMMITTED",
+        "sql_sha256": "7fb4b5a7dca2722fffe493de75ebb4273e8edfc3aeb099770827ce15a1eec517",
+        "started_monotonic_ns": 92732327357416,
+        "submitted_monotonic_ns": 92732327318125,
+        "transaction_status_after": "PQTRANS_INTRANS",
+        "transaction_status_before": "PQTRANS_IDLE"
+      },
+      "A-append.A-append-release": {
+        "actor": "A-append",
+        "backend_pid": 78207,
+        "barrier_outcome": "not_used",
+        "barrier_wait_ms": null,
+        "cancel_requested": false,
+        "dispatched_monotonic_ns": 92732950256625,
+        "error": "",
+        "finished_monotonic_ns": 92732955410250,
+        "kind": "rollback",
+        "label": "A-append-release",
+        "outcome": null,
+        "result": {
+          "command_status": "ROLLBACK",
+          "command_tuples": "",
+          "connection_error_preview": "",
+          "duration_ms": 0.043,
+          "error_fields": {},
+          "error_preview": "",
+          "fields": [],
+          "monotonic_ns": 92732955410250,
+          "result_ok": true,
+          "result_rows_preview": "[]",
+          "result_status": 1,
+          "result_status_name": "PGRES_COMMAND_OK",
+          "row_count": 0,
+          "rows": [],
+          "sqlstate": ""
+        },
+        "returned_json": null,
+        "returned_json_normalized": null,
+        "sequence": 9,
+        "sql_length": 8,
+        "sql_md5": "2805522dd41e1b57da11967ac5fa258c",
+        "sql_preview": "ROLLBACK",
+        "sql_sha256": "587fa628a9fe4642ac0e22825a97e81d388af674f7251a9fb699f96901dcb710",
+        "started_monotonic_ns": 92732950256625,
+        "submitted_monotonic_ns": 92732950191333,
+        "transaction_status_after": "PQTRANS_IDLE",
+        "transaction_status_before": "PQTRANS_INTRANS"
+      },
+      "A-append.A-append-root": {
+        "actor": "A-append",
+        "backend_pid": 78207,
+        "barrier_outcome": "not_used",
+        "barrier_wait_ms": null,
+        "cancel_requested": false,
+        "dispatched_monotonic_ns": 92732332501000,
+        "error": "",
+        "finished_monotonic_ns": 92732945377750,
+        "kind": "entrypoint_call",
+        "label": "A-append-root",
+        "outcome": "forward_success",
+        "result": {
+          "command_status": "SELECT 1",
+          "command_tuples": "1",
+          "connection_error_preview": "",
+          "duration_ms": 0.072,
+          "error_fields": {},
+          "error_preview": "",
+          "fields": [
+            "w4ep_invoke_inverse_write"
+          ],
+          "monotonic_ns": 92732945377750,
+          "result_ok": true,
+          "result_rows_preview": "[['{\"outcome\": \"forward_success\", \"operation\": \"invoke_inverse_write\", \"diagnostic\": {\"nontransactional_sequence_effects\": \"sequence allocation is not proof of committed inverse rows\"}, \"receipt_id\": \"w4spike:forward:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:1-1\", \"role_evidence\": {\"current_user\": \"w4_catalog_owner\", \"session_user\": \"w4_owner\", \"transaction_isolatio",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "rows": [
+            [
+              "{\"outcome\": \"forward_success\", \"operation\": \"invoke_inverse_write\", \"diagnostic\": {\"nontransactional_sequence_effects\": \"sequence allocation is not proof of committed inverse rows\"}, \"receipt_id\": \"w4spike:forward:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:1-1\", \"role_evidence\": {\"current_user\": \"w4_catalog_owner\", \"session_user\": \"w4_owner\", \"transaction_isolation\": \"read committed\"}, \"write_summary\": {\"effect_target_updated\": 0, \"effect_target_inserted\": 1, \"effect_journal_inserted\": 1, \"inverse_ledger_inserted\": 1, \"receipt_journal_inserted\": 1, \"lifecycle_progress_inserted\": 0}, \"decision_facts\": {\"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"program_order_seqs\": [\"1\"], \"target_keys_ascending\": [\"ta-valid-root-e-valid-concurrent-roots-rollback-i3\"], \"seq_allocation_after_canonical_key_locks\": true}, \"observed_episode_version\": \"1\"}"
+            ]
+          ],
+          "sqlstate": ""
+        },
+        "returned_json": {
+          "decision_facts": {
+            "episode_id": "e-valid-concurrent-roots-rollback-i3",
+            "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+            "program_order_seqs": [
+              "1"
+            ],
+            "seq_allocation_after_canonical_key_locks": true,
+            "target_keys_ascending": [
+              "ta-valid-root-e-valid-concurrent-roots-rollback-i3"
+            ]
+          },
+          "diagnostic": {
+            "nontransactional_sequence_effects": "sequence allocation is not proof of committed inverse rows"
+          },
+          "observed_episode_version": "1",
+          "operation": "invoke_inverse_write",
+          "outcome": "forward_success",
+          "receipt_id": "w4spike:forward:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:1-1",
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "write_summary": {
+            "effect_journal_inserted": 1,
+            "effect_target_inserted": 1,
+            "effect_target_updated": 0,
+            "inverse_ledger_inserted": 1,
+            "lifecycle_progress_inserted": 0,
+            "receipt_journal_inserted": 1
+          }
+        },
+        "returned_json_normalized": {
+          "decision_facts": {
+            "episode_id": "e-valid-concurrent-roots-rollback-i3",
+            "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+            "program_order_seqs": [
+              "1"
+            ],
+            "seq_allocation_after_canonical_key_locks": true,
+            "target_keys_ascending": [
+              "ta-valid-root-e-valid-concurrent-roots-rollback-i3"
+            ]
+          },
+          "diagnostic": {
+            "nontransactional_sequence_effects": "sequence allocation is not proof of committed inverse rows"
+          },
+          "observed_episode_version": "1",
+          "operation": "invoke_inverse_write",
+          "outcome": "forward_success",
+          "receipt_id": "w4spike:forward:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:1-1",
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "write_summary": {
+            "effect_journal_inserted": "1",
+            "effect_target_inserted": "1",
+            "effect_target_updated": "0",
+            "inverse_ledger_inserted": "1",
+            "lifecycle_progress_inserted": "0",
+            "receipt_journal_inserted": "1"
+          }
+        },
+        "sequence": 8,
+        "sql_length": 734,
+        "sql_md5": "f8be3df2bf5b29b7f5c03911f9fd5a70",
+        "sql_preview": "SELECT w4spike.w4ep_invoke_inverse_write('[{\"fiber_id\":\"f-valid-concurrent-roots-rollback-i3\",\"episode_id\":\"e-valid-concurrent-roots-rollback-i3\",\"effect_id\":\"valid-append-e-valid-concurrent-roots-rollback-i3\",\"effect_version\":1,\"target_key",
+        "sql_sha256": "3dd9d3c4f6e0828ae8a041de22d1721350949757cb83f236900e4ec25d03e5bf",
+        "started_monotonic_ns": 92732332501000,
+        "submitted_monotonic_ns": 92732332463000,
+        "transaction_status_after": "PQTRANS_INTRANS",
+        "transaction_status_before": "PQTRANS_INTRANS"
+      },
+      "A-append.setup-begin-2": {
+        "actor": "A-append",
+        "backend_pid": 78207,
+        "barrier_outcome": "not_used",
+        "barrier_wait_ms": null,
+        "cancel_requested": false,
+        "dispatched_monotonic_ns": 92732314046958,
+        "error": "",
+        "finished_monotonic_ns": 92732319092166,
+        "kind": "entrypoint_call",
+        "label": "setup-begin-2",
+        "outcome": "lifecycle_control_success",
+        "result": {
+          "command_status": "SELECT 1",
+          "command_tuples": "1",
+          "connection_error_preview": "",
+          "duration_ms": 0.017,
+          "error_fields": {},
+          "error_preview": "",
+          "fields": [
+            "w4ep_begin_episode"
+          ],
+          "monotonic_ns": 92732319092166,
+          "result_ok": true,
+          "result_rows_preview": "[['{\"outcome\": \"lifecycle_control_success\", \"operation\": \"begin_episode\", \"diagnostic\": {}, \"receipt_id\": \"w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3\", \"role_evidence\": {\"current_user\": \"w4_catalog_owner\", \"session_user\": \"w4_owner\", \"transaction_isolation\": \"read committed\"}, \"write_summary\": {\"episode_inserted\": 1, \"receipt_journal_inserted\": ",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "rows": [
+            [
+              "{\"outcome\": \"lifecycle_control_success\", \"operation\": \"begin_episode\", \"diagnostic\": {}, \"receipt_id\": \"w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3\", \"role_evidence\": {\"current_user\": \"w4_catalog_owner\", \"session_user\": \"w4_owner\", \"transaction_isolation\": \"read committed\"}, \"write_summary\": {\"episode_inserted\": 1, \"receipt_journal_inserted\": 1, \"lifecycle_progress_inserted\": 1}, \"decision_facts\": {\"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"committed_view_digest\": \"d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f\", \"post_lock_target_version\": \"1\"}, \"observed_episode_version\": \"1\"}"
+            ]
+          ],
+          "sqlstate": ""
+        },
+        "returned_json": {
+          "decision_facts": {
+            "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+            "episode_id": "e-valid-concurrent-roots-rollback-i3",
+            "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+            "post_lock_target_version": "1"
+          },
+          "diagnostic": {},
+          "observed_episode_version": "1",
+          "operation": "begin_episode",
+          "outcome": "lifecycle_control_success",
+          "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "write_summary": {
+            "episode_inserted": 1,
+            "lifecycle_progress_inserted": 1,
+            "receipt_journal_inserted": 1
+          }
+        },
+        "returned_json_normalized": {
+          "decision_facts": {
+            "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+            "episode_id": "e-valid-concurrent-roots-rollback-i3",
+            "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+            "post_lock_target_version": "1"
+          },
+          "diagnostic": {},
+          "observed_episode_version": "1",
+          "operation": "begin_episode",
+          "outcome": "lifecycle_control_success",
+          "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "write_summary": {
+            "episode_inserted": "1",
+            "lifecycle_progress_inserted": "1",
+            "receipt_journal_inserted": "1"
+          }
+        },
+        "sequence": 5,
+        "sql_length": 120,
+        "sql_md5": "1db478297f74c90dac9c500e3e311871",
+        "sql_preview": "SELECT w4spike.w4ep_begin_episode('f-valid-concurrent-roots-rollback-i3','e-valid-concurrent-roots-rollback-i3',0)::text",
+        "sql_sha256": "2738e21fddc5d957d886d64d15edfee3ebdf3bdc0eb9966dd20eebd7a64c11cb",
+        "started_monotonic_ns": 92732314046958,
+        "submitted_monotonic_ns": 92732314005833,
+        "transaction_status_after": "PQTRANS_INTRANS",
+        "transaction_status_before": "PQTRANS_INTRANS"
+      },
+      "A-append.setup-begin-2-begin": {
+        "actor": "A-append",
+        "backend_pid": 78207,
+        "barrier_outcome": "not_used",
+        "barrier_wait_ms": null,
+        "cancel_requested": false,
+        "dispatched_monotonic_ns": 92732308918958,
+        "error": "",
+        "finished_monotonic_ns": 92732313953750,
+        "kind": "begin",
+        "label": "setup-begin-2-begin",
+        "outcome": null,
+        "result": {
+          "command_status": "BEGIN",
+          "command_tuples": "",
+          "connection_error_preview": "",
+          "duration_ms": 0.01,
+          "error_fields": {},
+          "error_preview": "",
+          "fields": [],
+          "monotonic_ns": 92732313953750,
+          "result_ok": true,
+          "result_rows_preview": "[]",
+          "result_status": 1,
+          "result_status_name": "PGRES_COMMAND_OK",
+          "row_count": 0,
+          "rows": [],
+          "sqlstate": ""
+        },
+        "returned_json": null,
+        "returned_json_normalized": null,
+        "sequence": 4,
+        "sql_length": 36,
+        "sql_md5": "126f2b495601e1d24f35d894aaf066a9",
+        "sql_preview": "BEGIN ISOLATION LEVEL READ COMMITTED",
+        "sql_sha256": "7fb4b5a7dca2722fffe493de75ebb4273e8edfc3aeb099770827ce15a1eec517",
+        "started_monotonic_ns": 92732308918958,
+        "submitted_monotonic_ns": 92732308889125,
+        "transaction_status_after": "PQTRANS_INTRANS",
+        "transaction_status_before": "PQTRANS_IDLE"
+      },
+      "A-append.setup-begin-2-commit": {
+        "actor": "A-append",
+        "backend_pid": 78207,
+        "barrier_outcome": "not_used",
+        "barrier_wait_ms": null,
+        "cancel_requested": false,
+        "dispatched_monotonic_ns": 92732319218041,
+        "error": "",
+        "finished_monotonic_ns": 92732324268916,
+        "kind": "commit",
+        "label": "setup-begin-2-commit",
+        "outcome": null,
+        "result": {
+          "command_status": "COMMIT",
+          "command_tuples": "",
+          "connection_error_preview": "",
+          "duration_ms": 0.013,
+          "error_fields": {},
+          "error_preview": "",
+          "fields": [],
+          "monotonic_ns": 92732324268916,
+          "result_ok": true,
+          "result_rows_preview": "[]",
+          "result_status": 1,
+          "result_status_name": "PGRES_COMMAND_OK",
+          "row_count": 0,
+          "rows": [],
+          "sqlstate": ""
+        },
+        "returned_json": null,
+        "returned_json_normalized": null,
+        "sequence": 6,
+        "sql_length": 6,
+        "sql_md5": "1d0ba376e273b9d622641124d8c59264",
+        "sql_preview": "COMMIT",
+        "sql_sha256": "79663c1d3b43ceaf9ee728e501c64b57ae2e4d6cb36ff5c65eddcda1de27342f",
+        "started_monotonic_ns": 92732319218041,
+        "submitted_monotonic_ns": 92732319176291,
+        "transaction_status_after": "PQTRANS_IDLE",
+        "transaction_status_before": "PQTRANS_INTRANS"
+      },
+      "A-append.setup-register-1": {
+        "actor": "A-append",
+        "backend_pid": 78207,
+        "barrier_outcome": "not_used",
+        "barrier_wait_ms": null,
+        "cancel_requested": false,
+        "dispatched_monotonic_ns": 92732298555125,
+        "error": "",
+        "finished_monotonic_ns": 92732303603625,
+        "kind": "entrypoint_call",
+        "label": "setup-register-1",
+        "outcome": "lifecycle_control_success",
+        "result": {
+          "command_status": "SELECT 1",
+          "command_tuples": "1",
+          "connection_error_preview": "",
+          "duration_ms": 0.018,
+          "error_fields": {},
+          "error_preview": "",
+          "fields": [
+            "w4ep_register_fiber"
+          ],
+          "monotonic_ns": 92732303603625,
+          "result_ok": true,
+          "result_rows_preview": "[['{\"outcome\": \"lifecycle_control_success\", \"operation\": \"register_fiber\", \"diagnostic\": {}, \"receipt_id\": \"w4spike:register-fiber:f-valid-concurrent-roots-rollback-i3\", \"role_evidence\": {\"current_user\": \"w4_catalog_owner\", \"session_user\": \"w4_owner\", \"transaction_isolation\": \"read committed\"}, \"write_summary\": {\"fiber_registry_inserted\": 1, \"receipt_journal_inserted\": 1, \"lifecycle_progress_inser",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "rows": [
+            [
+              "{\"outcome\": \"lifecycle_control_success\", \"operation\": \"register_fiber\", \"diagnostic\": {}, \"receipt_id\": \"w4spike:register-fiber:f-valid-concurrent-roots-rollback-i3\", \"role_evidence\": {\"current_user\": \"w4_catalog_owner\", \"session_user\": \"w4_owner\", \"transaction_isolation\": \"read committed\"}, \"write_summary\": {\"fiber_registry_inserted\": 1, \"receipt_journal_inserted\": 1, \"lifecycle_progress_inserted\": 1}, \"decision_facts\": {\"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"target_version\": \"1\", \"parent_fiber_id\": null, \"post_lock_duplicate\": false}}"
+            ]
+          ],
+          "sqlstate": ""
+        },
+        "returned_json": {
+          "decision_facts": {
+            "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+            "parent_fiber_id": null,
+            "post_lock_duplicate": false,
+            "target_version": "1"
+          },
+          "diagnostic": {},
+          "operation": "register_fiber",
+          "outcome": "lifecycle_control_success",
+          "receipt_id": "w4spike:register-fiber:f-valid-concurrent-roots-rollback-i3",
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "write_summary": {
+            "fiber_registry_inserted": 1,
+            "lifecycle_progress_inserted": 1,
+            "receipt_journal_inserted": 1
+          }
+        },
+        "returned_json_normalized": {
+          "decision_facts": {
+            "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+            "parent_fiber_id": null,
+            "post_lock_duplicate": false,
+            "target_version": "1"
+          },
+          "diagnostic": {},
+          "operation": "register_fiber",
+          "outcome": "lifecycle_control_success",
+          "receipt_id": "w4spike:register-fiber:f-valid-concurrent-roots-rollback-i3",
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "write_summary": {
+            "fiber_registry_inserted": "1",
+            "lifecycle_progress_inserted": "1",
+            "receipt_journal_inserted": "1"
+          }
+        },
+        "sequence": 2,
+        "sql_length": 109,
+        "sql_md5": "af3d09be7c6e46f44f978dfef07613b4",
+        "sql_preview": "SELECT w4spike.w4ep_register_fiber('f-valid-concurrent-roots-rollback-i3',NULL,'sha256:w4-initial',1,0)::text",
+        "sql_sha256": "c7dd15b9be0f99bf5461bbfff22421c899d71d9e704d03f8909402317244210a",
+        "started_monotonic_ns": 92732298555125,
+        "submitted_monotonic_ns": 92732298532083,
+        "transaction_status_after": "PQTRANS_INTRANS",
+        "transaction_status_before": "PQTRANS_INTRANS"
+      },
+      "A-append.setup-register-1-begin": {
+        "actor": "A-append",
+        "backend_pid": 78207,
+        "barrier_outcome": "not_used",
+        "barrier_wait_ms": null,
+        "cancel_requested": false,
+        "dispatched_monotonic_ns": 92732293425750,
+        "error": "",
+        "finished_monotonic_ns": 92732298474916,
+        "kind": "begin",
+        "label": "setup-register-1-begin",
+        "outcome": null,
+        "result": {
+          "command_status": "BEGIN",
+          "command_tuples": "",
+          "connection_error_preview": "",
+          "duration_ms": 0.011,
+          "error_fields": {},
+          "error_preview": "",
+          "fields": [],
+          "monotonic_ns": 92732298474916,
+          "result_ok": true,
+          "result_rows_preview": "[]",
+          "result_status": 1,
+          "result_status_name": "PGRES_COMMAND_OK",
+          "row_count": 0,
+          "rows": [],
+          "sqlstate": ""
+        },
+        "returned_json": null,
+        "returned_json_normalized": null,
+        "sequence": 1,
+        "sql_length": 36,
+        "sql_md5": "126f2b495601e1d24f35d894aaf066a9",
+        "sql_preview": "BEGIN ISOLATION LEVEL READ COMMITTED",
+        "sql_sha256": "7fb4b5a7dca2722fffe493de75ebb4273e8edfc3aeb099770827ce15a1eec517",
+        "started_monotonic_ns": 92732293425750,
+        "submitted_monotonic_ns": 92732293389750,
+        "transaction_status_after": "PQTRANS_INTRANS",
+        "transaction_status_before": "PQTRANS_IDLE"
+      },
+      "A-append.setup-register-1-commit": {
+        "actor": "A-append",
+        "backend_pid": 78207,
+        "barrier_outcome": "not_used",
+        "barrier_wait_ms": null,
+        "cancel_requested": false,
+        "dispatched_monotonic_ns": 92732303754875,
+        "error": "",
+        "finished_monotonic_ns": 92732308793250,
+        "kind": "commit",
+        "label": "setup-register-1-commit",
+        "outcome": null,
+        "result": {
+          "command_status": "COMMIT",
+          "command_tuples": "",
+          "connection_error_preview": "",
+          "duration_ms": 0.011,
+          "error_fields": {},
+          "error_preview": "",
+          "fields": [],
+          "monotonic_ns": 92732308793250,
+          "result_ok": true,
+          "result_rows_preview": "[]",
+          "result_status": 1,
+          "result_status_name": "PGRES_COMMAND_OK",
+          "row_count": 0,
+          "rows": [],
+          "sqlstate": ""
+        },
+        "returned_json": null,
+        "returned_json_normalized": null,
+        "sequence": 3,
+        "sql_length": 6,
+        "sql_md5": "1d0ba376e273b9d622641124d8c59264",
+        "sql_preview": "COMMIT",
+        "sql_sha256": "79663c1d3b43ceaf9ee728e501c64b57ae2e4d6cb36ff5c65eddcda1de27342f",
+        "started_monotonic_ns": 92732303754875,
+        "submitted_monotonic_ns": 92732303710708,
+        "transaction_status_after": "PQTRANS_IDLE",
+        "transaction_status_before": "PQTRANS_INTRANS"
+      },
+      "I-intent.I-intent-begin": {
+        "actor": "I-intent",
+        "backend_pid": 78208,
+        "barrier_outcome": "not_used",
+        "barrier_wait_ms": null,
+        "cancel_requested": false,
+        "dispatched_monotonic_ns": 92732361580541,
+        "error": "",
+        "finished_monotonic_ns": 92732366696625,
+        "kind": "begin",
+        "label": "I-intent-begin",
+        "outcome": null,
+        "result": {
+          "command_status": "BEGIN",
+          "command_tuples": "",
+          "connection_error_preview": "",
+          "duration_ms": 0.036,
+          "error_fields": {},
+          "error_preview": "",
+          "fields": [],
+          "monotonic_ns": 92732366696625,
+          "result_ok": true,
+          "result_rows_preview": "[]",
+          "result_status": 1,
+          "result_status_name": "PGRES_COMMAND_OK",
+          "row_count": 0,
+          "rows": [],
+          "sqlstate": ""
+        },
+        "returned_json": null,
+        "returned_json_normalized": null,
+        "sequence": 1,
+        "sql_length": 36,
+        "sql_md5": "126f2b495601e1d24f35d894aaf066a9",
+        "sql_preview": "BEGIN ISOLATION LEVEL READ COMMITTED",
+        "sql_sha256": "7fb4b5a7dca2722fffe493de75ebb4273e8edfc3aeb099770827ce15a1eec517",
+        "started_monotonic_ns": 92732361580541,
+        "submitted_monotonic_ns": 92732361543208,
+        "transaction_status_after": "PQTRANS_INTRANS",
+        "transaction_status_before": "PQTRANS_IDLE"
+      },
+      "I-intent.I-intent-release": {
+        "actor": "I-intent",
+        "backend_pid": 78208,
+        "barrier_outcome": "not_used",
+        "barrier_wait_ms": null,
+        "cancel_requested": false,
+        "dispatched_monotonic_ns": 92732955752250,
+        "error": "",
+        "finished_monotonic_ns": 92732960022583,
+        "kind": "rollback",
+        "label": "I-intent-release",
+        "outcome": null,
+        "result": {
+          "command_status": "ROLLBACK",
+          "command_tuples": "",
+          "connection_error_preview": "",
+          "duration_ms": 0.032,
+          "error_fields": {},
+          "error_preview": "",
+          "fields": [],
+          "monotonic_ns": 92732960022583,
+          "result_ok": true,
+          "result_rows_preview": "[]",
+          "result_status": 1,
+          "result_status_name": "PGRES_COMMAND_OK",
+          "row_count": 0,
+          "rows": [],
+          "sqlstate": ""
+        },
+        "returned_json": null,
+        "returned_json_normalized": null,
+        "sequence": 3,
+        "sql_length": 8,
+        "sql_md5": "2805522dd41e1b57da11967ac5fa258c",
+        "sql_preview": "ROLLBACK",
+        "sql_sha256": "587fa628a9fe4642ac0e22825a97e81d388af674f7251a9fb699f96901dcb710",
+        "started_monotonic_ns": 92732955752250,
+        "submitted_monotonic_ns": 92732955634708,
+        "transaction_status_after": "PQTRANS_IDLE",
+        "transaction_status_before": "PQTRANS_INTRANS"
+      },
+      "I-intent.I-intent-root": {
+        "actor": "I-intent",
+        "backend_pid": 78208,
+        "barrier_outcome": "not_used",
+        "barrier_wait_ms": null,
+        "cancel_requested": false,
+        "dispatched_monotonic_ns": 92732366850125,
+        "error": "",
+        "finished_monotonic_ns": 92732376975750,
+        "kind": "entrypoint_call",
+        "label": "I-intent-root",
+        "outcome": "acquisition_planned_success",
+        "result": {
+          "command_status": "SELECT 1",
+          "command_tuples": "1",
+          "connection_error_preview": "",
+          "duration_ms": 0.036,
+          "error_fields": {},
+          "error_preview": "",
+          "fields": [
+            "w4ep_process_intent_planned"
+          ],
+          "monotonic_ns": 92732376975750,
+          "result_ok": true,
+          "result_rows_preview": "[['{\"outcome\": \"acquisition_planned_success\", \"operation\": \"process_intent_planned\", \"diagnostic\": {}, \"receipt_id\": null, \"role_evidence\": {\"current_user\": \"w4_catalog_owner\", \"session_user\": \"w4_owner\", \"transaction_isolation\": \"read committed\"}, \"write_summary\": {\"acquire_intent_inserted\": 1, \"receipt_journal_inserted\": 0, \"lifecycle_progress_inserted\": 0}, \"decision_facts\": {\"attempt\": \"1\", \"i",
+          "result_status": 2,
+          "result_status_name": "PGRES_TUPLES_OK",
+          "row_count": 1,
+          "rows": [
+            [
+              "{\"outcome\": \"acquisition_planned_success\", \"operation\": \"process_intent_planned\", \"diagnostic\": {}, \"receipt_id\": null, \"role_evidence\": {\"current_user\": \"w4_catalog_owner\", \"session_user\": \"w4_owner\", \"transaction_isolation\": \"read committed\"}, \"write_summary\": {\"acquire_intent_inserted\": 1, \"receipt_journal_inserted\": 0, \"lifecycle_progress_inserted\": 0}, \"decision_facts\": {\"attempt\": \"1\", \"input_hash\": \"sha256:exec-valid-root-e-valid-concurrent-roots-rollback-i3\", \"execution_id\": \"exec-valid-root-e-valid-concurrent-roots-rollback-i3\", \"fencing_token\": \"1\"}, \"observed_episode_version\": \"1\"}"
+            ]
+          ],
+          "sqlstate": ""
+        },
+        "returned_json": {
+          "decision_facts": {
+            "attempt": "1",
+            "execution_id": "exec-valid-root-e-valid-concurrent-roots-rollback-i3",
+            "fencing_token": "1",
+            "input_hash": "sha256:exec-valid-root-e-valid-concurrent-roots-rollback-i3"
+          },
+          "diagnostic": {},
+          "observed_episode_version": "1",
+          "operation": "process_intent_planned",
+          "outcome": "acquisition_planned_success",
+          "receipt_id": null,
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "write_summary": {
+            "acquire_intent_inserted": 1,
+            "lifecycle_progress_inserted": 0,
+            "receipt_journal_inserted": 0
+          }
+        },
+        "returned_json_normalized": {
+          "decision_facts": {
+            "attempt": "1",
+            "execution_id": "exec-valid-root-e-valid-concurrent-roots-rollback-i3",
+            "fencing_token": "1",
+            "input_hash": "sha256:exec-valid-root-e-valid-concurrent-roots-rollback-i3"
+          },
+          "diagnostic": {},
+          "observed_episode_version": "1",
+          "operation": "process_intent_planned",
+          "outcome": "acquisition_planned_success",
+          "receipt_id": null,
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "write_summary": {
+            "acquire_intent_inserted": "1",
+            "lifecycle_progress_inserted": "0",
+            "receipt_journal_inserted": "0"
+          }
+        },
+        "sequence": 2,
+        "sql_length": 308,
+        "sql_md5": "2ee61411323aad8e0769f27c3a4e586c",
+        "sql_preview": "SELECT w4spike.w4ep_process_intent_planned('exec-valid-root-e-valid-concurrent-roots-rollback-i3',1,'f-valid-concurrent-roots-rollback-i3','e-valid-concurrent-roots-rollback-i3','idem-exec-valid-root-e-valid-concurrent-roots-rollback-i3','s",
+        "sql_sha256": "0ac80113b8ec59e41c3d2387d240e36de25c249b1358496243b493f7acaabfd7",
+        "started_monotonic_ns": 92732366850125,
+        "submitted_monotonic_ns": 92732366796791,
+        "transaction_status_after": "PQTRANS_INTRANS",
+        "transaction_status_before": "PQTRANS_INTRANS"
+      }
+    },
+    "timeline": [
+      {
+        "actor": "A-append",
+        "at": "2026-12-05T14:09:23.018+00:00",
+        "kind": "step",
+        "label": "setup-register-1",
+        "monotonic_ns": 92732303685041,
+        "ok": true,
+        "outcome": "lifecycle_control_success",
+        "sqlstate": null
+      },
+      {
+        "actor": "A-append",
+        "at": "2026-12-05T14:09:23.023+00:00",
+        "kind": "release",
+        "monotonic_ns": 92732308834916,
+        "ok": true,
+        "release": "commit",
+        "sqlstate": null
+      },
+      {
+        "actor": "A-append",
+        "at": "2026-12-05T14:09:23.034+00:00",
+        "kind": "step",
+        "label": "setup-begin-2",
+        "monotonic_ns": 92732319158250,
+        "ok": true,
+        "outcome": "lifecycle_control_success",
+        "sqlstate": null
+      },
+      {
+        "actor": "A-append",
+        "at": "2026-12-05T14:09:23.039+00:00",
+        "kind": "release",
+        "monotonic_ns": 92732324318625,
+        "ok": true,
+        "release": "commit",
+        "sqlstate": null
+      },
+      {
+        "actor": "I-intent",
+        "at": "2026-12-05T14:09:23.092+00:00",
+        "kind": "actor_finished",
+        "label": "I-intent-root",
+        "monotonic_ns": 92732377135583,
+        "ok": true,
+        "outcome": "acquisition_planned_success",
+        "sqlstate": null
+      },
+      {
+        "actor": "A-append",
+        "at": "2026-12-05T14:09:23.660+00:00",
+        "kind": "actor_finished",
+        "label": "A-append-root",
+        "monotonic_ns": 92732945683500,
+        "ok": true,
+        "outcome": "forward_success",
+        "sqlstate": null
+      },
+      {
+        "actor": "A-append",
+        "at": "2026-12-05T14:09:23.670+00:00",
+        "kind": "release",
+        "monotonic_ns": 92732955581291,
+        "ok": true,
+        "release": "rollback",
+        "sqlstate": null
+      },
+      {
+        "actor": "I-intent",
+        "at": "2026-12-05T14:09:23.675+00:00",
+        "kind": "release",
+        "monotonic_ns": 92732960079500,
+        "ok": true,
+        "release": "rollback",
+        "sqlstate": null
+      }
+    ],
+    "write_set_facts": {
+      "combined_release_delta": {
+        "acquire_intent": {
+          "added_count": 0,
+          "added_keys": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed_count": 0,
+          "removed_keys": []
+        },
+        "compensation_intent": {
+          "added_count": 0,
+          "added_keys": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed_count": 0,
+          "removed_keys": []
+        },
+        "effect_journal": {
+          "added_count": 0,
+          "added_keys": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed_count": 0,
+          "removed_keys": []
+        },
+        "effect_target": {
+          "added_count": 0,
+          "added_keys": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed_count": 0,
+          "removed_keys": []
+        },
+        "episode": {
+          "added_count": 0,
+          "added_keys": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed_count": 0,
+          "removed_keys": []
+        },
+        "inverse_ledger": {
+          "added_count": 0,
+          "added_keys": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed_count": 0,
+          "removed_keys": []
+        },
+        "lifecycle_progress": {
+          "added_count": 0,
+          "added_keys": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed_count": 0,
+          "removed_keys": []
+        },
+        "receipt_journal": {
+          "added_count": 0,
+          "added_keys": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed_count": 0,
+          "removed_keys": []
+        }
+      },
+      "sequence_state_after": {
+        "is_called": true,
+        "last_value": "1",
+        "status": "observed"
+      }
+    }
+  },
+  "lane_b_result_sha256": "6159610323fa48d8bf9d1635871288a07967b5ba21a16e5cc8d15836794eb718",
+  "lock_observation": {
+    "actors": [
+      "A-append",
+      "I-intent"
+    ],
+    "blocking_pids_samples": [],
+    "holder_outcome": null,
+    "pg_locks_samples": [],
+    "tuple_coordinates": [],
+    "wait_edges": []
+  },
+  "ordinary_observation": {
+    "auditor_projection_digest": "",
+    "observer_projection": {}
+  },
+  "pg_deltas": {
+    "expected": [],
+    "unexpected": [],
+    "unexplained_committed_rows": []
+  },
+  "roles": {
+    "actor": "A-append,I-intent",
+    "current_user": "see lane_c_integration.connection_facts",
+    "session_user": "{\"w4_owner\": 2}"
+  },
+  "run_id": "w4-20261205T140531Z-72855x495000",
+  "scaffold_missing_only": false,
+  "schema_version": "w4-evidence-v1",
+  "series_key": "valid-concurrent-roots:ROLLBACK",
+  "transaction_observation": {
+    "before_after_projections": {
+      "after_release": {
+        "acquire_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.137,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732961846666,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "compensation_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.129,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732962013416,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "effect_journal": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.163,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732961673333,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "effect_target": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.126,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732962175166,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "episode": {
+          "digest": "272d15c5ca7549c3fe1bf0b2d45ddbebcf8901bd03813173bc542b3a7d4d5753",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.336,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732960461958,
+            "result_ok": true,
+            "result_rows_preview": "[['[{\"outcome\": null, \"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"episode_version\": 1, \"lifecycle_state\": \"Active\", \"committed_view_digest\": \"d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f\", \"inverse_intake_sealed\": false}]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 1,
+          "rows": [
+            {
+              "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "episode_version": "1",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "inverse_intake_sealed": false,
+              "lifecycle_state": "Active",
+              "outcome": null
+            }
+          ],
+          "status": "observed"
+        },
+        "inverse_ledger": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.232,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732960807791,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "inverse_seq": {
+          "is_called": true,
+          "last_value": "1",
+          "status": "observed"
+        },
+        "lifecycle_progress": {
+          "digest": "090966b981079c811f86ec5b26f7a79f7f68932db0bb504a6eb575851a8982ea",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.263,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732961175083,
+            "result_ok": true,
+            "result_rows_preview": "[['[{\"result\": \"advance\", \"rule_id\": \"L-Begin\", \"tx_kind\": \"LifecycleTx\", \"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"step_key\": \"episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"receipt_id\": \"w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3\", \"obs",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 1,
+          "rows": [
+            {
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "observed_fact": {
+                "episode_version": "1",
+                "operation": "begin_episode"
+              },
+              "progress_index": "1",
+              "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+              "result": "advance",
+              "rule_id": "L-Begin",
+              "step_key": "episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin",
+              "tx_kind": "LifecycleTx"
+            }
+          ],
+          "status": "observed"
+        },
+        "receipt_journal": {
+          "digest": "dffd337f92e2391355ebb871c672776ad4cb425ea57bc340537dd524058dce7d",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.188,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732961446666,
+            "result_ok": true,
+            "result_rows_preview": "[['[{\"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"step_key\": \"episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin\", \"diagnostic\": {\"operation\": \"begin_episode\", \"committed_view_digest\": \"d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f\"}, \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"input_hash\": \"sha256:f4261bb15e71306e9051a5794",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 1,
+          "rows": [
+            {
+              "diagnostic": {
+                "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+                "operation": "begin_episode"
+              },
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "input_hash": "sha256:f4261bb15e71306e9051a57942d3063a0ef6e211863b262d920f0551cae11086",
+              "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+              "receipt_kind": "lifecycle",
+              "step_key": "episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin"
+            }
+          ],
+          "status": "observed"
+        }
+      },
+      "before": {
+        "acquire_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.176,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732326605708,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "compensation_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.145,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732326769000,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "effect_journal": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.323,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732326405166,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "effect_target": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.122,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732326908791,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "episode": {
+          "digest": "272d15c5ca7549c3fe1bf0b2d45ddbebcf8901bd03813173bc542b3a7d4d5753",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.686,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732325113125,
+            "result_ok": true,
+            "result_rows_preview": "[['[{\"outcome\": null, \"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"episode_version\": 1, \"lifecycle_state\": \"Active\", \"committed_view_digest\": \"d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f\", \"inverse_intake_sealed\": false}]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 1,
+          "rows": [
+            {
+              "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "episode_version": "1",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "inverse_intake_sealed": false,
+              "lifecycle_state": "Active",
+              "outcome": null
+            }
+          ],
+          "status": "observed"
+        },
+        "inverse_ledger": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.326,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732325519791,
+            "result_ok": true,
+            "result_rows_preview": "[['[]']]",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 0,
+          "rows": [],
+          "status": "observed"
+        },
+        "inverse_seq": {
+          "is_called": false,
+          "last_value": "1",
+          "status": "observed"
+        },
+        "lifecycle_progress": {
+          "digest": "090966b981079c811f86ec5b26f7a79f7f68932db0bb504a6eb575851a8982ea",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.19,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732325754416,
+            "result_ok": true,
+            "result_rows_preview": "[['[{\"result\": \"advance\", \"rule_id\": \"L-Begin\", \"tx_kind\": \"LifecycleTx\", \"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"step_key\": \"episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin\", \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"receipt_id\": \"w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3\", \"obs",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 1,
+          "rows": [
+            {
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "observed_fact": {
+                "episode_version": "1",
+                "operation": "begin_episode"
+              },
+              "progress_index": "1",
+              "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+              "result": "advance",
+              "rule_id": "L-Begin",
+              "step_key": "episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin",
+              "tx_kind": "LifecycleTx"
+            }
+          ],
+          "status": "observed"
+        },
+        "receipt_journal": {
+          "digest": "dffd337f92e2391355ebb871c672776ad4cb425ea57bc340537dd524058dce7d",
+          "query": {
+            "command_status": "SELECT 1",
+            "command_tuples": "1",
+            "connection_error_preview": "",
+            "duration_ms": 0.201,
+            "error_fields": {},
+            "error_preview": "",
+            "monotonic_ns": 92732326010125,
+            "result_ok": true,
+            "result_rows_preview": "[['[{\"fiber_id\": \"f-valid-concurrent-roots-rollback-i3\", \"step_key\": \"episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin\", \"diagnostic\": {\"operation\": \"begin_episode\", \"committed_view_digest\": \"d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f\"}, \"episode_id\": \"e-valid-concurrent-roots-rollback-i3\", \"input_hash\": \"sha256:f4261bb15e71306e9051a5794",
+            "result_status": 2,
+            "result_status_name": "PGRES_TUPLES_OK",
+            "row_count": 1,
+            "sqlstate": ""
+          },
+          "row_count": 1,
+          "rows": [
+            {
+              "diagnostic": {
+                "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+                "operation": "begin_episode"
+              },
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "input_hash": "sha256:f4261bb15e71306e9051a57942d3063a0ef6e211863b262d920f0551cae11086",
+              "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+              "receipt_kind": "lifecycle",
+              "step_key": "episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin"
+            }
+          ],
+          "status": "observed"
+        }
+      }
+    },
+    "begin_isolation": "read committed",
+    "commit_or_rollback": "rollback",
+    "commit_order": [
+      {
+        "actor": "I-intent",
+        "at": "2026-12-05T14:09:23.092+00:00",
+        "kind": "actor_finished",
+        "label": "I-intent-root",
+        "monotonic_ns": 92732377135583,
+        "ok": true,
+        "outcome": "acquisition_planned_success",
+        "sqlstate": null
+      },
+      {
+        "actor": "A-append",
+        "at": "2026-12-05T14:09:23.660+00:00",
+        "kind": "actor_finished",
+        "label": "A-append-root",
+        "monotonic_ns": 92732945683500,
+        "ok": true,
+        "outcome": "forward_success",
+        "sqlstate": null
+      }
+    ],
+    "committed_deltas": {
+      "before_vs_after_release": {
+        "acquire_intent": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "compensation_intent": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "effect_journal": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "effect_target": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "episode": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "inverse_ledger": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "lifecycle_progress": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "receipt_journal": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        }
+      }
+    },
+    "nontransactional_sequence_effects": null,
+    "outcome_write_sets": {
+      "independent_operation_classification": {
+        "episode": {
+          "DELETE": 0,
+          "INSERT": 1,
+          "UPDATE": 0,
+          "changed_rows": 1
+        },
+        "fiber_registry": {
+          "DELETE": 0,
+          "INSERT": 1,
+          "UPDATE": 0,
+          "changed_rows": 1
+        },
+        "lifecycle_progress": {
+          "DELETE": 0,
+          "INSERT": 2,
+          "UPDATE": 0,
+          "changed_rows": 2
+        },
+        "receipt_journal": {
+          "DELETE": 0,
+          "INSERT": 2,
+          "UPDATE": 0,
+          "changed_rows": 2
+        }
+      }
+    },
+    "post_commit_observer": {
+      "present": true,
+      "row_level_delta": {
+        "acquire_intent": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "compensation_intent": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "cordis_authority": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "effect_journal": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "effect_target": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "episode": {
+          "added": [
+            {
+              "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "episode_version": "1",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "inverse_intake_sealed": false,
+              "lifecycle_state": "Active",
+              "outcome": null
+            }
+          ],
+          "after_count": 1,
+          "before_count": 0,
+          "removed": []
+        },
+        "fiber_registry": {
+          "added": [
+            {
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "parent_fiber_id": null,
+              "retired": false,
+              "target_digest": "sha256:w4-initial",
+              "target_version": "1"
+            }
+          ],
+          "after_count": 1,
+          "before_count": 0,
+          "removed": []
+        },
+        "inverse_ledger": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "lifecycle_progress": {
+          "added": [
+            {
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "observed_fact": {
+                "episode_version": "1",
+                "operation": "begin_episode"
+              },
+              "progress_index": "1",
+              "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+              "result": "advance",
+              "rule_id": "L-Begin",
+              "step_key": "episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin",
+              "tx_kind": "LifecycleTx"
+            },
+            {
+              "episode_id": "w4-fiber-control",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "observed_fact": {
+                "operation": "register_fiber",
+                "target_version": "1"
+              },
+              "progress_index": "1",
+              "receipt_id": "w4spike:register-fiber:f-valid-concurrent-roots-rollback-i3",
+              "result": "advance",
+              "rule_id": "O-Insert",
+              "step_key": "fiber:f-valid-concurrent-roots-rollback-i3:register",
+              "tx_kind": "LifecycleTx"
+            }
+          ],
+          "after_count": 2,
+          "before_count": 0,
+          "removed": []
+        },
+        "receipt_journal": {
+          "added": [
+            {
+              "diagnostic": {
+                "committed_view_digest": "d63b7e4a754d6affbee542d3049bad5a17ddfdc66cc916b6379e155f64fd0d3f",
+                "operation": "begin_episode"
+              },
+              "episode_id": "e-valid-concurrent-roots-rollback-i3",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "input_hash": "sha256:f4261bb15e71306e9051a57942d3063a0ef6e211863b262d920f0551cae11086",
+              "receipt_id": "w4spike:begin-episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3",
+              "receipt_kind": "lifecycle",
+              "step_key": "episode:f-valid-concurrent-roots-rollback-i3:e-valid-concurrent-roots-rollback-i3:begin"
+            },
+            {
+              "diagnostic": {
+                "operation": "register_fiber",
+                "parent_fiber_id": null
+              },
+              "episode_id": "w4-fiber-control",
+              "fiber_id": "f-valid-concurrent-roots-rollback-i3",
+              "input_hash": "sha256:dc1d4338178895a4c175f025e253d2d7af3dba8080dfb3912482815d6d2723a1",
+              "receipt_id": "w4spike:register-fiber:f-valid-concurrent-roots-rollback-i3",
+              "receipt_kind": "lifecycle",
+              "step_key": "fiber:f-valid-concurrent-roots-rollback-i3:register"
+            }
+          ],
+          "after_count": 2,
+          "before_count": 0,
+          "removed": []
+        }
+      }
+    },
+    "returned_outcomes": [
+      {
+        "actor": "A-append",
+        "outcome": null,
+        "sqlstate": null,
+        "step": "A-append.A-append-begin"
+      },
+      {
+        "actor": "A-append",
+        "outcome": null,
+        "sqlstate": null,
+        "step": "A-append.A-append-release"
+      },
+      {
+        "actor": "A-append",
+        "outcome": "forward_success",
+        "sqlstate": null,
+        "step": "A-append.A-append-root"
+      },
+      {
+        "actor": "A-append",
+        "outcome": "lifecycle_control_success",
+        "sqlstate": null,
+        "step": "A-append.setup-begin-2"
+      },
+      {
+        "actor": "A-append",
+        "outcome": null,
+        "sqlstate": null,
+        "step": "A-append.setup-begin-2-begin"
+      },
+      {
+        "actor": "A-append",
+        "outcome": null,
+        "sqlstate": null,
+        "step": "A-append.setup-begin-2-commit"
+      },
+      {
+        "actor": "A-append",
+        "outcome": "lifecycle_control_success",
+        "sqlstate": null,
+        "step": "A-append.setup-register-1"
+      },
+      {
+        "actor": "A-append",
+        "outcome": null,
+        "sqlstate": null,
+        "step": "A-append.setup-register-1-begin"
+      },
+      {
+        "actor": "A-append",
+        "outcome": null,
+        "sqlstate": null,
+        "step": "A-append.setup-register-1-commit"
+      },
+      {
+        "actor": "I-intent",
+        "outcome": null,
+        "sqlstate": null,
+        "step": "I-intent.I-intent-begin"
+      },
+      {
+        "actor": "I-intent",
+        "outcome": null,
+        "sqlstate": null,
+        "step": "I-intent.I-intent-release"
+      },
+      {
+        "actor": "I-intent",
+        "outcome": "acquisition_planned_success",
+        "sqlstate": null,
+        "step": "I-intent.I-intent-root"
+      }
+    ]
+  }
+}

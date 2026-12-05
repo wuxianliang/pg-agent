@@ -1,0 +1,961 @@
+{
+  "absent_approved_write_surfaces": [
+    {
+      "kind": "role",
+      "object_name": "w4_catalog_owner",
+      "reason": "frozen W4 role absent"
+    },
+    {
+      "kind": "role",
+      "object_name": "w4_owner",
+      "reason": "frozen W4 role absent"
+    },
+    {
+      "kind": "role",
+      "object_name": "w4_fixture",
+      "reason": "frozen W4 role absent"
+    },
+    {
+      "kind": "role",
+      "object_name": "w4_caller",
+      "reason": "frozen W4 role absent"
+    },
+    {
+      "kind": "role",
+      "object_name": "w4_observer",
+      "reason": "frozen W4 role absent"
+    },
+    {
+      "kind": "role",
+      "object_name": "w4_auditor",
+      "reason": "frozen W4 role absent"
+    },
+    {
+      "kind": "schema",
+      "object_name": "w4spike",
+      "object_schema": "w4spike",
+      "reason": "frozen schema absent"
+    },
+    {
+      "kind": "schema",
+      "object_name": "w4public",
+      "object_schema": "w4public",
+      "reason": "frozen schema absent"
+    },
+    {
+      "kind": "table",
+      "object_name": "cordis_authority",
+      "object_schema": "w4spike",
+      "reason": "authorized write-surface table absent"
+    },
+    {
+      "kind": "table",
+      "object_name": "fiber_registry",
+      "object_schema": "w4spike",
+      "reason": "authorized write-surface table absent"
+    },
+    {
+      "kind": "table",
+      "object_name": "episode",
+      "object_schema": "w4spike",
+      "reason": "authorized write-surface table absent"
+    },
+    {
+      "kind": "table",
+      "object_name": "effect_target",
+      "object_schema": "w4spike",
+      "reason": "authorized write-surface table absent"
+    },
+    {
+      "kind": "table",
+      "object_name": "effect_journal",
+      "object_schema": "w4spike",
+      "reason": "authorized write-surface table absent"
+    },
+    {
+      "kind": "table",
+      "object_name": "inverse_ledger",
+      "object_schema": "w4spike",
+      "reason": "authorized write-surface table absent"
+    },
+    {
+      "kind": "table",
+      "object_name": "lifecycle_progress",
+      "object_schema": "w4spike",
+      "reason": "authorized write-surface table absent"
+    },
+    {
+      "kind": "table",
+      "object_name": "receipt_journal",
+      "object_schema": "w4spike",
+      "reason": "authorized write-surface table absent"
+    },
+    {
+      "kind": "table",
+      "object_name": "acquire_intent",
+      "object_schema": "w4spike",
+      "reason": "authorized write-surface table absent"
+    },
+    {
+      "kind": "table",
+      "object_name": "compensation_intent",
+      "object_schema": "w4spike",
+      "reason": "authorized write-surface table absent"
+    },
+    {
+      "kind": "sequence",
+      "object_name": "inverse_seq",
+      "object_schema": "w4spike",
+      "reason": "allocation-only inverse_seq absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4append_inverse_row",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4ep_begin_episode",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4ep_change_target",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4ep_compensation_intent_planned",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4ep_consume_inverse",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4ep_invoke_inverse_write",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4ep_process_intent_planned",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4ep_register_fiber",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4ep_transition_unloading",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4fx_delete_effect_target",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4fx_update_inverse_status",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4fx_write_acquire_intent",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4fx_write_compensation_intent",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4fx_write_effect_target",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4fx_write_inverse_row",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4fx_write_progress_row",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4fx_write_receipt_row",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4probe_lock_row",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4seal_inverse_intake",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4write_acquire_intent",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4write_compensation_intent",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4write_effect_journal",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4write_effect_target_forward",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4write_effect_target_inverse",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4write_episode_row",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4write_episode_state",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4write_fiber_row",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4write_fiber_target",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4write_inverse_outcome",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4write_progress_row",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "function",
+      "object_name": "w4write_receipt_row",
+      "object_schema": "w4spike",
+      "reason": "frozen function signature absent"
+    },
+    {
+      "kind": "view",
+      "object_name": "episode_status",
+      "object_schema": "w4public",
+      "reason": "ordinary observer projection absent"
+    }
+  ],
+  "authorization_boundary": "spike_only_not_production",
+  "baseline_catalog_sha256": "01328014a1b5c643c90f1135fea43738f4907ea64faa659011344e8c34582ed5",
+  "catalog_projection_sha256": "01328014a1b5c643c90f1135fea43738f4907ea64faa659011344e8c34582ed5",
+  "check_constraints": [],
+  "check_literal_findings": [
+    {
+      "column_name": "settlement_status",
+      "expected_literals": [
+        "planned",
+        "claimed",
+        "dispatched",
+        "unknown",
+        "settled",
+        "not_sent"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "planned",
+        "claimed",
+        "dispatched",
+        "unknown",
+        "settled",
+        "not_sent"
+      ],
+      "observed_constraints": [],
+      "table_name": "acquire_intent"
+    },
+    {
+      "column_name": "compensation_status",
+      "expected_literals": [
+        "planned",
+        "claimed",
+        "dispatched",
+        "unknown",
+        "settled",
+        "not_sent"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "planned",
+        "claimed",
+        "dispatched",
+        "unknown",
+        "settled",
+        "not_sent"
+      ],
+      "observed_constraints": [],
+      "table_name": "compensation_intent"
+    },
+    {
+      "column_name": "authority_scope",
+      "expected_literals": [
+        "w4-spike-cordis"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "w4-spike-cordis"
+      ],
+      "observed_constraints": [],
+      "table_name": "cordis_authority"
+    },
+    {
+      "column_name": "lifecycle_state",
+      "expected_literals": [
+        "Active",
+        "Unloading",
+        "Closed",
+        "Retired"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "Active",
+        "Unloading",
+        "Closed",
+        "Retired"
+      ],
+      "observed_constraints": [],
+      "table_name": "episode"
+    },
+    {
+      "column_name": "inverse_kind",
+      "expected_literals": [
+        "restore_before_state"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "restore_before_state"
+      ],
+      "observed_constraints": [],
+      "table_name": "inverse_ledger"
+    },
+    {
+      "column_name": "status",
+      "expected_literals": [
+        "pending",
+        "consumed",
+        "inverse_failed",
+        "compensated_unknown"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "pending",
+        "consumed",
+        "inverse_failed",
+        "compensated_unknown"
+      ],
+      "observed_constraints": [],
+      "table_name": "inverse_ledger"
+    },
+    {
+      "column_name": "result",
+      "expected_literals": [
+        "advance",
+        "no-advance"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "advance",
+        "no-advance"
+      ],
+      "observed_constraints": [],
+      "table_name": "lifecycle_progress"
+    },
+    {
+      "column_name": "tx_kind",
+      "expected_literals": [
+        "LifecycleTx",
+        "InvokeRootTx",
+        "ProcessIntentTx",
+        "CompensationIntentTx",
+        "RetirementTx",
+        "FixtureControl"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "LifecycleTx",
+        "InvokeRootTx",
+        "ProcessIntentTx",
+        "CompensationIntentTx",
+        "RetirementTx",
+        "FixtureControl"
+      ],
+      "observed_constraints": [],
+      "table_name": "lifecycle_progress"
+    },
+    {
+      "column_name": "receipt_kind",
+      "expected_literals": [
+        "lifecycle",
+        "root",
+        "compensation",
+        "defer",
+        "diagnostic"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "lifecycle",
+        "root",
+        "compensation",
+        "defer",
+        "diagnostic"
+      ],
+      "observed_constraints": [],
+      "table_name": "receipt_journal"
+    }
+  ],
+  "coordinator_manifest_sha256": "f2f4217c412544da3271ee3841ee046e9077693deaf7b91081563fc4f00c5921",
+  "database_privileges": [],
+  "default_acls": [],
+  "default_expressions": [],
+  "event_triggers": [],
+  "foreign_keys": [],
+  "function_inventory": [],
+  "function_privileges": [],
+  "function_signature_findings": [],
+  "generated_at": "2026-12-05T09:51:24.166Z",
+  "lane_manifest_sha256": "f2f4217c412544da3271ee3841ee046e9077693deaf7b91081563fc4f00c5921",
+  "manifest_mismatch": [],
+  "object_ownership": [],
+  "partition_surfaces": [],
+  "positive_controls": {
+    "baseline_projection_sha256": "01328014a1b5c643c90f1135fea43738f4907ea64faa659011344e8c34582ed5",
+    "controls": {
+      "default_privileges_auto_grant": {
+        "detected": true,
+        "error": null,
+        "marker": "w4ctrl_default_privileges_auto_grant",
+        "matching_violations": [
+          {
+            "acl_text": "{w4ctrl_default_privileges_auto_grant=X/w4_catalog_owner}",
+            "detector": "default_acl_write_surface",
+            "object_name": "f",
+            "object_schema": "w4spike",
+            "owner_name": "w4_catalog_owner",
+            "reason": "default privileges can silently grant future write/execute surface",
+            "surface_kind": "default_acl"
+          }
+        ],
+        "rollback_ok": true,
+        "state": "pass"
+      },
+      "default_public_execute": {
+        "detected": true,
+        "error": null,
+        "marker": "w4ctrl_default_public_execute",
+        "matching_violations": [
+          {
+            "detector": "default_public_execute",
+            "object_name": "w4ctrl_default_public_execute",
+            "object_schema": "w4spike",
+            "privilege": "EXECUTE",
+            "qualified_name": "w4spike.w4ctrl_default_public_execute",
+            "reason": "default PUBLIC EXECUTE was not revoked",
+            "role_name": "PUBLIC",
+            "surface_kind": "function_execute"
+          },
+          {
+            "detector": "unregistered_function_surface",
+            "object_name": "w4ctrl_default_public_execute",
+            "object_schema": "w4spike",
+            "qualified_name": "w4spike.w4ctrl_default_public_execute",
+            "reason": "unregistered function references target schema or target namespace",
+            "security_definer": false,
+            "source_sha256": "4d95a8b09aa608f6555bafdc1639d423306dac2a3e40a42a64dea3761e035444",
+            "surface_kind": "function_object"
+          }
+        ],
+        "rollback_ok": true,
+        "state": "pass"
+      },
+      "nested_role_membership": {
+        "detected": true,
+        "error": null,
+        "marker": "w4ctrl_nested_role_membership",
+        "matching_violations": [
+          {
+            "detector": "role_membership_closure",
+            "member_name": "w4ctrl_nested_role_membership_member",
+            "object_name": "w4_catalog_owner",
+            "object_schema": null,
+            "reason": "W4 roles form a closed NOINHERIT/no-nested-membership surface; any edge involving them is unauthorized",
+            "role_name": "w4_catalog_owner",
+            "surface_kind": "role_membership"
+          }
+        ],
+        "rollback_ok": true,
+        "state": "pass"
+      },
+      "rule": {
+        "detected": true,
+        "error": null,
+        "marker": "w4ctrl_rule",
+        "matching_violations": [
+          {
+            "detector": "rule_write_surface",
+            "object_name": "w4ctrl_rule_base",
+            "object_schema": "w4spike",
+            "reason": "runtime/non-view rewrite rule is an unauthorized write rewrite surface",
+            "rule_name": "w4ctrl_rule",
+            "surface_kind": "rule"
+          }
+        ],
+        "rollback_ok": true,
+        "state": "pass"
+      },
+      "schema_create_ddl_drift": {
+        "detected": true,
+        "error": null,
+        "marker": "w4ctrl_schema_create_ddl_drift",
+        "matching_violations": [
+          {
+            "detector": "schema_ddl_write_surface",
+            "object_name": "w4spike",
+            "object_schema": "w4spike",
+            "privilege": "CREATE",
+            "reason": "runtime LOGIN role holds schema CREATE/DDL write surface",
+            "role_name": "w4ctrl_schema_create_ddl_drift",
+            "surface_kind": "schema_create"
+          }
+        ],
+        "rollback_ok": true,
+        "state": "pass"
+      },
+      "trigger": {
+        "detected": true,
+        "error": null,
+        "marker": "w4ctrl_trigger",
+        "matching_violations": [
+          {
+            "detector": "default_public_execute",
+            "object_name": "w4ctrl_trigger_fn",
+            "object_schema": "w4spike",
+            "privilege": "EXECUTE",
+            "qualified_name": "w4spike.w4ctrl_trigger_fn",
+            "reason": "default PUBLIC EXECUTE was not revoked",
+            "role_name": "PUBLIC",
+            "surface_kind": "function_execute"
+          },
+          {
+            "detector": "unregistered_function_surface",
+            "object_name": "w4ctrl_trigger_fn",
+            "object_schema": "w4spike",
+            "qualified_name": "w4spike.w4ctrl_trigger_fn",
+            "reason": "unregistered function references target schema or target namespace",
+            "security_definer": false,
+            "source_sha256": "b3771fd26ec5e3685166deb1aa3aa7c5bf7bce550afb959de6a723e0033bd412",
+            "surface_kind": "function_object"
+          },
+          {
+            "detector": "trigger_write_surface",
+            "function_source_sha256": "b3771fd26ec5e3685166deb1aa3aa7c5bf7bce550afb959de6a723e0033bd412",
+            "object_name": "w4ctrl_trigger_base",
+            "object_schema": "w4spike",
+            "reason": "baseline lock-critical tables must not have triggers",
+            "surface_kind": "trigger",
+            "trigger_name": "w4ctrl_trigger"
+          }
+        ],
+        "rollback_ok": true,
+        "state": "pass"
+      },
+      "unregistered_security_definer_function": {
+        "detected": false,
+        "error": "CatalogScanError: control setup failed sqlstate='42704': ERROR:  role \"w4_owner\" does not exist",
+        "marker": "w4ctrl_unregistered_security_definer_function",
+        "rollback_ok": true,
+        "state": "fail"
+      },
+      "updatable_view": {
+        "detected": true,
+        "error": null,
+        "marker": "w4ctrl_updatable_view",
+        "matching_violations": [
+          {
+            "detector": "view_write_surface",
+            "object_name": "w4ctrl_updatable_view",
+            "object_schema": "w4spike",
+            "qualified_name": "w4spike.w4ctrl_updatable_view",
+            "reason": "unregistered view in target/projection schema",
+            "surface_kind": "view"
+          }
+        ],
+        "rollback_ok": true,
+        "state": "pass"
+      }
+    },
+    "detector_positive_controls_all_detected": false,
+    "post_control_baseline_projection_sha256": "01328014a1b5c643c90f1135fea43738f4907ea64faa659011344e8c34582ed5",
+    "rollback_restored_baseline": true,
+    "schema_version": "w4-catalog-positive-controls-v1"
+  },
+  "role_membership_edges": [],
+  "roles": [
+    {
+      "can_login": true,
+      "create_db": true,
+      "create_role": true,
+      "inherit": true,
+      "oid": "10",
+      "replication": true,
+      "role_name": "postgres",
+      "superuser": true
+    }
+  ],
+  "rules": [],
+  "schema_privileges": [],
+  "schema_version": "w4-catalog-scan-v1",
+  "sequence_privileges": [],
+  "table_privileges": [],
+  "triggers": [],
+  "uncovered_write_surfaces": [],
+  "views": [],
+  "warnings": [
+    {
+      "column_name": "settlement_status",
+      "expected_literals": [
+        "planned",
+        "claimed",
+        "dispatched",
+        "unknown",
+        "settled",
+        "not_sent"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "planned",
+        "claimed",
+        "dispatched",
+        "unknown",
+        "settled",
+        "not_sent"
+      ],
+      "observed_constraints": [],
+      "table_name": "acquire_intent"
+    },
+    {
+      "column_name": "compensation_status",
+      "expected_literals": [
+        "planned",
+        "claimed",
+        "dispatched",
+        "unknown",
+        "settled",
+        "not_sent"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "planned",
+        "claimed",
+        "dispatched",
+        "unknown",
+        "settled",
+        "not_sent"
+      ],
+      "observed_constraints": [],
+      "table_name": "compensation_intent"
+    },
+    {
+      "column_name": "authority_scope",
+      "expected_literals": [
+        "w4-spike-cordis"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "w4-spike-cordis"
+      ],
+      "observed_constraints": [],
+      "table_name": "cordis_authority"
+    },
+    {
+      "column_name": "lifecycle_state",
+      "expected_literals": [
+        "Active",
+        "Unloading",
+        "Closed",
+        "Retired"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "Active",
+        "Unloading",
+        "Closed",
+        "Retired"
+      ],
+      "observed_constraints": [],
+      "table_name": "episode"
+    },
+    {
+      "column_name": "inverse_kind",
+      "expected_literals": [
+        "restore_before_state"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "restore_before_state"
+      ],
+      "observed_constraints": [],
+      "table_name": "inverse_ledger"
+    },
+    {
+      "column_name": "status",
+      "expected_literals": [
+        "pending",
+        "consumed",
+        "inverse_failed",
+        "compensated_unknown"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "pending",
+        "consumed",
+        "inverse_failed",
+        "compensated_unknown"
+      ],
+      "observed_constraints": [],
+      "table_name": "inverse_ledger"
+    },
+    {
+      "column_name": "result",
+      "expected_literals": [
+        "advance",
+        "no-advance"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "advance",
+        "no-advance"
+      ],
+      "observed_constraints": [],
+      "table_name": "lifecycle_progress"
+    },
+    {
+      "column_name": "tx_kind",
+      "expected_literals": [
+        "LifecycleTx",
+        "InvokeRootTx",
+        "ProcessIntentTx",
+        "CompensationIntentTx",
+        "RetirementTx",
+        "FixtureControl"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "LifecycleTx",
+        "InvokeRootTx",
+        "ProcessIntentTx",
+        "CompensationIntentTx",
+        "RetirementTx",
+        "FixtureControl"
+      ],
+      "observed_constraints": [],
+      "table_name": "lifecycle_progress"
+    },
+    {
+      "column_name": "receipt_kind",
+      "expected_literals": [
+        "lifecycle",
+        "root",
+        "compensation",
+        "defer",
+        "diagnostic"
+      ],
+      "kind": "check_literal_missing_or_inexact",
+      "missing_literals": [
+        "lifecycle",
+        "root",
+        "compensation",
+        "defer",
+        "diagnostic"
+      ],
+      "observed_constraints": [],
+      "table_name": "receipt_journal"
+    }
+  ],
+  "write_surfaces": [],
+  "zero_row_oracles": {
+    "database_ddl_write_surface": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "default_acl_write_surface": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "default_public_execute": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "direct_table_write_privilege": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "event_trigger_write_surface": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "fixture_control_closed_set": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "function_execute_acl": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "implicit_default_write_surface": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "implicit_fk_lock_write_surface": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "object_ownership_ddl_surface": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "partition_write_surface": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "role_login_shape": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "role_membership_closure": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "rule_write_surface": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "schema_ddl_write_surface": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "select_grant_closure": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "sequence_usage_write_surface": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "trigger_write_surface": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "unregistered_function_surface": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    },
+    "view_write_surface": {
+      "row_count": 0,
+      "rows": [],
+      "state": "pass",
+      "zero_violating_rows_required": true
+    }
+  }
+}

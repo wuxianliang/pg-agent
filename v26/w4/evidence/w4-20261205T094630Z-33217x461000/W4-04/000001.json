@@ -1,0 +1,154 @@
+{
+  "attempt_kind": "valid",
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持 P3/v26 W4 在 spike schema、PostgreSQL 18.4、命名角色与显式调度下的 pass/fail/not-applicable/missing 判断；证据等级为闸门级，执行状态为实际状态，未覆盖项逐项列举；对应总计划 §6 条目 4（组合面/锁/写面停止条件）已核对；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "case_id": "W4-04",
+  "catalog_observation": {
+    "absent_approved_write_surfaces": [],
+    "uncovered_write_surfaces": [],
+    "write_surfaces": []
+  },
+  "cells": [
+    {
+      "cell_id": "ordinary_observation_execution_available",
+      "expected": "case-specific machine observation required by the W4 plan",
+      "obligation_class": "spike_local",
+      "observed": "not observed",
+      "reason": "required execution lane unavailable",
+      "state": "missing"
+    },
+    {
+      "cell_id": "ordinary_status_view_hides_inverse_prefix",
+      "expected": "case-specific machine observation required by the W4 plan",
+      "obligation_class": "contract_required",
+      "observed": "not observed",
+      "reason": "required execution lane unavailable",
+      "state": "missing"
+    },
+    {
+      "cell_id": "observer_base_table_select_closed",
+      "expected": "case-specific machine observation required by the W4 plan",
+      "obligation_class": "contract_required",
+      "observed": "not observed",
+      "reason": "required execution lane unavailable",
+      "state": "missing"
+    },
+    {
+      "cell_id": "auditor_projection_complete",
+      "expected": "case-specific machine observation required by the W4 plan",
+      "obligation_class": "contract_required",
+      "observed": "not observed",
+      "reason": "required execution lane unavailable",
+      "state": "missing"
+    },
+    {
+      "cell_id": "production_observation_isolation_applicability",
+      "expected": "case-specific machine observation required by the W4 plan",
+      "obligation_class": "contract_required",
+      "observed": "not observed",
+      "preauthorized_missing_id": "W4-MISS-10",
+      "reason": "required execution lane unavailable",
+      "state": "missing"
+    },
+    {
+      "cell_id": "production_effect_target_visibility_isolation",
+      "expected": "case-specific machine observation required by the W4 plan",
+      "obligation_class": "contract_required",
+      "observed": "not observed",
+      "preauthorized_missing_id": "W4-MISS-15",
+      "reason": "preauthorized missing W4-MISS-15: production_effect_target_visibility_isolation",
+      "state": "missing"
+    }
+  ],
+  "concurrency": {},
+  "construct": null,
+  "environment": {
+    "arch": "arm64",
+    "os": "Darwin",
+    "postgres_version": "PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+    "server_version_num": "180004"
+  },
+  "execution_observed": false,
+  "fixture": {
+    "fixture_ids": [],
+    "manifest_sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7",
+    "spike_only": true
+  },
+  "inverse_observation": {
+    "failure": null,
+    "identity_comparisons": [],
+    "positional_prefix": {},
+    "seal": {},
+    "selection": null,
+    "seq_desc_roster": []
+  },
+  "iteration": 0,
+  "lane_inputs": {
+    "coordinator_manifest_path": "/Users/wxl/Projects/pg-agent/v26/w4/manifest/authorized_write_surfaces.json",
+    "coordinator_manifest_sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7",
+    "lane_b_concurrency_present": true,
+    "lane_b_pq_ctypes_import_error": null,
+    "lane_b_pq_ctypes_present": true,
+    "lane_manifest_error": null,
+    "lane_manifest_path": "/Users/wxl/Projects/pg-agent/v26/w4/fixtures/write_surface_manifest.json",
+    "lane_manifest_sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7",
+    "manifest_mismatch": [],
+    "sql_file_digests": {
+      "001_roles.sql": "70ffe0d631a0d9a796caad46e2d6ef2f86404b23095c7844d802c800d84a6245",
+      "010_schema.sql": "81a254577b58babb055b665a97ce323f4ce02f134f854847a60d0136406d0520",
+      "020_leaf_writers.sql": "b8556c88a97889214d6eca71e6730010b5dd9865b383937d2e9108510737d8c3",
+      "030_runtime_lifecycle.sql": "8cb9e697ce1194af119a7af19a479fc6b5f4ea0350f3fb43ae498b51982b7ed9",
+      "031_runtime_invoke_process.sql": "b1001753d19a98f688f2df51b34ade94b2ff06da66303176b349bee17093532e",
+      "032_runtime_compensation_intent.sql": "717c460934c37a3d72ff554debf9953850786b83e867b8c16868b2d39991df92",
+      "033_runtime_consume_inverse.sql": "118351603b97af1ff8dc4ce94afad7323eca442ff4c5e609f93474d9b0fb42f4",
+      "040_fixture_control.sql": "40920a33a722a0d374555d70bc0d898a66550f7906c315b304aa2ac93775af38",
+      "050_grants.sql": "b0430368a8d40f25b38dc64798e0c3ade77b8580325e4b214ae4fd91572da972"
+    },
+    "sql_files": [
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/001_roles.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/010_schema.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/020_leaf_writers.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/030_runtime_lifecycle.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/031_runtime_invoke_process.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/032_runtime_compensation_intent.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/033_runtime_consume_inverse.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/040_fixture_control.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/050_grants.sql"
+    ]
+  },
+  "lock_observation": {
+    "actors": [],
+    "blocking_pids_samples": [],
+    "holder_outcome": null,
+    "pg_locks_samples": [],
+    "tuple_coordinates": [],
+    "wait_edges": []
+  },
+  "ordinary_observation": {
+    "auditor_projection_digest": "",
+    "observer_projection": {}
+  },
+  "pg_deltas": {
+    "expected": [],
+    "unexpected": [],
+    "unexplained_committed_rows": []
+  },
+  "roles": {
+    "actor": "unavailable",
+    "current_user": "unavailable",
+    "session_user": "unavailable"
+  },
+  "run_id": "w4-20261205T094630Z-33217x461000",
+  "scaffold_missing_only": true,
+  "schema_version": "w4-evidence-v1",
+  "transaction_observation": {
+    "before_after_projections": {},
+    "begin_isolation": "read committed",
+    "commit_order": [],
+    "committed_deltas": {},
+    "nontransactional_sequence_effects": [],
+    "outcome_write_sets": {},
+    "post_commit_observer": {},
+    "returned_outcomes": []
+  }
+}

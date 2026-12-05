@@ -1,0 +1,13 @@
+{
+  "absent_approved_write_surfaces": [],
+  "errors": [
+    "baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42704' error='ERROR:  role \"PUBLIC\" does not exist'"
+  ],
+  "generated_at": "2026-12-05T09:44:49.829Z",
+  "manifest_mismatch": [],
+  "positive_controls": null,
+  "reason": "catalog scan did not complete",
+  "schema_version": "w4-catalog-scan-v1",
+  "state": "missing",
+  "uncovered_write_surfaces": []
+}

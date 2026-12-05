@@ -1,0 +1,16 @@
+{
+  "classification": "authorized_repair",
+  "authorization": "docs/reviews/v26-w4-harness-repair-authorization-2026-12-05.md",
+  "plan": "docs/plans/v26-w4-harness-repair-plan-2026-12-05.md",
+  "run_id": "w4-20261205T165849Z-78643x235000",
+  "gate_outcome_class": "RED-INFRA",
+  "summary_sha256": "76067dfc667294961406c7a970fd0cc511dabc59dcda943f2c6ecfb439b64e6d",
+  "handoff_sha256": "689627dc73e5748623f76905bc32d2273dc525ed345d2f10841542579d8c1208",
+  "gate_command": "uv run --frozen python v26/w4/run_checks.py",
+  "repair_diff": "v26/w4/repair/authorized-repair.diff",
+  "repair_diff_sha256": "c1446bbc8d150b3bd6868210a0e334c3d108413fc3ab8d00b14d28617a5244f0",
+  "pre_repair_concurrency_sha256": "43cf22507a3f844bf1fe1a1c190b43e205dbc762f930e634be17078758756482",
+  "post_repair_concurrency_sha256": "6c03a9afa4284c7dd9fb1eee089faaaa35fa3af87ef5683a4ab1601af3fbf832",
+  "run_internal_machine_label": "missing_not_implemented_under_authorization",
+  "diagnostic_run_not_authoritative": "w4-20261205T141521Z-82917x493000"
+}

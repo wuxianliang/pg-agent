@@ -1,0 +1,26 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "evidence_write_errors": [],
+  "files": {
+    "W4-00/000001.json": "f2e925e3aa7daaeab5dabce6991d51354c62a5c3f1fe1e4d9259f5ac19d40b03",
+    "W4-01/000001.json": "7472b81293264b70dee3d39cda2cb1019ceb7ac2153e441ab6ad3795ec6fba50",
+    "W4-02/000001.json": "6d4051e881721e08170cc1ea0de833b22d5501935dc24bb066f3429e2d9b4316",
+    "W4-03/000001.json": "808466834ad9d588ae920d698e2422973bf01a8b5689f159347763d467df676f",
+    "W4-04/000001.json": "fffa7ad3d964f32c6c600ba9edf466ef834960c28d9b15298f3c5e7792d15fab",
+    "catalog.json": "362827bc4bcde1f86641320141854472819e14b0a7d49f8fd2030ec1d1a0c855",
+    "harness-log.json": "48c6f44b9bf46eb937f8cb58b0d92ec82bca8d72092659b798d04cf243550f44",
+    "inverse.json": "904dfab4e5ff355dd07dcfe5f3c88289c8642b3107cb8780f8548b34f587f14d",
+    "schedules.json": "a0de976906586c55c73c47f5447323fde59cebee2d9cbda417efae60f1299de1",
+    "summary.json": "4c71a884c9155f86bfa0ee2b1590bd2ef0d44f2540983ceb5a3a1b601a97b5bd"
+  },
+  "generated_at": "2026-12-05T09:52:00.350Z",
+  "handoff_path": "/Users/wxl/Projects/pg-agent/v26/w4/handoff/w4-to-w5.json",
+  "handoff_sha256": "b64fe2f00c70860b8d7be12942a9190fee1d39f29c4597baa661af0718e6705b",
+  "handoff_written": true,
+  "harness_log_written": true,
+  "index_written_last": true,
+  "result": "fail",
+  "run_id": "w4-20261205T095158Z-70208x459000",
+  "schema_version": "w4-evidence-index-v1",
+  "summary_written": true
+}

@@ -1,0 +1,191 @@
+{
+  "attempt_kind": "valid",
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持 P3/v26 W4 在 spike schema、PostgreSQL 18.4、命名角色与显式调度下的 pass/fail/not-applicable/missing 判断；证据等级为闸门级，执行状态为实际状态，未覆盖项逐项列举；对应总计划 §6 条目 4（组合面/锁/写面停止条件）已核对；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "case_id": "W4-04",
+  "catalog_observation": {
+    "absent_approved_write_surfaces": [],
+    "uncovered_write_surfaces": [],
+    "write_surfaces": []
+  },
+  "cells": [
+    {
+      "cell_id": "ordinary_observation_execution_available",
+      "expected": "observer/auditor observation execution available",
+      "obligation_class": "spike_local",
+      "observed": {
+        "error": null,
+        "reason": null,
+        "status": "executed"
+      },
+      "reason": "role observation probe",
+      "state": "pass"
+    },
+    {
+      "cell_id": "ordinary_status_view_hides_inverse_prefix",
+      "expected": "public ordinary status view exposes no inverse prefix/ledger fields",
+      "obligation_class": "contract_required",
+      "observed": {
+        "leaked_inverse_fields": [],
+        "projection_keys": [
+          "episode_id",
+          "fiber_id",
+          "final_outcome",
+          "visible_state"
+        ]
+      },
+      "reason": "w4public.episode_status projection",
+      "state": "pass"
+    },
+    {
+      "cell_id": "observer_base_table_select_closed",
+      "expected": "observer cannot SELECT inverse base table",
+      "obligation_class": "contract_required",
+      "observed": {
+        "sqlstate": "42501"
+      },
+      "reason": "negative SELECT probe",
+      "state": "pass"
+    },
+    {
+      "cell_id": "auditor_projection_complete",
+      "expected": "auditor can read complete audit projection",
+      "obligation_class": "contract_required",
+      "observed": {
+        "projection_digest": "fc244255897f87ce82941602f42ae3aef5bd6416bce63a4de1cea567ed0942c9"
+      },
+      "reason": "auditor inverse projection",
+      "state": "pass"
+    },
+    {
+      "cell_id": "production_observation_isolation_applicability",
+      "expected": "case-specific machine observation required by the W4 plan",
+      "obligation_class": "contract_required",
+      "observed": "not observed",
+      "preauthorized_missing_id": "W4-MISS-10",
+      "reason": "preauthorized missing W4-MISS-10",
+      "state": "missing"
+    },
+    {
+      "cell_id": "production_effect_target_visibility_isolation",
+      "expected": "case-specific machine observation required by the W4 plan",
+      "obligation_class": "contract_required",
+      "observed": "not observed",
+      "preauthorized_missing_id": "W4-MISS-15",
+      "reason": "preauthorized missing W4-MISS-15",
+      "state": "missing"
+    }
+  ],
+  "concurrency": {},
+  "construct": null,
+  "environment": {
+    "arch": "arm64",
+    "os": "Darwin",
+    "postgres_version": "PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+    "server_version_num": "180004"
+  },
+  "execution_observed": true,
+  "fixture": {
+    "fixture_ids": [],
+    "manifest_sha256": "af81699e50022b454d103ac50970dac7ed9eac515af96d108c4137eb47bb6fe5",
+    "spike_only": true
+  },
+  "inverse_deterministic": {},
+  "inverse_observation": {
+    "failure": null,
+    "identity_comparisons": [],
+    "positional_prefix": {},
+    "seal": {},
+    "selection": null,
+    "seq_desc_roster": []
+  },
+  "iteration": 0,
+  "lane_inputs": {
+    "coordinator_manifest_path": "/Users/wxl/Projects/pg-agent/v26/w4/manifest/authorized_write_surfaces.json",
+    "coordinator_manifest_sha256": "af81699e50022b454d103ac50970dac7ed9eac515af96d108c4137eb47bb6fe5",
+    "lane_b_concurrency_present": true,
+    "lane_b_pq_ctypes_import_error": null,
+    "lane_b_pq_ctypes_present": true,
+    "lane_manifest_error": null,
+    "lane_manifest_path": "/Users/wxl/Projects/pg-agent/v26/w4/fixtures/write_surface_manifest.json",
+    "lane_manifest_sha256": "af81699e50022b454d103ac50970dac7ed9eac515af96d108c4137eb47bb6fe5",
+    "manifest_mismatch": [],
+    "sql_file_digests": {
+      "000_load.sql": "0088a4f4e52732ecb3a016e248ee97cb82cbccb8e712ea223ec0798380388d1f",
+      "001_roles.sql": "70ffe0d631a0d9a796caad46e2d6ef2f86404b23095c7844d802c800d84a6245",
+      "010_schema.sql": "81a254577b58babb055b665a97ce323f4ce02f134f854847a60d0136406d0520",
+      "020_leaf_writers.sql": "b8556c88a97889214d6eca71e6730010b5dd9865b383937d2e9108510737d8c3",
+      "030_runtime_lifecycle.sql": "6676486022143a0cee824bcc00b9ad7ea6cc5ed5581997368025abf8db1860f1",
+      "031_runtime_invoke_process.sql": "e2567c7ed74fa370845100c5d590e6a1326088b9ffcdda34987d361fa841e392",
+      "032_runtime_compensation_intent.sql": "5eeea51848aea1bdbb05661198eed4084166d8e1b14d781e1753ddc4302d44f9",
+      "033_runtime_consume_inverse.sql": "f2e944b0660f70c5e7471f0d34a10155daf87664412fe1dcb8db9cf2d3a6d6cc",
+      "040_fixture_control.sql": "3af15cbb3d020f3e27520f8c0f3cbc23411d9ba2b8ca259d691358079b06e83e",
+      "050_grants.sql": "1ac8397a12ced485a7c849bfbc2d1a7edc0adfd4e853c6203aa3fa01a964ea1a"
+    },
+    "sql_files": [
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/000_load.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/001_roles.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/010_schema.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/020_leaf_writers.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/030_runtime_lifecycle.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/031_runtime_invoke_process.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/032_runtime_compensation_intent.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/033_runtime_consume_inverse.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/040_fixture_control.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/050_grants.sql"
+    ]
+  },
+  "lock_observation": {
+    "actors": [],
+    "blocking_pids_samples": [],
+    "holder_outcome": null,
+    "pg_locks_samples": [],
+    "tuple_coordinates": [],
+    "wait_edges": []
+  },
+  "observation_check": {
+    "auditor_projection_digest": "fc244255897f87ce82941602f42ae3aef5bd6416bce63a4de1cea567ed0942c9",
+    "auditor_projection_ok": true,
+    "leaked_inverse_fields": [],
+    "observer_base_select_denied": true,
+    "observer_base_select_sqlstate": "42501",
+    "observer_projection_keys": [
+      "episode_id",
+      "fiber_id",
+      "final_outcome",
+      "visible_state"
+    ],
+    "observer_row_count": 26,
+    "observer_view_ok": true,
+    "passed": true,
+    "reason": null,
+    "status": "executed"
+  },
+  "ordinary_observation": {
+    "auditor_projection_digest": "",
+    "observer_projection": {}
+  },
+  "pg_deltas": {
+    "expected": [],
+    "unexpected": [],
+    "unexplained_committed_rows": []
+  },
+  "roles": {
+    "actor": "aggregate",
+    "current_user": "multiple",
+    "session_user": "multiple"
+  },
+  "run_id": "w4-20261205T135323Z-41196x239000",
+  "scaffold_missing_only": false,
+  "schema_version": "w4-evidence-v1",
+  "transaction_observation": {
+    "before_after_projections": {},
+    "begin_isolation": "read committed",
+    "commit_order": [],
+    "committed_deltas": {},
+    "nontransactional_sequence_effects": [],
+    "outcome_write_sets": {},
+    "post_commit_observer": {},
+    "returned_outcomes": []
+  }
+}

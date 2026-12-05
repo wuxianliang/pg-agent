@@ -1,0 +1,13 @@
+{
+  "absent_approved_write_surfaces": [],
+  "errors": [
+    "baseline catalog scan failed: CatalogScanError: catalog query failed: sqlstate='42703' error='ERROR:  column am.memberid does not exist\\nLINE 14: ...     JOIN pg_roles member_row ON member_row.oid = am.memberi...\\n                                                              ^\\nHINT:  Perhaps you meant to reference the column \"am.member\".'"
+  ],
+  "generated_at": "2026-12-05T09:43:31.326Z",
+  "manifest_mismatch": [],
+  "positive_controls": null,
+  "reason": "catalog scan did not complete",
+  "schema_version": "w4-catalog-scan-v1",
+  "state": "missing",
+  "uncovered_write_surfaces": []
+}

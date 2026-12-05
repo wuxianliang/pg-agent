@@ -1,0 +1,87 @@
+{
+  "authoritative_runtime_schema": false,
+  "files": {
+    "v26/w4/fixtures/README.md": {
+      "bytes": 1724,
+      "sha256": "2e4e4c88914a5e96e0a2098ea9c1450cf090b298ad6261d94f47505551ac6833"
+    },
+    "v26/w4/fixtures/corruption_variants.json": {
+      "bytes": 14257,
+      "sha256": "29b5d35214dfd6a9ff70e8aaa867b6043250b88a66ecfed758cc6202bf3afb3e"
+    },
+    "v26/w4/fixtures/fixture_catalog.json": {
+      "bytes": 3219,
+      "sha256": "e4d44ad26930c68952eb67fedd2e8d09ce9f218a468c71487fc39d0475a01bcd"
+    },
+    "v26/w4/fixtures/positive_control.sql": {
+      "bytes": 2268,
+      "sha256": "a4e0436d8007b58e67d44e283b803c4348b0639b5bb16fcec8fd961504cb64c2"
+    },
+    "v26/w4/fixtures/seed_baseline.sql": {
+      "bytes": 2251,
+      "sha256": "7be97f616fa8374726317e42913b35b9f72a5745371c032c6ee9f2737c8cb318"
+    },
+    "v26/w4/fixtures/seed_corruption_shapes.sql": {
+      "bytes": 2736,
+      "sha256": "e20e539059137e3b834481f983563b2b15e53ba972f74cb67c59e38fa035ce82"
+    },
+    "v26/w4/fixtures/write_surface_manifest.json": {
+      "bytes": 25614,
+      "sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7"
+    },
+    "v26/w4/sql/000_load.sql": {
+      "bytes": 1102,
+      "sha256": "0088a4f4e52732ecb3a016e248ee97cb82cbccb8e712ea223ec0798380388d1f"
+    },
+    "v26/w4/sql/001_roles.sql": {
+      "bytes": 891,
+      "sha256": "70ffe0d631a0d9a796caad46e2d6ef2f86404b23095c7844d802c800d84a6245"
+    },
+    "v26/w4/sql/010_schema.sql": {
+      "bytes": 5161,
+      "sha256": "81a254577b58babb055b665a97ce323f4ce02f134f854847a60d0136406d0520"
+    },
+    "v26/w4/sql/020_leaf_writers.sql": {
+      "bytes": 12565,
+      "sha256": "b8556c88a97889214d6eca71e6730010b5dd9865b383937d2e9108510737d8c3"
+    },
+    "v26/w4/sql/030_runtime_lifecycle.sql": {
+      "bytes": 27920,
+      "sha256": "8cb9e697ce1194af119a7af19a479fc6b5f4ea0350f3fb43ae498b51982b7ed9"
+    },
+    "v26/w4/sql/031_runtime_invoke_process.sql": {
+      "bytes": 27418,
+      "sha256": "b1001753d19a98f688f2df51b34ade94b2ff06da66303176b349bee17093532e"
+    },
+    "v26/w4/sql/032_runtime_compensation_intent.sql": {
+      "bytes": 20716,
+      "sha256": "2899174eed043765b122f47dc146ceab7480fe8165c3cb2bcf5c9decf11f4f17"
+    },
+    "v26/w4/sql/033_runtime_consume_inverse.sql": {
+      "bytes": 38592,
+      "sha256": "009e4c3209893438efb7fc326f645e2fe2363f2af90a80171b76bf53e38dc515"
+    },
+    "v26/w4/sql/040_fixture_control.sql": {
+      "bytes": 14947,
+      "sha256": "3af15cbb3d020f3e27520f8c0f3cbc23411d9ba2b8ca259d691358079b06e83e"
+    },
+    "v26/w4/sql/050_grants.sql": {
+      "bytes": 5364,
+      "sha256": "1ac8397a12ced485a7c849bfbc2d1a7edc0adfd4e853c6203aa3fa01a964ea1a"
+    },
+    "v26/w4/sql/README.md": {
+      "bytes": 1688,
+      "sha256": "68b34b25a15480517bbf553c0041f6db8d474426b9e66bd14b0aa27c3b28f8b8"
+    }
+  },
+  "schema_version": "w4-lane-a-file-digest-manifest-v1",
+  "self_hashed": false,
+  "spike_only": true,
+  "write_surface_manifest_pair": {
+    "byte_for_byte_equal": true,
+    "coordinator_path": "v26/w4/manifest/authorized_write_surfaces.json",
+    "coordinator_sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7",
+    "fixture_copy_path": "v26/w4/fixtures/write_surface_manifest.json",
+    "fixture_copy_sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7"
+  }
+}

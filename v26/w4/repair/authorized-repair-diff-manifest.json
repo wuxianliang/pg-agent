@@ -1,0 +1,29 @@
+{
+  "added_line_count": 2,
+  "after_copy": "prompt-exports/v26-w4-repair-backup-20261205T160754Z/concurrency-after.py",
+  "before_copy": "prompt-exports/v26-w4-repair-backup-20261205T160754Z/concurrency-before.py",
+  "created_at_utc": "2026-12-05T16:23:04.486861Z",
+  "deleted_line_count": 0,
+  "diff_path": "v26/w4/repair/authorized-repair.diff",
+  "diff_sha256": "c1446bbc8d150b3bd6868210a0e334c3d108413fc3ab8d00b14d28617a5244f0",
+  "exact_added_lines": [
+    "                    \"evidence_origin\": item[\"evidence_origin\"],",
+    "                    \"fixture_injected\": item[\"fixture_injected\"],"
+  ],
+  "minimality_assertion": "unified diff contains exactly two added lines and zero deleted/modified lines; context lines are unchanged",
+  "modified_existing_line_count": 0,
+  "post_repair_concurrency_sha256": "6c03a9afa4284c7dd9fb1eee089faaaa35fa3af87ef5683a4ab1601af3fbf832",
+  "pre_repair_concurrency_sha256": "43cf22507a3f844bf1fe1a1c190b43e205dbc762f930e634be17078758756482",
+  "schema_version": "v26-w4-authorized-repair-diff-manifest-v1",
+  "source_path": "v26/w4/harness/concurrency.py",
+  "target_lines_after_edit": [
+    {
+      "line": 5037,
+      "text": "                    \"evidence_origin\": item[\"evidence_origin\"],"
+    },
+    {
+      "line": 5038,
+      "text": "                    \"fixture_injected\": item[\"fixture_injected\"],"
+    }
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "comparator_selftest": {
+    "checks": [
+      {
+        "name": "healthy_seq_desc_head_eligible",
+        "observed": "ELIGIBLE_FRONTIER_PENDING",
+        "pass": true
+      },
+      {
+        "name": "position_prefix_not_numeric_contiguity",
+        "observed": "OUT_OF_ORDER_REJECT",
+        "pass": true
+      },
+      {
+        "name": "prefix_gap_corrupt_stop",
+        "observed": "CORRUPT_STOP",
+        "pass": true
+      },
+      {
+        "name": "first_seal_write_set_includes_episode_update",
+        "observed": {
+          "first_seal_in_transaction": true,
+          "outcome": "CONSUMED",
+          "rows": [
+            {
+              "count": 1,
+              "kind": "compensation",
+              "operation": "INSERT",
+              "table": "receipt_journal"
+            },
+            {
+              "count": 1,
+              "operation": "INSERT",
+              "result": "advance",
+              "table": "lifecycle_progress"
+            },
+            {
+              "count": 1,
+              "operation": "UPDATE",
+              "status": "consumed",
+              "table": "inverse_ledger"
+            },
+            {
+              "count": 1,
+              "operation": "UPDATE",
+              "restore": "before_state",
+              "table": "effect_target"
+            },
+            {
+              "column": "inverse_intake_sealed",
+              "count": 1,
+              "operation": "UPDATE",
+              "table": "episode",
+              "value": true
+            }
+          ],
+          "zero_delta": false
+        },
+        "pass": true
+      }
+    ],
+    "status": "pass"
+  },
+  "fixtures": {},
+  "generated_at": "2026-12-05T09:45:26.444Z",
+  "implemented_lane_a_entrypoints_observed": [
+    "w4spike.w4ep_begin_episode",
+    "w4spike.w4ep_change_target",
+    "w4spike.w4ep_compensation_intent_planned",
+    "w4spike.w4ep_consume_inverse",
+    "w4spike.w4ep_invoke_inverse_write",
+    "w4spike.w4ep_process_intent_planned",
+    "w4spike.w4ep_register_fiber",
+    "w4spike.w4ep_transition_unloading"
+  ],
+  "reason": "inverse deterministic matrix unavailable",
+  "required_constructs": [
+    "healthy_gap_roster",
+    "active_intent_seal_matrix",
+    "terminal_intents_seal",
+    "post_seal_forward_append_reject",
+    "post_seal_acquisition_reject",
+    "post_seal_compensation_planned",
+    "compensation_reject_identity_fence_ownership",
+    "concurrent_compensation_adopt_conflict",
+    "exact_consumed_retry",
+    "wrong_input_hash_or_descriptor",
+    "prefix_gap",
+    "consumed_below_pending",
+    "consumed_below_inverse_failed",
+    "consumed_below_compensated_unknown",
+    "duplicate_effect_identity",
+    "duplicate_settlement_evidence",
+    "inverse_failed_frontier",
+    "owner_effect_id_mismatch",
+    "owner_effect_version_mismatch",
+    "observed_domain_mismatch",
+    "missing_target",
+    "deterministic_local_inverse_error",
+    "compensated_unknown_frontier",
+    "inverse-consumers-race:COMMIT",
+    "inverse-consumers-race:ROLLBACK"
+  ],
+  "runtime_positive_smoke": {
+    "all_implemented_slice_steps_returned_expected_outcomes": false,
+    "outcome_write_set_projection": [],
+    "outcomes": {
+      "begin_episode": null,
+      "begin_transition_episode": null,
+      "change_target": null,
+      "invoke_inverse_write": null,
+      "process_intent_planned": null,
+      "register_fiber": null,
+      "transition_unloading": null
+    },
+    "projection_diff": {
+      "acquire_intent": {
+        "after_count": 0,
+        "before_count": 0,
+        "changed": false,
+        "deleted_or_changed_count": 0,
+        "inserted_or_changed_count": 0
+      },
+      "compensation_intent": {
+        "after_count": 0,
+        "before_count": 0,
+        "changed": false,
+        "deleted_or_changed_count": 0,
+        "inserted_or_changed_count": 0
+      },
+      "cordis_authority": {
+        "after_count": 1,
+        "before_count": 1,
+        "changed": false,
+        "deleted_or_changed_count": 0,
+        "inserted_or_changed_count": 0
+      },
+      "effect_journal": {
+        "after_count": 0,
+        "before_count": 0,
+        "changed": false,
+        "deleted_or_changed_count": 0,
+        "inserted_or_changed_count": 0
+      },
+      "effect_target": {
+        "after_count": 0,
+        "before_count": 0,
+        "changed": false,
+        "deleted_or_changed_count": 0,
+        "inserted_or_changed_count": 0
+      },
+      "episode": {
+        "after_count": 0,
+        "before_count": 0,
+        "changed": false,
+        "deleted_or_changed_count": 0,
+        "inserted_or_changed_count": 0
+      },
+      "fiber_registry": {
+        "after_count": 0,
+        "before_count": 0,
+        "changed": false,
+        "deleted_or_changed_count": 0,
+        "inserted_or_changed_count": 0
+      },
+      "inverse_ledger": {
+        "after_count": 0,
+        "before_count": 0,
+        "changed": false,
+        "deleted_or_changed_count": 0,
+        "inserted_or_changed_count": 0
+      },
+      "lifecycle_progress": {
+        "after_count": 0,
+        "before_count": 0,
+        "changed": false,
+        "deleted_or_changed_count": 0,
+        "inserted_or_changed_count": 0
+      },
+      "receipt_journal": {
+        "after_count": 0,
+        "before_count": 0,
+        "changed": false,
+        "deleted_or_changed_count": 0,
+        "inserted_or_changed_count": 0
+      }
+    },
+    "reason": null,
+    "status": "executed",
+    "steps": [
+      {
+        "begin_ok": true,
+        "call_error_preview": "ERROR:  permission denied for schema w4spike\nLINE 1: SELECT w4spike.w4ep_register_fiber('w4-smoke-fiber',NULL,'sh...\n               ^",
+        "call_ok": false,
+        "call_sqlstate": "42501",
+        "end_ok": true,
+        "function": "w4spike.w4ep_register_fiber",
+        "json": null,
+        "label": "register_fiber",
+        "outcome": null,
+        "transaction_end": "ROLLBACK",
+        "transaction_status_after": "PQTRANS_IDLE"
+      },
+      {
+        "begin_ok": true,
+        "call_error_preview": "ERROR:  permission denied for schema w4spike\nLINE 1: SELECT w4spike.w4ep_begin_episode('w4-smoke-fiber','w4-smoke...\n               ^",
+        "call_ok": false,
+        "call_sqlstate": "42501",
+        "end_ok": true,
+        "function": "w4spike.w4ep_begin_episode",
+        "json": null,
+        "label": "begin_episode",
+        "outcome": null,
+        "transaction_end": "ROLLBACK",
+        "transaction_status_after": "PQTRANS_IDLE"
+      },
+      {
+        "begin_ok": true,
+        "call_error_preview": "ERROR:  permission denied for schema w4spike\nLINE 1: SELECT w4spike.w4ep_change_target('w4-smoke-fiber',1,'sha256...\n               ^",
+        "call_ok": false,
+        "call_sqlstate": "42501",
+        "end_ok": true,
+        "function": "w4spike.w4ep_change_target",
+        "json": null,
+        "label": "change_target",
+        "outcome": null,
+        "transaction_end": "ROLLBACK",
+        "transaction_status_after": "PQTRANS_IDLE"
+      },
+      {
+        "begin_ok": true,
+        "call_error_preview": "ERROR:  permission denied for schema w4spike\nLINE 1: SELECT w4spike.w4ep_invoke_inverse_write('[{\"after_state\":{\"...\n               ^",
+        "call_ok": false,
+        "call_sqlstate": "42501",
+        "end_ok": true,
+        "function": "w4spike.w4ep_invoke_inverse_write",
+        "json": null,
+        "label": "invoke_inverse_write",
+        "outcome": null,
+        "transaction_end": "ROLLBACK",
+        "transaction_status_after": "PQTRANS_IDLE"
+      },
+      {
+        "begin_ok": true,
+        "call_error_preview": "ERROR:  permission denied for schema w4spike\nLINE 1: SELECT w4spike.w4ep_process_intent_planned('w4-smoke-executi...\n               ^",
+        "call_ok": false,
+        "call_sqlstate": "42501",
+        "end_ok": true,
+        "function": "w4spike.w4ep_process_intent_planned",
+        "json": null,
+        "label": "process_intent_planned",
+        "outcome": null,
+        "transaction_end": "ROLLBACK",
+        "transaction_status_after": "PQTRANS_IDLE"
+      },
+      {
+        "begin_ok": true,
+        "call_error_preview": "ERROR:  permission denied for schema w4spike\nLINE 1: SELECT w4spike.w4ep_begin_episode('w4-smoke-fiber','w4-smoke...\n               ^",
+        "call_ok": false,
+        "call_sqlstate": "42501",
+        "end_ok": true,
+        "function": "w4spike.w4ep_begin_episode",
+        "json": null,
+        "label": "begin_transition_episode",
+        "outcome": null,
+        "transaction_end": "ROLLBACK",
+        "transaction_status_after": "PQTRANS_IDLE"
+      },
+      {
+        "begin_ok": true,
+        "call_error_preview": "ERROR:  permission denied for schema w4spike\nLINE 1: SELECT w4spike.w4ep_transition_unloading('w4-smoke-fiber','w...\n               ^",
+        "call_ok": false,
+        "call_sqlstate": "42501",
+        "end_ok": true,
+        "function": "w4spike.w4ep_transition_unloading",
+        "json": null,
+        "label": "transition_unloading",
+        "outcome": null,
+        "transaction_end": "ROLLBACK",
+        "transaction_status_after": "PQTRANS_IDLE"
+      }
+    ]
+  },
+  "schema_version": "w4-inverse-v1",
+  "state": "missing"
+}

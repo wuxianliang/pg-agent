@@ -1,0 +1,703 @@
+{
+  "authority_scope": "w4-spike-cordis",
+  "authorization_boundary": "spike_only_not_production",
+  "entrypoint_signatures": {
+    "w4spike.w4ep_begin_episode": "p_fiber_id text,p_episode_id text,p_prewrite_delay_ms integer",
+    "w4spike.w4ep_change_target": "p_fiber_id text,p_expected_target_version bigint,p_new_target_digest text,p_prewrite_delay_ms integer",
+    "w4spike.w4ep_compensation_intent_planned": "p_execution_id text,p_attempt integer,p_fiber_id text,p_episode_id text,p_inverse_seq bigint,p_idempotency_key text,p_input_hash text,p_fencing_token bigint,p_descriptor_digest text",
+    "w4spike.w4ep_consume_inverse": "p_fiber_id text,p_episode_id text,p_inverse_seq bigint,p_input_hash text,p_descriptor_digest text,p_force_local_error boolean,p_prewrite_delay_ms integer,p_postfailure_precommit_delay_ms integer",
+    "w4spike.w4ep_invoke_inverse_write": "p_effects jsonb,p_prewrite_delay_ms integer",
+    "w4spike.w4ep_process_intent_planned": "p_execution_id text,p_attempt integer,p_fiber_id text,p_episode_id text,p_idempotency_key text,p_input_hash text,p_fencing_token bigint",
+    "w4spike.w4ep_register_fiber": "p_fiber_id text,p_parent_fiber_id text,p_target_digest text,p_target_version bigint,p_prewrite_delay_ms integer",
+    "w4spike.w4ep_transition_unloading": "p_fiber_id text,p_episode_id text,p_prewrite_delay_ms integer"
+  },
+  "fixture_control_closed_set": [
+    "w4spike.w4fx_delete_effect_target",
+    "w4spike.w4fx_update_inverse_status",
+    "w4spike.w4fx_write_acquire_intent",
+    "w4spike.w4fx_write_compensation_intent",
+    "w4spike.w4fx_write_effect_target",
+    "w4spike.w4fx_write_inverse_row",
+    "w4spike.w4fx_write_progress_row",
+    "w4spike.w4fx_write_receipt_row",
+    "w4spike.w4probe_lock_row"
+  ],
+  "fixture_signatures": {
+    "w4spike.w4fx_delete_effect_target": "p_target_key text",
+    "w4spike.w4fx_update_inverse_status": "p_fiber_id text,p_episode_id text,p_seq bigint,p_status text,p_failure_code text,p_diagnostic jsonb,p_consumed_receipt_id text",
+    "w4spike.w4fx_write_acquire_intent": "p_execution_id text,p_attempt integer,p_fiber_id text,p_episode_id text,p_idempotency_key text,p_input_hash text,p_fencing_token bigint,p_settlement_status text,p_evidence jsonb",
+    "w4spike.w4fx_write_compensation_intent": "p_execution_id text,p_attempt integer,p_fiber_id text,p_episode_id text,p_inverse_seq bigint,p_idempotency_key text,p_input_hash text,p_fencing_token bigint,p_compensation_status text,p_evidence jsonb",
+    "w4spike.w4fx_write_effect_target": "p_target_key text,p_observed_domain text,p_owner_effect_id text,p_owner_effect_version bigint,p_payload_state jsonb,p_target_version bigint",
+    "w4spike.w4fx_write_inverse_row": "p_fiber_id text,p_episode_id text,p_seq bigint,p_effect_id text,p_effect_version bigint,p_target_key text,p_observed_domain text,p_input_hash text,p_descriptor_digest text,p_descriptor_version bigint,p_before_owner_effect_id text,p_before_owner_effect_version bigint,p_before_state jsonb,p_inverse_kind text,p_status text,p_failure_code text,p_diagnostic jsonb,p_consumed_receipt_id text",
+    "w4spike.w4fx_write_progress_row": "p_fiber_id text,p_episode_id text,p_progress_index bigint,p_rule_id text,p_tx_kind text,p_step_key text,p_result text,p_receipt_id text,p_observed_fact jsonb",
+    "w4spike.w4fx_write_receipt_row": "p_receipt_id text,p_fiber_id text,p_episode_id text,p_step_key text,p_input_hash text,p_receipt_kind text,p_diagnostic jsonb",
+    "w4spike.w4probe_lock_row": "p_row_kind text,p_fiber_id text,p_episode_id text,p_seq bigint,p_target_key text,p_lock_mode text"
+  },
+  "leaf_writer_signatures": {
+    "w4spike.w4append_inverse_row": "p_fiber_id text,p_episode_id text,p_effect_id text,p_effect_version bigint,p_target_key text,p_observed_domain text,p_input_hash text,p_descriptor_digest text,p_descriptor_version bigint,p_before_owner_effect_id text,p_before_owner_effect_version bigint,p_before_state jsonb,p_inverse_kind text",
+    "w4spike.w4seal_inverse_intake": "p_fiber_id text,p_episode_id text",
+    "w4spike.w4write_acquire_intent": "p_execution_id text,p_attempt integer,p_fiber_id text,p_episode_id text,p_idempotency_key text,p_input_hash text,p_fencing_token bigint,p_settlement_status text,p_evidence jsonb",
+    "w4spike.w4write_compensation_intent": "p_execution_id text,p_attempt integer,p_fiber_id text,p_episode_id text,p_inverse_seq bigint,p_idempotency_key text,p_input_hash text,p_fencing_token bigint,p_compensation_status text,p_evidence jsonb",
+    "w4spike.w4write_effect_journal": "p_effect_id text,p_effect_version bigint,p_fiber_id text,p_episode_id text,p_target_key text,p_observed_domain text,p_input_hash text,p_descriptor_digest text,p_before_owner_effect_id text,p_before_owner_effect_version bigint,p_before_state jsonb,p_after_state jsonb,p_program_order integer",
+    "w4spike.w4write_effect_target_forward": "p_target_key text,p_observed_domain text,p_owner_effect_id text,p_owner_effect_version bigint,p_payload_state jsonb,p_new_target_version bigint",
+    "w4spike.w4write_effect_target_inverse": "p_target_key text,p_observed_domain text,p_owner_effect_id text,p_owner_effect_version bigint,p_payload_state jsonb,p_new_target_version bigint",
+    "w4spike.w4write_episode_row": "p_fiber_id text,p_episode_id text,p_committed_view_digest text",
+    "w4spike.w4write_episode_state": "p_fiber_id text,p_episode_id text,p_new_lifecycle_state text,p_new_episode_version bigint",
+    "w4spike.w4write_fiber_row": "p_fiber_id text,p_parent_fiber_id text,p_target_digest text,p_target_version bigint",
+    "w4spike.w4write_fiber_target": "p_fiber_id text,p_new_target_digest text,p_new_target_version bigint",
+    "w4spike.w4write_inverse_outcome": "p_fiber_id text,p_episode_id text,p_seq bigint,p_status text,p_failure_code text,p_diagnostic jsonb,p_consumed_receipt_id text",
+    "w4spike.w4write_progress_row": "p_fiber_id text,p_episode_id text,p_progress_index bigint,p_rule_id text,p_tx_kind text,p_step_key text,p_result text,p_receipt_id text,p_observed_fact jsonb",
+    "w4spike.w4write_receipt_row": "p_receipt_id text,p_fiber_id text,p_episode_id text,p_step_key text,p_input_hash text,p_receipt_kind text,p_diagnostic jsonb"
+  },
+  "required_lock_tiers": [
+    {
+      "entrypoint": "w4spike.w4ep_change_target",
+      "lock_tier": "authority",
+      "protected_row": "cordis_authority:w4-spike-cordis"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_change_target",
+      "lock_tier": "fiber",
+      "protected_row": "fiber_registry:fiber_id"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_transition_unloading",
+      "lock_tier": "authority",
+      "protected_row": "cordis_authority:w4-spike-cordis"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_transition_unloading",
+      "lock_tier": "episode",
+      "protected_row": "episode:(fiber_id,episode_id)"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_invoke_inverse_write",
+      "lock_tier": "episode_share",
+      "protected_row": "episode:(fiber_id,episode_id)"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_invoke_inverse_write",
+      "lock_tier": "target_key_ascending",
+      "protected_row": "effect_target:target_key"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_consume_inverse",
+      "lock_tier": "authority",
+      "protected_row": "cordis_authority:w4-spike-cordis"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_consume_inverse",
+      "lock_tier": "episode",
+      "protected_row": "episode:(fiber_id,episode_id)"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_consume_inverse",
+      "lock_tier": "inverse_row",
+      "protected_row": "inverse_ledger:(fiber_id,episode_id,seq)"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_consume_inverse",
+      "lock_tier": "target_key_ascending",
+      "protected_row": "effect_target:target_key"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_register_fiber",
+      "lock_tier": "authority",
+      "protected_row": "cordis_authority:w4-spike-cordis"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_begin_episode",
+      "lock_tier": "authority",
+      "protected_row": "cordis_authority:w4-spike-cordis"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_process_intent_planned",
+      "lock_tier": "episode_share",
+      "protected_row": "episode:(fiber_id,episode_id)"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_compensation_intent_planned",
+      "lock_tier": "authority",
+      "protected_row": "cordis_authority:w4-spike-cordis"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_compensation_intent_planned",
+      "lock_tier": "episode",
+      "protected_row": "episode:(fiber_id,episode_id)"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_compensation_intent_planned",
+      "lock_tier": "inverse_row",
+      "protected_row": "inverse_ledger:(fiber_id,episode_id,seq)"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_compensation_intent_planned",
+      "lock_tier": "target_key_ascending",
+      "protected_row": "effect_target:target_key"
+    }
+  ],
+  "roles": {
+    "w4_auditor": {
+      "forbidden": [
+        "dml",
+        "execute"
+      ],
+      "forbidden_memberships": [
+        "w4_catalog_owner",
+        "any LOGIN runtime role membership chain that confers object write/ownership"
+      ],
+      "login": true,
+      "purpose": "read-only auditor"
+    },
+    "w4_caller": {
+      "forbidden": [
+        "write",
+        "approved_entrypoint_execute",
+        "sequence_usage"
+      ],
+      "forbidden_memberships": [
+        "w4_catalog_owner",
+        "any LOGIN runtime role membership chain that confers object write/ownership"
+      ],
+      "login": true,
+      "purpose": "ordinary unauthorized SQL caller negative control"
+    },
+    "w4_catalog_owner": {
+      "forbidden": [
+        "login",
+        "runtime_caller"
+      ],
+      "login": false,
+      "purpose": "owns schema objects and SECURITY DEFINER writers"
+    },
+    "w4_fixture": {
+      "forbidden": [
+        "runtime_trusted_caller"
+      ],
+      "forbidden_memberships": [
+        "w4_catalog_owner",
+        "any LOGIN runtime role membership chain that confers object write/ownership"
+      ],
+      "login": true,
+      "purpose": "setup and corruption control only"
+    },
+    "w4_observer": {
+      "forbidden": [
+        "base_table_select",
+        "dml",
+        "execute"
+      ],
+      "forbidden_memberships": [
+        "w4_catalog_owner",
+        "any LOGIN runtime role membership chain that confers object write/ownership"
+      ],
+      "login": true,
+      "purpose": "ordinary observer projection only"
+    },
+    "w4_owner": {
+      "forbidden": [
+        "direct_table_dml",
+        "sequence_usage",
+        "fixture_execute",
+        "base_table_select"
+      ],
+      "forbidden_memberships": [
+        "w4_catalog_owner",
+        "any LOGIN runtime role membership chain that confers object write/ownership"
+      ],
+      "login": true,
+      "purpose": "trusted CordisTxOwner surrogate"
+    }
+  },
+  "schema_version": "w4-authorized-write-surfaces-v1",
+  "select_grant_closure": {
+    "w4_auditor": [
+      "w4spike base tables SELECT only"
+    ],
+    "w4_caller": [
+      "no base-table SELECT"
+    ],
+    "w4_fixture": [
+      "no base-table SELECT except through fixture probe/function execution behavior"
+    ],
+    "w4_observer": [
+      "w4public.episode_status SELECT only"
+    ],
+    "w4_owner": [
+      "no base-table SELECT"
+    ]
+  },
+  "write_surfaces": [
+    {
+      "allowed_roles": [
+        "w4_owner via approved function"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "authority-class w4ep_*",
+      "first_lock": "FOR UPDATE singleton",
+      "forbidden_paths": [
+        "direct INSERT",
+        "direct UPDATE",
+        "direct DELETE"
+      ],
+      "leaf_writer": null,
+      "object_kind": "table",
+      "object_name": "cordis_authority",
+      "object_schema": "w4spike",
+      "operation": "row_lock_only",
+      "subsequent_locks": [],
+      "surface_id": "authority-row-lock"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "w4spike.w4ep_register_fiber",
+      "first_lock": "authority",
+      "forbidden_paths": [
+        "direct DML",
+        "unapproved function",
+        "view"
+      ],
+      "leaf_writer": "w4spike.w4write_fiber_row",
+      "object_kind": "table",
+      "object_name": "fiber_registry",
+      "object_schema": "w4spike",
+      "operation": "INSERT",
+      "subsequent_locks": [
+        "parent_scope_check"
+      ],
+      "surface_id": "fiber-insert"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "w4spike.w4ep_change_target",
+      "first_lock": "authority",
+      "forbidden_paths": [
+        "ordinary caller",
+        "wrong scope",
+        "stale expected version write"
+      ],
+      "leaf_writer": "w4spike.w4write_fiber_target",
+      "object_kind": "table",
+      "object_name": "fiber_registry",
+      "object_schema": "w4spike",
+      "operation": "UPDATE target/version",
+      "subsequent_locks": [
+        "fiber FOR UPDATE",
+        "post-lock reread"
+      ],
+      "surface_id": "fiber-target-update"
+    },
+    {
+      "allowed_roles": [],
+      "classification": "not_authorized_in_w4",
+      "external_entrypoint": null,
+      "first_lock": "none in W4",
+      "forbidden_paths": [
+        "all runtime roles"
+      ],
+      "leaf_writer": null,
+      "object_kind": "table",
+      "object_name": "fiber_registry",
+      "object_schema": "w4spike",
+      "operation": "UPDATE retired",
+      "subsequent_locks": [],
+      "surface_id": "fiber-retired-update"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "w4spike.w4ep_begin_episode",
+      "first_lock": "authority",
+      "forbidden_paths": [
+        "direct INSERT",
+        "duplicate identity overwrite"
+      ],
+      "leaf_writer": "w4spike.w4write_episode_row",
+      "object_kind": "table",
+      "object_name": "episode",
+      "object_schema": "w4spike",
+      "operation": "INSERT",
+      "subsequent_locks": [
+        "fiber/episode identity check"
+      ],
+      "surface_id": "episode-insert"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "w4spike.w4ep_transition_unloading",
+      "first_lock": "authority",
+      "forbidden_paths": [
+        "direct UPDATE",
+        "consume from Active",
+        "unsealed consumption"
+      ],
+      "leaf_writer": "w4spike.w4write_episode_state",
+      "object_kind": "table",
+      "object_name": "episode",
+      "object_schema": "w4spike",
+      "operation": "UPDATE lifecycle_state/version",
+      "subsequent_locks": [
+        "episode FOR UPDATE"
+      ],
+      "surface_id": "episode-lifecycle-update"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "w4spike.w4ep_consume_inverse|w4spike.w4ep_compensation_intent_planned",
+      "first_lock": "authority",
+      "forbidden_paths": [
+        "standalone seal writer",
+        "post-seal forward append"
+      ],
+      "leaf_writer": "w4spike.w4seal_inverse_intake",
+      "object_kind": "table",
+      "object_name": "episode",
+      "object_schema": "w4spike",
+      "operation": "UPDATE inverse_intake_sealed",
+      "subsequent_locks": [
+        "episode FOR UPDATE",
+        "acquire/compensation intent scans"
+      ],
+      "surface_id": "episode-seal-update"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "w4spike.w4ep_invoke_inverse_write",
+      "first_lock": "consumer episode FOR SHARE",
+      "forbidden_paths": [
+        "direct DML",
+        "out-of-order key lock",
+        "missing key fallback"
+      ],
+      "leaf_writer": "w4spike.w4write_effect_target_forward",
+      "object_kind": "table",
+      "object_name": "effect_target",
+      "object_schema": "w4spike",
+      "operation": "INSERT/UPDATE forward",
+      "subsequent_locks": [
+        "target stable key ascending"
+      ],
+      "surface_id": "effect-target-forward"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "w4spike.w4ep_consume_inverse",
+      "first_lock": "authority",
+      "forbidden_paths": [
+        "direct overwrite",
+        "wrong owner/version/domain write",
+        "missing target silent writeback"
+      ],
+      "leaf_writer": "w4spike.w4write_effect_target_inverse",
+      "object_kind": "table",
+      "object_name": "effect_target",
+      "object_schema": "w4spike",
+      "operation": "UPDATE inverse",
+      "subsequent_locks": [
+        "episode FOR UPDATE",
+        "inverse row FOR UPDATE",
+        "target ascending"
+      ],
+      "surface_id": "effect-target-inverse"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "w4spike.w4ep_invoke_inverse_write",
+      "first_lock": "consumer episode FOR SHARE",
+      "forbidden_paths": [
+        "direct insert/update/delete",
+        "rewrite identity"
+      ],
+      "leaf_writer": "w4spike.w4write_effect_journal",
+      "object_kind": "table",
+      "object_name": "effect_journal",
+      "object_schema": "w4spike",
+      "operation": "INSERT",
+      "subsequent_locks": [
+        "target keys"
+      ],
+      "surface_id": "effect-journal-insert"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "w4spike.w4ep_invoke_inverse_write",
+      "first_lock": "consumer episode FOR SHARE",
+      "forbidden_paths": [
+        "direct insert",
+        "post-seal insert",
+        "seq allocated before lock"
+      ],
+      "leaf_writer": "w4spike.w4append_inverse_row",
+      "object_kind": "table",
+      "object_name": "inverse_ledger",
+      "object_schema": "w4spike",
+      "operation": "INSERT append",
+      "subsequent_locks": [
+        "canonical target key locks before nextval"
+      ],
+      "surface_id": "inverse-append"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "w4spike.w4ep_consume_inverse",
+      "first_lock": "authority",
+      "forbidden_paths": [
+        "direct status mutation",
+        "skip/delete/replace descriptor",
+        "auto retry"
+      ],
+      "leaf_writer": "w4spike.w4write_inverse_outcome",
+      "object_kind": "table",
+      "object_name": "inverse_ledger",
+      "object_schema": "w4spike",
+      "operation": "UPDATE status",
+      "subsequent_locks": [
+        "episode FOR UPDATE",
+        "inverse row FOR UPDATE"
+      ],
+      "surface_id": "inverse-status-update"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "lifecycle or inverse-consumption/defer entrypoints",
+      "first_lock": "authority",
+      "forbidden_paths": [
+        "direct insert",
+        "progress separated from atomic write set",
+        "ProcessIntent progress write"
+      ],
+      "leaf_writer": "w4spike.w4write_progress_row",
+      "object_kind": "table",
+      "object_name": "lifecycle_progress",
+      "object_schema": "w4spike",
+      "operation": "INSERT",
+      "subsequent_locks": [
+        "entrypoint lock order"
+      ],
+      "surface_id": "progress-insert"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "owning transaction entrypoint",
+      "first_lock": "entrypoint-specific first lock",
+      "forbidden_paths": [
+        "direct insert",
+        "defer/failure receipt omission"
+      ],
+      "leaf_writer": "w4spike.w4write_receipt_row",
+      "object_kind": "table",
+      "object_name": "receipt_journal",
+      "object_schema": "w4spike",
+      "operation": "INSERT",
+      "subsequent_locks": [
+        "entrypoint lock order"
+      ],
+      "surface_id": "receipt-insert"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "w4spike.w4ep_process_intent_planned",
+      "first_lock": "consumer episode FOR SHARE",
+      "forbidden_paths": [
+        "direct insert",
+        "post-seal/retiring admission"
+      ],
+      "leaf_writer": "w4spike.w4write_acquire_intent",
+      "object_kind": "table",
+      "object_name": "acquire_intent",
+      "object_schema": "w4spike",
+      "operation": "INSERT planned",
+      "subsequent_locks": [],
+      "surface_id": "acquire-intent-insert"
+    },
+    {
+      "allowed_roles": [],
+      "classification": "not_authorized_in_w4",
+      "external_entrypoint": null,
+      "first_lock": "none in W4",
+      "forbidden_paths": [
+        "all runtime roles"
+      ],
+      "leaf_writer": null,
+      "object_kind": "table",
+      "object_name": "acquire_intent",
+      "object_schema": "w4spike",
+      "operation": "UPDATE/DELETE",
+      "subsequent_locks": [],
+      "surface_id": "acquire-intent-update-delete"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "w4spike.w4ep_compensation_intent_planned",
+      "first_lock": "authority",
+      "forbidden_paths": [
+        "direct insert",
+        "write before seal ensure",
+        "wrong inverse identity/fence/ownership"
+      ],
+      "leaf_writer": "w4spike.w4write_compensation_intent",
+      "object_kind": "table",
+      "object_name": "compensation_intent",
+      "object_schema": "w4spike",
+      "operation": "INSERT planned",
+      "subsequent_locks": [
+        "episode FOR UPDATE",
+        "seal",
+        "inverse row FOR UPDATE",
+        "target keys"
+      ],
+      "surface_id": "compensation-intent-insert"
+    },
+    {
+      "allowed_roles": [],
+      "classification": "not_authorized_in_w4",
+      "external_entrypoint": null,
+      "first_lock": "none in W4",
+      "forbidden_paths": [
+        "all runtime roles"
+      ],
+      "leaf_writer": null,
+      "object_kind": "table",
+      "object_name": "compensation_intent",
+      "object_schema": "w4spike",
+      "operation": "UPDATE/DELETE",
+      "subsequent_locks": [],
+      "surface_id": "compensation-intent-update-delete"
+    },
+    {
+      "allowed_roles": [
+        "function owner only"
+      ],
+      "classification": "runtime_authorized",
+      "external_entrypoint": "w4spike.w4ep_invoke_inverse_write",
+      "first_lock": "consumer episode FOR SHARE already held",
+      "forbidden_paths": [
+        "caller direct nextval",
+        "using max/sequence as committed prefix proof"
+      ],
+      "leaf_writer": "w4spike.w4append_inverse_row",
+      "object_kind": "sequence",
+      "object_name": "inverse_seq",
+      "object_schema": "w4spike",
+      "operation": "nextval allocation",
+      "subsequent_locks": [
+        "canonical target keys already held"
+      ],
+      "surface_id": "inverse-seq-nextval"
+    },
+    {
+      "allowed_roles": [
+        "w4_observer"
+      ],
+      "classification": "read_only_projection",
+      "external_entrypoint": null,
+      "first_lock": "none",
+      "forbidden_paths": [
+        "INSERT/UPDATE/DELETE through view"
+      ],
+      "leaf_writer": null,
+      "object_kind": "view",
+      "object_name": "episode_status",
+      "object_schema": "w4public",
+      "operation": "SELECT only",
+      "subsequent_locks": [],
+      "surface_id": "public-episode-status-select"
+    },
+    {
+      "allowed_roles": [
+        "w4_owner via approved function"
+      ],
+      "classification": "lock_only",
+      "external_entrypoint": "every approved root entrypoint",
+      "first_lock": "contract first lock already held",
+      "forbidden_paths": [
+        "second logical root in same top-level transaction"
+      ],
+      "leaf_writer": null,
+      "object_kind": "advisory_xact_lock",
+      "object_name": "transaction_root_marker_backend_scoped",
+      "object_schema": "w4spike",
+      "operation": "backend-scoped pg_try_advisory_xact_lock(1463025665, pg_backend_pid()) only",
+      "subsequent_locks": [],
+      "surface_id": "transaction-root-marker"
+    },
+    {
+      "allowed_roles": [
+        "w4_fixture"
+      ],
+      "classification": "fixture_control",
+      "external_entrypoint": "fixture control only",
+      "first_lock": "fixture setup lock protocol",
+      "forbidden_paths": [
+        "EXECUTE by w4_owner/w4_caller/w4_observer/w4_auditor"
+      ],
+      "leaf_writer": "each named fixture injector",
+      "object_kind": "function family",
+      "object_name": "w4fx_*",
+      "object_schema": "w4spike",
+      "operation": "fixture corruption writes",
+      "subsequent_locks": [],
+      "surface_id": "fixture-control"
+    },
+    {
+      "allowed_roles": [
+        "w4_fixture"
+      ],
+      "classification": "fixture_control",
+      "external_entrypoint": "fixture control only",
+      "first_lock": "fixture controlled row lock",
+      "forbidden_paths": [
+        "EXECUTE by runtime roles",
+        "runtime entrypoint calls"
+      ],
+      "leaf_writer": "w4spike.w4probe_lock_row",
+      "object_kind": "function",
+      "object_name": "w4probe_lock_row",
+      "object_schema": "w4spike",
+      "operation": "row lock only probe",
+      "subsequent_locks": [],
+      "surface_id": "fixture-lock-probe"
+    }
+  ]
+}

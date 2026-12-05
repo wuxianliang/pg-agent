@@ -1,0 +1,454 @@
+{
+  "attempt_kind": "valid",
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持 P3/v26 W4 在 spike schema、PostgreSQL 18.4、命名角色与显式调度下的 pass/fail/not-applicable/missing 判断；证据等级为闸门级，执行状态为实际状态，未覆盖项逐项列举；对应总计划 §6 条目 4（组合面/锁/写面停止条件）已核对；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "case_id": "W4-03",
+  "catalog_observation": {
+    "absent_approved_write_surfaces": [],
+    "uncovered_write_surfaces": [],
+    "write_surfaces": []
+  },
+  "cells": [
+    {
+      "cell_id": "inverse_construct_outcome_exact",
+      "expected": "outcome exactly CORRUPT_STOP",
+      "obligation_class": "contract_required",
+      "observed": {
+        "expected": "CORRUPT_STOP",
+        "observed": "CORRUPT_STOP",
+        "sqlstate": null
+      },
+      "reason": "real SQL entrypoint execution",
+      "state": "pass"
+    },
+    {
+      "cell_id": "inverse_construct_write_set_exact",
+      "expected": "committed table×operation write set exactly equals frozen outcome write set",
+      "obligation_class": "contract_required",
+      "observed": {
+        "exact": true,
+        "expected": {
+          "first_seal_in_transaction": false,
+          "outcome": "CORRUPT_STOP",
+          "rows": [],
+          "zero_delta": true
+        },
+        "missing": [],
+        "observed": [],
+        "outcome": "CORRUPT_STOP",
+        "unexpected": [],
+        "zero_delta_expected": true,
+        "zero_delta_observed": true
+      },
+      "reason": "post-commit row-level projection diff classified by primary key",
+      "state": "pass"
+    }
+  ],
+  "construct": "consumed_below_pending",
+  "construct_call_key": "consume",
+  "environment": {
+    "arch": "arm64",
+    "os": "Darwin",
+    "postgres_version": "PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+    "server_version_num": "180004"
+  },
+  "execution_observed": true,
+  "fixture": {
+    "episode_id": "consumed_below_pending",
+    "fiber_id": "w4-smoke-fiber",
+    "fixture_ids": [],
+    "manifest_sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7",
+    "scenario": "consumed_below_pending",
+    "spike_only": true
+  },
+  "inverse_observation": {
+    "failure": {
+      "corruption_reasons": [
+        "consumed_after_frontier"
+      ],
+      "zero_delta": true
+    },
+    "identity_comparisons": [
+      {}
+    ],
+    "positional_prefix": {
+      "comparator": null
+    },
+    "seal": {},
+    "selection": {
+      "observed_outcome": "CORRUPT_STOP",
+      "requested_outcome": "CORRUPT_STOP"
+    },
+    "seq_desc_roster": []
+  },
+  "inverse_scenario": {
+    "consume": {
+      "begin_ok": true,
+      "call_error_preview": "",
+      "call_ok": true,
+      "call_sqlstate": "",
+      "end_ok": true,
+      "function": "w4spike.w4ep_consume_inverse",
+      "json": {
+        "diagnostic": {
+          "corruption_reasons": [
+            "consumed_after_frontier"
+          ],
+          "zero_delta": true
+        },
+        "inverse_seq": "7",
+        "observed_episode_version": "2",
+        "observed_prefix": {
+          "compensated_unknown_positions": [],
+          "consumed_positions": [
+            2
+          ],
+          "corruption_reasons": [
+            "consumed_after_frontier"
+          ],
+          "empty": false,
+          "exhausted": false,
+          "frontier_position": 1,
+          "frontier_seq": "7",
+          "inverse_failed_positions": [],
+          "k": 0,
+          "next_position": 1,
+          "next_seq": "7",
+          "numeric_contiguity_used": false,
+          "ordering": "seq_desc positional prefix",
+          "pending_positions": [
+            1
+          ],
+          "sequence_maximum_used": false,
+          "structural_corruption": true
+        },
+        "outcome": "CORRUPT_STOP",
+        "receipt_id": null,
+        "role_evidence": {
+          "current_user": "w4_catalog_owner",
+          "session_user": "w4_owner",
+          "transaction_isolation": "read committed"
+        },
+        "seal": {
+          "acquire_scan_count": 0,
+          "active_acquire_count": 0,
+          "active_compensation_count": 0,
+          "already_sealed": false,
+          "blocking_acquire_ids": [],
+          "blocking_compensation_ids": [],
+          "compensation_scan_count": 0,
+          "defer": false,
+          "scan_performed": true,
+          "scan_short_circuited": false,
+          "sealable": true,
+          "sealed_in_this_tx": false,
+          "unknown_or_unclassified_ids": {
+            "acquire": [],
+            "compensation": []
+          }
+        },
+        "write_summary": {
+          "zero_delta": true
+        }
+      },
+      "label": "corrupt-consume",
+      "outcome": "CORRUPT_STOP",
+      "transaction_end": "COMMIT",
+      "transaction_status_after": "PQTRANS_IDLE"
+    },
+    "expected": "CORRUPT_STOP",
+    "fixture_step": {
+      "error_preview": "",
+      "json": {
+        "diagnostic": {
+          "episode_id": "w4-inv-corrupt",
+          "fiber_id": "w4-smoke-fiber",
+          "row_count": "1",
+          "seq": "6",
+          "status": "consumed"
+        },
+        "operation": "update_inverse_status",
+        "outcome": "fixture_control_success",
+        "write_summary": {
+          "inverse_ledger_updated": 1
+        }
+      },
+      "label": "fixture-out-of-order-consumed",
+      "ok": true,
+      "outcome": "fixture_control_success",
+      "sqlstate": ""
+    },
+    "passed": true,
+    "write_analysis": {
+      "exact": true,
+      "observed_write_rows": [],
+      "operation_classification": {},
+      "row_level_delta": {
+        "acquire_intent": {
+          "added": [],
+          "after_count": 2,
+          "before_count": 2,
+          "removed": []
+        },
+        "compensation_intent": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "cordis_authority": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "effect_journal": {
+          "added": [],
+          "after_count": 7,
+          "before_count": 7,
+          "removed": []
+        },
+        "effect_target": {
+          "added": [],
+          "after_count": 7,
+          "before_count": 7,
+          "removed": []
+        },
+        "episode": {
+          "added": [],
+          "after_count": 5,
+          "before_count": 5,
+          "removed": []
+        },
+        "fiber_registry": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "inverse_ledger": {
+          "added": [],
+          "after_count": 7,
+          "before_count": 7,
+          "removed": []
+        },
+        "lifecycle_progress": {
+          "added": [],
+          "after_count": 13,
+          "before_count": 13,
+          "removed": []
+        },
+        "receipt_journal": {
+          "added": [],
+          "after_count": 17,
+          "before_count": 17,
+          "removed": []
+        }
+      },
+      "unexplained_committed_rows": [],
+      "write_set_comparison": {
+        "exact": true,
+        "expected": {
+          "first_seal_in_transaction": false,
+          "outcome": "CORRUPT_STOP",
+          "rows": [],
+          "zero_delta": true
+        },
+        "missing": [],
+        "observed": [],
+        "outcome": "CORRUPT_STOP",
+        "unexpected": [],
+        "zero_delta_expected": true,
+        "zero_delta_observed": true
+      }
+    }
+  },
+  "iteration": 0,
+  "lock_observation": {
+    "actors": [],
+    "blocking_pids_samples": [],
+    "holder_outcome": null,
+    "pg_locks_samples": [],
+    "tuple_coordinates": [],
+    "wait_edges": []
+  },
+  "ordinary_observation": {
+    "auditor_projection_digest": "",
+    "observer_projection": {}
+  },
+  "pg_deltas": {
+    "expected": [],
+    "unexpected": [],
+    "unexplained_committed_rows": []
+  },
+  "roles": {
+    "actor": "owner",
+    "current_user": "w4_owner",
+    "session_user": "w4_owner"
+  },
+  "run_id": "w4-20261205T105048Z-33534x273000",
+  "scaffold_missing_only": false,
+  "scenario_name": "consumed_below_pending",
+  "schema_version": "w4-evidence-v1",
+  "shared_scenario_execution": false,
+  "transaction_observation": {
+    "before_after_projections": {
+      "row_level_delta": {
+        "acquire_intent": {
+          "added": [],
+          "after_count": 2,
+          "before_count": 2,
+          "removed": []
+        },
+        "compensation_intent": {
+          "added": [],
+          "after_count": 0,
+          "before_count": 0,
+          "removed": []
+        },
+        "cordis_authority": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "effect_journal": {
+          "added": [],
+          "after_count": 7,
+          "before_count": 7,
+          "removed": []
+        },
+        "effect_target": {
+          "added": [],
+          "after_count": 7,
+          "before_count": 7,
+          "removed": []
+        },
+        "episode": {
+          "added": [],
+          "after_count": 5,
+          "before_count": 5,
+          "removed": []
+        },
+        "fiber_registry": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "inverse_ledger": {
+          "added": [],
+          "after_count": 7,
+          "before_count": 7,
+          "removed": []
+        },
+        "lifecycle_progress": {
+          "added": [],
+          "after_count": 13,
+          "before_count": 13,
+          "removed": []
+        },
+        "receipt_journal": {
+          "added": [],
+          "after_count": 17,
+          "before_count": 17,
+          "removed": []
+        }
+      }
+    },
+    "begin_isolation": "read committed",
+    "commit_order": [],
+    "committed_deltas": {
+      "acquire_intent": {
+        "added": [],
+        "after_count": 2,
+        "before_count": 2,
+        "removed": []
+      },
+      "compensation_intent": {
+        "added": [],
+        "after_count": 0,
+        "before_count": 0,
+        "removed": []
+      },
+      "cordis_authority": {
+        "added": [],
+        "after_count": 1,
+        "before_count": 1,
+        "removed": []
+      },
+      "effect_journal": {
+        "added": [],
+        "after_count": 7,
+        "before_count": 7,
+        "removed": []
+      },
+      "effect_target": {
+        "added": [],
+        "after_count": 7,
+        "before_count": 7,
+        "removed": []
+      },
+      "episode": {
+        "added": [],
+        "after_count": 5,
+        "before_count": 5,
+        "removed": []
+      },
+      "fiber_registry": {
+        "added": [],
+        "after_count": 1,
+        "before_count": 1,
+        "removed": []
+      },
+      "inverse_ledger": {
+        "added": [],
+        "after_count": 7,
+        "before_count": 7,
+        "removed": []
+      },
+      "lifecycle_progress": {
+        "added": [],
+        "after_count": 13,
+        "before_count": 13,
+        "removed": []
+      },
+      "receipt_journal": {
+        "added": [],
+        "after_count": 17,
+        "before_count": 17,
+        "removed": []
+      }
+    },
+    "nontransactional_sequence_effects": [],
+    "outcome_write_sets": {
+      "comparison": {
+        "exact": true,
+        "expected": {
+          "first_seal_in_transaction": false,
+          "outcome": "CORRUPT_STOP",
+          "rows": [],
+          "zero_delta": true
+        },
+        "missing": [],
+        "observed": [],
+        "outcome": "CORRUPT_STOP",
+        "unexpected": [],
+        "zero_delta_expected": true,
+        "zero_delta_observed": true
+      },
+      "observed": []
+    },
+    "post_commit_observer": {
+      "operation_classification": {}
+    },
+    "returned_outcomes": [
+      {
+        "outcome": "CORRUPT_STOP",
+        "sqlstate": null,
+        "step": "corrupt-consume"
+      }
+    ]
+  },
+  "write_analysis_key": "write_analysis"
+}

@@ -1,0 +1,404 @@
+{
+  "schema_version": "w4-fixture-variants-v1",
+  "spike_only": true,
+  "authoritative_runtime_schema": false,
+  "load_order": [
+    "v26/w4/sql/000_load.sql",
+    "v26/w4/fixtures/positive_control.sql"
+  ],
+  "baseline": {
+    "fiber_id": "fixture-fiber-a",
+    "episode_id": "fixture-episode-a",
+    "roster_desc_by_seq": [
+      {
+        "position": 1,
+        "seq": 2,
+        "effect_id": "fixture-effect-a",
+        "effect_version": 1,
+        "target_key": "fixture-target-a",
+        "input_hash": "sha256:fixture-input-effect-a",
+        "descriptor_digest": "sha256:fixture-desc-effect-a",
+        "status": "pending"
+      },
+      {
+        "position": 2,
+        "seq": 1,
+        "effect_id": "fixture-effect-b",
+        "effect_version": 1,
+        "target_key": "fixture-target-b",
+        "input_hash": "sha256:fixture-input-effect-b",
+        "descriptor_digest": "sha256:fixture-desc-effect-b",
+        "status": "pending"
+      }
+    ],
+    "fixture_role": "w4_fixture",
+    "runtime_role": "w4_owner"
+  },
+  "positive_controls": [
+    {
+      "name": "positional_prefix_success_and_exact_retry",
+      "steps": [
+        {
+          "call": "w4ep_consume_inverse",
+          "args": ["fixture-fiber-a", "fixture-episode-a", 2, "sha256:fixture-input-effect-a", "sha256:fixture-desc-effect-a", false, 0, 0],
+          "expected_outcome": "CONSUMED"
+        },
+        {
+          "call": "w4ep_consume_inverse",
+          "args": ["fixture-fiber-a", "fixture-episode-a", 2, "sha256:fixture-input-effect-a", "sha256:fixture-desc-effect-a", false, 0, 0],
+          "expected_outcome": "EXACT_RETRY_ADOPTED",
+          "expected_write_summary_zero_delta": true
+        },
+        {
+          "call": "w4ep_consume_inverse",
+          "args": ["fixture-fiber-a", "fixture-episode-a", 1, "sha256:fixture-input-effect-b", "sha256:fixture-desc-effect-b", false, 0, 0],
+          "expected_outcome": "CONSUMED"
+        },
+        {
+          "call": "w4ep_consume_inverse",
+          "args": ["fixture-fiber-a", "fixture-episode-a", 1, "sha256:fixture-input-effect-b", "sha256:fixture-desc-effect-b", false, 0, 0],
+          "expected_outcome": "LEDGER_EXHAUSTED_CLOSE_ELIGIBLE",
+          "expected_write_summary_zero_delta": true
+        }
+      ]
+    },
+    {
+      "name": "out_of_order_reject",
+      "steps": [
+        {
+          "call": "w4ep_consume_inverse",
+          "args": ["fixture-fiber-a", "fixture-episode-a", 1, "sha256:fixture-input-effect-b", "sha256:fixture-desc-effect-b", false, 0, 0],
+          "expected_outcome": "OUT_OF_ORDER_REJECT",
+          "expected_write_summary_zero_delta": true
+        }
+      ]
+    },
+    {
+      "name": "compensation_exact_retry_and_identity_conflict",
+      "steps": [
+        {
+          "call": "w4ep_compensation_intent_planned",
+          "args": ["fixture-comp-exec-a", 1, "fixture-fiber-a", "fixture-episode-a", 2, "fixture-comp-idem-a", "sha256:fixture-input-effect-a", 11, "sha256:fixture-desc-effect-a"],
+          "expected_outcome": "compensation_planned_success"
+        },
+        {
+          "call": "w4ep_compensation_intent_planned",
+          "args": ["fixture-comp-exec-a", 1, "fixture-fiber-a", "fixture-episode-a", 2, "fixture-comp-idem-a", "sha256:fixture-input-effect-a", 11, "sha256:fixture-desc-effect-a"],
+          "expected_outcome": "EXACT_RETRY_ADOPTED",
+          "expected_write_summary_zero_delta": true
+        },
+        {
+          "call": "w4ep_compensation_intent_planned",
+          "args": ["fixture-comp-exec-a", 1, "fixture-fiber-a", "fixture-episode-a", 2, "fixture-comp-idem-a", "sha256:wrong-input", 11, "sha256:fixture-desc-effect-a"],
+          "expected_outcome": "IDENTITY_CONFLICT",
+          "expected_write_summary_zero_delta": true
+        }
+      ]
+    }
+  ],
+  "corruption_variants": [
+    {
+      "name": "prefix_gap_consumed_below_pending",
+      "fixture_operations": [
+        {
+          "function": "w4fx_update_inverse_status",
+          "args": {
+            "p_fiber_id": "fixture-fiber-a",
+            "p_episode_id": "fixture-episode-a",
+            "p_seq": 1,
+            "p_status": "consumed",
+            "p_failure_code": null,
+            "p_diagnostic": {"fixture": "consumed below pending"},
+            "p_consumed_receipt_id": "fixture-receipt-corrupt-prefix-gap"
+          }
+        }
+      ],
+      "probe_request": {
+        "inverse_seq": 1,
+        "input_hash": "sha256:fixture-input-effect-b",
+        "descriptor_digest": "sha256:fixture-desc-effect-b"
+      },
+      "expected_outcome": "CORRUPT_STOP",
+      "expected_corruption_reasons": ["consumed_after_frontier", "positional_prefix_gap"]
+    },
+    {
+      "name": "inverse_failed_precedence",
+      "fixture_operations": [
+        {
+          "function": "w4fx_update_inverse_status",
+          "args": {
+            "p_fiber_id": "fixture-fiber-a",
+            "p_episode_id": "fixture-episode-a",
+            "p_seq": 1,
+            "p_status": "inverse_failed",
+            "p_failure_code": "TARGET_MISMATCH",
+            "p_diagnostic": {"fixture": "inverse failed precedence"},
+            "p_consumed_receipt_id": null
+          }
+        }
+      ],
+      "probe_request": {
+        "inverse_seq": 2,
+        "input_hash": "sha256:fixture-input-effect-a",
+        "descriptor_digest": "sha256:fixture-desc-effect-a"
+      },
+      "expected_outcome": "BLOCKED_INVERSE_FAILED"
+    },
+    {
+      "name": "compensated_unknown_frontier",
+      "fixture_operations": [
+        {
+          "function": "w4fx_update_inverse_status",
+          "args": {
+            "p_fiber_id": "fixture-fiber-a",
+            "p_episode_id": "fixture-episode-a",
+            "p_seq": 2,
+            "p_status": "compensated_unknown",
+            "p_failure_code": null,
+            "p_diagnostic": {"fixture": "frontier unknown"},
+            "p_consumed_receipt_id": null
+          }
+        }
+      ],
+      "probe_request": {
+        "inverse_seq": 2,
+        "input_hash": "sha256:fixture-input-effect-a",
+        "descriptor_digest": "sha256:fixture-desc-effect-a"
+      },
+      "expected_outcome": "BLOCKED_COMPENSATION_DEBT"
+    },
+    {
+      "name": "duplicate_effect_identity",
+      "fixture_operations": [
+        {
+          "function": "w4fx_write_inverse_row",
+          "args": {
+            "p_fiber_id": "fixture-fiber-a",
+            "p_episode_id": "fixture-episode-a",
+            "p_seq": 3,
+            "p_effect_id": "fixture-effect-a",
+            "p_effect_version": 1,
+            "p_target_key": "fixture-target-duplicate",
+            "p_observed_domain": "fixture-domain",
+            "p_input_hash": "sha256:fixture-input-effect-a",
+            "p_descriptor_digest": "sha256:fixture-desc-effect-a",
+            "p_descriptor_version": 1,
+            "p_before_owner_effect_id": "none",
+            "p_before_owner_effect_version": 0,
+            "p_before_state": {"fixture": "duplicate effect identity"},
+            "p_inverse_kind": "restore_before_state",
+            "p_status": "pending",
+            "p_failure_code": null,
+            "p_diagnostic": {"fixture": "duplicate effect identity"},
+            "p_consumed_receipt_id": null
+          }
+        }
+      ],
+      "probe_request": {
+        "inverse_seq": 3,
+        "input_hash": "sha256:fixture-input-effect-a",
+        "descriptor_digest": "sha256:fixture-desc-effect-a"
+      },
+      "expected_outcome": "CORRUPT_STOP",
+      "expected_corruption_reasons": ["duplicate_effect_identity"]
+    },
+    {
+      "name": "duplicate_settlement_step_key",
+      "fixture_operations": [
+        {
+          "function": "w4fx_update_inverse_status",
+          "args": {
+            "p_fiber_id": "fixture-fiber-a",
+            "p_episode_id": "fixture-episode-a",
+            "p_seq": 2,
+            "p_status": "consumed",
+            "p_failure_code": null,
+            "p_diagnostic": {"fixture": "settlement duplicate setup"},
+            "p_consumed_receipt_id": "w4spike:consume-inverse:fixture-fiber-a:fixture-episode-a:2"
+          }
+        },
+        {
+          "function": "w4fx_write_receipt_row",
+          "args": {
+            "p_receipt_id": "fixture-duplicate-settlement-receipt",
+            "p_fiber_id": "fixture-fiber-a",
+            "p_episode_id": "fixture-episode-a",
+            "p_step_key": "inverse:fixture-fiber-a:fixture-episode-a:2",
+            "p_input_hash": "sha256:fixture-input-effect-a",
+            "p_receipt_kind": "compensation",
+            "p_diagnostic": {"fixture": "duplicate settlement"}
+          }
+        }
+      ],
+      "probe_request": {
+        "inverse_seq": 2,
+        "input_hash": "sha256:fixture-input-effect-a",
+        "descriptor_digest": "sha256:fixture-desc-effect-a"
+      },
+      "expected_outcome": "CORRUPT_STOP",
+      "expected_corruption_reasons": ["duplicate_settlement"]
+    },
+    {
+      "name": "target_owner_mismatch_becomes_inverse_failed",
+      "fixture_operations": [
+        {
+          "function": "w4fx_write_effect_target",
+          "args": {
+            "p_target_key": "fixture-target-a",
+            "p_observed_domain": "fixture-domain",
+            "p_owner_effect_id": "fixture-effect-wrong-owner",
+            "p_owner_effect_version": 1,
+            "p_payload_state": {"fixture": "wrong owner"},
+            "p_target_version": 99
+          }
+        }
+      ],
+      "probe_request": {
+        "inverse_seq": 2,
+        "input_hash": "sha256:fixture-input-effect-a",
+        "descriptor_digest": "sha256:fixture-desc-effect-a"
+      },
+      "expected_outcome": "inverse_failed"
+    },
+    {
+      "name": "missing_target_becomes_inverse_failed",
+      "fixture_operations": [
+        {
+          "function": "w4fx_delete_effect_target",
+          "args": {
+            "p_target_key": "fixture-target-a"
+          }
+        }
+      ],
+      "probe_request": {
+        "inverse_seq": 2,
+        "input_hash": "sha256:fixture-input-effect-a",
+        "descriptor_digest": "sha256:fixture-desc-effect-a"
+      },
+      "expected_outcome": "inverse_failed"
+    },
+    {
+      "name": "active_acquire_intent_blocks_first_seal",
+      "fixture_operations": [
+        {
+          "function": "w4fx_write_acquire_intent",
+          "args": {
+            "p_execution_id": "fixture-active-acquire",
+            "p_attempt": 1,
+            "p_fiber_id": "fixture-fiber-a",
+            "p_episode_id": "fixture-episode-a",
+            "p_idempotency_key": "fixture-active-acquire-idem",
+            "p_input_hash": "sha256:fixture-active-acquire",
+            "p_fencing_token": 5,
+            "p_settlement_status": "planned",
+            "p_evidence": {"fixture": "active acquire"}
+          }
+        }
+      ],
+      "probe_request": {
+        "inverse_seq": 2,
+        "input_hash": "sha256:fixture-input-effect-a",
+        "descriptor_digest": "sha256:fixture-desc-effect-a"
+      },
+      "expected_outcome": "DEFER_UNTIL_SEALED"
+    },
+    {
+      "name": "active_compensation_intent_blocks_first_seal",
+      "fixture_operations": [
+        {
+          "function": "w4fx_write_compensation_intent",
+          "args": {
+            "p_execution_id": "fixture-active-compensation",
+            "p_attempt": 1,
+            "p_fiber_id": "fixture-fiber-a",
+            "p_episode_id": "fixture-episode-a",
+            "p_inverse_seq": 2,
+            "p_idempotency_key": "fixture-active-compensation-idem",
+            "p_input_hash": "sha256:fixture-input-effect-a",
+            "p_fencing_token": 6,
+            "p_compensation_status": "dispatched",
+            "p_evidence": {"fixture": "active compensation"}
+          }
+        }
+      ],
+      "probe_request": {
+        "inverse_seq": 2,
+        "input_hash": "sha256:fixture-input-effect-a",
+        "descriptor_digest": "sha256:fixture-desc-effect-a"
+      },
+      "expected_outcome": "DEFER_UNTIL_SEALED"
+    },
+    {
+      "name": "both_intent_classes_scanned_without_short_circuit",
+      "fixture_operations": [
+        {
+          "function": "w4fx_write_acquire_intent",
+          "args": {
+            "p_execution_id": "fixture-active-acquire-both",
+            "p_attempt": 1,
+            "p_fiber_id": "fixture-fiber-a",
+            "p_episode_id": "fixture-episode-a",
+            "p_idempotency_key": "fixture-active-acquire-both-idem",
+            "p_input_hash": "sha256:fixture-active-acquire-both",
+            "p_fencing_token": 7,
+            "p_settlement_status": "unknown",
+            "p_evidence": {"fixture": "unknown acquire"}
+          }
+        },
+        {
+          "function": "w4fx_write_compensation_intent",
+          "args": {
+            "p_execution_id": "fixture-active-compensation-both",
+            "p_attempt": 1,
+            "p_fiber_id": "fixture-fiber-a",
+            "p_episode_id": "fixture-episode-a",
+            "p_inverse_seq": 1,
+            "p_idempotency_key": "fixture-active-compensation-both-idem",
+            "p_input_hash": "sha256:fixture-input-effect-b",
+            "p_fencing_token": 8,
+            "p_compensation_status": "claimed",
+            "p_evidence": {"fixture": "active compensation"}
+          }
+        }
+      ],
+      "probe_request": {
+        "inverse_seq": 2,
+        "input_hash": "sha256:fixture-input-effect-a",
+        "descriptor_digest": "sha256:fixture-desc-effect-a"
+      },
+      "expected_outcome": "DEFER_UNTIL_SEALED",
+      "expected_seal_facts": {
+        "scan_short_circuited": false,
+        "scan_performed": true,
+        "active_acquire_count_minimum": 1,
+        "active_compensation_count_minimum": 1
+      }
+    }
+  ],
+  "lock_probe_examples": [
+    {
+      "function": "w4probe_lock_row",
+      "args": {
+        "p_row_kind": "authority",
+        "p_fiber_id": null,
+        "p_episode_id": null,
+        "p_seq": null,
+        "p_target_key": null,
+        "p_lock_mode": "update"
+      },
+      "expected_write_summary": {"business_rows_written": 0}
+    },
+    {
+      "function": "w4probe_lock_row",
+      "args": {
+        "p_row_kind": "episode",
+        "p_fiber_id": "fixture-fiber-a",
+        "p_episode_id": "fixture-episode-a",
+        "p_seq": null,
+        "p_target_key": null,
+        "p_lock_mode": "share"
+      },
+      "expected_write_summary": {"business_rows_written": 0}
+    }
+  ]
+}

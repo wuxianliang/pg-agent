@@ -1,0 +1,772 @@
+{
+  "artifacts": {},
+  "commands": [
+    {
+      "argv": [
+        "/bin/cp",
+        "-cR",
+        "/Users/wxl/Projects/pgembed/src/pgembed/pginstall",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 213.946,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timed_out": false,
+      "timeout_seconds": 180
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin/pg_config",
+        "--bindir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 4.522,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 90,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin",
+      "stdout_sha256": "ee8bb95fda541560333bcdc384597fd04dbf4908612077db6c93b7c0e4896034",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin/pg_config",
+        "--libdir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.078,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 90,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/lib",
+      "stdout_sha256": "c6df4a91310dff33d94405aafb6fee2225611d48fd8e194d960363f2c6966d01",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin/pg_config",
+        "--pkglibdir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.813,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 101,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/lib/postgresql",
+      "stdout_sha256": "80bdfa5cb0566985a715a70bd95ed45ee69bd0808c03a0b13d36dabf884aa9c4",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin/pg_config",
+        "--sharedir"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.659,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 103,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/share/postgresql",
+      "stdout_sha256": "ce0291b298be86d19be5bd2e2aecd566d1b3c073b1bc58d470b933ddf6f4629e",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin/pg_config",
+        "--includedir-server"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.657,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 112,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/include/postgresql/server",
+      "stdout_sha256": "b880f2c6db43109c244f92914ef1baf92700476463504f403089bc113a53d0c0",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin/pg_config",
+        "--pgxs"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 3.103,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 128,
+      "stdout_preview": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/lib/postgresql/pgxs/src/makefiles/pgxs.mk",
+      "stdout_sha256": "81b806fe7e3c1d31f9ddb912884feec3a1a19bf08edbdee1adddcef77a5b2fe2",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin/postgres",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 12.508,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 27,
+      "stdout_preview": "postgres (PostgreSQL) 18.4",
+      "stdout_sha256": "a080a971a57f4d92d0e0e9f96bdc77f98f83c304fea7c652fa09569c543f5f48",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin/initdb",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 7.288,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 25,
+      "stdout_preview": "initdb (PostgreSQL) 18.4",
+      "stdout_sha256": "25131910074b082ba2ac55fa7fa84c8f0964bf24344874aa281722aef6e6bbe4",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin/psql",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 6.344,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 23,
+      "stdout_preview": "psql (PostgreSQL) 18.4",
+      "stdout_sha256": "0ccdb959c66ac8535653f7a39f77730442ce3ec1e5e6315d0e052cd164f00744",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin/pg_config",
+        "--version"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 2.608,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 16,
+      "stdout_preview": "PostgreSQL 18.4",
+      "stdout_sha256": "c50f9be6d083cfeda16b39027e2ce4eb73b2a798d76d0ff4191836a9aeb40115",
+      "timed_out": false,
+      "timeout_seconds": 15
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin/initdb",
+        "-D",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/data",
+        "--no-locale",
+        "-E",
+        "UTF8",
+        "-U",
+        "postgres",
+        "--auth-local=trust"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 409.277,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 215,
+      "stderr_preview": "initdb: warning: enabling \"trust\" authentication for local connections initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.",
+      "stderr_sha256": "7de6bf66471df01568f905a7e72bcebf3c67f3a80f5aa491e738b5ca509a3196",
+      "stdout_bytes": 985,
+      "stdout_preview": "The files belonging to this database system will be owned by user \"wxl\". This user must also own the server process. The database cluster will be initialized with locale \"C\". The default text search configuration will be set to \"english\". Data page checksums are enabled. creating directory /var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/data ... ok creating subdirectories ... ok selecting dynamic shared memory implementation ... posix selecting default \"max_connections\" ... …",
+      "stdout_sha256": "ca605e9d5be26285c8bd9217eb2048e027352676be4e3a06f631d3aa9c2f1009",
+      "timed_out": false,
+      "timeout_seconds": 40
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin/pg_ctl",
+        "-w",
+        "-t",
+        "25",
+        "-D",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/data",
+        "-l",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/postgres.log",
+        "start"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 113.245,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 52,
+      "stdout_preview": "waiting for server to start.... done server started",
+      "stdout_sha256": "66afd0411ccc09366e99fdd99b85f21899c8d2d064f5835126859618802153ad",
+      "timed_out": false,
+      "timeout_seconds": 35
+    },
+    {
+      "argv": [
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin/pg_ctl",
+        "-w",
+        "-t",
+        "15",
+        "-D",
+        "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/data",
+        "-m",
+        "fast",
+        "stop"
+      ],
+      "cwd": "/Users/wxl/Projects/pg-agent",
+      "duration_ms": 652.816,
+      "error": null,
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 56,
+      "stdout_preview": "waiting for server to shut down.... done server stopped",
+      "stdout_sha256": "ca19178a35ab4153b75b494963b66ce8243e1b94c173107c87b44d09db23652d",
+      "timed_out": false,
+      "timeout_seconds": 25
+    }
+  ],
+  "created_at": "2026-12-05T12:59:32.661Z",
+  "events": [
+    {
+      "at": "2026-12-05T12:59:32.662Z",
+      "kind": "w4-toolchain-loaded",
+      "lock_path": "/Users/wxl/Projects/pg-agent/v26/toolchain-lock.toml",
+      "pg_bin_dir": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin",
+      "pg_version": "18.4"
+    },
+    {
+      "at": "2026-12-05T12:59:32.877Z",
+      "copy_mode": "apfs-clonefile-or-copy-c",
+      "destination": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall",
+      "kind": "postgresql-install-copied",
+      "source": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall"
+    },
+    {
+      "at": "2026-12-05T12:59:32.927Z",
+      "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall",
+      "copied_libpq_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/lib/libpq.5.dylib",
+      "copy_mode": "apfs-clonefile-or-copy-c",
+      "kind": "postgresql-install-layout-verified",
+      "layout_exists": {
+        "copied_libpq": true,
+        "extension_dir": true,
+        "pkglib_dir": true
+      },
+      "pg_config_paths": {
+        "--bindir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin",
+        "--includedir-server": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/include/postgresql/server",
+        "--libdir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/lib",
+        "--pgxs": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/lib/postgresql/pgxs/src/makefiles/pgxs.mk",
+        "--pkglibdir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/lib/postgresql",
+        "--sharedir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/share/postgresql"
+      },
+      "problems": [],
+      "source_install_dir": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall",
+      "versions": {
+        "initdb": "initdb (PostgreSQL) 18.4",
+        "pg_config": "PostgreSQL 18.4",
+        "postgres": "postgres (PostgreSQL) 18.4",
+        "psql": "psql (PostgreSQL) 18.4"
+      }
+    },
+    {
+      "at": "2026-12-05T12:59:33.451Z",
+      "copied_bin_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin",
+      "copy_mode": "apfs-clonefile-or-copy-c",
+      "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/data",
+      "kind": "scratch-postgres-started",
+      "locked_source_bin_dir": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall/bin",
+      "port": 36205,
+      "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/sock"
+    },
+    {
+      "at": "2026-12-05T12:59:33.451Z",
+      "copy_mode": "apfs-clonefile-or-copy-c",
+      "kind": "w4-scratch-postgres-ready",
+      "layout_facts": {
+        "copied_install_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall",
+        "copied_libpq_path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/lib/libpq.5.dylib",
+        "copy_mode": "apfs-clonefile-or-copy-c",
+        "layout_exists": {
+          "copied_libpq": true,
+          "extension_dir": true,
+          "pkglib_dir": true
+        },
+        "pg_config_paths": {
+          "--bindir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/bin",
+          "--includedir-server": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/include/postgresql/server",
+          "--libdir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/lib",
+          "--pgxs": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/lib/postgresql/pgxs/src/makefiles/pgxs.mk",
+          "--pkglibdir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/lib/postgresql",
+          "--sharedir": "/private/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/share/postgresql"
+        },
+        "source_install_dir": "/Users/wxl/Projects/pgembed/src/pgembed/pginstall",
+        "versions": {
+          "initdb": "initdb (PostgreSQL) 18.4",
+          "pg_config": "PostgreSQL 18.4",
+          "postgres": "postgres (PostgreSQL) 18.4",
+          "psql": "psql (PostgreSQL) 18.4"
+        }
+      },
+      "port": 36205,
+      "postmaster_pid": 2631,
+      "socket_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/sock",
+      "started": true,
+      "temporary_paths_removed_after_close": true
+    },
+    {
+      "at": "2026-12-05T12:59:33.460Z",
+      "available": true,
+      "kind": "w4-copied-libpq-ready",
+      "path": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/pginstall/lib/libpq.5.dylib",
+      "threadsafe": true,
+      "version": 180004,
+      "version_text": "18.0.4"
+    },
+    {
+      "at": "2026-12-05T12:59:33.479Z",
+      "error": null,
+      "files": [
+        {
+          "error_preview": "",
+          "file": "000_load.sql",
+          "ok": true,
+          "sha256": "0088a4f4e52732ecb3a016e248ee97cb82cbccb8e712ea223ec0798380388d1f",
+          "skip_reason": "psql meta-command loader; Lane C executes the referenced numbered SQL files through libpq",
+          "skipped": true,
+          "sqlstate": ""
+        },
+        {
+          "duration_ms": 0.267,
+          "error_preview": "",
+          "file": "001_roles.sql",
+          "ok": true,
+          "sha256": "70ffe0d631a0d9a796caad46e2d6ef2f86404b23095c7844d802c800d84a6245",
+          "sqlstate": ""
+        },
+        {
+          "duration_ms": 8.581,
+          "error_preview": "",
+          "file": "010_schema.sql",
+          "ok": true,
+          "sha256": "81a254577b58babb055b665a97ce323f4ce02f134f854847a60d0136406d0520",
+          "sqlstate": ""
+        },
+        {
+          "duration_ms": 2.57,
+          "error_preview": "",
+          "file": "020_leaf_writers.sql",
+          "ok": true,
+          "sha256": "b8556c88a97889214d6eca71e6730010b5dd9865b383937d2e9108510737d8c3",
+          "sqlstate": ""
+        },
+        {
+          "duration_ms": 1.239,
+          "error_preview": "",
+          "file": "030_runtime_lifecycle.sql",
+          "ok": true,
+          "sha256": "8cb9e697ce1194af119a7af19a479fc6b5f4ea0350f3fb43ae498b51982b7ed9",
+          "sqlstate": ""
+        },
+        {
+          "duration_ms": 1.104,
+          "error_preview": "",
+          "file": "031_runtime_invoke_process.sql",
+          "ok": true,
+          "sha256": "b1001753d19a98f688f2df51b34ade94b2ff06da66303176b349bee17093532e",
+          "sqlstate": ""
+        },
+        {
+          "duration_ms": 0.844,
+          "error_preview": "",
+          "file": "032_runtime_compensation_intent.sql",
+          "ok": true,
+          "sha256": "2899174eed043765b122f47dc146ceab7480fe8165c3cb2bcf5c9decf11f4f17",
+          "sqlstate": ""
+        },
+        {
+          "duration_ms": 1.82,
+          "error_preview": "",
+          "file": "033_runtime_consume_inverse.sql",
+          "ok": true,
+          "sha256": "233dbbfb405c7c00c6337d94bda0b7da8b019a24fb0756865c4913e59f2ca88f",
+          "sqlstate": ""
+        },
+        {
+          "duration_ms": 0.723,
+          "error_preview": "",
+          "file": "040_fixture_control.sql",
+          "ok": true,
+          "sha256": "3af15cbb3d020f3e27520f8c0f3cbc23411d9ba2b8ca259d691358079b06e83e",
+          "sqlstate": ""
+        },
+        {
+          "duration_ms": 0.797,
+          "error_preview": "",
+          "file": "050_grants.sql",
+          "ok": true,
+          "sha256": "1ac8397a12ced485a7c849bfbc2d1a7edc0adfd4e853c6203aa3fa01a964ea1a",
+          "sqlstate": ""
+        }
+      ],
+      "kind": "w4-lane-a-sql-install",
+      "status": "installed"
+    },
+    {
+      "at": "2026-12-05T12:59:33.485Z",
+      "kind": "w4-role-connections",
+      "w4_auditor": {
+        "application_name": "w4-auditor",
+        "backend_pid": 2646,
+        "broken": false,
+        "closed": false,
+        "connection_status": "CONNECTION_OK",
+        "conninfo": "host='/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/sock' port=36205 dbname='postgres' user='w4_auditor' application_name='w4-auditor' connect_timeout=5 client_encoding=UTF8",
+        "current_user": "w4_auditor",
+        "pending_statement": false,
+        "server_version": 180004,
+        "session_user": "w4_auditor",
+        "transaction_isolation": "read committed",
+        "transaction_status": "PQTRANS_IDLE",
+        "user": "w4_auditor"
+      },
+      "w4_caller": {
+        "application_name": "w4-caller",
+        "backend_pid": 2644,
+        "broken": false,
+        "closed": false,
+        "connection_status": "CONNECTION_OK",
+        "conninfo": "host='/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/sock' port=36205 dbname='postgres' user='w4_caller' application_name='w4-caller' connect_timeout=5 client_encoding=UTF8",
+        "current_user": "w4_caller",
+        "pending_statement": false,
+        "server_version": 180004,
+        "session_user": "w4_caller",
+        "transaction_isolation": "read committed",
+        "transaction_status": "PQTRANS_IDLE",
+        "user": "w4_caller"
+      },
+      "w4_fixture": {
+        "application_name": "w4-fixture",
+        "backend_pid": 2643,
+        "broken": false,
+        "closed": false,
+        "connection_status": "CONNECTION_OK",
+        "conninfo": "host='/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/sock' port=36205 dbname='postgres' user='w4_fixture' application_name='w4-fixture' connect_timeout=5 client_encoding=UTF8",
+        "current_user": "w4_fixture",
+        "pending_statement": false,
+        "server_version": 180004,
+        "session_user": "w4_fixture",
+        "transaction_isolation": "read committed",
+        "transaction_status": "PQTRANS_IDLE",
+        "user": "w4_fixture"
+      },
+      "w4_observer": {
+        "application_name": "w4-observer",
+        "backend_pid": 2645,
+        "broken": false,
+        "closed": false,
+        "connection_status": "CONNECTION_OK",
+        "conninfo": "host='/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/sock' port=36205 dbname='postgres' user='w4_observer' application_name='w4-observer' connect_timeout=5 client_encoding=UTF8",
+        "current_user": "w4_observer",
+        "pending_statement": false,
+        "server_version": 180004,
+        "session_user": "w4_observer",
+        "transaction_isolation": "read committed",
+        "transaction_status": "PQTRANS_IDLE",
+        "user": "w4_observer"
+      },
+      "w4_owner": {
+        "application_name": "w4-owner",
+        "backend_pid": 2642,
+        "broken": false,
+        "closed": false,
+        "connection_status": "CONNECTION_OK",
+        "conninfo": "host='/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/sock' port=36205 dbname='postgres' user='w4_owner' application_name='w4-owner' connect_timeout=5 client_encoding=UTF8",
+        "current_user": "w4_owner",
+        "pending_statement": false,
+        "server_version": 180004,
+        "session_user": "w4_owner",
+        "transaction_isolation": "read committed",
+        "transaction_status": "PQTRANS_IDLE",
+        "user": "w4_owner"
+      }
+    },
+    {
+      "absent": 0,
+      "at": "2026-12-05T12:59:33.503Z",
+      "kind": "w4-catalog-baseline-scan",
+      "manifest_mismatch": 0,
+      "uncovered": 0
+    },
+    {
+      "all_detected": true,
+      "at": "2026-12-05T12:59:33.638Z",
+      "kind": "w4-catalog-positive-controls",
+      "rollback_restored": true
+    },
+    {
+      "at": "2026-12-05T12:59:33.650Z",
+      "error": null,
+      "kind": "w4-runtime-positive-smoke",
+      "outcomes": {
+        "begin_episode": "lifecycle_control_success",
+        "begin_transition_episode": "lifecycle_control_success",
+        "change_target": "lifecycle_control_success",
+        "invoke_inverse_write": "forward_success",
+        "process_intent_planned": "acquisition_planned_success",
+        "register_fiber": "lifecycle_control_success",
+        "transition_unloading": "lifecycle_control_success"
+      },
+      "status": "executed"
+    },
+    {
+      "at": "2026-12-05T12:59:33.947Z",
+      "error": null,
+      "kind": "w4-inverse-deterministic",
+      "scenarios": {
+        "active_intent_seal_matrix": true,
+        "compensated_unknown_frontier": true,
+        "compensation_intent_seal_shape_exact": true,
+        "compensation_reject_identity_fence_ownership": true,
+        "concurrent_compensation_adopt_conflict": true,
+        "consumed_below_compensated_unknown": true,
+        "consumed_below_inverse_failed": true,
+        "consumed_below_pending": true,
+        "deterministic_local_inverse_error": true,
+        "duplicate_effect_identity": true,
+        "duplicate_settlement_evidence": true,
+        "healthy_gap_roster": true,
+        "inverse_failed_frontier": true,
+        "missing_target": true,
+        "observed_domain_mismatch": true,
+        "owner_effect_id_mismatch": true,
+        "owner_effect_version_mismatch": true,
+        "post_seal_acquisition_reject": true,
+        "post_seal_compensation_planned": true,
+        "prefix_gap": true,
+        "terminal_intents_seal": true,
+        "wrong_input_hash_or_descriptor": true
+      },
+      "status": "executed"
+    },
+    {
+      "at": "2026-12-05T12:59:33.948Z",
+      "error": null,
+      "kind": "w4-observation-check",
+      "passed": true,
+      "status": "executed"
+    },
+    {
+      "accepted": 0,
+      "at": "2026-12-05T12:59:34.604Z",
+      "committed_delta": 0,
+      "ddl_closed": true,
+      "kind": "w4-unauthorized-probes",
+      "probe_count": 68
+    },
+    {
+      "at": "2026-12-05T13:02:14.902Z",
+      "infrastructure_error_count": 0,
+      "invalid_timing_attempts": {
+        "append-vs-seal:COMMIT": 0,
+        "append-vs-seal:ROLLBACK": 0,
+        "authority-reread:COMMIT": 0,
+        "authority-reread:ROLLBACK": 0,
+        "canonical-key-order:COMMIT": 0,
+        "canonical-key-order:ROLLBACK": 0,
+        "consumer-episode-share:COMMIT": 0,
+        "consumer-episode-share:ROLLBACK": 0,
+        "intent-vs-seal:COMMIT": 0,
+        "intent-vs-seal:ROLLBACK": 0,
+        "invalid-root": 0,
+        "inverse-consumers:COMMIT": 0,
+        "inverse-consumers:ROLLBACK": 0,
+        "inverse-error-lock-retention:COMMIT": 0,
+        "inverse-error-lock-retention:ROLLBACK": 0,
+        "lower-tier-lock-probes:COMMIT": 0,
+        "lower-tier-lock-probes:ROLLBACK": 0,
+        "unloading-transition-matrix": 0
+      },
+      "kind": "w4-concurrency-schedules-executed",
+      "reason": null,
+      "status": "executed",
+      "valid_iterations": {
+        "append-vs-seal:COMMIT": 10,
+        "append-vs-seal:ROLLBACK": 10,
+        "authority-reread:COMMIT": 10,
+        "authority-reread:ROLLBACK": 10,
+        "canonical-key-order:COMMIT": 10,
+        "canonical-key-order:ROLLBACK": 10,
+        "consumer-episode-share:COMMIT": 10,
+        "consumer-episode-share:ROLLBACK": 10,
+        "intent-vs-seal:COMMIT": 10,
+        "intent-vs-seal:ROLLBACK": 10,
+        "invalid-root": 1,
+        "inverse-consumers:COMMIT": 10,
+        "inverse-consumers:ROLLBACK": 10,
+        "inverse-error-lock-retention:COMMIT": 10,
+        "inverse-error-lock-retention:ROLLBACK": 10,
+        "lower-tier-lock-probes:COMMIT": 10,
+        "lower-tier-lock-probes:ROLLBACK": 10,
+        "unloading-transition-matrix": 1
+      }
+    },
+    {
+      "at": "2026-12-05T13:02:15.556Z",
+      "data_dir": "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w4-pg-60ydd09q/data",
+      "kind": "scratch-postgres-stopped"
+    },
+    {
+      "at": "2026-12-05T13:02:15.650Z",
+      "kind": "w4-scratch-postgres-closed"
+    },
+    {
+      "at": "2026-12-05T13:02:25.271Z",
+      "gate_result": "fail",
+      "kind": "w4-handoff-written",
+      "path": "/Users/wxl/Projects/pg-agent/v26/w4/handoff/w4-to-w5.json"
+    }
+  ],
+  "finished_at": "2026-12-05T13:02:25.271Z",
+  "metadata": {
+    "lane": "C",
+    "run_id": "w4-20261205T125932Z-2603x136000"
+  },
+  "name": "v26-w4-gate",
+  "repo_root": "/Users/wxl/Projects/pg-agent",
+  "schema": "w4-harness-log-v1",
+  "sql": [
+    {
+      "at": "2026-12-05T12:59:33.460Z",
+      "exit_code": 0,
+      "label": "lane-a-loader-000_load.sql",
+      "outcome": "skipped-psql-meta-loader",
+      "statement_preview": "-- v26 W4 spike-only SQL loader. Run with psql as a database superuser in a -- fresh scratch PostgreSQL 18.4 database: -- psql -XAtq -v ON_ERROR_STOP=1 -f v26/w4/sql/000_load.sql -- The loader is intentionally not idempotent; W4 uses a dis…",
+      "statement_sha256": "0088a4f4e52732ecb3a016e248ee97cb82cbccb8e712ea223ec0798380388d1f"
+    },
+    {
+      "at": "2026-12-05T12:59:33.460Z",
+      "exit_code": 0,
+      "label": "lane-a-install-001_roles.sql",
+      "outcome": "ok",
+      "statement_preview": "-- v26 W4 spike-only scratch roles. Not a production role model. -- These roles exist only inside the disposable copied PostgreSQL cluster used -- by the W4 harness. They are deliberately NOINHERIT and have no membership -- path into the c…",
+      "statement_sha256": "70ffe0d631a0d9a796caad46e2d6ef2f86404b23095c7844d802c800d84a6245"
+    },
+    {
+      "at": "2026-12-05T12:59:33.469Z",
+      "exit_code": 0,
+      "label": "lane-a-install-010_schema.sql",
+      "outcome": "ok",
+      "statement_preview": "-- v26 W4 spike-only physical binding. This is deliberately not the -- production composition-plane schema. Lock-critical tables have no foreign -- keys, triggers, rules, or updatable views so PostgreSQL cannot introduce -- implicit FOR KE…",
+      "statement_sha256": "81a254577b58babb055b665a97ce323f4ce02f134f854847a60d0136406d0520"
+    },
+    {
+      "at": "2026-12-05T12:59:33.471Z",
+      "exit_code": 0,
+      "label": "lane-a-install-020_leaf_writers.sql",
+      "outcome": "ok",
+      "statement_preview": "-- v26 W4 spike-only centralized leaf writers. -- Every physical runtime DML write is concentrated in this file. These -- functions are SECURITY DEFINER so the approved entrypoints can write as the -- catalog owner, but no LOGIN role recei…",
+      "statement_sha256": "b8556c88a97889214d6eca71e6730010b5dd9865b383937d2e9108510737d8c3"
+    },
+    {
+      "at": "2026-12-05T12:59:33.473Z",
+      "exit_code": 0,
+      "label": "lane-a-install-030_runtime_lifecycle.sql",
+      "outcome": "ok",
+      "statement_preview": "-- v26 W4 spike-only runtime transaction entrypoints: lifecycle surrogates. -- These functions are the only runtime-approved paths for their write sets. -- They use static SQL only, take the frozen contract first lock before the -- transac…",
+      "statement_sha256": "8cb9e697ce1194af119a7af19a479fc6b5f4ea0350f3fb43ae498b51982b7ed9"
+    },
+    {
+      "at": "2026-12-05T12:59:33.474Z",
+      "exit_code": 0,
+      "label": "lane-a-install-031_runtime_invoke_process.sql",
+      "outcome": "ok",
+      "statement_preview": "-- v26 W4 spike-only runtime transaction entrypoints: inverse-bearing forward -- write and ProcessIntentTx PLANNED subset. Neither entrypoint takes the -- Cordis authority row; both use the consumer episode FOR SHARE admission -- shape fro…",
+      "statement_sha256": "b1001753d19a98f688f2df51b34ade94b2ff06da66303176b349bee17093532e"
+    },
+    {
+      "at": "2026-12-05T12:59:33.475Z",
+      "exit_code": 0,
+      "label": "lane-a-install-032_runtime_compensation_intent.sql",
+      "outcome": "ok",
+      "statement_preview": "-- v26 W4 spike-only CompensationIntentTx PLANNED subset. -- This entrypoint never performs external IO and never marks an inverse -- consumed. It validates seal, inverse identity/fence, and PG-decidable -- target ownership under the froze…",
+      "statement_sha256": "2899174eed043765b122f47dc146ceab7480fe8165c3cb2bcf5c9decf11f4f17"
+    },
+    {
+      "at": "2026-12-05T12:59:33.477Z",
+      "exit_code": 0,
+      "label": "lane-a-install-033_runtime_consume_inverse.sql",
+      "outcome": "ok",
+      "statement_preview": "-- v26 W4 spike-only inverse-consumption primitive. This is not a complete -- RetirementTx: it implements the frozen seal/selector/ownership/local-inverse -- boundary shape needed by the W4 evidence matrix and deliberately does not -- clos…",
+      "statement_sha256": "233dbbfb405c7c00c6337d94bda0b7da8b019a24fb0756865c4913e59f2ca88f"
+    },
+    {
+      "at": "2026-12-05T12:59:33.478Z",
+      "exit_code": 0,
+      "label": "lane-a-install-040_fixture_control.sql",
+      "outcome": "ok",
+      "statement_preview": "-- v26 W4 spike-only fixture/corruption control functions. These are not -- runtime entrypoints. The closed set is exactly the fixture_signatures map in -- the coordinator manifest; EXECUTE is granted only to w4_fixture in -- 050_grants.sq…",
+      "statement_sha256": "3af15cbb3d020f3e27520f8c0f3cbc23411d9ba2b8ca259d691358079b06e83e"
+    },
+    {
+      "at": "2026-12-05T12:59:33.479Z",
+      "exit_code": 0,
+      "label": "lane-a-install-050_grants.sql",
+      "outcome": "ok",
+      "statement_preview": "-- v26 W4 spike-only positive grant closure. Every function file explicitly -- revokes the PostgreSQL default PUBLIC EXECUTE grant immediately after -- creation; this file adds only the frozen role-specific positive grants. -- Leaf writers…",
+      "statement_sha256": "1ac8397a12ced485a7c849bfbc2d1a7edc0adfd4e853c6203aa3fa01a964ea1a"
+    }
+  ]
+}

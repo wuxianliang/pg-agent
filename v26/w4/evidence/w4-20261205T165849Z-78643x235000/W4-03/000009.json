@@ -1,0 +1,1699 @@
+{
+  "attempt_kind": "valid",
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持 P3/v26 W4 在 spike schema、PostgreSQL 18.4、命名角色与显式调度下的 pass/fail/not-applicable/missing 判断；证据等级为闸门级，执行状态为实际状态，未覆盖项逐项列举；对应总计划 §6 条目 4（组合面/锁/写面停止条件）已核对；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "case_id": "W4-03",
+  "catalog_observation": {
+    "absent_approved_write_surfaces": [],
+    "uncovered_write_surfaces": [],
+    "write_surfaces": []
+  },
+  "cells": [
+    {
+      "cell_id": "inverse_construct_outcome_exact",
+      "expected": "construct outcome sequence exactly matched contract expectation",
+      "obligation_class": "contract_required",
+      "observed": {
+        "call_names": [
+          "identity",
+          "fence",
+          "ownership",
+          "nonpending"
+        ],
+        "observed_outcomes": {
+          "fence": "COMP_INTENT_REJECT",
+          "identity": "COMP_INTENT_REJECT",
+          "nonpending": "COMP_INTENT_REJECT",
+          "ownership": "COMP_INTENT_REJECT"
+        }
+      },
+      "reason": "real SQL entrypoint execution",
+      "state": "pass"
+    },
+    {
+      "cell_id": "inverse_construct_write_set_exact",
+      "expected": "committed table×operation write set exactly equals frozen outcome write set",
+      "obligation_class": "contract_required",
+      "observed": {
+        "analysis_names": [
+          "identity",
+          "fence",
+          "ownership",
+          "nonpending"
+        ],
+        "primary_comparison": {
+          "exact": true,
+          "expected": {
+            "first_seal_in_transaction": false,
+            "outcome": "COMP_INTENT_REJECT",
+            "rows": [],
+            "zero_delta": true
+          },
+          "missing": [],
+          "observed": [],
+          "outcome": "COMP_INTENT_REJECT",
+          "unexpected": [],
+          "zero_delta_expected": true,
+          "zero_delta_observed": true
+        }
+      },
+      "reason": "post-commit row-level projection diff classified by primary key",
+      "state": "pass"
+    },
+    {
+      "cell_id": "inverse_construct_semantic_exact",
+      "expected": "construct-specific semantic predicates held",
+      "obligation_class": "contract_required",
+      "observed": {
+        "episode_remained_unsealed_after_validation_rejects": true
+      },
+      "reason": "scenario-specific semantic validation",
+      "state": "pass"
+    }
+  ],
+  "construct": "compensation_reject_identity_fence_ownership",
+  "construct_result": {
+    "analysis_names": [
+      "identity",
+      "fence",
+      "ownership",
+      "nonpending"
+    ],
+    "call_names": [
+      "identity",
+      "fence",
+      "ownership",
+      "nonpending"
+    ],
+    "details": {
+      "episode_remained_unsealed_after_validation_rejects": true
+    },
+    "executed": true,
+    "outcome_exact": true,
+    "passed": true,
+    "semantic_exact": true,
+    "unexpected_rows": [],
+    "unexplained_committed_rows": [],
+    "write_set_exact": true
+  },
+  "environment": {
+    "arch": "arm64",
+    "os": "Darwin",
+    "postgres_version": "PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+    "server_version_num": "180004"
+  },
+  "execution_observed": true,
+  "fixture": {
+    "construct": "compensation_reject_identity_fence_ownership",
+    "episode_id": "w4-inv-comp-reject",
+    "fiber_id": "w4-smoke-fiber",
+    "fixture_ids": [],
+    "manifest_sha256": "af81699e50022b454d103ac50970dac7ed9eac515af96d108c4137eb47bb6fe5",
+    "scenario": "compensation_reject_identity_fence_ownership",
+    "spike_only": true
+  },
+  "inverse_observation": {
+    "failure": null,
+    "identity_comparisons": [
+      {
+        "json": {
+          "diagnostic": {
+            "expected_descriptor_digest": "ca2ac75b289e4f7bed26c3e877a2f9517a2200f19f00a66ef902bbd27bd00c45",
+            "expected_input_hash": "62bb9de52325bd1cbf339369411c2bed51991153a1fd119d4779e826d3b1a619",
+            "presented_descriptor_digest": "ca2ac75b289e4f7bed26c3e877a2f9517a2200f19f00a66ef902bbd27bd00c45",
+            "presented_input_hash": "wrong-comp-input",
+            "reason": "inverse input_hash/descriptor identity mismatch"
+          },
+          "inverse_seq": "10",
+          "observed_episode_version": "2",
+          "outcome": "COMP_INTENT_REJECT",
+          "receipt_id": null,
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "seal": {
+            "acquire_scan_count": 0,
+            "active_acquire_count": 0,
+            "active_compensation_count": 0,
+            "already_sealed": false,
+            "blocking_acquire_ids": [],
+            "blocking_compensation_ids": [],
+            "compensation_scan_count": 0,
+            "defer": false,
+            "scan_performed": true,
+            "scan_short_circuited": false,
+            "sealable": true,
+            "sealed_in_this_tx": false,
+            "unknown_or_unclassified_ids": {
+              "acquire": [],
+              "compensation": []
+            }
+          },
+          "write_summary": {
+            "zero_delta": true
+          }
+        },
+        "outcome": "COMP_INTENT_REJECT"
+      },
+      {
+        "json": {
+          "diagnostic": {
+            "max_existing_fencing_token": "100",
+            "presented_fencing_token": "1",
+            "reason": "stale compensation fencing token"
+          },
+          "inverse_seq": "10",
+          "observed_episode_version": "2",
+          "outcome": "COMP_INTENT_REJECT",
+          "receipt_id": null,
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "seal": {
+            "acquire_scan_count": 0,
+            "active_acquire_count": 0,
+            "active_compensation_count": 0,
+            "already_sealed": false,
+            "blocking_acquire_ids": [],
+            "blocking_compensation_ids": [],
+            "compensation_scan_count": 1,
+            "defer": false,
+            "scan_performed": true,
+            "scan_short_circuited": false,
+            "sealable": true,
+            "sealed_in_this_tx": false,
+            "unknown_or_unclassified_ids": {
+              "acquire": [],
+              "compensation": []
+            }
+          },
+          "write_summary": {
+            "zero_delta": true
+          }
+        },
+        "outcome": "COMP_INTENT_REJECT"
+      },
+      {
+        "json": {
+          "diagnostic": {
+            "expected_observed_domain": "w4-inverse-domain",
+            "expected_owner_effect_id": "w4-inv-comp-reject-effect-1",
+            "expected_owner_effect_version": "1",
+            "observed_domain": "w4-inverse-domain",
+            "observed_owner_effect_id": "wrong-owner",
+            "observed_owner_effect_version": "1",
+            "reason": "target ownership mismatch",
+            "target_key": "w4-inv-comp-reject-target-1"
+          },
+          "inverse_seq": "10",
+          "observed_episode_version": "2",
+          "outcome": "COMP_INTENT_REJECT",
+          "receipt_id": null,
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "seal": {
+            "acquire_scan_count": 0,
+            "active_acquire_count": 0,
+            "active_compensation_count": 0,
+            "already_sealed": false,
+            "blocking_acquire_ids": [],
+            "blocking_compensation_ids": [],
+            "compensation_scan_count": 1,
+            "defer": false,
+            "scan_performed": true,
+            "scan_short_circuited": false,
+            "sealable": true,
+            "sealed_in_this_tx": false,
+            "unknown_or_unclassified_ids": {
+              "acquire": [],
+              "compensation": []
+            }
+          },
+          "write_summary": {
+            "zero_delta": true
+          }
+        },
+        "outcome": "COMP_INTENT_REJECT"
+      },
+      {
+        "json": {
+          "diagnostic": {
+            "reason": "inverse row is not pending",
+            "status": "consumed"
+          },
+          "inverse_seq": "10",
+          "observed_episode_version": "2",
+          "outcome": "COMP_INTENT_REJECT",
+          "receipt_id": null,
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "seal": {
+            "acquire_scan_count": 0,
+            "active_acquire_count": 0,
+            "active_compensation_count": 0,
+            "already_sealed": false,
+            "blocking_acquire_ids": [],
+            "blocking_compensation_ids": [],
+            "compensation_scan_count": 1,
+            "defer": false,
+            "scan_performed": true,
+            "scan_short_circuited": false,
+            "sealable": true,
+            "sealed_in_this_tx": false,
+            "unknown_or_unclassified_ids": {
+              "acquire": [],
+              "compensation": []
+            }
+          },
+          "write_summary": {
+            "zero_delta": true
+          }
+        },
+        "outcome": "COMP_INTENT_REJECT"
+      }
+    ],
+    "positional_prefix": {},
+    "seal": {
+      "acquire_scan_count": 0,
+      "active_acquire_count": 0,
+      "active_compensation_count": 0,
+      "already_sealed": false,
+      "blocking_acquire_ids": [],
+      "blocking_compensation_ids": [],
+      "compensation_scan_count": 0,
+      "defer": false,
+      "scan_performed": true,
+      "scan_short_circuited": false,
+      "sealable": true,
+      "sealed_in_this_tx": false,
+      "unknown_or_unclassified_ids": {
+        "acquire": [],
+        "compensation": []
+      }
+    },
+    "selection": {
+      "construct": "compensation_reject_identity_fence_ownership",
+      "scenario": "compensation_reject_identity_fence_ownership"
+    },
+    "seq_desc_roster": [
+      {
+        "before_owner_effect_id": "none",
+        "before_owner_effect_version": "0",
+        "before_state": {
+          "value": "before-1"
+        },
+        "consumed_receipt_id": null,
+        "descriptor_digest": "ca2ac75b289e4f7bed26c3e877a2f9517a2200f19f00a66ef902bbd27bd00c45",
+        "descriptor_version": "1",
+        "diagnostic": {},
+        "effect_id": "w4-inv-comp-reject-effect-1",
+        "effect_version": "1",
+        "episode_id": "w4-inv-comp-reject",
+        "failure_code": null,
+        "fiber_id": "w4-smoke-fiber",
+        "input_hash": "62bb9de52325bd1cbf339369411c2bed51991153a1fd119d4779e826d3b1a619",
+        "inverse_kind": "restore_before_state",
+        "observed_domain": "w4-inverse-domain",
+        "seq": "10",
+        "status": "pending",
+        "target_key": "w4-inv-comp-reject-target-1"
+      }
+    ]
+  },
+  "inverse_scenario": {
+    "analyses": {
+      "fence": {
+        "exact": true,
+        "observed_write_rows": [],
+        "operation_classification": {},
+        "row_level_delta": {
+          "acquire_intent": {
+            "added": [],
+            "after_count": 4,
+            "before_count": 4,
+            "removed": []
+          },
+          "compensation_intent": {
+            "added": [],
+            "after_count": 4,
+            "before_count": 4,
+            "removed": []
+          },
+          "cordis_authority": {
+            "added": [],
+            "after_count": 1,
+            "before_count": 1,
+            "removed": []
+          },
+          "effect_journal": {
+            "added": [],
+            "after_count": 10,
+            "before_count": 10,
+            "removed": []
+          },
+          "effect_target": {
+            "added": [],
+            "after_count": 10,
+            "before_count": 10,
+            "removed": []
+          },
+          "episode": {
+            "added": [],
+            "after_count": 8,
+            "before_count": 8,
+            "removed": []
+          },
+          "fiber_registry": {
+            "added": [],
+            "after_count": 1,
+            "before_count": 1,
+            "removed": []
+          },
+          "inverse_ledger": {
+            "added": [],
+            "after_count": 10,
+            "before_count": 10,
+            "removed": []
+          },
+          "lifecycle_progress": {
+            "added": [],
+            "after_count": 22,
+            "before_count": 22,
+            "removed": []
+          },
+          "receipt_journal": {
+            "added": [],
+            "after_count": 29,
+            "before_count": 29,
+            "removed": []
+          }
+        },
+        "unexplained_committed_rows": [],
+        "write_set_comparison": {
+          "exact": true,
+          "expected": {
+            "first_seal_in_transaction": false,
+            "outcome": "COMP_INTENT_REJECT",
+            "rows": [],
+            "zero_delta": true
+          },
+          "missing": [],
+          "observed": [],
+          "outcome": "COMP_INTENT_REJECT",
+          "unexpected": [],
+          "zero_delta_expected": true,
+          "zero_delta_observed": true
+        }
+      },
+      "identity": {
+        "exact": true,
+        "observed_write_rows": [],
+        "operation_classification": {},
+        "row_level_delta": {
+          "acquire_intent": {
+            "added": [],
+            "after_count": 4,
+            "before_count": 4,
+            "removed": []
+          },
+          "compensation_intent": {
+            "added": [],
+            "after_count": 3,
+            "before_count": 3,
+            "removed": []
+          },
+          "cordis_authority": {
+            "added": [],
+            "after_count": 1,
+            "before_count": 1,
+            "removed": []
+          },
+          "effect_journal": {
+            "added": [],
+            "after_count": 10,
+            "before_count": 10,
+            "removed": []
+          },
+          "effect_target": {
+            "added": [],
+            "after_count": 10,
+            "before_count": 10,
+            "removed": []
+          },
+          "episode": {
+            "added": [],
+            "after_count": 8,
+            "before_count": 8,
+            "removed": []
+          },
+          "fiber_registry": {
+            "added": [],
+            "after_count": 1,
+            "before_count": 1,
+            "removed": []
+          },
+          "inverse_ledger": {
+            "added": [],
+            "after_count": 10,
+            "before_count": 10,
+            "removed": []
+          },
+          "lifecycle_progress": {
+            "added": [],
+            "after_count": 22,
+            "before_count": 22,
+            "removed": []
+          },
+          "receipt_journal": {
+            "added": [],
+            "after_count": 29,
+            "before_count": 29,
+            "removed": []
+          }
+        },
+        "unexplained_committed_rows": [],
+        "write_set_comparison": {
+          "exact": true,
+          "expected": {
+            "first_seal_in_transaction": false,
+            "outcome": "COMP_INTENT_REJECT",
+            "rows": [],
+            "zero_delta": true
+          },
+          "missing": [],
+          "observed": [],
+          "outcome": "COMP_INTENT_REJECT",
+          "unexpected": [],
+          "zero_delta_expected": true,
+          "zero_delta_observed": true
+        }
+      },
+      "nonpending": {
+        "exact": true,
+        "observed_write_rows": [],
+        "operation_classification": {},
+        "row_level_delta": {
+          "acquire_intent": {
+            "added": [],
+            "after_count": 4,
+            "before_count": 4,
+            "removed": []
+          },
+          "compensation_intent": {
+            "added": [],
+            "after_count": 4,
+            "before_count": 4,
+            "removed": []
+          },
+          "cordis_authority": {
+            "added": [],
+            "after_count": 1,
+            "before_count": 1,
+            "removed": []
+          },
+          "effect_journal": {
+            "added": [],
+            "after_count": 10,
+            "before_count": 10,
+            "removed": []
+          },
+          "effect_target": {
+            "added": [],
+            "after_count": 10,
+            "before_count": 10,
+            "removed": []
+          },
+          "episode": {
+            "added": [],
+            "after_count": 8,
+            "before_count": 8,
+            "removed": []
+          },
+          "fiber_registry": {
+            "added": [],
+            "after_count": 1,
+            "before_count": 1,
+            "removed": []
+          },
+          "inverse_ledger": {
+            "added": [],
+            "after_count": 10,
+            "before_count": 10,
+            "removed": []
+          },
+          "lifecycle_progress": {
+            "added": [],
+            "after_count": 22,
+            "before_count": 22,
+            "removed": []
+          },
+          "receipt_journal": {
+            "added": [],
+            "after_count": 29,
+            "before_count": 29,
+            "removed": []
+          }
+        },
+        "unexplained_committed_rows": [],
+        "write_set_comparison": {
+          "exact": true,
+          "expected": {
+            "first_seal_in_transaction": false,
+            "outcome": "COMP_INTENT_REJECT",
+            "rows": [],
+            "zero_delta": true
+          },
+          "missing": [],
+          "observed": [],
+          "outcome": "COMP_INTENT_REJECT",
+          "unexpected": [],
+          "zero_delta_expected": true,
+          "zero_delta_observed": true
+        }
+      },
+      "ownership": {
+        "exact": true,
+        "observed_write_rows": [],
+        "operation_classification": {},
+        "row_level_delta": {
+          "acquire_intent": {
+            "added": [],
+            "after_count": 4,
+            "before_count": 4,
+            "removed": []
+          },
+          "compensation_intent": {
+            "added": [],
+            "after_count": 4,
+            "before_count": 4,
+            "removed": []
+          },
+          "cordis_authority": {
+            "added": [],
+            "after_count": 1,
+            "before_count": 1,
+            "removed": []
+          },
+          "effect_journal": {
+            "added": [],
+            "after_count": 10,
+            "before_count": 10,
+            "removed": []
+          },
+          "effect_target": {
+            "added": [],
+            "after_count": 10,
+            "before_count": 10,
+            "removed": []
+          },
+          "episode": {
+            "added": [],
+            "after_count": 8,
+            "before_count": 8,
+            "removed": []
+          },
+          "fiber_registry": {
+            "added": [],
+            "after_count": 1,
+            "before_count": 1,
+            "removed": []
+          },
+          "inverse_ledger": {
+            "added": [],
+            "after_count": 10,
+            "before_count": 10,
+            "removed": []
+          },
+          "lifecycle_progress": {
+            "added": [],
+            "after_count": 22,
+            "before_count": 22,
+            "removed": []
+          },
+          "receipt_journal": {
+            "added": [],
+            "after_count": 29,
+            "before_count": 29,
+            "removed": []
+          }
+        },
+        "unexplained_committed_rows": [],
+        "write_set_comparison": {
+          "exact": true,
+          "expected": {
+            "first_seal_in_transaction": false,
+            "outcome": "COMP_INTENT_REJECT",
+            "rows": [],
+            "zero_delta": true
+          },
+          "missing": [],
+          "observed": [],
+          "outcome": "COMP_INTENT_REJECT",
+          "unexpected": [],
+          "zero_delta_expected": true,
+          "zero_delta_observed": true
+        }
+      }
+    },
+    "calls": {
+      "fence": {
+        "begin_ok": true,
+        "call_error_preview": "",
+        "call_ok": true,
+        "call_sqlstate": "",
+        "end_ok": true,
+        "function": "w4spike.w4ep_compensation_intent_planned",
+        "json": {
+          "diagnostic": {
+            "max_existing_fencing_token": "100",
+            "presented_fencing_token": "1",
+            "reason": "stale compensation fencing token"
+          },
+          "inverse_seq": "10",
+          "observed_episode_version": "2",
+          "outcome": "COMP_INTENT_REJECT",
+          "receipt_id": null,
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "seal": {
+            "acquire_scan_count": 0,
+            "active_acquire_count": 0,
+            "active_compensation_count": 0,
+            "already_sealed": false,
+            "blocking_acquire_ids": [],
+            "blocking_compensation_ids": [],
+            "compensation_scan_count": 1,
+            "defer": false,
+            "scan_performed": true,
+            "scan_short_circuited": false,
+            "sealable": true,
+            "sealed_in_this_tx": false,
+            "unknown_or_unclassified_ids": {
+              "acquire": [],
+              "compensation": []
+            }
+          },
+          "write_summary": {
+            "zero_delta": true
+          }
+        },
+        "label": "fence",
+        "outcome": "COMP_INTENT_REJECT",
+        "transaction_end": "COMMIT",
+        "transaction_status_after": "PQTRANS_IDLE"
+      },
+      "identity": {
+        "begin_ok": true,
+        "call_error_preview": "",
+        "call_ok": true,
+        "call_sqlstate": "",
+        "end_ok": true,
+        "function": "w4spike.w4ep_compensation_intent_planned",
+        "json": {
+          "diagnostic": {
+            "expected_descriptor_digest": "ca2ac75b289e4f7bed26c3e877a2f9517a2200f19f00a66ef902bbd27bd00c45",
+            "expected_input_hash": "62bb9de52325bd1cbf339369411c2bed51991153a1fd119d4779e826d3b1a619",
+            "presented_descriptor_digest": "ca2ac75b289e4f7bed26c3e877a2f9517a2200f19f00a66ef902bbd27bd00c45",
+            "presented_input_hash": "wrong-comp-input",
+            "reason": "inverse input_hash/descriptor identity mismatch"
+          },
+          "inverse_seq": "10",
+          "observed_episode_version": "2",
+          "outcome": "COMP_INTENT_REJECT",
+          "receipt_id": null,
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "seal": {
+            "acquire_scan_count": 0,
+            "active_acquire_count": 0,
+            "active_compensation_count": 0,
+            "already_sealed": false,
+            "blocking_acquire_ids": [],
+            "blocking_compensation_ids": [],
+            "compensation_scan_count": 0,
+            "defer": false,
+            "scan_performed": true,
+            "scan_short_circuited": false,
+            "sealable": true,
+            "sealed_in_this_tx": false,
+            "unknown_or_unclassified_ids": {
+              "acquire": [],
+              "compensation": []
+            }
+          },
+          "write_summary": {
+            "zero_delta": true
+          }
+        },
+        "label": "identity",
+        "outcome": "COMP_INTENT_REJECT",
+        "transaction_end": "COMMIT",
+        "transaction_status_after": "PQTRANS_IDLE"
+      },
+      "nonpending": {
+        "begin_ok": true,
+        "call_error_preview": "",
+        "call_ok": true,
+        "call_sqlstate": "",
+        "end_ok": true,
+        "function": "w4spike.w4ep_compensation_intent_planned",
+        "json": {
+          "diagnostic": {
+            "reason": "inverse row is not pending",
+            "status": "consumed"
+          },
+          "inverse_seq": "10",
+          "observed_episode_version": "2",
+          "outcome": "COMP_INTENT_REJECT",
+          "receipt_id": null,
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "seal": {
+            "acquire_scan_count": 0,
+            "active_acquire_count": 0,
+            "active_compensation_count": 0,
+            "already_sealed": false,
+            "blocking_acquire_ids": [],
+            "blocking_compensation_ids": [],
+            "compensation_scan_count": 1,
+            "defer": false,
+            "scan_performed": true,
+            "scan_short_circuited": false,
+            "sealable": true,
+            "sealed_in_this_tx": false,
+            "unknown_or_unclassified_ids": {
+              "acquire": [],
+              "compensation": []
+            }
+          },
+          "write_summary": {
+            "zero_delta": true
+          }
+        },
+        "label": "nonpending",
+        "outcome": "COMP_INTENT_REJECT",
+        "transaction_end": "COMMIT",
+        "transaction_status_after": "PQTRANS_IDLE"
+      },
+      "ownership": {
+        "begin_ok": true,
+        "call_error_preview": "",
+        "call_ok": true,
+        "call_sqlstate": "",
+        "end_ok": true,
+        "function": "w4spike.w4ep_compensation_intent_planned",
+        "json": {
+          "diagnostic": {
+            "expected_observed_domain": "w4-inverse-domain",
+            "expected_owner_effect_id": "w4-inv-comp-reject-effect-1",
+            "expected_owner_effect_version": "1",
+            "observed_domain": "w4-inverse-domain",
+            "observed_owner_effect_id": "wrong-owner",
+            "observed_owner_effect_version": "1",
+            "reason": "target ownership mismatch",
+            "target_key": "w4-inv-comp-reject-target-1"
+          },
+          "inverse_seq": "10",
+          "observed_episode_version": "2",
+          "outcome": "COMP_INTENT_REJECT",
+          "receipt_id": null,
+          "role_evidence": {
+            "current_user": "w4_catalog_owner",
+            "session_user": "w4_owner",
+            "transaction_isolation": "read committed"
+          },
+          "seal": {
+            "acquire_scan_count": 0,
+            "active_acquire_count": 0,
+            "active_compensation_count": 0,
+            "already_sealed": false,
+            "blocking_acquire_ids": [],
+            "blocking_compensation_ids": [],
+            "compensation_scan_count": 1,
+            "defer": false,
+            "scan_performed": true,
+            "scan_short_circuited": false,
+            "sealable": true,
+            "sealed_in_this_tx": false,
+            "unknown_or_unclassified_ids": {
+              "acquire": [],
+              "compensation": []
+            }
+          },
+          "write_summary": {
+            "zero_delta": true
+          }
+        },
+        "label": "ownership",
+        "outcome": "COMP_INTENT_REJECT",
+        "transaction_end": "COMMIT",
+        "transaction_status_after": "PQTRANS_IDLE"
+      }
+    },
+    "construct_results": {
+      "compensation_reject_identity_fence_ownership": {
+        "analysis_names": [
+          "identity",
+          "fence",
+          "ownership",
+          "nonpending"
+        ],
+        "call_names": [
+          "identity",
+          "fence",
+          "ownership",
+          "nonpending"
+        ],
+        "details": {
+          "episode_remained_unsealed_after_validation_rejects": true
+        },
+        "executed": true,
+        "outcome_exact": true,
+        "passed": true,
+        "semantic_exact": true,
+        "unexpected_rows": [],
+        "unexplained_committed_rows": [],
+        "write_set_exact": true
+      }
+    },
+    "fixture_steps": [
+      {
+        "error_preview": "",
+        "json": {
+          "diagnostic": {
+            "attempt": "1",
+            "compensation_status": "settled",
+            "execution_id": "w4-comp-existing-high",
+            "inverse_seq": "10"
+          },
+          "operation": "write_compensation_intent",
+          "outcome": "fixture_control_success",
+          "write_summary": {
+            "compensation_intent_upserted": 1
+          }
+        },
+        "label": "fixture-existing-high-fence",
+        "ok": true,
+        "outcome": "fixture_control_success",
+        "sqlstate": ""
+      },
+      {
+        "error_preview": "",
+        "json": {
+          "diagnostic": {
+            "owner_effect_id": "wrong-owner",
+            "owner_effect_version": "1",
+            "target_key": "w4-inv-comp-reject-target-1",
+            "target_version": "99"
+          },
+          "operation": "write_effect_target",
+          "outcome": "fixture_control_success",
+          "write_summary": {
+            "effect_target_upserted": 1
+          }
+        },
+        "label": "fixture-comp-ownership-mismatch",
+        "ok": true,
+        "outcome": "fixture_control_success",
+        "sqlstate": ""
+      },
+      {
+        "error_preview": "",
+        "json": {
+          "diagnostic": {
+            "episode_id": "w4-inv-comp-reject",
+            "fiber_id": "w4-smoke-fiber",
+            "row_count": "1",
+            "seq": "10",
+            "status": "consumed"
+          },
+          "operation": "update_inverse_status",
+          "outcome": "fixture_control_success",
+          "write_summary": {
+            "inverse_ledger_updated": 1
+          }
+        },
+        "label": "fixture-comp-nonpending",
+        "ok": true,
+        "outcome": "fixture_control_success",
+        "sqlstate": ""
+      }
+    ],
+    "passed": true,
+    "setup": {
+      "effects": [
+        {
+          "after_state": {
+            "value": "after-1"
+          },
+          "before_owner_effect_id": "none",
+          "before_owner_effect_version": "0",
+          "before_state": {
+            "value": "before-1"
+          },
+          "descriptor_digest": "ca2ac75b289e4f7bed26c3e877a2f9517a2200f19f00a66ef902bbd27bd00c45",
+          "descriptor_version": "1",
+          "effect_id": "w4-inv-comp-reject-effect-1",
+          "effect_version": "1",
+          "episode_id": "w4-inv-comp-reject",
+          "fiber_id": "w4-smoke-fiber",
+          "input_hash": "62bb9de52325bd1cbf339369411c2bed51991153a1fd119d4779e826d3b1a619",
+          "inverse_kind": "restore_before_state",
+          "observed_domain": "w4-inverse-domain",
+          "program_order": 1,
+          "target_key": "w4-inv-comp-reject-target-1"
+        }
+      ],
+      "inverse_rows": [
+        {
+          "before_owner_effect_id": "none",
+          "before_owner_effect_version": "0",
+          "before_state": {
+            "value": "before-1"
+          },
+          "consumed_receipt_id": null,
+          "descriptor_digest": "ca2ac75b289e4f7bed26c3e877a2f9517a2200f19f00a66ef902bbd27bd00c45",
+          "descriptor_version": "1",
+          "diagnostic": {},
+          "effect_id": "w4-inv-comp-reject-effect-1",
+          "effect_version": "1",
+          "episode_id": "w4-inv-comp-reject",
+          "failure_code": null,
+          "fiber_id": "w4-smoke-fiber",
+          "input_hash": "62bb9de52325bd1cbf339369411c2bed51991153a1fd119d4779e826d3b1a619",
+          "inverse_kind": "restore_before_state",
+          "observed_domain": "w4-inverse-domain",
+          "seq": "10",
+          "status": "pending",
+          "target_key": "w4-inv-comp-reject-target-1"
+        }
+      ],
+      "steps": [
+        {
+          "begin_ok": true,
+          "call_error_preview": "",
+          "call_ok": true,
+          "call_sqlstate": "",
+          "end_ok": true,
+          "function": "w4spike.w4ep_begin_episode",
+          "json": {
+            "decision_facts": {
+              "committed_view_digest": "9b32bdaf84bbf63a12a2e6848617617ff276397fdd168cf9bb1d63e38d5ce239",
+              "episode_id": "w4-inv-comp-reject",
+              "fiber_id": "w4-smoke-fiber",
+              "post_lock_target_version": "2"
+            },
+            "diagnostic": {},
+            "observed_episode_version": "1",
+            "operation": "begin_episode",
+            "outcome": "lifecycle_control_success",
+            "receipt_id": "w4spike:begin-episode:w4-smoke-fiber:w4-inv-comp-reject",
+            "role_evidence": {
+              "current_user": "w4_catalog_owner",
+              "session_user": "w4_owner",
+              "transaction_isolation": "read committed"
+            },
+            "write_summary": {
+              "episode_inserted": 1,
+              "lifecycle_progress_inserted": 1,
+              "receipt_journal_inserted": 1
+            }
+          },
+          "label": "begin-w4-inv-comp-reject",
+          "outcome": "lifecycle_control_success",
+          "transaction_end": "COMMIT",
+          "transaction_status_after": "PQTRANS_IDLE"
+        },
+        {
+          "begin_ok": true,
+          "call_error_preview": "",
+          "call_ok": true,
+          "call_sqlstate": "",
+          "end_ok": true,
+          "function": "w4spike.w4ep_invoke_inverse_write",
+          "json": {
+            "decision_facts": {
+              "episode_id": "w4-inv-comp-reject",
+              "fiber_id": "w4-smoke-fiber",
+              "program_order_seqs": [
+                "10"
+              ],
+              "seq_allocation_after_canonical_key_locks": true,
+              "target_keys_ascending": [
+                "w4-inv-comp-reject-target-1"
+              ]
+            },
+            "diagnostic": {
+              "nontransactional_sequence_effects": "sequence allocation is not proof of committed inverse rows"
+            },
+            "observed_episode_version": "1",
+            "operation": "invoke_inverse_write",
+            "outcome": "forward_success",
+            "receipt_id": "w4spike:forward:w4-smoke-fiber:w4-inv-comp-reject:10-10",
+            "role_evidence": {
+              "current_user": "w4_catalog_owner",
+              "session_user": "w4_owner",
+              "transaction_isolation": "read committed"
+            },
+            "write_summary": {
+              "effect_journal_inserted": 1,
+              "effect_target_inserted": 1,
+              "effect_target_updated": 0,
+              "inverse_ledger_inserted": 1,
+              "lifecycle_progress_inserted": 0,
+              "receipt_journal_inserted": 1
+            }
+          },
+          "label": "forward-w4-inv-comp-reject",
+          "outcome": "forward_success",
+          "transaction_end": "COMMIT",
+          "transaction_status_after": "PQTRANS_IDLE"
+        },
+        {
+          "begin_ok": true,
+          "call_error_preview": "",
+          "call_ok": true,
+          "call_sqlstate": "",
+          "end_ok": true,
+          "function": "w4spike.w4ep_transition_unloading",
+          "json": {
+            "decision_facts": {
+              "episode_id": "w4-inv-comp-reject",
+              "fiber_id": "w4-smoke-fiber",
+              "new_episode_version": "2",
+              "post_lock_episode_version": "1",
+              "post_lock_lifecycle_state": "Active",
+              "row_count": "1"
+            },
+            "diagnostic": {},
+            "observed_episode_version": "2",
+            "operation": "transition_unloading",
+            "outcome": "lifecycle_control_success",
+            "receipt_id": "w4spike:transition-unloading:w4-smoke-fiber:w4-inv-comp-reject:2",
+            "role_evidence": {
+              "current_user": "w4_catalog_owner",
+              "session_user": "w4_owner",
+              "transaction_isolation": "read committed"
+            },
+            "write_summary": {
+              "episode_updated": 1,
+              "lifecycle_progress_inserted": 1,
+              "receipt_journal_inserted": 1
+            }
+          },
+          "label": "unload-w4-inv-comp-reject",
+          "outcome": "lifecycle_control_success",
+          "transaction_end": "COMMIT",
+          "transaction_status_after": "PQTRANS_IDLE"
+        }
+      ]
+    }
+  },
+  "iteration": 0,
+  "lock_observation": {
+    "actors": [],
+    "blocking_pids_samples": [],
+    "holder_outcome": null,
+    "pg_locks_samples": [],
+    "tuple_coordinates": [],
+    "wait_edges": []
+  },
+  "ordinary_observation": {
+    "auditor_projection_digest": "",
+    "observer_projection": {}
+  },
+  "pg_deltas": {
+    "expected": [],
+    "unexpected": [],
+    "unexplained_committed_rows": []
+  },
+  "roles": {
+    "actor": "owner",
+    "current_user": "w4_owner",
+    "session_user": "w4_owner"
+  },
+  "run_id": "w4-20261205T165849Z-78643x235000",
+  "scaffold_missing_only": false,
+  "scenario_name": "compensation_reject_identity_fence_ownership",
+  "schema_version": "w4-evidence-v1",
+  "shared_scenario_execution": false,
+  "transaction_observation": {
+    "before_after_projections": {
+      "fence": {
+        "acquire_intent": {
+          "added": [],
+          "after_count": 4,
+          "before_count": 4,
+          "removed": []
+        },
+        "compensation_intent": {
+          "added": [],
+          "after_count": 4,
+          "before_count": 4,
+          "removed": []
+        },
+        "cordis_authority": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "effect_journal": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "effect_target": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "episode": {
+          "added": [],
+          "after_count": 8,
+          "before_count": 8,
+          "removed": []
+        },
+        "fiber_registry": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "inverse_ledger": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "lifecycle_progress": {
+          "added": [],
+          "after_count": 22,
+          "before_count": 22,
+          "removed": []
+        },
+        "receipt_journal": {
+          "added": [],
+          "after_count": 29,
+          "before_count": 29,
+          "removed": []
+        }
+      },
+      "identity": {
+        "acquire_intent": {
+          "added": [],
+          "after_count": 4,
+          "before_count": 4,
+          "removed": []
+        },
+        "compensation_intent": {
+          "added": [],
+          "after_count": 3,
+          "before_count": 3,
+          "removed": []
+        },
+        "cordis_authority": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "effect_journal": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "effect_target": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "episode": {
+          "added": [],
+          "after_count": 8,
+          "before_count": 8,
+          "removed": []
+        },
+        "fiber_registry": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "inverse_ledger": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "lifecycle_progress": {
+          "added": [],
+          "after_count": 22,
+          "before_count": 22,
+          "removed": []
+        },
+        "receipt_journal": {
+          "added": [],
+          "after_count": 29,
+          "before_count": 29,
+          "removed": []
+        }
+      },
+      "nonpending": {
+        "acquire_intent": {
+          "added": [],
+          "after_count": 4,
+          "before_count": 4,
+          "removed": []
+        },
+        "compensation_intent": {
+          "added": [],
+          "after_count": 4,
+          "before_count": 4,
+          "removed": []
+        },
+        "cordis_authority": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "effect_journal": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "effect_target": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "episode": {
+          "added": [],
+          "after_count": 8,
+          "before_count": 8,
+          "removed": []
+        },
+        "fiber_registry": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "inverse_ledger": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "lifecycle_progress": {
+          "added": [],
+          "after_count": 22,
+          "before_count": 22,
+          "removed": []
+        },
+        "receipt_journal": {
+          "added": [],
+          "after_count": 29,
+          "before_count": 29,
+          "removed": []
+        }
+      },
+      "ownership": {
+        "acquire_intent": {
+          "added": [],
+          "after_count": 4,
+          "before_count": 4,
+          "removed": []
+        },
+        "compensation_intent": {
+          "added": [],
+          "after_count": 4,
+          "before_count": 4,
+          "removed": []
+        },
+        "cordis_authority": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "effect_journal": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "effect_target": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "episode": {
+          "added": [],
+          "after_count": 8,
+          "before_count": 8,
+          "removed": []
+        },
+        "fiber_registry": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "inverse_ledger": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "lifecycle_progress": {
+          "added": [],
+          "after_count": 22,
+          "before_count": 22,
+          "removed": []
+        },
+        "receipt_journal": {
+          "added": [],
+          "after_count": 29,
+          "before_count": 29,
+          "removed": []
+        }
+      }
+    },
+    "begin_isolation": "read committed",
+    "commit_order": [],
+    "committed_deltas": {
+      "fence": {
+        "acquire_intent": {
+          "added": [],
+          "after_count": 4,
+          "before_count": 4,
+          "removed": []
+        },
+        "compensation_intent": {
+          "added": [],
+          "after_count": 4,
+          "before_count": 4,
+          "removed": []
+        },
+        "cordis_authority": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "effect_journal": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "effect_target": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "episode": {
+          "added": [],
+          "after_count": 8,
+          "before_count": 8,
+          "removed": []
+        },
+        "fiber_registry": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "inverse_ledger": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "lifecycle_progress": {
+          "added": [],
+          "after_count": 22,
+          "before_count": 22,
+          "removed": []
+        },
+        "receipt_journal": {
+          "added": [],
+          "after_count": 29,
+          "before_count": 29,
+          "removed": []
+        }
+      },
+      "identity": {
+        "acquire_intent": {
+          "added": [],
+          "after_count": 4,
+          "before_count": 4,
+          "removed": []
+        },
+        "compensation_intent": {
+          "added": [],
+          "after_count": 3,
+          "before_count": 3,
+          "removed": []
+        },
+        "cordis_authority": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "effect_journal": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "effect_target": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "episode": {
+          "added": [],
+          "after_count": 8,
+          "before_count": 8,
+          "removed": []
+        },
+        "fiber_registry": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "inverse_ledger": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "lifecycle_progress": {
+          "added": [],
+          "after_count": 22,
+          "before_count": 22,
+          "removed": []
+        },
+        "receipt_journal": {
+          "added": [],
+          "after_count": 29,
+          "before_count": 29,
+          "removed": []
+        }
+      },
+      "nonpending": {
+        "acquire_intent": {
+          "added": [],
+          "after_count": 4,
+          "before_count": 4,
+          "removed": []
+        },
+        "compensation_intent": {
+          "added": [],
+          "after_count": 4,
+          "before_count": 4,
+          "removed": []
+        },
+        "cordis_authority": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "effect_journal": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "effect_target": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "episode": {
+          "added": [],
+          "after_count": 8,
+          "before_count": 8,
+          "removed": []
+        },
+        "fiber_registry": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "inverse_ledger": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "lifecycle_progress": {
+          "added": [],
+          "after_count": 22,
+          "before_count": 22,
+          "removed": []
+        },
+        "receipt_journal": {
+          "added": [],
+          "after_count": 29,
+          "before_count": 29,
+          "removed": []
+        }
+      },
+      "ownership": {
+        "acquire_intent": {
+          "added": [],
+          "after_count": 4,
+          "before_count": 4,
+          "removed": []
+        },
+        "compensation_intent": {
+          "added": [],
+          "after_count": 4,
+          "before_count": 4,
+          "removed": []
+        },
+        "cordis_authority": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "effect_journal": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "effect_target": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "episode": {
+          "added": [],
+          "after_count": 8,
+          "before_count": 8,
+          "removed": []
+        },
+        "fiber_registry": {
+          "added": [],
+          "after_count": 1,
+          "before_count": 1,
+          "removed": []
+        },
+        "inverse_ledger": {
+          "added": [],
+          "after_count": 10,
+          "before_count": 10,
+          "removed": []
+        },
+        "lifecycle_progress": {
+          "added": [],
+          "after_count": 22,
+          "before_count": 22,
+          "removed": []
+        },
+        "receipt_journal": {
+          "added": [],
+          "after_count": 29,
+          "before_count": 29,
+          "removed": []
+        }
+      }
+    },
+    "nontransactional_sequence_effects": [],
+    "outcome_write_sets": {
+      "analysis_names": [
+        "identity",
+        "fence",
+        "ownership",
+        "nonpending"
+      ],
+      "expected_rows": [],
+      "unexpected_rows": []
+    },
+    "post_commit_observer": {
+      "operation_classification": {}
+    },
+    "returned_outcomes": [
+      {
+        "outcome": "COMP_INTENT_REJECT",
+        "sqlstate": "",
+        "step": "identity"
+      },
+      {
+        "outcome": "COMP_INTENT_REJECT",
+        "sqlstate": "",
+        "step": "fence"
+      },
+      {
+        "outcome": "COMP_INTENT_REJECT",
+        "sqlstate": "",
+        "step": "ownership"
+      },
+      {
+        "outcome": "COMP_INTENT_REJECT",
+        "sqlstate": "",
+        "step": "nonpending"
+      }
+    ]
+  }
+}

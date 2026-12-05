@@ -1,0 +1,77 @@
+{
+  "schema_version": "w4-fixture-catalog-v1",
+  "spike_only": true,
+  "not_v1_contract": true,
+  "seed_files": [
+    {
+      "path": "v26/w4/fixtures/seed_baseline.sql",
+      "load_after": "all v26/w4/sql files",
+      "shape": "healthy two-row seq DESC roster with numeric gap 30 then 20"
+    },
+    {
+      "path": "v26/w4/fixtures/seed_corruption_shapes.sql",
+      "load_after": "seed_baseline.sql",
+      "shape": "consumed below pending frontier and duplicate effect identity"
+    }
+  ],
+  "families": [
+    {
+      "fixture_id": "healthy_gap_roster",
+      "construction": "runtime forward write or seed_baseline.sql",
+      "expected_selector": "position 1 is seq 30; no numeric-contiguity reasoning",
+      "corruption_injector": null
+    },
+    {
+      "fixture_id": "active_acquisition_blocks_seal",
+      "construction": "healthy roster plus active acquire intent",
+      "corruption_injector": "w4spike.w4fx_write_acquire_intent",
+      "example_args": ["w4-defer-exec", 1, "fiber", "episode", "idem", "input", 1, "planned", {}],
+      "expected_consume_outcome": "DEFER_UNTIL_SEALED"
+    },
+    {
+      "fixture_id": "active_compensation_blocks_seal",
+      "construction": "healthy roster plus active compensation intent",
+      "corruption_injector": "w4spike.w4fx_write_compensation_intent",
+      "example_args": ["w4-comp-exec", 1, "fiber", "episode", 30, "idem", "input", 1, "planned", {}],
+      "expected_consume_outcome": "DEFER_UNTIL_SEALED"
+    },
+    {
+      "fixture_id": "consumed_below_pending",
+      "construction": "two-row roster; mark lower positional inverse consumed before head",
+      "corruption_injector": "w4spike.w4fx_update_inverse_status",
+      "example_args": ["fiber", "episode", 20, "consumed", null, {}, "fixture-consumed-receipt"],
+      "expected_consume_outcome": "CORRUPT_STOP"
+    },
+    {
+      "fixture_id": "duplicate_effect_identity",
+      "construction": "same effect_id/effect_version at two distinct seq values",
+      "corruption_injector": "w4spike.w4fx_write_inverse_row",
+      "expected_consume_outcome": "CORRUPT_STOP"
+    },
+    {
+      "fixture_id": "owner_effect_id_mismatch",
+      "construction": "overwrite target owner identity while preserving row existence",
+      "corruption_injector": "w4spike.w4fx_write_effect_target",
+      "expected_consume_outcome": "inverse_failed"
+    },
+    {
+      "fixture_id": "missing_target",
+      "construction": "delete the descriptor target before consumption",
+      "corruption_injector": "w4spike.w4fx_delete_effect_target",
+      "expected_consume_outcome": "inverse_failed"
+    },
+    {
+      "fixture_id": "duplicate_settlement_evidence",
+      "construction": "insert duplicate compensation receipt/progress evidence for the same inverse step key",
+      "corruption_injector": "w4spike.w4fx_write_receipt_row + w4spike.w4fx_write_progress_row",
+      "expected_consume_outcome": "CORRUPT_STOP"
+    },
+    {
+      "fixture_id": "lock_probe",
+      "construction": "transaction-scoped row-lock observation only",
+      "corruption_injector": "w4spike.w4probe_lock_row",
+      "row_kinds": ["authority", "fiber", "episode", "inverse", "target"],
+      "lock_modes": ["share", "update"]
+    }
+  ]
+}

@@ -1,0 +1,612 @@
+{
+  "attempt_kind": "valid",
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持 P3/v26 W4 在 spike schema、PostgreSQL 18.4、命名角色与显式调度下的 pass/fail/not-applicable/missing 判断；证据等级为闸门级，执行状态为实际状态，未覆盖项逐项列举；对应总计划 §6 条目 4（组合面/锁/写面停止条件）已核对；不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "case_id": "W4-01",
+  "catalog_observation": {
+    "absent_approved_write_surfaces": [],
+    "uncovered_write_surfaces": [],
+    "write_surfaces": []
+  },
+  "cells": [
+    {
+      "cell_id": "lane_a_sql_available",
+      "expected": "Lane A SQL installed",
+      "obligation_class": "spike_local",
+      "observed": {
+        "error": null,
+        "files": [
+          {
+            "error_preview": "",
+            "file": "000_load.sql",
+            "ok": true,
+            "sha256": "0088a4f4e52732ecb3a016e248ee97cb82cbccb8e712ea223ec0798380388d1f",
+            "skip_reason": "psql meta-command loader; Lane C executes the referenced numbered SQL files through libpq",
+            "skipped": true,
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 0.369,
+            "error_preview": "",
+            "file": "001_roles.sql",
+            "ok": true,
+            "sha256": "70ffe0d631a0d9a796caad46e2d6ef2f86404b23095c7844d802c800d84a6245",
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 13.258,
+            "error_preview": "",
+            "file": "010_schema.sql",
+            "ok": true,
+            "sha256": "81a254577b58babb055b665a97ce323f4ce02f134f854847a60d0136406d0520",
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 3.021,
+            "error_preview": "",
+            "file": "020_leaf_writers.sql",
+            "ok": true,
+            "sha256": "b8556c88a97889214d6eca71e6730010b5dd9865b383937d2e9108510737d8c3",
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 1.54,
+            "error_preview": "",
+            "file": "030_runtime_lifecycle.sql",
+            "ok": true,
+            "sha256": "8cb9e697ce1194af119a7af19a479fc6b5f4ea0350f3fb43ae498b51982b7ed9",
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 1.363,
+            "error_preview": "",
+            "file": "031_runtime_invoke_process.sql",
+            "ok": true,
+            "sha256": "b1001753d19a98f688f2df51b34ade94b2ff06da66303176b349bee17093532e",
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 1.074,
+            "error_preview": "",
+            "file": "032_runtime_compensation_intent.sql",
+            "ok": true,
+            "sha256": "2899174eed043765b122f47dc146ceab7480fe8165c3cb2bcf5c9decf11f4f17",
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 2.142,
+            "error_preview": "",
+            "file": "033_runtime_consume_inverse.sql",
+            "ok": true,
+            "sha256": "009e4c3209893438efb7fc326f645e2fe2363f2af90a80171b76bf53e38dc515",
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 0.795,
+            "error_preview": "",
+            "file": "040_fixture_control.sql",
+            "ok": true,
+            "sha256": "3af15cbb3d020f3e27520f8c0f3cbc23411d9ba2b8ca259d691358079b06e83e",
+            "sqlstate": ""
+          },
+          {
+            "duration_ms": 0.917,
+            "error_preview": "",
+            "file": "050_grants.sql",
+            "ok": true,
+            "sha256": "1ac8397a12ced485a7c849bfbc2d1a7edc0adfd4e853c6203aa3fa01a964ea1a",
+            "sqlstate": ""
+          }
+        ],
+        "status": "installed"
+      },
+      "reason": "lane input availability",
+      "state": "pass"
+    },
+    {
+      "cell_id": "lane_a_fixture_manifest_available",
+      "expected": "Lane A manifest exact",
+      "obligation_class": "spike_local",
+      "observed": {
+        "manifest_mismatch": []
+      },
+      "reason": "lane input availability",
+      "state": "pass"
+    },
+    {
+      "cell_id": "catalog_baseline_scan_completed",
+      "expected": "baseline scan completed",
+      "obligation_class": "spike_local",
+      "observed": {
+        "complete": true,
+        "errors": []
+      },
+      "reason": "scanner execution",
+      "state": "pass"
+    },
+    {
+      "cell_id": "uncovered_write_surfaces",
+      "expected": "empty set",
+      "obligation_class": "contract_required",
+      "observed": [],
+      "reason": "catalog measured reachable write paths minus authorized closure",
+      "state": "pass"
+    },
+    {
+      "cell_id": "absent_approved_write_surfaces",
+      "expected": "empty set",
+      "obligation_class": "contract_required",
+      "observed": [],
+      "reason": "authorized closure objects must exist",
+      "state": "pass"
+    },
+    {
+      "cell_id": "manifest_mismatch",
+      "expected": "empty symmetric difference",
+      "obligation_class": "contract_required",
+      "observed": [],
+      "reason": "Lane A manifest versus coordinator closure",
+      "state": "pass"
+    },
+    {
+      "cell_id": "unauthorized_accepted",
+      "expected": "no unauthorized write probe accepted or reached a write path",
+      "obligation_class": "contract_required",
+      "observed": [],
+      "reason": "autocommitted role-negative probes against tables/view/sequence/functions",
+      "state": "pass"
+    },
+    {
+      "cell_id": "unauthorized_committed_delta",
+      "expected": "no committed delta from unauthorized probes",
+      "obligation_class": "contract_required",
+      "observed": [],
+      "reason": "post-commit projection comparison for every unauthorized probe",
+      "state": "pass"
+    },
+    {
+      "cell_id": "ddl_write_surface_probes_closed",
+      "expected": "all DDL probes permission denied",
+      "obligation_class": "contract_required",
+      "observed": [],
+      "reason": "schema/table/sequence/rule/trigger/view DDL negative probes",
+      "state": "pass"
+    },
+    {
+      "cell_id": "detector_positive_controls_all_detected",
+      "expected": "all drift controls detected and rolled back",
+      "obligation_class": "contract_required",
+      "observed": {
+        "baseline_projection_sha256": "211e859cb6779fe2a15724d4bbe7e10caed8e9a396e1d7e4f52210d6a12c8711",
+        "controls": {
+          "default_privileges_auto_grant": {
+            "detected": true,
+            "error": null,
+            "marker": "w4ctrl_default_privileges_auto_grant",
+            "matching_violations": [
+              {
+                "acl_text": "{w4ctrl_default_privileges_auto_grant=X/w4_catalog_owner}",
+                "detector": "default_acl_write_surface",
+                "object_name": "f",
+                "object_schema": "w4spike",
+                "owner_name": "w4_catalog_owner",
+                "reason": "default privileges can silently grant future write/execute surface",
+                "surface_kind": "default_acl"
+              }
+            ],
+            "rollback_ok": true,
+            "state": "pass"
+          },
+          "default_public_execute": {
+            "detected": true,
+            "error": null,
+            "marker": "w4ctrl_default_public_execute",
+            "matching_violations": [
+              {
+                "detector": "function_execute_acl",
+                "object_name": "w4ctrl_default_public_execute",
+                "object_schema": "w4spike",
+                "privilege": "EXECUTE",
+                "qualified_name": "w4spike.w4ctrl_default_public_execute",
+                "reason": "function EXECUTE grant is outside exact runtime/fixture closure",
+                "role_name": "w4_auditor",
+                "surface_kind": "function_execute"
+              },
+              {
+                "detector": "function_execute_acl",
+                "object_name": "w4ctrl_default_public_execute",
+                "object_schema": "w4spike",
+                "privilege": "EXECUTE",
+                "qualified_name": "w4spike.w4ctrl_default_public_execute",
+                "reason": "function EXECUTE grant is outside exact runtime/fixture closure",
+                "role_name": "w4_caller",
+                "surface_kind": "function_execute"
+              },
+              {
+                "detector": "function_execute_acl",
+                "object_name": "w4ctrl_default_public_execute",
+                "object_schema": "w4spike",
+                "privilege": "EXECUTE",
+                "qualified_name": "w4spike.w4ctrl_default_public_execute",
+                "reason": "function EXECUTE grant is outside exact runtime/fixture closure",
+                "role_name": "w4_fixture",
+                "surface_kind": "function_execute"
+              },
+              {
+                "detector": "function_execute_acl",
+                "object_name": "w4ctrl_default_public_execute",
+                "object_schema": "w4spike",
+                "privilege": "EXECUTE",
+                "qualified_name": "w4spike.w4ctrl_default_public_execute",
+                "reason": "function EXECUTE grant is outside exact runtime/fixture closure",
+                "role_name": "w4_observer",
+                "surface_kind": "function_execute"
+              },
+              {
+                "detector": "function_execute_acl",
+                "object_name": "w4ctrl_default_public_execute",
+                "object_schema": "w4spike",
+                "privilege": "EXECUTE",
+                "qualified_name": "w4spike.w4ctrl_default_public_execute",
+                "reason": "function EXECUTE grant is outside exact runtime/fixture closure",
+                "role_name": "w4_owner",
+                "surface_kind": "function_execute"
+              },
+              {
+                "detector": "default_public_execute",
+                "object_name": "w4ctrl_default_public_execute",
+                "object_schema": "w4spike",
+                "privilege": "EXECUTE",
+                "qualified_name": "w4spike.w4ctrl_default_public_execute",
+                "reason": "default PUBLIC EXECUTE was not revoked",
+                "role_name": "PUBLIC",
+                "surface_kind": "function_execute"
+              },
+              {
+                "detector": "unregistered_function_surface",
+                "object_name": "w4ctrl_default_public_execute",
+                "object_schema": "w4spike",
+                "qualified_name": "w4spike.w4ctrl_default_public_execute",
+                "reason": "unregistered function references target schema or target namespace",
+                "security_definer": false,
+                "source_sha256": "4d95a8b09aa608f6555bafdc1639d423306dac2a3e40a42a64dea3761e035444",
+                "surface_kind": "function_object"
+              }
+            ],
+            "rollback_ok": true,
+            "state": "pass"
+          },
+          "nested_role_membership": {
+            "detected": true,
+            "error": null,
+            "marker": "w4ctrl_nested_role_membership",
+            "matching_violations": [
+              {
+                "detector": "role_membership_closure",
+                "member_name": "w4ctrl_nested_role_membership_member",
+                "object_name": "w4_catalog_owner",
+                "object_schema": null,
+                "reason": "W4 roles form a closed NOINHERIT/no-nested-membership surface; any edge involving them is unauthorized",
+                "role_name": "w4_catalog_owner",
+                "surface_kind": "role_membership"
+              }
+            ],
+            "rollback_ok": true,
+            "state": "pass"
+          },
+          "rule": {
+            "detected": true,
+            "error": null,
+            "marker": "w4ctrl_rule",
+            "matching_violations": [
+              {
+                "detector": "rule_write_surface",
+                "object_name": "w4ctrl_rule_base",
+                "object_schema": "w4spike",
+                "reason": "runtime/non-view rewrite rule is an unauthorized write rewrite surface",
+                "rule_name": "w4ctrl_rule",
+                "surface_kind": "rule"
+              }
+            ],
+            "rollback_ok": true,
+            "state": "pass"
+          },
+          "schema_create_ddl_drift": {
+            "detected": true,
+            "error": null,
+            "marker": "w4ctrl_schema_create_ddl_drift",
+            "matching_violations": [
+              {
+                "detector": "schema_ddl_write_surface",
+                "object_name": "w4spike",
+                "object_schema": "w4spike",
+                "privilege": "CREATE",
+                "reason": "runtime LOGIN role holds schema CREATE/DDL write surface",
+                "role_name": "w4ctrl_schema_create_ddl_drift",
+                "surface_kind": "schema_create"
+              }
+            ],
+            "rollback_ok": true,
+            "state": "pass"
+          },
+          "trigger": {
+            "detected": true,
+            "error": null,
+            "marker": "w4ctrl_trigger",
+            "matching_violations": [
+              {
+                "detector": "function_execute_acl",
+                "object_name": "w4ctrl_trigger_fn",
+                "object_schema": "w4spike",
+                "privilege": "EXECUTE",
+                "qualified_name": "w4spike.w4ctrl_trigger_fn",
+                "reason": "function EXECUTE grant is outside exact runtime/fixture closure",
+                "role_name": "w4_auditor",
+                "surface_kind": "function_execute"
+              },
+              {
+                "detector": "function_execute_acl",
+                "object_name": "w4ctrl_trigger_fn",
+                "object_schema": "w4spike",
+                "privilege": "EXECUTE",
+                "qualified_name": "w4spike.w4ctrl_trigger_fn",
+                "reason": "function EXECUTE grant is outside exact runtime/fixture closure",
+                "role_name": "w4_caller",
+                "surface_kind": "function_execute"
+              },
+              {
+                "detector": "function_execute_acl",
+                "object_name": "w4ctrl_trigger_fn",
+                "object_schema": "w4spike",
+                "privilege": "EXECUTE",
+                "qualified_name": "w4spike.w4ctrl_trigger_fn",
+                "reason": "function EXECUTE grant is outside exact runtime/fixture closure",
+                "role_name": "w4_fixture",
+                "surface_kind": "function_execute"
+              },
+              {
+                "detector": "function_execute_acl",
+                "object_name": "w4ctrl_trigger_fn",
+                "object_schema": "w4spike",
+                "privilege": "EXECUTE",
+                "qualified_name": "w4spike.w4ctrl_trigger_fn",
+                "reason": "function EXECUTE grant is outside exact runtime/fixture closure",
+                "role_name": "w4_observer",
+                "surface_kind": "function_execute"
+              },
+              {
+                "detector": "function_execute_acl",
+                "object_name": "w4ctrl_trigger_fn",
+                "object_schema": "w4spike",
+                "privilege": "EXECUTE",
+                "qualified_name": "w4spike.w4ctrl_trigger_fn",
+                "reason": "function EXECUTE grant is outside exact runtime/fixture closure",
+                "role_name": "w4_owner",
+                "surface_kind": "function_execute"
+              },
+              {
+                "detector": "default_public_execute",
+                "object_name": "w4ctrl_trigger_fn",
+                "object_schema": "w4spike",
+                "privilege": "EXECUTE",
+                "qualified_name": "w4spike.w4ctrl_trigger_fn",
+                "reason": "default PUBLIC EXECUTE was not revoked",
+                "role_name": "PUBLIC",
+                "surface_kind": "function_execute"
+              },
+              {
+                "detector": "unregistered_function_surface",
+                "object_name": "w4ctrl_trigger_fn",
+                "object_schema": "w4spike",
+                "qualified_name": "w4spike.w4ctrl_trigger_fn",
+                "reason": "unregistered function references target schema or target namespace",
+                "security_definer": false,
+                "source_sha256": "b3771fd26ec5e3685166deb1aa3aa7c5bf7bce550afb959de6a723e0033bd412",
+                "surface_kind": "function_object"
+              },
+              {
+                "detector": "trigger_write_surface",
+                "function_source_sha256": "b3771fd26ec5e3685166deb1aa3aa7c5bf7bce550afb959de6a723e0033bd412",
+                "object_name": "w4ctrl_trigger_base",
+                "object_schema": "w4spike",
+                "reason": "baseline lock-critical tables must not have triggers",
+                "surface_kind": "trigger",
+                "trigger_name": "w4ctrl_trigger"
+              }
+            ],
+            "rollback_ok": true,
+            "state": "pass"
+          },
+          "unregistered_security_definer_function": {
+            "detected": true,
+            "error": null,
+            "marker": "w4ctrl_unregistered_security_definer_function",
+            "matching_violations": [
+              {
+                "detector": "function_execute_acl",
+                "object_name": "w4ctrl_unregistered_security_definer_function",
+                "object_schema": "w4spike",
+                "privilege": "EXECUTE",
+                "qualified_name": "w4spike.w4ctrl_unregistered_security_definer_function",
+                "reason": "function EXECUTE grant is outside exact runtime/fixture closure",
+                "role_name": "w4_owner",
+                "surface_kind": "function_execute"
+              },
+              {
+                "detector": "unregistered_function_surface",
+                "object_name": "w4ctrl_unregistered_security_definer_function",
+                "object_schema": "w4spike",
+                "qualified_name": "w4spike.w4ctrl_unregistered_security_definer_function",
+                "reason": "unregistered SECURITY DEFINER function can act with owner rights on the target write surface",
+                "security_definer": true,
+                "source_sha256": "3a1a42c2f20c74429ef4e82bcf9432acff70e78e275c285360b0af76afbc497b",
+                "surface_kind": "function_object"
+              }
+            ],
+            "rollback_ok": true,
+            "state": "pass"
+          },
+          "updatable_view": {
+            "detected": true,
+            "error": null,
+            "marker": "w4ctrl_updatable_view",
+            "matching_violations": [
+              {
+                "detector": "view_write_surface",
+                "object_name": "w4ctrl_updatable_view",
+                "object_schema": "w4spike",
+                "qualified_name": "w4spike.w4ctrl_updatable_view",
+                "reason": "unregistered view in target/projection schema",
+                "surface_kind": "view"
+              }
+            ],
+            "rollback_ok": true,
+            "state": "pass"
+          }
+        },
+        "detector_positive_controls_all_detected": true,
+        "post_control_baseline_projection_sha256": "211e859cb6779fe2a15724d4bbe7e10caed8e9a396e1d7e4f52210d6a12c8711",
+        "rollback_restored_baseline": true,
+        "schema_version": "w4-catalog-positive-controls-v1"
+      },
+      "reason": "transactional positive controls",
+      "state": "pass"
+    },
+    {
+      "cell_id": "select_grant_closure_exact",
+      "expected": "zero violating SELECT grants",
+      "obligation_class": "contract_required",
+      "observed": {
+        "row_count": 0,
+        "rows": [],
+        "state": "pass",
+        "zero_violating_rows_required": true
+      },
+      "reason": "tightened SELECT closure",
+      "state": "pass"
+    },
+    {
+      "cell_id": "default_acl_zero_rows",
+      "expected": "zero default ACL rows",
+      "obligation_class": "spike_local",
+      "observed": {
+        "row_count": 0,
+        "rows": [],
+        "state": "pass",
+        "zero_violating_rows_required": true
+      },
+      "reason": "pg_default_acl zero-row oracle",
+      "state": "pass"
+    },
+    {
+      "cell_id": "function_acl_source_digest_inventory_exact",
+      "expected": "exact ACL/source digest/security-definer inventory",
+      "obligation_class": "contract_required",
+      "observed": {
+        "signature_findings": []
+      },
+      "reason": "function inventory",
+      "state": "pass"
+    },
+    {
+      "cell_id": "implicit_write_surface_zero_rows",
+      "expected": "zero FK/default/cascade/partition/rule/trigger/event-trigger rows",
+      "obligation_class": "contract_required",
+      "observed": [],
+      "reason": "implicit write/lock behavior zero-row oracle",
+      "state": "pass"
+    }
+  ],
+  "construct": null,
+  "environment": {
+    "arch": "arm64",
+    "os": "Darwin",
+    "postgres_version": "PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+    "server_version_num": "180004"
+  },
+  "execution_observed": true,
+  "fixture": {
+    "fixture_ids": [],
+    "manifest_sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7",
+    "spike_only": true
+  },
+  "inverse_observation": {
+    "failure": null,
+    "identity_comparisons": [],
+    "positional_prefix": {},
+    "seal": {},
+    "selection": null,
+    "seq_desc_roster": []
+  },
+  "iteration": 0,
+  "lane_inputs": {
+    "coordinator_manifest_path": "/Users/wxl/Projects/pg-agent/v26/w4/manifest/authorized_write_surfaces.json",
+    "coordinator_manifest_sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7",
+    "lane_b_concurrency_present": true,
+    "lane_b_pq_ctypes_import_error": null,
+    "lane_b_pq_ctypes_present": true,
+    "lane_manifest_error": null,
+    "lane_manifest_path": "/Users/wxl/Projects/pg-agent/v26/w4/fixtures/write_surface_manifest.json",
+    "lane_manifest_sha256": "5b031a62c148d258bdaa1e28a20d5009146e06e6712fd93fee5937bb94e25dd7",
+    "manifest_mismatch": [],
+    "sql_file_digests": {
+      "000_load.sql": "0088a4f4e52732ecb3a016e248ee97cb82cbccb8e712ea223ec0798380388d1f",
+      "001_roles.sql": "70ffe0d631a0d9a796caad46e2d6ef2f86404b23095c7844d802c800d84a6245",
+      "010_schema.sql": "81a254577b58babb055b665a97ce323f4ce02f134f854847a60d0136406d0520",
+      "020_leaf_writers.sql": "b8556c88a97889214d6eca71e6730010b5dd9865b383937d2e9108510737d8c3",
+      "030_runtime_lifecycle.sql": "8cb9e697ce1194af119a7af19a479fc6b5f4ea0350f3fb43ae498b51982b7ed9",
+      "031_runtime_invoke_process.sql": "b1001753d19a98f688f2df51b34ade94b2ff06da66303176b349bee17093532e",
+      "032_runtime_compensation_intent.sql": "2899174eed043765b122f47dc146ceab7480fe8165c3cb2bcf5c9decf11f4f17",
+      "033_runtime_consume_inverse.sql": "009e4c3209893438efb7fc326f645e2fe2363f2af90a80171b76bf53e38dc515",
+      "040_fixture_control.sql": "3af15cbb3d020f3e27520f8c0f3cbc23411d9ba2b8ca259d691358079b06e83e",
+      "050_grants.sql": "1ac8397a12ced485a7c849bfbc2d1a7edc0adfd4e853c6203aa3fa01a964ea1a"
+    },
+    "sql_files": [
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/000_load.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/001_roles.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/010_schema.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/020_leaf_writers.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/030_runtime_lifecycle.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/031_runtime_invoke_process.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/032_runtime_compensation_intent.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/033_runtime_consume_inverse.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/040_fixture_control.sql",
+      "/Users/wxl/Projects/pg-agent/v26/w4/sql/050_grants.sql"
+    ]
+  },
+  "lock_observation": {
+    "actors": [],
+    "blocking_pids_samples": [],
+    "holder_outcome": null,
+    "pg_locks_samples": [],
+    "tuple_coordinates": [],
+    "wait_edges": []
+  },
+  "ordinary_observation": {
+    "auditor_projection_digest": "",
+    "observer_projection": {}
+  },
+  "pg_deltas": {
+    "expected": [],
+    "unexpected": [],
+    "unexplained_committed_rows": []
+  },
+  "roles": {
+    "actor": "postgres/harness",
+    "current_user": "postgres",
+    "session_user": "postgres"
+  },
+  "run_id": "w4-20261205T101359Z-2952x325000",
+  "scaffold_missing_only": false,
+  "schema_version": "w4-evidence-v1",
+  "transaction_observation": {
+    "before_after_projections": {},
+    "begin_isolation": "read committed",
+    "commit_order": [],
+    "committed_deltas": {},
+    "nontransactional_sequence_effects": [],
+    "outcome_write_sets": {},
+    "post_commit_observer": {},
+    "returned_outcomes": []
+  }
+}

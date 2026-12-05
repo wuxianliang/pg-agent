@@ -1,0 +1,736 @@
+{
+  "adjudication_notes": {
+    "fixture_evidence_boundary": "fixture-injected intent scan rows carry evidence_origin=fixture_injected and are not represented as runtime lifecycle writes",
+    "missing_overlap_rationale": {
+      "W4-MISS-08": "claimed/dispatched/unknown acquisition states are fixture-injected scan-matrix facts because the spike exposes no runtime lifecycle transition writer for those states",
+      "W4-MISS-17": "literal successful append holder × seal scan direct overlap is impossible under Active-only append admission and locked-Unloading seal admission; evidence uses the real append → transition_unloading drain → seal causal chain",
+      "W4-MISS-18": "literal successful acquisition-intent holder × seal scan direct overlap is impossible for the same admission boundary; evidence uses the real intent → transition_unloading drain → seal causal chain"
+    },
+    "oracle_adjudication": "docs/reviews/v26-w4-oracle-adjudication-2026-12-05.md decision D/hybrid",
+    "transaction_root_marker": {
+      "classid_namespace": 1463025665,
+      "objid": "pg_backend_pid()",
+      "same_backend_second_root": "INVALID_ROOT zero-delta",
+      "shape": "backend_scoped_two_integer_advisory_xact_lock",
+      "valid_concurrent_roots_assertion": "valid_concurrent_roots_rejected = empty set"
+    }
+  },
+  "authority_model": {
+    "lock_order": [
+      "authority",
+      "episode_or_ledger",
+      "target_key_ascending"
+    ],
+    "scope": "w4-spike-cordis"
+  },
+  "authorization_boundary": "spike_only_not_production",
+  "coordinator_authorized_manifest_sha256": "af81699e50022b454d103ac50970dac7ed9eac515af96d108c4137eb47bb6fe5",
+  "entrypoint_source_digests": {
+    "w4spike.w4ep_begin_episode": "759e7d695ab797c14400b55981af5b1c38e3141a2a5e4e743778d648cdc163ec",
+    "w4spike.w4ep_change_target": "d9ec2733ec24bf31ad7ab6a590132ea9732dd904b41dbab3132616a4b2b3ef27",
+    "w4spike.w4ep_compensation_intent_planned": "2ee28ba744adc8b03ac6ee1f9555cd44eaeef9253d88447a42142da40d10fb75",
+    "w4spike.w4ep_consume_inverse": "e4b61445715c2f5972d9674d98d8e6aaf4b1db51aeea696f577344fd72e5103a",
+    "w4spike.w4ep_invoke_inverse_write": "016255e6056f05a9438450226aa9f9317c7daf3cb46afb9a8d48b18724b31c11",
+    "w4spike.w4ep_process_intent_planned": "aab157ea2e66d0bbc3b9e1534934de591cbc0f772da251a1b20ec14c44708622",
+    "w4spike.w4ep_register_fiber": "82987081eb0559665cad568e0b6d08bf9406148b0af419e15d35abeeb91e7bdb",
+    "w4spike.w4ep_transition_unloading": "8cd4dfedb9a7a56cfd106adfd9f4c326b36d8932ff6cdc8116ac2b0d90c19436"
+  },
+  "forbidden_dependencies": [
+    "production_schema",
+    "external_compensation_settlement",
+    "compensation_retry_reconcile",
+    "owner_repair",
+    "retention_gc",
+    "complete_observation_isolation",
+    "pinc_relied_guard"
+  ],
+  "gate_result": "pass_green_spike_only",
+  "handoff_generation": "generated_by_authoritative_gate_run_checks",
+  "identity_fields": [
+    "owner_effect_id",
+    "owner_effect_version",
+    "observed_domain",
+    "input_hash",
+    "descriptor_digest",
+    "descriptor_version"
+  ],
+  "lock_tier_evidence": [
+    {
+      "entrypoint": "w4spike.w4ep_change_target",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 0,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "authority",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_change_target",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 1,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "fiber",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_transition_unloading",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 2,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "authority",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_transition_unloading",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 3,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "episode",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_invoke_inverse_write",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 4,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "episode_share",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_invoke_inverse_write",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 5,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "target_key_ascending",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_consume_inverse",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 6,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "authority",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_consume_inverse",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 7,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "episode",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_consume_inverse",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 8,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "inverse_row",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_consume_inverse",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 9,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "target_key_ascending",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_register_fiber",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 10,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "authority",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_begin_episode",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 11,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "authority",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_process_intent_planned",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 12,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "episode_share",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_compensation_intent_planned",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 13,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "authority",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_compensation_intent_planned",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 14,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "episode",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_compensation_intent_planned",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 15,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "inverse_row",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    },
+    {
+      "entrypoint": "w4spike.w4ep_compensation_intent_planned",
+      "evidence_ref": {
+        "aggregation": "single-pair Lane B invocation",
+        "iteration": 0,
+        "lane_b_pair_index": 0,
+        "requested_pair_index": 16,
+        "schedule": "lower-tier-lock-probes"
+      },
+      "lock_tier": "target_key_ascending",
+      "observed_releases": [
+        "commit",
+        "rollback"
+      ],
+      "status": "observed"
+    }
+  ],
+  "obligation_classes": {
+    "contract_required": [
+      "absent_approved_write_surfaces",
+      "authority_free_not_lifecycle_coverage",
+      "authority_lock_retained_through_failure_commit",
+      "compensation_intent_seal_shape_exact",
+      "corrupt_stop_exact",
+      "ddl_write_surface_probes_closed",
+      "detector_positive_controls_all_detected",
+      "evidence_write_outside_transaction",
+      "expected_write_sets_exact",
+      "invalid_root_accepted",
+      "inverse_failed_not_auto_retried",
+      "inverse_identity_exact",
+      "inverse_prefix_exact",
+      "inverse_success_atomic",
+      "lock_after_reread_exact",
+      "manifest_mismatch",
+      "ordinary_status_view_hides_inverse_prefix",
+      "post_commit_observer_exact",
+      "post_seal_forward_inverse_append",
+      "required_lock_tier_edges_bound",
+      "seal_active_intent_bypass",
+      "unauthorized_accepted",
+      "unauthorized_committed_delta",
+      "uncovered_write_surfaces",
+      "unexpected_missing",
+      "unexplained_committed_rows",
+      "unloading_precondition_enforced",
+      "valid_concurrent_roots_rejected",
+      "writes_without_required_lock"
+    ],
+    "spike_local": []
+  },
+  "outcome_write_sets": {
+    "BLOCKED_COMPENSATION_DEBT": {
+      "first_seal_in_transaction": true,
+      "outcome": "BLOCKED_COMPENSATION_DEBT",
+      "rows": [],
+      "zero_delta": true
+    },
+    "BLOCKED_INVERSE_FAILED": {
+      "first_seal_in_transaction": true,
+      "outcome": "BLOCKED_INVERSE_FAILED",
+      "rows": [],
+      "zero_delta": true
+    },
+    "COMP_INTENT_REJECT": {
+      "first_seal_in_transaction": true,
+      "outcome": "COMP_INTENT_REJECT",
+      "rows": [],
+      "zero_delta": true
+    },
+    "CONSUMED": {
+      "first_seal_in_transaction": true,
+      "outcome": "CONSUMED",
+      "rows": [
+        {
+          "count": 1,
+          "kind": "compensation",
+          "operation": "INSERT",
+          "table": "receipt_journal"
+        },
+        {
+          "count": 1,
+          "operation": "INSERT",
+          "result": "advance",
+          "table": "lifecycle_progress"
+        },
+        {
+          "count": 1,
+          "operation": "UPDATE",
+          "status": "consumed",
+          "table": "inverse_ledger"
+        },
+        {
+          "count": 1,
+          "operation": "UPDATE",
+          "restore": "before_state",
+          "table": "effect_target"
+        },
+        {
+          "column": "inverse_intake_sealed",
+          "count": 1,
+          "operation": "UPDATE",
+          "table": "episode",
+          "value": true
+        }
+      ],
+      "zero_delta": false
+    },
+    "CORRUPT_STOP": {
+      "first_seal_in_transaction": true,
+      "outcome": "CORRUPT_STOP",
+      "rows": [],
+      "zero_delta": true
+    },
+    "DEFER_UNTIL_SEALED": {
+      "first_seal_in_transaction": true,
+      "inverse_target_mutation_count": 0,
+      "outcome": "DEFER_UNTIL_SEALED",
+      "rows": [
+        {
+          "count": 1,
+          "kind": "defer",
+          "operation": "INSERT",
+          "table": "receipt_journal"
+        },
+        {
+          "count": 1,
+          "operation": "INSERT",
+          "result": "no-advance",
+          "table": "lifecycle_progress"
+        }
+      ],
+      "zero_delta": false
+    },
+    "EMPTY_LEDGER_CLOSE_ELIGIBLE": {
+      "first_seal_in_transaction": true,
+      "outcome": "EMPTY_LEDGER_CLOSE_ELIGIBLE",
+      "rows": [],
+      "zero_delta": true
+    },
+    "EXACT_RETRY_ADOPTED": {
+      "first_seal_in_transaction": true,
+      "outcome": "EXACT_RETRY_ADOPTED",
+      "rows": [],
+      "zero_delta": true
+    },
+    "IDENTITY_CONFLICT": {
+      "first_seal_in_transaction": true,
+      "outcome": "IDENTITY_CONFLICT",
+      "rows": [],
+      "zero_delta": true
+    },
+    "INVALID_ROOT": {
+      "first_seal_in_transaction": true,
+      "outcome": "INVALID_ROOT",
+      "rows": [],
+      "zero_delta": true
+    },
+    "INVALID_STATE_TRANSITION": {
+      "first_seal_in_transaction": true,
+      "outcome": "INVALID_STATE_TRANSITION",
+      "rows": [],
+      "zero_delta": true
+    },
+    "LEDGER_EXHAUSTED_CLOSE_ELIGIBLE": {
+      "first_seal_in_transaction": true,
+      "outcome": "LEDGER_EXHAUSTED_CLOSE_ELIGIBLE",
+      "rows": [],
+      "zero_delta": true
+    },
+    "OUT_OF_ORDER_REJECT": {
+      "first_seal_in_transaction": true,
+      "outcome": "OUT_OF_ORDER_REJECT",
+      "rows": [],
+      "zero_delta": true
+    },
+    "POST_SEAL_REJECT": {
+      "first_seal_in_transaction": true,
+      "outcome": "POST_SEAL_REJECT",
+      "rows": [],
+      "zero_delta": true
+    },
+    "acquisition_planned_success": {
+      "first_seal_in_transaction": true,
+      "lifecycle_progress_count": 0,
+      "outcome": "acquisition_planned_success",
+      "receipt_count": 0,
+      "rows": [
+        {
+          "count": 1,
+          "operation": "INSERT",
+          "status": "planned",
+          "table": "acquire_intent"
+        }
+      ],
+      "zero_delta": false
+    },
+    "compensation_planned_success": {
+      "consumed_mutation_count": 0,
+      "external_io": false,
+      "first_seal_in_transaction": true,
+      "lifecycle_progress_count": 0,
+      "outcome": "compensation_planned_success",
+      "receipt_count": 0,
+      "rows": [
+        {
+          "count": 1,
+          "operation": "INSERT",
+          "status": "planned",
+          "table": "compensation_intent"
+        },
+        {
+          "column": "inverse_intake_sealed",
+          "count": 1,
+          "operation": "UPDATE",
+          "table": "episode",
+          "value": true
+        }
+      ],
+      "zero_delta": false
+    },
+    "exact_duplicate_compensation_planned": {
+      "first_seal_in_transaction": true,
+      "outcome": "exact_duplicate_compensation_planned",
+      "rows": [],
+      "zero_delta": true
+    },
+    "forward_success": {
+      "first_seal_in_transaction": true,
+      "lifecycle_progress_count": 0,
+      "outcome": "forward_success",
+      "rows": [
+        {
+          "count": 1,
+          "kind": "root",
+          "operation": "INSERT",
+          "table": "receipt_journal"
+        },
+        {
+          "count": "effects",
+          "operation": "INSERT",
+          "table": "effect_journal"
+        },
+        {
+          "count": "distinct_target_keys",
+          "operation": "INSERT_OR_UPDATE",
+          "table": "effect_target"
+        },
+        {
+          "count": "effects",
+          "operation": "INSERT",
+          "table": "inverse_ledger"
+        }
+      ],
+      "zero_delta": false
+    },
+    "inverse_failed": {
+      "first_seal_in_transaction": true,
+      "outcome": "inverse_failed",
+      "rows": [
+        {
+          "count": 1,
+          "kind": "diagnostic",
+          "operation": "INSERT",
+          "table": "receipt_journal"
+        },
+        {
+          "count": 1,
+          "operation": "INSERT",
+          "result": "no-advance",
+          "table": "lifecycle_progress"
+        },
+        {
+          "count": 1,
+          "operation": "UPDATE",
+          "status": "inverse_failed",
+          "table": "inverse_ledger"
+        },
+        {
+          "column": "inverse_intake_sealed",
+          "count": 1,
+          "operation": "UPDATE",
+          "table": "episode",
+          "value": true
+        }
+      ],
+      "target_mutation_count": 0,
+      "zero_delta": false
+    },
+    "lifecycle_control_success": {
+      "first_seal_in_transaction": true,
+      "outcome": "lifecycle_control_success",
+      "rows": [
+        {
+          "count": 1,
+          "kind": "lifecycle",
+          "operation": "INSERT",
+          "table": "receipt_journal"
+        },
+        {
+          "count": 1,
+          "operation": "INSERT",
+          "result": "advance",
+          "table": "lifecycle_progress"
+        },
+        {
+          "count": 1,
+          "operation": "INSERT_OR_UPDATE",
+          "table": "fiber_or_episode"
+        }
+      ],
+      "zero_delta": false
+    }
+  },
+  "preauthorized_missing": [
+    "W4-MISS-01",
+    "W4-MISS-02",
+    "W4-MISS-03",
+    "W4-MISS-04",
+    "W4-MISS-05",
+    "W4-MISS-06",
+    "W4-MISS-07",
+    "W4-MISS-08",
+    "W4-MISS-09",
+    "W4-MISS-10",
+    "W4-MISS-11",
+    "W4-MISS-12",
+    "W4-MISS-13",
+    "W4-MISS-14",
+    "W4-MISS-15",
+    "W4-MISS-16",
+    "W4-MISS-17",
+    "W4-MISS-18"
+  ],
+  "run_id": "w4-20261205T203321Z-59514x324000",
+  "schema_version": "w4-to-w5-v1",
+  "sealed_rosters": [
+    {
+      "episode_id": "e-append-vs-seal-commit-i0",
+      "evidence_origin": "actual_inverse_consumption_post_commit_observer",
+      "fiber_id": "f-append-vs-seal-commit-i0",
+      "iteration": 0,
+      "observer": "independent bootstrap observer connection; post-commit READ COMMITTED projection",
+      "release": "commit",
+      "schedule": "append-vs-seal",
+      "seq_desc_roster": [
+        {
+          "consumed_receipt_id": "w4spike:consume-inverse:f-append-vs-seal-commit-i0:e-append-vs-seal-commit-i0:3",
+          "descriptor_digest": "sha256:66888badddbc50fbb5b911a64d7401bb1eaa30cea6545a305ba28c86572200a5",
+          "effect_id": "append-e-append-vs-seal-commit-i0",
+          "input_hash": "sha256:e1dfc00815a402a2007d8c8710f23e75a373f8c0e5805d1e1bc06bae17770983",
+          "position": "1",
+          "seq": "3",
+          "status": "consumed",
+          "target_key": "ta-e-append-vs-seal-commit-i0-append"
+        },
+        {
+          "consumed_receipt_id": null,
+          "descriptor_digest": "sha256:481553ff04ec63e78037cb36ef82247f21f188fb29ef72c9e4b1c747aad92002",
+          "effect_id": "setup-e-append-vs-seal-commit-i0-2",
+          "input_hash": "sha256:6dffabb62d1bdcef9a87326c68ab5ec3c9174bf29bd0e8b7feec82b745f4f315",
+          "position": "2",
+          "seq": "2",
+          "status": "pending",
+          "target_key": "ta-e-append-vs-seal-commit-i0-setup-b"
+        },
+        {
+          "consumed_receipt_id": null,
+          "descriptor_digest": "sha256:89c55af3a6547e771e2240dbb384788b085348d39864a5088020ac935726a95b",
+          "effect_id": "setup-e-append-vs-seal-commit-i0-1",
+          "input_hash": "sha256:4f9ec7cbf6cdbd3d6ec262bbb2e2c0c284602267211b9c99158e17be3097e31e",
+          "position": "3",
+          "seq": "1",
+          "status": "pending",
+          "target_key": "ta-e-append-vs-seal-commit-i0-setup-a"
+        }
+      ]
+    },
+    {
+      "episode_id": "e-append-vs-seal-rollback-i0",
+      "evidence_origin": "actual_inverse_consumption_post_commit_observer",
+      "fiber_id": "f-append-vs-seal-rollback-i0",
+      "iteration": 0,
+      "observer": "independent bootstrap observer connection; post-commit READ COMMITTED projection",
+      "release": "rollback",
+      "schedule": "append-vs-seal",
+      "seq_desc_roster": [
+        {
+          "consumed_receipt_id": "w4spike:consume-inverse:f-append-vs-seal-rollback-i0:e-append-vs-seal-rollback-i0:2",
+          "descriptor_digest": "sha256:dcb5a247c5b238bdf2e099705c4aae1d754176bad38dd5b5cdc9224278d29131",
+          "effect_id": "setup-e-append-vs-seal-rollback-i0-2",
+          "input_hash": "sha256:cd5210e3cb69c43eafb5b6b459145b9608e8f858620062ae91f6cafad168e790",
+          "position": "1",
+          "seq": "2",
+          "status": "consumed",
+          "target_key": "ta-e-append-vs-seal-rollback-i0-setup-b"
+        },
+        {
+          "consumed_receipt_id": null,
+          "descriptor_digest": "sha256:70653d07b7c9e78b7d9ec22af08b1f757533b7f099462517b6dd8e99e1e0d5d8",
+          "effect_id": "setup-e-append-vs-seal-rollback-i0-1",
+          "input_hash": "sha256:f3ee5b118227336b936d0442d4a1ff387527e2619afa8c9d3258536e122c9aa9",
+          "position": "2",
+          "seq": "1",
+          "status": "pending",
+          "target_key": "ta-e-append-vs-seal-rollback-i0-setup-a"
+        }
+      ]
+    }
+  ],
+  "summary_sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f",
+  "supported_spike_invariants": [
+    "write_surface_closed_in_spike",
+    "authority_row_lock_controlled_wait_edges",
+    "seq_desc_positional_inverse_prefix",
+    "exact_consumed_retry_and_corrupt_stop"
+  ],
+  "surrogate_coverage": {
+    "authority_free_invoke_inverse_write": "w4_spike_only_not_lifecycle_progress_coverage",
+    "transition_unloading": "minimal_active_to_unloading_only"
+  },
+  "write_surface_manifest_sha256": "af81699e50022b454d103ac50970dac7ed9eac515af96d108c4137eb47bb6fe5"
+}

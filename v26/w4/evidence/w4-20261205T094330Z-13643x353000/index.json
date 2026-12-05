@@ -1,0 +1,27 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "evidence_write_errors": [
+    "W4-00/000001: EvidenceWriteError: refusing to write schema-invalid iteration evidence: fixture.spike_only must be true",
+    "W4-01/000001: EvidenceWriteError: refusing to write schema-invalid iteration evidence: fixture.spike_only must be true",
+    "W4-02/000001: EvidenceWriteError: refusing to write schema-invalid iteration evidence: fixture.spike_only must be true",
+    "W4-03/000001: EvidenceWriteError: refusing to write schema-invalid iteration evidence: fixture.spike_only must be true",
+    "W4-04/000001: EvidenceWriteError: refusing to write schema-invalid iteration evidence: fixture.spike_only must be true"
+  ],
+  "files": {
+    "catalog.json": "f455f096d763f11163e326cbf528e1b01ac7b96dee151c8ba790a42e2e46ae14",
+    "harness-log.json": "e667bc5d57f21b9c358d58269277fba620ae597a00d5eac316f38cb350bd6940",
+    "inverse.json": "c40ffb1405d5afe272de7edd121aeb655bdcf5b3bff17df0c676aa596a0a4089",
+    "schedules.json": "4081e62936dee20aa60f533836a9eea9195977d6dfb0a38434a72ebc8fb6eaba",
+    "summary.json": "c2407ca918701cbb3f6a2f3266a593e8fa64a1ae41360283226ddf05d448f41f"
+  },
+  "generated_at": "2026-12-05T09:43:31.330Z",
+  "handoff_path": "/Users/wxl/Projects/pg-agent/v26/w4/handoff/w4-to-w5.json",
+  "handoff_sha256": "ae6dc7de6b34094219a83edbe4e65ac02c31061560440ce9e8c8df1857c0a8d2",
+  "handoff_written": true,
+  "harness_log_written": true,
+  "index_written_last": true,
+  "result": "fail",
+  "run_id": "w4-20261205T094330Z-13643x353000",
+  "schema_version": "w4-evidence-index-v1",
+  "summary_written": true
+}

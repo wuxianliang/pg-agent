@@ -1,0 +1,11 @@
+--- a/v26/w4/harness/concurrency.py
++++ b/v26/w4/harness/concurrency.py
+@@ -5034,6 +5034,8 @@
+                     "defer_exact": item["consume_outcome"] == "DEFER_UNTIL_SEALED" and item["active_status_blocked"],
+                     "scan_counts_complete": item["scan_counts_complete"],
+                     "episode_remains_unsealed": item["episode_remains_unsealed"],
++                    "evidence_origin": item["evidence_origin"],
++                    "fixture_injected": item["fixture_injected"],
+                 }
+                 for status, item in scan_results.items()
+             },

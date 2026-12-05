@@ -1,0 +1,50 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "generated_at": "2026-12-05T10:14:00.916Z",
+  "invalid_timing_attempts": {},
+  "lane_b_concurrency": {
+    "exported_names": [
+      "ActorDriver",
+      "W4ConcurrencyHarness",
+      "run_authority_reread",
+      "run_canonical_key_order",
+      "run_consumer_episode_share",
+      "run_invalid_root",
+      "run_inverse_consumers",
+      "run_inverse_error_lock_retention",
+      "run_lower_tier_lock_probes",
+      "run_schedule",
+      "run_series",
+      "run_unloading_transition_matrix"
+    ],
+    "module_imported": true,
+    "reason": "Lane B concurrency.py does not expose a frozen run_w4_schedules integration point",
+    "schedules": {},
+    "status": "missing"
+  },
+  "reason": "concurrency schedules unavailable",
+  "required_schedules": [
+    "authority-reread:COMMIT",
+    "authority-reread:ROLLBACK",
+    "consumer-episode-share:COMMIT",
+    "consumer-episode-share:ROLLBACK",
+    "canonical-key-order:COMMIT",
+    "canonical-key-order:ROLLBACK",
+    "append-vs-seal:COMMIT",
+    "append-vs-seal:ROLLBACK",
+    "intent-vs-seal:COMMIT",
+    "intent-vs-seal:ROLLBACK",
+    "lower-tier-lock-probes:COMMIT",
+    "lower-tier-lock-probes:ROLLBACK",
+    "inverse-consumers:COMMIT",
+    "inverse-consumers:ROLLBACK",
+    "inverse-error-lock-retention:COMMIT",
+    "inverse-error-lock-retention:ROLLBACK",
+    "invalid-root",
+    "unloading-transition-matrix"
+  ],
+  "schedules": {},
+  "schema_version": "w4-schedules-v1",
+  "state": "missing",
+  "valid_iterations": {}
+}
