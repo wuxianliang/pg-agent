@@ -1,0 +1,10 @@
+[package]
+name = "v25-process"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.96.0"
+publish = false
+
+[dependencies]
+v25-core = { path = "../core" }
+libc = "=0.2.186"
