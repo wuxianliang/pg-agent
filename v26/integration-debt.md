@@ -102,3 +102,15 @@ v26 的五层（L0 执行 / L1 账本 / L2 组合面 / L3 host / L4 检索）分
 - v26 的每个 W 步收尾时，若发现新的接缝问题，**追加到本文件**，不改答案。
 - 正式版立项的第一份文档应逐条回应 D1–D5，回应即关闭。
 - 本文件不参与 v26 的任何 gate；它是交接物，不是验收物。
+
+---
+
+## 2026-12-06 W5 startup supersession addendum
+
+本节只追加，不改写上文 D1–D5 与 2026-12-05 W4 red / W9 rejection path 的历史登记。
+
+1. **状态 supersession**：上文 “W4 red / W9 rejection path；W5–W8 未启动” 是历史状态。当前 W4 authoritative machine fact 是 infra-repair final run `w4-20261205T203321Z-59514x324000` 的 **green spike-only**；summary SHA-256 `db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f`，handoff SHA-256 `f961e60c791afeb0a8fabe8e2e9d0ed80e43163988cd6ede8ef890ff75b078a9`，边界仍为 `spike_only_not_production`。
+2. **D1–D5 均未关闭**：W4 green spike-only 不回答账本/组合面身份、receipt 映射、host import 回调、L3 职责或运行时迁移问题；也不关闭 production schema/roles/scope、完整 RetirementTx/CompensationSpan、观察隔离、owner repair、retention/GC 或 integration debt。
+3. **W5 startup 授权边界**：owner 2026-12-06 授权实现 W5 startup conditions，且 W5 Deep Plan 必须用 Deep Plan 工作流。`docs/reviews/v26-w5-launch-decision-2026-12-06.md` 只授权后续 Deep Plan；不授权 W5 implementation、Orchestrate 实施、SQL、gate 或 evidence generation。
+4. **新增正式版问题（仍只登记问题，不写答案）**：W4 handoff 是 singleton overwritten path 且 §14 字面嵌套 fidelity 未裁决。正式版必须回答：handoff/evidence registry 是否 run-scoped immutable 或 append-only；W4 这种 runtime-produced roster 与 fixture-based corruption variants 在 schema 中如何显式分型；`effect_version` 等 identity fields 是否必须在 post-commit observer projection 中自包含；lock-tier evidence status/evidence_ref 的严格 machine schema 是什么。
+5. **当前输入 pin**：`v26/w5/input-manifest.json` 记录 emitted 9 与 registry-18 语义、forbidden dependencies、sealed rosters 和四个 handoff 缺字段 disposition。`effect_version` evidence-derived；`prefix_points` evidence-derived projection；`fixture_id` 与 `corrupt_variants` missing/unadjudicated。任何后续 Deep Plan/implementation 都不得把这些缺口当作已关闭。

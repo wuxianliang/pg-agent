@@ -85,3 +85,15 @@ Oracle 裁决：`docs/reviews/v26-w4-oracle-adjudication-2026-12-05.md`
 4. `construct_independent_post_commit_projection` 的 pass 只证明 projection 形状存在并继承 schedule semantics，不构成独立投影证据；这是一条新 deviation。
 5. 未来若获新授权，最小返工只在 Lane B 聚合处补传两个 provenance 字段；SQL 030–033、Lane C provenance 检查、admission、锁序、角色与硬断言均不得改动。
 6. W4 停止、W5 blocked、W9 rejection path 继续有效。
+
+---
+
+## 2026-12-06 W5 startup supersession addendum
+
+本节只追加，不改写上文作为 2026-12-05 W9 rejection path 的历史裁决。上文 P3 fail/partial、W4 red、W5 blocked、W5–W8 不启动与 W4 未提交等表述属于当时证据与控制面状态。
+
+1. **当前机器事实 superseded**：后续 owner-authorized infra-repair cycle 产生了唯一 final authoritative run `w4-20261205T203321Z-59514x324000`，exit 0 / `RESULT PASS`，当前 W4 gate 为 **green spike-only**；summary SHA-256 `db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f`，handoff SHA-256 `f961e60c791afeb0a8fabe8e2e9d0ed80e43163988cd6ede8ef890ff75b078a9`。
+2. **本文件不是新的 P1–P5 综合裁决**：green spike-only 只改变 W4 spike gate 的当前机器事实，不把本文自动改写成新的 feasibility verdict。P3 后半仍缺 W5，W7 联合复核未完成，P4/P5 也未由本 addendum 关闭。
+3. **W5 startup scope**：owner 2026-12-06 授权实现 W5 startup conditions，且 W5 Deep Plan 必须用 Deep Plan 工作流。`docs/reviews/v26-w5-launch-decision-2026-12-06.md` 只允许后续 Deep Plan；不授权 W5 implementation、Orchestrate 实施、SQL、gate 或 evidence generation。
+4. **不授权边界**：W4 green 仍为 `spike_only_not_production`，不是生产批准、不证明生产语义、不关闭 9 个 emitted missing、不证明 direct overlap、不把 fixture-injected rows 变成 runtime lifecycle writes。
+5. **handoff fidelity**：`v26/w5/input-manifest.json` pin 了 handoff provenance 与 fidelity disposition；`effect_version` 是 evidence-derived，`prefix_points` 是 evidence-derived projection，`fixture_id` 与 `corrupt_variants` 仍 missing/unadjudicated。后续 W5 Deep Plan 必须携带这些限制。

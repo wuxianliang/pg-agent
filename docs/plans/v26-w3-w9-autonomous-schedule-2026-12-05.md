@@ -111,3 +111,15 @@ owner 要求必须使用 RepoPrompt CE。实际排查：
 - 协调者独立复跑：`w3-20261205T065602Z-7313x989000`，同样 `RESULT PASS` / 2100 pass。
 - 反造假：第一轮 14:45 的 green 被 Orchestrate 自己否决（spin guest 可能先被 coarse epoch 打断，不能证明 cancel-before-budget），修正 executor/harness 后才收尾。
 - 提交与 .gitignore：`v26/w3/.gitignore` 只保留上述两个 run，中间 run 留本地；`pgrx/target/` 忽略。
+
+---
+
+## 2026-12-06 W5 startup supersession addendum
+
+本节只为 supersession 而追加，不改写上文 2026-12-05 的排程、W4 red、W5 blocked 或 W9 rejection path 历史事实。
+
+1. **当前 W4 机器状态 superseded**：上文 W4 red / W5 blocked / W9 rejection path 是历史状态。后续 owner-authorized infra-repair cycle 的唯一 authoritative run `w4-20261205T203321Z-59514x324000` 已 exit 0 / `RESULT PASS`，当前结论是 **green spike-only**；summary SHA-256 `db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f`，handoff SHA-256 `f961e60c791afeb0a8fabe8e2e9d0ed80e43163988cd6ede8ef890ff75b078a9`，边界仍为 `spike_only_not_production`。
+2. **W5 startup 的当前授权范围**：owner 2026-12-06 授权的是实现 W5 startup conditions，并要求 W5 Deep Plan 必须使用 Deep Plan 工作流。`docs/reviews/v26-w5-launch-decision-2026-12-06.md` 只闭合“可启动后续 Deep Plan”的启动条件；它不授权 W5 implementation、Orchestrate 实施 lane、SQL、gate 或 evidence generation。
+3. **不恢复原宽授权的自动实施效力**：本 addendum 不把本文件原 owner 自主执行授权解释为 green 后自动恢复实施；也不改写 W9 rejection 在当时的过程真相。W5 之后任何实施仍需未来 Deep Plan 完成并按当时授权链另行放行。
+4. **handoff fidelity**：final handoff 的 weak green shape 与 nonempty sealed rosters 存在，但 §14 字面嵌套 fidelity 仍 `missing-unadjudicated`。`v26/w5/input-manifest.json` pin 了 run id/hash、emitted 9、registry-18 语义、forbidden dependencies 与四个缺字段的 derived/missing disposition；不得伪造 `fixture_id` 或 `corrupt_variants`。
+5. **仍然开放**：9 个 final-run emitted missing、handoff singleton limitation、direct-overlap 语义、完整 RetirementTx/CompensationSpan/观察隔离/PinC/owner repair/retention 等缺口不因 green spike-only 关闭。W6–W9 的状态也不由本 addendum 重新裁决。

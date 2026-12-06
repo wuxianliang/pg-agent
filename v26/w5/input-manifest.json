@@ -1,0 +1,502 @@
+{
+  "authorization": {
+    "authorized_next_workflow": "RepoPrompt Deep Plan",
+    "implementation_authorized": false,
+    "launch_decision_path": "docs/reviews/v26-w5-launch-decision-2026-12-06.md",
+    "orchestrate_authorized": false,
+    "owner_authorization_path": "docs/reviews/v26-w5-startup-authorization-2026-12-06.md",
+    "sql_gate_or_evidence_generation_authorized": false
+  },
+  "forbidden_dependencies": {
+    "semantics": "input trust boundary, not a ban on studying these topics: W5 may make them work objects, but must not treat them as already proven W4 dependencies",
+    "values": [
+      "production_schema",
+      "external_compensation_settlement",
+      "compensation_retry_reconcile",
+      "owner_repair",
+      "retention_gc",
+      "complete_observation_isolation",
+      "pinc_relied_guard"
+    ]
+  },
+  "generated_at": "2026-12-06",
+  "handoff_fidelity": {
+    "field_dispositions": {
+      "corrupt_variants": {
+        "precise_reason": "W4-03 corruption evidence exists only as independent deterministic constructs with distinct episode identities; no evidence links those variants to the two sealed append-vs-seal runtime rosters, so copying them into roster.corrupt_variants would fabricate attribution",
+        "schema_field_missing_in_handoff": true,
+        "status": "missing_unadjudicated_not_roster_attributable",
+        "unattributed_corruption_evidence": [
+          {
+            "attribution_status": "independent_inverse_deterministic_construct_not_a_sealed_append_roster",
+            "construct": "prefix_gap",
+            "episode_id": "w4-inv-prefix-gap",
+            "evidence_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/W4-03/000011.json",
+            "evidence_sha256": "9dfc1d6b99b2a0fdfe004c840c57b9b7e35c526b2bdaf7c57ca3a16b3ef570bc",
+            "fiber_id": "w4-smoke-fiber"
+          },
+          {
+            "attribution_status": "independent_inverse_deterministic_construct_not_a_sealed_append_roster",
+            "construct": "consumed_below_pending",
+            "episode_id": "w4-inv-corrupt",
+            "evidence_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/W4-03/000012.json",
+            "evidence_sha256": "4b0d1a36fa4567c43851af2fb2cddfe0828d9d628b2623d4983f60149a8b8035",
+            "fiber_id": "w4-smoke-fiber"
+          },
+          {
+            "attribution_status": "independent_inverse_deterministic_construct_not_a_sealed_append_roster",
+            "construct": "consumed_below_inverse_failed",
+            "episode_id": "w4-inv-below-failed",
+            "evidence_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/W4-03/000013.json",
+            "evidence_sha256": "180a5531538e42a734160af4663e5fbb067c182e6d16feeef3d04e37af50c6af",
+            "fiber_id": "w4-smoke-fiber"
+          },
+          {
+            "attribution_status": "independent_inverse_deterministic_construct_not_a_sealed_append_roster",
+            "construct": "consumed_below_compensated_unknown",
+            "episode_id": "w4-inv-below-unknown",
+            "evidence_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/W4-03/000014.json",
+            "evidence_sha256": "034a46644537539ca52d84f971f271aad176cb08898ea43d342d3bd01d60e8e8",
+            "fiber_id": "w4-smoke-fiber"
+          },
+          {
+            "attribution_status": "independent_inverse_deterministic_construct_not_a_sealed_append_roster",
+            "construct": "duplicate_effect_identity",
+            "episode_id": "w4-inv-dup-effect",
+            "evidence_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/W4-03/000015.json",
+            "evidence_sha256": "5a95e6d6e9957a623d327a706e9da00b863b7c36950a95661443fdc4d4e2e05c",
+            "fiber_id": "w4-smoke-fiber"
+          },
+          {
+            "attribution_status": "independent_inverse_deterministic_construct_not_a_sealed_append_roster",
+            "construct": "duplicate_settlement_evidence",
+            "episode_id": "w4-inv-dup-settlement",
+            "evidence_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/W4-03/000016.json",
+            "evidence_sha256": "4ceebcb5926a93142fa754a817cc37e39d420e140199edb1c7c823aadcab7eff",
+            "fiber_id": "w4-smoke-fiber"
+          }
+        ]
+      },
+      "effect_version": {
+        "derivation_rule": "join each handoff roster row exactly once to inverse_ledger.rows in the immutable iteration document independent post-commit projection and copy that row effect_version",
+        "join_key": [
+          "fiber_id",
+          "episode_id",
+          "seq",
+          "effect_id",
+          "target_key",
+          "input_hash",
+          "descriptor_digest"
+        ],
+        "per_roster": [
+          {
+            "episode_id": "e-append-vs-seal-commit-i0",
+            "evidence_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/W4-02/000002.json",
+            "evidence_sha256": "0be249b8ad0b6dc92f3c7095b999fa012ca13d77c4d5d8375739e31aa12cab64",
+            "fiber_id": "f-append-vs-seal-commit-i0",
+            "iteration": 0,
+            "release": "commit",
+            "roster_index": 0,
+            "rows": [
+              {
+                "effect_id": "append-e-append-vs-seal-commit-i0",
+                "effect_version": "1",
+                "position": 1,
+                "seq": "3",
+                "source_join_match_count": 1
+              },
+              {
+                "effect_id": "setup-e-append-vs-seal-commit-i0-2",
+                "effect_version": "1",
+                "position": 2,
+                "seq": "2",
+                "source_join_match_count": 1
+              },
+              {
+                "effect_id": "setup-e-append-vs-seal-commit-i0-1",
+                "effect_version": "1",
+                "position": 3,
+                "seq": "1",
+                "source_join_match_count": 1
+              }
+            ],
+            "schedule": "append-vs-seal"
+          },
+          {
+            "episode_id": "e-append-vs-seal-rollback-i0",
+            "evidence_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/W4-02/000012.json",
+            "evidence_sha256": "0e835072c6d53e7d140aa2acfdfce08eb39907c5e8a8c933715a9c6fac921502",
+            "fiber_id": "f-append-vs-seal-rollback-i0",
+            "iteration": 0,
+            "release": "rollback",
+            "roster_index": 1,
+            "rows": [
+              {
+                "effect_id": "setup-e-append-vs-seal-rollback-i0-2",
+                "effect_version": "1",
+                "position": 1,
+                "seq": "2",
+                "source_join_match_count": 1
+              },
+              {
+                "effect_id": "setup-e-append-vs-seal-rollback-i0-1",
+                "effect_version": "1",
+                "position": 2,
+                "seq": "1",
+                "source_join_match_count": 1
+              }
+            ],
+            "schedule": "append-vs-seal"
+          }
+        ],
+        "schema_field_missing_in_handoff_roster_rows": true,
+        "status": "evidence_derived"
+      },
+      "fixture_id": {
+        "per_roster_negative_evidence": [
+          {
+            "episode_id": "e-append-vs-seal-commit-i0",
+            "evidence_origin_in_handoff": "actual_inverse_consumption_post_commit_observer",
+            "evidence_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/W4-02/000002.json",
+            "evidence_sha256": "0be249b8ad0b6dc92f3c7095b999fa012ca13d77c4d5d8375739e31aa12cab64",
+            "fiber_id": "f-append-vs-seal-commit-i0",
+            "fixture_ids_observed_in_iteration_document": [],
+            "iteration": 0,
+            "release": "commit",
+            "roster_index": 0,
+            "schedule": "append-vs-seal"
+          },
+          {
+            "episode_id": "e-append-vs-seal-rollback-i0",
+            "evidence_origin_in_handoff": "actual_inverse_consumption_post_commit_observer",
+            "evidence_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/W4-02/000012.json",
+            "evidence_sha256": "0e835072c6d53e7d140aa2acfdfce08eb39907c5e8a8c933715a9c6fac921502",
+            "fiber_id": "f-append-vs-seal-rollback-i0",
+            "fixture_ids_observed_in_iteration_document": [],
+            "iteration": 0,
+            "release": "rollback",
+            "roster_index": 1,
+            "schedule": "append-vs-seal"
+          }
+        ],
+        "precise_reason": "both sealed rosters are actual runtime post-commit append-vs-seal evidence, not fixture catalog instances; their iteration documents record fixture_ids=[] and no evidence-backed fixture_id string exists to copy",
+        "schema_field_missing_in_handoff": true,
+        "status": "missing_unadjudicated_no_evidence_backed_value"
+      },
+      "prefix_points": {
+        "derivation_rule": "for each materialized seq_desc_roster row sorted by numeric position, emit k=position-1, next_position=position, next_seq=seq; no exhausted terminal sentinel is invented because the section-14 example has no such object",
+        "per_roster": [
+          {
+            "derived_prefix_points": [
+              {
+                "k": 0,
+                "next_position": 1,
+                "next_seq": "3"
+              },
+              {
+                "k": 1,
+                "next_position": 2,
+                "next_seq": "2"
+              },
+              {
+                "k": 2,
+                "next_position": 3,
+                "next_seq": "1"
+              }
+            ],
+            "directly_observed_initial_prefix": {
+              "compensated_unknown_positions": [],
+              "consumed_positions": [],
+              "corruption_reasons": [],
+              "empty": false,
+              "exhausted": false,
+              "frontier_position": 1,
+              "frontier_seq": "3",
+              "inverse_failed_positions": [],
+              "k": 0,
+              "next_position": 1,
+              "next_seq": "3",
+              "numeric_contiguity_used": false,
+              "ordering": "seq_desc positional prefix",
+              "pending_positions": [
+                1,
+                2,
+                3
+              ],
+              "sequence_maximum_used": false,
+              "structural_corruption": false
+            },
+            "episode_id": "e-append-vs-seal-commit-i0",
+            "evidence_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/W4-02/000002.json",
+            "evidence_sha256": "0be249b8ad0b6dc92f3c7095b999fa012ca13d77c4d5d8375739e31aa12cab64",
+            "fiber_id": "f-append-vs-seal-commit-i0",
+            "iteration": 0,
+            "release": "commit",
+            "roster_index": 0,
+            "schedule": "append-vs-seal"
+          },
+          {
+            "derived_prefix_points": [
+              {
+                "k": 0,
+                "next_position": 1,
+                "next_seq": "2"
+              },
+              {
+                "k": 1,
+                "next_position": 2,
+                "next_seq": "1"
+              }
+            ],
+            "directly_observed_initial_prefix": {
+              "compensated_unknown_positions": [],
+              "consumed_positions": [],
+              "corruption_reasons": [],
+              "empty": false,
+              "exhausted": false,
+              "frontier_position": 1,
+              "frontier_seq": "2",
+              "inverse_failed_positions": [],
+              "k": 0,
+              "next_position": 1,
+              "next_seq": "2",
+              "numeric_contiguity_used": false,
+              "ordering": "seq_desc positional prefix",
+              "pending_positions": [
+                1,
+                2
+              ],
+              "sequence_maximum_used": false,
+              "structural_corruption": false
+            },
+            "episode_id": "e-append-vs-seal-rollback-i0",
+            "evidence_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/W4-02/000012.json",
+            "evidence_sha256": "0e835072c6d53e7d140aa2acfdfce08eb39907c5e8a8c933715a9c6fac921502",
+            "fiber_id": "f-append-vs-seal-rollback-i0",
+            "iteration": 0,
+            "release": "rollback",
+            "roster_index": 1,
+            "schedule": "append-vs-seal"
+          }
+        ],
+        "precision_limits": [
+          "this is a derived projection of the observed roster ordering, not an additional independently executed consumption series",
+          "the first k=0 point is also directly observed in lifecycle_progress observed_prefix; later points are entailed by the same materialized roster ordering",
+          "whether this projection satisfies the literal section-14 example remains part of the unadjudicated handoff-fidelity question"
+        ],
+        "schema_field_missing_in_handoff": true,
+        "status": "evidence_derived_projection"
+      }
+    },
+    "implemented_weak_green_shape": "satisfied: gate_result pass_green_spike_only, nonempty sealed_rosters, adjudication_notes object",
+    "literal_section14_nested_schema": "missing_unadjudicated: the actual nested handoff shape differs from the plan example and no owner/Oracle ruling makes the example optional or strict",
+    "lock_tier_evidence_disposition": {
+      "disposition": "unadjudicated_shape_difference; consume the actual object/value semantics as evidence facts, do not translate them into the example vocabulary without a later ruling",
+      "evidence_ref_actual_type": "object",
+      "evidence_ref_section14_example_type": "string",
+      "status_vocabulary_actual": [
+        "observed"
+      ],
+      "status_vocabulary_section14_example": [
+        "pass",
+        "missing",
+        "not-applicable"
+      ]
+    },
+    "overall_disposition": "usable_only_as_pinned_weak_green_handoff_with_explicit_fidelity_limits",
+    "roster_row_position_type_disposition": {
+      "actual_handoff_type": "decimal string",
+      "actual_positions_by_roster": [
+        [
+          "1",
+          "2",
+          "3"
+        ],
+        [
+          "1",
+          "2"
+        ]
+      ],
+      "disposition": "unadjudicated_shape_difference; consume the actual decimal strings as evidence facts and parse them numerically only for explicitly labeled derived projections",
+      "schema_fidelity_impact": "part of the literal_section14_nested_schema missing_unadjudicated disposition",
+      "section14_example_type": "number"
+    }
+  },
+  "manifest_status": "startup_input_pin_only_not_w5_implementation",
+  "preauthorized_missing_semantics": {
+    "closure_rule": "green spike-only does not close or narrow any missing item; closure requires new evidence or an explicit owner/contract adjudication recorded later",
+    "emitted_final_run_ids": [
+      "W4-MISS-04",
+      "W4-MISS-06",
+      "W4-MISS-08",
+      "W4-MISS-09",
+      "W4-MISS-10",
+      "W4-MISS-15",
+      "W4-MISS-16",
+      "W4-MISS-17",
+      "W4-MISS-18"
+    ],
+    "emitted_final_run_source": "summary.json preauthorized_missing; these are the nine missing cells emitted by the final run",
+    "handoff_registry18_ids": [
+      "W4-MISS-01",
+      "W4-MISS-02",
+      "W4-MISS-03",
+      "W4-MISS-04",
+      "W4-MISS-05",
+      "W4-MISS-06",
+      "W4-MISS-07",
+      "W4-MISS-08",
+      "W4-MISS-09",
+      "W4-MISS-10",
+      "W4-MISS-11",
+      "W4-MISS-12",
+      "W4-MISS-13",
+      "W4-MISS-14",
+      "W4-MISS-15",
+      "W4-MISS-16",
+      "W4-MISS-17",
+      "W4-MISS-18"
+    ],
+    "handoff_registry18_semantics": "handoff preauthorized_missing is the complete W4-MISS registry copied into the handoff; it is not the list of missing cells emitted by this run",
+    "registry_ids_not_emitted_in_final_run": [
+      "W4-MISS-01",
+      "W4-MISS-02",
+      "W4-MISS-03",
+      "W4-MISS-05",
+      "W4-MISS-07",
+      "W4-MISS-11",
+      "W4-MISS-12",
+      "W4-MISS-13",
+      "W4-MISS-14"
+    ]
+  },
+  "schema_version": "w5-startup-input-manifest-v1",
+  "sealed_rosters": {
+    "canonical_sha256": [
+      "c49db220d6269c679cd8262fcfe2307e5f6a7b1b6e26481050d7b832593d8aa2",
+      "70e86fc5b5f4f4159dcd7f097fb52125dd6c631741741b00cb3a45379e034e8f"
+    ],
+    "canonicalization": "UTF-8 JSON, sort keys, separators (comma,colon), ensure_ascii=false",
+    "count": 2,
+    "roster_lengths": [
+      3,
+      2
+    ],
+    "rosters": [
+      {
+        "episode_id": "e-append-vs-seal-commit-i0",
+        "evidence_origin": "actual_inverse_consumption_post_commit_observer",
+        "fiber_id": "f-append-vs-seal-commit-i0",
+        "iteration": 0,
+        "observer": "independent bootstrap observer connection; post-commit READ COMMITTED projection",
+        "release": "commit",
+        "schedule": "append-vs-seal",
+        "seq_desc_roster": [
+          {
+            "consumed_receipt_id": "w4spike:consume-inverse:f-append-vs-seal-commit-i0:e-append-vs-seal-commit-i0:3",
+            "descriptor_digest": "sha256:66888badddbc50fbb5b911a64d7401bb1eaa30cea6545a305ba28c86572200a5",
+            "effect_id": "append-e-append-vs-seal-commit-i0",
+            "input_hash": "sha256:e1dfc00815a402a2007d8c8710f23e75a373f8c0e5805d1e1bc06bae17770983",
+            "position": "1",
+            "seq": "3",
+            "status": "consumed",
+            "target_key": "ta-e-append-vs-seal-commit-i0-append"
+          },
+          {
+            "consumed_receipt_id": null,
+            "descriptor_digest": "sha256:481553ff04ec63e78037cb36ef82247f21f188fb29ef72c9e4b1c747aad92002",
+            "effect_id": "setup-e-append-vs-seal-commit-i0-2",
+            "input_hash": "sha256:6dffabb62d1bdcef9a87326c68ab5ec3c9174bf29bd0e8b7feec82b745f4f315",
+            "position": "2",
+            "seq": "2",
+            "status": "pending",
+            "target_key": "ta-e-append-vs-seal-commit-i0-setup-b"
+          },
+          {
+            "consumed_receipt_id": null,
+            "descriptor_digest": "sha256:89c55af3a6547e771e2240dbb384788b085348d39864a5088020ac935726a95b",
+            "effect_id": "setup-e-append-vs-seal-commit-i0-1",
+            "input_hash": "sha256:4f9ec7cbf6cdbd3d6ec262bbb2e2c0c284602267211b9c99158e17be3097e31e",
+            "position": "3",
+            "seq": "1",
+            "status": "pending",
+            "target_key": "ta-e-append-vs-seal-commit-i0-setup-a"
+          }
+        ]
+      },
+      {
+        "episode_id": "e-append-vs-seal-rollback-i0",
+        "evidence_origin": "actual_inverse_consumption_post_commit_observer",
+        "fiber_id": "f-append-vs-seal-rollback-i0",
+        "iteration": 0,
+        "observer": "independent bootstrap observer connection; post-commit READ COMMITTED projection",
+        "release": "rollback",
+        "schedule": "append-vs-seal",
+        "seq_desc_roster": [
+          {
+            "consumed_receipt_id": "w4spike:consume-inverse:f-append-vs-seal-rollback-i0:e-append-vs-seal-rollback-i0:2",
+            "descriptor_digest": "sha256:dcb5a247c5b238bdf2e099705c4aae1d754176bad38dd5b5cdc9224278d29131",
+            "effect_id": "setup-e-append-vs-seal-rollback-i0-2",
+            "input_hash": "sha256:cd5210e3cb69c43eafb5b6b459145b9608e8f858620062ae91f6cafad168e790",
+            "position": "1",
+            "seq": "2",
+            "status": "consumed",
+            "target_key": "ta-e-append-vs-seal-rollback-i0-setup-b"
+          },
+          {
+            "consumed_receipt_id": null,
+            "descriptor_digest": "sha256:70653d07b7c9e78b7d9ec22af08b1f757533b7f099462517b6dd8e99e1e0d5d8",
+            "effect_id": "setup-e-append-vs-seal-rollback-i0-1",
+            "input_hash": "sha256:f3ee5b118227336b936d0442d4a1ff387527e2619afa8c9d3258536e122c9aa9",
+            "position": "2",
+            "seq": "1",
+            "status": "pending",
+            "target_key": "ta-e-append-vs-seal-rollback-i0-setup-a"
+          }
+        ]
+      }
+    ],
+    "source": "exact copies of handoff sealed_rosters; augmentations are kept only under handoff_fidelity.field_dispositions and are not represented as original handoff fields"
+  },
+  "startup_scope": {
+    "authorized_next_workflow": "RepoPrompt Deep Plan",
+    "deep_plan_input_path": "docs/plans/v26-w5-deep-plan-input-2026-12-06.md",
+    "prohibited_now": [
+      "W5 implementation code",
+      "W5 SQL",
+      "W5 gate or run_checks implementation",
+      "modification of v26/w4/**",
+      "modification of v26/contracts/**",
+      "rerunning W4",
+      "network access",
+      "database access"
+    ],
+    "w5_implementation_authorized": false
+  },
+  "w4_provenance": {
+    "authorization_boundary": "spike_only_not_production",
+    "cell_counts": {
+      "fail": 0,
+      "missing": 9,
+      "not_applicable": 0,
+      "pass": 1093
+    },
+    "evidence_dir": "v26/w4/evidence/w4-20261205T203321Z-59514x324000",
+    "evidence_write_errors": [],
+    "gate_result": "pass_green_spike_only",
+    "handoff_path": "v26/w4/handoff/w4-to-w5.json",
+    "handoff_sha256": "f961e60c791afeb0a8fabe8e2e9d0ed80e43163988cd6ede8ef890ff75b078a9",
+    "harness_log_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/harness-log.json",
+    "harness_log_sha256": "3a19404375eaa5c4ccfc3dcbe66816638256a72f50a7a0271db2a372b48c01aa",
+    "index_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/index.json",
+    "index_sha256": "2b6878b5651c2cc3af68c2b57c6a9fabe96c142078708bd90dbdc0e8e1c4c13d",
+    "infrastructure_errors": [],
+    "run_id": "w4-20261205T203321Z-59514x324000",
+    "schema_errors": [],
+    "singleton_handoff_limitation": "handoff path is overwritten by each W4 gate run; this manifest pins run id and hashes instead of treating the mutable path as immutable provenance",
+    "summary_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+    "summary_result": "pass",
+    "summary_sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f",
+    "unexpected_missing_count": 0
+  }
+}
