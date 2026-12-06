@@ -1,0 +1,202 @@
+{
+  "$id": "https://pg-agent.local/v25/core/schema/conformance-manifest-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "coverage_requirements": {
+      "items": {
+        "pattern": "^R-[A-Z0-9]+(?:-[A-Z0-9]+)*$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "design": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "milestone": {
+      "enum": [
+        "E1",
+        "E2",
+        "E3",
+        "E4a",
+        "E4b"
+      ]
+    },
+    "schema_version": {
+      "const": "v25-conformance-manifest-v1"
+    },
+    "vector_file": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "vectors": {
+      "description": "Entries must be sorted by vector_id UTF-8 byte order; manual checker enforces ordering, milestone-specific closed ID set, digest cross-reference, and pinned vector-file equivalence.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "expected": {
+            "additionalProperties": true,
+            "properties": {
+              "external_io_count": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "final_outcome": {
+                "type": "string"
+              },
+              "retry_count": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "terminal_state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "final_outcome",
+              "terminal_state",
+              "external_io_count",
+              "retry_count"
+            ],
+            "type": "object"
+          },
+          "faults": {
+            "items": {
+              "additionalProperties": false,
+              "description": "Fault objects are bounded. The conformance checker additionally enforces known E1 points/actions and exact one-shot consumption semantics.",
+              "properties": {
+                "action": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "args": {
+                  "additionalProperties": {
+                    "type": [
+                      "null",
+                      "boolean",
+                      "integer",
+                      "string",
+                      "array",
+                      "object"
+                    ]
+                  },
+                  "type": "object"
+                },
+                "at": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "at",
+                "action",
+                "args"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "harness": {
+            "enum": [
+              "core_fake",
+              "process_fixture",
+              "owner_crash",
+              "v24_neutral_fixture",
+              "v26_gate_review"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "positive",
+              "negative",
+              "fault",
+              "recovery",
+              "seam"
+            ]
+          },
+          "requirement_ids": {
+            "items": {
+              "pattern": "^R-[A-Z0-9]+(?:-[A-Z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001f]*$",
+            "type": "string"
+          },
+          "vector_digest": {
+            "description": "SHA-256('v25.vector.v1\\0' || canonical_json(vector entry without vector_digest)); cross-field digest is enforced manually by the checker.",
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "vector_id": {
+            "pattern": "^E[1234][AB]?-[A-Z0-9]+-[0-9]{3}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vector_id",
+          "title",
+          "kind",
+          "harness",
+          "requirement_ids",
+          "faults",
+          "expected",
+          "vector_digest"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "milestone",
+    "design",
+    "vector_file",
+    "vectors",
+    "coverage_requirements"
+  ],
+  "title": "ConformanceManifestV1",
+  "type": "object"
+}

@@ -1,0 +1,152 @@
+{
+  "$id": "https://pg-agent.local/v25/core/schema/conformance-coverage-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "manifest": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "milestone": {
+      "enum": [
+        "E1",
+        "E2",
+        "E3",
+        "E4a",
+        "E4b"
+      ]
+    },
+    "receipt": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "rows": {
+      "description": "Manual checker enforces requirement_id sorting/uniqueness and totals consistency.",
+      "items": {
+        "additionalProperties": false,
+        "description": "A covered row must name at least one passing vector id; the checker enforces this manually.",
+        "properties": {
+          "design_ref": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "notes": {
+            "maxLength": 512,
+            "type": "string"
+          },
+          "requirement_id": {
+            "pattern": "^R-[A-Z0-9]+(?:-[A-Z0-9]+)*$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "covered",
+              "missing",
+              "not_applicable"
+            ]
+          },
+          "vector_ids": {
+            "items": {
+              "pattern": "^E[1234][AB]?-[A-Z0-9]+-[0-9]{3}$",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "requirement_id",
+          "design_ref",
+          "vector_ids",
+          "status",
+          "evidence_refs",
+          "notes"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "schema_version": {
+      "const": "v25-conformance-coverage-v1"
+    },
+    "totals": {
+      "additionalProperties": false,
+      "properties": {
+        "covered": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "missing": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "not_applicable": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "covered",
+        "missing",
+        "not_applicable"
+      ],
+      "type": "object"
+    },
+    "verdict": {
+      "enum": [
+        "complete",
+        "incomplete"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "milestone",
+    "manifest",
+    "receipt",
+    "rows",
+    "totals",
+    "verdict"
+  ],
+  "title": "ConformanceCoverageV1",
+  "type": "object"
+}
