@@ -1,0 +1,43 @@
+{
+  "artifact_digests": {
+    "expected_abi_sha256": "b43b74ab46200ca20d043c5e240ed101f66bb2bb8fd64adca7cbef0c7fbf59f2",
+    "registry_sha256": "fb7958eae4cf2bf1ddb70325b1707b91c43da51c1a37c4a7616f063905badbae"
+  },
+  "attempt_kind": "coordinator_phase0_validation_not_gate_not_lane_narrow_test",
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本记录只证明 Phase 0 registry/schema/interface freeze 的本地一致性验证，不是 lane narrow test、不是 authoritative gate、不写 summary/handoff、不声明 RESULT PASS。",
+  "checks": [
+    "plan hash exactly matched b3ecd0d4126dbfb5d5225b4a5fe0cb64d56f193c0170ffd4c335c3243909ce24",
+    "registry and expected ABI validate against their schema files",
+    "expected ABI exact package/world/abi_version/profile/string encoding/import/export/core-export inventory matches plan",
+    "resolved UTF8 rule accepts explicit UTF8 or no encoding option as implicit UTF8 and requires explicit Memory/Realloc/PostReturn",
+    "UTF16/CompactUTF16/Async/Callback/duplicate/unknown options remain rejected, with async specialized as step_async by loader contract",
+    "static not-applicable registry exactly W6-NA-V02-HG/W6-NA-V12-HG/W6-NA-V14-HG",
+    "preauthorized missing IDs exactly W6-MISS-01..W6-MISS-09",
+    "lane exclusive paths match plan lane ownership table",
+    "corpus constructors, input lengths/digests, stats, marker output digests, C00 error, C17 trap expectation, oracle sanity vector mechanically recomputed and matched",
+    "cell_requiredness exact inventory covers all V01-V14 directions, XP01-XP08, corpus, controls, semantic negative, and runtime hard cells",
+    "V02/V12/V14 H→G reference-only-not-applicable and V11 G→H bounded-missing-if-triggered rules verified",
+    "loader stage order and minimum failure classes verified",
+    "interface mutability declarations verified"
+  ],
+  "coordinator_fix_applied": {
+    "change": "added explicit Async or Callback rejection classified as step_async with priority; no schema or plan change",
+    "path": "v26/w6/registry.json",
+    "reason": "Phase 0 canonical encoding reject list omitted explicit Async/Callback preservation required by adjudicated amendment",
+    "registry_sha256_after": "fb7958eae4cf2bf1ddb70325b1707b91c43da51c1a37c4a7616f063905badbae"
+  },
+  "created_utc": "2026-12-06T10:07:56.988074Z",
+  "oracle_adjudication_path": "docs/reviews/v26-w6-oracle-adjudication-2026-12-06.md",
+  "oracle_export_path": "prompt-exports/oracle-plan-2026-12-06-172203-new-chat-0faaa7-ef75.md",
+  "plan_path": "docs/plans/v26-w6-multilang-body-plan-2026-12-06.md",
+  "plan_sha256": "b3ecd0d4126dbfb5d5225b4a5fe0cb64d56f193c0170ffd4c335c3243909ce24",
+  "result": "pass_validation_only_not_gate",
+  "run_id": "w6-20261206T100756Z-73726x988023000",
+  "schema_version": "w6-coordinator-phase0-validation-v1",
+  "validated_inputs": {
+    "authorization": "docs/reviews/v26-w6-implementation-authorization-2026-12-06.md",
+    "final_plan_review": "docs/reviews/v26-w6-final-plan-review-2026-12-06.md",
+    "note": "final plan review covers superseded hash 80d705b4; current adjudicated hash b3ecd0d4 was independently validated here"
+  }
+}

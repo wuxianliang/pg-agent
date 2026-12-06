@@ -1,0 +1,1 @@
+{"byte_difference_count":4,"core_module_byte_identical_to_baseline":true,"method":"exact binary patch of sole component export name step->STEP","pattern_hex":"047374657001000000","replacement_hex":"045354455001000000"}

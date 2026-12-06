@@ -1,0 +1,3182 @@
+{
+  "authoritative_inputs": {
+    "adjudication_path": "docs/reviews/v26-w6-oracle-adjudication-2026-12-06.md",
+    "adjudication_sha256": "7c7f6b2b3b6ae51596caa87495e6276d1c71745abe93eae7b3afb21335ba174c",
+    "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+    "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+    "expected_abi_file_sha256": "b43b74ab46200ca20d043c5e240ed101f66bb2bb8fd64adca7cbef0c7fbf59f2",
+    "expected_abi_path": "v26/w6/abi/expected_abi.json",
+    "mutation_manifest_file_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f",
+    "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+    "plan_path": "docs/plans/v26-w6-multilang-body-plan-2026-12-06.md",
+    "plan_sha256": "40bb2b8e2b55e3084caf28315edba31eeeff7d0a0420eaeb32f9c2c235e3ff71",
+    "registry_path": "v26/w6/registry.json",
+    "registry_sha256": "3d5625ae93c87ab975a56f82b78144e48369e37b5c1bbfdaed5dcb63a385b334"
+  },
+  "authorization_boundary": "spike_only_not_production",
+  "cwasm_null_rationale": {
+    "V11": "cwasm_digest is null because the async artifact is rejected at the parser byte boundary before decode/precompile; the frozen wasmtime feature set lacks component-model-async and cannot precompile it. Raw mode is a test-only parser-stage negative path used for V11/V14 matrix entries; it may be part of the narrow/authoritative matrix solely for those negative parser-stage classifications, but it is never positive execution, never a substitute for the primary positive cwasm path, and never a production path.",
+    "V14": "cwasm_digest is null because the input is a core module, not_a_component at component_byte_parse; precompile is not attempted. Raw mode is a test-only parser-stage negative path for this matrix entry; it may be part of the narrow/authoritative matrix solely for this negative parser-stage classification, but it is never positive execution, never a substitute for the primary positive cwasm path, and never a production path."
+  },
+  "derivation_rules": {
+    "approval_uuid_domain": "v26-w6-spike-approval-id-v1",
+    "approval_uuid_preimage_parts": [
+      "literal:approval",
+      "fixture_id",
+      "artifact_role",
+      "frontend.lang",
+      "frontend.driver",
+      "frontend.driver_version",
+      "frontend.flags_sha256",
+      "source_digest",
+      "descriptor_digest",
+      "component_sha256",
+      "cwasm_digest_or_literal_<null>",
+      "presentation_lane",
+      "source_lane"
+    ],
+    "artifact_digest_preimage": "bytes(\"v26-w6-spike-artifact-digest-v1\\x00\") || bytes.fromhex(source_digest) || b\"\\x00\" || bytes.fromhex(descriptor_digest) || b\"\\x00\" || role_slug.encode(\"utf-8\")",
+    "attestation_uuid_domain": "v26-w6-spike-attestation-id-v1",
+    "attestation_uuid_preimage_parts": [
+      "literal:attestation",
+      "fixture_id",
+      "artifact_digest",
+      "expected_runtime_result",
+      "abi_version",
+      "profile"
+    ],
+    "canonical_json_shape": {
+      "encoding": "utf-8",
+      "ensure_ascii": false,
+      "separators": [
+        ",",
+        ":"
+      ],
+      "sort_keys": true,
+      "trailing_newline": true
+    },
+    "descriptor_digest_formula": "sha256(canonical_json_bytes(actual descriptor object)); independently recomputed by Lane D; Lane C recipe digests are consistency-checked but never copied as authoritative identity output",
+    "frontend_flags_rules": {
+      "compiled_negative_or_control": "sha256(canonical_json_bytes(exact recorded compile argv))",
+      "positive": "frontend.flags_sha256 is exactly Lane A source_inputs.<lang>.compile_flags_sha256",
+      "wat_or_component_mutation": "sha256(canonical_json_bytes({schema_version,kind,fixture_id,driver,driver_version,command_digests})) where command_digests are exact argv digests",
+      "xp07_xp08": "underlying real positive compile flags digest because no new compile occurs; copy/presentation provenance is carried in source_digest"
+    },
+    "null_cwasm_uuid_part": "the literal string <null>; this is only a UUID coordinate encoding and never a digest substitute",
+    "role_slug_interpretation": "role_slug is exactly the machine-enumerated artifact_role string, matching Lane B",
+    "source_coordinate_rules": {
+      "negative_or_control": "includes recipe/source files path/size/sha256, semantic mutation coordinate, generator/mutation-manifest coordinates, relevant exact command argv digests, and frontend identity; compiled XP/W6-SEM cases include exact compile argv digest",
+      "null_handling": "source_digest is never null and no zero digest substitute is defined; missing source provenance fails closed",
+      "positive": "includes body+glue path/size/sha256, exact Lane A compile_flags_sha256, redacted compile flags, link_flags_sha256, contract WIT path/sha256, frontend lang/driver/version/flags digest, a stable canonical build-provenance projection, and Lane D cwasm double-compile provenance",
+      "xp07_xp08": "embeds the complete real positive source coordinate for the true source lane plus the copy/presentation recipe and lane endpoints; it is never copy-only opaque provenance"
+    },
+    "source_digest_formula": "sha256(bytes(\"v26-w6-spike-source-digest-v1\\0\") || canonical_json_bytes(source_coordinate)); lowercase hex; source_coordinate.schema_version=w6-source-coordinate-v1",
+    "stable_build_provenance_projection": "positive source_digest input uses projection_schema_version w6-build-provenance-projection-v1 with redacted/path-digested tool paths and resolved paths, version first lines/digests, exact compile/link flag digests, source/core/embedded/component digests, reproducibility result+file digest, xbuild result+file digest, reject-legacy and no-allow-undefined facts; the mutable whole build-manifest file digest is corroborating metadata only and is not a source_digest input",
+    "uuid_algorithm": "SHA-256(domain.encode('utf-8') || b'\\0' || b'\\0'.join(part.encode('utf-8') for part in parts)); first 16 bytes, RFC variant bits and version=5, lowercase UUID text"
+  },
+  "fixture_count": 26,
+  "fixture_id_mapping": {
+    "V01": "V01",
+    "V02": "V02",
+    "V03": "V03",
+    "V04": "V04",
+    "V05": "V05",
+    "V06": "V06",
+    "V07": "V07",
+    "V08": "V08",
+    "V09": "V09",
+    "V10": "V10",
+    "V11": "V11",
+    "V12": "V12",
+    "V13": "V13",
+    "V14": "V14",
+    "W6-SEM-01": "W6-SEM-01",
+    "XP01": "XP01",
+    "XP02": "XP02",
+    "XP03": "XP03",
+    "XP04": "XP04",
+    "XP05": "XP05",
+    "XP06": "XP06",
+    "XP07": "XP07",
+    "XP08": "XP08",
+    "baseline-wat-control": "baseline-wat-control",
+    "c17-positive": "c17-positive",
+    "cpp20-positive": "cpp20-positive"
+  },
+  "fixture_order": [
+    "c17-positive",
+    "cpp20-positive",
+    "baseline-wat-control",
+    "V01",
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07",
+    "V08",
+    "V09",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "XP01",
+    "XP02",
+    "XP03",
+    "XP04",
+    "XP05",
+    "XP06",
+    "XP07",
+    "XP08",
+    "W6-SEM-01"
+  ],
+  "fixtures": [
+    {
+      "artifact_role": "positive",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "component_sha256": "707b3ea6037e7e4593694dd7820cc259c35bc76687dfa9663c23df7f980357a0",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "2a630626c18bda90b17a2e242ca601ad1cdf94f7c2c5b7d1a4fafcf17d444092",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "expected_runtime_result": "accept",
+      "fixture_id": "c17-positive",
+      "presentation_lane": "c17",
+      "source_coordinate": {
+        "artifact_role": "positive",
+        "build_provenance": {
+          "compile_flags_sha256": "baeb307c2580d9a6d80acae08b50653233f1dd24e9dcf2e839a426512fa63528",
+          "env": {
+            "LC_ALL": "C",
+            "env_allowlist": [
+              "LC_ALL",
+              "PATH",
+              "TMPDIR"
+            ]
+          },
+          "import_and_shape_audit_file": {
+            "path": "v26/w6/artifacts/positive/import-and-shape-audit.json",
+            "sha256": "2db76d2864294bd77a84fd2a54ec3d3f37e9d851e437229d7ff1718baf99310c",
+            "size_bytes": 5197
+          },
+          "link_flags_redacted": [
+            "--no-entry",
+            "--export-memory=cm32p2_memory",
+            "--strip-all",
+            "--initial-heap=16777216"
+          ],
+          "link_flags_sha256": "a8aa5e806611cd425cc9bfca6302af0120a9a88b9c15e35536e17d93c6deed14",
+          "mutable_build_manifest_file_digest_is_source_input": false,
+          "projection_schema_version": "w6-build-provenance-projection-v1",
+          "reproducibility": {
+            "all_compared_outputs_byte_equal": true,
+            "double_build_byte_equal": true,
+            "file": {
+              "path": "v26/w6/artifacts/positive/reproducibility.json",
+              "sha256": "f68bbf322dd5d6ed4071c725b735f4801734fe68443d40c3e658f083258c00f4",
+              "size_bytes": 7388
+            }
+          },
+          "safety_facts": {
+            "allow_undefined_used": false,
+            "component_new_reject_legacy_names_used": true
+          },
+          "source_artifact_digests": {
+            "component": {
+              "path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+              "sha256": "707b3ea6037e7e4593694dd7820cc259c35bc76687dfa9663c23df7f980357a0",
+              "size_bytes": 2383
+            },
+            "core": {
+              "path": "v26/w6/artifacts/positive/c17/c17.core.wasm",
+              "sha256": "e2737db06464a7d2f06d88504f1e74032063355d302026aa70b40f89a47170e9",
+              "size_bytes": 1825
+            },
+            "embedded": {
+              "path": "v26/w6/artifacts/positive/c17/c17.embedded.wasm",
+              "sha256": "5173445ea6dfce163a40d46833cd34b0d1a8647952b83e19ba119fb190f3f5be",
+              "size_bytes": 2008
+            }
+          },
+          "toolchain_json_file": {
+            "path": "v26/w6/build/toolchain.json",
+            "sha256": "75d8c8f99b93d312a70b9a210ab1128808f3c3482dde85e592504293b711ebe9",
+            "size_bytes": 2571
+          },
+          "tools": {
+            "clang": {
+              "exact_version_observed": true,
+              "expected_version_first_line": "Homebrew clang version 23.1.6",
+              "path_redacted": "<abs-path>",
+              "path_sha256": "04523e34e7b623a14e7b3c63961a4bc2328b6e4668cfdb867a1ace2a95d3dca5",
+              "resolved_path_redacted": "<abs-path>",
+              "resolved_path_sha256": "8a86193ca22147399d514507053c6a1f6add1fbee108e419ca6a9c214f0bd17f",
+              "version_first_line": "Homebrew clang version 23.1.6",
+              "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "version_stdout_sha256": "cd9e912f44f4fe82369875bbc0038668caa6f717296aa0926b1c36220f78da48"
+            },
+            "clang++": {
+              "exact_version_observed": true,
+              "expected_version_first_line": "Homebrew clang version 23.1.6",
+              "path_redacted": "<abs-path>",
+              "path_sha256": "d2ce2628f120df24c77e8022669530c39b5f09ad9dc06fdb19f83889b1ad5608",
+              "resolved_path_redacted": "<abs-path>",
+              "resolved_path_sha256": "8a86193ca22147399d514507053c6a1f6add1fbee108e419ca6a9c214f0bd17f",
+              "version_first_line": "Homebrew clang version 23.1.6",
+              "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "version_stdout_sha256": "cd9e912f44f4fe82369875bbc0038668caa6f717296aa0926b1c36220f78da48"
+            },
+            "wasm-ld": {
+              "exact_version_observed": true,
+              "expected_version_first_line": "Homebrew LLD 23.1.6",
+              "path_redacted": "<abs-path>",
+              "path_sha256": "668c8dcfe622473ad598f6c3d461df9c7b39db7ebca46095cda4e00e0888d912",
+              "resolved_path_redacted": "<abs-path>",
+              "resolved_path_sha256": "5bb74f652b5d9d900ee0efb46736b975e09d5c74c38f96cf9d9b46e59d559dd0",
+              "version_first_line": "Homebrew LLD 23.1.6",
+              "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "version_stdout_sha256": "294191f51a5b04d94bc27f9c506b6d1f8b7460a14062eda50d90046b464bb6aa"
+            },
+            "wasm-tools": {
+              "exact_version_observed": true,
+              "expected_version_first_line": "wasm-tools 1.263.0",
+              "path_redacted": "<abs-path>",
+              "path_sha256": "114d2f35ad0750989b0639d3b2c61746f52f51c2e6466d93b4fd1b2674a93542",
+              "resolved_path_redacted": "<abs-path>",
+              "resolved_path_sha256": "09ffdc30c150ddacbead52cd10b620b6c1b399bfd1c02f66cd60ccef1190a5b2",
+              "version_first_line": "wasm-tools 1.263.0",
+              "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "version_stdout_sha256": "75dc7bcbd963a4894bc58bb69c5be97bbe8cf951370806acc7792504cc00ccd8"
+            }
+          },
+          "xbuild_evidence": {
+            "all_controls_satisfied": true,
+            "file": {
+              "path": "v26/w6/artifacts/positive/xbuild/xbuild-evidence.json",
+              "sha256": "3fb14f1bfda62340c1b81bd34fc0a273d3f8de990420efcab8581d3c414cf7bb",
+              "size_bytes": 4225
+            }
+          }
+        },
+        "compile_flags_digest_formula": "sha256(canonical_json_bytes(exact compile flag array)); canonical JSON is UTF-8, sorted keys, no whitespace, trailing LF",
+        "compile_flags_redacted": [
+          "--target=wasm32-unknown-unknown",
+          "-x",
+          "c",
+          "-std=c17",
+          "-O2",
+          "-ffreestanding",
+          "-nostdlib",
+          "-fno-stack-protector",
+          "-g0",
+          "-ffile-prefix-map=<repo>=.",
+          "-Wall",
+          "-Wextra",
+          "-Werror"
+        ],
+        "compile_flags_sha256": "baeb307c2580d9a6d80acae08b50653233f1dd24e9dcf2e839a426512fa63528",
+        "contract_wit": {
+          "path": "v26/contracts/wit/fiber.wit",
+          "sha256": "0f55c429b71be2b291f09014099b7757164970ed7a231f2d1e9dd75427cdf304",
+          "size_bytes": 740
+        },
+        "coordinate_kind": "positive",
+        "cwasm_provenance": {
+          "double_compile_byte_equal": true,
+          "path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+          "sha256": "2a630626c18bda90b17a2e242ca601ad1cdf94f7c2c5b7d1a4fafcf17d444092"
+        },
+        "fixture_id": "c17-positive",
+        "frontend": {
+          "driver": "clang",
+          "driver_version": "23.1.6",
+          "flags_sha256": "baeb307c2580d9a6d80acae08b50653233f1dd24e9dcf2e839a426512fa63528",
+          "lang": "c17"
+        },
+        "link_flags_sha256": "a8aa5e806611cd425cc9bfca6302af0120a9a88b9c15e35536e17d93c6deed14",
+        "presentation_lane": "c17",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "c17",
+        "sources": [
+          {
+            "path": "v26/w6/bodies/c17/body.c",
+            "role": "body",
+            "sha256": "20b9ffa8854dbc36655351dbd4497f3e1e97d1baef3bbb05edf64d4cdb56da26",
+            "size_bytes": 2183
+          },
+          {
+            "path": "v26/w6/bodies/c17/glue.c",
+            "role": "glue",
+            "sha256": "addfa982cd9d422ef767d4d80446bca4c2416dee66a8083f3b0d0713c0a11876",
+            "size_bytes": 4578
+          }
+        ]
+      },
+      "source_coordinate_sha256": "03bbf42109626324defd116d247939c76bb4a8f27de88fe82b6288b89999f4fd",
+      "source_lane": "c17"
+    },
+    {
+      "artifact_role": "positive",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "component_sha256": "840acbe607782b2a0bd6ff47dfc507ad59625c517723573df8737c1d529b06e4",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "239ef7b85d43022c1808d5828b7d19db46a105d657d621e4e217a2da2d4e1bc7",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "expected_runtime_result": "accept",
+      "fixture_id": "cpp20-positive",
+      "presentation_lane": "cpp20",
+      "source_coordinate": {
+        "artifact_role": "positive",
+        "build_provenance": {
+          "compile_flags_sha256": "00726e75a7b0cf780a9634e5d8315f10f34b0a2a755255e83ec90078e2c86465",
+          "env": {
+            "LC_ALL": "C",
+            "env_allowlist": [
+              "LC_ALL",
+              "PATH",
+              "TMPDIR"
+            ]
+          },
+          "import_and_shape_audit_file": {
+            "path": "v26/w6/artifacts/positive/import-and-shape-audit.json",
+            "sha256": "2db76d2864294bd77a84fd2a54ec3d3f37e9d851e437229d7ff1718baf99310c",
+            "size_bytes": 5197
+          },
+          "link_flags_redacted": [
+            "--no-entry",
+            "--export-memory=cm32p2_memory",
+            "--strip-all",
+            "--initial-heap=16777216"
+          ],
+          "link_flags_sha256": "a8aa5e806611cd425cc9bfca6302af0120a9a88b9c15e35536e17d93c6deed14",
+          "mutable_build_manifest_file_digest_is_source_input": false,
+          "projection_schema_version": "w6-build-provenance-projection-v1",
+          "reproducibility": {
+            "all_compared_outputs_byte_equal": true,
+            "double_build_byte_equal": true,
+            "file": {
+              "path": "v26/w6/artifacts/positive/reproducibility.json",
+              "sha256": "f68bbf322dd5d6ed4071c725b735f4801734fe68443d40c3e658f083258c00f4",
+              "size_bytes": 7388
+            }
+          },
+          "safety_facts": {
+            "allow_undefined_used": false,
+            "component_new_reject_legacy_names_used": true
+          },
+          "source_artifact_digests": {
+            "component": {
+              "path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+              "sha256": "840acbe607782b2a0bd6ff47dfc507ad59625c517723573df8737c1d529b06e4",
+              "size_bytes": 2376
+            },
+            "core": {
+              "path": "v26/w6/artifacts/positive/cpp20/cpp20.core.wasm",
+              "sha256": "64c921b3767a474c8acf2d211b5b19c1fb8dc7c192a27cab691cc887d105fb77",
+              "size_bytes": 1818
+            },
+            "embedded": {
+              "path": "v26/w6/artifacts/positive/cpp20/cpp20.embedded.wasm",
+              "sha256": "b68de8e26a932b54347ce1008dc7c03f6987a87a05fb0db068542564108ce02c",
+              "size_bytes": 2001
+            }
+          },
+          "toolchain_json_file": {
+            "path": "v26/w6/build/toolchain.json",
+            "sha256": "75d8c8f99b93d312a70b9a210ab1128808f3c3482dde85e592504293b711ebe9",
+            "size_bytes": 2571
+          },
+          "tools": {
+            "clang": {
+              "exact_version_observed": true,
+              "expected_version_first_line": "Homebrew clang version 23.1.6",
+              "path_redacted": "<abs-path>",
+              "path_sha256": "04523e34e7b623a14e7b3c63961a4bc2328b6e4668cfdb867a1ace2a95d3dca5",
+              "resolved_path_redacted": "<abs-path>",
+              "resolved_path_sha256": "8a86193ca22147399d514507053c6a1f6add1fbee108e419ca6a9c214f0bd17f",
+              "version_first_line": "Homebrew clang version 23.1.6",
+              "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "version_stdout_sha256": "cd9e912f44f4fe82369875bbc0038668caa6f717296aa0926b1c36220f78da48"
+            },
+            "clang++": {
+              "exact_version_observed": true,
+              "expected_version_first_line": "Homebrew clang version 23.1.6",
+              "path_redacted": "<abs-path>",
+              "path_sha256": "d2ce2628f120df24c77e8022669530c39b5f09ad9dc06fdb19f83889b1ad5608",
+              "resolved_path_redacted": "<abs-path>",
+              "resolved_path_sha256": "8a86193ca22147399d514507053c6a1f6add1fbee108e419ca6a9c214f0bd17f",
+              "version_first_line": "Homebrew clang version 23.1.6",
+              "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "version_stdout_sha256": "cd9e912f44f4fe82369875bbc0038668caa6f717296aa0926b1c36220f78da48"
+            },
+            "wasm-ld": {
+              "exact_version_observed": true,
+              "expected_version_first_line": "Homebrew LLD 23.1.6",
+              "path_redacted": "<abs-path>",
+              "path_sha256": "668c8dcfe622473ad598f6c3d461df9c7b39db7ebca46095cda4e00e0888d912",
+              "resolved_path_redacted": "<abs-path>",
+              "resolved_path_sha256": "5bb74f652b5d9d900ee0efb46736b975e09d5c74c38f96cf9d9b46e59d559dd0",
+              "version_first_line": "Homebrew LLD 23.1.6",
+              "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "version_stdout_sha256": "294191f51a5b04d94bc27f9c506b6d1f8b7460a14062eda50d90046b464bb6aa"
+            },
+            "wasm-tools": {
+              "exact_version_observed": true,
+              "expected_version_first_line": "wasm-tools 1.263.0",
+              "path_redacted": "<abs-path>",
+              "path_sha256": "114d2f35ad0750989b0639d3b2c61746f52f51c2e6466d93b4fd1b2674a93542",
+              "resolved_path_redacted": "<abs-path>",
+              "resolved_path_sha256": "09ffdc30c150ddacbead52cd10b620b6c1b399bfd1c02f66cd60ccef1190a5b2",
+              "version_first_line": "wasm-tools 1.263.0",
+              "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "version_stdout_sha256": "75dc7bcbd963a4894bc58bb69c5be97bbe8cf951370806acc7792504cc00ccd8"
+            }
+          },
+          "xbuild_evidence": {
+            "all_controls_satisfied": true,
+            "file": {
+              "path": "v26/w6/artifacts/positive/xbuild/xbuild-evidence.json",
+              "sha256": "3fb14f1bfda62340c1b81bd34fc0a273d3f8de990420efcab8581d3c414cf7bb",
+              "size_bytes": 4225
+            }
+          }
+        },
+        "compile_flags_digest_formula": "sha256(canonical_json_bytes(exact compile flag array)); canonical JSON is UTF-8, sorted keys, no whitespace, trailing LF",
+        "compile_flags_redacted": [
+          "--target=wasm32-unknown-unknown",
+          "-x",
+          "c++",
+          "-std=c++20",
+          "-O2",
+          "-ffreestanding",
+          "-nostdlib",
+          "-fno-stack-protector",
+          "-g0",
+          "-ffile-prefix-map=<repo>=.",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-fno-exceptions",
+          "-fno-rtti",
+          "-fno-threadsafe-statics",
+          "-nostdinc++",
+          "-Wglobal-constructors"
+        ],
+        "compile_flags_sha256": "00726e75a7b0cf780a9634e5d8315f10f34b0a2a755255e83ec90078e2c86465",
+        "contract_wit": {
+          "path": "v26/contracts/wit/fiber.wit",
+          "sha256": "0f55c429b71be2b291f09014099b7757164970ed7a231f2d1e9dd75427cdf304",
+          "size_bytes": 740
+        },
+        "coordinate_kind": "positive",
+        "cwasm_provenance": {
+          "double_compile_byte_equal": true,
+          "path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+          "sha256": "239ef7b85d43022c1808d5828b7d19db46a105d657d621e4e217a2da2d4e1bc7"
+        },
+        "fixture_id": "cpp20-positive",
+        "frontend": {
+          "driver": "clang++",
+          "driver_version": "23.1.6",
+          "flags_sha256": "00726e75a7b0cf780a9634e5d8315f10f34b0a2a755255e83ec90078e2c86465",
+          "lang": "cpp20"
+        },
+        "link_flags_sha256": "a8aa5e806611cd425cc9bfca6302af0120a9a88b9c15e35536e17d93c6deed14",
+        "presentation_lane": "cpp20",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "cpp20",
+        "sources": [
+          {
+            "path": "v26/w6/bodies/cpp20/body.cc",
+            "role": "body",
+            "sha256": "5a526adf620c4273c0a14efb9a8270a7a9b93620f9cdec6905fc9f3e91789e5e",
+            "size_bytes": 3007
+          },
+          {
+            "path": "v26/w6/bodies/cpp20/glue.cc",
+            "role": "glue",
+            "sha256": "0bce5843cf24c08726f645513ef21e67c71765a9c8d7c988c7cf5d06ce602c5b",
+            "size_bytes": 5502
+          }
+        ]
+      },
+      "source_coordinate_sha256": "6ccd8f194a0c1cf11cdb3546efaab5c0016898c33dcca7145ba10b1bd20e1c7f",
+      "source_lane": "cpp20"
+    },
+    {
+      "artifact_role": "control",
+      "component_path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+      "component_sha256": "6f572861727327a9dcdf88edfaa6888b6e79a5fab723832cb48027b31e4644db",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "df7914eaf26d47ba7746047ef7abf08d20f12c5c7804eaf4980658456e72c6c1",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/baseline/baseline-wat-control.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "accept",
+      "fixture_id": "baseline-wat-control",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "control",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "baseline-wat-control",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "576a492f443bf70d5452ca65cdc567850ac2d10b9309323cd12db613fbb0836d",
+          "lang": "wat-control"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "dc397d9b12532a5a8f2d9918eaf53876c784bb124dfdf4d697fcdc2a0e6c9aca",
+              "id": "baseline.component-new"
+            },
+            {
+              "argv_sha256": "978cea2c1d1903a01ebf75f52542fa934c67fac8780ed5536c4b98f2cb2d1e8d",
+              "id": "baseline.embed"
+            },
+            {
+              "argv_sha256": "547c74f99a98751a71533ebca6f59767bf4c82049a3e4d31f25a31e420d90dfc",
+              "id": "baseline.parse"
+            },
+            {
+              "argv_sha256": "179ab00d794f9d6f01c9daf76b3e629099017eaa4f4e81bc73f1e59a84fad665",
+              "id": "baseline.print"
+            },
+            {
+              "argv_sha256": "b521b17038552995a96a7a1fe59e6397e0b72db1d2cbcbf90e20165f061fc46f",
+              "id": "baseline.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "baseline_wat_control_is_not_language_positive": true,
+          "case_id": "baseline-wat-control",
+          "dimension": "none",
+          "expected_runtime_result_lane_c": "accept_abi_but_not_language_positive",
+          "kind": "baseline-control"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "wat-control",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/baseline/baseline.core.wat",
+            "sha256": "e238d6b9435aa2f41c7ca43c1596962df521bcb1dcf6cff86e23e518cb0166b5",
+            "size_bytes": 597
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/wit/fiber.copy.wit",
+            "sha256": "0f55c429b71be2b291f09014099b7757164970ed7a231f2d1e9dd75427cdf304",
+            "size_bytes": 740
+          }
+        ]
+      },
+      "source_coordinate_sha256": "2ab17a1eeafec2b25ecf4339b5b38799a46b06c7a2e7337d6aaba6d5657841cf",
+      "source_lane": "wat-control"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/v01/v01.component.wasm",
+      "component_sha256": "a289246e3284f0c2f61a4d9303902cf7b1199aeda7c83a942ea6888255dcc14f",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "6adc8d79fed93d204964048fa9192e49359bc778a4c0950004934baadf1487f9",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v01/v01.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_component_surface_validate",
+      "fixture_id": "V01",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "V01",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "d82c386f9b17e8f9b4062971b5c3aacd8ff7c4e05eb21aea600bed8b271e3d99",
+          "lang": "mutant"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "903b917f0af617e1c387bd3afc285e08df8e209b064145c6f0480d32d37e74bc",
+              "id": "v01.cwasm-compile"
+            },
+            {
+              "argv_sha256": "5343b0c1a1a1247ed3ef3725158471db7e88d10d90f96468497b7c601673f9b4",
+              "id": "v01.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "V01",
+          "component_byte_difference_count": 4,
+          "core_module_byte_identical_to_baseline": true,
+          "expected_runtime_result_lane_c": "reject_at_component_surface_validate",
+          "gh_expected": {
+            "class": "missing_step_export",
+            "stage": "component_surface_validate"
+          },
+          "hg_recipe": "baseline artifact plus mutated ExpectedAbi exports[0].name=STEP",
+          "kind": "validator-mutant",
+          "mutated_variable": "export name `STEP`"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+            "sha256": "6f572861727327a9dcdf88edfaa6888b6e79a5fab723832cb48027b31e4644db",
+            "size_bytes": 710
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v01/v01.recipe.json",
+            "sha256": "c8d29b120bbe4bba7e3a68af8cacb425664d6d6bdced47f00611ace20465e1ca",
+            "size_bytes": 219
+          }
+        ]
+      },
+      "source_coordinate_sha256": "e77fcdb9a591d6506925daac85115d4d878d5532e90b488e075f53183f098dcb",
+      "source_lane": "mutant"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/v02/v02.component.wasm",
+      "component_sha256": "f7a2f813db6640b489075e015f74691b1271e3ce6a79af8817f8d1be25c70510",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "540fdb002d05b6aa97194d1e4babea50e5cc794859cfc48512ed1a5ba09f2d1b",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v02/v02.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_component_surface_validate",
+      "fixture_id": "V02",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "V02",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "55c043ccf0be84109754158513d107a35fc89ef330ac29dadd787a9c95d16180",
+          "lang": "mutant"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "d6095e16e23b3a97c372492a1414207fafef966d9b3b5ebcd2c6e98bf34cc515",
+              "id": "v02.cwasm-compile"
+            },
+            {
+              "argv_sha256": "0abf0923f1aea551330c2da72d80bbbbf2b89d53d55fa04548f324943921f39d",
+              "id": "v02.parse-component-wat"
+            },
+            {
+              "argv_sha256": "11635362c8a217faecb510d9b162bedb00d303d52a45b32e58ecfba897ea2d97",
+              "id": "v02.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "V02",
+          "expected_runtime_result_lane_c": "reject_at_component_surface_validate",
+          "gh_expected": {
+            "class": "unknown_export",
+            "stage": "component_surface_validate"
+          },
+          "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy; direction is reference-only-not-applicable where frozen registry says so",
+          "kind": "validator-mutant",
+          "mutated_variable": "extra component export `step2`"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v02/v02.component.wat",
+            "sha256": "6c71b23f4ee880d029d329b3a3e5ec2c9ee445b0661e5b00ae021e8e18d3acd3",
+            "size_bytes": 1942
+          }
+        ]
+      },
+      "source_coordinate_sha256": "f51d8107892fe754577f9f1a1db57afb6a8e8f6da1afa24146fa9e200a4938ca",
+      "source_lane": "mutant"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/v03/v03.component.wasm",
+      "component_sha256": "75fae4719ba6fe9b183fb1e5c98592f69b88970ffed38ed51970b91f7161f4f5",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "8c97e12b1257836ecc99c8d62626d1512fb43879ef1e283b69a3edeb131f0207",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v03/v03.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_component_surface_validate",
+      "fixture_id": "V03",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "V03",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "f74a575a290be6ad0a94f8692439a20a3bb75e6cfb2f2d28c74b4b3f87b3b417",
+          "lang": "mutant"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "b160fe27c42954cb44bae95febddb314b5c4e77e891bcc96a63562193f903eb0",
+              "id": "v03.component-new"
+            },
+            {
+              "argv_sha256": "26884a9fb17f585caa1083dc3953544faa0ea0b230960cbbcab30ca4430c6e66",
+              "id": "v03.cwasm-compile"
+            },
+            {
+              "argv_sha256": "f5d5f0dce411458062f212a7488f355f6bbe66935eb77a1792facd5a40aea5de",
+              "id": "v03.embed"
+            },
+            {
+              "argv_sha256": "8d53e0f36e32dbe62110429f9d3db6bfcf2cd3928f645e3a468901313ad49cf0",
+              "id": "v03.parse"
+            },
+            {
+              "argv_sha256": "8b363b6c5b88a333a0909e76db4d0ad2a3326dc39bb6985de9be812e44750932",
+              "id": "v03.print"
+            },
+            {
+              "argv_sha256": "57774845a4b7db5aef1b83b8cbd06599ce54e4511a49c4b98eae101832dcc3a0",
+              "id": "v03.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "V03",
+          "expected_runtime_result_lane_c": "reject_at_component_surface_validate",
+          "gh_expected": {
+            "class": "param_name",
+            "stage": "component_surface_validate"
+          },
+          "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+          "kind": "validator-mutant",
+          "mandatory_core_consequence": null,
+          "mutated_variable": "param name `data`"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v03/v03.core.wat",
+            "sha256": "e238d6b9435aa2f41c7ca43c1596962df521bcb1dcf6cff86e23e518cb0166b5",
+            "size_bytes": 597
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v03/v03.wit",
+            "sha256": "16056adfb6045b9b7fd1b8365d749bbc7fa447179f1ed525e5e7c37b71e0678c",
+            "size_bytes": 110
+          }
+        ]
+      },
+      "source_coordinate_sha256": "41d028308e2520fdaf2433e049b47082c27e8e573f49141d0983847f00f3dc65",
+      "source_lane": "mutant"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/v04/v04.component.wasm",
+      "component_sha256": "931b01e7d0693659af277c208bea2529895d662ecf9f7487a385f9851f2f1a8e",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "562a18819260c496f213b7239451f80dfe52cad75fe21b33d7997ed3fca7487c",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v04/v04.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_component_surface_validate",
+      "fixture_id": "V04",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "V04",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "62c17f9e15b42cbcb6b430a57c528b5dd150e7654cdf405b57292f857938e7f3",
+          "lang": "mutant"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "34bc11eb49ac62b26ce29b477b735e24ed1009c1db9ee57d530bc9cff183396c",
+              "id": "v04.component-new"
+            },
+            {
+              "argv_sha256": "42ca8cd02be9e3279378ec751ddb66855d1eea698086532361dbdc90d88cf65c",
+              "id": "v04.cwasm-compile"
+            },
+            {
+              "argv_sha256": "904f548b1d8c5c2b4fba51fee24f868aefb2c4c42a3c209c1a9b5c2121bfe496",
+              "id": "v04.embed"
+            },
+            {
+              "argv_sha256": "1b42384141a04196bfdd87e15eeb90ab111daf8adb48214aa19d5847ad922078",
+              "id": "v04.parse"
+            },
+            {
+              "argv_sha256": "5d1e999a5c31057c34e517629834e8c3e74286e067108649939068711bc53919",
+              "id": "v04.print"
+            },
+            {
+              "argv_sha256": "b3c9c506a6ddcb79c5002500f07b08965ed3c38d843f835be1a02a9ee7339bf0",
+              "id": "v04.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "V04",
+          "expected_runtime_result_lane_c": "reject_at_component_surface_validate",
+          "gh_expected": {
+            "class": "param_type",
+            "stage": "component_surface_validate"
+          },
+          "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+          "kind": "validator-mutant",
+          "mandatory_core_consequence": null,
+          "mutated_variable": "param element `list<s8>`"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v04/v04.core.wat",
+            "sha256": "e238d6b9435aa2f41c7ca43c1596962df521bcb1dcf6cff86e23e518cb0166b5",
+            "size_bytes": 597
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v04/v04.wit",
+            "sha256": "8ef7a037c5251b738f086e8a561d57516ea63e5c57637f2f11ac09e8b0f39749",
+            "size_bytes": 111
+          }
+        ]
+      },
+      "source_coordinate_sha256": "f6d4d24968b77796b937414dfd0bbbf22cbc0081872b74b451e632e8c9b6997d",
+      "source_lane": "mutant"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/v05/v05.component.wasm",
+      "component_sha256": "b4a5e817ed2a5308e38e0c187e8a3b9b94a10b26042daff616740b1040ff3aac",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "a145f63bd8596c92953c7f4383039a8dcde910c2fe0fa3e87934cc531c9cded2",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v05/v05.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_core_abi_inspect",
+      "fixture_id": "V05",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "V05",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "527b44baf97c5b3f93e7e8c5a5dfbd6a03c15dfdf59b440c6ae05fc8e7997b9f",
+          "lang": "mutant"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "f40e44e40c8677b2ab52daecedacbb5062d9a3ddf1b96bd3b6e58a0379cb7637",
+              "id": "v05.component-new"
+            },
+            {
+              "argv_sha256": "381a561d6f07cbfa57b7da3dd56a9f64c1898a26d4221334d4b7223cdb00d1ea",
+              "id": "v05.cwasm-compile"
+            },
+            {
+              "argv_sha256": "6ba171fe4be933a8d8056cf422a57999efd99275015e68697f2f8ff72902429a",
+              "id": "v05.embed"
+            },
+            {
+              "argv_sha256": "d9a178ba301eaacf265c206d247f4ed262befd411ddea246205a529db8f4eda7",
+              "id": "v05.parse"
+            },
+            {
+              "argv_sha256": "2ca539234af7231b198ac1b16ee351fba05664b62dc7a142b613e1d5ce72e015",
+              "id": "v05.print"
+            },
+            {
+              "argv_sha256": "73413e32546b3df5b0bcd0ccee830a5a0778886ea2538409f7d01911b345a71c",
+              "id": "v05.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "V05",
+          "expected_runtime_result_lane_c": "reject_at_core_abi_inspect",
+          "gh_expected": {
+            "class": "core_export_kind_or_type_mismatch",
+            "stage": "core_abi_inspect"
+          },
+          "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+          "kind": "validator-mutant",
+          "mandatory_core_consequence": "core cm32p2||step forced to (i32,i32,i32)->(i32); counted as part of the single named mutation per Oracle adjudication",
+          "mutated_variable": "second component param `extra: u8`"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v05/v05.core.wat",
+            "sha256": "85061aaa8a339b5d5fac613fbdc5b68c606ce10f26a012c531f0ee62511b2188",
+            "size_bytes": 605
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v05/v05.wit",
+            "sha256": "3a23f4fe398828a8273730bbb47044087620fa4a742cf2ce41d706a51c899205",
+            "size_bytes": 122
+          }
+        ]
+      },
+      "source_coordinate_sha256": "042ca43dc39eb8117b9eb421f15d053db1bdcba3c9b6bc9e58a862e7db5f26d1",
+      "source_lane": "mutant"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/v06/v06.component.wasm",
+      "component_sha256": "e864706e2890ee99e2b7ad88bbfbcd68deed49b07853a34401dccb3dd0298e73",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "bc8eb9a10fb30e75f16244960ca03d5c5beea1eeb60603182a29574db8e22960",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v06/v06.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_component_surface_validate",
+      "fixture_id": "V06",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "V06",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "666ac6ffda0299f9b8252a6dac3d1dbf83a1d9ef59e0797ab2ff805c6a9ba7ab",
+          "lang": "mutant"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "9bbf5eede79b6908c2257e861e896a07a724243116e698099419236b065eb9f4",
+              "id": "v06.component-new"
+            },
+            {
+              "argv_sha256": "7f5f61af59e98832e5d63e9da771c21988861cc6268197ce9f23d8c056a44d7d",
+              "id": "v06.cwasm-compile"
+            },
+            {
+              "argv_sha256": "6bc1d2de04ca3acbe12007d92a77fbb075ca6a5ed9a573abf5cbd7fde072cb60",
+              "id": "v06.embed"
+            },
+            {
+              "argv_sha256": "c3f9a0d108c277540246d875c21612eabe88ff6865a6753fb8ebb987006707f4",
+              "id": "v06.parse"
+            },
+            {
+              "argv_sha256": "9464b8b5fcafb89c4737716414af6b0c0fb538ce73ad84577ce44bc603bbded9",
+              "id": "v06.print"
+            },
+            {
+              "argv_sha256": "39b34e1e0a395d1f1178e294ebb62a7847fff49a8880a2fb2840e615c2e08e4e",
+              "id": "v06.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "V06",
+          "expected_runtime_result_lane_c": "reject_at_component_surface_validate",
+          "gh_expected": {
+            "class": "result_ok_type",
+            "stage": "component_surface_validate"
+          },
+          "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+          "kind": "validator-mutant",
+          "mandatory_core_consequence": null,
+          "mutated_variable": "ok type `list<u32>`"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v06/v06.core.wat",
+            "sha256": "e238d6b9435aa2f41c7ca43c1596962df521bcb1dcf6cff86e23e518cb0166b5",
+            "size_bytes": 597
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v06/v06.wit",
+            "sha256": "8312da84489107be9056842990a0859597982aaa86d61db38d52817464e4d5aa",
+            "size_bytes": 112
+          }
+        ]
+      },
+      "source_coordinate_sha256": "1a62a0776b080056bbe2b1f6f465def7aeb2375c74ed08d37a9e3b6562515893",
+      "source_lane": "mutant"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/v07/v07.component.wasm",
+      "component_sha256": "c32d5e3b4e7a6483a6d21d6c9b0af8fe4b8786b2099404236d9585901122ca1b",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "2cdbd49762045bbf0adf0bccd2fe37a38e4514c5c207029c9c575c046fac7364",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v07/v07.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_component_surface_validate",
+      "fixture_id": "V07",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "V07",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "e2d1d0127dabdcfbd748bbfd5c478a00422ad2b7a89823e348385a5bdbfb29d9",
+          "lang": "mutant"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "c03a19fcb5d47859f753c8f55fbf11213b269c50b95c17064fe32fba4b36fe20",
+              "id": "v07.component-new"
+            },
+            {
+              "argv_sha256": "583da60af8b350e29c87349ad4ed712ff0115b47f9641a116feaaf91736bf504",
+              "id": "v07.cwasm-compile"
+            },
+            {
+              "argv_sha256": "a6208ca80ad2f03d328e795114db2da09f14938b5390115750109946b19eb8bf",
+              "id": "v07.embed"
+            },
+            {
+              "argv_sha256": "253989e511998b83f2ad036124403db879b42dda0cc72b9008c0067bdfbe7185",
+              "id": "v07.parse"
+            },
+            {
+              "argv_sha256": "f21fac56b8931a92525fe64e8d02c53c43cee1becdf57e832a0b04e873462c6e",
+              "id": "v07.print"
+            },
+            {
+              "argv_sha256": "fe52d160ddcce11f5d83d12e539cb45021a89c719706e2f5100c384f3a4dae6f",
+              "id": "v07.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "V07",
+          "expected_runtime_result_lane_c": "reject_at_component_surface_validate",
+          "gh_expected": {
+            "class": "result_err_type",
+            "stage": "component_surface_validate"
+          },
+          "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+          "kind": "validator-mutant",
+          "mandatory_core_consequence": null,
+          "mutated_variable": "err type `list<u8>`"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v07/v07.core.wat",
+            "sha256": "e238d6b9435aa2f41c7ca43c1596962df521bcb1dcf6cff86e23e518cb0166b5",
+            "size_bytes": 597
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v07/v07.wit",
+            "sha256": "698032c0f1291e3e736f38526e6468ada58a7e0461095c3c1f0a3b831af9f356",
+            "size_bytes": 113
+          }
+        ]
+      },
+      "source_coordinate_sha256": "360c5e0f863679679a5617579e55c95940428d978db46be7253e574f12ca8ae6",
+      "source_lane": "mutant"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/v08/v08.component.wasm",
+      "component_sha256": "7e66514914de63fe5a870c588bb82900386a4b9cf03a3071b7a50c7ae7b3d67c",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "9d9f5696bb308f9b08c824c2a9cd5522d394d1302f1e40ce90b928ca8f7b4a00",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v08/v08.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_component_surface_validate",
+      "fixture_id": "V08",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "V08",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "566f5a212b130f64f2f61430e515f06707dc24e99d84218716033487b3b232f6",
+          "lang": "mutant"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "09f145fef01e1a3566c596cc3572555f3b5d43945fd2a3bff96a92366c8de1a7",
+              "id": "v08.component-new"
+            },
+            {
+              "argv_sha256": "3739df2a097469ebc7feb0866c144f163fe816f0e0cce3887bbaf318fba8a366",
+              "id": "v08.cwasm-compile"
+            },
+            {
+              "argv_sha256": "61325f9ec3ea6d8365e76f60fdbebae8d478771882ac437860e46f1e258addad",
+              "id": "v08.embed"
+            },
+            {
+              "argv_sha256": "52e8f5b33adbfec495be25a7712e5fbb8ba3af025c62cafaebdaf53d77f75c03",
+              "id": "v08.parse"
+            },
+            {
+              "argv_sha256": "d47a5c6050f45306bd09f5e91293f803275c09e6a05b968dc1a12694fc18e48e",
+              "id": "v08.print"
+            },
+            {
+              "argv_sha256": "a77a7f17a4bbe97f2ef9e37107073b04ccdc0bd5493a308952acb62fdd5d6a94",
+              "id": "v08.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "V08",
+          "expected_runtime_result_lane_c": "reject_at_component_surface_validate",
+          "gh_expected": {
+            "class": "result_ok_type",
+            "stage": "component_surface_validate"
+          },
+          "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+          "kind": "validator-mutant",
+          "mandatory_core_consequence": null,
+          "mutated_variable": "ok omitted"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v08/v08.core.wat",
+            "sha256": "e238d6b9435aa2f41c7ca43c1596962df521bcb1dcf6cff86e23e518cb0166b5",
+            "size_bytes": 597
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v08/v08.wit",
+            "sha256": "cf1a47d1d0c53561e3c81251fa6760ca3cbf86f6c23899644efaa388645dbfcd",
+            "size_bytes": 104
+          }
+        ]
+      },
+      "source_coordinate_sha256": "943bac23fbd5995323ef40040c7b31a1fb941f3e0b3697ea352661ded5356b3e",
+      "source_lane": "mutant"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/v09/v09.component.wasm",
+      "component_sha256": "07f7fe776e9e601978000938cee2c5ba553580ac3d3f76e959933081ed6b0eee",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "3fa1fdf32523bb22b37beb8917129e237f1b6ac4ecaab7c08cc5ba0da4a02781",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v09/v09.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_component_surface_validate",
+      "fixture_id": "V09",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "V09",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "c842891fe2cae9a4adf1da98b43f7ed6ab6e12f4deb53453e7fd4eb462d07540",
+          "lang": "mutant"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "68fd0d56ed8e9c43ad8e0d10905104a63bb0c26f78370b8b3740acddceae24b2",
+              "id": "v09.component-new"
+            },
+            {
+              "argv_sha256": "e85a2f5cad60594ffc880f65263ec2faf14c2baab4b27e1daaad488fe573a1d7",
+              "id": "v09.cwasm-compile"
+            },
+            {
+              "argv_sha256": "89860ade90dc8dab58c5d293cb3439a224dba21eb784c6cb69f9a58ff7c8d20c",
+              "id": "v09.embed"
+            },
+            {
+              "argv_sha256": "63c5174fcd813cdfd1b24d21c5b4f8d4384d9e84a304209097b9b764a2dcb72a",
+              "id": "v09.parse"
+            },
+            {
+              "argv_sha256": "f81420babe976aa5d4e7dfd1d803efe253f363d9f4fcfd59955f6ae58139737f",
+              "id": "v09.print"
+            },
+            {
+              "argv_sha256": "f2f867aa2041ab495394781b07957ae298600a8fbb93f17ac61e84db509c96b6",
+              "id": "v09.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "V09",
+          "expected_runtime_result_lane_c": "reject_at_component_surface_validate",
+          "gh_expected": {
+            "class": "result_err_type",
+            "stage": "component_surface_validate"
+          },
+          "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+          "kind": "validator-mutant",
+          "mandatory_core_consequence": null,
+          "mutated_variable": "err omitted"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v09/v09.core.wat",
+            "sha256": "e238d6b9435aa2f41c7ca43c1596962df521bcb1dcf6cff86e23e518cb0166b5",
+            "size_bytes": 597
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v09/v09.wit",
+            "sha256": "9ed29620db908ce881bc45e8916cb85898680ee8063ddf625490560c7f3e306e",
+            "size_bytes": 103
+          }
+        ]
+      },
+      "source_coordinate_sha256": "0b67299416f28ef36a76f7e6b0c86543a2dfce54ce1e65e175ab269a4bb3ae0d",
+      "source_lane": "mutant"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/v10/v10.component.wasm",
+      "component_sha256": "92b3715eb1b72c1cf66fe9a88831f5ffc07fdd4b5147e4078f8037764d527b20",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "17e4a2bc8ea9598c0dcd351746a67fe7676f8e22d9c631724b75ed58ff09f1a2",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v10/v10.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_component_surface_validate",
+      "fixture_id": "V10",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "V10",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "d3f0ce7f4e26979b914eed0a7acffa5afedfba4004ca55fcab1b5d7c3e6c4d6f",
+          "lang": "mutant"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "81ebb823eae4b9792c08b344e1fc7f5cab8fac83640e8fe5e9e2239ca4d6653c",
+              "id": "v10.component-new"
+            },
+            {
+              "argv_sha256": "d1ba043f7a22b5037e56e629776d3945e55055d83792fe3a3c2de1685321feb2",
+              "id": "v10.cwasm-compile"
+            },
+            {
+              "argv_sha256": "11586ddc93ab979cf167717d93ccfcf736f238df3d9d36abcfb6ba83bd8d4cbd",
+              "id": "v10.embed"
+            },
+            {
+              "argv_sha256": "91fbd44ec8fe4f1bfe1593afa10eb0fbb41eff4f07fbd4d8f4c2451f118b2bf2",
+              "id": "v10.parse"
+            },
+            {
+              "argv_sha256": "b204cf8609d7ca129e4b33860bda63cc740abea3e60ff3fb8260f859f570f445",
+              "id": "v10.print"
+            },
+            {
+              "argv_sha256": "aa49386ca5e745834dbca99d08a1436e7d2c3871cb4d5faa61d255d030238647",
+              "id": "v10.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "V10",
+          "expected_runtime_result_lane_c": "reject_at_component_surface_validate",
+          "gh_expected": {
+            "class": "result_shape",
+            "stage": "component_surface_validate"
+          },
+          "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+          "kind": "validator-mutant",
+          "mandatory_core_consequence": null,
+          "mutated_variable": "bare `list<u8>` result"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v10/v10.core.wat",
+            "sha256": "e238d6b9435aa2f41c7ca43c1596962df521bcb1dcf6cff86e23e518cb0166b5",
+            "size_bytes": 597
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v10/v10.wit",
+            "sha256": "00ea90d3167eae4046473ea938db9ef052b67d6a92dfd772719fca5b406ec1ef",
+            "size_bytes": 95
+          }
+        ]
+      },
+      "source_coordinate_sha256": "a77df7ee24edcbc41de7d61eeb0851f796c3863c1f337fd85d8f2b8583569cab",
+      "source_lane": "mutant"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/v11/v11.component.wasm",
+      "component_sha256": "ccf374c340016ee20b10abee19d2325d5875cd2f05de630b72f3ffa1f6626c4b",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": null,
+      "cwasm_path": null,
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_component_byte_parse",
+      "fixture_id": "V11",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "V11",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "0873ed41c0a3aa00843027b3a1f7883527a149a8e44105464ca198fdcb780957",
+          "lang": "mutant"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "20451a76fe2bc1efdf04a12ba8d2d26624a014d409d263d0338e303fde32e43f",
+              "id": "v11.cwasm-compile"
+            },
+            {
+              "argv_sha256": "449d5bc4c4204fef2065efdcd5898b6d52d23b54f63c1aeed978dc4fc915b480",
+              "id": "v11.embed-async-dummy"
+            },
+            {
+              "argv_sha256": "f1ec8741ec8539288233cf857d41dc49f45ab07c6e4a5bac2ca78d60280e9f55",
+              "id": "v11.parse-standardnames"
+            },
+            {
+              "argv_sha256": "8ef69b688ee0d6f7fcb725d3eff96b0312b6ccd21cc8ab4eefac357d816f24eb",
+              "id": "v11.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "V11",
+          "expected_runtime_result_lane_c": "reject_at_component_byte_parse",
+          "gh_expected": {
+            "class": "step_async",
+            "stage": "component_byte_parse"
+          },
+          "hg_direction_required_realizable": true,
+          "hg_recipe": "baseline artifact plus mutated ExpectedAbi async=true",
+          "kind": "validator-mutant",
+          "mutated_variable": "async export",
+          "parser_level_rejection_before_wasmtime_decode": true,
+          "w6_miss_01_triggered": false
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v11/v11.async.wit",
+            "sha256": "ea6787b28cb6a2f393f6be244870ae4c99e4efe0f26bacf3e401c72c5cb32bea",
+            "size_bytes": 117
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v11/v11-legacy-async.component.wat",
+            "sha256": "037be1c03fe41aa1fcf5bac9f1bf0124dddf55a74dae43d34b256cfa38d84a10",
+            "size_bytes": 7234
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v11/v11.component.wat",
+            "sha256": "e5b7be1ad070c478fc6c6182939724c6011f42885f521d120247b4ddbfc99bc9",
+            "size_bytes": 7212
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v11/v11.recipe.json",
+            "sha256": "3d3fbe01fb02f97857ce6ce8c726dc5f67bc8acfb8d5c0ba91951c78d5fcff7e",
+            "size_bytes": 466
+          }
+        ]
+      },
+      "source_coordinate_sha256": "be23af3336c7f76d054966f5041d33df5e026a5a727217a02c8b3f7c2e4000b9",
+      "source_lane": "mutant"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/v12/v12.component.wasm",
+      "component_sha256": "e6841f00a54815cdf7f4ba42d08d422f1f0897b53944847afee19b486896fce3",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "bad504f39d786832e9174528f3f50e032365deffaee8f8d0e197c8812db14412",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v12/v12.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_component_surface_validate",
+      "fixture_id": "V12",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "V12",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "bc75a7810b4ef3212d9153f073e95fbffd72207139bc646f9c1fa51522eda163",
+          "lang": "mutant"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "c2a83d6c7d4b8616249d5718e20b15dbf3a032bd3ca44fdfdd002982e68d6826",
+              "id": "v12.cwasm-compile"
+            },
+            {
+              "argv_sha256": "0cfe2cd932d67cb1727a2425981dc8ec446aff21cc8613b2acae73fbf3d9b1e3",
+              "id": "v12.parse-component-wat"
+            },
+            {
+              "argv_sha256": "2b1daa7a38f81177fadb8cff43df4a94c404eac8aa266fb06b4fc0f75f11b636",
+              "id": "v12.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "V12",
+          "expected_runtime_result_lane_c": "reject_at_component_surface_validate",
+          "gh_expected": {
+            "class": "nonzero_imports",
+            "stage": "component_surface_validate"
+          },
+          "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy; direction is reference-only-not-applicable where frozen registry says so",
+          "kind": "validator-mutant",
+          "mutated_variable": "one WASI-profile import"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v12/v12.component.wat",
+            "sha256": "1d8ce45e374be38dfbf3cc60dfd0bdfe27225a6412406d6fda42cfad81d8fdef",
+            "size_bytes": 1967
+          }
+        ]
+      },
+      "source_coordinate_sha256": "154c62d92ad3163d4b5b9cee8b953aa7d0d3370f58206a0e01c1ac75eec5c504",
+      "source_lane": "mutant"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/v13/v13.component.wasm",
+      "component_sha256": "6f572861727327a9dcdf88edfaa6888b6e79a5fab723832cb48027b31e4644db",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "df7914eaf26d47ba7746047ef7abf08d20f12c5c7804eaf4980658456e72c6c1",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v13/v13.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/v13/v13.descriptor.json",
+      "expected_runtime_result": "reject_at_descriptor_check",
+      "fixture_id": "V13",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "V13",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "c39c7b1b527307a5108cdaa86571e4e6c47b7090744eb9238ff41c7ad46d39da",
+          "lang": "mutant"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "f9d534e1fdff91f47b45978ac49350afe5f7d4dd19f275674b93b38aa09914c5",
+              "id": "v13.cwasm-compile"
+            },
+            {
+              "argv_sha256": "c17ad504eb1b957ad711ec2d2f64eb3503cee29d1023901b39b0edc7892053a3",
+              "id": "v13.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "V13",
+          "expected_runtime_result_lane_c": "reject_at_descriptor_check",
+          "gh_expected": {
+            "class": "abi_version_mismatch",
+            "stage": "descriptor_check"
+          },
+          "kind": "validator-mutant",
+          "mutated_variable": "descriptor `abi_version=w2-pgagent-fiber-step-v1`"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v13/v13.recipe.json",
+            "sha256": "a38949b6a7e8ab2831924732109b6537f8953fef96193f8b6d915d2432473f10",
+            "size_bytes": 133
+          }
+        ]
+      },
+      "source_coordinate_sha256": "e91ab38b9cf4c9d1a56d70b33569fb5a232c31422af0b795c84d80f2e10d3cf0",
+      "source_lane": "mutant"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/v14/v14.core-module.wasm",
+      "component_sha256": "13b5057e2647750ca7e5c0eab4efc0f2343c4d0f57c1eb53023164a286d15ce3",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": null,
+      "cwasm_path": null,
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_component_byte_parse",
+      "fixture_id": "V14",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "V14",
+        "frontend": {
+          "driver": "wasm-tools",
+          "driver_version": "1.263.0",
+          "flags_sha256": "a1250bcd2c3199c8652edc38c6baac79a5b1c5e741e50e47327dfadd33397840",
+          "lang": "mutant"
+        },
+        "generation": {
+          "command_digests": [],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "V14",
+          "expected_runtime_result_lane_c": "reject_at_component_byte_parse",
+          "gh_expected": {
+            "class": "not_a_component",
+            "stage": "component_byte_parse"
+          },
+          "kind": "validator-mutant",
+          "mutated_variable": "core module instead of component"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/baseline/baseline.core.wasm",
+            "sha256": "13b5057e2647750ca7e5c0eab4efc0f2343c4d0f57c1eb53023164a286d15ce3",
+            "size_bytes": 152
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/v14/v14.recipe.json",
+            "sha256": "837ec0af450f5c7c97283f8fc3be848500acc8bb03785a05e70a9feddd4669ac",
+            "size_bytes": 163
+          }
+        ]
+      },
+      "source_coordinate_sha256": "4f2ab84d5625adea1d4b8d397f01315538969566c0b3ea093631259d1b6a810b",
+      "source_lane": "mutant"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp01/xp01.component.wasm",
+      "component_sha256": "093c9d8c5984a16c0b1bdaf0813888ae07142c3141705b32907ca18e0a7f4175",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "7251cd84e429be27a90565448bbea19b701bc02f27810b5fffb57f7f70282c86",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp01/xp01.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_core_abi_inspect",
+      "fixture_id": "XP01",
+      "presentation_lane": "cpp20",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "compile_command": {
+          "argv_redacted": [
+            "<abs-path>",
+            "--target=wasm32-unknown-unknown",
+            "-x",
+            "c",
+            "-std=c17",
+            "-O2",
+            "-ffreestanding",
+            "-nostdlib",
+            "-fno-stack-protector",
+            "-g0",
+            "-ffile-prefix-map=<repo>=.",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-c",
+            "v26/w6/abi_negatives/artifacts/xp01/xp01.c",
+            "-o",
+            "v26/w6/abi_negatives/artifacts/xp01/xp01.o"
+          ],
+          "argv_sha256": "980e67cf34cb9a40bf81b4f4c5412418fc5421131157460f703ced6049fbd83d",
+          "digest_formula": "sha256(canonical_json_bytes(exact recorded compile argv))"
+        },
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "XP01",
+        "frontend": {
+          "driver": "clang",
+          "driver_version": "23.1.6",
+          "flags_sha256": "980e67cf34cb9a40bf81b4f4c5412418fc5421131157460f703ced6049fbd83d",
+          "lang": "c17"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "980e67cf34cb9a40bf81b4f4c5412418fc5421131157460f703ced6049fbd83d",
+              "id": "xp01.compile"
+            },
+            {
+              "argv_sha256": "2a2847792d8d123b47cff19fcc574a90feb03b9393fbed1936be486b7f548baa",
+              "id": "xp01.component-new"
+            },
+            {
+              "argv_sha256": "121d74b7c6ea3dc90b71459ac6e521330b3cfeeae7fd3179622f202a2b6a7adb",
+              "id": "xp01.cwasm-compile"
+            },
+            {
+              "argv_sha256": "ddaa1f7643d71defcaea385c081ece525ba19eefdc75c3e7f3cdd2aaca09cebe",
+              "id": "xp01.embed"
+            },
+            {
+              "argv_sha256": "f95cb5cf378fdbd34762fd87aa797a6c82314cd41ab39296223740a0306c1112",
+              "id": "xp01.link"
+            },
+            {
+              "argv_sha256": "d9aa7983a9095d91e58137a0b8eff58cfed77b49192add55fe0320c18df13f5a",
+              "id": "xp01.print"
+            },
+            {
+              "argv_sha256": "79ffe49840db3bb842ea27bdeb7c531a4cd02fb0b0769b4449c17d53c029d10f",
+              "id": "xp01.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "XP01",
+          "construction_presentation": "c17-produced -> cpp20 lane",
+          "defect": "legacy core names",
+          "expected": {
+            "class": "legacy_export",
+            "no_guest_entry": true,
+            "no_instantiation": true,
+            "stage": "core_abi_inspect"
+          },
+          "expected_runtime_result_lane_c": "reject_at_core_abi_inspect",
+          "kind": "xp-provenance-pair"
+        },
+        "presentation_lane": "cpp20",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "c17",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/xp01/xp01.c",
+            "sha256": "7db38bee7d370fbc6fc9ed570f59d86e0f4afa08f1c47661b760979d37f82ee6",
+            "size_bytes": 446
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/xp01/xp01.wit",
+            "sha256": "2f46147c8a9b874d56c942ec9f520614248101a755e4a576e908d41b38f52e34",
+            "size_bytes": 111
+          }
+        ]
+      },
+      "source_coordinate_sha256": "98d6e0a44ca1622555fa196fb546ff78b85c9c5f5405831e99ab9e21e1a1b37b",
+      "source_lane": "c17"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp02/xp02.component.wasm",
+      "component_sha256": "093c9d8c5984a16c0b1bdaf0813888ae07142c3141705b32907ca18e0a7f4175",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "7251cd84e429be27a90565448bbea19b701bc02f27810b5fffb57f7f70282c86",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp02/xp02.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_core_abi_inspect",
+      "fixture_id": "XP02",
+      "presentation_lane": "c17",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "compile_command": {
+          "argv_redacted": [
+            "<abs-path>",
+            "--target=wasm32-unknown-unknown",
+            "-x",
+            "c++",
+            "-std=c++20",
+            "-fno-exceptions",
+            "-fno-rtti",
+            "-fno-threadsafe-statics",
+            "-nostdinc++",
+            "-Wglobal-constructors",
+            "-O2",
+            "-ffreestanding",
+            "-nostdlib",
+            "-fno-stack-protector",
+            "-g0",
+            "-ffile-prefix-map=<repo>=.",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-c",
+            "v26/w6/abi_negatives/artifacts/xp02/xp02.cc",
+            "-o",
+            "v26/w6/abi_negatives/artifacts/xp02/xp02.o"
+          ],
+          "argv_sha256": "76b6eab49352c3e1315eedbdb46ab13521f4b584bed4ac6d866a692c22bfe755",
+          "digest_formula": "sha256(canonical_json_bytes(exact recorded compile argv))"
+        },
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "XP02",
+        "frontend": {
+          "driver": "clang++",
+          "driver_version": "23.1.6",
+          "flags_sha256": "76b6eab49352c3e1315eedbdb46ab13521f4b584bed4ac6d866a692c22bfe755",
+          "lang": "cpp20"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "76b6eab49352c3e1315eedbdb46ab13521f4b584bed4ac6d866a692c22bfe755",
+              "id": "xp02.compile"
+            },
+            {
+              "argv_sha256": "bf2436be24df5aa77066b3a12833da0138dc8b19912ec5b81d9084fc72ad6cd4",
+              "id": "xp02.component-new"
+            },
+            {
+              "argv_sha256": "a6d9cc6486bc0fed3867e985cc478880819ba631cbe87737fc5a9538b32b63f9",
+              "id": "xp02.cwasm-compile"
+            },
+            {
+              "argv_sha256": "03090ece463db41abe07f3a33b9119d2c32ac1bd888bf47095f7f09a42ead9c2",
+              "id": "xp02.embed"
+            },
+            {
+              "argv_sha256": "4fcebb60c9b9239afd93919e7b703abd6b3f06fe670819ff0cc211ee4026e4ff",
+              "id": "xp02.link"
+            },
+            {
+              "argv_sha256": "35927c72c40dc6b080289ca8125c1495238053bdaf93778af61b9d321645604a",
+              "id": "xp02.print"
+            },
+            {
+              "argv_sha256": "4dc2e9e70a890750bef8cc363748594df75fd9e91c722772d803ed89414c0d12",
+              "id": "xp02.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "XP02",
+          "construction_presentation": "cpp20-produced -> c17 lane",
+          "defect": "legacy core names",
+          "expected": {
+            "class": "legacy_export",
+            "no_guest_entry": true,
+            "no_instantiation": true,
+            "stage": "core_abi_inspect"
+          },
+          "expected_runtime_result_lane_c": "reject_at_core_abi_inspect",
+          "kind": "xp-provenance-pair"
+        },
+        "presentation_lane": "c17",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "cpp20",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/xp02/xp02.cc",
+            "sha256": "5d2e99e9d4619a683083bdb8b50bb38cd62c37d0adbd63e9655a65869c21557d",
+            "size_bytes": 461
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/xp02/xp02.wit",
+            "sha256": "2f46147c8a9b874d56c942ec9f520614248101a755e4a576e908d41b38f52e34",
+            "size_bytes": 111
+          }
+        ]
+      },
+      "source_coordinate_sha256": "5a0b51bae1de25a11f648c6b3d022f570a88bbff55adc9b0b7809177c374c161",
+      "source_lane": "cpp20"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp03/xp03.component.wasm",
+      "component_sha256": "eff3a9cbaa3694046b4dafdcfea110fe3d65dbd346abc458fa62527a6da82809",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "106d198eafea8548aaa1b5c887b61701a4623603383894149fc6e3a65980779f",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp03/xp03.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_core_abi_inspect",
+      "fixture_id": "XP03",
+      "presentation_lane": "cpp20",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "compile_command": {
+          "argv_redacted": [
+            "<abs-path>",
+            "--target=wasm32-unknown-unknown",
+            "-x",
+            "c",
+            "-std=c17",
+            "-O2",
+            "-ffreestanding",
+            "-nostdlib",
+            "-fno-stack-protector",
+            "-g0",
+            "-ffile-prefix-map=<repo>=.",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-c",
+            "v26/w6/abi_negatives/artifacts/xp03/xp03.c",
+            "-o",
+            "v26/w6/abi_negatives/artifacts/xp03/xp03.o"
+          ],
+          "argv_sha256": "12f0feaaf8275f3b53c387b7fe10e38ccb2acac0125b611df5050c78349ef353",
+          "digest_formula": "sha256(canonical_json_bytes(exact recorded compile argv))"
+        },
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "XP03",
+        "frontend": {
+          "driver": "clang",
+          "driver_version": "23.1.6",
+          "flags_sha256": "12f0feaaf8275f3b53c387b7fe10e38ccb2acac0125b611df5050c78349ef353",
+          "lang": "c17"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "12f0feaaf8275f3b53c387b7fe10e38ccb2acac0125b611df5050c78349ef353",
+              "id": "xp03.compile"
+            },
+            {
+              "argv_sha256": "d1d80210cf4ce6f149f5bf10046eecc1acbf47eb6347e753e386efec902261a0",
+              "id": "xp03.component-new"
+            },
+            {
+              "argv_sha256": "355919cf8a631a7db66389e4f564fadbef3beb3422edf7ee8fce8a6cb7b04ec1",
+              "id": "xp03.cwasm-compile"
+            },
+            {
+              "argv_sha256": "d2d2b3a997e435b32e296ac233c3b0fccaf74e6bc142a14ba75cc55534365232",
+              "id": "xp03.embed"
+            },
+            {
+              "argv_sha256": "0f5e52dbba82de6f2f9342b68a7d250eb0c66a34f2ea6a8342ec403296e672a0",
+              "id": "xp03.link"
+            },
+            {
+              "argv_sha256": "d94d83ca4f724816eb6c0f5f73252e9887402357f652eedf47e31125213a3292",
+              "id": "xp03.print"
+            },
+            {
+              "argv_sha256": "45710053c64152a41f6df5f39d1e0f132926033b00e1ecc8a4877cf4e01701bd",
+              "id": "xp03.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "XP03",
+          "construction_presentation": "c17-produced -> cpp20 lane",
+          "defect": "unexpected extra core export",
+          "expected": {
+            "class": "unknown_export",
+            "no_guest_entry": true,
+            "no_instantiation": true,
+            "stage": "core_abi_inspect"
+          },
+          "expected_runtime_result_lane_c": "reject_at_core_abi_inspect",
+          "kind": "xp-provenance-pair"
+        },
+        "presentation_lane": "cpp20",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "c17",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/xp03/xp03.c",
+            "sha256": "c1e1f3627a9f1e1acfb27514aad49e91c57e7e6fcf41975fb1a37f5bf9f2098b",
+            "size_bytes": 563
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/xp03/xp03.wit",
+            "sha256": "2f46147c8a9b874d56c942ec9f520614248101a755e4a576e908d41b38f52e34",
+            "size_bytes": 111
+          }
+        ]
+      },
+      "source_coordinate_sha256": "e778c594afe4dbef71583676f3b293010d93c20035b7482db944855025844be8",
+      "source_lane": "c17"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp04/xp04.component.wasm",
+      "component_sha256": "eff3a9cbaa3694046b4dafdcfea110fe3d65dbd346abc458fa62527a6da82809",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "106d198eafea8548aaa1b5c887b61701a4623603383894149fc6e3a65980779f",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp04/xp04.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_core_abi_inspect",
+      "fixture_id": "XP04",
+      "presentation_lane": "c17",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "compile_command": {
+          "argv_redacted": [
+            "<abs-path>",
+            "--target=wasm32-unknown-unknown",
+            "-x",
+            "c++",
+            "-std=c++20",
+            "-fno-exceptions",
+            "-fno-rtti",
+            "-fno-threadsafe-statics",
+            "-nostdinc++",
+            "-Wglobal-constructors",
+            "-O2",
+            "-ffreestanding",
+            "-nostdlib",
+            "-fno-stack-protector",
+            "-g0",
+            "-ffile-prefix-map=<repo>=.",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-c",
+            "v26/w6/abi_negatives/artifacts/xp04/xp04.cc",
+            "-o",
+            "v26/w6/abi_negatives/artifacts/xp04/xp04.o"
+          ],
+          "argv_sha256": "0cd4bde3b165da69d673ed023f30ac94a2b7b04b60f9cbdf65f566648a20eeda",
+          "digest_formula": "sha256(canonical_json_bytes(exact recorded compile argv))"
+        },
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "XP04",
+        "frontend": {
+          "driver": "clang++",
+          "driver_version": "23.1.6",
+          "flags_sha256": "0cd4bde3b165da69d673ed023f30ac94a2b7b04b60f9cbdf65f566648a20eeda",
+          "lang": "cpp20"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "0cd4bde3b165da69d673ed023f30ac94a2b7b04b60f9cbdf65f566648a20eeda",
+              "id": "xp04.compile"
+            },
+            {
+              "argv_sha256": "e26058ac9d1e72f099a286c18639db12d4b030ca8cb5d38210159e5b13178f0d",
+              "id": "xp04.component-new"
+            },
+            {
+              "argv_sha256": "f987ce688263c4c4903fa972331439a2a8738e2c8de5441157f6a3f42ae2ffbe",
+              "id": "xp04.cwasm-compile"
+            },
+            {
+              "argv_sha256": "2dbe1f8b250a6c75d7aa08874267aecde2ec6cd3f168b8394e45d4a367969c0a",
+              "id": "xp04.embed"
+            },
+            {
+              "argv_sha256": "8af6ef1e5a4e346cdaea7d59c8cbfb2d7c3b06327f5552a7d177be99a9792bdb",
+              "id": "xp04.link"
+            },
+            {
+              "argv_sha256": "03fde0cabde1335ae44b796a56da231e02ade442254f8873910784a275670685",
+              "id": "xp04.print"
+            },
+            {
+              "argv_sha256": "143ad8cc1b96ffb5f8661fb5d1ca580be9688aee343d4d391251db56f0fb7691",
+              "id": "xp04.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "XP04",
+          "construction_presentation": "cpp20-produced -> c17 lane",
+          "defect": "unexpected extra core export",
+          "expected": {
+            "class": "unknown_export",
+            "no_guest_entry": true,
+            "no_instantiation": true,
+            "stage": "core_abi_inspect"
+          },
+          "expected_runtime_result_lane_c": "reject_at_core_abi_inspect",
+          "kind": "xp-provenance-pair"
+        },
+        "presentation_lane": "c17",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "cpp20",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/xp04/xp04.cc",
+            "sha256": "445a873549ab1af599ced689849e74c28625f1c0128ed29f035936977204f58f",
+            "size_bytes": 578
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/xp04/xp04.wit",
+            "sha256": "2f46147c8a9b874d56c942ec9f520614248101a755e4a576e908d41b38f52e34",
+            "size_bytes": 111
+          }
+        ]
+      },
+      "source_coordinate_sha256": "b260e8159acffc0ce7bf6ab515496745ec5762e0048392634b8a74c74a625ae5",
+      "source_lane": "cpp20"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp05/xp05.component.wasm",
+      "component_sha256": "c6b5c270f696997b0e4d884efddccf76c610cc5aacbefcabf9512e7a8b32f853",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "367845a7bf5b488cd5494cf13feb4b9241deaf142dde0c72206fa0b86edc6d07",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp05/xp05.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_component_surface_validate",
+      "fixture_id": "XP05",
+      "presentation_lane": "cpp20",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "compile_command": {
+          "argv_redacted": [
+            "<abs-path>",
+            "--target=wasm32-unknown-unknown",
+            "-x",
+            "c",
+            "-std=c17",
+            "-O2",
+            "-ffreestanding",
+            "-nostdlib",
+            "-fno-stack-protector",
+            "-g0",
+            "-ffile-prefix-map=<repo>=.",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-c",
+            "v26/w6/abi_negatives/artifacts/xp05/xp05.c",
+            "-o",
+            "v26/w6/abi_negatives/artifacts/xp05/xp05.o"
+          ],
+          "argv_sha256": "a50cbc8072aba46259db52b8e98abb0a54be3098470b544c37d7f8297a214a86",
+          "digest_formula": "sha256(canonical_json_bytes(exact recorded compile argv))"
+        },
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "XP05",
+        "frontend": {
+          "driver": "clang",
+          "driver_version": "23.1.6",
+          "flags_sha256": "a50cbc8072aba46259db52b8e98abb0a54be3098470b544c37d7f8297a214a86",
+          "lang": "c17"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "a50cbc8072aba46259db52b8e98abb0a54be3098470b544c37d7f8297a214a86",
+              "id": "xp05.compile"
+            },
+            {
+              "argv_sha256": "eddd8d620355e54731535c1be0ad8eb2d0b2aa74af7d8e80ac13543f973e1707",
+              "id": "xp05.component-new"
+            },
+            {
+              "argv_sha256": "6ba83586a4e2cb4623d6e289ab2d4fb13492c3fb94230db1e5ae0837d6ac5422",
+              "id": "xp05.cwasm-compile"
+            },
+            {
+              "argv_sha256": "6eef7a9538f7e31d58acd982ce52da0902684c07a0981fd02c2613661884219d",
+              "id": "xp05.embed"
+            },
+            {
+              "argv_sha256": "db70b249cab9120ff27ac63f6b8ef01aea55174598aa1ac87967758ab1a09afd",
+              "id": "xp05.link"
+            },
+            {
+              "argv_sha256": "23db4c2dfb891dcab62e6f5c1ec5532bf637b1f25993bc66aeef3ff442578c18",
+              "id": "xp05.print"
+            },
+            {
+              "argv_sha256": "1b0c59e5f1a9b55ed1d035393368e3a53b5a37affe3336283e86c2e4fc964ac9",
+              "id": "xp05.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "XP05",
+          "construction_presentation": "c17-produced -> cpp20 lane",
+          "defect": "ok type `list<u32>`",
+          "expected": {
+            "class": "result_ok_type",
+            "no_guest_entry": true,
+            "no_instantiation": true,
+            "stage": "component_surface_validate"
+          },
+          "expected_runtime_result_lane_c": "reject_at_component_surface_validate",
+          "kind": "xp-provenance-pair"
+        },
+        "presentation_lane": "cpp20",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "c17",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/xp05/xp05.c",
+            "sha256": "9111826ffd31f63dbd6ba1b321ec76979ba4fcdbcccc45ecaddf4ba06804fd3a",
+            "size_bytes": 465
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/xp05/xp05.wit",
+            "sha256": "8312da84489107be9056842990a0859597982aaa86d61db38d52817464e4d5aa",
+            "size_bytes": 112
+          }
+        ]
+      },
+      "source_coordinate_sha256": "293749d45444800816065aba0c6588ab0802006f07ce2f6fb24af9c77c76fbb5",
+      "source_lane": "c17"
+    },
+    {
+      "artifact_role": "negative",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp06/xp06.component.wasm",
+      "component_sha256": "c6b5c270f696997b0e4d884efddccf76c610cc5aacbefcabf9512e7a8b32f853",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "367845a7bf5b488cd5494cf13feb4b9241deaf142dde0c72206fa0b86edc6d07",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp06/xp06.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "reject_at_component_surface_validate",
+      "fixture_id": "XP06",
+      "presentation_lane": "c17",
+      "source_coordinate": {
+        "artifact_role": "negative",
+        "compile_command": {
+          "argv_redacted": [
+            "<abs-path>",
+            "--target=wasm32-unknown-unknown",
+            "-x",
+            "c++",
+            "-std=c++20",
+            "-fno-exceptions",
+            "-fno-rtti",
+            "-fno-threadsafe-statics",
+            "-nostdinc++",
+            "-Wglobal-constructors",
+            "-O2",
+            "-ffreestanding",
+            "-nostdlib",
+            "-fno-stack-protector",
+            "-g0",
+            "-ffile-prefix-map=<repo>=.",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-c",
+            "v26/w6/abi_negatives/artifacts/xp06/xp06.cc",
+            "-o",
+            "v26/w6/abi_negatives/artifacts/xp06/xp06.o"
+          ],
+          "argv_sha256": "27729cf341b87bcc20b9c99454d0b2c53ddbd0b0c280c3f5dc479487f681c9a1",
+          "digest_formula": "sha256(canonical_json_bytes(exact recorded compile argv))"
+        },
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "XP06",
+        "frontend": {
+          "driver": "clang++",
+          "driver_version": "23.1.6",
+          "flags_sha256": "27729cf341b87bcc20b9c99454d0b2c53ddbd0b0c280c3f5dc479487f681c9a1",
+          "lang": "cpp20"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "27729cf341b87bcc20b9c99454d0b2c53ddbd0b0c280c3f5dc479487f681c9a1",
+              "id": "xp06.compile"
+            },
+            {
+              "argv_sha256": "6affb18ae055b86324f22ab717692512b134db4d151fc863328048858f7ab4fe",
+              "id": "xp06.component-new"
+            },
+            {
+              "argv_sha256": "781b8f8a8d84da23b2ebb92e1d140e03bed58736ceede23a94cacb6f673a9046",
+              "id": "xp06.cwasm-compile"
+            },
+            {
+              "argv_sha256": "6580f8f690fdd76f1687dc8a49349a4da057255fd6dde536538ac4cce4355ac9",
+              "id": "xp06.embed"
+            },
+            {
+              "argv_sha256": "ed1e0aa73417011c7da4b79cb2919cad2c84b90940cf47e9bf69f625fa120ffa",
+              "id": "xp06.link"
+            },
+            {
+              "argv_sha256": "74ab6288a8d958481c15a02feda8d23340e6428396eb0e4a9109cb8cebdfd289",
+              "id": "xp06.print"
+            },
+            {
+              "argv_sha256": "f992e4af610fb582d158901fcd9b6c0974250fbfb1d6103e89453d2ac9bcbf2c",
+              "id": "xp06.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "XP06",
+          "construction_presentation": "cpp20-produced -> c17 lane",
+          "defect": "ok type `list<u32>`",
+          "expected": {
+            "class": "result_ok_type",
+            "no_guest_entry": true,
+            "no_instantiation": true,
+            "stage": "component_surface_validate"
+          },
+          "expected_runtime_result_lane_c": "reject_at_component_surface_validate",
+          "kind": "xp-provenance-pair"
+        },
+        "presentation_lane": "c17",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "cpp20",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/xp06/xp06.cc",
+            "sha256": "7579e8f727a6170117e7c21322dc0a8e9447c7014e4818f2b9d85ba9c9e84ae2",
+            "size_bytes": 480
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/xp06/xp06.wit",
+            "sha256": "8312da84489107be9056842990a0859597982aaa86d61db38d52817464e4d5aa",
+            "size_bytes": 112
+          }
+        ]
+      },
+      "source_coordinate_sha256": "b40f6ca05a48ff6f37d08be976a30432fcff1d58dddf78beebf4d2a475e24213",
+      "source_lane": "cpp20"
+    },
+    {
+      "artifact_role": "positive",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp07/xp07.component.wasm",
+      "component_sha256": "707b3ea6037e7e4593694dd7820cc259c35bc76687dfa9663c23df7f980357a0",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "2a630626c18bda90b17a2e242ca601ad1cdf94f7c2c5b7d1a4fafcf17d444092",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp07/xp07.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "accept",
+      "fixture_id": "XP07",
+      "presentation_lane": "cpp20",
+      "source_coordinate": {
+        "artifact_role": "positive",
+        "coordinate_kind": "negative-or-control",
+        "copy_presentation_recipe": {
+          "presentation_lane": "cpp20",
+          "rule": "real positive source provenance plus copy/presentation recipe; never an opaque copy-only recipe",
+          "source_files": [
+            {
+              "path": "v26/w6/abi_negatives/artifacts/xp07/xp07.copy-recipe.json",
+              "sha256": "171f2dcd5c841566d2511eaaa0b58c0f41c1068fa37164aa9dadb59d53eb2f17",
+              "size_bytes": 357
+            }
+          ],
+          "source_lane": "c17"
+        },
+        "fixture_id": "XP07",
+        "frontend": {
+          "driver": "clang",
+          "driver_version": "23.1.6",
+          "flags_sha256": "baeb307c2580d9a6d80acae08b50653233f1dd24e9dcf2e839a426512fa63528",
+          "lang": "c17"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "f74be62fe57c8b2106907598651bf244e4a6f8fc27ab69e01b0706235b81fb5f",
+              "id": "xp07.cwasm-compile"
+            },
+            {
+              "argv_sha256": "cf92b1ff775860fa56494d4fae733c5538bbadfb060d097b4ebe2285af1c7336",
+              "id": "xp07.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "XP07",
+          "construction_presentation": "valid c17 -> cpp20 lane",
+          "defect": "no ABI defect",
+          "expected": {
+            "outcome": "abi_load_accepts",
+            "stage": "step_export_bind"
+          },
+          "expected_runtime_result_lane_c": "accept",
+          "kind": "xp-provenance-pair"
+        },
+        "presentation_lane": "cpp20",
+        "real_positive_source_provenance": {
+          "artifact_role": "positive",
+          "build_provenance": {
+            "compile_flags_sha256": "baeb307c2580d9a6d80acae08b50653233f1dd24e9dcf2e839a426512fa63528",
+            "env": {
+              "LC_ALL": "C",
+              "env_allowlist": [
+                "LC_ALL",
+                "PATH",
+                "TMPDIR"
+              ]
+            },
+            "import_and_shape_audit_file": {
+              "path": "v26/w6/artifacts/positive/import-and-shape-audit.json",
+              "sha256": "2db76d2864294bd77a84fd2a54ec3d3f37e9d851e437229d7ff1718baf99310c",
+              "size_bytes": 5197
+            },
+            "link_flags_redacted": [
+              "--no-entry",
+              "--export-memory=cm32p2_memory",
+              "--strip-all",
+              "--initial-heap=16777216"
+            ],
+            "link_flags_sha256": "a8aa5e806611cd425cc9bfca6302af0120a9a88b9c15e35536e17d93c6deed14",
+            "mutable_build_manifest_file_digest_is_source_input": false,
+            "projection_schema_version": "w6-build-provenance-projection-v1",
+            "reproducibility": {
+              "all_compared_outputs_byte_equal": true,
+              "double_build_byte_equal": true,
+              "file": {
+                "path": "v26/w6/artifacts/positive/reproducibility.json",
+                "sha256": "f68bbf322dd5d6ed4071c725b735f4801734fe68443d40c3e658f083258c00f4",
+                "size_bytes": 7388
+              }
+            },
+            "safety_facts": {
+              "allow_undefined_used": false,
+              "component_new_reject_legacy_names_used": true
+            },
+            "source_artifact_digests": {
+              "component": {
+                "path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+                "sha256": "707b3ea6037e7e4593694dd7820cc259c35bc76687dfa9663c23df7f980357a0",
+                "size_bytes": 2383
+              },
+              "core": {
+                "path": "v26/w6/artifacts/positive/c17/c17.core.wasm",
+                "sha256": "e2737db06464a7d2f06d88504f1e74032063355d302026aa70b40f89a47170e9",
+                "size_bytes": 1825
+              },
+              "embedded": {
+                "path": "v26/w6/artifacts/positive/c17/c17.embedded.wasm",
+                "sha256": "5173445ea6dfce163a40d46833cd34b0d1a8647952b83e19ba119fb190f3f5be",
+                "size_bytes": 2008
+              }
+            },
+            "toolchain_json_file": {
+              "path": "v26/w6/build/toolchain.json",
+              "sha256": "75d8c8f99b93d312a70b9a210ab1128808f3c3482dde85e592504293b711ebe9",
+              "size_bytes": 2571
+            },
+            "tools": {
+              "clang": {
+                "exact_version_observed": true,
+                "expected_version_first_line": "Homebrew clang version 23.1.6",
+                "path_redacted": "<abs-path>",
+                "path_sha256": "04523e34e7b623a14e7b3c63961a4bc2328b6e4668cfdb867a1ace2a95d3dca5",
+                "resolved_path_redacted": "<abs-path>",
+                "resolved_path_sha256": "8a86193ca22147399d514507053c6a1f6add1fbee108e419ca6a9c214f0bd17f",
+                "version_first_line": "Homebrew clang version 23.1.6",
+                "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "version_stdout_sha256": "cd9e912f44f4fe82369875bbc0038668caa6f717296aa0926b1c36220f78da48"
+              },
+              "clang++": {
+                "exact_version_observed": true,
+                "expected_version_first_line": "Homebrew clang version 23.1.6",
+                "path_redacted": "<abs-path>",
+                "path_sha256": "d2ce2628f120df24c77e8022669530c39b5f09ad9dc06fdb19f83889b1ad5608",
+                "resolved_path_redacted": "<abs-path>",
+                "resolved_path_sha256": "8a86193ca22147399d514507053c6a1f6add1fbee108e419ca6a9c214f0bd17f",
+                "version_first_line": "Homebrew clang version 23.1.6",
+                "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "version_stdout_sha256": "cd9e912f44f4fe82369875bbc0038668caa6f717296aa0926b1c36220f78da48"
+              },
+              "wasm-ld": {
+                "exact_version_observed": true,
+                "expected_version_first_line": "Homebrew LLD 23.1.6",
+                "path_redacted": "<abs-path>",
+                "path_sha256": "668c8dcfe622473ad598f6c3d461df9c7b39db7ebca46095cda4e00e0888d912",
+                "resolved_path_redacted": "<abs-path>",
+                "resolved_path_sha256": "5bb74f652b5d9d900ee0efb46736b975e09d5c74c38f96cf9d9b46e59d559dd0",
+                "version_first_line": "Homebrew LLD 23.1.6",
+                "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "version_stdout_sha256": "294191f51a5b04d94bc27f9c506b6d1f8b7460a14062eda50d90046b464bb6aa"
+              },
+              "wasm-tools": {
+                "exact_version_observed": true,
+                "expected_version_first_line": "wasm-tools 1.263.0",
+                "path_redacted": "<abs-path>",
+                "path_sha256": "114d2f35ad0750989b0639d3b2c61746f52f51c2e6466d93b4fd1b2674a93542",
+                "resolved_path_redacted": "<abs-path>",
+                "resolved_path_sha256": "09ffdc30c150ddacbead52cd10b620b6c1b399bfd1c02f66cd60ccef1190a5b2",
+                "version_first_line": "wasm-tools 1.263.0",
+                "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "version_stdout_sha256": "75dc7bcbd963a4894bc58bb69c5be97bbe8cf951370806acc7792504cc00ccd8"
+              }
+            },
+            "xbuild_evidence": {
+              "all_controls_satisfied": true,
+              "file": {
+                "path": "v26/w6/artifacts/positive/xbuild/xbuild-evidence.json",
+                "sha256": "3fb14f1bfda62340c1b81bd34fc0a273d3f8de990420efcab8581d3c414cf7bb",
+                "size_bytes": 4225
+              }
+            }
+          },
+          "compile_flags_digest_formula": "sha256(canonical_json_bytes(exact compile flag array)); canonical JSON is UTF-8, sorted keys, no whitespace, trailing LF",
+          "compile_flags_redacted": [
+            "--target=wasm32-unknown-unknown",
+            "-x",
+            "c",
+            "-std=c17",
+            "-O2",
+            "-ffreestanding",
+            "-nostdlib",
+            "-fno-stack-protector",
+            "-g0",
+            "-ffile-prefix-map=<repo>=.",
+            "-Wall",
+            "-Wextra",
+            "-Werror"
+          ],
+          "compile_flags_sha256": "baeb307c2580d9a6d80acae08b50653233f1dd24e9dcf2e839a426512fa63528",
+          "contract_wit": {
+            "path": "v26/contracts/wit/fiber.wit",
+            "sha256": "0f55c429b71be2b291f09014099b7757164970ed7a231f2d1e9dd75427cdf304",
+            "size_bytes": 740
+          },
+          "coordinate_kind": "positive",
+          "cwasm_provenance": {
+            "double_compile_byte_equal": true,
+            "path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+            "sha256": "2a630626c18bda90b17a2e242ca601ad1cdf94f7c2c5b7d1a4fafcf17d444092"
+          },
+          "fixture_id": "c17-positive",
+          "frontend": {
+            "driver": "clang",
+            "driver_version": "23.1.6",
+            "flags_sha256": "baeb307c2580d9a6d80acae08b50653233f1dd24e9dcf2e839a426512fa63528",
+            "lang": "c17"
+          },
+          "link_flags_sha256": "a8aa5e806611cd425cc9bfca6302af0120a9a88b9c15e35536e17d93c6deed14",
+          "presentation_lane": "c17",
+          "schema_version": "w6-source-coordinate-v1",
+          "source_lane": "c17",
+          "sources": [
+            {
+              "path": "v26/w6/bodies/c17/body.c",
+              "role": "body",
+              "sha256": "20b9ffa8854dbc36655351dbd4497f3e1e97d1baef3bbb05edf64d4cdb56da26",
+              "size_bytes": 2183
+            },
+            {
+              "path": "v26/w6/bodies/c17/glue.c",
+              "role": "glue",
+              "sha256": "addfa982cd9d422ef767d4d80446bca4c2416dee66a8083f3b0d0713c0a11876",
+              "size_bytes": 4578
+            }
+          ]
+        },
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "c17",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/xp07/xp07.copy-recipe.json",
+            "sha256": "171f2dcd5c841566d2511eaaa0b58c0f41c1068fa37164aa9dadb59d53eb2f17",
+            "size_bytes": 357
+          }
+        ]
+      },
+      "source_coordinate_sha256": "f1a146977928485530d150140195c8e0e6e4b595fa08a005e1a43709d83376bc",
+      "source_lane": "c17"
+    },
+    {
+      "artifact_role": "positive",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp08/xp08.component.wasm",
+      "component_sha256": "840acbe607782b2a0bd6ff47dfc507ad59625c517723573df8737c1d529b06e4",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "239ef7b85d43022c1808d5828b7d19db46a105d657d621e4e217a2da2d4e1bc7",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp08/xp08.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "accept",
+      "fixture_id": "XP08",
+      "presentation_lane": "c17",
+      "source_coordinate": {
+        "artifact_role": "positive",
+        "coordinate_kind": "negative-or-control",
+        "copy_presentation_recipe": {
+          "presentation_lane": "c17",
+          "rule": "real positive source provenance plus copy/presentation recipe; never an opaque copy-only recipe",
+          "source_files": [
+            {
+              "path": "v26/w6/abi_negatives/artifacts/xp08/xp08.copy-recipe.json",
+              "sha256": "11d9eedd554f93f82f0e38aed55ecd512841aa4f3df1f412b37f142346818bf1",
+              "size_bytes": 361
+            }
+          ],
+          "source_lane": "cpp20"
+        },
+        "fixture_id": "XP08",
+        "frontend": {
+          "driver": "clang++",
+          "driver_version": "23.1.6",
+          "flags_sha256": "00726e75a7b0cf780a9634e5d8315f10f34b0a2a755255e83ec90078e2c86465",
+          "lang": "cpp20"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "64fd6399e680625a30b3cd2c57d7b64229ca12bf5454d6eadb7fcf7f8cadb483",
+              "id": "xp08.cwasm-compile"
+            },
+            {
+              "argv_sha256": "510c9bc2e022a82eacf64b0404d098b6077427745cdd260b04cd52a599df5c32",
+              "id": "xp08.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "XP08",
+          "construction_presentation": "valid cpp20 -> c17 lane",
+          "defect": "no ABI defect",
+          "expected": {
+            "outcome": "abi_load_accepts",
+            "stage": "step_export_bind"
+          },
+          "expected_runtime_result_lane_c": "accept",
+          "kind": "xp-provenance-pair"
+        },
+        "presentation_lane": "c17",
+        "real_positive_source_provenance": {
+          "artifact_role": "positive",
+          "build_provenance": {
+            "compile_flags_sha256": "00726e75a7b0cf780a9634e5d8315f10f34b0a2a755255e83ec90078e2c86465",
+            "env": {
+              "LC_ALL": "C",
+              "env_allowlist": [
+                "LC_ALL",
+                "PATH",
+                "TMPDIR"
+              ]
+            },
+            "import_and_shape_audit_file": {
+              "path": "v26/w6/artifacts/positive/import-and-shape-audit.json",
+              "sha256": "2db76d2864294bd77a84fd2a54ec3d3f37e9d851e437229d7ff1718baf99310c",
+              "size_bytes": 5197
+            },
+            "link_flags_redacted": [
+              "--no-entry",
+              "--export-memory=cm32p2_memory",
+              "--strip-all",
+              "--initial-heap=16777216"
+            ],
+            "link_flags_sha256": "a8aa5e806611cd425cc9bfca6302af0120a9a88b9c15e35536e17d93c6deed14",
+            "mutable_build_manifest_file_digest_is_source_input": false,
+            "projection_schema_version": "w6-build-provenance-projection-v1",
+            "reproducibility": {
+              "all_compared_outputs_byte_equal": true,
+              "double_build_byte_equal": true,
+              "file": {
+                "path": "v26/w6/artifacts/positive/reproducibility.json",
+                "sha256": "f68bbf322dd5d6ed4071c725b735f4801734fe68443d40c3e658f083258c00f4",
+                "size_bytes": 7388
+              }
+            },
+            "safety_facts": {
+              "allow_undefined_used": false,
+              "component_new_reject_legacy_names_used": true
+            },
+            "source_artifact_digests": {
+              "component": {
+                "path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+                "sha256": "840acbe607782b2a0bd6ff47dfc507ad59625c517723573df8737c1d529b06e4",
+                "size_bytes": 2376
+              },
+              "core": {
+                "path": "v26/w6/artifacts/positive/cpp20/cpp20.core.wasm",
+                "sha256": "64c921b3767a474c8acf2d211b5b19c1fb8dc7c192a27cab691cc887d105fb77",
+                "size_bytes": 1818
+              },
+              "embedded": {
+                "path": "v26/w6/artifacts/positive/cpp20/cpp20.embedded.wasm",
+                "sha256": "b68de8e26a932b54347ce1008dc7c03f6987a87a05fb0db068542564108ce02c",
+                "size_bytes": 2001
+              }
+            },
+            "toolchain_json_file": {
+              "path": "v26/w6/build/toolchain.json",
+              "sha256": "75d8c8f99b93d312a70b9a210ab1128808f3c3482dde85e592504293b711ebe9",
+              "size_bytes": 2571
+            },
+            "tools": {
+              "clang": {
+                "exact_version_observed": true,
+                "expected_version_first_line": "Homebrew clang version 23.1.6",
+                "path_redacted": "<abs-path>",
+                "path_sha256": "04523e34e7b623a14e7b3c63961a4bc2328b6e4668cfdb867a1ace2a95d3dca5",
+                "resolved_path_redacted": "<abs-path>",
+                "resolved_path_sha256": "8a86193ca22147399d514507053c6a1f6add1fbee108e419ca6a9c214f0bd17f",
+                "version_first_line": "Homebrew clang version 23.1.6",
+                "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "version_stdout_sha256": "cd9e912f44f4fe82369875bbc0038668caa6f717296aa0926b1c36220f78da48"
+              },
+              "clang++": {
+                "exact_version_observed": true,
+                "expected_version_first_line": "Homebrew clang version 23.1.6",
+                "path_redacted": "<abs-path>",
+                "path_sha256": "d2ce2628f120df24c77e8022669530c39b5f09ad9dc06fdb19f83889b1ad5608",
+                "resolved_path_redacted": "<abs-path>",
+                "resolved_path_sha256": "8a86193ca22147399d514507053c6a1f6add1fbee108e419ca6a9c214f0bd17f",
+                "version_first_line": "Homebrew clang version 23.1.6",
+                "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "version_stdout_sha256": "cd9e912f44f4fe82369875bbc0038668caa6f717296aa0926b1c36220f78da48"
+              },
+              "wasm-ld": {
+                "exact_version_observed": true,
+                "expected_version_first_line": "Homebrew LLD 23.1.6",
+                "path_redacted": "<abs-path>",
+                "path_sha256": "668c8dcfe622473ad598f6c3d461df9c7b39db7ebca46095cda4e00e0888d912",
+                "resolved_path_redacted": "<abs-path>",
+                "resolved_path_sha256": "5bb74f652b5d9d900ee0efb46736b975e09d5c74c38f96cf9d9b46e59d559dd0",
+                "version_first_line": "Homebrew LLD 23.1.6",
+                "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "version_stdout_sha256": "294191f51a5b04d94bc27f9c506b6d1f8b7460a14062eda50d90046b464bb6aa"
+              },
+              "wasm-tools": {
+                "exact_version_observed": true,
+                "expected_version_first_line": "wasm-tools 1.263.0",
+                "path_redacted": "<abs-path>",
+                "path_sha256": "114d2f35ad0750989b0639d3b2c61746f52f51c2e6466d93b4fd1b2674a93542",
+                "resolved_path_redacted": "<abs-path>",
+                "resolved_path_sha256": "09ffdc30c150ddacbead52cd10b620b6c1b399bfd1c02f66cd60ccef1190a5b2",
+                "version_first_line": "wasm-tools 1.263.0",
+                "version_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "version_stdout_sha256": "75dc7bcbd963a4894bc58bb69c5be97bbe8cf951370806acc7792504cc00ccd8"
+              }
+            },
+            "xbuild_evidence": {
+              "all_controls_satisfied": true,
+              "file": {
+                "path": "v26/w6/artifacts/positive/xbuild/xbuild-evidence.json",
+                "sha256": "3fb14f1bfda62340c1b81bd34fc0a273d3f8de990420efcab8581d3c414cf7bb",
+                "size_bytes": 4225
+              }
+            }
+          },
+          "compile_flags_digest_formula": "sha256(canonical_json_bytes(exact compile flag array)); canonical JSON is UTF-8, sorted keys, no whitespace, trailing LF",
+          "compile_flags_redacted": [
+            "--target=wasm32-unknown-unknown",
+            "-x",
+            "c++",
+            "-std=c++20",
+            "-O2",
+            "-ffreestanding",
+            "-nostdlib",
+            "-fno-stack-protector",
+            "-g0",
+            "-ffile-prefix-map=<repo>=.",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-fno-exceptions",
+            "-fno-rtti",
+            "-fno-threadsafe-statics",
+            "-nostdinc++",
+            "-Wglobal-constructors"
+          ],
+          "compile_flags_sha256": "00726e75a7b0cf780a9634e5d8315f10f34b0a2a755255e83ec90078e2c86465",
+          "contract_wit": {
+            "path": "v26/contracts/wit/fiber.wit",
+            "sha256": "0f55c429b71be2b291f09014099b7757164970ed7a231f2d1e9dd75427cdf304",
+            "size_bytes": 740
+          },
+          "coordinate_kind": "positive",
+          "cwasm_provenance": {
+            "double_compile_byte_equal": true,
+            "path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+            "sha256": "239ef7b85d43022c1808d5828b7d19db46a105d657d621e4e217a2da2d4e1bc7"
+          },
+          "fixture_id": "cpp20-positive",
+          "frontend": {
+            "driver": "clang++",
+            "driver_version": "23.1.6",
+            "flags_sha256": "00726e75a7b0cf780a9634e5d8315f10f34b0a2a755255e83ec90078e2c86465",
+            "lang": "cpp20"
+          },
+          "link_flags_sha256": "a8aa5e806611cd425cc9bfca6302af0120a9a88b9c15e35536e17d93c6deed14",
+          "presentation_lane": "cpp20",
+          "schema_version": "w6-source-coordinate-v1",
+          "source_lane": "cpp20",
+          "sources": [
+            {
+              "path": "v26/w6/bodies/cpp20/body.cc",
+              "role": "body",
+              "sha256": "5a526adf620c4273c0a14efb9a8270a7a9b93620f9cdec6905fc9f3e91789e5e",
+              "size_bytes": 3007
+            },
+            {
+              "path": "v26/w6/bodies/cpp20/glue.cc",
+              "role": "glue",
+              "sha256": "0bce5843cf24c08726f645513ef21e67c71765a9c8d7c988c7cf5d06ce602c5b",
+              "size_bytes": 5502
+            }
+          ]
+        },
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "cpp20",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/xp08/xp08.copy-recipe.json",
+            "sha256": "11d9eedd554f93f82f0e38aed55ecd512841aa4f3df1f412b37f142346818bf1",
+            "size_bytes": 361
+          }
+        ]
+      },
+      "source_coordinate_sha256": "4d9a84aef94190d9f89df5020bef7d6ac39d2aed5d980f703b0131392027289d",
+      "source_lane": "cpp20"
+    },
+    {
+      "artifact_role": "control",
+      "component_path": "v26/w6/abi_negatives/artifacts/sem01/w6-sem-01.component.wasm",
+      "component_sha256": "153a74d2d1c2900220542b07d22a7f622c1db8c455de6fb427f23407ab914dba",
+      "corroborating_inputs": {
+        "build_manifest_file_sha256": "20197d70bbd55f03cac9c60ad1c2e5591759c2670e54cc7a45255864768cdaab",
+        "build_manifest_path": "v26/w6/fixtures/build-manifest.json",
+        "note": "corroborating metadata only; the mutable whole-file digest is not a source_digest input"
+      },
+      "cwasm_digest": "2d0f2160ea33a78b19feacad7cc6dc5e05107c6cf6b2fbcb6134478cf736c689",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/sem01/w6-sem-01.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_runtime_result": "semantic_mismatch_detected",
+      "fixture_id": "W6-SEM-01",
+      "presentation_lane": "neutral",
+      "source_coordinate": {
+        "artifact_role": "control",
+        "compile_command": {
+          "argv_redacted": [
+            "<abs-path>",
+            "--target=wasm32-unknown-unknown",
+            "-x",
+            "c",
+            "-std=c17",
+            "-O2",
+            "-ffreestanding",
+            "-nostdlib",
+            "-fno-stack-protector",
+            "-g0",
+            "-ffile-prefix-map=<repo>=.",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-c",
+            "v26/w6/abi_negatives/artifacts/sem01/w6-sem-01.c",
+            "-o",
+            "v26/w6/abi_negatives/artifacts/sem01/w6-sem-01.o"
+          ],
+          "argv_sha256": "6539e8b4b5c0635aa3d0da59cb0648f616dbecffa333fce83a4715752e5f748c",
+          "digest_formula": "sha256(canonical_json_bytes(exact recorded compile argv))"
+        },
+        "coordinate_kind": "negative-or-control",
+        "fixture_id": "W6-SEM-01",
+        "frontend": {
+          "driver": "clang",
+          "driver_version": "23.1.6",
+          "flags_sha256": "6539e8b4b5c0635aa3d0da59cb0648f616dbecffa333fce83a4715752e5f748c",
+          "lang": "c17"
+        },
+        "generation": {
+          "command_digests": [
+            {
+              "argv_sha256": "6539e8b4b5c0635aa3d0da59cb0648f616dbecffa333fce83a4715752e5f748c",
+              "id": "w6-sem-01.compile"
+            },
+            {
+              "argv_sha256": "9cd5f96c42ba6e810739b6e39c370ef02b182380d46e2aaebd11a3d040e5d456",
+              "id": "w6-sem-01.component-new"
+            },
+            {
+              "argv_sha256": "e6d058d94ce9a0dfd3fe63d5cfc61d574a159701338c7e2a27bacbea6a3f471a",
+              "id": "w6-sem-01.cwasm-compile"
+            },
+            {
+              "argv_sha256": "9d28dc33e4d53f9c841637c1ae495addaafdb0cf0ee87ab6fffc23dcca4bd452",
+              "id": "w6-sem-01.embed"
+            },
+            {
+              "argv_sha256": "9622802c2450dd30d333bf7d672898854990b91d8c9e0fbafc16d3d26bfc7902",
+              "id": "w6-sem-01.link"
+            },
+            {
+              "argv_sha256": "40cf1e8ffa71129c26c972e3fd04c05a2a299c296d9abed4a6f57c1e45417173",
+              "id": "w6-sem-01.print"
+            },
+            {
+              "argv_sha256": "67e48c6aa8510a86e08858cc6d274ab92ecf15b33e8b8fa357b2cf9caaa45627",
+              "id": "w6-sem-01.validate"
+            }
+          ],
+          "generator_path": "v26/w6/abi_negatives/gen_negatives.py",
+          "generator_sha256": "e9b3aac2edd247b83832925bb8bc7b351bc553f70bc90b939df69a18e25e003d",
+          "generator_version": "lane-c-v1",
+          "mutation_manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+          "mutation_manifest_sha256": "f59b693626b3b31991b0f303b0ea2b8039d3a91de208185e97896a4b2eeb626f"
+        },
+        "mutation_coordinate": {
+          "case_id": "W6-SEM-01",
+          "deliberate_mutation": "byte+2 modulo 256 while statistics remain correct",
+          "exercise_corpus_case_ids": [
+            "C04"
+          ],
+          "expected_runtime_result_lane_c": "semantic_mismatch_detected",
+          "kind": "semantic-negative-control",
+          "pass_criteria": [
+            "identity_verify accepts",
+            "ABI validation accepts",
+            "guest call is allowed",
+            "oracle comparator reports exact bytes mismatch"
+          ],
+          "required_abi": "exactly conform to expected ABI"
+        },
+        "presentation_lane": "neutral",
+        "schema_version": "w6-source-coordinate-v1",
+        "source_lane": "mutant",
+        "sources": [
+          {
+            "path": "v26/w6/abi_negatives/artifacts/sem01/w6-sem-01.c",
+            "sha256": "3d620c5df1ba89efca021ca753e7b0a281353ae3fe0f2c035b5709404716ba4c",
+            "size_bytes": 4239
+          },
+          {
+            "path": "v26/w6/abi_negatives/artifacts/sem01/w6-sem-01.recipe.json",
+            "sha256": "0fd401b56dcdab5f21dc921324c5a07534e706f9ca14ee76072215a49649b015",
+            "size_bytes": 298
+          }
+        ]
+      },
+      "source_coordinate_sha256": "57dfba765459a989cfe81151cefa7945a621604f910576dbf73473d0dafb11e1",
+      "source_lane": "mutant"
+    }
+  ],
+  "generated_by": "v26/w6/harness/identity.py",
+  "lane_c_recipe_nonuse": "lane_c_recipe_source_digest, artifact_digest_lane_c_recipe, approval_id_lane_c_recipe, and attestation_id_lane_c_recipe are not used as authoritative identity values",
+  "positive_cwasm": {
+    "c17": {
+      "compile_command": [
+        "v26/w6/host/target/debug/w6_cwasm_compile",
+        "--component",
+        "v26/w6/artifacts/positive/c17/c17.component.wasm",
+        "--output",
+        "v26/w6/harness/cwasm/c17-positive.cwasm"
+      ],
+      "compile_stderr_receipt": {
+        "path": "v26/w6/harness/cwasm/c17-positive.cwasm-compile.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "compile_stdout_receipt": {
+        "path": "v26/w6/harness/cwasm/c17-positive.cwasm-compile.stdout.json",
+        "sha256": "64c22e7953e1e6bc3cba52acbaa1c18fa4a882519f0ceb24a22ccae9cb3d774a"
+      },
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "component_sha256": "707b3ea6037e7e4593694dd7820cc259c35bc76687dfa9663c23df7f980357a0",
+      "cwasm_len": 68344,
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "cwasm_sha256": "2a630626c18bda90b17a2e242ca601ad1cdf94f7c2c5b7d1a4fafcf17d444092",
+      "double_compile_byte_equal": true
+    },
+    "cpp20": {
+      "compile_command": [
+        "v26/w6/host/target/debug/w6_cwasm_compile",
+        "--component",
+        "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+        "--output",
+        "v26/w6/harness/cwasm/cpp20-positive.cwasm"
+      ],
+      "compile_stderr_receipt": {
+        "path": "v26/w6/harness/cwasm/cpp20-positive.cwasm-compile.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "compile_stdout_receipt": {
+        "path": "v26/w6/harness/cwasm/cpp20-positive.cwasm-compile.stdout.json",
+        "sha256": "e7777d4927701bb43e2bb80df6fabae43fc6d965047bc5314b9043db3cfad35e"
+      },
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "component_sha256": "840acbe607782b2a0bd6ff47dfc507ad59625c517723573df8737c1d529b06e4",
+      "cwasm_len": 68344,
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "cwasm_sha256": "239ef7b85d43022c1808d5828b7d19db46a105d657d621e4e217a2da2d4e1bc7",
+      "double_compile_byte_equal": true
+    }
+  },
+  "producers_section_measurement": {
+    "c17": {
+      "print_file": {
+        "path": "v26/w6/artifacts/positive/c17/c17.component.print.txt",
+        "sha256": "29fa5761ed134d40aa14daeb968c686f6b4ac5e45df0c58b9d58d6d27e5ab28a",
+        "size_bytes": 20724
+      },
+      "processed_by_entries": [
+        {
+          "name": "wit-component",
+          "version": "0.263.0"
+        }
+      ],
+      "processed_by_entries_sha256": "929b606d9cf567ad56f6dba8ee4f910a656a944089ffb19d0f604537bff8b749"
+    },
+    "corroborating_signal_only": true,
+    "cpp20": {
+      "print_file": {
+        "path": "v26/w6/artifacts/positive/cpp20/cpp20.component.print.txt",
+        "sha256": "af28db6f4cc8490b274c55c2358b98a7045bb7bf7603f7a9d33c3f8d4b8f3eff",
+        "size_bytes": 20660
+      },
+      "processed_by_entries": [
+        {
+          "name": "wit-component",
+          "version": "0.263.0"
+        }
+      ],
+      "processed_by_entries_sha256": "929b606d9cf567ad56f6dba8ee4f910a656a944089ffb19d0f604537bff8b749"
+    },
+    "distinguishes_frontends": false,
+    "does_not_claim_clang_inherently_cannot_emit_producers_metadata": true,
+    "entries_equal": true,
+    "measured": true,
+    "measurement_basis": "read-only parse of existing Lane A wasm-tools component print @producers processed-by entries; identical entries and/or stripped/absent sections mean the clang producers corroborating signal does not distinguish frontends in the inspected artifacts",
+    "w6_miss_02_meaning": "the clang producers corroborating signal does not distinguish C17/C++20 in these inspected artifacts; this does not claim clang inherently cannot emit distinguishing producers metadata",
+    "w6_miss_02_triggered": true
+  },
+  "schema_version": "w6-fixture-manifest-v1"
+}

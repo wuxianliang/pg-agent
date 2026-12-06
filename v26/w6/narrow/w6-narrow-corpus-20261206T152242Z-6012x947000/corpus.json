@@ -1,0 +1,38 @@
+{
+  "authoritative_gate": false,
+  "boundary_text": "narrow validation only; no summary/handoff and no production approval",
+  "checks": [
+    {
+      "argv": [
+        "v26/w6/host/target/debug/w6_host",
+        "matrix",
+        "--job",
+        "v26/w6/harness/generated/w6-primary-matrix-job.json"
+      ],
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f881b5cc3e606f7ffda851c243d8e16583f2334ad3c3820a11ff8bff08e1eba5"
+    }
+  ],
+  "facts": {
+    "engine": {
+      "compiler_options_digest": "1cec474d128cb3eaa5e4449a6a0e7b19670c437497ce05f14211a72824ccfafe",
+      "config_source_sha256": "068bd476ff9759c51bd8d9c7e4214497c86c90b33530e2ca3b5d1d105c6b8922",
+      "engine_fingerprint": "989d402830ddd74e8c17193d57855f34f939a0c60b6aad068baecf787578a194",
+      "engine_id": "w6eng-p6013-bmachmono40190977ab4",
+      "engine_new_count": 1,
+      "pid": 6013,
+      "same_engine_group": "primary-1",
+      "start_token": "machmono40190977ab4",
+      "wasmtime": "44.0.0"
+    },
+    "fail_cells": [],
+    "matrix_entry_count": 72,
+    "relevant_cell_count": 20,
+    "unexpected_missing": []
+  },
+  "layer": "corpus",
+  "result": "pass",
+  "run_id": "w6-narrow-corpus-20261206T152242Z-6012x947000",
+  "schema_version": "w6-narrow-layer-v1"
+}

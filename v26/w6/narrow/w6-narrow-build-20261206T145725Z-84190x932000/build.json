@@ -1,0 +1,45 @@
+{
+  "authoritative_gate": false,
+  "boundary_text": "narrow validation only; no summary/handoff and no production approval",
+  "checks": [
+    {
+      "argv": [
+        "<abs-path>",
+        "validate",
+        "<repo><abs-path>"
+      ],
+      "cwd": ".",
+      "duration_ms": 4.216,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "validate",
+        "<repo><abs-path>"
+      ],
+      "cwd": ".",
+      "duration_ms": 3.557,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "facts": {
+    "c17_component_sha256": "707b3ea6037e7e4593694dd7820cc259c35bc76687dfa9663c23df7f980357a0",
+    "cpp20_component_sha256": "840acbe607782b2a0bd6ff47dfc507ad59625c517723573df8737c1d529b06e4",
+    "cwasm_digest_note": "cwasm validated by Lane D host identities; not supplied by Lane A",
+    "reproducible": true,
+    "xbuild_controls": true
+  },
+  "layer": "build",
+  "result": "pass",
+  "run_id": "w6-narrow-build-20261206T145725Z-84190x932000",
+  "schema_version": "w6-narrow-layer-v1"
+}

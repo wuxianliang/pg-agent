@@ -1,0 +1,4 @@
+package pgagent:fiber@0.1.0;
+world fiber {
+  export step: func(input: list<u8>) -> result<list<u8>, list<u8>>;
+}

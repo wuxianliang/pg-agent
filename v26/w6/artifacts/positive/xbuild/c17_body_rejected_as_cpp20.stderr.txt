@@ -1,0 +1,4 @@
+v26/w6/bodies/c17/body.c:25:7: error: cannot initialize a variable of type 'u8 *' (aka 'unsigned char *') with an rvalue of type 'void *'
+   25 |   u8 *marker = c17_marker_storage();
+      |       ^        ~~~~~~~~~~~~~~~~~~~~
+1 error generated.

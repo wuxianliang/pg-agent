@@ -1,0 +1,661 @@
+{
+  "allow_host_expectation_mutation": false,
+  "allow_test_only_raw_decode": true,
+  "entries": [
+    {
+      "case_id": "W6-ABI-V01-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v01/v01.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v01/v01.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V01",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-V02-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v02/v02.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v02/v02.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V02",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-V03-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v03/v03.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v03/v03.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V03",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-V04-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v04/v04.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v04/v04.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V04",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-V05-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v05/v05.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v05/v05.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V05",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-V06-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v06/v06.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v06/v06.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V06",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-V07-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v07/v07.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v07/v07.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V07",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-V08-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v08/v08.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v08/v08.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V08",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-V09-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v09/v09.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v09/v09.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V09",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-V10-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v10/v10.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v10/v10.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V10",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-V11-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v11/v11.component.wasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V11",
+      "mode": "raw"
+    },
+    {
+      "case_id": "W6-ABI-V12-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v12/v12.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v12/v12.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V12",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-V13-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v13/v13.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v13/v13.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/v13/v13.descriptor.json",
+      "fixture_id": "V13",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-V14-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v14/v14.core-module.wasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V14",
+      "mode": "raw"
+    },
+    {
+      "case_id": "W6-ABI-XP01",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp01/xp01.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp01/xp01.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "XP01",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-XP02",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp02/xp02.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp02/xp02.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "XP02",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-XP03",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp03/xp03.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp03/xp03.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "XP03",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-XP04",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp04/xp04.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp04/xp04.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "XP04",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-XP05",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp05/xp05.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp05/xp05.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "XP05",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-XP06",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp06/xp06.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp06/xp06.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "XP06",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-XP07",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp07/xp07.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp07/xp07.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "XP07",
+      "input_path": "v26/w6/corpus/inputs/C00.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-ABI-XP08",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp08/xp08.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp08/xp08.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "XP08",
+      "input_path": "v26/w6/corpus/inputs/C00.bin",
+      "mode": "cwasm"
+    },
+    {
+      "allow_host_expectation_mutation": true,
+      "case_id": "W6-ABI-V01-HG",
+      "component_path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/baseline/baseline-wat-control.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_abi_path": "v26/w6/harness/generated/expected-abi/v01-hg.expected-abi.json",
+      "fixture_id": "baseline-wat-control",
+      "mode": "cwasm"
+    },
+    {
+      "allow_host_expectation_mutation": true,
+      "case_id": "W6-ABI-V03-HG",
+      "component_path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/baseline/baseline-wat-control.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_abi_path": "v26/w6/harness/generated/expected-abi/v03-hg.expected-abi.json",
+      "fixture_id": "baseline-wat-control",
+      "mode": "cwasm"
+    },
+    {
+      "allow_host_expectation_mutation": true,
+      "case_id": "W6-ABI-V04-HG",
+      "component_path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/baseline/baseline-wat-control.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_abi_path": "v26/w6/harness/generated/expected-abi/v04-hg.expected-abi.json",
+      "fixture_id": "baseline-wat-control",
+      "mode": "cwasm"
+    },
+    {
+      "allow_host_expectation_mutation": true,
+      "case_id": "W6-ABI-V05-HG",
+      "component_path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/baseline/baseline-wat-control.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_abi_path": "v26/w6/harness/generated/expected-abi/v05-hg.expected-abi.json",
+      "fixture_id": "baseline-wat-control",
+      "mode": "cwasm"
+    },
+    {
+      "allow_host_expectation_mutation": true,
+      "case_id": "W6-ABI-V06-HG",
+      "component_path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/baseline/baseline-wat-control.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_abi_path": "v26/w6/harness/generated/expected-abi/v06-hg.expected-abi.json",
+      "fixture_id": "baseline-wat-control",
+      "mode": "cwasm"
+    },
+    {
+      "allow_host_expectation_mutation": true,
+      "case_id": "W6-ABI-V07-HG",
+      "component_path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/baseline/baseline-wat-control.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_abi_path": "v26/w6/harness/generated/expected-abi/v07-hg.expected-abi.json",
+      "fixture_id": "baseline-wat-control",
+      "mode": "cwasm"
+    },
+    {
+      "allow_host_expectation_mutation": true,
+      "case_id": "W6-ABI-V08-HG",
+      "component_path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/baseline/baseline-wat-control.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_abi_path": "v26/w6/harness/generated/expected-abi/v08-hg.expected-abi.json",
+      "fixture_id": "baseline-wat-control",
+      "mode": "cwasm"
+    },
+    {
+      "allow_host_expectation_mutation": true,
+      "case_id": "W6-ABI-V09-HG",
+      "component_path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/baseline/baseline-wat-control.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_abi_path": "v26/w6/harness/generated/expected-abi/v09-hg.expected-abi.json",
+      "fixture_id": "baseline-wat-control",
+      "mode": "cwasm"
+    },
+    {
+      "allow_host_expectation_mutation": true,
+      "case_id": "W6-ABI-V10-HG",
+      "component_path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/baseline/baseline-wat-control.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_abi_path": "v26/w6/harness/generated/expected-abi/v10-hg.expected-abi.json",
+      "fixture_id": "baseline-wat-control",
+      "mode": "cwasm"
+    },
+    {
+      "allow_host_expectation_mutation": true,
+      "case_id": "W6-ABI-V11-HG",
+      "component_path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/baseline/baseline-wat-control.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_abi_path": "v26/w6/harness/generated/expected-abi/v11-hg.expected-abi.json",
+      "fixture_id": "baseline-wat-control",
+      "mode": "cwasm"
+    },
+    {
+      "allow_host_expectation_mutation": true,
+      "case_id": "W6-ABI-V13-HG",
+      "component_path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/baseline/baseline-wat-control.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_abi_path": "v26/w6/harness/generated/expected-abi/v13-hg.expected-abi.json",
+      "fixture_id": "baseline-wat-control",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C00-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C00.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C00-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C00.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C01-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C01.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C01-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C01.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C02-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C02.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C02-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C02.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C03-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C03.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C03-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C03.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C04-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C04.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C04-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C04.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C05-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C05.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C05-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C05.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C06-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C06.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C06-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C06.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C07-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C07.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C07-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C07.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C08-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C08.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C08-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C08.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C09-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C09.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C09-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C09.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C10-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C10.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C10-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C10.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C11-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C11.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C11-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C11.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C12-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C12.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C12-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C12.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C13-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C13.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C13-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C13.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C14-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C14.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C14-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C14.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C15-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C15.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C15-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C15.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C16a-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C16a.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C16a-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C16a.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C16b-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C16b.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C16b-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C16b.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C17-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C17.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-CORPUS-C17-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C17.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "W6-SEM-01-C04",
+      "component_path": "v26/w6/abi_negatives/artifacts/sem01/w6-sem-01.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/sem01/w6-sem-01.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "W6-SEM-01",
+      "input_path": "v26/w6/corpus/inputs/C04.bin",
+      "mode": "cwasm"
+    }
+  ],
+  "expected_abi_path": "v26/w6/abi/expected_abi.json",
+  "identities_path": "v26/w6/fixtures/identities.json",
+  "lane_d_notes": {
+    "corpus_entry_case_id_format": "W6-CORPUS-<corpus-case-id>-<c17|cpp20>",
+    "raw_mode_entries_exactly": [
+      "V11",
+      "V14"
+    ],
+    "raw_mode_never_instantiates": true,
+    "raw_mode_role": "test-only parser-stage negative path for V11/V14 matrix entries; raw mode may be part of the narrow/authoritative matrix solely for those negative parser-stage classifications, but is never positive execution, never a substitute for the primary positive cwasm path, and never a production path",
+    "reference_only_hg_not_executed": {
+      "V02": "W6-NA-V02-HG",
+      "V12": "W6-NA-V12-HG",
+      "V14": "W6-NA-V14-HG"
+    },
+    "xp07_xp08_input": "C00 empty input; pass is inferred from lifecycle.step_export_bound, not language credit"
+  },
+  "schema_version": "w6-host-matrix-job-v1"
+}

@@ -1,0 +1,25 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "component_len": 2383,
+  "component_sha256": "707b3ea6037e7e4593694dd7820cc259c35bc76687dfa9663c23df7f980357a0",
+  "cwasm_len": 68344,
+  "cwasm_sha256": "2a630626c18bda90b17a2e242ca601ad1cdf94f7c2c5b7d1a4fafcf17d444092",
+  "double_compile_byte_equal": true,
+  "engine": {
+    "compiler_options_digest": "1cec474d128cb3eaa5e4449a6a0e7b19670c437497ce05f14211a72824ccfafe",
+    "config_source_sha256": "068bd476ff9759c51bd8d9c7e4214497c86c90b33530e2ca3b5d1d105c6b8922",
+    "engine_fingerprint": "989d402830ddd74e8c17193d57855f34f939a0c60b6aad068baecf787578a194",
+    "engine_id": "w6eng-p69324-bmachmono3f67af01389",
+    "engine_new_count": 1,
+    "pid": 69324,
+    "same_engine_group": "primary-1",
+    "start_token": "machmono3f67af01389",
+    "wasmtime": "44.0.0"
+  },
+  "output_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+  "schema_version": "w6-cwasm-compile-result-v1",
+  "stage": {
+    "name": "cwasm_compile",
+    "outcome": "accepted"
+  }
+}

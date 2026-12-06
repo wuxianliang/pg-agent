@@ -1,0 +1,78 @@
+{
+  "created_on": "2026-12-06",
+  "formulas": {
+    "canonical_json": "UTF-8 JSON object serialization with object keys sorted bytewise, no insignificant whitespace, ASCII escaping only where RFC 8259 requires it, and one trailing LF byte",
+    "compiler_options_digest": "sha256(bytes of 'w6-spike-compiler-options-v1\\n' concatenated with canonical_json({compiler_config,serialization,wasmtime}) including its trailing LF)",
+    "engine_fingerprint": "sha256(bytes of 'w6-spike-engine-fingerprint-v1\\n' concatenated with canonical_json({abi,config_source_sha256,engine_config,rust_toolchain,serialization,wasmtime}) including its trailing LF)",
+    "manifest_digest": "canonical sha256 of this manifest object with manifest_digest replaced by null, using canonical_json with trailing LF"
+  },
+  "inputs": {
+    "abi": {
+      "abi_version": "w6-pgagent-fiber-step-result-v1",
+      "expected_abi_sha256": "b43b74ab46200ca20d043c5e240ed101f66bb2bb8fd64adca7cbef0c7fbf59f2",
+      "export": "step",
+      "imports": 0,
+      "package": "pgagent:fiber@0.1.0",
+      "params": [
+        "input: list<u8>"
+      ],
+      "profile": "standard32/cm32p2",
+      "results": [
+        "result<list<u8>,string>"
+      ],
+      "world": "fiber"
+    },
+    "compiler_config": {
+      "async_support": false,
+      "compilation": "component-precompile",
+      "compiler": "wasmtime-cranelift",
+      "cranelift_debug_verifier": false,
+      "opt_level": "speed",
+      "parallel_compilation": false,
+      "same_engine_required": true
+    },
+    "config_source_sha256": "068bd476ff9759c51bd8d9c7e4214497c86c90b33530e2ca3b5d1d105c6b8922",
+    "engine_config": {
+      "async_support": false,
+      "consume_fuel": true,
+      "epoch_interruption": false,
+      "macos_use_mach_ports": false,
+      "max_wasm_stack": 524288,
+      "signals_based_traps": false,
+      "source_path": "v26/w2/pgrx/src/runtime_config.rs",
+      "strategy": "cranelift"
+    },
+    "rust_toolchain": {
+      "cargo": "1.96.0",
+      "channel": "1.96.0",
+      "host": "aarch64-apple-darwin",
+      "rustc": "1.96.0",
+      "source": "process-local RUSTUP_TOOLCHAIN=1.96.0; no rustup auto-install"
+    },
+    "serialization": {
+      "binding_rule": "same Engine; exact inspected component bytes; fresh precompile digest must equal approved identity cwasm digest",
+      "format": "wasmtime-cwasm",
+      "format_version": 3,
+      "interoperable": false
+    },
+    "wasmtime": {
+      "api": "rust-crate-only",
+      "crate": "wasmtime",
+      "default_features": false,
+      "features": [
+        "runtime",
+        "cranelift",
+        "component-model"
+      ],
+      "version": "44.0.0"
+    }
+  },
+  "manifest_digest": "2dc90ea1c14303d3403928becf66ad605b7325a5b8f275651f5d237227436556",
+  "non_production": true,
+  "production_canonical_fingerprint_status": "missing",
+  "schema_version": "w6-spike-runtime-manifest-v1",
+  "values": {
+    "compiler_options_digest": "1cec474d128cb3eaa5e4449a6a0e7b19670c437497ce05f14211a72824ccfafe",
+    "engine_fingerprint": "989d402830ddd74e8c17193d57855f34f939a0c60b6aad068baecf787578a194"
+  }
+}

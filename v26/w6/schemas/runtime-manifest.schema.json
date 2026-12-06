@@ -1,0 +1,104 @@
+{
+  "$id": "urn:pgagent:v26:w6:schema:runtime-manifest",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "formulas": {
+      "properties": {
+        "compiler_options_digest": {
+          "type": "string"
+        },
+        "engine_fingerprint": {
+          "type": "string"
+        },
+        "manifest_digest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "engine_fingerprint",
+        "compiler_options_digest",
+        "manifest_digest"
+      ],
+      "type": "object"
+    },
+    "inputs": {
+      "properties": {
+        "abi": {
+          "type": "object"
+        },
+        "compiler_config": {
+          "type": "object"
+        },
+        "config_source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "engine_config": {
+          "type": "object"
+        },
+        "rust_toolchain": {
+          "type": "object"
+        },
+        "serialization": {
+          "type": "object"
+        },
+        "wasmtime": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "rust_toolchain",
+        "wasmtime",
+        "engine_config",
+        "compiler_config",
+        "serialization",
+        "abi",
+        "config_source_sha256"
+      ],
+      "type": "object"
+    },
+    "manifest_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "non_production": {
+      "const": true
+    },
+    "production_canonical_fingerprint_status": {
+      "const": "missing"
+    },
+    "schema_version": {
+      "const": "w6-spike-runtime-manifest-v1"
+    },
+    "values": {
+      "properties": {
+        "compiler_options_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "engine_fingerprint": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "engine_fingerprint",
+        "compiler_options_digest"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "non_production",
+    "production_canonical_fingerprint_status",
+    "inputs",
+    "formulas",
+    "values",
+    "manifest_digest"
+  ],
+  "title": "v26 W6 spike runtime manifest",
+  "type": "object",
+  "x-w6-schema-version": "w6-spike-runtime-manifest-v1"
+}

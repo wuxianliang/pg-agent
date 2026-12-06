@@ -1,0 +1,75 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "conflict": {
+    "cell_ids": [
+      "W6-ABI-V01-GH",
+      "W6-ABI-V01-HG"
+    ],
+    "coordinator_decision_required": [
+      "reinterpret/update the frozen V01 mutation to a valid kebab-case export rename through the coordinator interface-change process",
+      "or change the frozen expected stage/class for literal uppercase Step to a decode/parse failure",
+      "or explicitly redefine the loader pipeline so byte-level surface classification may occur despite undecodable extern names"
+    ],
+    "facts": [
+      "The historical probe artifact v01.try.wasm contains the literal export name Step.",
+      "wasm-tools 1.263.0 rejects that bytes-as-component artifact because Step is not a valid extern name and is not kebab case.",
+      "The Lane B host raw test-only decode probe therefore rejects at component_decode_or_deserialize/component_decode_error before surface validation.",
+      "A valid kebab-case rename such as stepx could reach missing_step_export, but using it would change the frozen mutation value and is expressly not authorized by Lane C."
+    ],
+    "frozen_expected": {
+      "class": "missing_step_export",
+      "stage": "component_surface_validate"
+    },
+    "frozen_mutated_variable": "export name `Step`",
+    "host_probe": {
+      "command": "cd v26/w6/host && ./target/debug/w6_host inspect --fixture-id probe-v01 --identities ../abi_negatives/.lane-c-scratch/ids.json --descriptor ../abi/expected_abi.json --expected-abi ../abi/expected_abi.json --component ../abi_negatives/.probe/v01.try.wasm --mode raw --case-id probe-v01",
+      "exit_code": 0,
+      "raw_mode_note": "raw mode was used only as a narrow non-authoritative probe; it never instantiates according to the Lane B interface facts",
+      "stage": {
+        "class": "component_decode_error",
+        "error_preview": "failed to parse WebAssembly module",
+        "error_sha256": "e5da531c86f656cfd90dc7559b9ff2a4bbe5dd296435bd4943dc80db6d083e34",
+        "legacy_w2_shape": false,
+        "name": "component_decode_or_deserialize",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      }
+    },
+    "loader_order_context": "registry ordered_stages places component_decode_or_deserialize before component_surface_validate",
+    "probe_artifact_sha256": "8a919d320f46b5f8ee9dbf7d8fb208e596e806852a6f87bf3e60e2de6e6d5abd",
+    "wasm_tools_validate_exit": 1,
+    "wasm_tools_validate_stderr": "error: export name `Step` is not a valid extern name\n`Step` is not in kebab case (at offset 0x202)\n",
+    "why_not_host_specific": "Even apart from the current Lane B implementation, a component that fails component decode cannot subsequently be reflected through the decoded-component surface validator while preserving the frozen stage order."
+  },
+  "expected_abi_sha256": "b43b74ab46200ca20d043c5e240ed101f66bb2bb8fd64adca7cbef0c7fbf59f2",
+  "historical_probe_usage": "v26/w6/abi_negatives/.probe/v01.try.wasm was read only as historical probe evidence; no .probe file was modified",
+  "lane_c_work_status": {
+    "authoritative_gate_or_run_checks": "not_run",
+    "commits_or_pushes": "none",
+    "corpus": "not_started_due_to_stop_rule",
+    "negative_generator": "not_started_due_to_stop_rule",
+    "oracle": "not_started_due_to_stop_rule",
+    "semantic_negative": "not_started_due_to_stop_rule"
+  },
+  "plan_sha256": "b3ecd0d4126dbfb5d5225b4a5fe0cb64d56f193c0170ffd4c335c3243909ce24",
+  "registry_sha256": "fb7958eae4cf2bf1ddb70325b1707b91c43da51c1a37c4a7616f063905badbae",
+  "schema_version": "w6-lane-c-conflict-report-v1",
+  "status": "stopped_before_lane_c_implementation_due_to_frozen_interface_conflict",
+  "write_boundary_compliance": {
+    "diagnostic_files_written": [
+      "v26/w6/abi_negatives/.lane-c-scratch/async-compile.err",
+      "v26/w6/abi_negatives/.lane-c-scratch/async-compile.json",
+      "v26/w6/abi_negatives/.lane-c-scratch/ids.json",
+      "v26/w6/abi_negatives/.lane-c-scratch/v01-probe.json",
+      "v26/w6/abi_negatives/.lane-c-scratch/v01-validate.exit",
+      "v26/w6/abi_negatives/.lane-c-scratch/v01-validate.stderr",
+      "v26/w6/abi_negatives/.lane-c-scratch/v01-validate.stdout",
+      "v26/w6/abi_negatives/.lane-c-scratch/v02-compile.err",
+      "v26/w6/abi_negatives/.lane-c-scratch/v02-compile.json",
+      "v26/w6/abi_negatives/.lane-c-scratch/v02.cwasm"
+    ],
+    "final_artifacts_written": [],
+    "protected_paths_written": [],
+    "writes_limited_to": "v26/w6/abi_negatives/**"
+  }
+}

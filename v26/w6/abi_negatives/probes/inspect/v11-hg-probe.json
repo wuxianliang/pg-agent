@@ -1,0 +1,79 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "call": {
+    "error_sha256": null,
+    "fuel_consumed": null,
+    "kind": "not_called",
+    "output_bytes_ref": null,
+    "output_sha256": null,
+    "trap_variant": null
+  },
+  "case_id": "V11-HG-probe",
+  "engine": {
+    "compiler_options_digest": "1cec474d128cb3eaa5e4449a6a0e7b19670c437497ce05f14211a72824ccfafe",
+    "config_source_sha256": "068bd476ff9759c51bd8d9c7e4214497c86c90b33530e2ca3b5d1d105c6b8922",
+    "engine_fingerprint": "989d402830ddd74e8c17193d57855f34f939a0c60b6aad068baecf787578a194",
+    "engine_id": "w6eng-p5167-bmachmono3c9b7b507f4",
+    "engine_new_count": 1,
+    "pid": 5167,
+    "same_engine_group": "primary-1",
+    "start_token": "machmono3c9b7b507f4",
+    "wasmtime": "44.0.0"
+  },
+  "expected_abi_binding": {
+    "exact_frozen_digest_match": false,
+    "host_expectation_mutation_explicitly_allowed": true,
+    "runtime_manifest_expected_abi_sha256": "b43b74ab46200ca20d043c5e240ed101f66bb2bb8fd64adca7cbef0c7fbf59f2",
+    "source_sha256": "9712c5a75d23f4459559322f362b1bcfd3c81f77f9527d978c46f628bddd408f"
+  },
+  "fixture_id": "probe-v11-hg-probe",
+  "frontend": {
+    "driver": "wasm-tools",
+    "driver_version": "1.263.0",
+    "flags_sha256": "8accbfc1cef69c0301f5fd9b030ca8933ff0891617904dcd6ab41117956f6d09",
+    "lang": "wat-control"
+  },
+  "identity": {
+    "approval_id": "8e6c5ced-7c45-5889-b725-74af17ac5ac3",
+    "artifact_digest": "dac1921bb674cf0cfcda9077a247f1440c6a5d8bd84e87d23ff0463c5c863d16",
+    "artifact_role": "control",
+    "attestation_id": "e65f38f1-a060-5b02-aca9-e92739e06f6e",
+    "component_sha256": "6f572861727327a9dcdf88edfaa6888b6e79a5fab723832cb48027b31e4644db",
+    "cwasm_digest": "df7914eaf26d47ba7746047ef7abf08d20f12c5c7804eaf4980658456e72c6c1",
+    "descriptor_digest": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+    "fixture_id": "probe-v11-hg-probe",
+    "frontend": {
+      "driver": "wasm-tools",
+      "driver_version": "1.263.0",
+      "flags_sha256": "8accbfc1cef69c0301f5fd9b030ca8933ff0891617904dcd6ab41117956f6d09",
+      "lang": "wat-control"
+    },
+    "presentation_lane": "neutral",
+    "source_digest": "972b8ab8f0105742696ddd73ce0e037acae5ea855a7f48d111e803c3fed44d3b",
+    "source_lane": "wat-control"
+  },
+  "lifecycle": {
+    "canonical_realloc_entered": null,
+    "deserialize_attempted": false,
+    "guest_entered": false,
+    "instance_created": false,
+    "instance_id": null,
+    "step_entered": null,
+    "step_export_bound": false,
+    "store_created": false,
+    "store_id": null,
+    "trap_frame_derivation": "not-run",
+    "trap_frames": [],
+    "trap_frames_sha256": null
+  },
+  "schema_version": "w6-host-result-v1",
+  "stage": {
+    "class": "step_async",
+    "error_preview": "actual_async=false expected_async=true; async is outside the W6 runtime feature set",
+    "error_sha256": "4311fad408de5650114cb3c0552adc2cad6d9ba953313543aa8e9a1162c58d10",
+    "legacy_w2_shape": false,
+    "name": "component_byte_parse",
+    "observed_abi_sha256": null,
+    "outcome": "rejected"
+  }
+}

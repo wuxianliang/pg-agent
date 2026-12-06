@@ -1,0 +1,25 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "component_len": 800,
+  "component_sha256": "e6841f00a54815cdf7f4ba42d08d422f1f0897b53944847afee19b486896fce3",
+  "cwasm_len": 51896,
+  "cwasm_sha256": "bad504f39d786832e9174528f3f50e032365deffaee8f8d0e197c8812db14412",
+  "double_compile_byte_equal": true,
+  "engine": {
+    "compiler_options_digest": "1cec474d128cb3eaa5e4449a6a0e7b19670c437497ce05f14211a72824ccfafe",
+    "config_source_sha256": "068bd476ff9759c51bd8d9c7e4214497c86c90b33530e2ca3b5d1d105c6b8922",
+    "engine_fingerprint": "989d402830ddd74e8c17193d57855f34f939a0c60b6aad068baecf787578a194",
+    "engine_id": "<run-scoped>",
+    "engine_new_count": 1,
+    "pid": "<run-scoped>",
+    "same_engine_group": "primary-1",
+    "start_token": "<run-scoped>",
+    "wasmtime": "44.0.0"
+  },
+  "output_path": "v26/w6/abi_negatives/artifacts/v12/v12.cwasm",
+  "schema_version": "w6-cwasm-compile-result-v1",
+  "stage": {
+    "name": "cwasm_compile",
+    "outcome": "accepted"
+  }
+}

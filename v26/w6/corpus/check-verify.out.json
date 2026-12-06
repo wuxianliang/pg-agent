@@ -1,0 +1,12 @@
+{
+  "case_count": 19,
+  "mismatches": [],
+  "out": "/Users/wxl/Projects/pg-agent/v26/w6/corpus",
+  "registry_digest_verification": {
+    "all_cases_match_frozen_registry": true,
+    "conflicts": []
+  },
+  "result": "pass",
+  "schema_version": "w6-corpus-check-v1",
+  "unexpected_files": []
+}

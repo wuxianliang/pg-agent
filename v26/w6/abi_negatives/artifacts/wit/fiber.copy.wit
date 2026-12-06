@@ -1,0 +1,15 @@
+package pgagent:fiber@0.1.0;
+
+// pgwasm §6.1 pinned P0 world: bytes in, bytes-or-error out.
+// This world is intentionally closed at zero imports for v0.1.0.
+world fiber {
+  export step: func(input: list<u8>) -> result<list<u8>, string>;
+
+  // v1.1 candidate registrations only; none of the following lines is an
+  // active declaration in this world:
+  //   import invoke: func(capability-handle, op, payload) -> ...
+  //     — host-issued opaque capability handle; the engine does not interpret it.
+  //   import query: func(query-handle, params) -> result<list<u8>, string>
+  //     — pre-registered read-only query handle, same-transaction snapshot.
+  // Their exact encoding belongs to a future composition-facing ABI revision.
+}

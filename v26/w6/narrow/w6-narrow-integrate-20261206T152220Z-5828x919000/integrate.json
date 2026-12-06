@@ -1,0 +1,132 @@
+{
+  "authoritative_gate": false,
+  "boundary_text": "narrow validation only; no summary/handoff and no production approval",
+  "checks": [],
+  "facts": {
+    "identity_records": 26,
+    "matrix_entries": 72,
+    "no_evidence_written": true,
+    "no_handoff_written": true,
+    "preauthorized_missing_emission": [
+      "W6-MISS-02"
+    ],
+    "registry_cells": 61,
+    "runtime_features": {
+      "cargo_dependency_shape": {
+        "default_features": false,
+        "features": [
+          "runtime",
+          "cranelift",
+          "component-model"
+        ],
+        "note": "build-feature context only; SIMD availability is not inferred from these Cargo features"
+      },
+      "config_debug_sha256": "771d3431ba6ca2a9d25b251996aaa1a8e4486be196df1db51592d19936d3afb4",
+      "config_source_sha256": "068bd476ff9759c51bd8d9c7e4214497c86c90b33530e2ca3b5d1d105c6b8922",
+      "cranelift_selected_isa": {
+        "reason": "wasmtime 44 public Rust API does not expose the resolved Cranelift ISA or inferred CPU feature vector; no value is fabricated",
+        "status": "not_measured"
+      },
+      "evidence_boundary": "current wasmtime 44 shared Config on the current host/OS/CPU only; not a portable SIMD compatibility claim",
+      "host": {
+        "arch": "aarch64",
+        "arm_adv_simd": 1,
+        "cpu_brand": "Apple M2",
+        "neon": 1,
+        "os": "macos"
+      },
+      "resolved_features": {
+        "evidence_source": "wasmtime::Config Debug projection after applying the shared W2 runtime_config; wasmtime 44 does not expose a public resolved-feature getter",
+        "wasm_floats": true,
+        "wasm_relaxed_simd": true,
+        "wasm_simd": true
+      },
+      "schema_version": "w6-host-runtime-feature-evidence-v1",
+      "shared_config_overrides": {
+        "explicit_relaxed_simd_call_present": false,
+        "explicit_wasm_simd_call_present": false,
+        "meaning": "false means the shared W2 config neither enables nor disables SIMD; the observed values are wasmtime 44 defaults"
+      },
+      "wasmtime": "44.0.0"
+    },
+    "schemas_validated": [
+      "identities",
+      "registry",
+      "runtime-manifest",
+      "summary"
+    ],
+    "simd_artifacts": {
+      "c17": {
+        "component_sha256": "707b3ea6037e7e4593694dd7820cc259c35bc76687dfa9663c23df7f980357a0",
+        "contains_float_operations": false,
+        "fixed_simd_operator_count": 7,
+        "fixed_simd_operators": [
+          "V128Load",
+          "V128Const",
+          "I8x16Add",
+          "V128Store",
+          "I8x16Eq",
+          "I8x16Bitmask"
+        ],
+        "float_operator_count": 0,
+        "float_operators": [],
+        "global_count": 0,
+        "global_types": [],
+        "memory_count": 1,
+        "memory_types": [
+          "MemoryType { memory64: false, shared: false, initial: 258, maximum: None, page_size_log2: None }"
+        ],
+        "operator_count": 819,
+        "relaxed_simd_operator_count": 0,
+        "relaxed_simd_operators": [],
+        "requires_fixed_simd128": true,
+        "requires_relaxed_simd": false,
+        "schema_version": "w6-host-artifact-instruction-evidence-v1",
+        "table_count": 1,
+        "table_types": [
+          "Table { ty: TableType { element_type: funcref, table64: false, initial: 1, maximum: Some(1), shared: false }, init: RefNull }"
+        ],
+        "target_core_sha256": "36370416c83315f8f26c24eebd06bb1bdee8218117ac5733cd876a95b342b5a8",
+        "target_inline_module": 0
+      },
+      "cpp20": {
+        "component_sha256": "840acbe607782b2a0bd6ff47dfc507ad59625c517723573df8737c1d529b06e4",
+        "contains_float_operations": false,
+        "fixed_simd_operator_count": 7,
+        "fixed_simd_operators": [
+          "V128Load",
+          "V128Const",
+          "I8x16Add",
+          "V128Store",
+          "I8x16Eq",
+          "I8x16Bitmask"
+        ],
+        "float_operator_count": 0,
+        "float_operators": [],
+        "global_count": 0,
+        "global_types": [],
+        "memory_count": 1,
+        "memory_types": [
+          "MemoryType { memory64: false, shared: false, initial: 258, maximum: None, page_size_log2: None }"
+        ],
+        "operator_count": 816,
+        "relaxed_simd_operator_count": 0,
+        "relaxed_simd_operators": [],
+        "requires_fixed_simd128": true,
+        "requires_relaxed_simd": false,
+        "schema_version": "w6-host-artifact-instruction-evidence-v1",
+        "table_count": 1,
+        "table_types": [
+          "Table { ty: TableType { element_type: funcref, table64: false, initial: 1, maximum: Some(1), shared: false }, init: RefNull }"
+        ],
+        "target_core_sha256": "8155f7f19c89f5261e39a7d027b3509f0f17859e6f5c61602525c1d270533e82",
+        "target_inline_module": 0
+      }
+    },
+    "summary_fails_closed": true
+  },
+  "layer": "integrate",
+  "result": "pass",
+  "run_id": "w6-narrow-integrate-20261206T152220Z-5828x919000",
+  "schema_version": "w6-narrow-layer-v1"
+}

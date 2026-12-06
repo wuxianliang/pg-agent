@@ -1,0 +1,112 @@
+{
+  "checks": [
+    {
+      "detail": {
+        "error_string": "empty input",
+        "kind": "err"
+      },
+      "name": "empty exact error",
+      "pass": true
+    },
+    {
+      "detail": {
+        "lines": 1,
+        "max": 0,
+        "total": 0
+      },
+      "name": "single newline final-empty rule",
+      "pass": true
+    },
+    {
+      "detail": {
+        "lines": 2,
+        "max": 0,
+        "total": 0
+      },
+      "name": "double newline internal empty segment counts",
+      "pass": true
+    },
+    {
+      "detail": {
+        "lines": 5,
+        "max": 1,
+        "total": 2
+      },
+      "name": "line-splitting edge case",
+      "pass": true
+    },
+    {
+      "detail": {
+        "lines": 3,
+        "max": 6,
+        "total": 13
+      },
+      "name": "byte-length UTF-8 statistics",
+      "pass": true
+    },
+    {
+      "detail": {
+        "transformed_hex": "0100420b0001"
+      },
+      "name": "plus-one modulo 256 wraparound",
+      "pass": true
+    },
+    {
+      "detail": {
+        "input_sha256": "1b3f078d3255dd146e2d350a9ca666ffe6e9bcb7bb6dd855ebf13107e257c197",
+        "lines": 3,
+        "max": 10,
+        "total": 16
+      },
+      "name": "oracle sanity vector",
+      "pass": true
+    },
+    {
+      "detail": {
+        "c16a_sha256": "04e0d9b128cad9a3f80036059de820b1b078d41929e273afae6c64b227133c2e",
+        "c16b_sha256": "28b6cae82b56ce858092ff960e815d3ad9e41cd0d808f9c0f22ec4f17021a0af"
+      },
+      "name": "C16 order sensitivity",
+      "pass": true
+    },
+    {
+      "detail": {
+        "canonical_realloc_entered": true,
+        "kind": "trap",
+        "step_entered": false,
+        "trap_variant": "unreachable"
+      },
+      "name": "C17 trap expectation",
+      "pass": true
+    },
+    {
+      "detail": {
+        "length": 19,
+        "marker_hex": "43313700"
+      },
+      "name": "c17 exact marker and output length",
+      "pass": true
+    },
+    {
+      "detail": {
+        "length": 19,
+        "marker_hex": "43505000"
+      },
+      "name": "cpp20 exact marker and output length",
+      "pass": true
+    },
+    {
+      "detail": {
+        "input_ascii": "hello\nworld wide\nx",
+        "input_sha256": "1b3f078d3255dd146e2d350a9ca666ffe6e9bcb7bb6dd855ebf13107e257c197",
+        "lines": 3,
+        "max": 10,
+        "total": 16
+      },
+      "name": "registry sanity coordinate agreement",
+      "pass": true
+    }
+  ],
+  "result": "pass",
+  "schema_version": "w6-oracle-self-test-v1"
+}

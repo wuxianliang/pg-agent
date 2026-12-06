@@ -1,0 +1,79 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "call": {
+    "error_sha256": null,
+    "fuel_consumed": null,
+    "kind": "not_called",
+    "output_bytes_ref": null,
+    "output_sha256": null,
+    "trap_variant": null
+  },
+  "case_id": "V14",
+  "engine": {
+    "compiler_options_digest": "1cec474d128cb3eaa5e4449a6a0e7b19670c437497ce05f14211a72824ccfafe",
+    "config_source_sha256": "068bd476ff9759c51bd8d9c7e4214497c86c90b33530e2ca3b5d1d105c6b8922",
+    "engine_fingerprint": "989d402830ddd74e8c17193d57855f34f939a0c60b6aad068baecf787578a194",
+    "engine_id": "w6eng-p5155-bmachmono3c9b79d9259",
+    "engine_new_count": 1,
+    "pid": 5155,
+    "same_engine_group": "primary-1",
+    "start_token": "machmono3c9b79d9259",
+    "wasmtime": "44.0.0"
+  },
+  "expected_abi_binding": {
+    "exact_frozen_digest_match": true,
+    "host_expectation_mutation_explicitly_allowed": false,
+    "runtime_manifest_expected_abi_sha256": "b43b74ab46200ca20d043c5e240ed101f66bb2bb8fd64adca7cbef0c7fbf59f2",
+    "source_sha256": "b43b74ab46200ca20d043c5e240ed101f66bb2bb8fd64adca7cbef0c7fbf59f2"
+  },
+  "fixture_id": "probe-v14",
+  "frontend": {
+    "driver": "wasm-tools",
+    "driver_version": "1.263.0",
+    "flags_sha256": "8accbfc1cef69c0301f5fd9b030ca8933ff0891617904dcd6ab41117956f6d09",
+    "lang": "mutant"
+  },
+  "identity": {
+    "approval_id": "15c179bc-35b6-521f-8807-ec0fc135fb41",
+    "artifact_digest": "f1b82a3ffb25b2085699d293de283d266e65cb9511b8bd7cc27dbf439e05e82f",
+    "artifact_role": "negative",
+    "attestation_id": "5cd79ba1-c82a-5d9a-801f-85a4fe914e07",
+    "component_sha256": "13b5057e2647750ca7e5c0eab4efc0f2343c4d0f57c1eb53023164a286d15ce3",
+    "cwasm_digest": null,
+    "descriptor_digest": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+    "fixture_id": "probe-v14",
+    "frontend": {
+      "driver": "wasm-tools",
+      "driver_version": "1.263.0",
+      "flags_sha256": "8accbfc1cef69c0301f5fd9b030ca8933ff0891617904dcd6ab41117956f6d09",
+      "lang": "mutant"
+    },
+    "presentation_lane": "neutral",
+    "source_digest": "66cfb883057e13b1bf84996d6880f8bab1d8b8dfe9cb86413c00b737d0a0445c",
+    "source_lane": "mutant"
+  },
+  "lifecycle": {
+    "canonical_realloc_entered": null,
+    "deserialize_attempted": false,
+    "guest_entered": false,
+    "instance_created": false,
+    "instance_id": null,
+    "step_entered": null,
+    "step_export_bound": false,
+    "store_created": false,
+    "store_id": null,
+    "trap_frame_derivation": "not-run",
+    "trap_frames": [],
+    "trap_frames_sha256": null
+  },
+  "schema_version": "w6-host-result-v1",
+  "stage": {
+    "class": "not_a_component",
+    "error_preview": "input does not have a WebAssembly component header",
+    "error_sha256": "388109a23e43f1ac02364e713f3efb69f64e8151cb859d7e61c8fa9bc1bc88de",
+    "legacy_w2_shape": false,
+    "name": "component_byte_parse",
+    "observed_abi_sha256": null,
+    "outcome": "rejected"
+  }
+}

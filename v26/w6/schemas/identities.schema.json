@@ -1,0 +1,155 @@
+{
+  "$id": "urn:pgagent:v26:w6:schema:identities",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "records": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "abi_version": {
+            "const": "w6-pgagent-fiber-step-result-v1"
+          },
+          "approval_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "artifact_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "artifact_role": {
+            "enum": [
+              "positive",
+              "negative",
+              "control"
+            ]
+          },
+          "attestation_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "component_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "cwasm_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "descriptor_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "expected_runtime_result": {
+            "pattern": "^(accept|reject_at_[a-z0-9_]+|semantic_mismatch_detected)$",
+            "type": "string"
+          },
+          "fixture_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "frontend": {
+            "additionalProperties": false,
+            "properties": {
+              "driver": {
+                "enum": [
+                  "clang",
+                  "clang++",
+                  "wasm-tools"
+                ]
+              },
+              "driver_version": {
+                "type": "string"
+              },
+              "flags_sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "lang": {
+                "enum": [
+                  "c17",
+                  "cpp20",
+                  "wat-control",
+                  "mutant"
+                ]
+              }
+            },
+            "required": [
+              "lang",
+              "driver",
+              "driver_version",
+              "flags_sha256"
+            ],
+            "type": "object"
+          },
+          "presentation_lane": {
+            "enum": [
+              "c17",
+              "cpp20",
+              "neutral"
+            ]
+          },
+          "profile": {
+            "const": "standard32/cm32p2"
+          },
+          "source_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_lane": {
+            "enum": [
+              "c17",
+              "cpp20",
+              "wat-control",
+              "mutant"
+            ]
+          }
+        },
+        "required": [
+          "fixture_id",
+          "artifact_role",
+          "frontend",
+          "source_digest",
+          "descriptor_digest",
+          "artifact_digest",
+          "component_sha256",
+          "cwasm_digest",
+          "abi_version",
+          "profile",
+          "presentation_lane",
+          "source_lane",
+          "approval_id",
+          "attestation_id",
+          "expected_runtime_result"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "w6-identities-v1"
+    }
+  },
+  "required": [
+    "schema_version",
+    "records"
+  ],
+  "title": "v26 W6 fixture identities",
+  "type": "object",
+  "x-w6-schema-version": "w6-identities-v1"
+}

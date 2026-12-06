@@ -1,0 +1,78 @@
+{
+  "$id": "urn:pgagent:v26:w6:schema:summary",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "authorization_boundary": {
+      "const": "spike_only_not_production"
+    },
+    "case_states": {
+      "type": "object"
+    },
+    "cell_counts": {
+      "type": "object"
+    },
+    "evidence_sha256": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "preauthorized_missing": {
+      "items": {
+        "enum": [
+          "W6-MISS-01",
+          "W6-MISS-02",
+          "W6-MISS-03",
+          "W6-MISS-04",
+          "W6-MISS-05",
+          "W6-MISS-06",
+          "W6-MISS-07",
+          "W6-MISS-08",
+          "W6-MISS-09"
+        ]
+      },
+      "maxItems": 9,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "red_cases": {
+      "type": "array"
+    },
+    "required_missing": {
+      "type": "array"
+    },
+    "result": {
+      "enum": [
+        "pass_green_spike_only",
+        "fail"
+      ]
+    },
+    "run_lineage": {
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "w6-summary-v1"
+    },
+    "unexpected_missing": {
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "result",
+    "case_states",
+    "cell_counts",
+    "required_missing",
+    "preauthorized_missing",
+    "unexpected_missing",
+    "evidence_sha256",
+    "run_lineage",
+    "red_cases",
+    "authorization_boundary"
+  ],
+  "title": "v26 W6 run summary",
+  "type": "object",
+  "x-w6-schema-version": "w6-summary-v1"
+}

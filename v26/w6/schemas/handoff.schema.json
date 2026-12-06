@@ -1,0 +1,89 @@
+{
+  "$id": "urn:pgagent:v26:w6:schema:handoff",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authorization_boundary": {
+      "const": "spike_only_not_production"
+    },
+    "corpus_coordinates": {
+      "type": "object"
+    },
+    "engine_coordinates": {
+      "type": "object"
+    },
+    "forbidden_dependencies": {
+      "enum": [
+        [
+          "production_enablement",
+          "q2_c1_implementation_approval",
+          "contract_version_upgrade",
+          "w7_release",
+          "host_imports_or_wasi",
+          "rust_or_swift_wasm_readiness",
+          "independent_compiler_ecosystem_diversity",
+          "postgresql_catalog_or_trust_chain_executor",
+          "performance_or_latency_guarantee"
+        ]
+      ]
+    },
+    "gate_result": {
+      "const": "pass_green_spike_only"
+    },
+    "open_spike_gaps": {
+      "type": "array"
+    },
+    "positive_artifacts": {
+      "type": "array"
+    },
+    "preauthorized_missing": {
+      "items": {
+        "enum": [
+          "W6-MISS-01",
+          "W6-MISS-02",
+          "W6-MISS-03",
+          "W6-MISS-04",
+          "W6-MISS-05",
+          "W6-MISS-06",
+          "W6-MISS-07",
+          "W6-MISS-08",
+          "W6-MISS-09"
+        ]
+      },
+      "maxItems": 9,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "run_id": {
+      "pattern": "^w6-[0-9]{8}T[0-9]{6}Z-[0-9]+x[0-9]+$",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "w6-to-w7-v1"
+    },
+    "summary_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "supported_spike_invariants": {
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "gate_result",
+    "summary_sha256",
+    "authorization_boundary",
+    "supported_spike_invariants",
+    "preauthorized_missing",
+    "forbidden_dependencies",
+    "positive_artifacts",
+    "engine_coordinates",
+    "corpus_coordinates",
+    "open_spike_gaps"
+  ],
+  "title": "v26 W6 to W7 run-scoped handoff",
+  "type": "object",
+  "x-w6-schema-version": "w6-to-w7-v1"
+}

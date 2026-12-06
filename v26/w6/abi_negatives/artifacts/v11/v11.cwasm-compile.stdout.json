@@ -1,0 +1,6 @@
+{
+  "component_sha256": "ccf374c340016ee20b10abee19d2325d5875cd2f05de630b72f3ffa1f6626c4b",
+  "detail": "failed to parse WebAssembly module",
+  "error": "compile_error",
+  "stage": "cwasm_compile"
+}

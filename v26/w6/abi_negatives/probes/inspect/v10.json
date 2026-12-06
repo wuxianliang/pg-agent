@@ -1,0 +1,101 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "byte_inspection": {
+    "actual_async": false,
+    "canonical_options": [
+      "memory",
+      "realloc",
+      "post_return"
+    ],
+    "component_import_count": 0,
+    "core_func_index": 0,
+    "embedded_core_module_count": 2,
+    "exports_sha256": "d6299c0c9b949ee77967aedf08646eabacbbe51c510a88f3ec0563a387f35a90",
+    "instance_index": 0,
+    "legacy_names_found": [],
+    "lift_graph_sha256": "fd35f83ce826126fc2b2fc206c9d151742b08671720b7821b0f4f6ba082ab379",
+    "main_imports_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "module_index": 0,
+    "nested_component_count": 0,
+    "nonmain_modules_sha256": "66cd8d1963e9e3a760b84fd621a398adb52198ae7b67438abc2d18fd9b2c55ac",
+    "resolved_string_encoding": "utf8-implicit",
+    "target_core_count": 1,
+    "unknown_exports_found": []
+  },
+  "call": {
+    "error_sha256": null,
+    "fuel_consumed": null,
+    "kind": "not_called",
+    "output_bytes_ref": null,
+    "output_sha256": null,
+    "trap_variant": null
+  },
+  "case_id": "V10",
+  "engine": {
+    "compiler_options_digest": "1cec474d128cb3eaa5e4449a6a0e7b19670c437497ce05f14211a72824ccfafe",
+    "config_source_sha256": "068bd476ff9759c51bd8d9c7e4214497c86c90b33530e2ca3b5d1d105c6b8922",
+    "engine_fingerprint": "989d402830ddd74e8c17193d57855f34f939a0c60b6aad068baecf787578a194",
+    "engine_id": "w6eng-p5152-bmachmono3c9b798299c",
+    "engine_new_count": 1,
+    "pid": 5152,
+    "same_engine_group": "primary-1",
+    "start_token": "machmono3c9b798299c",
+    "wasmtime": "44.0.0"
+  },
+  "expected_abi_binding": {
+    "exact_frozen_digest_match": true,
+    "host_expectation_mutation_explicitly_allowed": false,
+    "runtime_manifest_expected_abi_sha256": "b43b74ab46200ca20d043c5e240ed101f66bb2bb8fd64adca7cbef0c7fbf59f2",
+    "source_sha256": "b43b74ab46200ca20d043c5e240ed101f66bb2bb8fd64adca7cbef0c7fbf59f2"
+  },
+  "fixture_id": "probe-v10",
+  "frontend": {
+    "driver": "wasm-tools",
+    "driver_version": "1.263.0",
+    "flags_sha256": "8accbfc1cef69c0301f5fd9b030ca8933ff0891617904dcd6ab41117956f6d09",
+    "lang": "mutant"
+  },
+  "identity": {
+    "approval_id": "d66de16f-33c3-57e7-a46e-5ba8265538df",
+    "artifact_digest": "95320d45ae9907064beb7bba4c63a11ba45fbf0b75aa9d5ac31174db2355f8e1",
+    "artifact_role": "negative",
+    "attestation_id": "639cc6d2-b846-5951-a2c9-5a7dd89d4d64",
+    "component_sha256": "92b3715eb1b72c1cf66fe9a88831f5ffc07fdd4b5147e4078f8037764d527b20",
+    "cwasm_digest": "17e4a2bc8ea9598c0dcd351746a67fe7676f8e22d9c631724b75ed58ff09f1a2",
+    "descriptor_digest": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+    "fixture_id": "probe-v10",
+    "frontend": {
+      "driver": "wasm-tools",
+      "driver_version": "1.263.0",
+      "flags_sha256": "8accbfc1cef69c0301f5fd9b030ca8933ff0891617904dcd6ab41117956f6d09",
+      "lang": "mutant"
+    },
+    "presentation_lane": "neutral",
+    "source_digest": "134bed31ed66a4f9c00a2b152416deaf3ec533aa784030fc77c2e1f692962fe8",
+    "source_lane": "mutant"
+  },
+  "lifecycle": {
+    "canonical_realloc_entered": null,
+    "deserialize_attempted": true,
+    "guest_entered": false,
+    "instance_created": false,
+    "instance_id": null,
+    "step_entered": null,
+    "step_export_bound": false,
+    "store_created": false,
+    "store_id": null,
+    "trap_frame_derivation": "not-run",
+    "trap_frames": [],
+    "trap_frames_sha256": null
+  },
+  "schema_version": "w6-host-result-v1",
+  "stage": {
+    "class": "result_shape",
+    "error_preview": "result is not a result<T,E> shape",
+    "error_sha256": "f61479b755e62ec9f6229880e137d9c948220d6010f4f30674d298e4c566fb3a",
+    "legacy_w2_shape": true,
+    "name": "component_surface_validate",
+    "observed_abi_sha256": null,
+    "outcome": "rejected"
+  }
+}

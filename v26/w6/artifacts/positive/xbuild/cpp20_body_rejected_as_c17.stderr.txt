@@ -1,0 +1,8 @@
+v26/w6/bodies/cpp20/body.cc:7:1: error: unknown type name 'namespace'
+    7 | namespace w6cpp_body {
+      | ^
+v26/w6/bodies/cpp20/body.cc:7:21: error: expected ';' after top level declarator
+    7 | namespace w6cpp_body {
+      |                     ^
+      |                     ;
+2 errors generated.

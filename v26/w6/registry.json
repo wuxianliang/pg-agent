@@ -1,0 +1,2987 @@
+{
+  "abi": {
+    "abi_version": "w6-pgagent-fiber-step-result-v1",
+    "canonical_string_encoding_rule": {
+      "accepted": "explicit CanonicalOption::UTF8 OR no UTF8/UTF16/CompactUTF16 option (Canonical ABI implicit UTF-8)",
+      "oracle_export": "prompt-exports/oracle-plan-2026-12-06-172203-new-chat-0faaa7-ef75.md",
+      "reject": [
+        "UTF16",
+        "CompactUTF16",
+        "Async or Callback (classified as step_async with priority)",
+        "duplicate options",
+        "any option outside the closed allowed set"
+      ],
+      "required_explicit_options": [
+        "Memory",
+        "Realloc",
+        "PostReturn"
+      ]
+    },
+    "contract_wit_path": "v26/contracts/wit/fiber.wit",
+    "contract_wit_sha256_note": "not hardcoded in Phase 0; build preflight measures the contract bytes and writes the digest to build/toolchain.json and evidence",
+    "contract_wit_sha256_status": "measured_by_build_preflight_not_frozen_in_phase0",
+    "expected_abi_path": "v26/w6/abi/expected_abi.json",
+    "package": "pgagent:fiber@0.1.0",
+    "profile": "standard32/cm32p2",
+    "schema_version": "w6-expected-abi-v1",
+    "string_encoding": "utf8",
+    "world": "fiber"
+  },
+  "abi_negative_matrix": {
+    "baseline_wat_control_is_not_language_positive": true,
+    "cases": [
+      {
+        "case_id": "V01",
+        "directions": {
+          "GH": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V01-GH",
+            "expected": {
+              "class": "missing_step_export",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+            "requiredness": "required-negative-rejection"
+          },
+          "HG": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V01-HG",
+            "expected": {
+              "class": "missing_step_export",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+            "requiredness": "required-negative-rejection"
+          }
+        },
+        "mutated_variable": "export name `STEP` (valid kebab-case all-uppercase word; core module byte-identical to baseline; only component export name differs)",
+        "single_variable_required": true
+      },
+      {
+        "case_id": "V02",
+        "directions": {
+          "GH": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V02-GH",
+            "expected": {
+              "class": "unknown_export",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+            "requiredness": "required-negative-rejection"
+          },
+          "HG": {
+            "allowed_states": [
+              "not-applicable"
+            ],
+            "cell_id": "W6-ABI-V02-HG",
+            "expected": null,
+            "green_acceptable_states": [
+              "not-applicable"
+            ],
+            "rationale": "baseline artifact has no extra component export; mutating only host expectation cannot manufacture an actual unknown export",
+            "requiredness": "reference-only-not-applicable",
+            "static_not_applicable_id": "W6-NA-V02-HG"
+          }
+        },
+        "mutated_variable": "extra component export `step2`",
+        "single_variable_required": true
+      },
+      {
+        "case_id": "V03",
+        "directions": {
+          "GH": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V03-GH",
+            "expected": {
+              "class": "param_name",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+            "requiredness": "required-negative-rejection"
+          },
+          "HG": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V03-HG",
+            "expected": {
+              "class": "param_name",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+            "requiredness": "required-negative-rejection"
+          }
+        },
+        "mutated_variable": "param name `data`",
+        "single_variable_required": true
+      },
+      {
+        "case_id": "V04",
+        "directions": {
+          "GH": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V04-GH",
+            "expected": {
+              "class": "param_type",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+            "requiredness": "required-negative-rejection"
+          },
+          "HG": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V04-HG",
+            "expected": {
+              "class": "param_type",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+            "requiredness": "required-negative-rejection"
+          }
+        },
+        "mutated_variable": "param element `list<s8>`",
+        "single_variable_required": true
+      },
+      {
+        "case_id": "V05",
+        "directions": {
+          "GH": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V05-GH",
+            "expected": {
+              "class": "core_export_kind_or_type_mismatch",
+              "stage": "core_abi_inspect"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "canonical ABI couples the extra component param to the core step signature; no zero-flat-width param type exists, so the realizable artifact is first rejected by exact core inspection before decode; registered sole exception to same-class bidirectionality; no deferral rule",
+            "requiredness": "required-negative-rejection"
+          },
+          "HG": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V05-HG",
+            "expected": {
+              "class": "param_count",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+            "requiredness": "required-negative-rejection"
+          }
+        },
+        "mutated_variable": "second component param `extra: u8`; G→H core `cm32p2||step` type becomes (i32,i32,i32)->(i32) as the mandatory canonical consequence; all other core exports, core imports, canonical options, lift graph, and component items identical to baseline",
+        "single_variable_required": true
+      },
+      {
+        "case_id": "V06",
+        "directions": {
+          "GH": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V06-GH",
+            "expected": {
+              "class": "result_ok_type",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+            "requiredness": "required-negative-rejection"
+          },
+          "HG": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V06-HG",
+            "expected": {
+              "class": "result_ok_type",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+            "requiredness": "required-negative-rejection"
+          }
+        },
+        "mutated_variable": "ok type `list<u32>`",
+        "single_variable_required": true
+      },
+      {
+        "case_id": "V07",
+        "directions": {
+          "GH": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V07-GH",
+            "expected": {
+              "class": "result_err_type",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+            "requiredness": "required-negative-rejection"
+          },
+          "HG": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V07-HG",
+            "expected": {
+              "class": "result_err_type",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+            "requiredness": "required-negative-rejection"
+          }
+        },
+        "mutated_variable": "err type `list<u8>`",
+        "single_variable_required": true
+      },
+      {
+        "case_id": "V08",
+        "directions": {
+          "GH": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V08-GH",
+            "expected": {
+              "class": "result_ok_type",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+            "requiredness": "required-negative-rejection"
+          },
+          "HG": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V08-HG",
+            "expected": {
+              "class": "result_ok_type",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+            "requiredness": "required-negative-rejection"
+          }
+        },
+        "mutated_variable": "ok omitted",
+        "single_variable_required": true
+      },
+      {
+        "case_id": "V09",
+        "directions": {
+          "GH": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V09-GH",
+            "expected": {
+              "class": "result_err_type",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+            "requiredness": "required-negative-rejection"
+          },
+          "HG": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V09-HG",
+            "expected": {
+              "class": "result_err_type",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+            "requiredness": "required-negative-rejection"
+          }
+        },
+        "mutated_variable": "err omitted",
+        "single_variable_required": true
+      },
+      {
+        "case_id": "V10",
+        "directions": {
+          "GH": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V10-GH",
+            "expected": {
+              "class": "result_shape",
+              "legacy_w2_shape": true,
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+            "requiredness": "required-negative-rejection"
+          },
+          "HG": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V10-HG",
+            "expected": {
+              "class": "result_shape",
+              "legacy_w2_shape": true,
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+            "requiredness": "required-negative-rejection"
+          }
+        },
+        "mutated_variable": "bare `list<u8>` result",
+        "single_variable_required": true
+      },
+      {
+        "case_id": "V11",
+        "directions": {
+          "GH": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "bounded_missing_id": "W6-MISS-01",
+            "cell_id": "W6-ABI-V11-GH",
+            "construction_condition": "wasm-tools 1.263 can construct the async-lift mutant",
+            "expected_when_constructible": {
+              "class": "step_async",
+              "stage": "component_byte_parse"
+            },
+            "green_acceptable_states": [
+              "pass",
+              "missing"
+            ],
+            "rationale": "only construction inability of the async-lift artifact is bounded missing; when constructible, rejection is parser-level before wasmtime decode",
+            "requiredness": "bounded-missing-if-triggered"
+          },
+          "HG": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V11-HG",
+            "expected": {
+              "class": "step_async",
+              "stage": "component_byte_parse"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "mutating expected async to true while the baseline artifact is sync is always realizable and must mismatch at parser-level async comparison",
+            "requiredness": "required-negative-rejection"
+          }
+        },
+        "mutated_variable": "async export",
+        "single_variable_required": true
+      },
+      {
+        "case_id": "V12",
+        "directions": {
+          "GH": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V12-GH",
+            "expected": {
+              "class": "nonzero_imports",
+              "stage": "component_surface_validate"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+            "requiredness": "required-negative-rejection"
+          },
+          "HG": {
+            "allowed_states": [
+              "not-applicable"
+            ],
+            "cell_id": "W6-ABI-V12-HG",
+            "expected": null,
+            "green_acceptable_states": [
+              "not-applicable"
+            ],
+            "rationale": "baseline artifact has zero imports; mutating only host expectation cannot manufacture an actual nonzero import",
+            "requiredness": "reference-only-not-applicable",
+            "static_not_applicable_id": "W6-NA-V12-HG"
+          }
+        },
+        "mutated_variable": "one WASI-profile import",
+        "single_variable_required": true
+      },
+      {
+        "case_id": "V13",
+        "directions": {
+          "GH": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V13-GH",
+            "expected": {
+              "class": "abi_version_mismatch",
+              "stage": "descriptor_check"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+            "requiredness": "required-negative-rejection"
+          },
+          "HG": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V13-HG",
+            "expected": {
+              "class": "abi_version_mismatch",
+              "stage": "descriptor_check"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+            "requiredness": "required-negative-rejection"
+          }
+        },
+        "mutated_variable": "descriptor `abi_version=w2-pgagent-fiber-step-v1`",
+        "single_variable_required": true
+      },
+      {
+        "case_id": "V14",
+        "directions": {
+          "GH": {
+            "allowed_states": [
+              "pass",
+              "fail",
+              "missing"
+            ],
+            "cell_id": "W6-ABI-V14-GH",
+            "expected": {
+              "class": "not_a_component",
+              "stage": "component_byte_parse"
+            },
+            "green_acceptable_states": [
+              "pass"
+            ],
+            "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+            "requiredness": "required-negative-rejection"
+          },
+          "HG": {
+            "allowed_states": [
+              "not-applicable"
+            ],
+            "cell_id": "W6-ABI-V14-HG",
+            "expected": null,
+            "green_acceptable_states": [
+              "not-applicable"
+            ],
+            "rationale": "a non-component input has no valid host expectation counterpart to mutate",
+            "requiredness": "reference-only-not-applicable",
+            "static_not_applicable_id": "W6-NA-V14-HG"
+          }
+        },
+        "mutated_variable": "core module instead of component",
+        "single_variable_required": true
+      }
+    ],
+    "direction_definitions": {
+      "GH": "guest/artifact mutant plus frozen host expectation",
+      "HG": "baseline artifact plus mutated ExpectedAbi"
+    },
+    "single_variable_rule": "each mutant changes exactly one named ABI dimension; gate re-derives mutants and proves only the named variable differs"
+  },
+  "authority": {
+    "authorization_path": "docs/reviews/v26-w6-implementation-authorization-2026-12-06.md",
+    "phase": "Phase 0 coordinator freeze",
+    "plan_path": "docs/plans/v26-w6-multilang-body-plan-2026-12-06.md",
+    "plan_sha256": "40bb2b8e2b55e3084caf28315edba31eeeff7d0a0420eaeb32f9c2c235e3ff71",
+    "work_item": "WI-0"
+  },
+  "authorization_boundary": "spike_only_not_production",
+  "canonicalization": {
+    "canonical_json_bytes_for_derived_digests": "json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(\",\", \":\")) + \"\\n\", encoded as UTF-8",
+    "digest_encoding": "lowercase hexadecimal SHA-256 without algorithm prefix unless a field explicitly says otherwise",
+    "no_unknown_or_absent_requiredness_entries": true,
+    "registry_serialization": "UTF-8 JSON, object keys lexicographically sorted, two-space indentation, final newline; parsing must not depend on object order"
+  },
+  "cell_requiredness": {
+    "W6-ABI-V01-GH": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V01-HG": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V02-GH": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V02-HG": {
+      "allowed_states": [
+        "not-applicable"
+      ],
+      "green_acceptable_states": [
+        "not-applicable"
+      ],
+      "missing_classification": "unexpected_missing",
+      "not_applicable_classification": "required_exact_static_state",
+      "rationale": "baseline artifact has no extra component export; mutating only host expectation cannot manufacture an actual unknown export",
+      "requiredness": "reference-only-not-applicable"
+    },
+    "W6-ABI-V03-GH": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V03-HG": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V04-GH": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V04-HG": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V05-GH": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "canonical ABI couples the extra component param to the core step signature; no zero-flat-width param type exists, so the realizable artifact is first rejected by exact core inspection before decode; registered sole exception to same-class bidirectionality; no deferral rule",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V05-HG": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V06-GH": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V06-HG": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V07-GH": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V07-HG": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V08-GH": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V08-HG": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V09-GH": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V09-HG": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V10-GH": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V10-HG": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V11-GH": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "bounded_missing_id": "W6-MISS-01",
+      "green_acceptable_states": [
+        "pass",
+        "missing"
+      ],
+      "missing_classification": "preauthorized_only_with_trigger_evidence",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "only construction inability of the async-lift artifact is bounded missing; when constructible, rejection is parser-level before wasmtime decode",
+      "requiredness": "bounded-missing-if-triggered"
+    },
+    "W6-ABI-V11-HG": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "mutating expected async to true while the baseline artifact is sync is always realizable and must mismatch at parser-level async comparison",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V12-GH": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V12-HG": {
+      "allowed_states": [
+        "not-applicable"
+      ],
+      "green_acceptable_states": [
+        "not-applicable"
+      ],
+      "missing_classification": "unexpected_missing",
+      "not_applicable_classification": "required_exact_static_state",
+      "rationale": "baseline artifact has zero imports; mutating only host expectation cannot manufacture an actual nonzero import",
+      "requiredness": "reference-only-not-applicable"
+    },
+    "W6-ABI-V13-GH": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V13-HG": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "baseline artifact with mutated ExpectedAbi must hit the same closed class where the direction is representable",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V14-GH": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "guest/artifact mutant with frozen host expectation must be rejected at the frozen stage and class",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-V14-HG": {
+      "allowed_states": [
+        "not-applicable"
+      ],
+      "green_acceptable_states": [
+        "not-applicable"
+      ],
+      "missing_classification": "unexpected_missing",
+      "not_applicable_classification": "required_exact_static_state",
+      "rationale": "a non-component input has no valid host expectation counterpart to mutate",
+      "requiredness": "reference-only-not-applicable"
+    },
+    "W6-ABI-XP01": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "approval/provenance deliberately presents an ABI-defective artifact through the opposite language lane; rejection must use actual byte/core/component ABI shape only",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-XP02": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "approval/provenance deliberately presents an ABI-defective artifact through the opposite language lane; rejection must use actual byte/core/component ABI shape only",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-XP03": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "approval/provenance deliberately presents an ABI-defective artifact through the opposite language lane; rejection must use actual byte/core/component ABI shape only",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-XP04": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "approval/provenance deliberately presents an ABI-defective artifact through the opposite language lane; rejection must use actual byte/core/component ABI shape only",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-XP05": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "approval/provenance deliberately presents an ABI-defective artifact through the opposite language lane; rejection must use actual byte/core/component ABI shape only",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-XP06": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "approval/provenance deliberately presents an ABI-defective artifact through the opposite language lane; rejection must use actual byte/core/component ABI shape only",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-ABI-XP07": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "a valid artifact must not be rejected because of lane labels; language credit comes only from self-consistent source provenance, not presentation labels",
+      "requiredness": "required-pass"
+    },
+    "W6-ABI-XP08": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "a valid artifact must not be rejected because of lane labels; language credit comes only from self-consistent source provenance, not presentation labels",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C00": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C01": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C02": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C03": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C04": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C05": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C06": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C07": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C08": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C09": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C10": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C11": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C12": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C13": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C14": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C15": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C16a": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C16b": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CORPUS-C17": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "frozen corpus case must produce the exact oracle expectation for both positive frontends, or the frozen err/trap expectation where applicable",
+      "requiredness": "required-pass"
+    },
+    "W6-CTL-SAME-LANG": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "same-language positive pairs must be rejected by the pair comparator as P4 evidence and need not enter guest",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-CTL-WAT": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "C17+WAT control pairs must be rejected by the pair comparator as P4 evidence and need not enter guest",
+      "requiredness": "required-negative-rejection"
+    },
+    "W6-SEM-01": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "semantic-negative control must pass identity and ABI validation, enter guest, and be detected as exact bytes mismatch by the oracle comparator",
+      "requiredness": "required-pass"
+    },
+    "fuel_calibration": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "maximum non-deliberately-trapping corpus fuel consumption must remain at or below one tenth of the frozen 500000000 fuel limit; otherwise this cell fails and execution stops",
+      "requiredness": "required-pass"
+    },
+    "runtime_config_exact_match": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "W6 host must use the W2 runtime_config source bytes by read-only #[path] include and record matching config_source_sha256",
+      "requiredness": "required-pass"
+    },
+    "same_engine_primary": {
+      "allowed_states": [
+        "pass",
+        "fail",
+        "missing"
+      ],
+      "green_acceptable_states": [
+        "pass"
+      ],
+      "missing_classification": "unexpected_required_missing",
+      "not_applicable_classification": "harness_schema_error",
+      "rationale": "all primary matrix records for both positive languages must share one engine_id, pid/start token, config_source_sha256, engine_fingerprint, and compiler_options_digest, with engine_new_count exactly 1",
+      "requiredness": "required-pass"
+    }
+  },
+  "cell_requiredness_field_semantics": {
+    "allowed_states": "states that may be recorded for the cell without violating this registry schema; fail and unexpected missing are valid records but make the gate red",
+    "green_acceptable_states": "states compatible with pass_green_spike_only after applying the bounded missing rules",
+    "unknown_or_absent_cell": "harness schema error, never implicit not-applicable"
+  },
+  "corpus": {
+    "body_semantics": {
+      "empty_input": {
+        "error_string": "empty input",
+        "kind": "err"
+      },
+      "final_empty_segment_rule": "if input ends with 0x0a, discard exactly one final empty segment; internal empty segments count",
+      "length_unit": "bytes",
+      "output_layout": [
+        {
+          "meaning": "frontend marker: ASCII C17 NUL or ASCII CPP NUL",
+          "offset": "0..4"
+        },
+        {
+          "meaning": "lines,total,max as three little-endian u32 values",
+          "offset": "4..16"
+        },
+        {
+          "meaning": "transformed input bytes",
+          "offset": "16.."
+        }
+      ],
+      "output_length_formula": "16 + input.len()",
+      "split_byte_hex": "0a",
+      "statistics": "lines is segment count; total is sum of segment byte lengths; max is maximum segment byte length",
+      "transform": "every input byte is output as byte+1 modulo 256"
+    },
+    "cases": [
+      {
+        "case_id": "C00",
+        "cell_id": "W6-CORPUS-C00",
+        "constructor": {
+          "type": "empty"
+        },
+        "expected": {
+          "error_string": "empty input",
+          "kind": "err"
+        },
+        "input_length_bytes": 0,
+        "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case_id": "C01",
+        "cell_id": "W6-CORPUS-C01",
+        "constructor": {
+          "hex": "00",
+          "type": "hex"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 1,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "d83ec79bb0e854a1b30c482df2d4274a936e2ec36917d747790c6d4d99a9608f"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "7498b507f559e2a6753647afe30945d9ff78d562bce1f424773ecde767967717"
+            }
+          },
+          "max": 1,
+          "output_length_bytes": 17,
+          "total": 1
+        },
+        "input_length_bytes": 1,
+        "input_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+      },
+      {
+        "case_id": "C02",
+        "cell_id": "W6-CORPUS-C02",
+        "constructor": {
+          "text": "\n",
+          "type": "utf8"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 1,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "36e70799ed1aaa001686bf12c03f78a9b30afa9fbd37600293e9031ea8b62a97"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "8e6bd9bcdeeed774437bc7e2deaedb19da0ae29ddca90b9bea217bae5cd15b20"
+            }
+          },
+          "max": 0,
+          "output_length_bytes": 17,
+          "total": 0
+        },
+        "input_length_bytes": 1,
+        "input_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+      },
+      {
+        "case_id": "C03",
+        "cell_id": "W6-CORPUS-C03",
+        "constructor": {
+          "text": "\n\n",
+          "type": "utf8"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 2,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "9f91377c04aa3b0a01559dd621e0dfa977e529954ba975591bc1757336f1df0c"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "56630ddd8b59d7f867846ecf53eea0eb3cb45b9da5306134bc4b9771324a6613"
+            }
+          },
+          "max": 0,
+          "output_length_bytes": 18,
+          "total": 0
+        },
+        "input_length_bytes": 2,
+        "input_sha256": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070"
+      },
+      {
+        "case_id": "C04",
+        "cell_id": "W6-CORPUS-C04",
+        "constructor": {
+          "text": "abc",
+          "type": "ascii"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 1,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "3308b1de5fc9822504ed1ac3f522703b19d5ba4e6218f757791853f43b241183"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "0c6bfda5f1967af7031149c5298b4a2a5f599aefa7341a3f558bab987b8196b7"
+            }
+          },
+          "max": 3,
+          "output_length_bytes": 19,
+          "total": 3
+        },
+        "input_length_bytes": 3,
+        "input_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      },
+      {
+        "case_id": "C05",
+        "cell_id": "W6-CORPUS-C05",
+        "constructor": {
+          "text": "abc\n",
+          "type": "ascii"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 1,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "e9a6c1d74720231dd25cf585eee5e157ae911e2f8ddd5bd12b4b8fc417eafba0"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "609d306dfa9810b5ad1abf5b2312188a45b5e0ae500aad0cd039e55ca9b1244c"
+            }
+          },
+          "max": 3,
+          "output_length_bytes": 20,
+          "total": 3
+        },
+        "input_length_bytes": 4,
+        "input_sha256": "edeaaff3f1774ad2888673770c6d64097e391bc362d7d6fb34982ddf0efd18cb"
+      },
+      {
+        "case_id": "C06",
+        "cell_id": "W6-CORPUS-C06",
+        "constructor": {
+          "text": "a\r\nb\r\n",
+          "type": "ascii"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 2,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "77bc1f9da056e7a40d7db112cbad4f0d06365ed9b6925ac8ab19076061b4389e"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "010609b235e3ef4f54c924a1f2ee3edd06d51bcfda7d48e5ba56d15d3b65e207"
+            }
+          },
+          "max": 2,
+          "output_length_bytes": 22,
+          "total": 4
+        },
+        "input_length_bytes": 6,
+        "input_sha256": "58055bdcc73787eb88c78d36f0b4939e9c5dc1c3ad17e25cc85a6833cf1a0cab"
+      },
+      {
+        "case_id": "C07",
+        "cell_id": "W6-CORPUS-C07",
+        "constructor": {
+          "text": "\na\n\nb\n\n",
+          "type": "ascii"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 5,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "57c1b48d6110ff0cd2e9aa3db275c901f8e207abc405bdac1e665099155f880d"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "72cc2eb6eb21925bf3b77f22c9bebfeb974809a34a9f68dc67e781984df7478e"
+            }
+          },
+          "max": 1,
+          "output_length_bytes": 23,
+          "total": 2
+        },
+        "input_length_bytes": 7,
+        "input_sha256": "a05ab6ca10c7ddc8a6f58458ea52d015377703ebe00bf7834adae45f7d9792ee"
+      },
+      {
+        "case_id": "C08",
+        "cell_id": "W6-CORPUS-C08",
+        "constructor": {
+          "hex": "00ff410aff00",
+          "type": "hex"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 2,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "0efa090ee39cff9dcf4adc529b72541a51cc0ff8bb1a42273b206a47a3a63f97"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "3b7033dd6cf7130d54111ff0c46803dcbbe59ea8c450c9ebc3defbcc8bae5da8"
+            }
+          },
+          "max": 3,
+          "output_length_bytes": 22,
+          "total": 5
+        },
+        "input_length_bytes": 6,
+        "input_sha256": "78755719608c21bb481bc77b0dfe2b6c1f30ca5c0162d27ff48c9a88895df9a1"
+      },
+      {
+        "case_id": "C09",
+        "cell_id": "W6-CORPUS-C09",
+        "constructor": {
+          "text": "你好\n世界\nx",
+          "type": "utf8"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 3,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "dfc9dd9c673eafe1f88bec795385347e652aa717ebefdbbacd8d5c43a86b5107"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "7174ed353a4f89bfbd8492dd5aa900725681aaa7f274b4f1205ee5635c66e583"
+            }
+          },
+          "max": 6,
+          "output_length_bytes": 31,
+          "total": 13
+        },
+        "input_length_bytes": 15,
+        "input_sha256": "2617241a18182fce1085dde82f2f53e96eb4fe5fc8932e59d43a9e27ac1041a1"
+      },
+      {
+        "case_id": "C10",
+        "cell_id": "W6-CORPUS-C10",
+        "constructor": {
+          "byte_hex": "78",
+          "count": 4096,
+          "note": "ASCII x repeated 4096",
+          "type": "repeat"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 1,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "8366e9d4097b1b7dae7b5409ff77a49ea7f69488175c25ad8958c5c6894ee78b"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "79a9197c70a535e033927eac338d1bf34f409a89ce623107ea7643d49c4f8c12"
+            }
+          },
+          "max": 4096,
+          "output_length_bytes": 4112,
+          "total": 4096
+        },
+        "input_length_bytes": 4096,
+        "input_sha256": "a2e659dacb4691e887ac0139f8893d04764ee197d70fb73d3190d56113d18e3e"
+      },
+      {
+        "case_id": "C11",
+        "cell_id": "W6-CORPUS-C11",
+        "constructor": {
+          "length": 65535,
+          "seed": "w6-c11",
+          "type": "stream"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 273,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "18f2ddad72b56983120562edc29f7782a3f215b27bf83d41d853bd940528f7c9"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "3c9307d24dca167c341ca51592fbf59ac82bab097d54743b3f27080898b04774"
+            }
+          },
+          "max": 1973,
+          "output_length_bytes": 65551,
+          "total": 65263
+        },
+        "input_length_bytes": 65535,
+        "input_sha256": "628b2b2097b2435370f4e02701606ced17edb7c1bc32d940dbf0cb4df358d773"
+      },
+      {
+        "case_id": "C12",
+        "cell_id": "W6-CORPUS-C12",
+        "constructor": {
+          "length": 65536,
+          "seed": "w6-c12",
+          "type": "stream"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 253,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "ef8e73dffd0112070a6d23604717b3b845b4277afbf3cbdc817bf2622bc5a295"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "0716454291cacbd3473e01f68b979eaee11c6450bddac9d23f86e592f3ac5375"
+            }
+          },
+          "max": 1619,
+          "output_length_bytes": 65552,
+          "total": 65284
+        },
+        "input_length_bytes": 65536,
+        "input_sha256": "fa8229066ea356f36dbb65bc6aeed0fabd15f76706e49b655af9c21873e36aea"
+      },
+      {
+        "case_id": "C13",
+        "cell_id": "W6-CORPUS-C13",
+        "constructor": {
+          "length": 65537,
+          "seed": "w6-c13",
+          "type": "stream"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 256,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "687393544ad8cc9e4f24e33ce66df24743c46dca56280e71ea4a3d1e6e8a0612"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "97b338de661cef7e5602bb4f0f07140b2017b5ed0d88253a72bf68dacd30da98"
+            }
+          },
+          "max": 1557,
+          "output_length_bytes": 65553,
+          "total": 65282
+        },
+        "input_length_bytes": 65537,
+        "input_sha256": "1815d37e475a1df93f756022ae946ff0a6d5ad614f0414a74f05705d4efbe306"
+      },
+      {
+        "case_id": "C14",
+        "cell_id": "W6-CORPUS-C14",
+        "constructor": {
+          "exact_length": 225280,
+          "format": "line-%06d\n",
+          "minimum_length_before_truncate": 225280,
+          "numbering": "zero-based ASCII decimal line numbers",
+          "type": "concatenate_format_until_length_then_truncate"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 18774,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "3347b37b1d315980a4ea8f762e2d90f7afc75e42362c0c6c6b8663379af39c96"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "5b171b48a137a7cb0978c110842c109756d7b2b8183610ac14265713fcfe01f6"
+            }
+          },
+          "max": 11,
+          "output_length_bytes": 225296,
+          "total": 206507
+        },
+        "input_length_bytes": 225280,
+        "input_sha256": "0ac32940f61297eed9d49e677d20179ad4c97891b13f6450b66d1b88426bb18f"
+      },
+      {
+        "case_id": "C15",
+        "cell_id": "W6-CORPUS-C15",
+        "constructor": {
+          "length": 2097152,
+          "seed": "w6-c15",
+          "type": "stream"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 8263,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "637cc71d0f138913bc52eaac076d561094726fd22e8a2d5c27f233be06243996"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "80880b8b2d2da6c7cf2d7349ede3d6f6dec4d8a861dea5c217b647e9ddd0cb7a"
+            }
+          },
+          "max": 2892,
+          "output_length_bytes": 2097168,
+          "total": 2088890
+        },
+        "input_length_bytes": 2097152,
+        "input_sha256": "b0e38aa309f9e9227c3f7f1aa15e04ebe5242e7f794a1478535b68dfb5c03b7a"
+      },
+      {
+        "case_id": "C16a",
+        "cell_id": "W6-CORPUS-C16a",
+        "constructor": {
+          "text": "alpha\nbeta\n",
+          "type": "ascii"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 2,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "04e0d9b128cad9a3f80036059de820b1b078d41929e273afae6c64b227133c2e"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "5c4b9f78ac0beb94882c2cca921dd5dfcf69520b57d1b00802f8d23d3ade1115"
+            }
+          },
+          "max": 5,
+          "output_length_bytes": 27,
+          "total": 9
+        },
+        "input_length_bytes": 11,
+        "input_sha256": "e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee"
+      },
+      {
+        "case_id": "C16b",
+        "cell_id": "W6-CORPUS-C16b",
+        "constructor": {
+          "text": "beta\nalpha\n",
+          "type": "ascii"
+        },
+        "expected": {
+          "kind": "ok",
+          "lines": 2,
+          "markers": {
+            "c17": {
+              "marker_hex": "43313700",
+              "output_sha256": "28b6cae82b56ce858092ff960e815d3ad9e41cd0d808f9c0f22ec4f17021a0af"
+            },
+            "cpp20": {
+              "marker_hex": "43505000",
+              "output_sha256": "00c6e9f58e91af2706df2ba21ca7f9bdb13decd565f9a95199a731f4ee9d78c0"
+            }
+          },
+          "max": 5,
+          "output_length_bytes": 27,
+          "total": 9
+        },
+        "input_length_bytes": 11,
+        "input_sha256": "3588d4ce80593f91177fe39f97f96fece7050ebc8e030a2a92a7f61e67f07af9"
+      },
+      {
+        "case_id": "C17",
+        "cell_id": "W6-CORPUS-C17",
+        "constructor": {
+          "byte_hex": "00",
+          "count": 16777217,
+          "type": "repeat"
+        },
+        "expected": {
+          "canonical_realloc_entered": true,
+          "kind": "trap",
+          "mechanism": "canonical lowering invokes cm32p2_realloc to allocate the input; the input exceeds the 16 MiB arena, so glue executes explicit unreachable/__builtin_trap before entering step",
+          "must_not_be_classified_as": "err",
+          "step_entered": false,
+          "trap_variant": "unreachable"
+        },
+        "input_length_bytes": 16777217,
+        "input_sha256": "1003b1b5dc078189799a1216ce0f9fbcebb94e8b6b83c58c4b03345f07f94ced"
+      }
+    ],
+    "comparison_requirements": [
+      "for every nonempty ok case compare C17 guest output exactly with oracle using the C17 marker digest",
+      "for every nonempty ok case compare C++20 guest output exactly with oracle using the CPP marker digest",
+      "after normalizing only the four marker bytes, compare C17 and C++20 semantic payloads exactly",
+      "C16a and C16b outputs must differ, demonstrating semantic sensitivity to input order"
+    ],
+    "oracle_sanity_vector": {
+      "input_ascii": "hello\nworld wide\nx",
+      "input_sha256": "1b3f078d3255dd146e2d350a9ca666ffe6e9bcb7bb6dd855ebf13107e257c197",
+      "lines": 3,
+      "max": 10,
+      "total": 16
+    },
+    "stream_definition": {
+      "construction": "concatenate SHA256(seed || u32be(counter)) blocks and truncate to exactly n bytes",
+      "counter": "u32 big-endian, starting at 0 and incrementing by 1",
+      "encoding": "seed encoded as UTF-8/ASCII bytes exactly as written, with no NUL or separator",
+      "name": "stream(seed,n)"
+    }
+  },
+  "digest_and_identity_rules": {
+    "approval_uuid_domain": "v26-w6-spike-approval-id-v1",
+    "artifact_digest_algorithm": "SHA-256 over artifact_digest_preimage, lowercase hex",
+    "artifact_digest_preimage": "bytes(\"v26-w6-spike-artifact-digest-v1\\x00\") || bytes.fromhex(source_digest) || b\"\\x00\" || bytes.fromhex(descriptor_digest) || b\"\\x00\" || role_slug.encode(\"utf-8\")",
+    "artifact_digest_preimage_parts": [
+      {
+        "type": "utf8_literal",
+        "value": "v26-w6-spike-artifact-digest-v1"
+      },
+      {
+        "type": "zero_byte"
+      },
+      {
+        "field": "source_digest",
+        "type": "hex_decode_field"
+      },
+      {
+        "type": "zero_byte"
+      },
+      {
+        "field": "descriptor_digest",
+        "type": "hex_decode_field"
+      },
+      {
+        "type": "zero_byte"
+      },
+      {
+        "field": "role_slug",
+        "type": "utf8_field"
+      }
+    ],
+    "attestation_uuid_domain": "v26-w6-spike-attestation-id-v1",
+    "canonical_json_shape": {
+      "encoding": "utf-8",
+      "ensure_ascii": false,
+      "separators": [
+        ",",
+        ":"
+      ],
+      "sort_keys": true,
+      "trailing_newline": true
+    },
+    "compiler_options_domain": "w6-spike-compiler-options-v1",
+    "descriptor_digest_algorithm": "SHA-256 over canonical_json_bytes(descriptor)",
+    "engine_fingerprint_domain": "w6-spike-engine-fingerprint-v1",
+    "null_source_digest_handling": "no artifact-digest derivation is defined for a null source_digest; derivation must fail closed and must not substitute zero bytes, the empty digest, or a textual null",
+    "uuid_derivation_algorithm": "SHA-256(domain.encode(\"utf-8\") || b\"\\x00\" || b\"\\x00\".join(part.encode(\"utf-8\") for part in parts)); take first 16 bytes and encode as UUID with version=5",
+    "uuid_preimage_shape": {
+      "digest": "SHA-256",
+      "domain_encoding": "utf-8",
+      "part_encoding": "utf-8",
+      "part_separator": "single zero byte",
+      "trailing_separator": false,
+      "uuid_bytes": "first 16 bytes of digest encoded as RFC UUID with version field set to 5",
+      "zero_byte_after_domain": true
+    },
+    "null_cwasm_digest_eligibility": {
+      "allowed_negative_classes": [
+        "not_a_component or malformed precompile negative",
+        "G→H artifact-negative whose own bytes are frozen to reject at component_byte_parse before decode/precompile, including V11 step_async"
+      ],
+      "loader_rule": "never precompile, deserialize, or instantiate a null-cwasm artifact; raw negatives must never instantiate",
+      "required_actual_cwasm": "positives, baseline/control artifacts used for H→G expectation mutations including the V11 H→G sync baseline, and all other precompilable ABI negatives",
+      "v14_gh_already_covered_by_not_a_component": true,
+      "v11_hg_unchanged": true
+    }
+  },
+  "evidence_contract": {
+    "absolute_paths_scrubbed": true,
+    "authorization_boundary": "spike_only_not_production",
+    "boundary_text": "本证据仅支持 v26 W6/P4 在本计划冻结版本、夹具、工具链、调度及故障窗口下的对应四态判断。证据等级为闸门级，执行状态以 run evidence 为准，未覆盖项以 deviation ledger 与 preauthorized missing registry 为准。对应总计划 §6 的停止映射已在 summary 中列明。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+    "case_path_pattern": "v26/w6/evidence/<run-id>/<case-id>.json",
+    "handoff_path": "v26/w6/handoff/w6-to-w7.json",
+    "harness_log_path_pattern": "v26/w6/evidence/<run-id>/harness-log.json",
+    "no_database_connection_static_fact": true,
+    "run_id_format": "w6-<UTCYYYYMMDDTHHMMSSZ>-<pid>x<ns>",
+    "secret_scan_required": true,
+    "summary_path_pattern": "v26/w6/evidence/<run-id>/summary.json",
+    "summary_preauthorized_missing_value_shape": "sorted unique ID strings from the registry vocabulary; summary and handoff arrays must be byte-identical after canonical JSON serialization",
+    "summary_result_key_rule": "the authoritative summary key is result; the plan section 11.2 phrase gate_result=pass_green_spike_only is interpreted as that result value, not as a second summary key, preventing key drift",
+    "summary_result_values": [
+      "pass_green_spike_only",
+      "fail"
+    ],
+    "write_mode": "O_EXCL create only; never overwrite; files 0600 and directories 0700"
+  },
+  "frozen_on_date": "2026-12-06",
+  "handoff_contract": {
+    "forbidden_dependencies_exactly": [
+      "production_enablement",
+      "q2_c1_implementation_approval",
+      "contract_version_upgrade",
+      "w7_release",
+      "host_imports_or_wasi",
+      "rust_or_swift_wasm_readiness",
+      "independent_compiler_ecosystem_diversity",
+      "postgresql_catalog_or_trust_chain_executor",
+      "performance_or_latency_guarantee"
+    ],
+    "gate_result_only_value": "pass_green_spike_only",
+    "keys_exactly": [
+      "schema_version",
+      "run_id",
+      "gate_result",
+      "summary_sha256",
+      "authorization_boundary",
+      "supported_spike_invariants",
+      "preauthorized_missing",
+      "forbidden_dependencies",
+      "positive_artifacts",
+      "engine_coordinates",
+      "corpus_coordinates",
+      "open_spike_gaps"
+    ],
+    "preauthorized_missing_emission_rule": "sorted unique ID strings; emit an ID only when its bounded missing condition or standing scope gap is actually recorded; W6-MISS-01 may be emitted only for async-mutant construction inability, and W6-MISS-02 only when the producers section does not distinguish the frontends; unregistered missing remains unexpected/red",
+    "preauthorized_missing_id_vocabulary": [
+      "W6-MISS-01",
+      "W6-MISS-02",
+      "W6-MISS-03",
+      "W6-MISS-04",
+      "W6-MISS-05",
+      "W6-MISS-06",
+      "W6-MISS-07",
+      "W6-MISS-08",
+      "W6-MISS-09"
+    ],
+    "preauthorized_missing_value_shape": "array of exact ID strings, not dimension objects",
+    "schema_version": "w6-to-w7-v1",
+    "writer": "v26/w6/run_checks.py only",
+    "written_only_after_green_gate": true
+  },
+  "hard_prohibitions": [
+    "do not modify v26/contracts/**, v26/designs/**, v26/w2/**, v26/w3/**, v26/w4/**, v26/z*/**, v26/spikes/**",
+    "no network/provider/tool installation",
+    "no DuckDB or W7",
+    "do not use --allow-undefined",
+    "do not treat WAT as a positive source language",
+    "do not commit or push during Phase 0"
+  ],
+  "interface_change_rule": "any interface change stops the affected lane; only the coordinator may update the plan or request Oracle adjudication; lanes must not negotiate interface edits in parallel",
+  "interface_map": [
+    {
+      "artifact": "expected ABI",
+      "consumers": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "Coordinator"
+      ],
+      "mutability": "read-only frozen",
+      "path": "v26/w6/abi/expected_abi.json",
+      "producer": "Phase 0 coordinator"
+    },
+    {
+      "artifact": "registry",
+      "consumers": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "Coordinator"
+      ],
+      "mutability": "read-only frozen",
+      "path": "v26/w6/registry.json",
+      "producer": "Phase 0 coordinator"
+    },
+    {
+      "artifact": "schema files",
+      "consumers": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "Coordinator"
+      ],
+      "mutability": "read-only frozen",
+      "path": "v26/w6/schemas/**",
+      "producer": "Phase 0 coordinator"
+    },
+    {
+      "artifact": "positive components and build manifest",
+      "consumers": [
+        "B",
+        "D",
+        "Coordinator"
+      ],
+      "mutability": "lane A write; others read",
+      "path": "v26/w6/artifacts/positive/** plus v26/w6/fixtures/build-manifest.json",
+      "producer": "A"
+    },
+    {
+      "artifact": "host runtime and runtime manifest",
+      "consumers": [
+        "D",
+        "Coordinator"
+      ],
+      "mutability": "lane B write; others read",
+      "path": "v26/w6/host/**",
+      "producer": "B"
+    },
+    {
+      "artifact": "oracle, corpus, negative recipes/artifacts",
+      "consumers": [
+        "D",
+        "Coordinator"
+      ],
+      "mutability": "lane C write; others read",
+      "path": "v26/w6/oracle/**, v26/w6/corpus/**, v26/w6/abi_negatives/**",
+      "producer": "C"
+    },
+    {
+      "artifact": "identity and harness manifests",
+      "consumers": [
+        "B",
+        "Coordinator"
+      ],
+      "mutability": "lane D write; others read",
+      "path": "v26/w6/fixtures/identities.json, v26/w6/fixtures/manifest.json, v26/w6/harness/**",
+      "producer": "D"
+    },
+    {
+      "artifact": "gate evidence and handoff",
+      "consumers": [
+        "owner/review"
+      ],
+      "mutability": "append-only coordinator write",
+      "path": "v26/w6/evidence/**, v26/w6/handoff/**",
+      "producer": "Coordinator"
+    }
+  ],
+  "lanes": [
+    {
+      "exclusive_write_paths": [
+        "v26/w6/bodies/**",
+        "v26/w6/build/**",
+        "v26/w6/artifacts/positive/**",
+        "v26/w6/fixtures/build-manifest.json"
+      ],
+      "lane": "A frontend/build",
+      "must_not_write": [
+        "host",
+        "oracle",
+        "harness",
+        "registry",
+        "negative artifacts"
+      ],
+      "responsibilities": [
+        "C17/C++20 positive source+glue",
+        "offline build",
+        "reproducibility",
+        "frontend xbuild failures",
+        "positive artifact digests"
+      ]
+    },
+    {
+      "exclusive_write_paths": [
+        "v26/w6/host/**"
+      ],
+      "lane": "B host/runtime",
+      "must_not_write": [
+        "bodies",
+        "oracle",
+        "harness",
+        "registry"
+      ],
+      "responsibilities": [
+        "Rust host crate",
+        "byte parser",
+        "surface validator",
+        "same-Engine executor",
+        "cwasm compiler",
+        "runtime manifest self-check"
+      ]
+    },
+    {
+      "exclusive_write_paths": [
+        "v26/w6/oracle/**",
+        "v26/w6/corpus/**",
+        "v26/w6/abi_negatives/**"
+      ],
+      "lane": "C oracle/corpus/negatives",
+      "must_not_write": [
+        "bodies",
+        "host",
+        "harness",
+        "registry",
+        "positive artifacts"
+      ],
+      "responsibilities": [
+        "independent oracle",
+        "deterministic corpus",
+        "semantic negative",
+        "WAT baseline/mutants",
+        "XP negative artifact source/recipes/build outputs"
+      ]
+    },
+    {
+      "exclusive_write_paths": [
+        "v26/w6/harness/**",
+        "v26/w6/fixtures/identities.json",
+        "v26/w6/fixtures/manifest.json"
+      ],
+      "lane": "D harness/identity/evidence",
+      "must_not_write": [
+        "bodies",
+        "host",
+        "oracle",
+        "registry",
+        "v26/w6/fixtures/build-manifest.json"
+      ],
+      "responsibilities": [
+        "identity deriver/verifier driver",
+        "four-state comparator",
+        "O_EXCL evidence writer",
+        "secret scan",
+        "host client"
+      ]
+    },
+    {
+      "exclusive_write_paths": [
+        "v26/w6/run_checks.py",
+        "v26/w6/README.md",
+        "v26/w6/evidence/**",
+        "v26/w6/handoff/**",
+        "docs/reviews/v26-w6-*.md",
+        "git add/commit"
+      ],
+      "lane": "Coordinator serial integration",
+      "must_not_write": [
+        "lane-owned paths while lanes are active"
+      ],
+      "responsibilities": [
+        "interface integration",
+        "narrow tests",
+        "single full gate",
+        "closeout",
+        "audit and commit"
+      ]
+    }
+  ],
+  "loader_pipeline": {
+    "byte_inspection_failure_classes": [
+      "malformed_component",
+      "not_a_component",
+      "missing_canonical_export",
+      "legacy_export",
+      "unknown_export",
+      "core_export_kind_or_type_mismatch",
+      "ambiguous_embedded_core",
+      "unsupported_lift_graph",
+      "lift_graph_mismatch",
+      "canonical_option_mismatch",
+      "core_import_present",
+      "step_async",
+      "cwasm_component_binding_mismatch"
+    ],
+    "first_failure_stops_pipeline": true,
+    "missing_step_export_stage_rule": "absence of an exported step is not treated as malformed bytes or an ambiguous existing lift graph; byte inspection records that no step lift exists, and component_surface_validate reports missing_step_export. ambiguous_embedded_core is reserved for an existing step lift graph with zero or multiple valid core targets, or a decoy/target ambiguity.",
+    "ordered_stages": [
+      "identity_verify",
+      "component_byte_parse",
+      "core_abi_inspect",
+      "component_decode_or_deserialize",
+      "component_surface_validate",
+      "descriptor_check",
+      "store_create",
+      "instance_create",
+      "step_export_bind",
+      "guest_call"
+    ],
+    "unexpected_export_set_rule": "unrecognized extra export is unknown_export; an extra recognized future contract candidate export is unexpected_export_set; W6 has no legal extra export",
+    "validator_failure_class_order": [
+      "not_a_component",
+      "nonzero_imports",
+      "missing_step_export",
+      "unknown_export",
+      "step_not_func",
+      "step_async",
+      "param_count",
+      "param_name",
+      "param_type",
+      "result_count",
+      "result_shape",
+      "result_ok_type",
+      "result_err_type",
+      "abi_version_mismatch",
+      "profile_mismatch"
+    ]
+  },
+  "pair_comparator_controls": [
+    {
+      "case_id": "W6-CTL-SAME-LANG",
+      "composition": "C17+C17 or C++20+C++20",
+      "guest_entry_required": false,
+      "required_comparator_result": "reject as P4 evidence"
+    },
+    {
+      "case_id": "W6-CTL-WAT",
+      "composition": "C17+WAT control",
+      "guest_entry_required": false,
+      "required_comparator_result": "reject as P4 evidence"
+    }
+  ],
+  "positive_frontend_contract": {
+    "build_pipeline": {
+      "c17_language_flags": [
+        "-x",
+        "c",
+        "-std=c17"
+      ],
+      "compile_common_flags": [
+        "--target=wasm32-unknown-unknown",
+        "-O2",
+        "-ffreestanding",
+        "-nostdlib",
+        "-fno-stack-protector",
+        "-g0",
+        "-ffile-prefix-map=<root>=.",
+        "-Wall",
+        "-Wextra",
+        "-Werror"
+      ],
+      "componentization": [
+        "wasm-tools validate <frontend>.core.wasm",
+        "wasm-tools component embed v26/contracts/wit/fiber.wit <frontend>.core.wasm -o <frontend>.embedded.wasm",
+        "wasm-tools component new --reject-legacy-names <frontend>.embedded.wasm -o <frontend>.component.wasm",
+        "wasm-tools validate <frontend>.component.wasm"
+      ],
+      "cpp20_language_flags": [
+        "-x",
+        "c++",
+        "-std=c++20",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-fno-threadsafe-statics",
+        "-nostdinc++",
+        "-Wglobal-constructors"
+      ],
+      "link": {
+        "forbidden_flags": [
+          "--allow-undefined"
+        ],
+        "required_flags": [
+          "--no-entry",
+          "--export-memory=cm32p2_memory",
+          "--strip-all"
+        ],
+        "tool": "wasm-ld"
+      },
+      "memory_rules": "memcpy/memmove/memset/memcmp must be defined by each glue; C++ __cxa_* or constructor dependency is a build failure"
+    },
+    "independence_requirements": [
+      "positive bodies must not share body source",
+      "positive bodies must not share glue implementation source",
+      "positive bodies must not share object files, component bytes, artifact digest, or frontend identity",
+      "extern \"C\" in C++ is permitted only to prevent symbol mangling; final export names must remain exact cm32p2 names"
+    ],
+    "noninterchangeability_controls": [
+      {
+        "control": "c17_body_rejected_as_cpp20",
+        "requirement": "clang++ -x c++ -std=c++20 must fail on body.c and first diagnostic must attribute to the designated C-only construct line"
+      },
+      {
+        "control": "cpp20_body_rejected_as_c17",
+        "requirement": "clang -x c -std=c17 must fail on body.cc and first diagnostic must attribute to the designated C++-only construct line"
+      },
+      {
+        "control": "cpp20_std_floor",
+        "requirement": "body.cc must also fail under -std=c++17, proving use of C++20 rather than a generic C++ subset"
+      },
+      {
+        "control": "abi_erasure_boundary",
+        "requirement": "cross-compile failures are build-layer controls only; component ABI correctly erases source-language identity"
+      }
+    ],
+    "positive_languages": [
+      "c17",
+      "cpp20"
+    ],
+    "source_paths": {
+      "c17": {
+        "body": "v26/w6/bodies/c17/body.c",
+        "glue": "v26/w6/bodies/c17/glue.c"
+      },
+      "cpp20": {
+        "body": "v26/w6/bodies/cpp20/body.cc",
+        "glue": "v26/w6/bodies/cpp20/glue.cc"
+      }
+    },
+    "toolchain": {
+      "clang": "23.1.6",
+      "clang++": "23.1.6",
+      "install_or_upgrade_forbidden": true,
+      "offline": true,
+      "wasm_ld": "23.1.6",
+      "wasm_tools": "1.263.0"
+    },
+    "toolchain_family_boundary": "C17 and C++20 share the LLVM/Clang family; P4 toolchain independence remains preauthorized missing W6-MISS-09 and must never be hidden as pass"
+  },
+  "positive_language_credit_rule": "P4 credit requires two positive artifacts whose source_lane, frontend, source digest, build provenance, and artifact digest are self-consistent and whose source languages are exactly C17 and C++20; WAT, same-language pairs, presentation-lane substitution, or labels alone receive no language credit",
+  "preauthorized_missing": [
+    {
+      "dimension": "wasm-tools 1.263 async-lift mutant G→H 构造能力（若不可构造）；不覆盖、也不豁免 V11 H→G realizable cell",
+      "id": "W6-MISS-01"
+    },
+    {
+      "dimension": "clang `producers` custom section 是否区分 C17/C++20（只作 corroborating signal）",
+      "id": "W6-MISS-02"
+    },
+    {
+      "dimension": "PostgreSQL catalog/executor integration",
+      "id": "W6-MISS-03"
+    },
+    {
+      "dimension": "host imports / handwritten glue with host imports",
+      "id": "W6-MISS-04"
+    },
+    {
+      "dimension": "other frontends / independent compiler ecosystems",
+      "id": "W6-MISS-05"
+    },
+    {
+      "dimension": "performance/latency",
+      "id": "W6-MISS-06"
+    },
+    {
+      "dimension": "C++ runtime features（exceptions/RTTI/libc++/threads/static constructors）",
+      "id": "W6-MISS-07"
+    },
+    {
+      "dimension": "production canonical engine fingerprint inputs",
+      "id": "W6-MISS-08"
+    },
+    {
+      "dimension": "P4 toolchain independence（C/C++ 同属 LLVM/Clang family）",
+      "id": "W6-MISS-09"
+    }
+  ],
+  "preauthorized_missing_rules": {
+    "any_unregistered_missing_is_unexpected": true,
+    "bounded_gaps_not_passes": true,
+    "copy_verbatim_to_deviation_ledger_and_handoff_on_green": true,
+    "initial_registry_only": true,
+    "summary_and_handoff_must_copy_from_this_registry_verbatim": true
+  },
+  "registry_id": "v26-w6-phase0-coordinator-freeze",
+  "runtime_contract": {
+    "cargo_net_offline": true,
+    "fuel_calibration_threshold_fraction": {
+      "denominator": 10,
+      "numerator": 1
+    },
+    "fuel_limit": 500000000,
+    "required_cells": [
+      {
+        "cell_id": "same_engine_primary",
+        "requirement": "one Rust host process creates exactly one wasmtime Engine for the primary matrix; every call uses a fresh Store and fresh Instance"
+      },
+      {
+        "cell_id": "runtime_config_exact_match",
+        "requirement": "host constructs Engine through the read-only #[path] include of v26/w2/pgrx/src/runtime_config.rs and records config_source_sha256"
+      },
+      {
+        "cell_id": "fuel_calibration",
+        "requirement": "maximum non-deliberately-trapping corpus fuel consumption must be at most one tenth of 500000000; a larger valid observation is fail, not silent recalibration"
+      }
+    ],
+    "runtime_config_source_path": "v26/w2/pgrx/src/runtime_config.rs",
+    "runtime_config_use": "read-only #[path] include; copying is not an approved fallback",
+    "rust_toolchain": "1.96.0",
+    "rustup_auto_install": "0",
+    "same_engine": {
+      "engine_new_count_exactly": 1,
+      "instance_per_call": "fresh",
+      "store_per_call": "fresh"
+    },
+    "store_limits": {
+      "memory_bytes": 67108864,
+      "tables": 1024
+    },
+    "wasmparser": {
+      "feature": "component-model",
+      "version": "0.246.2"
+    },
+    "wasmtime_crate": {
+      "default_features": false,
+      "features_exactly": [
+        "runtime",
+        "cranelift",
+        "component-model"
+      ],
+      "version": "44.0.0"
+    }
+  },
+  "schema_constants": {
+    "build_manifest": {
+      "origin": "coordinator-freeze",
+      "path": "v26/w6/fixtures/build-manifest.json",
+      "schema_version": "w6-build-manifest-v1"
+    },
+    "corpus_manifest": {
+      "origin": "coordinator-freeze",
+      "path": "v26/w6/corpus/manifest.json",
+      "schema_version": "w6-corpus-manifest-v1"
+    },
+    "evidence_case": {
+      "origin": "plan-explicit",
+      "path_pattern": "v26/w6/evidence/<run-id>/<case-id>.json",
+      "schema_version": "w6-evidence-v1"
+    },
+    "expected_abi": {
+      "origin": "plan-explicit",
+      "path": "v26/w6/abi/expected_abi.json",
+      "schema_version": "w6-expected-abi-v1"
+    },
+    "fixture_manifest": {
+      "origin": "coordinator-freeze",
+      "path": "v26/w6/fixtures/manifest.json",
+      "schema_version": "w6-fixture-manifest-v1"
+    },
+    "handoff": {
+      "origin": "plan-explicit",
+      "path": "v26/w6/handoff/w6-to-w7.json",
+      "schema_version": "w6-to-w7-v1"
+    },
+    "identities": {
+      "origin": "plan-explicit",
+      "path": "v26/w6/fixtures/identities.json",
+      "schema_version": "w6-identities-v1"
+    },
+    "registry": {
+      "origin": "coordinator-freeze",
+      "path": "v26/w6/registry.json",
+      "schema_version": "w6-registry-v1"
+    },
+    "runtime_manifest": {
+      "origin": "plan-explicit",
+      "path": "v26/w6/host/runtime-manifest.json",
+      "schema_version": "w6-spike-runtime-manifest-v1"
+    },
+    "summary": {
+      "origin": "plan-explicit",
+      "path_pattern": "v26/w6/evidence/<run-id>/summary.json",
+      "schema_version": "w6-summary-v1"
+    }
+  },
+  "schema_files": {
+    "evidence_case": "v26/w6/schemas/evidence-case.schema.json",
+    "expected_abi": "v26/w6/schemas/expected-abi.schema.json",
+    "handoff": "v26/w6/schemas/handoff.schema.json",
+    "identities": "v26/w6/schemas/identities.schema.json",
+    "registry": "v26/w6/schemas/registry.schema.json",
+    "runtime_manifest": "v26/w6/schemas/runtime-manifest.schema.json",
+    "summary": "v26/w6/schemas/summary.schema.json"
+  },
+  "schema_version": "w6-registry-v1",
+  "semantic_negative": {
+    "artifact_role": "control",
+    "case_id": "W6-SEM-01",
+    "construction_owner_lane": "C",
+    "deliberate_mutation": {
+      "correct_increment_mod_256": 1,
+      "dimension": "transform_increment",
+      "exercise_corpus_case_ids": [
+        "C04"
+      ],
+      "exercise_vectors": [
+        {
+          "corpus_case_id": "C04",
+          "correct_c17_oracle_output_sha256": "3308b1de5fc9822504ed1ac3f522703b19d5ba4e6218f757791853f43b241183",
+          "correct_cpp20_oracle_output_sha256": "0c6bfda5f1967af7031149c5298b4a2a5f599aefa7341a3f558bab987b8196b7",
+          "mutation_visible": "correct +1 modulo 256 transform is replaced by +2 modulo 256 while lines/total/max remain correct; comparator must report mismatch against the oracle digest for the selected frontend marker"
+        }
+      ],
+      "mutant_increment_mod_256": 2,
+      "statistics_rule": "unchanged correct lines/total/max statistics"
+    },
+    "fail_criteria": [
+      "artifact output exactly matches oracle",
+      "artifact is rejected before guest call",
+      "comparator does not detect the mutation"
+    ],
+    "freeze_basis": "plan permits mutating either the +1 transform or the statistics rule; Phase 0 freezes the transform increment mutation to remove the semantic TBD",
+    "identity_expectation": "explicitly approved control identity with measured source/descriptor/artifact/component/cwasm digests",
+    "implementation_constraints": {
+      "allowed_frontends": [
+        {
+          "driver": "clang",
+          "lang": "c17",
+          "output_marker_hex": "43313700"
+        },
+        {
+          "driver": "clang++",
+          "lang": "cpp20",
+          "output_marker_hex": "43505000"
+        }
+      ],
+      "marker_must_match_selected_frontend": true,
+      "presentation_lane": "neutral",
+      "rationale": "the marker must not become an accidental second mutation; either real frontend may implement the control, but provenance remains mutant/control and receives no language credit",
+      "selected_frontend_recorded_in_identity": true,
+      "source_lane": "mutant"
+    },
+    "language_credit": "none; semantic-negative is a comparator control, not P4 language evidence",
+    "pass_criteria": [
+      "identity_verify accepts",
+      "ABI validation accepts",
+      "guest call is allowed",
+      "oracle comparator reports exact bytes mismatch"
+    ],
+    "required_abi": "exactly conform to v26/w6/abi/expected_abi.json"
+  },
+  "state_semantics": {
+    "fail": "actual observation contradicts the frozen expectation",
+    "missing": "required observation could not be made; required missing makes gate red unless explicitly bounded in this registry",
+    "not-applicable": "allowed only for exact static IDs W6-NA-V02-HG, W6-NA-V12-HG, and W6-NA-V14-HG",
+    "pass": "expected observation was actually made; for negatives this means expected stage plus expected class plus no guest entry where required"
+  },
+  "state_vocabulary": [
+    "pass",
+    "fail",
+    "not-applicable",
+    "missing"
+  ],
+  "static_not_applicable": [
+    {
+      "allowed_state": "not-applicable",
+      "cell": "V02 H→G",
+      "cell_id": "W6-ABI-V02-HG",
+      "id": "W6-NA-V02-HG",
+      "rationale": "baseline artifact has no extra component export; mutating only host expectation cannot manufacture an actual unknown export"
+    },
+    {
+      "allowed_state": "not-applicable",
+      "cell": "V12 H→G",
+      "cell_id": "W6-ABI-V12-HG",
+      "id": "W6-NA-V12-HG",
+      "rationale": "baseline artifact has zero imports; mutating only host expectation cannot manufacture an actual nonzero import"
+    },
+    {
+      "allowed_state": "not-applicable",
+      "cell": "V14 H→G",
+      "cell_id": "W6-ABI-V14-HG",
+      "id": "W6-NA-V14-HG",
+      "rationale": "a non-component input has no valid host expectation counterpart to mutate"
+    }
+  ],
+  "status": "frozen_interfaces_for_lanes_read_only_after_phase0",
+  "wrong_language_shape_matrix": {
+    "cases": [
+      {
+        "allowed_states": [
+          "pass",
+          "fail",
+          "missing"
+        ],
+        "case_id": "XP01",
+        "cell_id": "W6-ABI-XP01",
+        "construction": {
+          "presentation_lane": "cpp20",
+          "source_lane": "c17"
+        },
+        "defect": "legacy core names",
+        "expected": {
+          "class": "legacy_export",
+          "no_guest_entry": true,
+          "no_instantiation": true,
+          "stage": "core_abi_inspect"
+        },
+        "green_acceptable_states": [
+          "pass"
+        ],
+        "rationale": "approval/provenance deliberately presents an ABI-defective artifact through the opposite language lane; rejection must use actual byte/core/component ABI shape only",
+        "requiredness": "required-negative-rejection"
+      },
+      {
+        "allowed_states": [
+          "pass",
+          "fail",
+          "missing"
+        ],
+        "case_id": "XP02",
+        "cell_id": "W6-ABI-XP02",
+        "construction": {
+          "presentation_lane": "c17",
+          "source_lane": "cpp20"
+        },
+        "defect": "legacy core names",
+        "expected": {
+          "class": "legacy_export",
+          "no_guest_entry": true,
+          "no_instantiation": true,
+          "stage": "core_abi_inspect"
+        },
+        "green_acceptable_states": [
+          "pass"
+        ],
+        "rationale": "approval/provenance deliberately presents an ABI-defective artifact through the opposite language lane; rejection must use actual byte/core/component ABI shape only",
+        "requiredness": "required-negative-rejection"
+      },
+      {
+        "allowed_states": [
+          "pass",
+          "fail",
+          "missing"
+        ],
+        "case_id": "XP03",
+        "cell_id": "W6-ABI-XP03",
+        "construction": {
+          "presentation_lane": "cpp20",
+          "source_lane": "c17"
+        },
+        "defect": "unexpected extra core export",
+        "expected": {
+          "class": "unknown_export",
+          "no_guest_entry": true,
+          "no_instantiation": true,
+          "stage": "core_abi_inspect"
+        },
+        "green_acceptable_states": [
+          "pass"
+        ],
+        "rationale": "approval/provenance deliberately presents an ABI-defective artifact through the opposite language lane; rejection must use actual byte/core/component ABI shape only",
+        "requiredness": "required-negative-rejection"
+      },
+      {
+        "allowed_states": [
+          "pass",
+          "fail",
+          "missing"
+        ],
+        "case_id": "XP04",
+        "cell_id": "W6-ABI-XP04",
+        "construction": {
+          "presentation_lane": "c17",
+          "source_lane": "cpp20"
+        },
+        "defect": "unexpected extra core export",
+        "expected": {
+          "class": "unknown_export",
+          "no_guest_entry": true,
+          "no_instantiation": true,
+          "stage": "core_abi_inspect"
+        },
+        "green_acceptable_states": [
+          "pass"
+        ],
+        "rationale": "approval/provenance deliberately presents an ABI-defective artifact through the opposite language lane; rejection must use actual byte/core/component ABI shape only",
+        "requiredness": "required-negative-rejection"
+      },
+      {
+        "allowed_states": [
+          "pass",
+          "fail",
+          "missing"
+        ],
+        "case_id": "XP05",
+        "cell_id": "W6-ABI-XP05",
+        "construction": {
+          "presentation_lane": "cpp20",
+          "source_lane": "c17"
+        },
+        "defect": "ok type `list<u32>`",
+        "expected": {
+          "class": "result_ok_type",
+          "no_guest_entry": true,
+          "no_instantiation": true,
+          "stage": "component_surface_validate"
+        },
+        "green_acceptable_states": [
+          "pass"
+        ],
+        "rationale": "approval/provenance deliberately presents an ABI-defective artifact through the opposite language lane; rejection must use actual byte/core/component ABI shape only",
+        "requiredness": "required-negative-rejection"
+      },
+      {
+        "allowed_states": [
+          "pass",
+          "fail",
+          "missing"
+        ],
+        "case_id": "XP06",
+        "cell_id": "W6-ABI-XP06",
+        "construction": {
+          "presentation_lane": "c17",
+          "source_lane": "cpp20"
+        },
+        "defect": "ok type `list<u32>`",
+        "expected": {
+          "class": "result_ok_type",
+          "no_guest_entry": true,
+          "no_instantiation": true,
+          "stage": "component_surface_validate"
+        },
+        "green_acceptable_states": [
+          "pass"
+        ],
+        "rationale": "approval/provenance deliberately presents an ABI-defective artifact through the opposite language lane; rejection must use actual byte/core/component ABI shape only",
+        "requiredness": "required-negative-rejection"
+      },
+      {
+        "allowed_states": [
+          "pass",
+          "fail",
+          "missing"
+        ],
+        "case_id": "XP07",
+        "cell_id": "W6-ABI-XP07",
+        "construction": {
+          "presentation_lane": "cpp20",
+          "source_lane": "c17"
+        },
+        "defect": "no ABI defect",
+        "expected": {
+          "class": null,
+          "outcome": "abi_load_accepts",
+          "stage": "step_export_bind"
+        },
+        "green_acceptable_states": [
+          "pass"
+        ],
+        "language_credit": {
+          "no_credit_for": "cpp20",
+          "presentation_lane_credit": false
+        },
+        "rationale": "a valid artifact must not be rejected because of lane labels; language credit comes only from self-consistent source provenance, not presentation labels",
+        "requiredness": "required-pass"
+      },
+      {
+        "allowed_states": [
+          "pass",
+          "fail",
+          "missing"
+        ],
+        "case_id": "XP08",
+        "cell_id": "W6-ABI-XP08",
+        "construction": {
+          "presentation_lane": "c17",
+          "source_lane": "cpp20"
+        },
+        "defect": "no ABI defect",
+        "expected": {
+          "class": null,
+          "outcome": "abi_load_accepts",
+          "stage": "step_export_bind"
+        },
+        "green_acceptable_states": [
+          "pass"
+        ],
+        "language_credit": {
+          "no_credit_for": "c17",
+          "presentation_lane_credit": false
+        },
+        "rationale": "a valid artifact must not be rejected because of lane labels; language credit comes only from self-consistent source provenance, not presentation labels",
+        "requiredness": "required-pass"
+      }
+    ],
+    "meaning": "construction/provenance and presentation are lane coordinates only; loader rejection must use actual byte/core/component ABI shape and must not read lane labels as rejection input"
+  }
+}

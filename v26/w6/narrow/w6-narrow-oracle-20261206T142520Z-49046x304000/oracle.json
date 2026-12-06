@@ -1,0 +1,84 @@
+{
+  "authoritative_gate": false,
+  "boundary_text": "narrow validation only; no summary/handoff and no production approval",
+  "checks": [
+    {
+      "argv": [
+        "<abs-path>",
+        "run",
+        "--frozen",
+        "python",
+        "v26/w6/oracle/oracle.py",
+        "self-test"
+      ],
+      "cwd": ".",
+      "duration_ms": 56.063,
+      "exit_code": 0,
+      "stderr_preview": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\nwarning: The `native-tls` setting is deprecated and will be removed in a future release. Use `system-certs` instead.\n",
+      "stderr_sha256": "b5c3bd63fd5c49867c098ff94b0af7131abbbe176aa6f03f59a6f3fc958247e2",
+      "stdout_preview": "{\n  \"checks\": [\n    {\n      \"detail\": {\n        \"error_string\": \"empty input\",\n        \"kind\": \"err\"\n      },\n      \"name\": \"empty exact error\",\n      \"pass\": true\n    },\n    {\n      \"detail\": {\n        \"lines\": 1,\n        \"max\": 0,\n        \"total\": 0\n      },\n      \"name\": \"single newline final-empty rule\",\n      \"pass\": true\n    },\n    {\n      \"detail\": {\n        \"lines\": 2,\n        \"max\": 0,\n        \"total\": 0\n      },\n      \"name\": \"double newline internal empty segment counts\",\n      \"pass\": true\n    },\n    {\n      \"detail\": {\n        \"lines\": 5,\n        \"max\": 1,\n        \"total\": 2\n      },\n      \"name\": \"line-splitting edge case\",\n      \"pass\": true\n    },\n    {\n      \"detail\": {\n        \"lines\": 3,\n        \"max\": 6,\n        \"total\": 13\n      },\n      \"name\": \"byte-length UTF-8 stat",
+      "stdout_sha256": "e2a7ae21e81ad12a8eb045b06f6aeba28a5024df6d7ffa98a20fa1b28d22df3b"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "run",
+        "--frozen",
+        "python",
+        "v26/w6/corpus/gen_corpus.py",
+        "--check"
+      ],
+      "cwd": ".",
+      "duration_ms": 258.422,
+      "exit_code": 0,
+      "stderr_preview": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\nwarning: The `native-tls` setting is deprecated and will be removed in a future release. Use `system-certs` instead.\n",
+      "stderr_sha256": "b5c3bd63fd5c49867c098ff94b0af7131abbbe176aa6f03f59a6f3fc958247e2",
+      "stdout_preview": "{\n  \"case_count\": 19,\n  \"mismatches\": [],\n  \"out\": \"<repo><abs-path>\",\n  \"registry_digest_verification\": {\n    \"all_cases_match_frozen_registry\": true,\n    \"conflicts\": []\n  },\n  \"result\": \"pass\",\n  \"schema_version\": \"w6-corpus-check-v1\",\n  \"unexpected_files\": []\n}\n",
+      "stdout_sha256": "b900cf980ed7729e0adba54d2540dc3964d5369a66dc169f85ae9fd8eee3b395"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "run",
+        "--frozen",
+        "python",
+        "v26/w6/abi_negatives/verify_determinism.py"
+      ],
+      "cwd": ".",
+      "duration_ms": 1003.683,
+      "exit_code": 0,
+      "stderr_preview": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\nwarning: The `native-tls` setting is deprecated and will be removed in a future release. Use `system-certs` instead.\n",
+      "stderr_sha256": "b5c3bd63fd5c49867c098ff94b0af7131abbbe176aa6f03f59a6f3fc958247e2",
+      "stdout_preview": "{\n  \"byte_deterministic\": true,\n  \"changed_or_added_or_removed_count\": 0,\n  \"file_count_after\": 241,\n  \"file_count_before\": 241,\n  \"generator_invocation_exit_code\": 0\n}\n",
+      "stdout_sha256": "ba248787db3e198363999758f4447af50f9c8e6d0d2cbd04f8a0bb33c4d4591a"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "v26.w6.harness.identity_driver",
+        "verify"
+      ],
+      "cwd": ".",
+      "duration_ms": 69.892,
+      "exit_code": 0,
+      "stderr_preview": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\nwarning: The `native-tls` setting is deprecated and will be removed in a future release. Use `system-certs` instead.\n",
+      "stderr_sha256": "b5c3bd63fd5c49867c098ff94b0af7131abbbe176aa6f03f59a6f3fc958247e2",
+      "stdout_preview": "{\"adjudication_sha256\":\"7d10bd65b1e44816928cfebc5235d62246ae1dce3ca5d0adfc9a25904136cba1\",\"plan_sha256\":\"40bb2b8e2b55e3084caf28315edba31eeeff7d0a0420eaeb32f9c2c235e3ff71\",\"records\":[{\"artifact_digest\":\"893adc5278e2303579804070e29e5ed63ca5901a68c4252d9037564cd7599db7\",\"fixture_id\":\"c17-positive\",\"verified\":true},{\"artifact_digest\":\"8b08af9650e3f3e75d5da8f0c004d88a5d2c06d3a61c7cbdb6c7b7d3a123f865\",\"fixture_id\":\"cpp20-positive\",\"verified\":true},{\"artifact_digest\":\"a82f0e573116b0d3ece379291ab8d8484c422c755067bfaca0e9e294d51d621e\",\"fixture_id\":\"baseline-wat-control\",\"verified\":true},{\"artifact_digest\":\"a8d710eb1356c4fcfc318574c9783f30fd3c7d9aba2dbb6e93d196513be34864\",\"fixture_id\":\"V01\",\"verified\":true},{\"artifact_digest\":\"64d1fa219caefa924d240ca301f8f2a8b32ae245026e0fbba0fb1a882e6f6fa5\",\"fixtur",
+      "stdout_sha256": "31308d562309fec873336a1a10b1e368de5a9e33c484724bcc144e00c49d5b34"
+    }
+  ],
+  "facts": {
+    "corpus_cases": 19,
+    "identity_records": 26,
+    "oracle_independent_of_guest_output": true,
+    "registry_cells": 61
+  },
+  "layer": "oracle",
+  "result": "pass",
+  "run_id": "w6-narrow-oracle-20261206T142520Z-49046x304000",
+  "schema_version": "w6-narrow-layer-v1"
+}

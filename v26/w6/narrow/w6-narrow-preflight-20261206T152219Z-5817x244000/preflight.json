@@ -1,0 +1,264 @@
+{
+  "authoritative_gate": false,
+  "boundary_text": "narrow validation only; no summary/handoff and no production approval",
+  "checks": [
+    {
+      "argv": [
+        "<abs-path>",
+        "--version"
+      ],
+      "cwd": ".",
+      "duration_ms": 8.461,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "uv 0.11.26 (Homebrew 2026-06-30 aarch64-apple-darwin)\n",
+      "stdout_sha256": "678d67605121f8f4007061cffab33f7c0173fc58c609826fb756201c254538f0"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "--version"
+      ],
+      "cwd": ".",
+      "duration_ms": 38.44,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "Homebrew clang version 23.1.6\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: <abs-path>\nConfiguration file: <abs-path>\n",
+      "stdout_sha256": "cd9e912f44f4fe82369875bbc0038668caa6f717296aa0926b1c36220f78da48"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "--version"
+      ],
+      "cwd": ".",
+      "duration_ms": 30.464,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "Homebrew clang version 23.1.6\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: <abs-path>\nConfiguration file: <abs-path>\n",
+      "stdout_sha256": "cd9e912f44f4fe82369875bbc0038668caa6f717296aa0926b1c36220f78da48"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "--version"
+      ],
+      "cwd": ".",
+      "duration_ms": 21.252,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "Homebrew LLD 23.1.6\n",
+      "stdout_sha256": "294191f51a5b04d94bc27f9c506b6d1f8b7460a14062eda50d90046b464bb6aa"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "--version"
+      ],
+      "cwd": ".",
+      "duration_ms": 3.684,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "wasm-tools 1.263.0\n",
+      "stdout_sha256": "75dc7bcbd963a4894bc58bb69c5be97bbe8cf951370806acc7792504cc00ccd8"
+    },
+    {
+      "argv": [
+        "rustup",
+        "target",
+        "list",
+        "--installed",
+        "--toolchain",
+        "1.96.0"
+      ],
+      "cwd": ".",
+      "duration_ms": 19.351,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "aarch64-apple-darwin\n",
+      "stdout_sha256": "19afaf54e1c73ed8d742a22e5ad23c0fc9875c0697df22365652435250dd2496"
+    },
+    {
+      "argv": [
+        "swift",
+        "--version"
+      ],
+      "cwd": ".",
+      "duration_ms": 107.831,
+      "exit_code": 0,
+      "stderr_preview": "swift-driver version: 1.148.6 ",
+      "stderr_sha256": "542ca724f46d8a3dffb85c3cd4b6e0d2fdf6c1bd4c484e6978dd9ed2f22cd639",
+      "stdout_preview": "Apple Swift version 6.3.2 (swiftlang-6.3.2.1.108 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0\n",
+      "stdout_sha256": "6b37a5114255f9ddfe79851091ba00d07a78e827a9a9ae69fe925bac4d03d36f"
+    }
+  ],
+  "facts": {
+    "contract_wit_sha256": "0f55c429b71be2b291f09014099b7757164970ed7a231f2d1e9dd75427cdf304",
+    "network_or_install_performed": false,
+    "offline_environment": {
+      "CARGO_NET_OFFLINE": "true",
+      "RUSTUP_AUTO_INSTALL": "0",
+      "UV_OFFLINE": "1",
+      "UV_PYTHON_DOWNLOADS": "never"
+    },
+    "parser_cache": "wasmparser-0.246.2 component API present",
+    "plan_sha256": "40bb2b8e2b55e3084caf28315edba31eeeff7d0a0420eaeb32f9c2c235e3ff71",
+    "registry_sha256": "3d5625ae93c87ab975a56f82b78144e48369e37b5c1bbfdaed5dcb63a385b334",
+    "runtime_features": {
+      "cargo_dependency_shape": {
+        "default_features": false,
+        "features": [
+          "runtime",
+          "cranelift",
+          "component-model"
+        ],
+        "note": "build-feature context only; SIMD availability is not inferred from these Cargo features"
+      },
+      "config_debug_sha256": "771d3431ba6ca2a9d25b251996aaa1a8e4486be196df1db51592d19936d3afb4",
+      "config_source_sha256": "068bd476ff9759c51bd8d9c7e4214497c86c90b33530e2ca3b5d1d105c6b8922",
+      "cranelift_selected_isa": {
+        "reason": "wasmtime 44 public Rust API does not expose the resolved Cranelift ISA or inferred CPU feature vector; no value is fabricated",
+        "status": "not_measured"
+      },
+      "evidence_boundary": "current wasmtime 44 shared Config on the current host/OS/CPU only; not a portable SIMD compatibility claim",
+      "host": {
+        "arch": "aarch64",
+        "arm_adv_simd": 1,
+        "cpu_brand": "Apple M2",
+        "neon": 1,
+        "os": "macos"
+      },
+      "resolved_features": {
+        "evidence_source": "wasmtime::Config Debug projection after applying the shared W2 runtime_config; wasmtime 44 does not expose a public resolved-feature getter",
+        "wasm_floats": true,
+        "wasm_relaxed_simd": true,
+        "wasm_simd": true
+      },
+      "schema_version": "w6-host-runtime-feature-evidence-v1",
+      "shared_config_overrides": {
+        "explicit_relaxed_simd_call_present": false,
+        "explicit_wasm_simd_call_present": false,
+        "meaning": "false means the shared W2 config neither enables nor disables SIMD; the observed values are wasmtime 44 defaults"
+      },
+      "wasmtime": "44.0.0"
+    },
+    "rust_wasm32_absent": true,
+    "simd_artifacts": {
+      "c17": {
+        "component_sha256": "707b3ea6037e7e4593694dd7820cc259c35bc76687dfa9663c23df7f980357a0",
+        "contains_float_operations": false,
+        "fixed_simd_operator_count": 7,
+        "fixed_simd_operators": [
+          "V128Load",
+          "V128Const",
+          "I8x16Add",
+          "V128Store",
+          "I8x16Eq",
+          "I8x16Bitmask"
+        ],
+        "float_operator_count": 0,
+        "float_operators": [],
+        "global_count": 0,
+        "global_types": [],
+        "memory_count": 1,
+        "memory_types": [
+          "MemoryType { memory64: false, shared: false, initial: 258, maximum: None, page_size_log2: None }"
+        ],
+        "operator_count": 819,
+        "relaxed_simd_operator_count": 0,
+        "relaxed_simd_operators": [],
+        "requires_fixed_simd128": true,
+        "requires_relaxed_simd": false,
+        "schema_version": "w6-host-artifact-instruction-evidence-v1",
+        "table_count": 1,
+        "table_types": [
+          "Table { ty: TableType { element_type: funcref, table64: false, initial: 1, maximum: Some(1), shared: false }, init: RefNull }"
+        ],
+        "target_core_sha256": "36370416c83315f8f26c24eebd06bb1bdee8218117ac5733cd876a95b342b5a8",
+        "target_inline_module": 0
+      },
+      "cpp20": {
+        "component_sha256": "840acbe607782b2a0bd6ff47dfc507ad59625c517723573df8737c1d529b06e4",
+        "contains_float_operations": false,
+        "fixed_simd_operator_count": 7,
+        "fixed_simd_operators": [
+          "V128Load",
+          "V128Const",
+          "I8x16Add",
+          "V128Store",
+          "I8x16Eq",
+          "I8x16Bitmask"
+        ],
+        "float_operator_count": 0,
+        "float_operators": [],
+        "global_count": 0,
+        "global_types": [],
+        "memory_count": 1,
+        "memory_types": [
+          "MemoryType { memory64: false, shared: false, initial: 258, maximum: None, page_size_log2: None }"
+        ],
+        "operator_count": 816,
+        "relaxed_simd_operator_count": 0,
+        "relaxed_simd_operators": [],
+        "requires_fixed_simd128": true,
+        "requires_relaxed_simd": false,
+        "schema_version": "w6-host-artifact-instruction-evidence-v1",
+        "table_count": 1,
+        "table_types": [
+          "Table { ty: TableType { element_type: funcref, table64: false, initial: 1, maximum: Some(1), shared: false }, init: RefNull }"
+        ],
+        "target_core_sha256": "8155f7f19c89f5261e39a7d027b3509f0f17859e6f5c61602525c1d270533e82",
+        "target_inline_module": 0
+      }
+    },
+    "simd_qualification": {
+      "cranelift_selected_isa": "not_measured",
+      "current_host_only": true,
+      "scalar_differential_covered_by_cargo_tests": true,
+      "simd_disabled_rejection_covered_by_cargo_tests": true
+    },
+    "swift_not_evaluated_as_available": true,
+    "swift_oss_compiler_absent": true,
+    "tools": {
+      "clang": {
+        "exit": 0,
+        "version_preview": "Homebrew clang version 23.1.6\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: <abs-path>\nConfiguration file: <abs-path>\n"
+      },
+      "clang++": {
+        "exit": 0,
+        "version_preview": "Homebrew clang version 23.1.6\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: <abs-path>\nConfiguration file: <abs-path>\n"
+      },
+      "rust-targets": {
+        "exit": 0,
+        "version_preview": "aarch64-apple-darwin\n"
+      },
+      "swift": {
+        "exit": 0,
+        "version_preview": "Apple Swift version 6.3.2 (swiftlang-6.3.2.1.108 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0\n"
+      },
+      "uv": {
+        "exit": 0,
+        "version_preview": "uv 0.11.26 (Homebrew 2026-06-30 aarch64-apple-darwin)\n"
+      },
+      "wasm-ld": {
+        "exit": 0,
+        "version_preview": "Homebrew LLD 23.1.6\n"
+      },
+      "wasm-tools": {
+        "exit": 0,
+        "version_preview": "wasm-tools 1.263.0\n"
+      }
+    },
+    "uv_lock_is_not_modified_by_this_runner": true
+  },
+  "layer": "preflight",
+  "result": "pass",
+  "run_id": "w6-narrow-preflight-20261206T152219Z-5817x244000",
+  "schema_version": "w6-narrow-layer-v1"
+}

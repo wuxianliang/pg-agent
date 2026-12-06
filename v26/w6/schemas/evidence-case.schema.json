@@ -1,0 +1,226 @@
+{
+  "$id": "urn:pgagent:v26:w6:schema:evidence-case",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "attempt_kind": {
+      "enum": [
+        "valid",
+        "invalid",
+        "repair_rerun"
+      ]
+    },
+    "authorization_boundary": {
+      "const": "spike_only_not_production"
+    },
+    "boundary_text": {
+      "const": "本证据仅支持 v26 W6/P4 在本计划冻结版本、夹具、工具链、调度及故障窗口下的对应四态判断。证据等级为闸门级，执行状态以 run evidence 为准，未覆盖项以 deviation ledger 与 preauthorized missing registry 为准。对应总计划 §6 的停止映射已在 summary 中列明。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。"
+    },
+    "byte_inspection": {
+      "required": [
+        "target_core_count",
+        "lift_graph_sha256",
+        "module_index",
+        "instance_index",
+        "core_func_index",
+        "canonical_options",
+        "main_imports_sha256",
+        "nonmain_modules_sha256",
+        "exports_sha256",
+        "legacy_names_found",
+        "unknown_exports_found"
+      ],
+      "type": "object"
+    },
+    "call": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "ok",
+            "guest_err",
+            "trap",
+            "not_called"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "output_sha256",
+        "output_bytes_ref",
+        "error_sha256",
+        "trap_variant",
+        "fuel_consumed"
+      ],
+      "type": "object"
+    },
+    "case_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "cells": {
+      "items": {
+        "properties": {
+          "state": {
+            "enum": [
+              "pass",
+              "fail",
+              "not-applicable",
+              "missing"
+            ]
+          }
+        },
+        "required": [
+          "cell_id",
+          "state",
+          "expected",
+          "observed",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "engine": {
+      "required": [
+        "engine_id",
+        "pid",
+        "start_token",
+        "config_source_sha256",
+        "wasmtime",
+        "engine_fingerprint",
+        "compiler_options_digest",
+        "same_engine_group",
+        "engine_new_count"
+      ],
+      "type": "object"
+    },
+    "frontend": {
+      "required": [
+        "lang",
+        "driver",
+        "driver_version",
+        "flags_sha256"
+      ],
+      "type": "object"
+    },
+    "identity": {
+      "required": [
+        "artifact_digest",
+        "source_digest",
+        "descriptor_digest",
+        "component_sha256",
+        "cwasm_digest"
+      ],
+      "type": "object"
+    },
+    "lifecycle": {
+      "required": [
+        "store_id",
+        "instance_id",
+        "deserialize_attempted",
+        "guest_entered"
+      ],
+      "type": "object"
+    },
+    "oracle": {
+      "properties": {
+        "comparison": {
+          "enum": [
+            "exact",
+            "mismatch",
+            "not-run"
+          ]
+        }
+      },
+      "required": [
+        "case_id",
+        "expected_sha256",
+        "observed_sha256",
+        "comparison"
+      ],
+      "type": "object"
+    },
+    "raw_refs": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "run_id": {
+      "pattern": "^w6-[0-9]{8}T[0-9]{6}Z-[0-9]+x[0-9]+$",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "w6-evidence-v1"
+    },
+    "stage": {
+      "properties": {
+        "class": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "observed_abi_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "outcome"
+      ],
+      "type": "object"
+    },
+    "supersedes_run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "case_id",
+    "attempt_kind",
+    "supersedes_run_id",
+    "frontend",
+    "identity",
+    "stage",
+    "byte_inspection",
+    "engine",
+    "lifecycle",
+    "call",
+    "oracle",
+    "cells",
+    "raw_refs",
+    "authorization_boundary",
+    "boundary_text"
+  ],
+  "title": "v26 W6 per-case evidence",
+  "type": "object",
+  "x-w6-schema-version": "w6-evidence-v1"
+}

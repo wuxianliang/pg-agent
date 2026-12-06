@@ -1,0 +1,7 @@
+{
+  "commands": 123,
+  "entries": 24,
+  "manifest_path": "v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+  "result": "pass",
+  "schema_version": "w6-abi-negatives-generation-v1"
+}

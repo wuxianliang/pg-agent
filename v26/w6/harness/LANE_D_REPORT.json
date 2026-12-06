@@ -1,0 +1,480 @@
+{
+  "authoritative_inputs": {
+    "adjudication_sha256": "7c7f6b2b3b6ae51596caa87495e6276d1c71745abe93eae7b3afb21335ba174c",
+    "plan_sha256": "40bb2b8e2b55e3084caf28315edba31eeeff7d0a0420eaeb32f9c2c235e3ff71",
+    "registry_sha256": "3d5625ae93c87ab975a56f82b78144e48369e37b5c1bbfdaed5dcb63a385b334"
+  },
+  "commands_run": [
+    {
+      "argv": [
+        "v26/w6/host/target/debug/w6_cwasm_compile",
+        "--component",
+        "v26/w6/artifacts/positive/c17/c17.component.wasm",
+        "--output",
+        "v26/w6/harness/cwasm/c17-positive.cwasm"
+      ],
+      "exit_code": 0,
+      "purpose": "compile c17 positive component once into Lane D-owned cwasm; receipt records double-compile byte equality"
+    },
+    {
+      "argv": [
+        "v26/w6/host/target/debug/w6_cwasm_compile",
+        "--component",
+        "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+        "--output",
+        "v26/w6/harness/cwasm/cpp20-positive.cwasm"
+      ],
+      "exit_code": 0,
+      "purpose": "compile cpp20 positive component once into Lane D-owned cwasm; receipt records double-compile byte equality"
+    },
+    {
+      "argv": [
+        "v26/w6/host/target/debug/w6_host",
+        "matrix",
+        "--job",
+        "v26/w6/harness/generated/w6-lane-d-smoke-matrix-job.json"
+      ],
+      "exit_code": 0,
+      "purpose": "Lane D narrow host smoke matrix, not authoritative gate",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a187c9e0c022e0f0ce21eaf274a8351d2fb31fd899dea3eb35e80202e0b7ea57"
+    },
+    {
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "v26.w6.harness.self_test"
+      ],
+      "exit_code": 0,
+      "purpose": "Lane D narrow self-validation entrypoint; not authoritative gate"
+    }
+  ],
+  "commit_or_push_performed": false,
+  "conflicts": [
+    {
+      "current_authoritative_plan_sha256": "40bb2b8e2b55e3084caf28315edba31eeeff7d0a0420eaeb32f9c2c235e3ff71",
+      "kind": "lane_a_plan_coordinate_drift",
+      "lane_a_recorded_plan_sha256": "b3ecd0d4126dbfb5d5225b4a5fe0cb64d56f193c0170ffd4c335c3243909ce24",
+      "resolution": "Lane D treats the registry-frozen current plan as authoritative and uses Lane A only through the stable canonical build-provenance projection; no interface semantics are inferred from the older coordinate.",
+      "severity": "note_not_frozen_interface_conflict"
+    }
+  ],
+  "dependency_install_or_upgrade": false,
+  "errors": [],
+  "evidence_or_handoff_written": false,
+  "files_written": [
+    {
+      "path": "v26/w6/fixtures/identities.json",
+      "sha256": "703a300c3e498d14873ef359c844c5d82f07cae5c0151c62cab7c4099449a358",
+      "size_bytes": 28574
+    },
+    {
+      "path": "v26/w6/fixtures/manifest.json",
+      "sha256": "89dd375ed628734c0c78627881fae700c29565572da17a6c1d50997ffa1e02d1",
+      "size_bytes": 144125
+    },
+    {
+      "path": "v26/w6/harness/generated/w6-primary-matrix-job.json",
+      "sha256": "bad65fbf717649625044184c485b1972fafb78ab653db26d196af2355d4ea66a",
+      "size_bytes": 28455
+    },
+    {
+      "path": "v26/w6/harness/generated/w6-lane-d-smoke-matrix-job.json",
+      "sha256": "f14a5d5ccf4de40be9e9a685e3a45dd6dd8618f2511999c5e6f1deb0e872c4f1",
+      "size_bytes": 3312
+    },
+    {
+      "path": "v26/w6/harness/__init__.py",
+      "sha256": "1cb7bae492460cb71e6a94d30e03cb1ca1e41d70f21e6e546d68c3e26270915d",
+      "size_bytes": 44
+    },
+    {
+      "path": "v26/w6/harness/common.py",
+      "sha256": "c0188156a6d2ffd59682688de0a83d9577f51b68d7c0721afb3f32da725ecdf6",
+      "size_bytes": 6842
+    },
+    {
+      "path": "v26/w6/harness/identity.py",
+      "sha256": "0a47b907cd6703779772486f890ce3848d58cab2cac8f1c2eb0f5bfd6b0be722",
+      "size_bytes": 42784
+    },
+    {
+      "path": "v26/w6/harness/identity_driver.py",
+      "sha256": "44ca1c7876a500fb6e0bad6f743f64f1b85e37a23529cb9c11f9a126942ec170",
+      "size_bytes": 2077
+    },
+    {
+      "path": "v26/w6/harness/matrix.py",
+      "sha256": "8dbd47b3c02dbe2dce6f2440ac020fd6bcf352075b1029ac1541192aee9e998a",
+      "size_bytes": 16710
+    },
+    {
+      "path": "v26/w6/harness/comparator.py",
+      "sha256": "81491897e987303676bd2ee958223bd7d283eed33886398e277b420672e3d57f",
+      "size_bytes": 31713
+    },
+    {
+      "path": "v26/w6/harness/evidence.py",
+      "sha256": "2292d6ff2d4152ce5bdde1c39e606c73bf52126eb3e48c256e4072ab407a3787",
+      "size_bytes": 42688
+    },
+    {
+      "path": "v26/w6/harness/runtime.py",
+      "sha256": "c16f9e444ffbb505633f98b37696348674cba8ba9379aa7fb19273595c226413",
+      "size_bytes": 6881
+    },
+    {
+      "path": "v26/w6/harness/self_test.py",
+      "sha256": "86b54ff2245c31a7293ba27337777e7f998158340381e7f2781d1e46158cb55c",
+      "size_bytes": 76446
+    },
+    {
+      "path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "sha256": "2a630626c18bda90b17a2e242ca601ad1cdf94f7c2c5b7d1a4fafcf17d444092",
+      "size_bytes": 68344
+    },
+    {
+      "path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "sha256": "239ef7b85d43022c1808d5828b7d19db46a105d657d621e4e217a2da2d4e1bc7",
+      "size_bytes": 68344
+    },
+    {
+      "path": "v26/w6/harness/cwasm/c17-positive.cwasm-compile.stdout.json",
+      "sha256": "64c22e7953e1e6bc3cba52acbaa1c18fa4a882519f0ceb24a22ccae9cb3d774a",
+      "size_bytes": 1015
+    },
+    {
+      "path": "v26/w6/harness/cwasm/cpp20-positive.cwasm-compile.stdout.json",
+      "sha256": "e7777d4927701bb43e2bb80df6fabae43fc6d965047bc5314b9043db3cfad35e",
+      "size_bytes": 1017
+    },
+    {
+      "path": "v26/w6/harness/cwasm/c17-positive.cwasm-compile.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "v26/w6/harness/cwasm/cpp20-positive.cwasm-compile.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "v26/w6/harness/generated/expected-abi/v01-hg.expected-abi.json",
+      "sha256": "573acdd57661f546f86c003b9eaf0f6a4bfe80a7757a88ead1fe9242fda270f4",
+      "size_bytes": 1366
+    },
+    {
+      "path": "v26/w6/harness/generated/expected-abi/v03-hg.expected-abi.json",
+      "sha256": "f1200654d92902d945fc47a7c3b79cc20d78d859e75a73a7a2cf903a8aae481a",
+      "size_bytes": 1365
+    },
+    {
+      "path": "v26/w6/harness/generated/expected-abi/v04-hg.expected-abi.json",
+      "sha256": "78f1d45c0fcaa67ad709bbe5a38bfb3c751a7ae7aef63c731e7d4d9a2c83a19f",
+      "size_bytes": 1366
+    },
+    {
+      "path": "v26/w6/harness/generated/expected-abi/v05-hg.expected-abi.json",
+      "sha256": "de790d60b7cbd76bf7ab7081bc306dcd6680b42b43a476012186f1d02aae3fa4",
+      "size_bytes": 1437
+    },
+    {
+      "path": "v26/w6/harness/generated/expected-abi/v06-hg.expected-abi.json",
+      "sha256": "1f1f46445e53686dcb236fa66f954e2b5ca136357ef7602a3383020cb3383825",
+      "size_bytes": 1367
+    },
+    {
+      "path": "v26/w6/harness/generated/expected-abi/v07-hg.expected-abi.json",
+      "sha256": "4f8113cc7ee2a6e6155c623ea8ebcd8916b9ff7473b98aa3bc2ddcaddeaca2cb",
+      "size_bytes": 1368
+    },
+    {
+      "path": "v26/w6/harness/generated/expected-abi/v08-hg.expected-abi.json",
+      "sha256": "1f2b22f3fc4eec5e5ca99b78ea2b69870c8850089e0678a065b0ade445afe822",
+      "size_bytes": 1359
+    },
+    {
+      "path": "v26/w6/harness/generated/expected-abi/v09-hg.expected-abi.json",
+      "sha256": "c034266bc6a2f5bb39108fedd98100011e5720a113ec4e5fc24cc0bc212e10dd",
+      "size_bytes": 1359
+    },
+    {
+      "path": "v26/w6/harness/generated/expected-abi/v10-hg.expected-abi.json",
+      "sha256": "f101e057cc61ee40ab533d97d4f962255445d5f3b77d51e44a1af8df96fb5f3d",
+      "size_bytes": 1351
+    },
+    {
+      "path": "v26/w6/harness/generated/expected-abi/v11-hg.expected-abi.json",
+      "sha256": "9712c5a75d23f4459559322f362b1bcfd3c81f77f9527d978c46f628bddd408f",
+      "size_bytes": 1365
+    },
+    {
+      "path": "v26/w6/harness/generated/expected-abi/v13-hg.expected-abi.json",
+      "sha256": "59b39ef10848d01674d9665958cc1645ea21dc6e8f9b1ec178f19a80238bfd84",
+      "size_bytes": 1359
+    }
+  ],
+  "full_authoritative_gate_executed": false,
+  "missing": [],
+  "network_used": false,
+  "primary_matrix_executed_by_lane_d": false,
+  "primary_matrix_implementation_note": "Lane D generates the one-process primary matrix job and validates smoke behavior; coordinator remains responsible for authoritative fresh execution/evidence.",
+  "repair_items_addressed": {
+    "evidence_writer_schema_validation_on_write": true,
+    "exact_61_registry_cell_inventory": true,
+    "fail_closed_missing_classification": true,
+    "fresh_store_instance_uniqueness": true,
+    "independent_runtime_digest_recomputation": true,
+    "matrix_exact_entry_set_and_uniqueness": true,
+    "normalized_cross_language_payload_comparison": true,
+    "oracle_adjudication_input_refreshed": true,
+    "producers_section_measurement": true,
+    "producers_wording_artifact_specific": true,
+    "raw_mode_rationale_corrected": true,
+    "registry_null_cwasm_digest_eligibility_machine_enforced": true,
+    "registry_preauthorized_missing_emission": true,
+    "stable_build_provenance_projection": true
+  },
+  "schema_version": "w6-lane-d-report-v1",
+  "scope": "spike-only Lane D narrow validation; not an authoritative W6 gate; no production enablement",
+  "status": "pass",
+  "unresolved": [],
+  "validation_results": {
+    "authoritative_input_hashes": {
+      "detail": {
+        "adjudication_sha256": "7c7f6b2b3b6ae51596caa87495e6276d1c71745abe93eae7b3afb21335ba174c",
+        "plan_sha256": "40bb2b8e2b55e3084caf28315edba31eeeff7d0a0420eaeb32f9c2c235e3ff71",
+        "registry_sha256": "3d5625ae93c87ab975a56f82b78144e48369e37b5c1bbfdaed5dcb63a385b334"
+      },
+      "ok": true
+    },
+    "evidence_writer_oexcl_permissions_secret_scan_schema": {
+      "detail": {
+        "coordinator_path_refused": true,
+        "directory_mode": "0o700",
+        "f27_poison_preserves_good_sibling": true,
+        "file_mode": "0o600",
+        "invalid_schema_fails_closed": true,
+        "oexcl_no_overwrite": true,
+        "receipt": {
+          "mode": "0600",
+          "path": "case.json",
+          "sha256": "87a596953b9c86a2d563dd7e16587817ff61605a960d6f43b552a7740b88b094",
+          "size_bytes": 4996,
+          "write_mode": "O_EXCL"
+        },
+        "schema_validation_on_write": true,
+        "scratch_writes_use_temporary_directory": true,
+        "secret_scan_rejects": true
+      },
+      "ok": true
+    },
+    "hg_expected_abi_exactly_one_variable": {
+      "detail": {
+        "V01": [
+          "$.exports[0].name"
+        ],
+        "V03": [
+          "$.exports[0].params[0].name"
+        ],
+        "V04": [
+          "$.exports[0].params[0].type"
+        ],
+        "V05": [
+          "$.exports[0].params[1]<added>"
+        ],
+        "V06": [
+          "$.exports[0].results[0].type"
+        ],
+        "V07": [
+          "$.exports[0].results[0].type"
+        ],
+        "V08": [
+          "$.exports[0].results[0].type"
+        ],
+        "V09": [
+          "$.exports[0].results[0].type"
+        ],
+        "V10": [
+          "$.exports[0].results[0].type"
+        ],
+        "V11": [
+          "$.exports[0].async"
+        ],
+        "V13": [
+          "$.abi_version"
+        ]
+      },
+      "ok": true
+    },
+    "host_smoke_evaluate_matrix_exact_61": {
+      "detail": {
+        "covered_pass_cells": [
+          "W6-ABI-V10-GH",
+          "W6-ABI-V11-GH",
+          "W6-ABI-V13-HG",
+          "W6-ABI-XP07",
+          "W6-ABI-XP08",
+          "W6-CORPUS-C01",
+          "W6-CTL-SAME-LANG",
+          "W6-CTL-WAT",
+          "same_engine_primary",
+          "runtime_config_exact_match"
+        ],
+        "duplicate_store_detected": true,
+        "evaluate_matrix_exact_registry_cell_count": 61,
+        "evaluate_matrix_exact_registry_cell_ids": true,
+        "fresh_store_instance_unique": true,
+        "job_sha256": "f14a5d5ccf4de40be9e9a685e3a45dd6dd8618f2511999c5e6f1deb0e872c4f1",
+        "missing_cells_expected_because_smoke_is_narrow": 47,
+        "non_authoritative_smoke": true,
+        "normalized_payloads_equal_ignore_first_4": true,
+        "result_canonical_sha256": "68f7d7fc85697971dc280aba3a7748646aabf87868852b1f556e9c6ca6dfbdd0",
+        "runtime_manifest_independent_recomputation": {
+          "compiler_options_digest_matches_manifest": true,
+          "config_source_matches_manifest_input": true,
+          "engine_fingerprint_matches_manifest": true,
+          "manifest_digest_matches_manifest": true
+        },
+        "tampered_engine_fingerprint_detected": true,
+        "v10_legacy_w2_shape": true,
+        "v11_parser_stage_step_async_no_deserialize": true,
+        "xp07_step_export_bound": true,
+        "xp08_step_export_bound": true
+      },
+      "ok": true
+    },
+    "identities_schema_and_roundtrip": {
+      "detail": {
+        "fixture_count": 26,
+        "sha256": "703a300c3e498d14873ef359c844c5d82f07cae5c0151c62cab7c4099449a358"
+      },
+      "ok": true
+    },
+    "lane_d_narrow_scope": {
+      "detail": {
+        "evidence_or_handoff_written": false,
+        "full_gate_executed": false,
+        "synthetic_green_cells_used_only_for_builder_logic": true
+      },
+      "ok": true
+    },
+    "oracle_builders_F01_F23": {
+      "detail": {
+        "F01": "per-frontend marker/observed digests; aggregate observed digest not copied",
+        "F02": "exact digest+length is exact and records both lengths",
+        "F03": "digest equal plus length different is mismatch",
+        "F04": "length equal plus digest different is mismatch",
+        "F05": "trap/guest_err cannot be exact even with matching output digest",
+        "F06": "absent host is not-run with expected digest/length retained",
+        "F07": "empty present host mismatch; null/missing/bool/negative length rules enforced",
+        "F08": "C00 typed error string/digest in both languages; no output or length keys",
+        "F09": "matching guest_err error_sha256 is exact",
+        "F10": "different/null error digests mismatch; malformed digest raises",
+        "F11": "kind ok with matching error digest is mismatch and observed null",
+        "F12": "absent C00 host is not-run with expected error digest retained",
+        "F13": "frozen trap facts and canonical digest",
+        "F14": "matching trap facts exact",
+        "F15": "wrong trap variant mismatch",
+        "F16": "missing trap variant remains a digested null fact",
+        "F17": "absent C17 host not-run with expected facts retained",
+        "F18": "present empty trap call digests all-null facts and mismatches",
+        "F19": "ABI/XP helper exact four-key null shape; schema-permitted kind is still a test failure",
+        "F20": "exact mutant is oracle exact and comparator cell fail",
+        "F21": "different comparable ok output is oracle mismatch and cell pass",
+        "F22": "not_called/trap/ok-without-digest are not-run; non-ok digest ignored",
+        "F23": "absent semantic host is oracle not-run and cell missing; invalid correct digest raises",
+        "digest_helpers": "nullable hex, UTF-8 digest, canonical key-order-independent fact digest"
+      },
+      "ok": true
+    },
+    "pair_comparator_modeled_compositions": {
+      "detail": {
+        "early_trust_chain_rejection_is_missing": true,
+        "negative_called_is_fail": true,
+        "negative_exact_pass": true,
+        "positive_pair_credit": true,
+        "same_language_rejected_without_guest": true,
+        "wat_rejected_without_guest": true,
+        "xp07_xp08_no_language_credit": true
+      },
+      "ok": true
+    },
+    "primary_matrix_job_exact_inventory": {
+      "detail": {
+        "duplicates_rejected": true,
+        "entry_count": 72,
+        "exact_case_id_set": true,
+        "path": "v26/w6/harness/generated/w6-primary-matrix-job.json",
+        "raw_role": "test-only parser-stage negative path for V11/V14 matrix entries; allowed solely for negative parser-stage classifications, never positive execution, never a substitute for primary positive cwasm, never production",
+        "sha256": "bad65fbf717649625044184c485b1972fafb78ab653db26d196af2355d4ea66a"
+      },
+      "ok": true
+    },
+    "production_evidence_planner_F24_F29_direct": {
+      "detail": {
+        "F24": "registry-derived reconcile returns 61/56/75 and exact control joins",
+        "F25": "dropped frontend, extra control evidence key, bare corpus key, and control case-state all raise without writes",
+        "F26": "four legal cell count states sum to 61; unknown state and malformed digest raise",
+        "F28": "green-shaped handoff validates; control leak fails schema; non-green handoff raises",
+        "F29": "summary validates with control map; required keys unchanged; missing/count derivation independent of evidence files",
+        "case_state_embed_join": "corpus case_states match both embedded aggregate cell states",
+        "direct_missing_and_drift": "missing required host entries and semantic digest drift raise before any writer construction",
+        "direct_planner": "75 schema-valid records in production write order from a synthetic full entry map",
+        "fresh_per_frontend": "fresh oracle objects and deepcopied aggregate cell embeds per frontend",
+        "inventory_join": "bare corpus/control ids absent from evidence keys; controls absent from case_states",
+        "typed_oracles": "C00 error, C17 trap, SEM derived mismatch, and ABI/XP null shapes present in planned records"
+      },
+      "ok": true
+    },
+    "stable_identity_provenance": {
+      "detail": {
+        "fixture_manifest_sha256": "89dd375ed628734c0c78627881fae700c29565572da17a6c1d50997ffa1e02d1",
+        "mutable_whole_build_manifest_digest_is_source_input": false,
+        "null_cwasm_digest_eligibility": {
+          "ineligible_null_refused_for_positives_controls_and_precompilable_negatives": true,
+          "registry_rule_machine_enforced": true,
+          "v11_eligible_parser_stage": true,
+          "v11_hg_sync_baseline_requires_actual_cwasm": true,
+          "v14_eligible_not_a_component": true
+        },
+        "producers_measurement": {
+          "distinguishes_frontends": false,
+          "entries_equal": true,
+          "measured": true,
+          "w6_miss_02_triggered": true
+        },
+        "producers_measurement_scope": "artifact-specific corroborating signal only; does not claim clang inherently cannot emit producers metadata",
+        "xp07_xp08_embed_updated_positive_provenance": true
+      },
+      "ok": true
+    },
+    "summary_handoff_missing_safety": {
+      "detail": {
+        "divergent_handoff_list_refused": true,
+        "green_preauthorized_missing": [
+          "W6-MISS-02",
+          "W6-MISS-03",
+          "W6-MISS-04",
+          "W6-MISS-05",
+          "W6-MISS-06",
+          "W6-MISS-07",
+          "W6-MISS-08",
+          "W6-MISS-09"
+        ],
+        "narrow_smoke_fails_closed": true,
+        "omitted_unexpected_missing_still_fails": true,
+        "producers_miss02_measured_not_distinguishing": true,
+        "summary_handoff_canonical_arrays_byte_identical": true,
+        "synthetic_builder_logic_only_not_execution": true,
+        "v11_recorded_trigger_emits_w6_miss_01": true,
+        "v11_unrecorded_trigger_is_unexpected": true,
+        "w6_miss_01_not_emitted_because_v11_constructible": true
+      },
+      "ok": true
+    }
+  }
+}

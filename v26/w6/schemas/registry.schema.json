@@ -1,0 +1,231 @@
+{
+  "$id": "urn:pgagent:v26:w6:schema:registry",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "abi": {
+      "type": "object"
+    },
+    "abi_negative_matrix": {
+      "required": [
+        "direction_definitions",
+        "cases"
+      ],
+      "type": "object"
+    },
+    "authority": {
+      "type": "object"
+    },
+    "authorization_boundary": {
+      "const": "spike_only_not_production"
+    },
+    "canonicalization": {
+      "type": "object"
+    },
+    "cell_requiredness": {
+      "additionalProperties": {
+        "properties": {
+          "allowed_states": {
+            "items": {
+              "enum": [
+                "pass",
+                "fail",
+                "not-applicable",
+                "missing"
+              ]
+            },
+            "type": "array"
+          },
+          "green_acceptable_states": {
+            "items": {
+              "enum": [
+                "pass",
+                "fail",
+                "not-applicable",
+                "missing"
+              ]
+            },
+            "type": "array"
+          },
+          "requiredness": {
+            "enum": [
+              "required-pass",
+              "required-negative-rejection",
+              "bounded-missing-if-triggered",
+              "reference-only-not-applicable"
+            ]
+          }
+        },
+        "required": [
+          "requiredness",
+          "allowed_states",
+          "green_acceptable_states",
+          "rationale"
+        ],
+        "type": "object"
+      },
+      "minProperties": 1,
+      "type": "object"
+    },
+    "cell_requiredness_field_semantics": {
+      "type": "object"
+    },
+    "corpus": {
+      "properties": {
+        "cases": {
+          "maxItems": 19,
+          "minItems": 19,
+          "type": "array"
+        }
+      },
+      "required": [
+        "stream_definition",
+        "body_semantics",
+        "oracle_sanity_vector",
+        "cases",
+        "comparison_requirements"
+      ],
+      "type": "object"
+    },
+    "digest_and_identity_rules": {
+      "type": "object"
+    },
+    "evidence_contract": {
+      "type": "object"
+    },
+    "frozen_on_date": {
+      "type": "string"
+    },
+    "handoff_contract": {
+      "type": "object"
+    },
+    "hard_prohibitions": {
+      "type": "array"
+    },
+    "interface_change_rule": {
+      "type": "string"
+    },
+    "interface_map": {
+      "type": "array"
+    },
+    "lanes": {
+      "maxItems": 5,
+      "minItems": 5,
+      "type": "array"
+    },
+    "loader_pipeline": {
+      "type": "object"
+    },
+    "pair_comparator_controls": {
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "positive_frontend_contract": {
+      "type": "object"
+    },
+    "positive_language_credit_rule": {
+      "type": "string"
+    },
+    "preauthorized_missing": {
+      "maxItems": 9,
+      "minItems": 9,
+      "type": "array"
+    },
+    "preauthorized_missing_rules": {
+      "type": "object"
+    },
+    "registry_id": {
+      "const": "v26-w6-phase0-coordinator-freeze"
+    },
+    "runtime_contract": {
+      "type": "object"
+    },
+    "schema_constants": {
+      "type": "object"
+    },
+    "schema_files": {
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "w6-registry-v1"
+    },
+    "semantic_negative": {
+      "required": [
+        "case_id",
+        "required_abi",
+        "deliberate_mutation",
+        "pass_criteria",
+        "fail_criteria"
+      ],
+      "type": "object"
+    },
+    "state_semantics": {
+      "type": "object"
+    },
+    "state_vocabulary": {
+      "items": {
+        "enum": [
+          "pass",
+          "fail",
+          "not-applicable",
+          "missing"
+        ]
+      },
+      "type": "array"
+    },
+    "static_not_applicable": {
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+    },
+    "status": {
+      "type": "string"
+    },
+    "wrong_language_shape_matrix": {
+      "required": [
+        "meaning",
+        "cases"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "registry_id",
+    "status",
+    "frozen_on_date",
+    "authority",
+    "authorization_boundary",
+    "canonicalization",
+    "abi",
+    "schema_constants",
+    "schema_files",
+    "digest_and_identity_rules",
+    "runtime_contract",
+    "loader_pipeline",
+    "corpus",
+    "semantic_negative",
+    "abi_negative_matrix",
+    "wrong_language_shape_matrix",
+    "pair_comparator_controls",
+    "preauthorized_missing",
+    "preauthorized_missing_rules",
+    "static_not_applicable",
+    "cell_requiredness",
+    "cell_requiredness_field_semantics",
+    "state_vocabulary",
+    "state_semantics",
+    "evidence_contract",
+    "handoff_contract",
+    "positive_frontend_contract",
+    "positive_language_credit_rule",
+    "lanes",
+    "interface_map",
+    "interface_change_rule",
+    "hard_prohibitions"
+  ],
+  "title": "v26 W6 Phase 0 coordinator registry",
+  "type": "object",
+  "x-w6-schema-version": "w6-registry-v1"
+}

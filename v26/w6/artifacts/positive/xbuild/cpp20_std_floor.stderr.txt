@@ -1,0 +1,5 @@
+v26/w6/bodies/cpp20/body.cc:11:1: error: unknown type name 'consteval'; did you mean 'constexpr'?
+   11 | consteval u32 output_prefix_bytes() {
+      | ^~~~~~~~~
+      | constexpr
+1 error generated.

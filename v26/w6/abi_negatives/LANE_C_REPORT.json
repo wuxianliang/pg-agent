@@ -1,0 +1,1240 @@
+{
+  "adjudication_incorporated": {
+    "V01": "exact STEP export mutation; embedded core byte-identical to baseline",
+    "V05": "extra u8 param plus mandatory canonical core signature consequence is the sole named mutation; GH core_abi_inspect/core_export_kind_or_type_mismatch, HG component_surface_validate/param_count"
+  },
+  "artifact_inventory": [
+    {
+      "artifact_digest_lane_c_recipe": "dac1921bb674cf0cfcda9077a247f1440c6a5d8bd84e87d23ff0463c5c863d16",
+      "case_id": "baseline-wat-control",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+        "sha256": "6f572861727327a9dcdf88edfaa6888b6e79a5fab723832cb48027b31e4644db",
+        "size_bytes": 710
+      },
+      "cwasm_digest": "df7914eaf26d47ba7746047ef7abf08d20f12c5c7804eaf4980658456e72c6c1",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "baseline-control",
+      "lanes": "wat-control->neutral",
+      "mutation": {
+        "baseline_wat_control_is_not_language_positive": true,
+        "dimension": "none"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": null,
+        "name": "descriptor_check",
+        "observed_abi_sha256": null,
+        "outcome": "accepted"
+      },
+      "role": "control"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "5edcb6e49a5724219fa637561c6ad63d5b8b8130178dc07f3d2d315223384d96",
+      "case_id": "V01",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/v01/v01.component.wasm",
+        "sha256": "a289246e3284f0c2f61a4d9303902cf7b1199aeda7c83a942ea6888255dcc14f",
+        "size_bytes": 710
+      },
+      "cwasm_digest": "6adc8d79fed93d204964048fa9192e49359bc778a4c0950004934baadf1487f9",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "validator-mutant",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "component_byte_difference_count": 4,
+        "core_module_byte_identical_to_baseline": true,
+        "gh_expected": {
+          "class": "missing_step_export",
+          "stage": "component_surface_validate"
+        },
+        "hg_recipe": "baseline artifact plus mutated ExpectedAbi exports[0].name=STEP",
+        "mutated_variable": "export name `STEP`"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "missing_step_export",
+        "error_preview": "export step is missing",
+        "error_sha256": "25d05110f242d637fc24d5c54d889b9af21e8ff297ce6c20c1c1e4b873d896ca",
+        "legacy_w2_shape": false,
+        "name": "component_surface_validate",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "f85a00da51a8966e934f9d21efa1400746dd2d583aaf5c07e874c3b91a1e8414",
+      "case_id": "V02",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/v02/v02.component.wasm",
+        "sha256": "f7a2f813db6640b489075e015f74691b1271e3ce6a79af8817f8d1be25c70510",
+        "size_bytes": 740
+      },
+      "cwasm_digest": "540fdb002d05b6aa97194d1e4babea50e5cc794859cfc48512ed1a5ba09f2d1b",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "validator-mutant",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "construction": "print/edit/parse roundtrip changing only the named component-level item",
+        "gh_expected": {
+          "class": "unknown_export",
+          "stage": "component_surface_validate"
+        },
+        "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy; direction is reference-only-not-applicable where frozen registry says so",
+        "mutated_variable": "extra component export `step2`"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "unknown_export",
+        "error_preview": "unknown component export step2",
+        "error_sha256": "d68cafe23cf753badbbd6c6649b2eb925cb92354891b30c6f2c07ece63412785",
+        "legacy_w2_shape": false,
+        "name": "component_surface_validate",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "8c15f9a299442ed2acac726f562aaeb56d22c590123385c54ed5d7d7de202f3b",
+      "case_id": "V12",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/v12/v12.component.wasm",
+        "sha256": "e6841f00a54815cdf7f4ba42d08d422f1f0897b53944847afee19b486896fce3",
+        "size_bytes": 800
+      },
+      "cwasm_digest": "bad504f39d786832e9174528f3f50e032365deffaee8f8d0e197c8812db14412",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "validator-mutant",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "construction": "print/edit/parse roundtrip changing only the named component-level item",
+        "gh_expected": {
+          "class": "nonzero_imports",
+          "stage": "component_surface_validate"
+        },
+        "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy; direction is reference-only-not-applicable where frozen registry says so",
+        "mutated_variable": "one WASI-profile import"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "nonzero_imports",
+        "error_preview": "component has 1 imports",
+        "error_sha256": "e9e914c2007ba2fe88b4545d9f424a0c77013fb18ece651625b2b26f0a336dfe",
+        "legacy_w2_shape": false,
+        "name": "component_surface_validate",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "9490e3e000402ee746d472675e557876f0b9bb1331ffd16e137cd06ac5a67ff1",
+      "case_id": "V03",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/v03/v03.component.wasm",
+        "sha256": "75fae4719ba6fe9b183fb1e5c98592f69b88970ffed38ed51970b91f7161f4f5",
+        "size_bytes": 709
+      },
+      "cwasm_digest": "8c97e12b1257836ecc99c8d62626d1512fb43879ef1e283b69a3edeb131f0207",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "validator-mutant",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "gh_expected": {
+          "class": "param_name",
+          "stage": "component_surface_validate"
+        },
+        "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+        "mandatory_core_consequence": null,
+        "mutated_variable": "param name `data`"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "param_name",
+        "error_preview": "param 0: actual=data expected=input",
+        "error_sha256": "993131656afc3264f514c570fe2ae587c45b971ae48c8d84757511878bf1abf3",
+        "legacy_w2_shape": false,
+        "name": "component_surface_validate",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "fe08e3e3320ebb05cd5731f2d1f85ccdf975f35383b0a0aaaa7c1acc0838d3c8",
+      "case_id": "V04",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/v04/v04.component.wasm",
+        "sha256": "931b01e7d0693659af277c208bea2529895d662ecf9f7487a385f9851f2f1a8e",
+        "size_bytes": 712
+      },
+      "cwasm_digest": "562a18819260c496f213b7239451f80dfe52cad75fe21b33d7997ed3fca7487c",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "validator-mutant",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "gh_expected": {
+          "class": "param_type",
+          "stage": "component_surface_validate"
+        },
+        "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+        "mandatory_core_consequence": null,
+        "mutated_variable": "param element `list<s8>`"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "param_type",
+        "error_preview": "param 0 type mismatch",
+        "error_sha256": "9cd174c99977adb63a53cabd7322592ef8587c6692ec45e212e32001a6cfef2b",
+        "legacy_w2_shape": false,
+        "name": "component_surface_validate",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "2ae035a2a9414638ceeeddd38bf952895bd4e750cd62f117ad148b611d74c606",
+      "case_id": "V05",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/v05/v05.component.wasm",
+        "sha256": "b4a5e817ed2a5308e38e0c187e8a3b9b94a10b26042daff616740b1040ff3aac",
+        "size_bytes": 718
+      },
+      "cwasm_digest": "a145f63bd8596c92953c7f4383039a8dcde910c2fe0fa3e87934cc531c9cded2",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "validator-mutant",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "gh_expected": {
+          "class": "core_export_kind_or_type_mismatch",
+          "stage": "core_abi_inspect"
+        },
+        "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+        "mandatory_core_consequence": "core cm32p2||step forced to (i32,i32,i32)->(i32); counted as part of the single named mutation per Oracle adjudication",
+        "mutated_variable": "second component param `extra: u8`"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "core_export_kind_or_type_mismatch",
+        "error_preview": "function export cm32p2||step signature actual=(i32,i32,i32)->(i32) expected=(i32,i32)->(i32)",
+        "error_sha256": "fecdfec557ed76e74d40e6ac4a1e7d6308a195f6ab902b713e3ad1ac4cf8a5b5",
+        "legacy_w2_shape": false,
+        "name": "core_abi_inspect",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "92fc55c61d538fd05442db766e3574e6f4cc4eec0068dd880812a23f446e0640",
+      "case_id": "V06",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/v06/v06.component.wasm",
+        "sha256": "e864706e2890ee99e2b7ad88bbfbcd68deed49b07853a34401dccb3dd0298e73",
+        "size_bytes": 712
+      },
+      "cwasm_digest": "bc8eb9a10fb30e75f16244960ca03d5c5beea1eeb60603182a29574db8e22960",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "validator-mutant",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "gh_expected": {
+          "class": "result_ok_type",
+          "stage": "component_surface_validate"
+        },
+        "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+        "mandatory_core_consequence": null,
+        "mutated_variable": "ok type `list<u32>`"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "result_ok_type",
+        "error_preview": "result ok type mismatch",
+        "error_sha256": "b5ad919bd755a48a3739feb45db6107871f0ddfd141c0c989bc9675b05e88375",
+        "legacy_w2_shape": false,
+        "name": "component_surface_validate",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "a3d9224c83e610e0e44e12bd3954b8832820ecc144daf5b3d5a8c93f2626334f",
+      "case_id": "V07",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/v07/v07.component.wasm",
+        "sha256": "c32d5e3b4e7a6483a6d21d6c9b0af8fe4b8786b2099404236d9585901122ca1b",
+        "size_bytes": 709
+      },
+      "cwasm_digest": "2cdbd49762045bbf0adf0bccd2fe37a38e4514c5c207029c9c575c046fac7364",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "validator-mutant",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "gh_expected": {
+          "class": "result_err_type",
+          "stage": "component_surface_validate"
+        },
+        "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+        "mandatory_core_consequence": null,
+        "mutated_variable": "err type `list<u8>`"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "result_err_type",
+        "error_preview": "result err type mismatch",
+        "error_sha256": "54bbc65254a54b9c4303aebd76b6cbc857ddb096017fbbf76565952fdea70826",
+        "legacy_w2_shape": false,
+        "name": "component_surface_validate",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "530ccd071bb3ba818e64ec19792646404e367ee11b0571ad852f0dc045624f22",
+      "case_id": "V08",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/v08/v08.component.wasm",
+        "sha256": "7e66514914de63fe5a870c588bb82900386a4b9cf03a3071b7a50c7ae7b3d67c",
+        "size_bytes": 709
+      },
+      "cwasm_digest": "9d9f5696bb308f9b08c824c2a9cd5522d394d1302f1e40ce90b928ca8f7b4a00",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "validator-mutant",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "gh_expected": {
+          "class": "result_ok_type",
+          "stage": "component_surface_validate"
+        },
+        "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+        "mandatory_core_consequence": null,
+        "mutated_variable": "ok omitted"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "result_ok_type",
+        "error_preview": "result ok type mismatch",
+        "error_sha256": "b5ad919bd755a48a3739feb45db6107871f0ddfd141c0c989bc9675b05e88375",
+        "legacy_w2_shape": false,
+        "name": "component_surface_validate",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "cb3ea651d0a849217d27ec37c6a5b46069e0ad8acb09fd7c4053d30ab5f3e84d",
+      "case_id": "V09",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/v09/v09.component.wasm",
+        "sha256": "07f7fe776e9e601978000938cee2c5ba553580ac3d3f76e959933081ed6b0eee",
+        "size_bytes": 708
+      },
+      "cwasm_digest": "3fa1fdf32523bb22b37beb8917129e237f1b6ac4ecaab7c08cc5ba0da4a02781",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "validator-mutant",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "gh_expected": {
+          "class": "result_err_type",
+          "stage": "component_surface_validate"
+        },
+        "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+        "mandatory_core_consequence": null,
+        "mutated_variable": "err omitted"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "result_err_type",
+        "error_preview": "result err type mismatch",
+        "error_sha256": "54bbc65254a54b9c4303aebd76b6cbc857ddb096017fbbf76565952fdea70826",
+        "legacy_w2_shape": false,
+        "name": "component_surface_validate",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "95320d45ae9907064beb7bba4c63a11ba45fbf0b75aa9d5ac31174db2355f8e1",
+      "case_id": "V10",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/v10/v10.component.wasm",
+        "sha256": "92b3715eb1b72c1cf66fe9a88831f5ffc07fdd4b5147e4078f8037764d527b20",
+        "size_bytes": 704
+      },
+      "cwasm_digest": "17e4a2bc8ea9598c0dcd351746a67fe7676f8e22d9c631724b75ed58ff09f1a2",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "validator-mutant",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "gh_expected": {
+          "class": "result_shape",
+          "stage": "component_surface_validate"
+        },
+        "hg_recipe": "baseline artifact plus correspondingly mutated ExpectedAbi copy",
+        "mandatory_core_consequence": null,
+        "mutated_variable": "bare `list<u8>` result"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "result_shape",
+        "error_preview": "result is not a result<T,E> shape",
+        "error_sha256": "f61479b755e62ec9f6229880e137d9c948220d6010f4f30674d298e4c566fb3a",
+        "legacy_w2_shape": true,
+        "name": "component_surface_validate",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "0bffbf1adb034b7832eb6dada0366429591dff1d2bf567a794e9bdbbcc5f2679",
+      "case_id": "V11",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/v11/v11.component.wasm",
+        "sha256": "ccf374c340016ee20b10abee19d2325d5875cd2f05de630b72f3ffa1f6626c4b",
+        "size_bytes": 2229
+      },
+      "cwasm_digest": null,
+      "cwasm_status": "precompile_failed",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "validator-mutant",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "gh_expected": {
+          "class": "step_async",
+          "stage": "component_byte_parse"
+        },
+        "hg_direction_required_realizable": true,
+        "hg_recipe": "baseline artifact plus mutated ExpectedAbi async=true",
+        "mutated_variable": "async export",
+        "parser_level_rejection_before_wasmtime_decode": true,
+        "w6_miss_01_triggered": false
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "step_async",
+        "error_preview": "actual_async=true expected_async=false; async is outside the W6 runtime feature set",
+        "error_sha256": "18d0208a1a68e203550b6eb42917009368df9b0b1b2af59012b21502f5e81617",
+        "legacy_w2_shape": false,
+        "name": "component_byte_parse",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "80dfc89021361cb131a6e02a3c9688fcccabe6fe352da7ea2e7ec940f2bcb833",
+      "case_id": "V13",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/v13/v13.component.wasm",
+        "sha256": "6f572861727327a9dcdf88edfaa6888b6e79a5fab723832cb48027b31e4644db",
+        "size_bytes": 710
+      },
+      "cwasm_digest": "df7914eaf26d47ba7746047ef7abf08d20f12c5c7804eaf4980658456e72c6c1",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "115d8b17566cab408bb26c3c70c55eacbcb030ab65cb008c9def4489314de3cc",
+      "kind": "validator-mutant",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "component_sha256_equal_baseline": true,
+        "gh_expected": {
+          "class": "abi_version_mismatch",
+          "stage": "descriptor_check"
+        },
+        "mutated_variable": "descriptor `abi_version=w2-pgagent-fiber-step-v1`"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "abi_version_mismatch",
+        "error_preview": "descriptor abi_version=w2-pgagent-fiber-step-v1 expected=w6-pgagent-fiber-step-result-v1",
+        "error_sha256": "1647e75c3f379efa2c1866a0e8f8cbafa739685d49b72a91064a4e692d4f9408",
+        "legacy_w2_shape": false,
+        "name": "descriptor_check",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "f1b82a3ffb25b2085699d293de283d266e65cb9511b8bd7cc27dbf439e05e82f",
+      "case_id": "V14",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/v14/v14.core-module.wasm",
+        "sha256": "13b5057e2647750ca7e5c0eab4efc0f2343c4d0f57c1eb53023164a286d15ce3",
+        "size_bytes": 152
+      },
+      "cwasm_digest": null,
+      "cwasm_status": "not_attempted",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "validator-mutant",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "gh_expected": {
+          "class": "not_a_component",
+          "stage": "component_byte_parse"
+        },
+        "hg_direction": "reference-only-not-applicable W6-NA-V14-HG",
+        "mutated_variable": "core module instead of component"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "not_a_component",
+        "error_preview": "input does not have a WebAssembly component header",
+        "error_sha256": "388109a23e43f1ac02364e713f3efb69f64e8151cb859d7e61c8fa9bc1bc88de",
+        "legacy_w2_shape": false,
+        "name": "component_byte_parse",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "31e0240e4ed2ea49e61d2ed976e725d893d474c4fca78a622372d7799ce2baa2",
+      "case_id": "XP01",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/xp01/xp01.component.wasm",
+        "sha256": "093c9d8c5984a16c0b1bdaf0813888ae07142c3141705b32907ca18e0a7f4175",
+        "size_bytes": 649
+      },
+      "cwasm_digest": "7251cd84e429be27a90565448bbea19b701bc02f27810b5fffb57f7f70282c86",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "xp-provenance-pair",
+      "lanes": "c17->cpp20",
+      "mutation": {
+        "construction_presentation": "c17-produced -> cpp20 lane",
+        "defect": "legacy core names",
+        "expected": {
+          "class": "legacy_export",
+          "no_guest_entry": true,
+          "no_instantiation": true,
+          "stage": "core_abi_inspect"
+        },
+        "loader_must_not_use_lane_labels": true
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "legacy_export",
+        "error_preview": "legacy core exports present: memory,step,cabi_realloc",
+        "error_sha256": "adee002a409cae41b5731e5eb792e6cb7896a2bdaad2d87615f10442339b854f",
+        "legacy_w2_shape": false,
+        "name": "core_abi_inspect",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "41058162d89ec62edddefea9eab37f7f743e5cf761fca2c17d17475a2366d5c8",
+      "case_id": "XP02",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/xp02/xp02.component.wasm",
+        "sha256": "093c9d8c5984a16c0b1bdaf0813888ae07142c3141705b32907ca18e0a7f4175",
+        "size_bytes": 649
+      },
+      "cwasm_digest": "7251cd84e429be27a90565448bbea19b701bc02f27810b5fffb57f7f70282c86",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "xp-provenance-pair",
+      "lanes": "cpp20->c17",
+      "mutation": {
+        "construction_presentation": "cpp20-produced -> c17 lane",
+        "defect": "legacy core names",
+        "expected": {
+          "class": "legacy_export",
+          "no_guest_entry": true,
+          "no_instantiation": true,
+          "stage": "core_abi_inspect"
+        },
+        "loader_must_not_use_lane_labels": true
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "legacy_export",
+        "error_preview": "legacy core exports present: memory,step,cabi_realloc",
+        "error_sha256": "adee002a409cae41b5731e5eb792e6cb7896a2bdaad2d87615f10442339b854f",
+        "legacy_w2_shape": false,
+        "name": "core_abi_inspect",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "41770d11ed7adcba5d7e4cfb5fbcca7d9eadd99a0ffa42fe5fbee23195dde8ac",
+      "case_id": "XP03",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/xp03/xp03.component.wasm",
+        "sha256": "eff3a9cbaa3694046b4dafdcfea110fe3d65dbd346abc458fa62527a6da82809",
+        "size_bytes": 757
+      },
+      "cwasm_digest": "106d198eafea8548aaa1b5c887b61701a4623603383894149fc6e3a65980779f",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "xp-provenance-pair",
+      "lanes": "c17->cpp20",
+      "mutation": {
+        "construction_presentation": "c17-produced -> cpp20 lane",
+        "defect": "unexpected extra core export",
+        "expected": {
+          "class": "unknown_export",
+          "no_guest_entry": true,
+          "no_instantiation": true,
+          "stage": "core_abi_inspect"
+        },
+        "loader_must_not_use_lane_labels": true
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "unknown_export",
+        "error_preview": "unknown target core exports present: w6_unexpected_extra_core",
+        "error_sha256": "4415c1195795387296ebc4dd59f1db07c512ad6a67b89d30b42979286c43182a",
+        "legacy_w2_shape": false,
+        "name": "core_abi_inspect",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "3728102c97be08bf05dd77b0442eb69f0d663f0a7679f367b4e8df37af663b34",
+      "case_id": "XP04",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/xp04/xp04.component.wasm",
+        "sha256": "eff3a9cbaa3694046b4dafdcfea110fe3d65dbd346abc458fa62527a6da82809",
+        "size_bytes": 757
+      },
+      "cwasm_digest": "106d198eafea8548aaa1b5c887b61701a4623603383894149fc6e3a65980779f",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "xp-provenance-pair",
+      "lanes": "cpp20->c17",
+      "mutation": {
+        "construction_presentation": "cpp20-produced -> c17 lane",
+        "defect": "unexpected extra core export",
+        "expected": {
+          "class": "unknown_export",
+          "no_guest_entry": true,
+          "no_instantiation": true,
+          "stage": "core_abi_inspect"
+        },
+        "loader_must_not_use_lane_labels": true
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "unknown_export",
+        "error_preview": "unknown target core exports present: w6_unexpected_extra_core",
+        "error_sha256": "4415c1195795387296ebc4dd59f1db07c512ad6a67b89d30b42979286c43182a",
+        "legacy_w2_shape": false,
+        "name": "core_abi_inspect",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "55fdde6d0fda19ba4fd3e8616d5d8cab11d79dfd1d1dea060d32f1513644465e",
+      "case_id": "XP05",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/xp05/xp05.component.wasm",
+        "sha256": "c6b5c270f696997b0e4d884efddccf76c610cc5aacbefcabf9512e7a8b32f853",
+        "size_bytes": 722
+      },
+      "cwasm_digest": "367845a7bf5b488cd5494cf13feb4b9241deaf142dde0c72206fa0b86edc6d07",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "xp-provenance-pair",
+      "lanes": "c17->cpp20",
+      "mutation": {
+        "construction_presentation": "c17-produced -> cpp20 lane",
+        "defect": "ok type `list<u32>`",
+        "expected": {
+          "class": "result_ok_type",
+          "no_guest_entry": true,
+          "no_instantiation": true,
+          "stage": "component_surface_validate"
+        },
+        "loader_must_not_use_lane_labels": true
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "result_ok_type",
+        "error_preview": "result ok type mismatch",
+        "error_sha256": "b5ad919bd755a48a3739feb45db6107871f0ddfd141c0c989bc9675b05e88375",
+        "legacy_w2_shape": false,
+        "name": "component_surface_validate",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "d0f4cfceaf604d94ca01779d438e0b4623b9efeeb1d483d3bd4081ca7f5ec56d",
+      "case_id": "XP06",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/xp06/xp06.component.wasm",
+        "sha256": "c6b5c270f696997b0e4d884efddccf76c610cc5aacbefcabf9512e7a8b32f853",
+        "size_bytes": 722
+      },
+      "cwasm_digest": "367845a7bf5b488cd5494cf13feb4b9241deaf142dde0c72206fa0b86edc6d07",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "xp-provenance-pair",
+      "lanes": "cpp20->c17",
+      "mutation": {
+        "construction_presentation": "cpp20-produced -> c17 lane",
+        "defect": "ok type `list<u32>`",
+        "expected": {
+          "class": "result_ok_type",
+          "no_guest_entry": true,
+          "no_instantiation": true,
+          "stage": "component_surface_validate"
+        },
+        "loader_must_not_use_lane_labels": true
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": "result_ok_type",
+        "error_preview": "result ok type mismatch",
+        "error_sha256": "b5ad919bd755a48a3739feb45db6107871f0ddfd141c0c989bc9675b05e88375",
+        "legacy_w2_shape": false,
+        "name": "component_surface_validate",
+        "observed_abi_sha256": null,
+        "outcome": "rejected"
+      },
+      "role": "negative"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "5017750cc0442882ffb1905fff6202494ed80c07c10a5b66c924548f688f01f4",
+      "case_id": "XP07",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/xp07/xp07.component.wasm",
+        "sha256": "835e0ba56f99bdad8009fd1d8de82aeefcc2a015ef7c6385ea551c8cc564cd29",
+        "size_bytes": 1539
+      },
+      "cwasm_digest": "15834ac2022a0aa2ac44a648186ec8169a2bd06ea9c2707df64fb5d26b6b531d",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "xp-provenance-pair",
+      "lanes": "c17->cpp20",
+      "mutation": {
+        "construction_presentation": "valid c17 -> cpp20 lane",
+        "defect": "no ABI defect",
+        "expected": {
+          "outcome": "abi_load_accepts",
+          "stage": "step_export_bind"
+        },
+        "presentation_lane_credit": false
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": null,
+        "name": "descriptor_check",
+        "observed_abi_sha256": null,
+        "outcome": "accepted"
+      },
+      "role": "positive"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "a07e8c6fe2292c65e745a6a517f85c2b6f4a39804cade0f0fe60a2acb39cc90f",
+      "case_id": "XP08",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/xp08/xp08.component.wasm",
+        "sha256": "dc8f6016a93709229cd9bd7465ffc8a7ab25a91825f123773f654a583bbed71b",
+        "size_bytes": 1828
+      },
+      "cwasm_digest": "bd0d2b7a2b3fda13e72908593ad617116cb16556d2f030fb221c832a87479277",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "xp-provenance-pair",
+      "lanes": "cpp20->c17",
+      "mutation": {
+        "construction_presentation": "valid cpp20 -> c17 lane",
+        "defect": "no ABI defect",
+        "expected": {
+          "outcome": "abi_load_accepts",
+          "stage": "step_export_bind"
+        },
+        "presentation_lane_credit": false
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": null,
+        "name": "descriptor_check",
+        "observed_abi_sha256": null,
+        "outcome": "accepted"
+      },
+      "role": "positive"
+    },
+    {
+      "artifact_digest_lane_c_recipe": "21e6f76c650d347bd021d6d9a018f21ff360acaa2c0efe417d0f30ae600694dd",
+      "case_id": "W6-SEM-01",
+      "component": {
+        "path": "v26/w6/abi_negatives/artifacts/sem01/w6-sem-01.component.wasm",
+        "sha256": "153a74d2d1c2900220542b07d22a7f622c1db8c455de6fb427f23407ab914dba",
+        "size_bytes": 1492
+      },
+      "cwasm_digest": "2d0f2160ea33a78b19feacad7cc6dc5e05107c6cf6b2fbcb6134478cf736c689",
+      "cwasm_status": "compiled",
+      "descriptor_canonical_sha256": "5fc17ce34497dcce62e7de8a4623c0160c9b9e8382036cca61ab8917a672ae0b",
+      "kind": "semantic-negative-control",
+      "lanes": "mutant->neutral",
+      "mutation": {
+        "case_id": "W6-SEM-01",
+        "deliberate_mutation": "byte+2 modulo 256 while statistics remain correct",
+        "exercise_corpus_case_ids": [
+          "C04"
+        ],
+        "pass_criteria": [
+          "identity_verify accepts",
+          "ABI validation accepts",
+          "guest call is allowed",
+          "oracle comparator reports exact bytes mismatch"
+        ],
+        "required_abi": "exactly conform to expected ABI"
+      },
+      "probe_exit_code": 0,
+      "probe_stage": {
+        "class": null,
+        "name": "descriptor_check",
+        "observed_abi_sha256": null,
+        "outcome": "accepted"
+      },
+      "role": "control"
+    }
+  ],
+  "authoritative_gate": false,
+  "authoritative_inputs": {
+    "expected_abi_file_sha256": "b43b74ab46200ca20d043c5e240ed101f66bb2bb8fd64adca7cbef0c7fbf59f2",
+    "plan_sha256": "fe19b2225b69d3bf24a323fe8caccbe1276aad2bad8a9267a7efdc6d13c1836c",
+    "registry_sha256": "9822761ac970a5b6f1d853d6659cfe8ce62cf7deada9b829929a1211e403a06e"
+  },
+  "commit_or_push_performed": false,
+  "dependency_install_or_upgrade": false,
+  "files_written_summary": [
+    "v26/w6/oracle/oracle.py",
+    "v26/w6/corpus/gen_corpus.py",
+    "v26/w6/corpus/manifest.json",
+    "v26/w6/corpus/inputs/*.bin",
+    "v26/w6/corpus/expected/*.bin",
+    "v26/w6/abi_negatives/gen_negatives.py",
+    "v26/w6/abi_negatives/probe_host.py",
+    "v26/w6/abi_negatives/verify_determinism.py",
+    "v26/w6/abi_negatives/artifacts/**",
+    "v26/w6/abi_negatives/probes/**",
+    "v26/w6/abi_negatives/LANE_C_REPORT.json"
+  ],
+  "gate_or_run_checks_executed": false,
+  "key_probe_results": {
+    "baseline-wat-control-inspect": {
+      "class": null,
+      "name": "descriptor_check",
+      "observed_abi_sha256": null,
+      "outcome": "accepted"
+    },
+    "v01-hg-probe": {
+      "class": "missing_step_export",
+      "error_preview": "export STEP is missing",
+      "error_sha256": "d5dca3e634268cdc27055fca9f84c357a91a4968804bb043fd663076fe04f0c0",
+      "legacy_w2_shape": false,
+      "name": "component_surface_validate",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v01-inspect": {
+      "class": "missing_step_export",
+      "error_preview": "export step is missing",
+      "error_sha256": "25d05110f242d637fc24d5c54d889b9af21e8ff297ce6c20c1c1e4b873d896ca",
+      "legacy_w2_shape": false,
+      "name": "component_surface_validate",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v02-inspect": {
+      "class": "unknown_export",
+      "error_preview": "unknown component export step2",
+      "error_sha256": "d68cafe23cf753badbbd6c6649b2eb925cb92354891b30c6f2c07ece63412785",
+      "legacy_w2_shape": false,
+      "name": "component_surface_validate",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v03-inspect": {
+      "class": "param_name",
+      "error_preview": "param 0: actual=data expected=input",
+      "error_sha256": "993131656afc3264f514c570fe2ae587c45b971ae48c8d84757511878bf1abf3",
+      "legacy_w2_shape": false,
+      "name": "component_surface_validate",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v04-inspect": {
+      "class": "param_type",
+      "error_preview": "param 0 type mismatch",
+      "error_sha256": "9cd174c99977adb63a53cabd7322592ef8587c6692ec45e212e32001a6cfef2b",
+      "legacy_w2_shape": false,
+      "name": "component_surface_validate",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v05-hg-probe": {
+      "class": "param_count",
+      "error_preview": "actual=1 expected=2",
+      "error_sha256": "459c01710f188c1706b06dbc05baf5161554b94e194c29595fb61aea636df10b",
+      "legacy_w2_shape": false,
+      "name": "component_surface_validate",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v05-inspect": {
+      "class": "core_export_kind_or_type_mismatch",
+      "error_preview": "function export cm32p2||step signature actual=(i32,i32,i32)->(i32) expected=(i32,i32)->(i32)",
+      "error_sha256": "fecdfec557ed76e74d40e6ac4a1e7d6308a195f6ab902b713e3ad1ac4cf8a5b5",
+      "legacy_w2_shape": false,
+      "name": "core_abi_inspect",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v06-inspect": {
+      "class": "result_ok_type",
+      "error_preview": "result ok type mismatch",
+      "error_sha256": "b5ad919bd755a48a3739feb45db6107871f0ddfd141c0c989bc9675b05e88375",
+      "legacy_w2_shape": false,
+      "name": "component_surface_validate",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v07-inspect": {
+      "class": "result_err_type",
+      "error_preview": "result err type mismatch",
+      "error_sha256": "54bbc65254a54b9c4303aebd76b6cbc857ddb096017fbbf76565952fdea70826",
+      "legacy_w2_shape": false,
+      "name": "component_surface_validate",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v08-inspect": {
+      "class": "result_ok_type",
+      "error_preview": "result ok type mismatch",
+      "error_sha256": "b5ad919bd755a48a3739feb45db6107871f0ddfd141c0c989bc9675b05e88375",
+      "legacy_w2_shape": false,
+      "name": "component_surface_validate",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v09-inspect": {
+      "class": "result_err_type",
+      "error_preview": "result err type mismatch",
+      "error_sha256": "54bbc65254a54b9c4303aebd76b6cbc857ddb096017fbbf76565952fdea70826",
+      "legacy_w2_shape": false,
+      "name": "component_surface_validate",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v10-inspect": {
+      "class": "result_shape",
+      "error_preview": "result is not a result<T,E> shape",
+      "error_sha256": "f61479b755e62ec9f6229880e137d9c948220d6010f4f30674d298e4c566fb3a",
+      "legacy_w2_shape": true,
+      "name": "component_surface_validate",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v11-hg-probe": {
+      "class": "step_async",
+      "error_preview": "actual_async=false expected_async=true; async is outside the W6 runtime feature set",
+      "error_sha256": "4311fad408de5650114cb3c0552adc2cad6d9ba953313543aa8e9a1162c58d10",
+      "legacy_w2_shape": false,
+      "name": "component_byte_parse",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v11-inspect": {
+      "class": "step_async",
+      "error_preview": "actual_async=true expected_async=false; async is outside the W6 runtime feature set",
+      "error_sha256": "18d0208a1a68e203550b6eb42917009368df9b0b1b2af59012b21502f5e81617",
+      "legacy_w2_shape": false,
+      "name": "component_byte_parse",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v12-inspect": {
+      "class": "nonzero_imports",
+      "error_preview": "component has 1 imports",
+      "error_sha256": "e9e914c2007ba2fe88b4545d9f424a0c77013fb18ece651625b2b26f0a336dfe",
+      "legacy_w2_shape": false,
+      "name": "component_surface_validate",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v13-hg-probe": {
+      "class": "abi_version_mismatch",
+      "error_preview": "descriptor abi_version=w6-pgagent-fiber-step-result-v1 expected=w2-pgagent-fiber-step-v1",
+      "error_sha256": "eb3051f15b0e93903128b939aca1f5b842c8fc8eae9e7ea847f1b0f888b3b91e",
+      "legacy_w2_shape": false,
+      "name": "descriptor_check",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v13-inspect": {
+      "class": "abi_version_mismatch",
+      "error_preview": "descriptor abi_version=w2-pgagent-fiber-step-v1 expected=w6-pgagent-fiber-step-result-v1",
+      "error_sha256": "1647e75c3f379efa2c1866a0e8f8cbafa739685d49b72a91064a4e692d4f9408",
+      "legacy_w2_shape": false,
+      "name": "descriptor_check",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "v14-inspect": {
+      "class": "not_a_component",
+      "error_preview": "input does not have a WebAssembly component header",
+      "error_sha256": "388109a23e43f1ac02364e713f3efb69f64e8151cb859d7e61c8fa9bc1bc88de",
+      "legacy_w2_shape": false,
+      "name": "component_byte_parse",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "w6-sem-01-inspect": {
+      "class": null,
+      "name": "descriptor_check",
+      "observed_abi_sha256": null,
+      "outcome": "accepted"
+    },
+    "xp01-inspect": {
+      "class": "legacy_export",
+      "error_preview": "legacy core exports present: memory,step,cabi_realloc",
+      "error_sha256": "adee002a409cae41b5731e5eb792e6cb7896a2bdaad2d87615f10442339b854f",
+      "legacy_w2_shape": false,
+      "name": "core_abi_inspect",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "xp02-inspect": {
+      "class": "legacy_export",
+      "error_preview": "legacy core exports present: memory,step,cabi_realloc",
+      "error_sha256": "adee002a409cae41b5731e5eb792e6cb7896a2bdaad2d87615f10442339b854f",
+      "legacy_w2_shape": false,
+      "name": "core_abi_inspect",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "xp03-inspect": {
+      "class": "unknown_export",
+      "error_preview": "unknown target core exports present: w6_unexpected_extra_core",
+      "error_sha256": "4415c1195795387296ebc4dd59f1db07c512ad6a67b89d30b42979286c43182a",
+      "legacy_w2_shape": false,
+      "name": "core_abi_inspect",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "xp04-inspect": {
+      "class": "unknown_export",
+      "error_preview": "unknown target core exports present: w6_unexpected_extra_core",
+      "error_sha256": "4415c1195795387296ebc4dd59f1db07c512ad6a67b89d30b42979286c43182a",
+      "legacy_w2_shape": false,
+      "name": "core_abi_inspect",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "xp05-inspect": {
+      "class": "result_ok_type",
+      "error_preview": "result ok type mismatch",
+      "error_sha256": "b5ad919bd755a48a3739feb45db6107871f0ddfd141c0c989bc9675b05e88375",
+      "legacy_w2_shape": false,
+      "name": "component_surface_validate",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "xp06-inspect": {
+      "class": "result_ok_type",
+      "error_preview": "result ok type mismatch",
+      "error_sha256": "b5ad919bd755a48a3739feb45db6107871f0ddfd141c0c989bc9675b05e88375",
+      "legacy_w2_shape": false,
+      "name": "component_surface_validate",
+      "observed_abi_sha256": null,
+      "outcome": "rejected"
+    },
+    "xp07-inspect": {
+      "class": null,
+      "name": "descriptor_check",
+      "observed_abi_sha256": null,
+      "outcome": "accepted"
+    },
+    "xp08-inspect": {
+      "class": null,
+      "name": "descriptor_check",
+      "observed_abi_sha256": null,
+      "outcome": "accepted"
+    }
+  },
+  "lane_d_interface_assumptions": [
+    "lane_c_recipe_source_digest values in mutation-manifest.json are deterministic recipe-coordinate digests for review/probe use; Lane D must rederive canonical source/artifact identities with its frozen deriver.",
+    "V11 G->H was constructible, so W6-MISS-01 is not triggered. V11 cwasm_digest is null because the valid async component is malformed for the frozen non-async wasmtime precompile feature set and is rejected parser-level before decode/precompile; the narrow probe used explicit raw mode only for this parser-stage negative.",
+    "XP pairs were separately compiled through recorded c17/cpp20 recipes. Some minimal negative bodies compile to byte-identical components across the pair; provenance/source digests still differ and probes depend only on byte/core/component ABI shape, never lane labels.",
+    "Baseline WAT control is ABI-valid but not a language positive."
+  ],
+  "network_used": false,
+  "preauthorized_missing_triggered": [],
+  "production_readiness_claimed": false,
+  "required_missing": [],
+  "schema_version": "w6-lane-c-report-v1",
+  "scope": "spike-only Lane C narrow verification; not authoritative gate evidence",
+  "semantic_conflicts_open": [],
+  "semantic_negative": {
+    "abi_inspect": "accepted at descriptor_check",
+    "call": "accepted at guest_call, kind ok",
+    "case_id": "W6-SEM-01",
+    "corpus_case": "C04",
+    "frontend": "c17/clang",
+    "interpretation": "ABI-valid, correct stats/header, deliberate +2 transform mismatches oracle at first output-transform byte 16",
+    "observed_output_hex": "43313700010000000300000003000000636465",
+    "observed_output_sha256": "a2306343ccb1ba54a471ef813821d602fbfdf25ad2c42eb3bb62c169aac3451f",
+    "observed_stats": {
+      "lines": 1,
+      "max": 3,
+      "total": 3
+    },
+    "oracle_exact_byte_comparison": {
+      "comparison": "mismatch",
+      "expected_length_bytes": 19,
+      "expected_sha256": "3308b1de5fc9822504ed1ac3f522703b19d5ba4e6218f757791853f43b241183",
+      "first_mismatch_offset": 16,
+      "observed_length_bytes": 19,
+      "observed_sha256": "a2306343ccb1ba54a471ef813821d602fbfdf25ad2c42eb3bb62c169aac3451f",
+      "schema_version": "w6-oracle-comparison-v1"
+    }
+  },
+  "static_not_applicable": [
+    {
+      "allowed_state": "not-applicable",
+      "cell": "V02 H→G",
+      "cell_id": "W6-ABI-V02-HG",
+      "id": "W6-NA-V02-HG",
+      "rationale": "baseline artifact has no extra component export; mutating only host expectation cannot manufacture an actual unknown export"
+    },
+    {
+      "allowed_state": "not-applicable",
+      "cell": "V12 H→G",
+      "cell_id": "W6-ABI-V12-HG",
+      "id": "W6-NA-V12-HG",
+      "rationale": "baseline artifact has zero imports; mutating only host expectation cannot manufacture an actual nonzero import"
+    },
+    {
+      "allowed_state": "not-applicable",
+      "cell": "V14 H→G",
+      "cell_id": "W6-ABI-V14-HG",
+      "id": "W6-NA-V14-HG",
+      "rationale": "a non-component input has no valid host expectation counterpart to mutate"
+    }
+  ],
+  "verification_commands": [
+    {
+      "check_count": 12,
+      "checks_passed": 12,
+      "command": "uv run --frozen python v26/w6/oracle/oracle.py self-test --registry v26/w6/registry.json",
+      "exit_code": 0,
+      "output": {
+        "path": "/Users/wxl/Projects/pg-agent/v26/w6/oracle/selftest-verify.out.json",
+        "sha256": "139e6e735e651daa7450bc88c531b05aa09f712b0967efb011b202ddee2af668",
+        "size_bytes": 2460
+      },
+      "result": "pass"
+    },
+    {
+      "command": "uv run --frozen python v26/w6/corpus/gen_corpus.py --force",
+      "exit_code": 0,
+      "output": {
+        "path": "/Users/wxl/Projects/pg-agent/v26/w6/corpus/generate-verify.out.json",
+        "sha256": "8a9345bcf8cd1e3b0ed79b3443e2d7a47781b17cc04353b9c06457e98fa23b9f",
+        "size_bytes": 2441
+      },
+      "registry_digest_verification": {
+        "all_cases_match_frozen_registry": true,
+        "conflicts": []
+      },
+      "result": "pass"
+    },
+    {
+      "case_count": 19,
+      "command": "uv run --frozen python v26/w6/corpus/gen_corpus.py --check",
+      "exit_code": 0,
+      "mismatches": [],
+      "output": {
+        "path": "/Users/wxl/Projects/pg-agent/v26/w6/corpus/check-verify.out.json",
+        "sha256": "b900cf980ed7729e0adba54d2540dc3964d5369a66dc169f85ae9fd8eee3b395",
+        "size_bytes": 292
+      },
+      "registry_digest_verification": {
+        "all_cases_match_frozen_registry": true,
+        "conflicts": []
+      },
+      "result": "pass",
+      "unexpected_files": []
+    },
+    {
+      "command": "uv run --frozen python v26/w6/abi_negatives/gen_negatives.py --out v26/w6/abi_negatives/artifacts --summary-json v26/w6/abi_negatives/generation.out.json",
+      "command_records": 123,
+      "entries": 24,
+      "exit_code": 0,
+      "manifest": {
+        "path": "/Users/wxl/Projects/pg-agent/v26/w6/abi_negatives/artifacts/mutation-manifest.json",
+        "sha256": "d7af66a8b7396454e9bd8d113c99331287c8da716b5b831047eccc172c7eea15",
+        "size_bytes": 115205
+      }
+    },
+    {
+      "byte_deterministic": true,
+      "changed_or_added_or_removed_count": 0,
+      "command": "uv run --frozen python v26/w6/abi_negatives/verify_determinism.py",
+      "exit_code": 0,
+      "file_count": 241,
+      "output": {
+        "path": "/Users/wxl/Projects/pg-agent/v26/w6/abi_negatives/determinism-report.json",
+        "sha256": "fe6eb09463c850d24af251ca7c9b5103936faad5b0a2ed82cdc5ce7d4ea24879",
+        "size_bytes": 11818
+      }
+    },
+    {
+      "all_probe_exit_codes_zero": true,
+      "command": "uv run --frozen python v26/w6/abi_negatives/probe_host.py",
+      "exit_code": 0,
+      "output": {
+        "path": "/Users/wxl/Projects/pg-agent/v26/w6/abi_negatives/probes/probe-summary.json",
+        "sha256": "93aac14afde8e0beef28221ce29894b874a23521488c9fe5733f6b3a2588abd4",
+        "size_bytes": 32750
+      },
+      "probe_count": 29
+    }
+  ],
+  "write_boundary_compliance": {
+    "historical_evidence_preserved": [
+      "v26/w6/abi_negatives/LANE_C_CONFLICT_REPORT.json",
+      "v26/w6/abi_negatives/.probe/**"
+    ],
+    "protected_paths_written": [],
+    "writes_claimed_only_under": [
+      "v26/w6/oracle/**",
+      "v26/w6/corpus/**",
+      "v26/w6/abi_negatives/**"
+    ]
+  }
+}

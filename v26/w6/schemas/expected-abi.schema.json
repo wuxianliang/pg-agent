@@ -1,0 +1,184 @@
+{
+  "$id": "urn:pgagent:v26:w6:schema:expected-abi",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "abi_version": {
+      "const": "w6-pgagent-fiber-step-result-v1"
+    },
+    "contract_wit_path": {
+      "const": "v26/contracts/wit/fiber.wit"
+    },
+    "core_exports": {
+      "additionalProperties": false,
+      "properties": {
+        "functions": {
+          "enum": [
+            [
+              {
+                "name": "cm32p2||step",
+                "params": [
+                  "i32",
+                  "i32"
+                ],
+                "results": [
+                  "i32"
+                ]
+              },
+              {
+                "name": "cm32p2_realloc",
+                "params": [
+                  "i32",
+                  "i32",
+                  "i32",
+                  "i32"
+                ],
+                "results": [
+                  "i32"
+                ]
+              },
+              {
+                "name": "cm32p2||step_post",
+                "params": [
+                  "i32"
+                ],
+                "results": []
+              },
+              {
+                "name": "cm32p2_initialize",
+                "params": [],
+                "results": []
+              }
+            ]
+          ],
+          "type": "array"
+        },
+        "legacy_names": {
+          "enum": [
+            [
+              "memory",
+              "cabi_realloc",
+              "step"
+            ]
+          ],
+          "type": "array"
+        },
+        "memory": {
+          "enum": [
+            [
+              {
+                "name": "cm32p2_memory"
+              }
+            ]
+          ],
+          "type": "array"
+        }
+      },
+      "required": [
+        "memory",
+        "functions",
+        "legacy_names"
+      ],
+      "type": "object"
+    },
+    "exports": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "async": {
+            "const": false
+          },
+          "kind": {
+            "const": "component-func"
+          },
+          "name": {
+            "const": "step"
+          },
+          "params": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "const": "input"
+                },
+                "type": {
+                  "const": "list<u8>"
+                }
+              },
+              "required": [
+                "name",
+                "type"
+              ],
+              "type": "object"
+            },
+            "maxItems": 1,
+            "minItems": 1,
+            "type": "array"
+          },
+          "results": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "result<list<u8>,string>"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            },
+            "maxItems": 1,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "async",
+          "params",
+          "results"
+        ],
+        "type": "object"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "imports": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "package": {
+      "const": "pgagent:fiber@0.1.0"
+    },
+    "profile": {
+      "const": "standard32/cm32p2"
+    },
+    "schema_version": {
+      "const": "w6-expected-abi-v1"
+    },
+    "string_encoding": {
+      "const": "utf8"
+    },
+    "world": {
+      "const": "fiber"
+    }
+  },
+  "required": [
+    "schema_version",
+    "package",
+    "world",
+    "abi_version",
+    "profile",
+    "string_encoding",
+    "imports",
+    "exports",
+    "core_exports",
+    "contract_wit_path"
+  ],
+  "title": "v26 W6 expected pgagent:fiber ABI",
+  "type": "object",
+  "x-w6-schema-version": "w6-expected-abi-v1"
+}

@@ -1,0 +1,82 @@
+{
+  "allow_host_expectation_mutation": false,
+  "allow_test_only_raw_decode": true,
+  "entries": [
+    {
+      "case_id": "SMOKE-C17-INSPECT",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "SMOKE-XP07-BIND",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp07/xp07.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp07/xp07.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "XP07",
+      "input_path": "v26/w6/corpus/inputs/C00.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "SMOKE-XP08-BIND",
+      "component_path": "v26/w6/abi_negatives/artifacts/xp08/xp08.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/xp08/xp08.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "XP08",
+      "input_path": "v26/w6/corpus/inputs/C00.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "SMOKE-V10-GH",
+      "component_path": "v26/w6/abi_negatives/artifacts/v10/v10.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/v10/v10.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V10",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "SMOKE-V11-RAW",
+      "component_path": "v26/w6/abi_negatives/artifacts/v11/v11.component.wasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "fixture_id": "V11",
+      "mode": "raw"
+    },
+    {
+      "allow_host_expectation_mutation": true,
+      "case_id": "SMOKE-V13-HG",
+      "component_path": "v26/w6/abi_negatives/artifacts/baseline/baseline.component.wasm",
+      "cwasm_path": "v26/w6/abi_negatives/artifacts/baseline/baseline-wat-control.cwasm",
+      "descriptor_path": "v26/w6/abi_negatives/artifacts/descriptors/expected-abi.copy.json",
+      "expected_abi_path": "v26/w6/harness/generated/expected-abi/v13-hg.expected-abi.json",
+      "fixture_id": "baseline-wat-control",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "SMOKE-CORPUS-C01-c17",
+      "component_path": "v26/w6/artifacts/positive/c17/c17.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/c17-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "c17-positive",
+      "input_path": "v26/w6/corpus/inputs/C01.bin",
+      "mode": "cwasm"
+    },
+    {
+      "case_id": "SMOKE-CORPUS-C01-cpp20",
+      "component_path": "v26/w6/artifacts/positive/cpp20/cpp20.component.wasm",
+      "cwasm_path": "v26/w6/harness/cwasm/cpp20-positive.cwasm",
+      "descriptor_path": "v26/w6/abi/expected_abi.json",
+      "fixture_id": "cpp20-positive",
+      "input_path": "v26/w6/corpus/inputs/C01.bin",
+      "mode": "cwasm"
+    }
+  ],
+  "expected_abi_path": "v26/w6/abi/expected_abi.json",
+  "identities_path": "v26/w6/fixtures/identities.json",
+  "lane_d_notes": {
+    "narrow_smoke_only": true,
+    "not_primary_matrix": true
+  },
+  "schema_version": "w6-host-matrix-job-v1"
+}

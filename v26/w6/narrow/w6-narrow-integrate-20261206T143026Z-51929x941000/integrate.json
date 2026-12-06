@@ -1,0 +1,26 @@
+{
+  "authoritative_gate": false,
+  "boundary_text": "narrow validation only; no summary/handoff and no production approval",
+  "checks": [],
+  "facts": {
+    "identity_records": 26,
+    "matrix_entries": 72,
+    "no_evidence_written": true,
+    "no_handoff_written": true,
+    "preauthorized_missing_emission": [
+      "W6-MISS-02"
+    ],
+    "registry_cells": 61,
+    "schemas_validated": [
+      "identities",
+      "registry",
+      "runtime-manifest",
+      "summary"
+    ],
+    "summary_fails_closed": true
+  },
+  "layer": "integrate",
+  "result": "pass",
+  "run_id": "w6-narrow-integrate-20261206T143026Z-51929x941000",
+  "schema_version": "w6-narrow-layer-v1"
+}

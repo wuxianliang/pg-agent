@@ -1,0 +1,1 @@
+{"case_id":"W6-SEM-01","deliberate_mutation":{"correct_increment_mod_256":1,"dimension":"transform_increment","mutant_increment_mod_256":2,"statistics_rule":"unchanged correct lines/total/max"},"not_language_credit":true,"selected_frontend":{"driver":"clang","lang":"c17","marker_hex":"43313700"}}

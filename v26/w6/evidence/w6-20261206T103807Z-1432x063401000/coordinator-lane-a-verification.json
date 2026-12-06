@@ -1,0 +1,61 @@
+{
+  "artifact_digests": {
+    "build_manifest_sha256": "e02db041729ec19efb18304ee944f3fe9c619ba06dc950adda12a9754ebea913",
+    "c17_component_sha256": "835e0ba56f99bdad8009fd1d8de82aeefcc2a015ef7c6385ea551c8cc564cd29",
+    "cpp20_component_sha256": "dc8f6016a93709229cd9bd7465ffc8a7ab25a91825f123773f654a583bbed71b"
+  },
+  "attempt_kind": "coordinator_lane_a_spot_check_not_gate",
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本记录只证明协调者对 Lane A 窄交付的抽查，不是 lane narrow test、不是 authoritative gate、不写 summary/handoff、不声明 RESULT PASS。",
+  "coordinator_spot_checks": [
+    {
+      "check": "final component and manifest SHA-256 matched lane report",
+      "result": "pass"
+    },
+    {
+      "check": "wasm-tools validate c17.component.wasm",
+      "result": "exit 0"
+    },
+    {
+      "check": "wasm-tools validate cpp20.component.wasm",
+      "result": "exit 0"
+    },
+    {
+      "check": "core import count zero and exact cm32p2 export inventory in retained audit",
+      "result": "pass"
+    },
+    {
+      "check": "source spot-check matched deterministic body semantics and independent C17/C++20 implementations",
+      "result": "pass"
+    },
+    {
+      "check": "no network/install/allow-undefined/W5 reference in build manifest scan",
+      "result": "pass"
+    }
+  ],
+  "lane": "A frontend/build",
+  "lane_reported_commands": [
+    {
+      "command": "export PATH=\"/opt/homebrew/bin:$PATH\" && python3 v26/w6/build/build_components.py",
+      "reported_exit": 0
+    },
+    {
+      "command": "wasm-tools validate <each core/embedded/component wasm>",
+      "reported_exit": 0
+    },
+    {
+      "command": "wasm-tools print/component wit <positive components>",
+      "reported_exit": 0
+    }
+  ],
+  "lane_run_id": "E742D77A-F636-4C12-BE1E-ED8A3823EEC2",
+  "lane_session_id": "1F9F7B49-9CC0-488E-8F34-B5B2A9B5F931",
+  "observed_unresolved": [
+    "cwasm_double_compile required missing until Lane B/compiler exists",
+    "P4 toolchain independence remains W6-MISS-09 bounded gap"
+  ],
+  "result": "pass_lane_spot_check_only_not_gate",
+  "run_id": "w6-20261206T103807Z-1432x063401000",
+  "schema_version": "w6-coordinator-lane-verification-v1",
+  "verified_at_utc": "2026-12-06T10:38:07.063471Z"
+}

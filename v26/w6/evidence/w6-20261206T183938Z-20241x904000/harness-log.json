@@ -1,0 +1,617 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "commands": [
+    {
+      "argv": [
+        "<abs-path>",
+        "--version"
+      ],
+      "cwd": ".",
+      "duration_ms": 7.089,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "uv 0.11.26 (Homebrew 2026-06-30 aarch64-apple-darwin)\n",
+      "stdout_sha256": "678d67605121f8f4007061cffab33f7c0173fc58c609826fb756201c254538f0"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "--version"
+      ],
+      "cwd": ".",
+      "duration_ms": 34.469,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "Homebrew clang version 23.1.6\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: <abs-path>\nConfiguration file: <abs-path>\n",
+      "stdout_sha256": "cd9e912f44f4fe82369875bbc0038668caa6f717296aa0926b1c36220f78da48"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "--version"
+      ],
+      "cwd": ".",
+      "duration_ms": 26.143,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "Homebrew clang version 23.1.6\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: <abs-path>\nConfiguration file: <abs-path>\n",
+      "stdout_sha256": "cd9e912f44f4fe82369875bbc0038668caa6f717296aa0926b1c36220f78da48"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "--version"
+      ],
+      "cwd": ".",
+      "duration_ms": 20.167,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "Homebrew LLD 23.1.6\n",
+      "stdout_sha256": "294191f51a5b04d94bc27f9c506b6d1f8b7460a14062eda50d90046b464bb6aa"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "--version"
+      ],
+      "cwd": ".",
+      "duration_ms": 3.236,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "wasm-tools 1.263.0\n",
+      "stdout_sha256": "75dc7bcbd963a4894bc58bb69c5be97bbe8cf951370806acc7792504cc00ccd8"
+    },
+    {
+      "argv": [
+        "rustup",
+        "target",
+        "list",
+        "--installed",
+        "--toolchain",
+        "1.96.0"
+      ],
+      "cwd": ".",
+      "duration_ms": 17.59,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "aarch64-apple-darwin\n",
+      "stdout_sha256": "19afaf54e1c73ed8d742a22e5ad23c0fc9875c0697df22365652435250dd2496"
+    },
+    {
+      "argv": [
+        "swift",
+        "--version"
+      ],
+      "cwd": ".",
+      "duration_ms": 94.66,
+      "exit_code": 0,
+      "stderr_preview": "swift-driver version: 1.148.6 ",
+      "stderr_sha256": "542ca724f46d8a3dffb85c3cd4b6e0d2fdf6c1bd4c484e6978dd9ed2f22cd639",
+      "stdout_preview": "Apple Swift version 6.3.2 (swiftlang-6.3.2.1.108 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0\n",
+      "stdout_sha256": "6b37a5114255f9ddfe79851091ba00d07a78e827a9a9ae69fe925bac4d03d36f"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "run",
+        "--frozen",
+        "python",
+        "v26/w6/oracle/oracle.py",
+        "self-test"
+      ],
+      "cwd": ".",
+      "duration_ms": 54.941,
+      "exit_code": 0,
+      "stderr_preview": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\nwarning: The `native-tls` setting is deprecated and will be removed in a future release. Use `system-certs` instead.\n",
+      "stderr_sha256": "b5c3bd63fd5c49867c098ff94b0af7131abbbe176aa6f03f59a6f3fc958247e2",
+      "stdout_preview": "{\n  \"checks\": [\n    {\n      \"detail\": {\n        \"error_string\": \"empty input\",\n        \"kind\": \"err\"\n      },\n      \"name\": \"empty exact error\",\n      \"pass\": true\n    },\n    {\n      \"detail\": {\n        \"lines\": 1,\n        \"max\": 0,\n        \"total\": 0\n      },\n      \"name\": \"single newline final-empty rule\",\n      \"pass\": true\n    },\n    {\n      \"detail\": {\n        \"lines\": 2,\n        \"max\": 0,\n        \"total\": 0\n      },\n      \"name\": \"double newline internal empty segment counts\",\n      \"pass\": true\n    },\n    {\n      \"detail\": {\n        \"lines\": 5,\n        \"max\": 1,\n        \"total\": 2\n      },\n      \"name\": \"line-splitting edge case\",\n      \"pass\": true\n    },\n    {\n      \"detail\": {\n        \"lines\": 3,\n        \"max\": 6,\n        \"total\": 13\n      },\n      \"name\": \"byte-length UTF-8 stat",
+      "stdout_sha256": "e2a7ae21e81ad12a8eb045b06f6aeba28a5024df6d7ffa98a20fa1b28d22df3b"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "run",
+        "--frozen",
+        "python",
+        "v26/w6/corpus/gen_corpus.py",
+        "--check"
+      ],
+      "cwd": ".",
+      "duration_ms": 256.313,
+      "exit_code": 0,
+      "stderr_preview": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\nwarning: The `native-tls` setting is deprecated and will be removed in a future release. Use `system-certs` instead.\n",
+      "stderr_sha256": "b5c3bd63fd5c49867c098ff94b0af7131abbbe176aa6f03f59a6f3fc958247e2",
+      "stdout_preview": "{\n  \"case_count\": 19,\n  \"mismatches\": [],\n  \"out\": \"<repo><abs-path>\",\n  \"registry_digest_verification\": {\n    \"all_cases_match_frozen_registry\": true,\n    \"conflicts\": []\n  },\n  \"result\": \"pass\",\n  \"schema_version\": \"w6-corpus-check-v1\",\n  \"unexpected_files\": []\n}\n",
+      "stdout_sha256": "b900cf980ed7729e0adba54d2540dc3964d5369a66dc169f85ae9fd8eee3b395"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "run",
+        "--frozen",
+        "python",
+        "v26/w6/abi_negatives/verify_determinism.py"
+      ],
+      "cwd": ".",
+      "duration_ms": 1278.608,
+      "exit_code": 0,
+      "stderr_preview": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\nwarning: The `native-tls` setting is deprecated and will be removed in a future release. Use `system-certs` instead.\n",
+      "stderr_sha256": "b5c3bd63fd5c49867c098ff94b0af7131abbbe176aa6f03f59a6f3fc958247e2",
+      "stdout_preview": "{\n  \"byte_deterministic\": true,\n  \"changed_or_added_or_removed_count\": 0,\n  \"file_count_after\": 241,\n  \"file_count_before\": 241,\n  \"generator_invocation_exit_code\": 0\n}\n",
+      "stdout_sha256": "ba248787db3e198363999758f4447af50f9c8e6d0d2cbd04f8a0bb33c4d4591a"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "v26.w6.harness.identity_driver",
+        "verify"
+      ],
+      "cwd": ".",
+      "duration_ms": 66.183,
+      "exit_code": 0,
+      "stderr_preview": "warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.\nwarning: The `native-tls` setting is deprecated and will be removed in a future release. Use `system-certs` instead.\n",
+      "stderr_sha256": "b5c3bd63fd5c49867c098ff94b0af7131abbbe176aa6f03f59a6f3fc958247e2",
+      "stdout_preview": "{\"adjudication_sha256\":\"7c7f6b2b3b6ae51596caa87495e6276d1c71745abe93eae7b3afb21335ba174c\",\"plan_sha256\":\"40bb2b8e2b55e3084caf28315edba31eeeff7d0a0420eaeb32f9c2c235e3ff71\",\"records\":[{\"artifact_digest\":\"7d3b9b9a6163daa512a86e6f1d12361c17e8c83ece913d26b2e391d27894e66c\",\"fixture_id\":\"c17-positive\",\"verified\":true},{\"artifact_digest\":\"2c964a42c98c40088938fd8e9fecaea915384b10e21b4bbb102995184eb2ccfb\",\"fixture_id\":\"cpp20-positive\",\"verified\":true},{\"artifact_digest\":\"f24a86e6356e326d465ade5dff24944172876320faad14db087f3d8c357ec0e0\",\"fixture_id\":\"baseline-wat-control\",\"verified\":true},{\"artifact_digest\":\"7baa07fafc4b81badb5fbb940ac8c5a9145541f201c393f00915c5ce33cdc340\",\"fixture_id\":\"V01\",\"verified\":true},{\"artifact_digest\":\"6a671f0d0097241fef9981cc57cf21281ca3e6cdb4c38443deb5f35c0ebcb8a9\",\"fixtur",
+      "stdout_sha256": "8fe392f0dc9cd5fa81d7908ea2d9dc02a6c283f3d41427e5420ca9049a9b7d18"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "validate",
+        "<repo><abs-path>"
+      ],
+      "cwd": ".",
+      "duration_ms": 3.946,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "<abs-path>",
+        "validate",
+        "<repo><abs-path>"
+      ],
+      "cwd": ".",
+      "duration_ms": 3.602,
+      "exit_code": 0,
+      "stderr_preview": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_preview": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--offline"
+      ],
+      "cwd": "v26/w6/host",
+      "duration_ms": 759.844,
+      "exit_code": 0,
+      "stderr_preview": "    Finished `test` profile [optimized + debuginfo] target(s) in 0.19s\n     Running unittests src/lib.rs (target/debug/deps/w6_host-99dd57131e11229a)\n     Running unittests src/bin/w6_cwasm_compile.rs (target/debug/deps/w6_cwasm_compile-9fb123342c208829)\n     Running unittests src/bin/w6_host.rs (target/debug/deps/w6_host-0dd9b6186efc34ec)\n     Running tests/w6_host_tests.rs (target/debug/deps/w6_host_tests-f05f09b1531011d6)\n   Doc-tests w6_host\n",
+      "stderr_sha256": "4de3c8c739458fe2f28f5157e740f40f66ea89a5811e956997a3cc735b9f8c68",
+      "stdout_preview": "\nrunning 1 test\ntest abi::tests::closed_ty_parser_handles_result_and_lists ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 29 tests\ntest core_wasm_header_is_not_a_component ... ok\ntest expected_abi_parse_is_fail_closed_for_schema_and_required_shape ... ok\ntest core_abi_first_failure_classes_are_exact ... ok\ntest canonical_reference_names_are_enforced_before_decode ... ok\ntest implicit_utf8_is_accepted_and_explicit_required_options_are_enforced ... ok\ntest cwasm_binding_mismatch_is_structured_before_deseri",
+      "stdout_sha256": "948abea82e3a1c4f3a9fe8697780e37298b8590afb439904c2e2053052feb76d"
+    },
+    {
+      "argv": [
+        "v26/w6/host/target/debug/w6_host",
+        "matrix",
+        "--job",
+        "v26/w6/harness/generated/w6-primary-matrix-job.json"
+      ],
+      "exit_code": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "be10930d0be6620c2442fb5526105ada66eddab7e89407abae7f666ea7cbda92"
+    }
+  ],
+  "facts": {
+    "accounting": {
+      "case_state_keys": 56,
+      "comparator_cell_states": {
+        "W6-ABI-V01-GH": "pass",
+        "W6-ABI-V01-HG": "pass",
+        "W6-ABI-V02-GH": "pass",
+        "W6-ABI-V02-HG": "not-applicable",
+        "W6-ABI-V03-GH": "pass",
+        "W6-ABI-V03-HG": "pass",
+        "W6-ABI-V04-GH": "pass",
+        "W6-ABI-V04-HG": "pass",
+        "W6-ABI-V05-GH": "pass",
+        "W6-ABI-V05-HG": "pass",
+        "W6-ABI-V06-GH": "pass",
+        "W6-ABI-V06-HG": "pass",
+        "W6-ABI-V07-GH": "pass",
+        "W6-ABI-V07-HG": "pass",
+        "W6-ABI-V08-GH": "pass",
+        "W6-ABI-V08-HG": "pass",
+        "W6-ABI-V09-GH": "pass",
+        "W6-ABI-V09-HG": "pass",
+        "W6-ABI-V10-GH": "pass",
+        "W6-ABI-V10-HG": "pass",
+        "W6-ABI-V11-GH": "pass",
+        "W6-ABI-V11-HG": "pass",
+        "W6-ABI-V12-GH": "pass",
+        "W6-ABI-V12-HG": "not-applicable",
+        "W6-ABI-V13-GH": "pass",
+        "W6-ABI-V13-HG": "pass",
+        "W6-ABI-V14-GH": "pass",
+        "W6-ABI-V14-HG": "not-applicable",
+        "W6-ABI-XP01": "pass",
+        "W6-ABI-XP02": "pass",
+        "W6-ABI-XP03": "pass",
+        "W6-ABI-XP04": "pass",
+        "W6-ABI-XP05": "pass",
+        "W6-ABI-XP06": "pass",
+        "W6-ABI-XP07": "pass",
+        "W6-ABI-XP08": "pass",
+        "W6-CORPUS-C00": "pass",
+        "W6-CORPUS-C01": "pass",
+        "W6-CORPUS-C02": "pass",
+        "W6-CORPUS-C03": "pass",
+        "W6-CORPUS-C04": "pass",
+        "W6-CORPUS-C05": "pass",
+        "W6-CORPUS-C06": "pass",
+        "W6-CORPUS-C07": "pass",
+        "W6-CORPUS-C08": "pass",
+        "W6-CORPUS-C09": "pass",
+        "W6-CORPUS-C10": "pass",
+        "W6-CORPUS-C11": "pass",
+        "W6-CORPUS-C12": "pass",
+        "W6-CORPUS-C13": "pass",
+        "W6-CORPUS-C14": "pass",
+        "W6-CORPUS-C15": "pass",
+        "W6-CORPUS-C16a": "pass",
+        "W6-CORPUS-C16b": "pass",
+        "W6-CORPUS-C17": "pass",
+        "W6-CTL-SAME-LANG": "pass",
+        "W6-CTL-WAT": "pass",
+        "W6-SEM-01": "pass",
+        "fuel_calibration": "pass",
+        "runtime_config_exact_match": "pass",
+        "same_engine_primary": "pass"
+      },
+      "comparator_cells": 61,
+      "control_global_cell_states": {
+        "W6-CTL-SAME-LANG": "pass",
+        "W6-CTL-WAT": "pass",
+        "fuel_calibration": "pass",
+        "runtime_config_exact_match": "pass",
+        "same_engine_primary": "pass"
+      },
+      "control_global_without_evidence": [
+        "W6-CTL-SAME-LANG",
+        "W6-CTL-WAT",
+        "same_engine_primary",
+        "runtime_config_exact_match",
+        "fuel_calibration"
+      ],
+      "per_case_evidence_records": 75
+    },
+    "build": {
+      "c17_component_sha256": "707b3ea6037e7e4593694dd7820cc259c35bc76687dfa9663c23df7f980357a0",
+      "cpp20_component_sha256": "840acbe607782b2a0bd6ff47dfc507ad59625c517723573df8737c1d529b06e4",
+      "cwasm_digest_note": "cwasm validated by Lane D host identities; not supplied by Lane A",
+      "reproducible": true,
+      "xbuild_controls": true
+    },
+    "case_states": {
+      "W6-ABI-V01-GH": "pass",
+      "W6-ABI-V01-HG": "pass",
+      "W6-ABI-V02-GH": "pass",
+      "W6-ABI-V02-HG": "not-applicable",
+      "W6-ABI-V03-GH": "pass",
+      "W6-ABI-V03-HG": "pass",
+      "W6-ABI-V04-GH": "pass",
+      "W6-ABI-V04-HG": "pass",
+      "W6-ABI-V05-GH": "pass",
+      "W6-ABI-V05-HG": "pass",
+      "W6-ABI-V06-GH": "pass",
+      "W6-ABI-V06-HG": "pass",
+      "W6-ABI-V07-GH": "pass",
+      "W6-ABI-V07-HG": "pass",
+      "W6-ABI-V08-GH": "pass",
+      "W6-ABI-V08-HG": "pass",
+      "W6-ABI-V09-GH": "pass",
+      "W6-ABI-V09-HG": "pass",
+      "W6-ABI-V10-GH": "pass",
+      "W6-ABI-V10-HG": "pass",
+      "W6-ABI-V11-GH": "pass",
+      "W6-ABI-V11-HG": "pass",
+      "W6-ABI-V12-GH": "pass",
+      "W6-ABI-V12-HG": "not-applicable",
+      "W6-ABI-V13-GH": "pass",
+      "W6-ABI-V13-HG": "pass",
+      "W6-ABI-V14-GH": "pass",
+      "W6-ABI-V14-HG": "not-applicable",
+      "W6-ABI-XP01": "pass",
+      "W6-ABI-XP02": "pass",
+      "W6-ABI-XP03": "pass",
+      "W6-ABI-XP04": "pass",
+      "W6-ABI-XP05": "pass",
+      "W6-ABI-XP06": "pass",
+      "W6-ABI-XP07": "pass",
+      "W6-ABI-XP08": "pass",
+      "W6-CORPUS-C00": "pass",
+      "W6-CORPUS-C01": "pass",
+      "W6-CORPUS-C02": "pass",
+      "W6-CORPUS-C03": "pass",
+      "W6-CORPUS-C04": "pass",
+      "W6-CORPUS-C05": "pass",
+      "W6-CORPUS-C06": "pass",
+      "W6-CORPUS-C07": "pass",
+      "W6-CORPUS-C08": "pass",
+      "W6-CORPUS-C09": "pass",
+      "W6-CORPUS-C10": "pass",
+      "W6-CORPUS-C11": "pass",
+      "W6-CORPUS-C12": "pass",
+      "W6-CORPUS-C13": "pass",
+      "W6-CORPUS-C14": "pass",
+      "W6-CORPUS-C15": "pass",
+      "W6-CORPUS-C16a": "pass",
+      "W6-CORPUS-C16b": "pass",
+      "W6-CORPUS-C17": "pass",
+      "W6-SEM-01": "pass"
+    },
+    "comparator_cell_states": {
+      "W6-ABI-V01-GH": "pass",
+      "W6-ABI-V01-HG": "pass",
+      "W6-ABI-V02-GH": "pass",
+      "W6-ABI-V02-HG": "not-applicable",
+      "W6-ABI-V03-GH": "pass",
+      "W6-ABI-V03-HG": "pass",
+      "W6-ABI-V04-GH": "pass",
+      "W6-ABI-V04-HG": "pass",
+      "W6-ABI-V05-GH": "pass",
+      "W6-ABI-V05-HG": "pass",
+      "W6-ABI-V06-GH": "pass",
+      "W6-ABI-V06-HG": "pass",
+      "W6-ABI-V07-GH": "pass",
+      "W6-ABI-V07-HG": "pass",
+      "W6-ABI-V08-GH": "pass",
+      "W6-ABI-V08-HG": "pass",
+      "W6-ABI-V09-GH": "pass",
+      "W6-ABI-V09-HG": "pass",
+      "W6-ABI-V10-GH": "pass",
+      "W6-ABI-V10-HG": "pass",
+      "W6-ABI-V11-GH": "pass",
+      "W6-ABI-V11-HG": "pass",
+      "W6-ABI-V12-GH": "pass",
+      "W6-ABI-V12-HG": "not-applicable",
+      "W6-ABI-V13-GH": "pass",
+      "W6-ABI-V13-HG": "pass",
+      "W6-ABI-V14-GH": "pass",
+      "W6-ABI-V14-HG": "not-applicable",
+      "W6-ABI-XP01": "pass",
+      "W6-ABI-XP02": "pass",
+      "W6-ABI-XP03": "pass",
+      "W6-ABI-XP04": "pass",
+      "W6-ABI-XP05": "pass",
+      "W6-ABI-XP06": "pass",
+      "W6-ABI-XP07": "pass",
+      "W6-ABI-XP08": "pass",
+      "W6-CORPUS-C00": "pass",
+      "W6-CORPUS-C01": "pass",
+      "W6-CORPUS-C02": "pass",
+      "W6-CORPUS-C03": "pass",
+      "W6-CORPUS-C04": "pass",
+      "W6-CORPUS-C05": "pass",
+      "W6-CORPUS-C06": "pass",
+      "W6-CORPUS-C07": "pass",
+      "W6-CORPUS-C08": "pass",
+      "W6-CORPUS-C09": "pass",
+      "W6-CORPUS-C10": "pass",
+      "W6-CORPUS-C11": "pass",
+      "W6-CORPUS-C12": "pass",
+      "W6-CORPUS-C13": "pass",
+      "W6-CORPUS-C14": "pass",
+      "W6-CORPUS-C15": "pass",
+      "W6-CORPUS-C16a": "pass",
+      "W6-CORPUS-C16b": "pass",
+      "W6-CORPUS-C17": "pass",
+      "W6-CTL-SAME-LANG": "pass",
+      "W6-CTL-WAT": "pass",
+      "W6-SEM-01": "pass",
+      "fuel_calibration": "pass",
+      "runtime_config_exact_match": "pass",
+      "same_engine_primary": "pass"
+    },
+    "host_unit": "cargo test --offline exit 0",
+    "matrix": {
+      "cell_count": 61,
+      "engine": {
+        "compiler_options_digest": "1cec474d128cb3eaa5e4449a6a0e7b19670c437497ce05f14211a72824ccfafe",
+        "config_source_sha256": "068bd476ff9759c51bd8d9c7e4214497c86c90b33530e2ca3b5d1d105c6b8922",
+        "engine_fingerprint": "989d402830ddd74e8c17193d57855f34f939a0c60b6aad068baecf787578a194",
+        "engine_id": "w6eng-p20408-bmachmono4439a9a2179",
+        "engine_new_count": 1,
+        "pid": 20408,
+        "same_engine_group": "primary-1",
+        "start_token": "machmono4439a9a2179",
+        "wasmtime": "44.0.0"
+      },
+      "entry_count": 72
+    },
+    "oracle": {
+      "corpus_cases": 19,
+      "identity_records": 26,
+      "oracle_independent_of_guest_output": true,
+      "registry_cells": 61
+    },
+    "preflight": {
+      "contract_wit_sha256": "0f55c429b71be2b291f09014099b7757164970ed7a231f2d1e9dd75427cdf304",
+      "network_or_install_performed": false,
+      "offline_environment": {
+        "CARGO_NET_OFFLINE": "true",
+        "RUSTUP_AUTO_INSTALL": "0",
+        "UV_OFFLINE": "1",
+        "UV_PYTHON_DOWNLOADS": "never"
+      },
+      "parser_cache": "wasmparser-0.246.2 component API present",
+      "plan_sha256": "40bb2b8e2b55e3084caf28315edba31eeeff7d0a0420eaeb32f9c2c235e3ff71",
+      "registry_sha256": "3d5625ae93c87ab975a56f82b78144e48369e37b5c1bbfdaed5dcb63a385b334",
+      "runtime_features": {
+        "cargo_dependency_shape": {
+          "default_features": false,
+          "features": [
+            "runtime",
+            "cranelift",
+            "component-model"
+          ],
+          "note": "build-feature context only; SIMD availability is not inferred from these Cargo features"
+        },
+        "config_debug_sha256": "771d3431ba6ca2a9d25b251996aaa1a8e4486be196df1db51592d19936d3afb4",
+        "config_source_sha256": "068bd476ff9759c51bd8d9c7e4214497c86c90b33530e2ca3b5d1d105c6b8922",
+        "cranelift_selected_isa": {
+          "reason": "wasmtime 44 public Rust API does not expose the resolved Cranelift ISA or inferred CPU feature vector; no value is fabricated",
+          "status": "not_measured"
+        },
+        "evidence_boundary": "current wasmtime 44 shared Config on the current host/OS/CPU only; not a portable SIMD compatibility claim",
+        "host": {
+          "arch": "aarch64",
+          "arm_adv_simd": 1,
+          "cpu_brand": "Apple M2",
+          "neon": 1,
+          "os": "macos"
+        },
+        "resolved_features": {
+          "evidence_source": "wasmtime::Config Debug projection after applying the shared W2 runtime_config; wasmtime 44 does not expose a public resolved-feature getter",
+          "wasm_floats": true,
+          "wasm_relaxed_simd": true,
+          "wasm_simd": true
+        },
+        "schema_version": "w6-host-runtime-feature-evidence-v1",
+        "shared_config_overrides": {
+          "explicit_relaxed_simd_call_present": false,
+          "explicit_wasm_simd_call_present": false,
+          "meaning": "false means the shared W2 config neither enables nor disables SIMD; the observed values are wasmtime 44 defaults"
+        },
+        "wasmtime": "44.0.0"
+      },
+      "rust_wasm32_absent": true,
+      "simd_artifacts": {
+        "c17": {
+          "component_sha256": "707b3ea6037e7e4593694dd7820cc259c35bc76687dfa9663c23df7f980357a0",
+          "contains_float_operations": false,
+          "fixed_simd_operator_count": 7,
+          "fixed_simd_operators": [
+            "V128Load",
+            "V128Const",
+            "I8x16Add",
+            "V128Store",
+            "I8x16Eq",
+            "I8x16Bitmask"
+          ],
+          "float_operator_count": 0,
+          "float_operators": [],
+          "global_count": 0,
+          "global_types": [],
+          "memory_count": 1,
+          "memory_types": [
+            "MemoryType { memory64: false, shared: false, initial: 258, maximum: None, page_size_log2: None }"
+          ],
+          "operator_count": 819,
+          "relaxed_simd_operator_count": 0,
+          "relaxed_simd_operators": [],
+          "requires_fixed_simd128": true,
+          "requires_relaxed_simd": false,
+          "schema_version": "w6-host-artifact-instruction-evidence-v1",
+          "table_count": 1,
+          "table_types": [
+            "Table { ty: TableType { element_type: funcref, table64: false, initial: 1, maximum: Some(1), shared: false }, init: RefNull }"
+          ],
+          "target_core_sha256": "36370416c83315f8f26c24eebd06bb1bdee8218117ac5733cd876a95b342b5a8",
+          "target_inline_module": 0
+        },
+        "cpp20": {
+          "component_sha256": "840acbe607782b2a0bd6ff47dfc507ad59625c517723573df8737c1d529b06e4",
+          "contains_float_operations": false,
+          "fixed_simd_operator_count": 7,
+          "fixed_simd_operators": [
+            "V128Load",
+            "V128Const",
+            "I8x16Add",
+            "V128Store",
+            "I8x16Eq",
+            "I8x16Bitmask"
+          ],
+          "float_operator_count": 0,
+          "float_operators": [],
+          "global_count": 0,
+          "global_types": [],
+          "memory_count": 1,
+          "memory_types": [
+            "MemoryType { memory64: false, shared: false, initial: 258, maximum: None, page_size_log2: None }"
+          ],
+          "operator_count": 816,
+          "relaxed_simd_operator_count": 0,
+          "relaxed_simd_operators": [],
+          "requires_fixed_simd128": true,
+          "requires_relaxed_simd": false,
+          "schema_version": "w6-host-artifact-instruction-evidence-v1",
+          "table_count": 1,
+          "table_types": [
+            "Table { ty: TableType { element_type: funcref, table64: false, initial: 1, maximum: Some(1), shared: false }, init: RefNull }"
+          ],
+          "target_core_sha256": "8155f7f19c89f5261e39a7d027b3509f0f17859e6f5c61602525c1d270533e82",
+          "target_inline_module": 0
+        }
+      },
+      "simd_qualification": {
+        "cranelift_selected_isa": "not_measured",
+        "current_host_only": true,
+        "scalar_differential_covered_by_cargo_tests": true,
+        "simd_disabled_rejection_covered_by_cargo_tests": true
+      },
+      "swift_not_evaluated_as_available": true,
+      "swift_oss_compiler_absent": true,
+      "tools": {
+        "clang": {
+          "exit": 0,
+          "version_preview": "Homebrew clang version 23.1.6\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: <abs-path>\nConfiguration file: <abs-path>\n"
+        },
+        "clang++": {
+          "exit": 0,
+          "version_preview": "Homebrew clang version 23.1.6\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: <abs-path>\nConfiguration file: <abs-path>\n"
+        },
+        "rust-targets": {
+          "exit": 0,
+          "version_preview": "aarch64-apple-darwin\n"
+        },
+        "swift": {
+          "exit": 0,
+          "version_preview": "Apple Swift version 6.3.2 (swiftlang-6.3.2.1.108 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0\n"
+        },
+        "uv": {
+          "exit": 0,
+          "version_preview": "uv 0.11.26 (Homebrew 2026-06-30 aarch64-apple-darwin)\n"
+        },
+        "wasm-ld": {
+          "exit": 0,
+          "version_preview": "Homebrew LLD 23.1.6\n"
+        },
+        "wasm-tools": {
+          "exit": 0,
+          "version_preview": "wasm-tools 1.263.0\n"
+        }
+      },
+      "uv_lock_is_not_modified_by_this_runner": true
+    },
+    "summary_result": "pass_green_spike_only"
+  },
+  "run_id": "w6-20261206T183938Z-20241x904000",
+  "schema_version": "w6-harness-log-v1"
+}
