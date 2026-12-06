@@ -1,0 +1,117 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-02k-first-seal-scan-defer-and-seal 对应的命题与断言：active intent variant writes defer and consumes nothing；clean variant seals then may consume first inverse在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（first RetirementTx with active intent variant and clean variant）、明确 fault/crash window（无显式 fault/crash window；普通事务或读面路径）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为已核对为空。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-02k-first-seal-scan-defer-and-seal",
+  "evidence": {
+    "defer_receipt": [
+      "w5spike:defer-seal:F02k:Eactive_intent:1",
+      null
+    ],
+    "episode_state_guard": [
+      {
+        "defer_receipt": "w5spike:defer-seal:F02k:Eactive_intent:1",
+        "episode_state_guard": {
+          "inverse_intake_sealed": false,
+          "lifecycle_state": "Unloading"
+        },
+        "outcome": "DEFER_UNTIL_SEALED",
+        "scan_rows": {
+          "active_acquire_count": 1,
+          "active_compensation_count": 0,
+          "blocking_acquire_ids": [
+            "active-seal:1"
+          ],
+          "blocking_compensation_ids": []
+        },
+        "seal_write": false,
+        "variant": "active_intent"
+      },
+      {
+        "defer_receipt": null,
+        "episode_state_guard": null,
+        "outcome": "INVERSE_CONSUMED",
+        "scan_rows": {
+          "active_acquire_count": 0,
+          "active_compensation_count": 0,
+          "blocking_acquire_ids": [],
+          "blocking_compensation_ids": []
+        },
+        "seal_write": true,
+        "variant": "clean"
+      }
+    ],
+    "scan_rows": [
+      {
+        "active_acquire_count": 1,
+        "active_compensation_count": 0,
+        "blocking_acquire_ids": [
+          "active-seal:1"
+        ],
+        "blocking_compensation_ids": []
+      },
+      {
+        "active_acquire_count": 0,
+        "active_compensation_count": 0,
+        "blocking_acquire_ids": [],
+        "blocking_compensation_ids": []
+      }
+    ],
+    "seal_write": [
+      false,
+      true
+    ]
+  },
+  "iterations_observed": 1,
+  "lane": "A",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "complete Lane A runtime observation",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "scenario": "W5-02k",
+    "variants": [
+      {
+        "defer_receipt": "w5spike:defer-seal:F02k:Eactive_intent:1",
+        "episode_state_guard": {
+          "inverse_intake_sealed": false,
+          "lifecycle_state": "Unloading"
+        },
+        "outcome": "DEFER_UNTIL_SEALED",
+        "scan_rows": {
+          "active_acquire_count": 1,
+          "active_compensation_count": 0,
+          "blocking_acquire_ids": [
+            "active-seal:1"
+          ],
+          "blocking_compensation_ids": []
+        },
+        "seal_write": false,
+        "variant": "active_intent"
+      },
+      {
+        "defer_receipt": null,
+        "episode_state_guard": null,
+        "outcome": "INVERSE_CONSUMED",
+        "scan_rows": {
+          "active_acquire_count": 0,
+          "active_compensation_count": 0,
+          "blocking_acquire_ids": [],
+          "blocking_compensation_ids": []
+        },
+        "seal_write": true,
+        "variant": "clean"
+      }
+    ]
+  },
+  "runner_origin": "v26.w5.lane_a.gate_runners",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": [
+    "active_intent",
+    "clean"
+  ]
+}

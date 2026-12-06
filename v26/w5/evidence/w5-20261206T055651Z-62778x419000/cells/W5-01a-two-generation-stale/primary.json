@@ -1,0 +1,924 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-01a-two-generation-stale 对应的命题与断言：owner/version/domain mismatch after locks；no compensation boundary；inverse_failed commits；C intact；suffix/close blocked在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（commit epA/epB/epC generations；seal/retire epA；attempt rA while owner is epC）、明确 fault/crash window（无显式 fault/crash window；普通事务或读面路径）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为已核对为空。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-01a-two-generation-stale",
+  "evidence": {
+    "boundary_opened": false,
+    "c_digest": "59f232885762b9c557d37a66ab2dd97f57e7340cdcb071edda53c39f64235cca",
+    "c_target_preservation": {
+      "current_c_row_unchanged": true,
+      "post_stale_attempt": {
+        "digest": "59f232885762b9c557d37a66ab2dd97f57e7340cdcb071edda53c39f64235cca",
+        "logical_digest": "4f7368c0ef37d21159d0f2b07e5ca48d1de03991cbd105a8ec8c2c1e7dd3ffbf",
+        "logical_rows": [
+          {
+            "owner_effect_id": "eC",
+            "owner_effect_version": "3",
+            "payload_state": "{\"case\": \"W5-01a-two-generation-stale\", \"generation\": \"C\"}",
+            "target_key": "KW5-01a-two-generation-stale-C",
+            "target_version": "7"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          {
+            "ctid": "(0,1)",
+            "owner_effect_id": "eC",
+            "owner_effect_version": "3",
+            "payload_state": "{\"case\": \"W5-01a-two-generation-stale\", \"generation\": \"C\"}",
+            "target_key": "KW5-01a-two-generation-stale-C",
+            "target_version": "7",
+            "xmax": "879",
+            "xmin": "875"
+          }
+        ],
+        "table": "effect_target"
+      },
+      "post_stale_to_post_suffix_comparison": {
+        "after_digest": "59f232885762b9c557d37a66ab2dd97f57e7340cdcb071edda53c39f64235cca",
+        "after_logical_digest": "4f7368c0ef37d21159d0f2b07e5ca48d1de03991cbd105a8ec8c2c1e7dd3ffbf",
+        "after_row_count": 1,
+        "before_digest": "59f232885762b9c557d37a66ab2dd97f57e7340cdcb071edda53c39f64235cca",
+        "before_logical_digest": "4f7368c0ef37d21159d0f2b07e5ca48d1de03991cbd105a8ec8c2c1e7dd3ffbf",
+        "before_row_count": 1,
+        "lock_only_system_column_delta": false,
+        "physical_unchanged": true,
+        "unchanged": true
+      },
+      "post_suffix_attempt": {
+        "digest": "59f232885762b9c557d37a66ab2dd97f57e7340cdcb071edda53c39f64235cca",
+        "logical_digest": "4f7368c0ef37d21159d0f2b07e5ca48d1de03991cbd105a8ec8c2c1e7dd3ffbf",
+        "logical_rows": [
+          {
+            "owner_effect_id": "eC",
+            "owner_effect_version": "3",
+            "payload_state": "{\"case\": \"W5-01a-two-generation-stale\", \"generation\": \"C\"}",
+            "target_key": "KW5-01a-two-generation-stale-C",
+            "target_version": "7"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          {
+            "ctid": "(0,1)",
+            "owner_effect_id": "eC",
+            "owner_effect_version": "3",
+            "payload_state": "{\"case\": \"W5-01a-two-generation-stale\", \"generation\": \"C\"}",
+            "target_key": "KW5-01a-two-generation-stale-C",
+            "target_version": "7",
+            "xmax": "879",
+            "xmin": "875"
+          }
+        ],
+        "table": "effect_target"
+      },
+      "pre_attempt": {
+        "digest": "7b45fd928178a178fd221f01e193b3a22861cc5da4699456036a8ede5f2eaef8",
+        "logical_digest": "4f7368c0ef37d21159d0f2b07e5ca48d1de03991cbd105a8ec8c2c1e7dd3ffbf",
+        "logical_rows": [
+          {
+            "owner_effect_id": "eC",
+            "owner_effect_version": "3",
+            "payload_state": "{\"case\": \"W5-01a-two-generation-stale\", \"generation\": \"C\"}",
+            "target_key": "KW5-01a-two-generation-stale-C",
+            "target_version": "7"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          {
+            "ctid": "(0,1)",
+            "owner_effect_id": "eC",
+            "owner_effect_version": "3",
+            "payload_state": "{\"case\": \"W5-01a-two-generation-stale\", \"generation\": \"C\"}",
+            "target_key": "KW5-01a-two-generation-stale-C",
+            "target_version": "7",
+            "xmax": "0",
+            "xmin": "875"
+          }
+        ],
+        "table": "effect_target"
+      },
+      "pre_to_post_stale_comparison": {
+        "after_digest": "59f232885762b9c557d37a66ab2dd97f57e7340cdcb071edda53c39f64235cca",
+        "after_logical_digest": "4f7368c0ef37d21159d0f2b07e5ca48d1de03991cbd105a8ec8c2c1e7dd3ffbf",
+        "after_row_count": 1,
+        "before_digest": "7b45fd928178a178fd221f01e193b3a22861cc5da4699456036a8ede5f2eaef8",
+        "before_logical_digest": "4f7368c0ef37d21159d0f2b07e5ca48d1de03991cbd105a8ec8c2c1e7dd3ffbf",
+        "before_row_count": 1,
+        "lock_only_system_column_delta": true,
+        "physical_unchanged": false,
+        "unchanged": true
+      }
+    },
+    "case_depth": 2,
+    "close_blocked": true,
+    "close_measurement": {
+      "blocking_reasons": [
+        "exact_inverse_prefix_incomplete",
+        "inverse_failed_present"
+      ],
+      "outcome": "CLOSE_BLOCKED"
+    },
+    "failure_row": {
+      "consumed_receipt_id": null,
+      "ctid": "(0,3)",
+      "descriptor_digest": "e70d678ad124084b721aa2a168bde7d73a571a25bcc9bb0e6694de93b4602d88",
+      "diagnostic": "{\"failure_kind\": \"owner_version_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"KW5-01a-two-generation-stale-C\", \"owner_match\": false, \"actual_owner_effect_id\": \"eC\", \"expected_owner_effect_id\": \"eOld\", \"actual_owner_effect_version\": 3, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"KW5-01a-two-generation-stale-C\"], \"valid\": true, \"digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\", \"canonical_text\": \"[\\\"KW5-01a-two-generation-stale-C\\\"]\"}, \"observed_domain_digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\"}",
+      "effect_id": "eOld",
+      "effect_version": "1",
+      "episode_id": "EW5-01a-two-generation-stale",
+      "failure_code": "owner_version_mismatch",
+      "fiber_id": "FW5-01a-two-generation-stale",
+      "input_hash": "678feeb07b5b8f0285a8365e41258ae84a115e445ca76cb047256df04f91577f",
+      "interpreter_invocations": "0",
+      "inverse_kind": "pg_native_restore",
+      "observed_domain_digest": "ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af",
+      "restore_state": "{\"KW5-01a-two-generation-stale-C\": {\"payload\": {\"generation\": \"pre-A\"}, \"target_version\": 0, \"owner_effect_id\": \"eA0\", \"owner_effect_version\": 1}}",
+      "seq": "2",
+      "settlement": null,
+      "status": "inverse_failed",
+      "target_keys": "[\"KW5-01a-two-generation-stale-C\"]",
+      "xmax": "879",
+      "xmin": "879"
+    },
+    "lock_order": [
+      "authority:w5-spike-cordis",
+      "episode:FW5-01a-two-generation-stale/EW5-01a-two-generation-stale",
+      "inverse_ledger:2",
+      "effect_target:KW5-01a-two-generation-stale-C"
+    ],
+    "owner_compare": {
+      "after_lock": true,
+      "ownership_ok": false,
+      "per_key_compare": [
+        {
+          "actual_owner_effect_id": "eC",
+          "actual_owner_effect_version": 3,
+          "expected_owner_effect_id": "eOld",
+          "expected_owner_effect_version": 1,
+          "found": true,
+          "owner_match": false,
+          "target_key": "KW5-01a-two-generation-stale-C"
+        }
+      ]
+    },
+    "positional_suffix_construction": {
+      "consumption_order": "seq DESC",
+      "positions": [
+        {
+          "position": 1,
+          "role": "failing stale inverse",
+          "seq": 2
+        },
+        {
+          "position": 2,
+          "role": "pending suffix inverse actually attempted",
+          "seq": 1
+        }
+      ]
+    },
+    "suffix_blocked": true,
+    "suffix_measurement": {
+      "after_state": {
+        "compensation_debt": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_debt"
+        },
+        "compensation_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_intent"
+        },
+        "compensation_local_projection": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_local_projection"
+        },
+        "compensation_peer_evidence": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_peer_evidence"
+        },
+        "effect_target": {
+          "digest": "726ffcf1f3868f1d1a2ffd4d3f0b4d60b67b4845449c94aabd0a404ea29062d6",
+          "logical_digest": "f1d5c0a6a5b844a45b97a72509a4a2a3cb6ce7a2e3d82a10f2b248cdcc5a1685",
+          "logical_rows": [
+            {
+              "owner_effect_id": "eC",
+              "owner_effect_version": "3",
+              "payload_state": "{\"case\": \"W5-01a-two-generation-stale\", \"generation\": \"C\"}",
+              "target_key": "KW5-01a-two-generation-stale-C",
+              "target_version": "7"
+            },
+            {
+              "owner_effect_id": "eSuffix",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"suffix-current\"}",
+              "target_key": "KW5-01a-two-generation-stale-S",
+              "target_version": "3"
+            }
+          ],
+          "row_count": 2,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "owner_effect_id": "eC",
+              "owner_effect_version": "3",
+              "payload_state": "{\"case\": \"W5-01a-two-generation-stale\", \"generation\": \"C\"}",
+              "target_key": "KW5-01a-two-generation-stale-C",
+              "target_version": "7",
+              "xmax": "879",
+              "xmin": "875"
+            },
+            {
+              "ctid": "(0,2)",
+              "owner_effect_id": "eSuffix",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"suffix-current\"}",
+              "target_key": "KW5-01a-two-generation-stale-S",
+              "target_version": "3",
+              "xmax": "0",
+              "xmin": "876"
+            }
+          ],
+          "table": "effect_target"
+        },
+        "inverse_ledger": {
+          "digest": "1a68b065ead76089da17240e8606d5763c95827fc8cac9237c5f539699410938",
+          "logical_digest": "2c9fd0bf8fbdad007ac16b399697a256be8972d571709c21b1aed169b409f8ca",
+          "logical_rows": [
+            {
+              "consumed_receipt_id": null,
+              "descriptor_digest": "9ee65f03f2b907d9dcec79ad83da8ef2675da0f72ca7536f3c86a30cf0129d52",
+              "diagnostic": "{}",
+              "effect_id": "eSuffix",
+              "effect_version": "1",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "failure_code": null,
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "input_hash": "1adb41e4a0d54bd12c865a159eba7c0ecabd6b8b8dc07b4885250c190eb8f86b",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "b34c215f136b33d362652efbc600f5cd75417d96ea32f400d0954bed21a6e223",
+              "restore_state": "{\"KW5-01a-two-generation-stale-S\": {\"payload\": {\"state\": \"suffix-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBefore\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": null,
+              "status": "pending",
+              "target_keys": "[\"KW5-01a-two-generation-stale-S\"]"
+            },
+            {
+              "consumed_receipt_id": null,
+              "descriptor_digest": "e70d678ad124084b721aa2a168bde7d73a571a25bcc9bb0e6694de93b4602d88",
+              "diagnostic": "{\"failure_kind\": \"owner_version_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"KW5-01a-two-generation-stale-C\", \"owner_match\": false, \"actual_owner_effect_id\": \"eC\", \"expected_owner_effect_id\": \"eOld\", \"actual_owner_effect_version\": 3, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"KW5-01a-two-generation-stale-C\"], \"valid\": true, \"digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\", \"canonical_text\": \"[\\\"KW5-01a-two-generation-stale-C\\\"]\"}, \"observed_domain_digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\"}",
+              "effect_id": "eOld",
+              "effect_version": "1",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "failure_code": "owner_version_mismatch",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "input_hash": "678feeb07b5b8f0285a8365e41258ae84a115e445ca76cb047256df04f91577f",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af",
+              "restore_state": "{\"KW5-01a-two-generation-stale-C\": {\"payload\": {\"generation\": \"pre-A\"}, \"target_version\": 0, \"owner_effect_id\": \"eA0\", \"owner_effect_version\": 1}}",
+              "seq": "2",
+              "settlement": null,
+              "status": "inverse_failed",
+              "target_keys": "[\"KW5-01a-two-generation-stale-C\"]"
+            }
+          ],
+          "row_count": 2,
+          "rows": [
+            {
+              "consumed_receipt_id": null,
+              "ctid": "(0,2)",
+              "descriptor_digest": "9ee65f03f2b907d9dcec79ad83da8ef2675da0f72ca7536f3c86a30cf0129d52",
+              "diagnostic": "{}",
+              "effect_id": "eSuffix",
+              "effect_version": "1",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "failure_code": null,
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "input_hash": "1adb41e4a0d54bd12c865a159eba7c0ecabd6b8b8dc07b4885250c190eb8f86b",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "b34c215f136b33d362652efbc600f5cd75417d96ea32f400d0954bed21a6e223",
+              "restore_state": "{\"KW5-01a-two-generation-stale-S\": {\"payload\": {\"state\": \"suffix-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBefore\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": null,
+              "status": "pending",
+              "target_keys": "[\"KW5-01a-two-generation-stale-S\"]",
+              "xmax": "880",
+              "xmin": "878"
+            },
+            {
+              "consumed_receipt_id": null,
+              "ctid": "(0,3)",
+              "descriptor_digest": "e70d678ad124084b721aa2a168bde7d73a571a25bcc9bb0e6694de93b4602d88",
+              "diagnostic": "{\"failure_kind\": \"owner_version_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"KW5-01a-two-generation-stale-C\", \"owner_match\": false, \"actual_owner_effect_id\": \"eC\", \"expected_owner_effect_id\": \"eOld\", \"actual_owner_effect_version\": 3, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"KW5-01a-two-generation-stale-C\"], \"valid\": true, \"digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\", \"canonical_text\": \"[\\\"KW5-01a-two-generation-stale-C\\\"]\"}, \"observed_domain_digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\"}",
+              "effect_id": "eOld",
+              "effect_version": "1",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "failure_code": "owner_version_mismatch",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "input_hash": "678feeb07b5b8f0285a8365e41258ae84a115e445ca76cb047256df04f91577f",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af",
+              "restore_state": "{\"KW5-01a-two-generation-stale-C\": {\"payload\": {\"generation\": \"pre-A\"}, \"target_version\": 0, \"owner_effect_id\": \"eA0\", \"owner_effect_version\": 1}}",
+              "seq": "2",
+              "settlement": null,
+              "status": "inverse_failed",
+              "target_keys": "[\"KW5-01a-two-generation-stale-C\"]",
+              "xmax": "879",
+              "xmin": "879"
+            }
+          ],
+          "table": "inverse_ledger"
+        },
+        "inverse_probe_event": {
+          "digest": "8393b3bc7c5d214cc1097fae582d92a72555eed263d8d59d027bd9b02674b8a6",
+          "logical_digest": "af238b6605942a9e059c7520bf82129100879f8b8429d47aa8a3b7bb9fbaa45f",
+          "logical_rows": [
+            {
+              "episode_id": "EW5-01a-two-generation-stale",
+              "event_kind": "owner_compare_after_lock",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": \"owner_version_mismatch\", \"ownership_ok\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"KW5-01a-two-generation-stale-C\", \"owner_match\": false, \"actual_owner_effect_id\": \"eC\", \"expected_owner_effect_id\": \"eOld\", \"actual_owner_effect_version\": 3, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"KW5-01a-two-generation-stale-C\"], \"valid\": true, \"digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\", \"canonical_text\": \"[\\\"KW5-01a-two-generation-stale-C\\\"]\"}, \"target_key_order\": [\"KW5-01a-two-generation-stale-C\"], \"observed_domain_digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\"}",
+              "probe_id": "1",
+              "txid": "879"
+            },
+            {
+              "episode_id": "EW5-01a-two-generation-stale",
+              "event_kind": "inverse_failed_committed",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": \"owner_version_mismatch\", \"boundary_opened\": false}",
+              "probe_id": "2",
+              "txid": "879"
+            }
+          ],
+          "row_count": 2,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "event_kind": "owner_compare_after_lock",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": \"owner_version_mismatch\", \"ownership_ok\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"KW5-01a-two-generation-stale-C\", \"owner_match\": false, \"actual_owner_effect_id\": \"eC\", \"expected_owner_effect_id\": \"eOld\", \"actual_owner_effect_version\": 3, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"KW5-01a-two-generation-stale-C\"], \"valid\": true, \"digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\", \"canonical_text\": \"[\\\"KW5-01a-two-generation-stale-C\\\"]\"}, \"target_key_order\": [\"KW5-01a-two-generation-stale-C\"], \"observed_domain_digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\"}",
+              "probe_id": "1",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            },
+            {
+              "ctid": "(0,2)",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "event_kind": "inverse_failed_committed",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": \"owner_version_mismatch\", \"boundary_opened\": false}",
+              "probe_id": "2",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            }
+          ],
+          "table": "inverse_probe_event"
+        },
+        "lifecycle_progress": {
+          "digest": "1c8c4898f9282ed33a3d368e153b934fae7b5d6a835d872e3794b70916bf50d4",
+          "logical_digest": "2509f7af2bf256b8f5d180e0796efdfc7e66b558f300b1dc2d1c8f4319c3b37f",
+          "logical_rows": [
+            {
+              "episode_id": "EW5-01a-two-generation-stale",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"owner_version_mismatch\"}",
+              "progress_index": "1",
+              "receipt_id": "w5spike:retire:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "result": "no-advance",
+              "step_key": "inverse:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "tx_kind": "RetirementTx",
+              "txid": "879"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"owner_version_mismatch\"}",
+              "progress_index": "1",
+              "receipt_id": "w5spike:retire:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "result": "no-advance",
+              "step_key": "inverse:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "tx_kind": "RetirementTx",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            }
+          ],
+          "table": "lifecycle_progress"
+        },
+        "receipt_journal": {
+          "digest": "bbf20468bcd758ecd693450ecd65545b42564ba471f7e6288329d1b39e2b13a7",
+          "logical_digest": "6dab7ed3ff983c8532d1ce6f4751b9a2ee01fd0d31d133497c6b5d965e26cf57",
+          "logical_rows": [
+            {
+              "diagnostic": "{\"failure_kind\": \"owner_version_mismatch\", \"boundary_opened\": false}",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "input_hash": "678feeb07b5b8f0285a8365e41258ae84a115e445ca76cb047256df04f91577f",
+              "receipt_id": "w5spike:retire:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "receipt_kind": "retirement",
+              "step_key": "inverse:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "txid": "879"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "diagnostic": "{\"failure_kind\": \"owner_version_mismatch\", \"boundary_opened\": false}",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "input_hash": "678feeb07b5b8f0285a8365e41258ae84a115e445ca76cb047256df04f91577f",
+              "receipt_id": "w5spike:retire:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "receipt_kind": "retirement",
+              "step_key": "inverse:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            }
+          ],
+          "table": "receipt_journal"
+        }
+      },
+      "attempted_seq": 1,
+      "before_state": {
+        "compensation_debt": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_debt"
+        },
+        "compensation_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_intent"
+        },
+        "compensation_local_projection": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_local_projection"
+        },
+        "compensation_peer_evidence": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_peer_evidence"
+        },
+        "effect_target": {
+          "digest": "726ffcf1f3868f1d1a2ffd4d3f0b4d60b67b4845449c94aabd0a404ea29062d6",
+          "logical_digest": "f1d5c0a6a5b844a45b97a72509a4a2a3cb6ce7a2e3d82a10f2b248cdcc5a1685",
+          "logical_rows": [
+            {
+              "owner_effect_id": "eC",
+              "owner_effect_version": "3",
+              "payload_state": "{\"case\": \"W5-01a-two-generation-stale\", \"generation\": \"C\"}",
+              "target_key": "KW5-01a-two-generation-stale-C",
+              "target_version": "7"
+            },
+            {
+              "owner_effect_id": "eSuffix",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"suffix-current\"}",
+              "target_key": "KW5-01a-two-generation-stale-S",
+              "target_version": "3"
+            }
+          ],
+          "row_count": 2,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "owner_effect_id": "eC",
+              "owner_effect_version": "3",
+              "payload_state": "{\"case\": \"W5-01a-two-generation-stale\", \"generation\": \"C\"}",
+              "target_key": "KW5-01a-two-generation-stale-C",
+              "target_version": "7",
+              "xmax": "879",
+              "xmin": "875"
+            },
+            {
+              "ctid": "(0,2)",
+              "owner_effect_id": "eSuffix",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"suffix-current\"}",
+              "target_key": "KW5-01a-two-generation-stale-S",
+              "target_version": "3",
+              "xmax": "0",
+              "xmin": "876"
+            }
+          ],
+          "table": "effect_target"
+        },
+        "inverse_ledger": {
+          "digest": "981a47b3ba7f1813a3e5ca28b69d0da81dd312de37c0a6d15c706072c47c8900",
+          "logical_digest": "2c9fd0bf8fbdad007ac16b399697a256be8972d571709c21b1aed169b409f8ca",
+          "logical_rows": [
+            {
+              "consumed_receipt_id": null,
+              "descriptor_digest": "9ee65f03f2b907d9dcec79ad83da8ef2675da0f72ca7536f3c86a30cf0129d52",
+              "diagnostic": "{}",
+              "effect_id": "eSuffix",
+              "effect_version": "1",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "failure_code": null,
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "input_hash": "1adb41e4a0d54bd12c865a159eba7c0ecabd6b8b8dc07b4885250c190eb8f86b",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "b34c215f136b33d362652efbc600f5cd75417d96ea32f400d0954bed21a6e223",
+              "restore_state": "{\"KW5-01a-two-generation-stale-S\": {\"payload\": {\"state\": \"suffix-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBefore\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": null,
+              "status": "pending",
+              "target_keys": "[\"KW5-01a-two-generation-stale-S\"]"
+            },
+            {
+              "consumed_receipt_id": null,
+              "descriptor_digest": "e70d678ad124084b721aa2a168bde7d73a571a25bcc9bb0e6694de93b4602d88",
+              "diagnostic": "{\"failure_kind\": \"owner_version_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"KW5-01a-two-generation-stale-C\", \"owner_match\": false, \"actual_owner_effect_id\": \"eC\", \"expected_owner_effect_id\": \"eOld\", \"actual_owner_effect_version\": 3, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"KW5-01a-two-generation-stale-C\"], \"valid\": true, \"digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\", \"canonical_text\": \"[\\\"KW5-01a-two-generation-stale-C\\\"]\"}, \"observed_domain_digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\"}",
+              "effect_id": "eOld",
+              "effect_version": "1",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "failure_code": "owner_version_mismatch",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "input_hash": "678feeb07b5b8f0285a8365e41258ae84a115e445ca76cb047256df04f91577f",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af",
+              "restore_state": "{\"KW5-01a-two-generation-stale-C\": {\"payload\": {\"generation\": \"pre-A\"}, \"target_version\": 0, \"owner_effect_id\": \"eA0\", \"owner_effect_version\": 1}}",
+              "seq": "2",
+              "settlement": null,
+              "status": "inverse_failed",
+              "target_keys": "[\"KW5-01a-two-generation-stale-C\"]"
+            }
+          ],
+          "row_count": 2,
+          "rows": [
+            {
+              "consumed_receipt_id": null,
+              "ctid": "(0,2)",
+              "descriptor_digest": "9ee65f03f2b907d9dcec79ad83da8ef2675da0f72ca7536f3c86a30cf0129d52",
+              "diagnostic": "{}",
+              "effect_id": "eSuffix",
+              "effect_version": "1",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "failure_code": null,
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "input_hash": "1adb41e4a0d54bd12c865a159eba7c0ecabd6b8b8dc07b4885250c190eb8f86b",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "b34c215f136b33d362652efbc600f5cd75417d96ea32f400d0954bed21a6e223",
+              "restore_state": "{\"KW5-01a-two-generation-stale-S\": {\"payload\": {\"state\": \"suffix-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBefore\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": null,
+              "status": "pending",
+              "target_keys": "[\"KW5-01a-two-generation-stale-S\"]",
+              "xmax": "0",
+              "xmin": "878"
+            },
+            {
+              "consumed_receipt_id": null,
+              "ctid": "(0,3)",
+              "descriptor_digest": "e70d678ad124084b721aa2a168bde7d73a571a25bcc9bb0e6694de93b4602d88",
+              "diagnostic": "{\"failure_kind\": \"owner_version_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"KW5-01a-two-generation-stale-C\", \"owner_match\": false, \"actual_owner_effect_id\": \"eC\", \"expected_owner_effect_id\": \"eOld\", \"actual_owner_effect_version\": 3, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"KW5-01a-two-generation-stale-C\"], \"valid\": true, \"digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\", \"canonical_text\": \"[\\\"KW5-01a-two-generation-stale-C\\\"]\"}, \"observed_domain_digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\"}",
+              "effect_id": "eOld",
+              "effect_version": "1",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "failure_code": "owner_version_mismatch",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "input_hash": "678feeb07b5b8f0285a8365e41258ae84a115e445ca76cb047256df04f91577f",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af",
+              "restore_state": "{\"KW5-01a-two-generation-stale-C\": {\"payload\": {\"generation\": \"pre-A\"}, \"target_version\": 0, \"owner_effect_id\": \"eA0\", \"owner_effect_version\": 1}}",
+              "seq": "2",
+              "settlement": null,
+              "status": "inverse_failed",
+              "target_keys": "[\"KW5-01a-two-generation-stale-C\"]",
+              "xmax": "879",
+              "xmin": "879"
+            }
+          ],
+          "table": "inverse_ledger"
+        },
+        "inverse_probe_event": {
+          "digest": "8393b3bc7c5d214cc1097fae582d92a72555eed263d8d59d027bd9b02674b8a6",
+          "logical_digest": "af238b6605942a9e059c7520bf82129100879f8b8429d47aa8a3b7bb9fbaa45f",
+          "logical_rows": [
+            {
+              "episode_id": "EW5-01a-two-generation-stale",
+              "event_kind": "owner_compare_after_lock",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": \"owner_version_mismatch\", \"ownership_ok\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"KW5-01a-two-generation-stale-C\", \"owner_match\": false, \"actual_owner_effect_id\": \"eC\", \"expected_owner_effect_id\": \"eOld\", \"actual_owner_effect_version\": 3, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"KW5-01a-two-generation-stale-C\"], \"valid\": true, \"digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\", \"canonical_text\": \"[\\\"KW5-01a-two-generation-stale-C\\\"]\"}, \"target_key_order\": [\"KW5-01a-two-generation-stale-C\"], \"observed_domain_digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\"}",
+              "probe_id": "1",
+              "txid": "879"
+            },
+            {
+              "episode_id": "EW5-01a-two-generation-stale",
+              "event_kind": "inverse_failed_committed",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": \"owner_version_mismatch\", \"boundary_opened\": false}",
+              "probe_id": "2",
+              "txid": "879"
+            }
+          ],
+          "row_count": 2,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "event_kind": "owner_compare_after_lock",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": \"owner_version_mismatch\", \"ownership_ok\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"KW5-01a-two-generation-stale-C\", \"owner_match\": false, \"actual_owner_effect_id\": \"eC\", \"expected_owner_effect_id\": \"eOld\", \"actual_owner_effect_version\": 3, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"KW5-01a-two-generation-stale-C\"], \"valid\": true, \"digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\", \"canonical_text\": \"[\\\"KW5-01a-two-generation-stale-C\\\"]\"}, \"target_key_order\": [\"KW5-01a-two-generation-stale-C\"], \"observed_domain_digest\": \"ee69e483c46fe283be59c7fdda67a8bdff62ec582827b7a4d5569253be3c91af\"}",
+              "probe_id": "1",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            },
+            {
+              "ctid": "(0,2)",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "event_kind": "inverse_failed_committed",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": \"owner_version_mismatch\", \"boundary_opened\": false}",
+              "probe_id": "2",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            }
+          ],
+          "table": "inverse_probe_event"
+        },
+        "lifecycle_progress": {
+          "digest": "1c8c4898f9282ed33a3d368e153b934fae7b5d6a835d872e3794b70916bf50d4",
+          "logical_digest": "2509f7af2bf256b8f5d180e0796efdfc7e66b558f300b1dc2d1c8f4319c3b37f",
+          "logical_rows": [
+            {
+              "episode_id": "EW5-01a-two-generation-stale",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"owner_version_mismatch\"}",
+              "progress_index": "1",
+              "receipt_id": "w5spike:retire:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "result": "no-advance",
+              "step_key": "inverse:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "tx_kind": "RetirementTx",
+              "txid": "879"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"owner_version_mismatch\"}",
+              "progress_index": "1",
+              "receipt_id": "w5spike:retire:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "result": "no-advance",
+              "step_key": "inverse:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "tx_kind": "RetirementTx",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            }
+          ],
+          "table": "lifecycle_progress"
+        },
+        "receipt_journal": {
+          "digest": "bbf20468bcd758ecd693450ecd65545b42564ba471f7e6288329d1b39e2b13a7",
+          "logical_digest": "6dab7ed3ff983c8532d1ce6f4751b9a2ee01fd0d31d133497c6b5d965e26cf57",
+          "logical_rows": [
+            {
+              "diagnostic": "{\"failure_kind\": \"owner_version_mismatch\", \"boundary_opened\": false}",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "input_hash": "678feeb07b5b8f0285a8365e41258ae84a115e445ca76cb047256df04f91577f",
+              "receipt_id": "w5spike:retire:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "receipt_kind": "retirement",
+              "step_key": "inverse:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "txid": "879"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "diagnostic": "{\"failure_kind\": \"owner_version_mismatch\", \"boundary_opened\": false}",
+              "episode_id": "EW5-01a-two-generation-stale",
+              "fiber_id": "FW5-01a-two-generation-stale",
+              "input_hash": "678feeb07b5b8f0285a8365e41258ae84a115e445ca76cb047256df04f91577f",
+              "receipt_id": "w5spike:retire:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "receipt_kind": "retirement",
+              "step_key": "inverse:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            }
+          ],
+          "table": "receipt_journal"
+        }
+      },
+      "caller_commit_ok": true,
+      "measured_zero_write": true,
+      "measurement_role": "seq-DESC positional suffix after stale failure",
+      "outcome": "BLOCKED_INVERSE_FAILED",
+      "positional_role": "position 2 in seq-DESC consumption order; lower seq is the suffix of the failed higher-seq inverse",
+      "receipt_observation": {
+        "independent_receipt_table_unchanged": true,
+        "result_failure_receipt": null,
+        "result_progress_receipt": null,
+        "result_receipt_id": null
+      },
+      "result": {
+        "blocking_positions": [
+          1
+        ],
+        "close_blocked": true,
+        "interpreter_invocation_delta": 0,
+        "lock_order": [
+          "authority:w5-spike-cordis",
+          "episode:FW5-01a-two-generation-stale/EW5-01a-two-generation-stale",
+          "inverse_ledger:1"
+        ],
+        "outcome": "BLOCKED_INVERSE_FAILED",
+        "seal_write": false,
+        "suffix_blocked": true
+      },
+      "table_comparison": {
+        "compensation_debt": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "compensation_intent": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "compensation_local_projection": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "compensation_peer_evidence": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "effect_target": {
+          "after_digest": "726ffcf1f3868f1d1a2ffd4d3f0b4d60b67b4845449c94aabd0a404ea29062d6",
+          "after_logical_digest": "f1d5c0a6a5b844a45b97a72509a4a2a3cb6ce7a2e3d82a10f2b248cdcc5a1685",
+          "after_row_count": 2,
+          "before_digest": "726ffcf1f3868f1d1a2ffd4d3f0b4d60b67b4845449c94aabd0a404ea29062d6",
+          "before_logical_digest": "f1d5c0a6a5b844a45b97a72509a4a2a3cb6ce7a2e3d82a10f2b248cdcc5a1685",
+          "before_row_count": 2,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "inverse_ledger": {
+          "after_digest": "1a68b065ead76089da17240e8606d5763c95827fc8cac9237c5f539699410938",
+          "after_logical_digest": "2c9fd0bf8fbdad007ac16b399697a256be8972d571709c21b1aed169b409f8ca",
+          "after_row_count": 2,
+          "before_digest": "981a47b3ba7f1813a3e5ca28b69d0da81dd312de37c0a6d15c706072c47c8900",
+          "before_logical_digest": "2c9fd0bf8fbdad007ac16b399697a256be8972d571709c21b1aed169b409f8ca",
+          "before_row_count": 2,
+          "lock_only_system_column_delta": true,
+          "physical_unchanged": false,
+          "unchanged": true
+        },
+        "inverse_probe_event": {
+          "after_digest": "8393b3bc7c5d214cc1097fae582d92a72555eed263d8d59d027bd9b02674b8a6",
+          "after_logical_digest": "af238b6605942a9e059c7520bf82129100879f8b8429d47aa8a3b7bb9fbaa45f",
+          "after_row_count": 2,
+          "before_digest": "8393b3bc7c5d214cc1097fae582d92a72555eed263d8d59d027bd9b02674b8a6",
+          "before_logical_digest": "af238b6605942a9e059c7520bf82129100879f8b8429d47aa8a3b7bb9fbaa45f",
+          "before_row_count": 2,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "lifecycle_progress": {
+          "after_digest": "1c8c4898f9282ed33a3d368e153b934fae7b5d6a835d872e3794b70916bf50d4",
+          "after_logical_digest": "2509f7af2bf256b8f5d180e0796efdfc7e66b558f300b1dc2d1c8f4319c3b37f",
+          "after_row_count": 1,
+          "before_digest": "1c8c4898f9282ed33a3d368e153b934fae7b5d6a835d872e3794b70916bf50d4",
+          "before_logical_digest": "2509f7af2bf256b8f5d180e0796efdfc7e66b558f300b1dc2d1c8f4319c3b37f",
+          "before_row_count": 1,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "receipt_journal": {
+          "after_digest": "bbf20468bcd758ecd693450ecd65545b42564ba471f7e6288329d1b39e2b13a7",
+          "after_logical_digest": "6dab7ed3ff983c8532d1ce6f4751b9a2ee01fd0d31d133497c6b5d965e26cf57",
+          "after_row_count": 1,
+          "before_digest": "bbf20468bcd758ecd693450ecd65545b42564ba471f7e6288329d1b39e2b13a7",
+          "before_logical_digest": "6dab7ed3ff983c8532d1ce6f4751b9a2ee01fd0d31d133497c6b5d965e26cf57",
+          "before_row_count": 1,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        }
+      },
+      "transaction_status_after_commit": "PQTRANS_IDLE",
+      "zero_retry_measurement": {
+        "interpreter_invocations_after": "0",
+        "interpreter_invocations_before": "0",
+        "ledger_unchanged": true,
+        "lifecycle_progress_unchanged": true,
+        "probe_events_unchanged": true,
+        "projection_tables_unchanged": true,
+        "receipt_journal_unchanged": true,
+        "result_interpreter_invocation_delta": 0,
+        "target_unchanged": true
+      }
+    }
+  },
+  "iterations_observed": 1,
+  "lane": "A",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "complete Lane A runtime observation",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "receipt": "w5spike:retire:FW5-01a-two-generation-stale:EW5-01a-two-generation-stale:2",
+    "scenario": "W5-01a-two-generation-stale",
+    "table": "inverse_ledger"
+  },
+  "runner_origin": "v26.w5.lane_a.gate_runners",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": []
+}

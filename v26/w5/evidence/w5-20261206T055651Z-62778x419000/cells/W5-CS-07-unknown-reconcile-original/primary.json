@@ -1,0 +1,1121 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-CS-07-unknown-reconcile-original 对应的命题与断言：unknown debt blocks；reconcile only original identity；no redispatch/new attempt/next consumption在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（post-dispatch unknown/no reliable receipt then reconcile）、明确 fault/crash window（DISPATCHED commit 后 receipt 前 crash/unknown reconcile window）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为不覆盖真实外部 executor/peer conditional execution、网络 provider、真实 crash/kill 或 production lifecycle；fake executor 是 deterministic in-process spike evidence。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-CS-07-unknown-reconcile-original",
+  "evidence": {
+    "after_reconcile_auditor_snapshot": {
+      "auditor_independent": true,
+      "identity": "F-w5b-cs07-unknown/epX-w5b-cs07-unknown/2",
+      "row_digests": {
+        "compensation_control_event": "704e749cd68319fff341af29807534d69a23ccec9e77343fbc7d4ec7633385c0",
+        "compensation_debt": "a5a1a8eb794a0c1b82652042a3af5b98d9e91353d63e43142b6c5cfa6eaea65f",
+        "compensation_intent": "0ea71e82e0a52219ccbdeb1cb13655f8b6f6c92e6d6e5c47cac44dae58f62674",
+        "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "compensation_peer_evidence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "effect_target": "8ba9b67a7285791c77bc2bedb6f722d59fdccfd2c951e14fd7c3d3066e6070fa",
+        "inverse_ledger": "ed9e6039ae778c7475f2ad869f397a047e5438acc980fbcfad9c44b93b20c0bc",
+        "lifecycle_progress": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "receipt_journal": "37e9c74a214a392d41a4b7802b8be069743e1ae6be48cf2d3fa800fafee4c7a4"
+      },
+      "snapshot_digest": "316b0ac8e030f7c4e70b6067b6aa17531fd519744c0886c670c4fa22f54a0f22",
+      "tables": {
+        "compensation_control_event": [
+          {
+            "control_event_id": "1",
+            "event_kind": "intent_planned",
+            "payload": "{\"condition_digest\": \"8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad\", \"execution_identity\": {\"input_hash\": \"e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs07-unknown\"}, \"ownership_snapshot\": [{\"found\": true, \"target_key\": \"K/w5b/cs07-unknown\", \"target_version\": 1, \"owner_effect_id\": \"eX-w5b-cs07-unknown\", \"owner_effect_version\": 1}]}",
+            "txid": "879"
+          },
+          {
+            "control_event_id": "2",
+            "event_kind": "control_claimed",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"\", \"condition_digest\": \"8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad\"}",
+            "txid": "880"
+          },
+          {
+            "control_event_id": "3",
+            "event_kind": "control_dispatched",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"02abafc78f6ed4b7a58052fad4241940cd477b1556e00abe83aa5ae0f92e454b\", \"condition_digest\": \"8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad\"}",
+            "txid": "881"
+          },
+          {
+            "control_event_id": "4",
+            "event_kind": "reconcile_blocked",
+            "payload": "{\"intent_status\": \"dispatched\", \"never_new_dispatch\": true, \"unresolved_debt_count\": 1}",
+            "txid": "882"
+          }
+        ],
+        "compensation_debt": [
+          {
+            "debt_kind": "unknown",
+            "detail": "{\"reason\": \"post-dispatch reconcile found no reliable settlement evidence\", \"evidence_origin\": \"w5spike_control\"}",
+            "inverse_seq": "2",
+            "row_xmin": "882",
+            "status": "unresolved"
+          }
+        ],
+        "compensation_intent": [
+          {
+            "attempt": "1",
+            "compensation_status": "dispatched",
+            "condition_digest": "8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad",
+            "episode_id": "epX-w5b-cs07-unknown",
+            "evidence_ref": "w5spike:compensation-intent:F-w5b-cs07-unknown:epX-w5b-cs07-unknown:2:exec-w5b-cs07-unknown:1:dispatched",
+            "execution_id": "exec-w5b-cs07-unknown",
+            "external_condition_id": "cond-w5b-cs07-unknown",
+            "fencing_token": "1",
+            "fiber_id": "F-w5b-cs07-unknown",
+            "idempotency_key": "idem-w5b-cs07-unknown",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "inverse_seq": "2",
+            "outbound_digest": "02abafc78f6ed4b7a58052fad4241940cd477b1556e00abe83aa5ae0f92e454b",
+            "row_xmin": "881"
+          }
+        ],
+        "compensation_local_projection": [],
+        "compensation_peer_evidence": [],
+        "effect_target": [
+          {
+            "owner_effect_id": "eX-w5b-cs07-unknown",
+            "owner_effect_version": "1",
+            "payload_state": "{\"stem\": \"cs07-unknown\", \"state\": \"current\"}",
+            "row_xmin": "875",
+            "target_key": "K/w5b/cs07-unknown",
+            "target_version": "1"
+          },
+          {
+            "owner_effect_id": "eX-w5b-cs07-unknown-suffix",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"current-suffix\", \"for_inverse_seq\": 1}",
+            "row_xmin": "877",
+            "target_key": "K/w5b/cs07-unknown/suffix",
+            "target_version": "1"
+          }
+        ],
+        "inverse_ledger": [
+          {
+            "consumed_receipt_id": null,
+            "descriptor_digest": "f0e32e51b5486a1ff9a7470d82099c00b84a2ec6f28c12c48a1c912295e05157",
+            "diagnostic": "{}",
+            "effect_id": "eX-w5b-cs07-unknown",
+            "effect_version": "1",
+            "episode_id": "epX-w5b-cs07-unknown",
+            "failure_code": null,
+            "fiber_id": "F-w5b-cs07-unknown",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "interpreter_invocations": "0",
+            "inverse_kind": "external_fake",
+            "observed_domain_digest": "cab971128925be72b5f1d203a28250f04e25d3a7ff6586b6beec50bd936e0963",
+            "row_xmin": "876",
+            "seq": "2",
+            "settlement": null,
+            "status": "pending",
+            "target_keys": "[\"K/w5b/cs07-unknown\"]"
+          },
+          {
+            "consumed_receipt_id": null,
+            "descriptor_digest": "1152b19a81735963a333a9db7e224eb644a9353eab57469d9d39a9ee2e65ab14",
+            "diagnostic": "{}",
+            "effect_id": "eX-w5b-cs07-unknown-suffix",
+            "effect_version": "1",
+            "episode_id": "epX-w5b-cs07-unknown",
+            "failure_code": null,
+            "fiber_id": "F-w5b-cs07-unknown",
+            "input_hash": "d209d84d0f443bef0c110fe5cdb94997c2a0596d6e06a5117d605d405281a6dd",
+            "interpreter_invocations": "0",
+            "inverse_kind": "pg_native_restore",
+            "observed_domain_digest": "c3c32c49bbea4b2a88bb3d0d7175b9d52657bfe74eae7f3ce77686258f3c98d2",
+            "row_xmin": "878",
+            "seq": "1",
+            "settlement": null,
+            "status": "pending",
+            "target_keys": "[\"K/w5b/cs07-unknown/suffix\"]"
+          }
+        ],
+        "lifecycle_progress": [],
+        "receipt_journal": [
+          {
+            "diagnostic": "{\"transition\": \"claim\", \"no_external_io\": true, \"outbound_digest\": \"\"}",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "receipt_id": "w5spike:control:claim:exec-w5b-cs07-unknown:1:880",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:2",
+            "txid": "880"
+          },
+          {
+            "diagnostic": "{\"transition\": \"dispatch\", \"no_external_io\": true, \"outbound_digest\": \"02abafc78f6ed4b7a58052fad4241940cd477b1556e00abe83aa5ae0f92e454b\"}",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "receipt_id": "w5spike:control:dispatch:exec-w5b-cs07-unknown:1:881",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:2",
+            "txid": "881"
+          },
+          {
+            "diagnostic": "{\"never_new_dispatch\": true, \"unresolved_debt_count\": 1}",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "receipt_id": "w5spike:reconcile:exec-w5b-cs07-unknown:1:882",
+            "receipt_kind": "compensation_reconcile",
+            "step_key": "compensation-reconcile:2",
+            "txid": "882"
+          }
+        ]
+      }
+    },
+    "after_redispatch_auditor_snapshot": {
+      "auditor_independent": true,
+      "identity": "F-w5b-cs07-unknown/epX-w5b-cs07-unknown/2",
+      "row_digests": {
+        "compensation_control_event": "704e749cd68319fff341af29807534d69a23ccec9e77343fbc7d4ec7633385c0",
+        "compensation_debt": "a5a1a8eb794a0c1b82652042a3af5b98d9e91353d63e43142b6c5cfa6eaea65f",
+        "compensation_intent": "0ea71e82e0a52219ccbdeb1cb13655f8b6f6c92e6d6e5c47cac44dae58f62674",
+        "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "compensation_peer_evidence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "effect_target": "8ba9b67a7285791c77bc2bedb6f722d59fdccfd2c951e14fd7c3d3066e6070fa",
+        "inverse_ledger": "ed9e6039ae778c7475f2ad869f397a047e5438acc980fbcfad9c44b93b20c0bc",
+        "lifecycle_progress": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "receipt_journal": "37e9c74a214a392d41a4b7802b8be069743e1ae6be48cf2d3fa800fafee4c7a4"
+      },
+      "snapshot_digest": "316b0ac8e030f7c4e70b6067b6aa17531fd519744c0886c670c4fa22f54a0f22",
+      "tables": {
+        "compensation_control_event": [
+          {
+            "control_event_id": "1",
+            "event_kind": "intent_planned",
+            "payload": "{\"condition_digest\": \"8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad\", \"execution_identity\": {\"input_hash\": \"e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs07-unknown\"}, \"ownership_snapshot\": [{\"found\": true, \"target_key\": \"K/w5b/cs07-unknown\", \"target_version\": 1, \"owner_effect_id\": \"eX-w5b-cs07-unknown\", \"owner_effect_version\": 1}]}",
+            "txid": "879"
+          },
+          {
+            "control_event_id": "2",
+            "event_kind": "control_claimed",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"\", \"condition_digest\": \"8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad\"}",
+            "txid": "880"
+          },
+          {
+            "control_event_id": "3",
+            "event_kind": "control_dispatched",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"02abafc78f6ed4b7a58052fad4241940cd477b1556e00abe83aa5ae0f92e454b\", \"condition_digest\": \"8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad\"}",
+            "txid": "881"
+          },
+          {
+            "control_event_id": "4",
+            "event_kind": "reconcile_blocked",
+            "payload": "{\"intent_status\": \"dispatched\", \"never_new_dispatch\": true, \"unresolved_debt_count\": 1}",
+            "txid": "882"
+          }
+        ],
+        "compensation_debt": [
+          {
+            "debt_kind": "unknown",
+            "detail": "{\"reason\": \"post-dispatch reconcile found no reliable settlement evidence\", \"evidence_origin\": \"w5spike_control\"}",
+            "inverse_seq": "2",
+            "row_xmin": "882",
+            "status": "unresolved"
+          }
+        ],
+        "compensation_intent": [
+          {
+            "attempt": "1",
+            "compensation_status": "dispatched",
+            "condition_digest": "8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad",
+            "episode_id": "epX-w5b-cs07-unknown",
+            "evidence_ref": "w5spike:compensation-intent:F-w5b-cs07-unknown:epX-w5b-cs07-unknown:2:exec-w5b-cs07-unknown:1:dispatched",
+            "execution_id": "exec-w5b-cs07-unknown",
+            "external_condition_id": "cond-w5b-cs07-unknown",
+            "fencing_token": "1",
+            "fiber_id": "F-w5b-cs07-unknown",
+            "idempotency_key": "idem-w5b-cs07-unknown",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "inverse_seq": "2",
+            "outbound_digest": "02abafc78f6ed4b7a58052fad4241940cd477b1556e00abe83aa5ae0f92e454b",
+            "row_xmin": "881"
+          }
+        ],
+        "compensation_local_projection": [],
+        "compensation_peer_evidence": [],
+        "effect_target": [
+          {
+            "owner_effect_id": "eX-w5b-cs07-unknown",
+            "owner_effect_version": "1",
+            "payload_state": "{\"stem\": \"cs07-unknown\", \"state\": \"current\"}",
+            "row_xmin": "875",
+            "target_key": "K/w5b/cs07-unknown",
+            "target_version": "1"
+          },
+          {
+            "owner_effect_id": "eX-w5b-cs07-unknown-suffix",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"current-suffix\", \"for_inverse_seq\": 1}",
+            "row_xmin": "877",
+            "target_key": "K/w5b/cs07-unknown/suffix",
+            "target_version": "1"
+          }
+        ],
+        "inverse_ledger": [
+          {
+            "consumed_receipt_id": null,
+            "descriptor_digest": "f0e32e51b5486a1ff9a7470d82099c00b84a2ec6f28c12c48a1c912295e05157",
+            "diagnostic": "{}",
+            "effect_id": "eX-w5b-cs07-unknown",
+            "effect_version": "1",
+            "episode_id": "epX-w5b-cs07-unknown",
+            "failure_code": null,
+            "fiber_id": "F-w5b-cs07-unknown",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "interpreter_invocations": "0",
+            "inverse_kind": "external_fake",
+            "observed_domain_digest": "cab971128925be72b5f1d203a28250f04e25d3a7ff6586b6beec50bd936e0963",
+            "row_xmin": "876",
+            "seq": "2",
+            "settlement": null,
+            "status": "pending",
+            "target_keys": "[\"K/w5b/cs07-unknown\"]"
+          },
+          {
+            "consumed_receipt_id": null,
+            "descriptor_digest": "1152b19a81735963a333a9db7e224eb644a9353eab57469d9d39a9ee2e65ab14",
+            "diagnostic": "{}",
+            "effect_id": "eX-w5b-cs07-unknown-suffix",
+            "effect_version": "1",
+            "episode_id": "epX-w5b-cs07-unknown",
+            "failure_code": null,
+            "fiber_id": "F-w5b-cs07-unknown",
+            "input_hash": "d209d84d0f443bef0c110fe5cdb94997c2a0596d6e06a5117d605d405281a6dd",
+            "interpreter_invocations": "0",
+            "inverse_kind": "pg_native_restore",
+            "observed_domain_digest": "c3c32c49bbea4b2a88bb3d0d7175b9d52657bfe74eae7f3ce77686258f3c98d2",
+            "row_xmin": "878",
+            "seq": "1",
+            "settlement": null,
+            "status": "pending",
+            "target_keys": "[\"K/w5b/cs07-unknown/suffix\"]"
+          }
+        ],
+        "lifecycle_progress": [],
+        "receipt_journal": [
+          {
+            "diagnostic": "{\"transition\": \"claim\", \"no_external_io\": true, \"outbound_digest\": \"\"}",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "receipt_id": "w5spike:control:claim:exec-w5b-cs07-unknown:1:880",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:2",
+            "txid": "880"
+          },
+          {
+            "diagnostic": "{\"transition\": \"dispatch\", \"no_external_io\": true, \"outbound_digest\": \"02abafc78f6ed4b7a58052fad4241940cd477b1556e00abe83aa5ae0f92e454b\"}",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "receipt_id": "w5spike:control:dispatch:exec-w5b-cs07-unknown:1:881",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:2",
+            "txid": "881"
+          },
+          {
+            "diagnostic": "{\"never_new_dispatch\": true, \"unresolved_debt_count\": 1}",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "receipt_id": "w5spike:reconcile:exec-w5b-cs07-unknown:1:882",
+            "receipt_kind": "compensation_reconcile",
+            "step_key": "compensation-reconcile:2",
+            "txid": "882"
+          }
+        ]
+      }
+    },
+    "attempt_count": 1,
+    "before_reconcile_auditor_snapshot": {
+      "auditor_independent": true,
+      "identity": "F-w5b-cs07-unknown/epX-w5b-cs07-unknown/2",
+      "row_digests": {
+        "compensation_control_event": "f8ea2f616e2f4f728152dd1dec1d4592dc77e4485802a1644dfe3ef4c81a5787",
+        "compensation_debt": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "compensation_intent": "0ea71e82e0a52219ccbdeb1cb13655f8b6f6c92e6d6e5c47cac44dae58f62674",
+        "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "compensation_peer_evidence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "effect_target": "8ba9b67a7285791c77bc2bedb6f722d59fdccfd2c951e14fd7c3d3066e6070fa",
+        "inverse_ledger": "ed9e6039ae778c7475f2ad869f397a047e5438acc980fbcfad9c44b93b20c0bc",
+        "lifecycle_progress": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "receipt_journal": "58432b9dc109aaac6fdb690450fc193ea2ada8578d291d0e87bb3f8f6979de44"
+      },
+      "snapshot_digest": "548a83aeea63532fb7fe168a32cbb9ab531685dba24f3331f2493261a8112552",
+      "tables": {
+        "compensation_control_event": [
+          {
+            "control_event_id": "1",
+            "event_kind": "intent_planned",
+            "payload": "{\"condition_digest\": \"8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad\", \"execution_identity\": {\"input_hash\": \"e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs07-unknown\"}, \"ownership_snapshot\": [{\"found\": true, \"target_key\": \"K/w5b/cs07-unknown\", \"target_version\": 1, \"owner_effect_id\": \"eX-w5b-cs07-unknown\", \"owner_effect_version\": 1}]}",
+            "txid": "879"
+          },
+          {
+            "control_event_id": "2",
+            "event_kind": "control_claimed",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"\", \"condition_digest\": \"8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad\"}",
+            "txid": "880"
+          },
+          {
+            "control_event_id": "3",
+            "event_kind": "control_dispatched",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"02abafc78f6ed4b7a58052fad4241940cd477b1556e00abe83aa5ae0f92e454b\", \"condition_digest\": \"8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad\"}",
+            "txid": "881"
+          }
+        ],
+        "compensation_debt": [],
+        "compensation_intent": [
+          {
+            "attempt": "1",
+            "compensation_status": "dispatched",
+            "condition_digest": "8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad",
+            "episode_id": "epX-w5b-cs07-unknown",
+            "evidence_ref": "w5spike:compensation-intent:F-w5b-cs07-unknown:epX-w5b-cs07-unknown:2:exec-w5b-cs07-unknown:1:dispatched",
+            "execution_id": "exec-w5b-cs07-unknown",
+            "external_condition_id": "cond-w5b-cs07-unknown",
+            "fencing_token": "1",
+            "fiber_id": "F-w5b-cs07-unknown",
+            "idempotency_key": "idem-w5b-cs07-unknown",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "inverse_seq": "2",
+            "outbound_digest": "02abafc78f6ed4b7a58052fad4241940cd477b1556e00abe83aa5ae0f92e454b",
+            "row_xmin": "881"
+          }
+        ],
+        "compensation_local_projection": [],
+        "compensation_peer_evidence": [],
+        "effect_target": [
+          {
+            "owner_effect_id": "eX-w5b-cs07-unknown",
+            "owner_effect_version": "1",
+            "payload_state": "{\"stem\": \"cs07-unknown\", \"state\": \"current\"}",
+            "row_xmin": "875",
+            "target_key": "K/w5b/cs07-unknown",
+            "target_version": "1"
+          },
+          {
+            "owner_effect_id": "eX-w5b-cs07-unknown-suffix",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"current-suffix\", \"for_inverse_seq\": 1}",
+            "row_xmin": "877",
+            "target_key": "K/w5b/cs07-unknown/suffix",
+            "target_version": "1"
+          }
+        ],
+        "inverse_ledger": [
+          {
+            "consumed_receipt_id": null,
+            "descriptor_digest": "f0e32e51b5486a1ff9a7470d82099c00b84a2ec6f28c12c48a1c912295e05157",
+            "diagnostic": "{}",
+            "effect_id": "eX-w5b-cs07-unknown",
+            "effect_version": "1",
+            "episode_id": "epX-w5b-cs07-unknown",
+            "failure_code": null,
+            "fiber_id": "F-w5b-cs07-unknown",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "interpreter_invocations": "0",
+            "inverse_kind": "external_fake",
+            "observed_domain_digest": "cab971128925be72b5f1d203a28250f04e25d3a7ff6586b6beec50bd936e0963",
+            "row_xmin": "876",
+            "seq": "2",
+            "settlement": null,
+            "status": "pending",
+            "target_keys": "[\"K/w5b/cs07-unknown\"]"
+          },
+          {
+            "consumed_receipt_id": null,
+            "descriptor_digest": "1152b19a81735963a333a9db7e224eb644a9353eab57469d9d39a9ee2e65ab14",
+            "diagnostic": "{}",
+            "effect_id": "eX-w5b-cs07-unknown-suffix",
+            "effect_version": "1",
+            "episode_id": "epX-w5b-cs07-unknown",
+            "failure_code": null,
+            "fiber_id": "F-w5b-cs07-unknown",
+            "input_hash": "d209d84d0f443bef0c110fe5cdb94997c2a0596d6e06a5117d605d405281a6dd",
+            "interpreter_invocations": "0",
+            "inverse_kind": "pg_native_restore",
+            "observed_domain_digest": "c3c32c49bbea4b2a88bb3d0d7175b9d52657bfe74eae7f3ce77686258f3c98d2",
+            "row_xmin": "878",
+            "seq": "1",
+            "settlement": null,
+            "status": "pending",
+            "target_keys": "[\"K/w5b/cs07-unknown/suffix\"]"
+          }
+        ],
+        "lifecycle_progress": [],
+        "receipt_journal": [
+          {
+            "diagnostic": "{\"transition\": \"claim\", \"no_external_io\": true, \"outbound_digest\": \"\"}",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "receipt_id": "w5spike:control:claim:exec-w5b-cs07-unknown:1:880",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:2",
+            "txid": "880"
+          },
+          {
+            "diagnostic": "{\"transition\": \"dispatch\", \"no_external_io\": true, \"outbound_digest\": \"02abafc78f6ed4b7a58052fad4241940cd477b1556e00abe83aa5ae0f92e454b\"}",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "receipt_id": "w5spike:control:dispatch:exec-w5b-cs07-unknown:1:881",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:2",
+            "txid": "881"
+          }
+        ]
+      }
+    },
+    "chain": {
+      "claim_tx": {
+        "commit_error": "",
+        "commit_ok": true,
+        "query_error": null,
+        "result": {
+          "condition_digest": "8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad",
+          "control_receipt": "w5spike:control:claim:exec-w5b-cs07-unknown:1:880",
+          "control_tx_boundaries": {
+            "dispatch_committed_before_fake_invocation": false,
+            "external_io_inside_tx": false,
+            "independent_short_control_tx": true
+          },
+          "execution_identity": {
+            "attempt": 1,
+            "execution_id": "exec-w5b-cs07-unknown",
+            "fencing_token": 1,
+            "idempotency_key": "idem-w5b-cs07-unknown",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "inverse_identity": {
+              "episode_id": "epX-w5b-cs07-unknown",
+              "fiber_id": "F-w5b-cs07-unknown",
+              "seq": 2
+            }
+          },
+          "intent_status": "claimed",
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5b-cs07-unknown/epX-w5b-cs07-unknown",
+            "inverse_ledger:2",
+            "compensation_intent:exec-w5b-cs07-unknown:1",
+            "effect_target:K/w5b/cs07-unknown"
+          ],
+          "new_dispatch_count": 0,
+          "outbound_digest": "",
+          "outcome": "INTENT_CLAIMED",
+          "ownership": {
+            "condition_digest": "8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad",
+            "external_condition_id": "cond-w5b-cs07-unknown",
+            "failure_kind": null,
+            "lock_order": [
+              "effect_target:K/w5b/cs07-unknown"
+            ],
+            "ownership_ok": true,
+            "ownership_snapshot": [
+              {
+                "found": true,
+                "owner_effect_id": "eX-w5b-cs07-unknown",
+                "owner_effect_version": 1,
+                "target_key": "K/w5b/cs07-unknown",
+                "target_version": 1
+              }
+            ],
+            "per_key_compare": [
+              {
+                "actual_owner_effect_id": "eX-w5b-cs07-unknown",
+                "actual_owner_effect_version": 1,
+                "expected_owner_effect_id": "eX-w5b-cs07-unknown",
+                "expected_owner_effect_version": 1,
+                "found": true,
+                "owner_match": true,
+                "target_key": "K/w5b/cs07-unknown"
+              }
+            ],
+            "target_digest": "6dae2b404cb4e990a9bdb7fa4bf202f47e6a2751ccef87c2ddc5d80b15fef25d",
+            "target_key_order": [
+              "K/w5b/cs07-unknown"
+            ]
+          },
+          "transition_count": 1,
+          "transition_count_delta": 1
+        }
+      },
+      "dispatch_tx": {
+        "commit_error": "",
+        "commit_ok": true,
+        "query_error": null,
+        "result": {
+          "condition_digest": "8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad",
+          "control_receipt": "w5spike:control:dispatch:exec-w5b-cs07-unknown:1:881",
+          "control_tx_boundaries": {
+            "dispatch_committed_before_fake_invocation": true,
+            "external_io_inside_tx": false,
+            "independent_short_control_tx": true
+          },
+          "execution_identity": {
+            "attempt": 1,
+            "execution_id": "exec-w5b-cs07-unknown",
+            "fencing_token": 1,
+            "idempotency_key": "idem-w5b-cs07-unknown",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "inverse_identity": {
+              "episode_id": "epX-w5b-cs07-unknown",
+              "fiber_id": "F-w5b-cs07-unknown",
+              "seq": 2
+            }
+          },
+          "intent_status": "dispatched",
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5b-cs07-unknown/epX-w5b-cs07-unknown",
+            "inverse_ledger:2",
+            "compensation_intent:exec-w5b-cs07-unknown:1",
+            "effect_target:K/w5b/cs07-unknown"
+          ],
+          "new_dispatch_count": 1,
+          "outbound_digest": "02abafc78f6ed4b7a58052fad4241940cd477b1556e00abe83aa5ae0f92e454b",
+          "outcome": "INTENT_DISPATCHED",
+          "ownership": {
+            "condition_digest": "8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad",
+            "external_condition_id": "cond-w5b-cs07-unknown",
+            "failure_kind": null,
+            "lock_order": [
+              "effect_target:K/w5b/cs07-unknown"
+            ],
+            "ownership_ok": true,
+            "ownership_snapshot": [
+              {
+                "found": true,
+                "owner_effect_id": "eX-w5b-cs07-unknown",
+                "owner_effect_version": 1,
+                "target_key": "K/w5b/cs07-unknown",
+                "target_version": 1
+              }
+            ],
+            "per_key_compare": [
+              {
+                "actual_owner_effect_id": "eX-w5b-cs07-unknown",
+                "actual_owner_effect_version": 1,
+                "expected_owner_effect_id": "eX-w5b-cs07-unknown",
+                "expected_owner_effect_version": 1,
+                "found": true,
+                "owner_match": true,
+                "target_key": "K/w5b/cs07-unknown"
+              }
+            ],
+            "target_digest": "6dae2b404cb4e990a9bdb7fa4bf202f47e6a2751ccef87c2ddc5d80b15fef25d",
+            "target_key_order": [
+              "K/w5b/cs07-unknown"
+            ]
+          },
+          "transition_count": 2,
+          "transition_count_delta": 1
+        }
+      },
+      "planned_tx": {
+        "commit_error": "",
+        "commit_ok": true,
+        "query_error": null,
+        "result": {
+          "condition_digest": "8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad",
+          "control_tx_boundaries": {
+            "CompensationIntentTx": "planned_committed_by_caller"
+          },
+          "evidence_ref": "w5spike:compensation-intent:F-w5b-cs07-unknown:epX-w5b-cs07-unknown:2:exec-w5b-cs07-unknown:1",
+          "execution_identity": {
+            "attempt": 1,
+            "execution_id": "exec-w5b-cs07-unknown",
+            "fencing_token": 1,
+            "idempotency_key": "idem-w5b-cs07-unknown",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "inverse_identity": {
+              "episode_id": "epX-w5b-cs07-unknown",
+              "fiber_id": "F-w5b-cs07-unknown",
+              "seq": 2
+            }
+          },
+          "external_condition_id": "cond-w5b-cs07-unknown",
+          "intent_status": "planned",
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5b-cs07-unknown/epX-w5b-cs07-unknown",
+            "inverse_ledger:2",
+            "effect_target:K/w5b/cs07-unknown"
+          ],
+          "new_execution_attempt_count": 1,
+          "outcome": "INTENT_PLANNED",
+          "ownership": {
+            "condition_digest": "8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad",
+            "external_condition_id": "cond-w5b-cs07-unknown",
+            "failure_kind": null,
+            "lock_order": [
+              "effect_target:K/w5b/cs07-unknown"
+            ],
+            "ownership_ok": true,
+            "ownership_snapshot": [
+              {
+                "found": true,
+                "owner_effect_id": "eX-w5b-cs07-unknown",
+                "owner_effect_version": 1,
+                "target_key": "K/w5b/cs07-unknown",
+                "target_version": 1
+              }
+            ],
+            "per_key_compare": [
+              {
+                "actual_owner_effect_id": "eX-w5b-cs07-unknown",
+                "actual_owner_effect_version": 1,
+                "expected_owner_effect_id": "eX-w5b-cs07-unknown",
+                "expected_owner_effect_version": 1,
+                "found": true,
+                "owner_match": true,
+                "target_key": "K/w5b/cs07-unknown"
+              }
+            ],
+            "target_digest": "6dae2b404cb4e990a9bdb7fa4bf202f47e6a2751ccef87c2ddc5d80b15fef25d",
+            "target_key_order": [
+              "K/w5b/cs07-unknown"
+            ]
+          },
+          "scan_rows": [],
+          "seal_write": true
+        }
+      }
+    },
+    "contract_checks": [
+      {
+        "debt": [
+          {
+            "debt_kind": "unknown",
+            "detail": "{\"reason\": \"post-dispatch reconcile found no reliable settlement evidence\", \"evidence_origin\": \"w5spike_control\"}",
+            "status": "unresolved"
+          }
+        ],
+        "id": "post_dispatch_pre_receipt_reconcile_original_unknown_debt",
+        "invocation_receipt": null,
+        "ledger": {
+          "consumed_receipt_id": null,
+          "diagnostic": "{}",
+          "failure_code": null,
+          "settlement": null,
+          "status": "pending"
+        },
+        "ok": true,
+        "outcome": "UNKNOWN_DEBT_MAINTAINED",
+        "zero_new_effect": {
+          "after_core_digests": {
+            "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "effect_target": "8ba9b67a7285791c77bc2bedb6f722d59fdccfd2c951e14fd7c3d3066e6070fa",
+            "inverse_ledger": "ed9e6039ae778c7475f2ad869f397a047e5438acc980fbcfad9c44b93b20c0bc"
+          },
+          "before_core_digests": {
+            "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "effect_target": "8ba9b67a7285791c77bc2bedb6f722d59fdccfd2c951e14fd7c3d3066e6070fa",
+            "inverse_ledger": "ed9e6039ae778c7475f2ad869f397a047e5438acc980fbcfad9c44b93b20c0bc"
+          },
+          "changed_core_table_digests": [],
+          "comparison_boundary": "auditor effect/inverse/projection rows only; debt, peer evidence, receipts, and control events are allowed audit/control deltas",
+          "effect_target_digest_equal": true,
+          "effect_target_row_count_delta": 0,
+          "inverse_consumed_count_delta": 0,
+          "inverse_ledger_digest_equal": true,
+          "local_projection_digest_equal": true,
+          "local_projection_row_count_delta": 0
+        }
+      },
+      {
+        "after_reconcile": 1,
+        "after_redispatch": 1,
+        "attempts": 1,
+        "before": 1,
+        "id": "no_redispatch_or_new_attempt",
+        "ok": true,
+        "redispatch_outcome": "CONTROL_REVALIDATION_BLOCKED"
+      },
+      {
+        "id": "unknown_debt_positionally_blocks_suffix_attempt",
+        "ok": true,
+        "positional_suffix_attempt": {
+          "blocked": true,
+          "construct_id": "out_of_order_request",
+          "debt_specific_block_measured": false,
+          "honest_limitation": "Lane A's current positional selector rejects the lower-seq suffix before a debt-specific suffix branch; the evidence proves no consumption and records the real positional blocker, but does not isolate debt causality",
+          "outcome": "CORRUPT_STOP"
+        }
+      },
+      {
+        "id": "reconcile_audit_write_is_independent_auditor_measured",
+        "ok": true,
+        "txids": {
+          "control_event": "882",
+          "receipt_journal": "882"
+        }
+      }
+    ],
+    "debt": [
+      {
+        "debt_kind": "unknown",
+        "detail": "{\"reason\": \"post-dispatch reconcile found no reliable settlement evidence\", \"evidence_origin\": \"w5spike_control\"}",
+        "status": "unresolved"
+      }
+    ],
+    "dispatch_count_delta": {
+      "reconcile_window": 0,
+      "redispatch_probe_window": 0,
+      "sql_reconcile_new_dispatch_count": 0
+    },
+    "invocation": {
+      "dispatch_proof": {
+        "attempt": 1,
+        "compensation_status": "dispatched",
+        "condition_digest": "8495035f9710a53153ebb95f67fc117788f6179a9bde45ebad6fc0a4161e7aad",
+        "episode_id": "epX-w5b-cs07-unknown",
+        "evidence_origin": "runtime_committed_control_boundary",
+        "evidence_ref": "w5spike:compensation-intent:F-w5b-cs07-unknown:epX-w5b-cs07-unknown:2:exec-w5b-cs07-unknown:1:dispatched",
+        "execution_id": "exec-w5b-cs07-unknown",
+        "external_condition_id": "cond-w5b-cs07-unknown",
+        "fencing_token": 1,
+        "fiber_id": "F-w5b-cs07-unknown",
+        "idempotency_key": "idem-w5b-cs07-unknown",
+        "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+        "inverse_seq": 2,
+        "outbound_digest": "02abafc78f6ed4b7a58052fad4241940cd477b1556e00abe83aa5ae0f92e454b",
+        "proof_digest": "cd4bd7e363bfddc7ebc074a6868d23529c7c17e7eada74f986222967e949db59"
+      },
+      "executor_after": {
+        "effect_log": [],
+        "effect_log_position": 0,
+        "evidence_origin": "fake_executor_spike",
+        "invocation_index": 1,
+        "invocation_log": [
+          {
+            "attempt": 1,
+            "crash_window": "post_dispatch_pre_receipt",
+            "evidence_origin": "fake_executor_spike",
+            "execution_id": "exec-w5b-cs07-unknown",
+            "invocation_index": 1,
+            "outbound_digest": "02abafc78f6ed4b7a58052fad4241940cd477b1556e00abe83aa5ae0f92e454b",
+            "script_id": "cs07-drop-receipt",
+            "scripted_outcome": "drop_receipt"
+          }
+        ],
+        "script_id": "cs07-drop-receipt",
+        "scripted_outcome": "drop_receipt",
+        "send_counter": 1
+      },
+      "executor_before": {
+        "effect_log": [],
+        "effect_log_position": 0,
+        "evidence_origin": "fake_executor_spike",
+        "invocation_index": 0,
+        "invocation_log": [],
+        "script_id": "cs07-drop-receipt",
+        "scripted_outcome": "drop_receipt",
+        "send_counter": 0
+      },
+      "executor_delta": {
+        "effect_log_delta": 0,
+        "invocation_index_delta": 1,
+        "send_counter_delta": 1
+      },
+      "receipt": null
+    },
+    "ledger": {
+      "consumed_receipt_id": null,
+      "diagnostic": "{}",
+      "failure_code": null,
+      "settlement": null,
+      "status": "pending"
+    },
+    "positional_suffix_attempt": {
+      "after_inverse_row": {
+        "consumed_receipt_id": null,
+        "descriptor_digest": "1152b19a81735963a333a9db7e224eb644a9353eab57469d9d39a9ee2e65ab14",
+        "diagnostic": "{}",
+        "effect_id": "eX-w5b-cs07-unknown-suffix",
+        "effect_version": "1",
+        "episode_id": "epX-w5b-cs07-unknown",
+        "failure_code": null,
+        "fiber_id": "F-w5b-cs07-unknown",
+        "input_hash": "d209d84d0f443bef0c110fe5cdb94997c2a0596d6e06a5117d605d405281a6dd",
+        "interpreter_invocations": "0",
+        "inverse_kind": "pg_native_restore",
+        "observed_domain_digest": "c3c32c49bbea4b2a88bb3d0d7175b9d52657bfe74eae7f3ce77686258f3c98d2",
+        "row_xmin": "878",
+        "seq": "1",
+        "settlement": null,
+        "status": "pending",
+        "target_keys": "[\"K/w5b/cs07-unknown/suffix\"]"
+      },
+      "after_snapshot_digest": "316b0ac8e030f7c4e70b6067b6aa17531fd519744c0886c670c4fa22f54a0f22",
+      "before_inverse_row": {
+        "consumed_receipt_id": null,
+        "descriptor_digest": "1152b19a81735963a333a9db7e224eb644a9353eab57469d9d39a9ee2e65ab14",
+        "diagnostic": "{}",
+        "effect_id": "eX-w5b-cs07-unknown-suffix",
+        "effect_version": "1",
+        "episode_id": "epX-w5b-cs07-unknown",
+        "failure_code": null,
+        "fiber_id": "F-w5b-cs07-unknown",
+        "input_hash": "d209d84d0f443bef0c110fe5cdb94997c2a0596d6e06a5117d605d405281a6dd",
+        "interpreter_invocations": "0",
+        "inverse_kind": "pg_native_restore",
+        "observed_domain_digest": "c3c32c49bbea4b2a88bb3d0d7175b9d52657bfe74eae7f3ce77686258f3c98d2",
+        "row_xmin": "878",
+        "seq": "1",
+        "settlement": null,
+        "status": "pending",
+        "target_keys": "[\"K/w5b/cs07-unknown/suffix\"]"
+      },
+      "before_snapshot_digest": "316b0ac8e030f7c4e70b6067b6aa17531fd519744c0886c670c4fa22f54a0f22",
+      "blocked": true,
+      "construct_id": "out_of_order_request",
+      "construction": {
+        "consumption_order": "seq DESC positional prefix",
+        "debt_inverse_position": 1,
+        "debt_inverse_seq": 2,
+        "suffix_inverse_position": 2,
+        "suffix_inverse_seq": 1
+      },
+      "consume_tx": {
+        "commit_error": "",
+        "commit_ok": true,
+        "query_error": null,
+        "result": {
+          "construct_id": "out_of_order_request",
+          "ledger_snapshot": {
+            "consumed_prefix_length": 0,
+            "requested_seq": 1,
+            "required_next_seq": 2
+          },
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5b-cs07-unknown/epX-w5b-cs07-unknown",
+            "inverse_ledger:1"
+          ],
+          "outcome": "CORRUPT_STOP",
+          "provenance": "requested inverse is pending but not the positional seq-DESC prefix successor",
+          "seal_write": false,
+          "selector_output": "CORRUPT_STOP"
+        },
+        "transaction_status_after_commit": "PQTRANS_IDLE"
+      },
+      "debt_specific_block_measured": false,
+      "effect_target_digest_equal": true,
+      "honest_limitation": "Lane A's current positional selector rejects the lower-seq suffix before a debt-specific suffix branch; the evidence proves no consumption and records the real positional blocker, but does not isolate debt causality",
+      "inverse_ledger_digest_equal": true,
+      "no_consumption": true,
+      "outcome": "CORRUPT_STOP",
+      "physically_constructed": true,
+      "positional_guard_block_measured": true,
+      "selector_output": "CORRUPT_STOP",
+      "suffix_spec": {
+        "descriptor_digest": "1152b19a81735963a333a9db7e224eb644a9353eab57469d9d39a9ee2e65ab14",
+        "effect_id": "eX-w5b-cs07-unknown-suffix",
+        "effect_version": 1,
+        "episode_id": "epX-w5b-cs07-unknown",
+        "evidence_origin": "fixture_injected",
+        "fiber_id": "F-w5b-cs07-unknown",
+        "fixture_id": "compensation-cs07-unknown-pg-native-positional-suffix",
+        "input_hash": "d209d84d0f443bef0c110fe5cdb94997c2a0596d6e06a5117d605d405281a6dd",
+        "inverse_kind": "pg_native_restore",
+        "key": "K/w5b/cs07-unknown/suffix",
+        "runtime_usage_boundary": "fixture_injected seed rows are deterministic inputs only; they are not runtime lifecycle writes",
+        "seq": 1
+      }
+    },
+    "reconcile_identity": {
+      "attempt": 1,
+      "execution_id": "exec-w5b-cs07-unknown",
+      "fencing_token": 1,
+      "idempotency_key": "idem-w5b-cs07-unknown",
+      "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+      "inverse_identity": {
+        "episode_id": "epX-w5b-cs07-unknown",
+        "fiber_id": "F-w5b-cs07-unknown",
+        "seq": 2
+      }
+    },
+    "reconcile_transaction_boundary_evidence": {
+      "control_event_row": {
+        "control_event_id": "4",
+        "event_kind": "reconcile_blocked",
+        "payload": "{\"intent_status\": \"dispatched\", \"never_new_dispatch\": true, \"unresolved_debt_count\": 1}",
+        "txid": "882"
+      },
+      "independent_of_python_commit_ok": true,
+      "measurement_status": "measured",
+      "receipt_journal_row": {
+        "diagnostic": "{\"never_new_dispatch\": true, \"unresolved_debt_count\": 1}",
+        "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+        "receipt_id": "w5spike:reconcile:exec-w5b-cs07-unknown:1:882",
+        "receipt_kind": "compensation_reconcile",
+        "step_key": "compensation-reconcile:2",
+        "txid": "882"
+      },
+      "same_transaction_xid": true,
+      "txids": {
+        "control_event": "882",
+        "receipt_journal": "882"
+      }
+    },
+    "reconcile_tx": {
+      "commit_error": "",
+      "commit_ok": true,
+      "query_error": null,
+      "result": {
+        "control_transition_delta": 0,
+        "external_invocation_delta": 0,
+        "lock_order": [
+          "authority:w5-spike-cordis",
+          "episode:F-w5b-cs07-unknown/epX-w5b-cs07-unknown",
+          "inverse_ledger:2",
+          "compensation_intent:exec-w5b-cs07-unknown:1"
+        ],
+        "never_new_dispatch": true,
+        "new_dispatch_count": 0,
+        "new_effect_count": 0,
+        "new_execution_attempt_count": 0,
+        "next_seq_consumed": false,
+        "outcome": "UNKNOWN_DEBT_MAINTAINED",
+        "reconcile_identity": {
+          "attempt": 1,
+          "execution_id": "exec-w5b-cs07-unknown",
+          "fencing_token": 1,
+          "idempotency_key": "idem-w5b-cs07-unknown",
+          "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+          "inverse_identity": {
+            "episode_id": "epX-w5b-cs07-unknown",
+            "fiber_id": "F-w5b-cs07-unknown",
+            "seq": 2
+          }
+        },
+        "reconcile_receipt": "w5spike:reconcile:exec-w5b-cs07-unknown:1:882",
+        "send_counter_delta": 0,
+        "unknown_debt": true,
+        "unresolved_debt_count": 1
+      }
+    },
+    "redispatch_probe": {
+      "commit_error": "",
+      "commit_ok": true,
+      "query_error": null,
+      "result": {
+        "actual_status": "dispatched",
+        "expected_status": "claimed",
+        "lock_order": [
+          "authority:w5-spike-cordis",
+          "episode:F-w5b-cs07-unknown/epX-w5b-cs07-unknown",
+          "inverse_ledger:2",
+          "compensation_intent:exec-w5b-cs07-unknown:1"
+        ],
+        "outcome": "CONTROL_REVALIDATION_BLOCKED",
+        "reason": "unexpected intent status",
+        "transition_count_delta": 0,
+        "zero_write_delta": true
+      }
+    },
+    "spec": {
+      "attempt": 1,
+      "descriptor_digest": "f0e32e51b5486a1ff9a7470d82099c00b84a2ec6f28c12c48a1c912295e05157",
+      "effect_id": "eX-w5b-cs07-unknown",
+      "effect_version": 1,
+      "episode_id": "epX-w5b-cs07-unknown",
+      "evidence_origin": "fixture_injected",
+      "execution_id": "exec-w5b-cs07-unknown",
+      "external_condition_id": "cond-w5b-cs07-unknown",
+      "fencing_token": 1,
+      "fiber_id": "F-w5b-cs07-unknown",
+      "fixture_id": "compensation-cs07-unknown",
+      "idempotency_key": "idem-w5b-cs07-unknown",
+      "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+      "key": "K/w5b/cs07-unknown",
+      "observed_domain_digest": "cab971128925be72b5f1d203a28250f04e25d3a7ff6586b6beec50bd936e0963",
+      "runtime_usage_boundary": "fixture_injected seed rows are deterministic inputs only; they are not runtime lifecycle writes",
+      "seq": 2
+    },
+    "suffix_spec": {
+      "descriptor_digest": "1152b19a81735963a333a9db7e224eb644a9353eab57469d9d39a9ee2e65ab14",
+      "effect_id": "eX-w5b-cs07-unknown-suffix",
+      "effect_version": 1,
+      "episode_id": "epX-w5b-cs07-unknown",
+      "evidence_origin": "fixture_injected",
+      "fiber_id": "F-w5b-cs07-unknown",
+      "fixture_id": "compensation-cs07-unknown-pg-native-positional-suffix",
+      "input_hash": "d209d84d0f443bef0c110fe5cdb94997c2a0596d6e06a5117d605d405281a6dd",
+      "inverse_kind": "pg_native_restore",
+      "key": "K/w5b/cs07-unknown/suffix",
+      "not_runtime_lifecycle_write": true,
+      "observed_domain_digest": "c3c32c49bbea4b2a88bb3d0d7175b9d52657bfe74eae7f3ce77686258f3c98d2",
+      "positional_construction": {
+        "consumption_order": "seq DESC positional prefix",
+        "debt_inverse_position": 1,
+        "debt_inverse_seq": 2,
+        "suffix_inverse_position": 2,
+        "suffix_inverse_seq": 1
+      },
+      "runtime_usage_boundary": "fixture_injected seed rows are deterministic inputs only; they are not runtime lifecycle writes",
+      "seq": 1
+    },
+    "unknown_debt": {
+      "debt": [
+        {
+          "debt_kind": "unknown",
+          "detail": "{\"reason\": \"post-dispatch reconcile found no reliable settlement evidence\", \"evidence_origin\": \"w5spike_control\"}",
+          "status": "unresolved"
+        }
+      ],
+      "unresolved_unknown_count": 1
+    },
+    "variant_reporting": {
+      "expected_inventory_variants": [],
+      "measurement_status": "not_applicable_no_inventory_variants",
+      "missing_executed_variants": [],
+      "reported_from_executed_driver_evidence": true,
+      "static_labels_used": false,
+      "unexpected_executed_variants": []
+    },
+    "zero_new_effect": {
+      "auditor_measurement": {
+        "after_core_digests": {
+          "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "effect_target": "8ba9b67a7285791c77bc2bedb6f722d59fdccfd2c951e14fd7c3d3066e6070fa",
+          "inverse_ledger": "ed9e6039ae778c7475f2ad869f397a047e5438acc980fbcfad9c44b93b20c0bc"
+        },
+        "before_core_digests": {
+          "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "effect_target": "8ba9b67a7285791c77bc2bedb6f722d59fdccfd2c951e14fd7c3d3066e6070fa",
+          "inverse_ledger": "ed9e6039ae778c7475f2ad869f397a047e5438acc980fbcfad9c44b93b20c0bc"
+        },
+        "changed_core_table_digests": [],
+        "comparison_boundary": "auditor effect/inverse/projection rows only; debt, peer evidence, receipts, and control events are allowed audit/control deltas",
+        "effect_target_digest_equal": true,
+        "effect_target_row_count_delta": 0,
+        "inverse_consumed_count_delta": 0,
+        "inverse_ledger_digest_equal": true,
+        "local_projection_digest_equal": true,
+        "local_projection_row_count_delta": 0
+      },
+      "fake_executor_reconcile_window": {
+        "effect_log_delta": 0,
+        "invocation_index_delta": 0,
+        "send_counter_delta": 0
+      },
+      "next_seq_consumed": false,
+      "reconcile_new_effect_count": 0,
+      "target_payload_state": "{\"stem\": \"cs07-unknown\", \"state\": \"current\"}"
+    }
+  },
+  "iterations_observed": 1,
+  "lane": "B",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "Lane B deterministic CompensationSpan probe completed with all local contract checks satisfied",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "cell_id": "W5-CS-07-unknown-reconcile-original",
+    "evidence_origin_boundary": "fixture_injected inputs, committed w5cs/w5ep control facts, and fake_executor_spike receipts are separately labelled",
+    "evidence_sha256": "632b626cfb8c7acc05ee2497b6c9bcc1ae093198c24a04e41f7936b4ebbbd77b",
+    "fixture_catalog": "v26/w5/fixtures/catalog.json",
+    "run_id": "w5-20261206T055651Z-62778x419000",
+    "runner": "lane_b:v26/w5/lane_b/gate_runners.py",
+    "scratch_boundary": "fresh copied PostgreSQL 18.4 scratch cluster over private Unix socket; no network or real provider"
+  },
+  "runner_origin": "lane_b:v26/w5/lane_b/gate_runners.py",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": []
+}

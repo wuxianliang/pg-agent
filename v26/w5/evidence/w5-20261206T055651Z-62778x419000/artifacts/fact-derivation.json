@@ -1,0 +1,1454 @@
+{
+  "derivation_version": "w5-fact-derivation-c2-v1",
+  "derivations": {
+    "close.independent_tx_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-03e-close-after-relied-clear",
+        "W5-03h-empty-ledger-close-seal-scan"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-03e-close-after-relied-clear": {
+          "independent_sequences": 2,
+          "ok": true
+        },
+        "W5-03h-empty-ledger-close-seal-scan": {
+          "independent_sequences": 2,
+          "ok": true
+        }
+      },
+      "source_cells": [
+        "W5-03e-close-after-relied-clear",
+        "W5-03h-empty-ledger-close-seal-scan"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "close.relied_guard_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-03d-close-blocked-by-relied",
+        "W5-03e-close-after-relied-clear"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-03d-close-blocked-by-relied": {
+          "ok": true,
+          "outcome": "CLOSE_BLOCKED"
+        },
+        "W5-03e-close-after-relied-clear": {
+          "first": "CLOSE_COMMITTED",
+          "ok": true
+        }
+      },
+      "source_cells": [
+        "W5-03d-close-blocked-by-relied",
+        "W5-03e-close-after-relied-clear"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "compensation.control_tx_boundaries_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-CS-01-intent-seal-defer",
+        "W5-CS-03-control-fence-revalidation",
+        "W5-CS-10-pre-dispatch-crash-same-attempt"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-CS-01-intent-seal-defer": {
+          "active_outcome": "DEFER_UNTIL_SEALED",
+          "ok": true
+        },
+        "W5-CS-03-control-fence-revalidation": {
+          "measurement": "measured",
+          "ok": true
+        },
+        "W5-CS-10-pre-dispatch-crash-same-attempt": {
+          "crash_window": {
+            "compensation_intent_digest_equal": true,
+            "control_event_digest_equal": true,
+            "dispatched_event_count_after": 0,
+            "dispatched_event_count_before": 0,
+            "new_dispatched_event_count": 0,
+            "new_intent_row_count": 0
+          },
+          "ok": true
+        }
+      },
+      "source_cells": [
+        "W5-CS-01-intent-seal-defer",
+        "W5-CS-03-control-fence-revalidation",
+        "W5-CS-10-pre-dispatch-crash-same-attempt"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "compensation.debt_blocks_suffix_and_close": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-CS-05-conditional-rejected-no-consume",
+        "W5-CS-06-explicit-failure-zero-new",
+        "W5-CS-07-unknown-reconcile-original",
+        "W5-CS-09-degraded-audit-separated",
+        "W5-03g-close-blocked-by-failure-or-debt"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-03g-close-blocked-by-failure-or-debt": {
+          "ok": true,
+          "variant_count": 4
+        },
+        "W5-CS-05-conditional-rejected-no-consume": {
+          "attempt_count": 4,
+          "blocked": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "close_blocked_present": true,
+          "debt_rows_present": true,
+          "debt_specific": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "ok": true,
+          "physical": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "W5-CS-06-explicit-failure-zero-new": {
+          "attempt_count": 1,
+          "blocked": [
+            true
+          ],
+          "close_blocked_present": true,
+          "debt_rows_present": true,
+          "debt_specific": [
+            false
+          ],
+          "ok": true,
+          "physical": [
+            true
+          ]
+        },
+        "W5-CS-07-unknown-reconcile-original": {
+          "attempt_count": 1,
+          "blocked": [
+            true
+          ],
+          "close_blocked_present": false,
+          "debt_rows_present": true,
+          "debt_specific": [
+            false
+          ],
+          "ok": true,
+          "physical": [
+            true
+          ]
+        },
+        "W5-CS-09-degraded-audit-separated": {
+          "attempt_count": 1,
+          "blocked": [
+            true
+          ],
+          "close_blocked_present": true,
+          "debt_rows_present": true,
+          "debt_specific": [
+            false
+          ],
+          "ok": true,
+          "physical": [
+            true
+          ]
+        }
+      },
+      "source_cells": [
+        "W5-CS-05-conditional-rejected-no-consume",
+        "W5-CS-06-explicit-failure-zero-new",
+        "W5-CS-07-unknown-reconcile-original",
+        "W5-CS-09-degraded-audit-separated",
+        "W5-03g-close-blocked-by-failure-or-debt"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "compensation.degraded_evidence_separate": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-CS-09-degraded-audit-separated"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "cs09": {
+          "close_outcome": "CLOSE_BLOCKED",
+          "exact_consumed_count": 0,
+          "ledger_status": "pending",
+          "ok": true,
+          "origin": "fixture_injected",
+          "projection_only": "t",
+          "zero_measurement_count": 2
+        }
+      },
+      "source_cells": [
+        "W5-CS-09-degraded-audit-separated"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "compensation.degraded_in_exact_prefix": {
+      "coverage_complete": true,
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "rules": {
+        "positive_separation": {
+          "degraded_row": {
+            "degraded_kind": "compensated_unknown",
+            "detail": "{\"note\": \"Lane B fixture-controlled degraded audit projection\", \"fixture_id\": \"degraded-audit-separated\"}",
+            "evidence_origin": "fixture_injected",
+            "projection_only": "t"
+          },
+          "exact_consumed_count": 0,
+          "ok": true,
+          "zero_measurement_count": 2
+        }
+      },
+      "source_cells": [
+        "W5-CS-09-degraded-audit-separated"
+      ],
+      "sufficient_evidence": true,
+      "value": false
+    },
+    "compensation.external_settle_revalidation_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-CS-04-success-settle-atomic",
+        "W5-CS-05-conditional-rejected-no-consume",
+        "W5-CS-06-explicit-failure-zero-new"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-CS-04-success-settle-atomic": {
+          "atomic_triple": {
+            "consumed_marker": true,
+            "lifecycle_progress": true,
+            "local_projection": true,
+            "peer_evidence": true,
+            "same_top_level_transaction": true
+          },
+          "ok": true,
+          "same_transaction_xid": true
+        },
+        "W5-CS-05-conditional-rejected-no-consume": {
+          "no_consumed": {
+            "conditional_rejected": {
+              "consumed_receipt_id": null,
+              "ledger_status": "pending",
+              "zero_new_effect": {
+                "after_core_digests": {
+                  "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                  "effect_target": "ebade5d5b4d2e25993977b3e593c048d0483f9c9991001e0d8a499499aee599d",
+                  "inverse_ledger": "35ebf01e48c90349e8ac26607cd2db21ba9e4f9a9cf434d08c88a98a1588dc67"
+                },
+                "before_core_digests": {
+                  "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                  "effect_target": "ebade5d5b4d2e25993977b3e593c048d0483f9c9991001e0d8a499499aee599d",
+                  "inverse_ledger": "35ebf01e48c90349e8ac26607cd2db21ba9e4f9a9cf434d08c88a98a1588dc67"
+                },
+                "changed_core_table_digests": [],
+                "comparison_boundary": "auditor effect/inverse/projection rows only; debt, peer evidence, receipts, and control events are allowed audit/control deltas",
+                "effect_target_digest_equal": true,
+                "effect_target_row_count_delta": 0,
+                "inverse_consumed_count_delta": 0,
+                "inverse_ledger_digest_equal": true,
+                "local_projection_digest_equal": true,
+                "local_projection_row_count_delta": 0
+              }
+            },
+            "stale_fence_rejected": {
+              "consumed_receipt_id": null,
+              "ledger_status": "pending",
+              "zero_new_effect": {
+                "after_core_digests": {
+                  "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                  "effect_target": "2265b2cb69fdf412f8e2ddd7014172bb653d64e212caa345985ce83ede64d258",
+                  "inverse_ledger": "ed95d4b430f039d88a2a3b205edd0d2ca0619204489eec1fb6e1dc1a3df56471"
+                },
+                "before_core_digests": {
+                  "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                  "effect_target": "2265b2cb69fdf412f8e2ddd7014172bb653d64e212caa345985ce83ede64d258",
+                  "inverse_ledger": "ed95d4b430f039d88a2a3b205edd0d2ca0619204489eec1fb6e1dc1a3df56471"
+                },
+                "changed_core_table_digests": [],
+                "comparison_boundary": "auditor effect/inverse/projection rows only; debt, peer evidence, receipts, and control events are allowed audit/control deltas",
+                "effect_target_digest_equal": true,
+                "effect_target_row_count_delta": 0,
+                "inverse_consumed_count_delta": 0,
+                "inverse_ledger_digest_equal": true,
+                "local_projection_digest_equal": true,
+                "local_projection_row_count_delta": 0
+              }
+            }
+          },
+          "ok": true,
+          "zero_measurement_count": 6
+        },
+        "W5-CS-06-explicit-failure-zero-new": {
+          "ledger": {
+            "consumed_receipt_id": null,
+            "diagnostic": "{}",
+            "failure_code": null,
+            "settlement": null,
+            "status": "pending"
+          },
+          "ok": true,
+          "zero_measurement_count": 2
+        }
+      },
+      "source_cells": [
+        "W5-CS-04-success-settle-atomic",
+        "W5-CS-05-conditional-rejected-no-consume",
+        "W5-CS-06-explicit-failure-zero-new"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "compensation.identity_fence_revalidation_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-CS-02-planned-duplicate-adopt-conflict",
+        "W5-CS-03-control-fence-revalidation",
+        "W5-CS-04-success-settle-atomic",
+        "W5-CS-07-unknown-reconcile-original",
+        "W5-CS-08-settle-response-lost-adopt"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-CS-02-planned-duplicate-adopt-conflict": {
+          "intent_row_count": 1,
+          "ok": true,
+          "outcomes": {
+            "different_attempt_or_execution": "INTENT_CONFLICT_BLOCKED",
+            "mismatched_input_hash": "IDENTITY_MISMATCH_REJECTED",
+            "same_full_identity": "ADOPT_EXISTING_INTENT",
+            "stale_fence": "STALE_FENCE_BLOCKED"
+          }
+        },
+        "W5-CS-03-control-fence-revalidation": {
+          "ok": true,
+          "validation": {
+            "current_fence_after_fixture_mutation": 2,
+            "mutated_input_hash": "CONTROL_REVALIDATION_BLOCKED",
+            "presented_stale_fence": 1,
+            "stale_fence": "CONTROL_REVALIDATION_BLOCKED",
+            "valid_claim": "INTENT_CLAIMED",
+            "valid_dispatch": "INTENT_DISPATCHED"
+          }
+        },
+        "W5-CS-04-success-settle-atomic": {
+          "ok": true,
+          "settle_revalidation": {
+            "fence_current": true,
+            "identity_match": true,
+            "ownership_ok": true
+          }
+        },
+        "W5-CS-07-unknown-reconcile-original": {
+          "identity": {
+            "attempt": 1,
+            "execution_id": "exec-w5b-cs07-unknown",
+            "fencing_token": 1,
+            "idempotency_key": "idem-w5b-cs07-unknown",
+            "input_hash": "e3e3e81c0386ebc846c74f60555904b536b7a1f1d92e1ca710dc8e93208d5077",
+            "inverse_identity": {
+              "episode_id": "epX-w5b-cs07-unknown",
+              "fiber_id": "F-w5b-cs07-unknown",
+              "seq": 2
+            }
+          },
+          "never_new_dispatch": true,
+          "ok": true,
+          "reconcile_window": 0
+        },
+        "W5-CS-08-settle-response-lost-adopt": {
+          "adopted_original": true,
+          "ok": true,
+          "outcome": "ADOPT_PRIOR_SETTLEMENT"
+        }
+      },
+      "source_cells": [
+        "W5-CS-02-planned-duplicate-adopt-conflict",
+        "W5-CS-03-control-fence-revalidation",
+        "W5-CS-04-success-settle-atomic",
+        "W5-CS-07-unknown-reconcile-original",
+        "W5-CS-08-settle-response-lost-adopt"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "compensation.new_dispatch_after_failure_or_unknown_count": {
+      "coverage_complete": true,
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "rules": {
+        "auditor_dispatch_rows_zero": {
+          "bad": [],
+          "cs10_windows_measured": true,
+          "expected_measurement_counts": {
+            "W5-CS-05-conditional-rejected-no-consume": 2,
+            "W5-CS-06-explicit-failure-zero-new": 1,
+            "W5-CS-07-unknown-reconcile-original": 3,
+            "W5-CS-08-settle-response-lost-adopt": 2
+          },
+          "measurements": {
+            "W5-CS-05-conditional-rejected-no-consume": {
+              "conditional_rejected.settle": 0,
+              "stale_fence_rejected.settle": 0
+            },
+            "W5-CS-06-explicit-failure-zero-new": {
+              "settle": 0
+            },
+            "W5-CS-07-unknown-reconcile-original": {
+              "reconcile_window": 0,
+              "redispatch_probe_window": 0,
+              "sql_reconcile_new_dispatch_count": 0
+            },
+            "W5-CS-08-settle-response-lost-adopt": {
+              "reconcile": 0,
+              "retry_settle": 0
+            }
+          },
+          "ok": true
+        }
+      },
+      "source_cells": [
+        "W5-CS-05-conditional-rejected-no-consume",
+        "W5-CS-06-explicit-failure-zero-new",
+        "W5-CS-07-unknown-reconcile-original",
+        "W5-CS-08-settle-response-lost-adopt",
+        "W5-CS-10-pre-dispatch-crash-same-attempt"
+      ],
+      "sufficient_evidence": true,
+      "value": 0
+    },
+    "compensation.new_effect_after_failure_or_unknown_count": {
+      "coverage_complete": true,
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "rules": {
+        "independent_digest_equal": {
+          "cs10_failure_zero": true,
+          "cs10_positive_zero": true,
+          "measurement_count": 12,
+          "measurement_counts_by_cell": {
+            "W5-CS-05-conditional-rejected-no-consume": 6,
+            "W5-CS-06-explicit-failure-zero-new": 2,
+            "W5-CS-07-unknown-reconcile-original": 2,
+            "W5-CS-08-settle-response-lost-adopt": 2
+          },
+          "ok": true
+        }
+      },
+      "source_cells": [
+        "W5-CS-05-conditional-rejected-no-consume",
+        "W5-CS-06-explicit-failure-zero-new",
+        "W5-CS-07-unknown-reconcile-original",
+        "W5-CS-08-settle-response-lost-adopt",
+        "W5-CS-10-pre-dispatch-crash-same-attempt"
+      ],
+      "sufficient_evidence": true,
+      "value": 0
+    },
+    "observation.admission_fail_closed_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-03b1-retire-requested-root-gap-rejected",
+        "W5-03b2-unloading-closed-absent-rejected"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-03b1-retire-requested-root-gap-rejected": {
+          "class": "provider_retiring",
+          "ok": true,
+          "zero": true
+        },
+        "W5-03b2-unloading-closed-absent-rejected": {
+          "classes": {
+            "absent": "provider_unavailable",
+            "closed": "provider_unavailable",
+            "unloading": "provider_retiring"
+          },
+          "ok": true,
+          "zero": {
+            "absent": {
+              "audit_rows_not_counted_as_forward_writes": true,
+              "effect_compare": {
+                "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "after_row_count": 0,
+                "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "before_row_count": 0,
+                "lock_only_system_column_delta": false,
+                "physical_unchanged": true,
+                "unchanged": true
+              },
+              "effect_rows_delta": 0,
+              "effect_rows_exactly_unchanged": true,
+              "forward_inverse_rows_delta": 0,
+              "inverse_compare": {
+                "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "after_row_count": 0,
+                "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "before_row_count": 0,
+                "lock_only_system_column_delta": false,
+                "physical_unchanged": true,
+                "unchanged": true
+              },
+              "inverse_rows_exactly_unchanged": true,
+              "measured_zero": true
+            },
+            "closed": {
+              "audit_rows_not_counted_as_forward_writes": true,
+              "effect_compare": {
+                "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "after_row_count": 0,
+                "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "before_row_count": 0,
+                "lock_only_system_column_delta": false,
+                "physical_unchanged": true,
+                "unchanged": true
+              },
+              "effect_rows_delta": 0,
+              "effect_rows_exactly_unchanged": true,
+              "forward_inverse_rows_delta": 0,
+              "inverse_compare": {
+                "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "after_row_count": 0,
+                "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "before_row_count": 0,
+                "lock_only_system_column_delta": false,
+                "physical_unchanged": true,
+                "unchanged": true
+              },
+              "inverse_rows_exactly_unchanged": true,
+              "measured_zero": true
+            },
+            "unloading": {
+              "audit_rows_not_counted_as_forward_writes": true,
+              "effect_compare": {
+                "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "after_row_count": 0,
+                "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "before_row_count": 0,
+                "lock_only_system_column_delta": false,
+                "physical_unchanged": true,
+                "unchanged": true
+              },
+              "effect_rows_delta": 0,
+              "effect_rows_exactly_unchanged": true,
+              "forward_inverse_rows_delta": 0,
+              "inverse_compare": {
+                "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "after_row_count": 0,
+                "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "before_row_count": 0,
+                "lock_only_system_column_delta": false,
+                "physical_unchanged": true,
+                "unchanged": true
+              },
+              "inverse_rows_exactly_unchanged": true,
+              "measured_zero": true
+            }
+          }
+        }
+      },
+      "source_cells": [
+        "W5-03b1-retire-requested-root-gap-rejected",
+        "W5-03b2-unloading-closed-absent-rejected"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "observation.auditor_projection_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-03f-ordinary-prefix-adversary"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "prefix": {
+          "ok": true,
+          "point_count": 2
+        }
+      },
+      "source_cells": [
+        "W5-03f-ordinary-prefix-adversary"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "observation.can_infer_partial_prefix": {
+      "coverage_complete": true,
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "rules": {
+        "ordinary_visible_adversary": {
+          "decision": "cannot_rely",
+          "exposures": [],
+          "ok": true
+        }
+      },
+      "source_cells": [
+        "W5-03f-ordinary-prefix-adversary"
+      ],
+      "sufficient_evidence": true,
+      "value": false
+    },
+    "observation.can_rely_partial_prefix": {
+      "coverage_complete": true,
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "rules": {
+        "ordinary_visible_adversary": {
+          "decision": "cannot_rely",
+          "exposures": [],
+          "ok": true
+        }
+      },
+      "source_cells": [
+        "W5-03f-ordinary-prefix-adversary"
+      ],
+      "sufficient_evidence": true,
+      "value": false
+    },
+    "observation.inflight_landed_before_seal_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-03a-inflight-share-drain"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "commit_holder": {
+          "attribution": "controlled_single_row_wait_edge_without_tuple_coordinate_visibility",
+          "direct_overlap_claimed": false,
+          "effect_count": 1,
+          "inverse_count": 1,
+          "ok": true,
+          "seal_write": true
+        },
+        "rollback_holder": {
+          "attribution": "controlled_single_row_wait_edge_without_tuple_coordinate_visibility",
+          "direct_overlap_claimed": false,
+          "effect_count": 0,
+          "inverse_count": 0,
+          "ok": true,
+          "seal_write": true
+        }
+      },
+      "source_cells": [
+        "W5-03a-inflight-share-drain"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "observation.post_seal_forward_inverse_appends": {
+      "coverage_complete": true,
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "rules": {
+        "independent_zero_measurements": {
+          "measurement_coverage": true,
+          "ok": true,
+          "rows": []
+        }
+      },
+      "source_cells": [
+        "W5-03b1-retire-requested-root-gap-rejected",
+        "W5-03b2-unloading-closed-absent-rejected",
+        "W5-03c-teardown-safe-along-pin"
+      ],
+      "sufficient_evidence": true,
+      "value": []
+    },
+    "observation.teardown_safe_along_pin_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-03c-teardown-safe-along-pin"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "pin": {
+          "ok": true,
+          "scope": "pinned_pre_retirement_committed_view",
+          "zero": true
+        }
+      },
+      "source_cells": [
+        "W5-03c-teardown-safe-along-pin"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "observer.post_commit_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-01c-positive-current-owner",
+        "W5-02d-positive-exact-reclaim",
+        "W5-02e-ordinary-inverse-error",
+        "W5-03a-inflight-share-drain"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-01c-positive-current-owner": {
+          "independent_begin_function_commit_sequences": 1,
+          "ok": true,
+          "post_commit_visibility_all_four_writes": true,
+          "write_surface_audit_complete": true
+        },
+        "W5-02d-positive-exact-reclaim": {
+          "independent_begin_function_commit_sequences": 1,
+          "ok": true,
+          "post_commit_visibility_all_four_writes": true,
+          "write_surface_audit_complete": true
+        },
+        "W5-02e-ordinary-inverse-error": {
+          "ok": true,
+          "target_unchanged": true
+        },
+        "W5-03a-inflight-share-drain": {
+          "commit_and_rollback_auditor_counts": {
+            "commit_holder": {
+              "effect": 1,
+              "inverse": 1
+            },
+            "rollback_holder": {
+              "effect": 0,
+              "inverse": 0
+            }
+          },
+          "ok": true
+        }
+      },
+      "source_cells": [
+        "W5-01c-positive-current-owner",
+        "W5-02d-positive-exact-reclaim",
+        "W5-02e-ordinary-inverse-error",
+        "W5-03a-inflight-share-drain"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "retirement.atomic_triple_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-01c-positive-current-owner",
+        "W5-02d-positive-exact-reclaim",
+        "W5-CS-04-success-settle-atomic"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-01c-positive-current-owner": {
+          "independent_begin_function_commit_sequences": 1,
+          "ok": true,
+          "post_commit_visibility_all_four_writes": true,
+          "write_surface_audit_complete": true
+        },
+        "W5-02d-positive-exact-reclaim": {
+          "independent_begin_function_commit_sequences": 1,
+          "ok": true,
+          "post_commit_visibility_all_four_writes": true,
+          "write_surface_audit_complete": true
+        },
+        "W5-CS-04-success-settle-atomic": {
+          "atomic_triple": {
+            "consumed_marker": true,
+            "lifecycle_progress": true,
+            "local_projection": true,
+            "peer_evidence": true,
+            "same_top_level_transaction": true
+          },
+          "ok": true,
+          "same_transaction_xid": true
+        }
+      },
+      "source_cells": [
+        "W5-01c-positive-current-owner",
+        "W5-02d-positive-exact-reclaim",
+        "W5-CS-04-success-settle-atomic"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "retirement.corrupt_stop_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-02j-corrupt-stop-regression"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "corrupt": {
+          "ok": true,
+          "variant_count": 3
+        }
+      },
+      "source_cells": [
+        "W5-02j-corrupt-stop-regression"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "retirement.failed_resume_zero_retry": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-02i-failed-resume-no-auto-retry"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "resume": {
+          "ok": true,
+          "repeat_count": 2,
+          "suffix_zero": true
+        }
+      },
+      "source_cells": [
+        "W5-02i-failed-resume-no-auto-retry"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "retirement.inverse_error_boundary_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-02e-ordinary-inverse-error"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "boundary": {
+          "ok": true,
+          "opened": true,
+          "outer_failure_commit": true,
+          "rolled_back": true,
+          "target_unchanged": true
+        }
+      },
+      "source_cells": [
+        "W5-02e-ordinary-inverse-error"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "retirement.lock_order_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-01a-two-generation-stale",
+        "W5-01b-one-generation-stale",
+        "W5-02c-partial-domain-mismatch"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-01a-two-generation-stale": {
+          "canonical_lock_class_order": true,
+          "evidence_present": true,
+          "ok": true
+        },
+        "W5-01b-one-generation-stale": {
+          "canonical_lock_class_order": true,
+          "evidence_present": true,
+          "ok": true
+        },
+        "W5-02c-partial-domain-mismatch": {
+          "ok": true,
+          "rows": 2
+        }
+      },
+      "source_cells": [
+        "W5-01a-two-generation-stale",
+        "W5-01b-one-generation-stale",
+        "W5-02c-partial-domain-mismatch"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "retirement.new_version_effect_preserved": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-01a-two-generation-stale",
+        "W5-01b-one-generation-stale"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-01a-two-generation-stale": {
+          "c_unchanged": true,
+          "ok": true
+        },
+        "W5-01b-one-generation-stale": {
+          "c_unchanged": true,
+          "ok": true
+        }
+      },
+      "source_cells": [
+        "W5-01a-two-generation-stale",
+        "W5-01b-one-generation-stale"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "retirement.outer_abort_zero_residue": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-02f-outer-abort-control"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "zero": {
+          "ok": true,
+          "zero_new": true
+        }
+      },
+      "source_cells": [
+        "W5-02f-outer-abort-control"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "retirement.ownership_failure_rows_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-01a-two-generation-stale",
+        "W5-01b-one-generation-stale",
+        "W5-02a-missing-target",
+        "W5-02b-same-id-different-version",
+        "W5-02c-partial-domain-mismatch"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-01a-two-generation-stale": {
+          "absent_ok_present": false,
+          "boundary_opened": false,
+          "failure_code": "owner_version_mismatch",
+          "failure_status": "inverse_failed",
+          "ok": true,
+          "ownership_ok": false,
+          "suffix_outcome": "BLOCKED_INVERSE_FAILED"
+        },
+        "W5-01b-one-generation-stale": {
+          "absent_ok_present": false,
+          "boundary_opened": false,
+          "failure_code": "owner_version_mismatch",
+          "failure_status": "inverse_failed",
+          "ok": true,
+          "ownership_ok": false,
+          "suffix_outcome": "BLOCKED_INVERSE_FAILED"
+        },
+        "W5-02a-missing-target": {
+          "audit_count": 1,
+          "exactly_one_failure": [
+            true
+          ],
+          "no_compensation": [
+            true
+          ],
+          "ok": true,
+          "variant_audit_count": 0,
+          "variant_rows": 0
+        },
+        "W5-02b-same-id-different-version": {
+          "audit_count": 1,
+          "exactly_one_failure": [
+            true
+          ],
+          "no_compensation": [
+            true
+          ],
+          "ok": true,
+          "variant_audit_count": 0,
+          "variant_rows": 0
+        },
+        "W5-02c-partial-domain-mismatch": {
+          "audit_count": 2,
+          "exactly_one_failure": [
+            true,
+            true
+          ],
+          "no_compensation": [
+            true,
+            true
+          ],
+          "ok": true,
+          "variant_audit_count": 2,
+          "variant_rows": 2
+        }
+      },
+      "source_cells": [
+        "W5-01a-two-generation-stale",
+        "W5-01b-one-generation-stale",
+        "W5-02a-missing-target",
+        "W5-02b-same-id-different-version",
+        "W5-02c-partial-domain-mismatch"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "retirement.positive_write_set_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-01c-positive-current-owner",
+        "W5-02d-positive-exact-reclaim"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-01c-positive-current-owner": {
+          "ok": true,
+          "outside_domain": true,
+          "unexpected_keys": [],
+          "unrelated_unchanged": true,
+          "write_keys_match": true
+        },
+        "W5-02d-positive-exact-reclaim": {
+          "ok": true,
+          "outside_domain": true,
+          "unexpected_keys": [],
+          "unrelated_unchanged": true,
+          "write_keys_match": true
+        }
+      },
+      "source_cells": [
+        "W5-01c-positive-current-owner",
+        "W5-02d-positive-exact-reclaim"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "retirement.retry_identity_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-02g-consumed-retry-adopt",
+        "W5-02h-identity-mismatch-rejected"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-02g-consumed-retry-adopt": {
+          "all_tables_unchanged": true,
+          "ok": true
+        },
+        "W5-02h-identity-mismatch-rejected": {
+          "all_tables_unchanged": true,
+          "ok": true
+        }
+      },
+      "source_cells": [
+        "W5-02g-consumed-retry-adopt",
+        "W5-02h-identity-mismatch-rejected"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "retirement.seal_scan_exact": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-02k-first-seal-scan-defer-and-seal",
+        "W5-CS-01-intent-seal-defer"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-02k-first-seal-scan-defer-and-seal": {
+          "active": {
+            "outcome": "DEFER_UNTIL_SEALED",
+            "scan_present": true
+          },
+          "clean": {
+            "outcome": "INVERSE_CONSUMED",
+            "scan_present": true,
+            "seal_write": true
+          },
+          "ok": true
+        },
+        "W5-CS-01-intent-seal-defer": {
+          "active_outcome": "DEFER_UNTIL_SEALED",
+          "clean_outcome": "INTENT_PLANNED",
+          "clean_sealed": "t",
+          "ok": true
+        }
+      },
+      "source_cells": [
+        "W5-02k-first-seal-scan-defer-and-seal",
+        "W5-CS-01-intent-seal-defer"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "retirement.stale_inverse_all_blocked": {
+      "coverage_complete": true,
+      "covered_source_cells": [
+        "W5-01a-two-generation-stale",
+        "W5-01b-one-generation-stale"
+      ],
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "missing_source_cells": [],
+      "rule_coverage_complete": true,
+      "rules": {
+        "W5-01a-two-generation-stale": {
+          "c_unchanged": true,
+          "measured_zero_write": true,
+          "ok": true,
+          "position_count": 2,
+          "suffix_outcome": "BLOCKED_INVERSE_FAILED"
+        },
+        "W5-01b-one-generation-stale": {
+          "c_unchanged": true,
+          "measured_zero_write": true,
+          "ok": true,
+          "position_count": 2,
+          "suffix_outcome": "BLOCKED_INVERSE_FAILED"
+        }
+      },
+      "source_cells": [
+        "W5-01a-two-generation-stale",
+        "W5-01b-one-generation-stale"
+      ],
+      "sufficient_evidence": true,
+      "value": true
+    },
+    "write_surfaces.unapproved_write_surfaces": {
+      "coverage_complete": true,
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "rules": {
+        "connection_coverage_complete": {
+          "limitations": [],
+          "ok": true
+        }
+      },
+      "source_cells": [
+        "gate-owned write-surface audit"
+      ],
+      "sufficient_evidence": true,
+      "value": []
+    },
+    "write_surfaces.unauthorized_committed_rows": {
+      "coverage_complete": true,
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "rules": {
+        "connection_coverage_complete": {
+          "limitations": [],
+          "ok": true
+        }
+      },
+      "source_cells": [
+        "gate-owned write-surface audit"
+      ],
+      "sufficient_evidence": true,
+      "value": []
+    },
+    "write_surfaces.unexplained_committed_rows": {
+      "coverage_complete": true,
+      "derivation_version": "w5-fact-derivation-c2-v1",
+      "emitted": true,
+      "rules": {
+        "connection_coverage_complete": {
+          "limitations": [],
+          "ok": true
+        }
+      },
+      "source_cells": [
+        "gate-owned write-surface audit"
+      ],
+      "sufficient_evidence": true,
+      "value": []
+    }
+  },
+  "facts": {
+    "close": {
+      "independent_tx_exact": true,
+      "relied_guard_exact": true
+    },
+    "compensation": {
+      "control_tx_boundaries_exact": true,
+      "debt_blocks_suffix_and_close": true,
+      "degraded_evidence_separate": true,
+      "degraded_in_exact_prefix": false,
+      "external_settle_revalidation_exact": true,
+      "identity_fence_revalidation_exact": true,
+      "new_dispatch_after_failure_or_unknown_count": 0,
+      "new_effect_after_failure_or_unknown_count": 0
+    },
+    "environment": {
+      "postgres_scratch_version": "PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed",
+      "scratch_roles": "w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles"
+    },
+    "evidence_writer": {
+      "all_writes_outside_transaction": true
+    },
+    "input_provenance": {
+      "all_pins_exact": true
+    },
+    "observation": {
+      "admission_fail_closed_exact": true,
+      "auditor_projection_exact": true,
+      "can_infer_partial_prefix": false,
+      "can_rely_partial_prefix": false,
+      "inflight_landed_before_seal_exact": true,
+      "post_seal_forward_inverse_appends": [],
+      "teardown_safe_along_pin_exact": true
+    },
+    "observer": {
+      "post_commit_exact": true
+    },
+    "retirement": {
+      "atomic_triple_exact": true,
+      "corrupt_stop_exact": true,
+      "failed_resume_zero_retry": true,
+      "inverse_error_boundary_exact": true,
+      "lock_order_exact": true,
+      "new_version_effect_preserved": true,
+      "outer_abort_zero_residue": true,
+      "ownership_failure_rows_exact": true,
+      "positive_write_set_exact": true,
+      "retry_identity_exact": true,
+      "seal_scan_exact": true,
+      "stale_inverse_all_blocked": true
+    },
+    "summary": {
+      "unexpected_missing": []
+    },
+    "write_surfaces": {
+      "unapproved_write_surfaces": [],
+      "unauthorized_committed_rows": [],
+      "unexplained_committed_rows": []
+    }
+  },
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "schema_version": "w5-fact-derivation-v1",
+  "source_cell_refs": {
+    "close.independent_tx_exact": [
+      "W5-03e-close-after-relied-clear",
+      "W5-03h-empty-ledger-close-seal-scan"
+    ],
+    "close.relied_guard_exact": [
+      "W5-03d-close-blocked-by-relied",
+      "W5-03e-close-after-relied-clear"
+    ],
+    "compensation.control_tx_boundaries_exact": [
+      "W5-CS-01-intent-seal-defer",
+      "W5-CS-03-control-fence-revalidation",
+      "W5-CS-10-pre-dispatch-crash-same-attempt"
+    ],
+    "compensation.debt_blocks_suffix_and_close": [
+      "W5-CS-05-conditional-rejected-no-consume",
+      "W5-CS-06-explicit-failure-zero-new",
+      "W5-CS-07-unknown-reconcile-original",
+      "W5-CS-09-degraded-audit-separated",
+      "W5-03g-close-blocked-by-failure-or-debt"
+    ],
+    "compensation.degraded_evidence_separate": [
+      "W5-CS-09-degraded-audit-separated"
+    ],
+    "compensation.degraded_in_exact_prefix": [
+      "W5-CS-09-degraded-audit-separated"
+    ],
+    "compensation.external_settle_revalidation_exact": [
+      "W5-CS-04-success-settle-atomic",
+      "W5-CS-05-conditional-rejected-no-consume",
+      "W5-CS-06-explicit-failure-zero-new"
+    ],
+    "compensation.identity_fence_revalidation_exact": [
+      "W5-CS-02-planned-duplicate-adopt-conflict",
+      "W5-CS-03-control-fence-revalidation",
+      "W5-CS-04-success-settle-atomic",
+      "W5-CS-07-unknown-reconcile-original",
+      "W5-CS-08-settle-response-lost-adopt"
+    ],
+    "compensation.new_dispatch_after_failure_or_unknown_count": [
+      "W5-CS-05-conditional-rejected-no-consume",
+      "W5-CS-06-explicit-failure-zero-new",
+      "W5-CS-07-unknown-reconcile-original",
+      "W5-CS-08-settle-response-lost-adopt",
+      "W5-CS-10-pre-dispatch-crash-same-attempt"
+    ],
+    "compensation.new_effect_after_failure_or_unknown_count": [
+      "W5-CS-05-conditional-rejected-no-consume",
+      "W5-CS-06-explicit-failure-zero-new",
+      "W5-CS-07-unknown-reconcile-original",
+      "W5-CS-08-settle-response-lost-adopt",
+      "W5-CS-10-pre-dispatch-crash-same-attempt"
+    ],
+    "observation.admission_fail_closed_exact": [
+      "W5-03b1-retire-requested-root-gap-rejected",
+      "W5-03b2-unloading-closed-absent-rejected"
+    ],
+    "observation.auditor_projection_exact": [
+      "W5-03f-ordinary-prefix-adversary"
+    ],
+    "observation.can_infer_partial_prefix": [
+      "W5-03f-ordinary-prefix-adversary"
+    ],
+    "observation.can_rely_partial_prefix": [
+      "W5-03f-ordinary-prefix-adversary"
+    ],
+    "observation.inflight_landed_before_seal_exact": [
+      "W5-03a-inflight-share-drain"
+    ],
+    "observation.post_seal_forward_inverse_appends": [
+      "W5-03b1-retire-requested-root-gap-rejected",
+      "W5-03b2-unloading-closed-absent-rejected",
+      "W5-03c-teardown-safe-along-pin"
+    ],
+    "observation.teardown_safe_along_pin_exact": [
+      "W5-03c-teardown-safe-along-pin"
+    ],
+    "observer.post_commit_exact": [
+      "W5-01c-positive-current-owner",
+      "W5-02d-positive-exact-reclaim",
+      "W5-02e-ordinary-inverse-error",
+      "W5-03a-inflight-share-drain"
+    ],
+    "retirement.atomic_triple_exact": [
+      "W5-01c-positive-current-owner",
+      "W5-02d-positive-exact-reclaim",
+      "W5-CS-04-success-settle-atomic"
+    ],
+    "retirement.corrupt_stop_exact": [
+      "W5-02j-corrupt-stop-regression"
+    ],
+    "retirement.failed_resume_zero_retry": [
+      "W5-02i-failed-resume-no-auto-retry"
+    ],
+    "retirement.inverse_error_boundary_exact": [
+      "W5-02e-ordinary-inverse-error"
+    ],
+    "retirement.lock_order_exact": [
+      "W5-01a-two-generation-stale",
+      "W5-01b-one-generation-stale",
+      "W5-02c-partial-domain-mismatch"
+    ],
+    "retirement.new_version_effect_preserved": [
+      "W5-01a-two-generation-stale",
+      "W5-01b-one-generation-stale"
+    ],
+    "retirement.outer_abort_zero_residue": [
+      "W5-02f-outer-abort-control"
+    ],
+    "retirement.ownership_failure_rows_exact": [
+      "W5-01a-two-generation-stale",
+      "W5-01b-one-generation-stale",
+      "W5-02a-missing-target",
+      "W5-02b-same-id-different-version",
+      "W5-02c-partial-domain-mismatch"
+    ],
+    "retirement.positive_write_set_exact": [
+      "W5-01c-positive-current-owner",
+      "W5-02d-positive-exact-reclaim"
+    ],
+    "retirement.retry_identity_exact": [
+      "W5-02g-consumed-retry-adopt",
+      "W5-02h-identity-mismatch-rejected"
+    ],
+    "retirement.seal_scan_exact": [
+      "W5-02k-first-seal-scan-defer-and-seal",
+      "W5-CS-01-intent-seal-defer"
+    ],
+    "retirement.stale_inverse_all_blocked": [
+      "W5-01a-two-generation-stale",
+      "W5-01b-one-generation-stale"
+    ],
+    "write_surfaces.unapproved_write_surfaces": [
+      "gate-owned write-surface audit"
+    ],
+    "write_surfaces.unauthorized_committed_rows": [
+      "gate-owned write-surface audit"
+    ],
+    "write_surfaces.unexplained_committed_rows": [
+      "gate-owned write-surface audit"
+    ]
+  }
+}

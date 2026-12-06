@@ -1,0 +1,565 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-02a-missing-target 对应的命题与断言：ownership failure；no absent_ok；no boundary/target write在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（observed domain contains absent stable key）、明确 fault/crash window（无显式 fault/crash window；普通事务或读面路径）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为已核对为空。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-02a-missing-target",
+  "evidence": {
+    "before_after_projection": {
+      "after": {},
+      "before": {},
+      "compare": [
+        {
+          "expected_owner_effect_id": "eMiss",
+          "expected_owner_effect_version": 1,
+          "found": false,
+          "missing_target": true,
+          "target_key": "Kmissing"
+        }
+      ],
+      "independent_comparison": {
+        "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "after_row_count": 0,
+        "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "before_row_count": 0,
+        "lock_only_system_column_delta": false,
+        "physical_unchanged": true,
+        "unchanged": true
+      },
+      "independent_target_after": {
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "logical_rows": [],
+        "row_count": 0,
+        "rows": [],
+        "table": "effect_target"
+      },
+      "independent_target_before": {
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "logical_rows": [],
+        "row_count": 0,
+        "rows": [],
+        "table": "effect_target"
+      }
+    },
+    "failure_kind": "missing_target",
+    "missing_target_key": [
+      "Kmissing"
+    ],
+    "ownership_failure_audit": {
+      "after_state": {
+        "compensation_debt": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_debt"
+        },
+        "compensation_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_intent"
+        },
+        "compensation_local_projection": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_local_projection"
+        },
+        "compensation_peer_evidence": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_peer_evidence"
+        },
+        "effect_target": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "effect_target"
+        },
+        "inverse_ledger": {
+          "digest": "fabcd5c0ab53f91598b737c3e7ab72013dee9cd9bf95015a25c2cebea6cfe711",
+          "logical_digest": "d30e87750d718ad0916747ad8486e67550cb0dd47931ba67c11943b0b7f684aa",
+          "logical_rows": [
+            {
+              "consumed_receipt_id": null,
+              "descriptor_digest": "77e508cc8a6b5f0314e414f99834bf3b87010a30b8894494b04d470c188cbfd8",
+              "diagnostic": "{\"failure_kind\": \"missing_target\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": false, \"target_key\": \"Kmissing\", \"missing_target\": true, \"expected_owner_effect_id\": \"eMiss\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Kmissing\"], \"valid\": true, \"digest\": \"b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f\", \"canonical_text\": \"[\\\"Kmissing\\\"]\"}, \"observed_domain_digest\": \"b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f\"}",
+              "effect_id": "eMiss",
+              "effect_version": "1",
+              "episode_id": "E02a",
+              "failure_code": "missing_target",
+              "fiber_id": "F02a",
+              "input_hash": "bac211abb7130121f6e61b8647171d0a2e378876633d1c2bb21885e03c7cba7b",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f",
+              "restore_state": "{\"Kmissing\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eMiss\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": null,
+              "status": "inverse_failed",
+              "target_keys": "[\"Kmissing\"]"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "consumed_receipt_id": null,
+              "ctid": "(0,2)",
+              "descriptor_digest": "77e508cc8a6b5f0314e414f99834bf3b87010a30b8894494b04d470c188cbfd8",
+              "diagnostic": "{\"failure_kind\": \"missing_target\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": false, \"target_key\": \"Kmissing\", \"missing_target\": true, \"expected_owner_effect_id\": \"eMiss\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Kmissing\"], \"valid\": true, \"digest\": \"b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f\", \"canonical_text\": \"[\\\"Kmissing\\\"]\"}, \"observed_domain_digest\": \"b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f\"}",
+              "effect_id": "eMiss",
+              "effect_version": "1",
+              "episode_id": "E02a",
+              "failure_code": "missing_target",
+              "fiber_id": "F02a",
+              "input_hash": "bac211abb7130121f6e61b8647171d0a2e378876633d1c2bb21885e03c7cba7b",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f",
+              "restore_state": "{\"Kmissing\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eMiss\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": null,
+              "status": "inverse_failed",
+              "target_keys": "[\"Kmissing\"]",
+              "xmax": "876",
+              "xmin": "876"
+            }
+          ],
+          "table": "inverse_ledger"
+        },
+        "inverse_probe_event": {
+          "digest": "2113fe0597156a5eb4b7a6ea89098e984bd71c3acb4f016d464dad2840297c53",
+          "logical_digest": "a33c785c3bf95ade1d67b3146c99af1f1a67c816d6fbd38cb60268348c154082",
+          "logical_rows": [
+            {
+              "episode_id": "E02a",
+              "event_kind": "owner_compare_after_lock",
+              "fiber_id": "F02a",
+              "inverse_seq": "1",
+              "payload": "{\"failure_kind\": \"missing_target\", \"ownership_ok\": false, \"per_key_compare\": [{\"found\": false, \"target_key\": \"Kmissing\", \"missing_target\": true, \"expected_owner_effect_id\": \"eMiss\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Kmissing\"], \"valid\": true, \"digest\": \"b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f\", \"canonical_text\": \"[\\\"Kmissing\\\"]\"}, \"target_key_order\": [\"Kmissing\"], \"observed_domain_digest\": \"b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f\"}",
+              "probe_id": "1",
+              "txid": "876"
+            },
+            {
+              "episode_id": "E02a",
+              "event_kind": "inverse_failed_committed",
+              "fiber_id": "F02a",
+              "inverse_seq": "1",
+              "payload": "{\"failure_kind\": \"missing_target\", \"boundary_opened\": false}",
+              "probe_id": "2",
+              "txid": "876"
+            }
+          ],
+          "row_count": 2,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "episode_id": "E02a",
+              "event_kind": "owner_compare_after_lock",
+              "fiber_id": "F02a",
+              "inverse_seq": "1",
+              "payload": "{\"failure_kind\": \"missing_target\", \"ownership_ok\": false, \"per_key_compare\": [{\"found\": false, \"target_key\": \"Kmissing\", \"missing_target\": true, \"expected_owner_effect_id\": \"eMiss\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Kmissing\"], \"valid\": true, \"digest\": \"b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f\", \"canonical_text\": \"[\\\"Kmissing\\\"]\"}, \"target_key_order\": [\"Kmissing\"], \"observed_domain_digest\": \"b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f\"}",
+              "probe_id": "1",
+              "txid": "876",
+              "xmax": "0",
+              "xmin": "876"
+            },
+            {
+              "ctid": "(0,2)",
+              "episode_id": "E02a",
+              "event_kind": "inverse_failed_committed",
+              "fiber_id": "F02a",
+              "inverse_seq": "1",
+              "payload": "{\"failure_kind\": \"missing_target\", \"boundary_opened\": false}",
+              "probe_id": "2",
+              "txid": "876",
+              "xmax": "0",
+              "xmin": "876"
+            }
+          ],
+          "table": "inverse_probe_event"
+        },
+        "lifecycle_progress": {
+          "digest": "6887ed5fa458decb3a94425a2e2d5fa2c1c60760a45dfb4e3c6cf0dc2e843719",
+          "logical_digest": "df9ea6f784debfe1c69e6b33863137e5ce418870afe241c1601fa2da5b8f91f3",
+          "logical_rows": [
+            {
+              "episode_id": "E02a",
+              "fiber_id": "F02a",
+              "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 1, \"failure_kind\": \"missing_target\"}",
+              "progress_index": "1",
+              "receipt_id": "w5spike:retire:F02a:E02a:1",
+              "result": "no-advance",
+              "step_key": "inverse:F02a:E02a:1",
+              "tx_kind": "RetirementTx",
+              "txid": "876"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "episode_id": "E02a",
+              "fiber_id": "F02a",
+              "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 1, \"failure_kind\": \"missing_target\"}",
+              "progress_index": "1",
+              "receipt_id": "w5spike:retire:F02a:E02a:1",
+              "result": "no-advance",
+              "step_key": "inverse:F02a:E02a:1",
+              "tx_kind": "RetirementTx",
+              "txid": "876",
+              "xmax": "0",
+              "xmin": "876"
+            }
+          ],
+          "table": "lifecycle_progress"
+        },
+        "receipt_journal": {
+          "digest": "d3c523505454c2c51b04c42f512081405f420adb642d9092c27931bbecdff388",
+          "logical_digest": "cdabd1a04439b1c3f122c99efdcc9a15e728d98b1469a0688e95cee2fbd340da",
+          "logical_rows": [
+            {
+              "diagnostic": "{\"failure_kind\": \"missing_target\", \"boundary_opened\": false}",
+              "episode_id": "E02a",
+              "fiber_id": "F02a",
+              "input_hash": "bac211abb7130121f6e61b8647171d0a2e378876633d1c2bb21885e03c7cba7b",
+              "receipt_id": "w5spike:retire:F02a:E02a:1",
+              "receipt_kind": "retirement",
+              "step_key": "inverse:F02a:E02a:1",
+              "txid": "876"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "diagnostic": "{\"failure_kind\": \"missing_target\", \"boundary_opened\": false}",
+              "episode_id": "E02a",
+              "fiber_id": "F02a",
+              "input_hash": "bac211abb7130121f6e61b8647171d0a2e378876633d1c2bb21885e03c7cba7b",
+              "receipt_id": "w5spike:retire:F02a:E02a:1",
+              "receipt_kind": "retirement",
+              "step_key": "inverse:F02a:E02a:1",
+              "txid": "876",
+              "xmax": "0",
+              "xmin": "876"
+            }
+          ],
+          "table": "receipt_journal"
+        }
+      },
+      "before_state": {
+        "compensation_debt": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_debt"
+        },
+        "compensation_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_intent"
+        },
+        "compensation_local_projection": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_local_projection"
+        },
+        "compensation_peer_evidence": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_peer_evidence"
+        },
+        "effect_target": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "effect_target"
+        },
+        "inverse_ledger": {
+          "digest": "8fb0dfba27ed45a6dbb4959a04eb22091111566486380b91a12e3a99a4b2735e",
+          "logical_digest": "7ef96c4d0d7bee781a538b8727a02a6d4087cce34451bf3f7b789608b928e9bb",
+          "logical_rows": [
+            {
+              "consumed_receipt_id": null,
+              "descriptor_digest": "77e508cc8a6b5f0314e414f99834bf3b87010a30b8894494b04d470c188cbfd8",
+              "diagnostic": "{}",
+              "effect_id": "eMiss",
+              "effect_version": "1",
+              "episode_id": "E02a",
+              "failure_code": null,
+              "fiber_id": "F02a",
+              "input_hash": "bac211abb7130121f6e61b8647171d0a2e378876633d1c2bb21885e03c7cba7b",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f",
+              "restore_state": "{\"Kmissing\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eMiss\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": null,
+              "status": "pending",
+              "target_keys": "[\"Kmissing\"]"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "consumed_receipt_id": null,
+              "ctid": "(0,1)",
+              "descriptor_digest": "77e508cc8a6b5f0314e414f99834bf3b87010a30b8894494b04d470c188cbfd8",
+              "diagnostic": "{}",
+              "effect_id": "eMiss",
+              "effect_version": "1",
+              "episode_id": "E02a",
+              "failure_code": null,
+              "fiber_id": "F02a",
+              "input_hash": "bac211abb7130121f6e61b8647171d0a2e378876633d1c2bb21885e03c7cba7b",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f",
+              "restore_state": "{\"Kmissing\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eMiss\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": null,
+              "status": "pending",
+              "target_keys": "[\"Kmissing\"]",
+              "xmax": "0",
+              "xmin": "875"
+            }
+          ],
+          "table": "inverse_ledger"
+        },
+        "inverse_probe_event": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "inverse_probe_event"
+        },
+        "lifecycle_progress": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "lifecycle_progress"
+        },
+        "receipt_journal": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "receipt_journal"
+        }
+      },
+      "boundary_no_compensation": {
+        "boundary_open_event_count": 0,
+        "compensation_target_write_event_count": 0,
+        "no_compensation_boundary_observed": true,
+        "probe_event_names": [
+          "owner_compare_after_lock",
+          "inverse_failed_committed"
+        ],
+        "sql_boundary_opened": false
+      },
+      "failure_row_exactness": {
+        "absent_ok_present_in_result_or_auditor_rows": false,
+        "exactly_one_failure_row": true,
+        "failure_rows": [
+          {
+            "consumed_receipt_id": null,
+            "ctid": "(0,2)",
+            "descriptor_digest": "77e508cc8a6b5f0314e414f99834bf3b87010a30b8894494b04d470c188cbfd8",
+            "diagnostic": "{\"failure_kind\": \"missing_target\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": false, \"target_key\": \"Kmissing\", \"missing_target\": true, \"expected_owner_effect_id\": \"eMiss\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Kmissing\"], \"valid\": true, \"digest\": \"b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f\", \"canonical_text\": \"[\\\"Kmissing\\\"]\"}, \"observed_domain_digest\": \"b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f\"}",
+            "effect_id": "eMiss",
+            "effect_version": "1",
+            "episode_id": "E02a",
+            "failure_code": "missing_target",
+            "fiber_id": "F02a",
+            "input_hash": "bac211abb7130121f6e61b8647171d0a2e378876633d1c2bb21885e03c7cba7b",
+            "interpreter_invocations": "0",
+            "inverse_kind": "pg_native_restore",
+            "observed_domain_digest": "b23b0ea9bbd6d3ed339a746e8d1f6735c16f0843d16efbec9f9ff43d6de6e50f",
+            "restore_state": "{\"Kmissing\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eMiss\", \"owner_effect_version\": 1}}",
+            "seq": "1",
+            "settlement": null,
+            "status": "inverse_failed",
+            "target_keys": "[\"Kmissing\"]",
+            "xmax": "876",
+            "xmin": "876"
+          }
+        ],
+        "ledger_after_digest": "fabcd5c0ab53f91598b737c3e7ab72013dee9cd9bf95015a25c2cebea6cfe711",
+        "ledger_before_digest": "8fb0dfba27ed45a6dbb4959a04eb22091111566486380b91a12e3a99a4b2735e",
+        "ledger_row_count_after": 1,
+        "ledger_row_count_before": 1
+      },
+      "outer_failure_commit": {
+        "progress_digest_after": "6887ed5fa458decb3a94425a2e2d5fa2c1c60760a45dfb4e3c6cf0dc2e843719",
+        "progress_row_count_after": 1,
+        "receipt_digest_after": "d3c523505454c2c51b04c42f512081405f420adb642d9092c27931bbecdff388",
+        "receipt_row_count_after": 1
+      },
+      "table_comparison": {
+        "compensation_debt": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "compensation_intent": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "compensation_local_projection": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "compensation_peer_evidence": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "effect_target": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "inverse_ledger": {
+          "after_digest": "fabcd5c0ab53f91598b737c3e7ab72013dee9cd9bf95015a25c2cebea6cfe711",
+          "after_logical_digest": "d30e87750d718ad0916747ad8486e67550cb0dd47931ba67c11943b0b7f684aa",
+          "after_row_count": 1,
+          "before_digest": "8fb0dfba27ed45a6dbb4959a04eb22091111566486380b91a12e3a99a4b2735e",
+          "before_logical_digest": "7ef96c4d0d7bee781a538b8727a02a6d4087cce34451bf3f7b789608b928e9bb",
+          "before_row_count": 1,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": false,
+          "unchanged": false
+        },
+        "inverse_probe_event": {
+          "after_digest": "2113fe0597156a5eb4b7a6ea89098e984bd71c3acb4f016d464dad2840297c53",
+          "after_logical_digest": "a33c785c3bf95ade1d67b3146c99af1f1a67c816d6fbd38cb60268348c154082",
+          "after_row_count": 2,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": false,
+          "unchanged": false
+        },
+        "lifecycle_progress": {
+          "after_digest": "6887ed5fa458decb3a94425a2e2d5fa2c1c60760a45dfb4e3c6cf0dc2e843719",
+          "after_logical_digest": "df9ea6f784debfe1c69e6b33863137e5ce418870afe241c1601fa2da5b8f91f3",
+          "after_row_count": 1,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": false,
+          "unchanged": false
+        },
+        "receipt_journal": {
+          "after_digest": "d3c523505454c2c51b04c42f512081405f420adb642d9092c27931bbecdff388",
+          "after_logical_digest": "cdabd1a04439b1c3f122c99efdcc9a15e728d98b1469a0688e95cee2fbd340da",
+          "after_row_count": 1,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": false,
+          "unchanged": false
+        }
+      },
+      "target_preservation": {
+        "comparison": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "rows_unchanged": true
+      }
+    }
+  },
+  "iterations_observed": 1,
+  "lane": "A",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "complete Lane A runtime observation",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "receipt": "w5spike:retire:F02a:E02a:1",
+    "scenario": "W5-02a-missing-target",
+    "sql_result": "INVERSE_FAILED_COMMITTED"
+  },
+  "runner_origin": "v26.w5.lane_a.gate_runners",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": []
+}

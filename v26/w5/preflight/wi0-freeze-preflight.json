@@ -1,0 +1,227 @@
+{
+  "authorization_chain": {
+    "implementation_authorization_exact_text": "开始 W5 orchestrate 实施",
+    "implementation_authorization_path": "docs/reviews/v26-w5-implementation-authorization-2026-12-06.md",
+    "implementation_authorization_sha256": "bf235330811cf6ece77717f5f46a3d1ba1bbc88733af7bc804450b3bec20bbd8",
+    "interpretation": "input-manifest/launch decision false flags are startup-time historical facts and are preserved unmodified; the separate 2026-12-06 owner implementation authorization is the current narrow Orchestrate implementation authorization for the approved W5 spike scope only",
+    "launch_decision_path": "docs/reviews/v26-w5-launch-decision-2026-12-06.md",
+    "launch_decision_sha256": "39c09fec8d34f279931b4f38d1b5783a303eaa9b1b17404979a8b679fa30efbd",
+    "startup_authorization_path": "docs/reviews/v26-w5-startup-authorization-2026-12-06.md",
+    "startup_authorization_sha256": "b238f72fc05cb483f0cd7a21d49c44cc245ae7fc3425db40b1c275fb1762d197",
+    "startup_input_manifest_historical_flags": {
+      "authorized_next_workflow": "RepoPrompt Deep Plan",
+      "implementation_authorized": false,
+      "launch_decision_path": "docs/reviews/v26-w5-launch-decision-2026-12-06.md",
+      "orchestrate_authorized": false,
+      "owner_authorization_path": "docs/reviews/v26-w5-startup-authorization-2026-12-06.md",
+      "sql_gate_or_evidence_generation_authorized": false
+    },
+    "startup_input_manifest_path": "v26/w5/input-manifest.json",
+    "startup_input_manifest_sha256": "16f47bef5ac614b9155d60ed725f769c7a6235774759d022f7d97e9a3bfea2f7",
+    "startup_input_manifest_status": "startup_input_pin_only_not_w5_implementation"
+  },
+  "boundary": "spike_only_not_production",
+  "coordinator": "RepoPrompt Orchestrate session embedded as Devin/ACP",
+  "deep_plan_input_pin": {
+    "path": "docs/plans/v26-w5-deep-plan-input-2026-12-06.md",
+    "sha256": "f3514c40789b05464b9d4e79cf72f301977938b11e572e6a39ce1108e5075af3"
+  },
+  "deep_plan_pin": {
+    "path": "docs/plans/v26-w5-retirement-inverse-plan-2026-12-06.md",
+    "sha256": "46705942b1453c101bfde791df098a1283e4c81c5c9aadec10f10d8ca107ecfe"
+  },
+  "environment_use": {
+    "database_accessed": false,
+    "network_accessed": false,
+    "note": "WI-0 used local file/git reads only",
+    "real_provider_accessed": false
+  },
+  "forbidden_dependencies_trust_boundary": {
+    "semantics": "input trust boundary, not a ban on studying these topics: W5 may make them work objects, but must not treat them as already proven W4 dependencies",
+    "values": [
+      "production_schema",
+      "external_compensation_settlement",
+      "compensation_retry_reconcile",
+      "owner_repair",
+      "retention_gc",
+      "complete_observation_isolation",
+      "pinc_relied_guard"
+    ]
+  },
+  "generated_at": "2026-12-06T02:09:40Z",
+  "git": {
+    "branch": "main",
+    "head": "113cea4b8f61c241cb3e35404329832d566ef841"
+  },
+  "lane_start_release": {
+    "WI-A": "released",
+    "WI-B": "released_after_interface_contract_from_WI-A",
+    "WI-C": "released_for_design/context_but_gate_execution_requires_WI-A_WI-B"
+  },
+  "reading_set": [
+    {
+      "exists": true,
+      "path": "v26/w5/input-manifest.json",
+      "sha256": "16f47bef5ac614b9155d60ed725f769c7a6235774759d022f7d97e9a3bfea2f7"
+    },
+    {
+      "exists": true,
+      "path": "docs/reviews/v26-w5-launch-decision-2026-12-06.md",
+      "sha256": "39c09fec8d34f279931b4f38d1b5783a303eaa9b1b17404979a8b679fa30efbd"
+    },
+    {
+      "exists": true,
+      "path": "v26/w4/handoff/w4-to-w5.json",
+      "sha256": "f961e60c791afeb0a8fabe8e2e9d0ed80e43163988cd6ede8ef890ff75b078a9"
+    },
+    {
+      "exists": true,
+      "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+      "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+    },
+    {
+      "exists": true,
+      "path": "docs/plans/v26-w4-registry-inverse-plan-repoprompt-2026-12-05.md",
+      "sha256": "f35ac9ea9225d6eefa3682865635a8f021f9912c5d8a4172303b925a93d2b417"
+    },
+    {
+      "exists": true,
+      "path": "docs/plans/v26-w1-feasibility-design-plan-2026-12-05.md",
+      "sha256": "9a82559038b2221fb228eecd186aa2898868b08570a32151a074d1c9e1574ba0"
+    },
+    {
+      "exists": true,
+      "path": "docs/plans/v26-exploratory-validation-plan-2026-12-05.md",
+      "sha256": "1adc1a158b8db98fde0507e0e667743d347ebe0ccfbad3e9c84a11060d49c611"
+    },
+    {
+      "exists": true,
+      "path": "docs/plans/v26-w3-w9-autonomous-schedule-2026-12-05.md",
+      "sha256": "9f4fd05d3070046e4f21bf9aa3e4181b28f66d7f61ce583335269f18148fee58"
+    },
+    {
+      "exists": true,
+      "path": "v26/contracts/transaction-boundary-v1.md",
+      "sha256": "4000aeaa24e27e0f5b6d01fb56a3fbeb5e2eda13d6eebf1ff77c399d78858f3c"
+    },
+    {
+      "exists": true,
+      "path": "v26/contracts/transaction-boundary-v1-owner-decisions-2026-12-05.md",
+      "sha256": "9fb1f5f59a2122fa5ad053f88743a256689818d6966e0a052876e089d66820bb"
+    },
+    {
+      "exists": true,
+      "path": "docs/reviews/v26-w4-infra-repair-closeout-2026-12-06.md",
+      "sha256": "7d84c01ef2a8a26a78feaeeaefc380b15a8ad8d104110af799e7a3b6cf15d953"
+    },
+    {
+      "exists": true,
+      "path": "docs/reviews/v26-w4-conformance-matrix-2026-12-05.md",
+      "sha256": "3c2bbb65290793f7bdc447da766ca5a4cfbe4d8a0f088e1c8213562074bc7695"
+    },
+    {
+      "exists": true,
+      "path": "docs/reviews/v26-w4-deviation-ledger-2026-12-05.md",
+      "sha256": "581832825b72f6d1dc02749a6240f77c43220c02a1b8670259600290ed97c260"
+    },
+    {
+      "exists": true,
+      "path": "docs/investigations/v26-w4-production-approval-w5-start-2026-12-06.md",
+      "sha256": "62367ae8b627994c4b6a5d6f4975dd72bcd56b090335fe245420743724f5aeec"
+    },
+    {
+      "exists": true,
+      "path": "docs/plans/v26-w5-deep-plan-input-2026-12-06.md",
+      "sha256": "f3514c40789b05464b9d4e79cf72f301977938b11e572e6a39ce1108e5075af3"
+    },
+    {
+      "exists": true,
+      "path": "docs/plans/v26-w5-retirement-inverse-plan-2026-12-06.md",
+      "sha256": "46705942b1453c101bfde791df098a1283e4c81c5c9aadec10f10d8ca107ecfe"
+    },
+    {
+      "exists": true,
+      "path": "docs/reviews/v26-w5-implementation-authorization-2026-12-06.md",
+      "sha256": "bf235330811cf6ece77717f5f46a3d1ba1bbc88733af7bc804450b3bec20bbd8"
+    },
+    {
+      "exists": true,
+      "path": "docs/reviews/v26-w5-startup-authorization-2026-12-06.md",
+      "sha256": "b238f72fc05cb483f0cd7a21d49c44cc245ae7fc3425db40b1c275fb1762d197"
+    }
+  ],
+  "schema_version": "w5-wi0-freeze-preflight-v1",
+  "stop_conditions_evaluated": [
+    "hash mismatch",
+    "reading-set conflict",
+    "stale/missing implementation authorization",
+    "protected-path dirty overlap",
+    "real network/provider use",
+    "production schema/roles/RLS claim"
+  ],
+  "validation_result": "pass",
+  "w4_provenance": {
+    "cell_counts": {
+      "fail": 0,
+      "missing": 9,
+      "not_applicable": 0,
+      "pass": 1093
+    },
+    "emitted_missing": [
+      "W4-MISS-04",
+      "W4-MISS-06",
+      "W4-MISS-08",
+      "W4-MISS-09",
+      "W4-MISS-10",
+      "W4-MISS-15",
+      "W4-MISS-16",
+      "W4-MISS-17",
+      "W4-MISS-18"
+    ],
+    "gate_result": "pass_green_spike_only",
+    "handoff_path": "v26/w4/handoff/w4-to-w5.json",
+    "handoff_registry_missing_count": 18,
+    "handoff_sha256_actual": "f961e60c791afeb0a8fabe8e2e9d0ed80e43163988cd6ede8ef890ff75b078a9",
+    "handoff_sha256_expected": "f961e60c791afeb0a8fabe8e2e9d0ed80e43163988cd6ede8ef890ff75b078a9",
+    "run_id": "w4-20261205T203321Z-59514x324000",
+    "sealed_roster_count": 2,
+    "sealed_roster_lengths": [
+      3,
+      2
+    ],
+    "singleton_handoff_limitation": "handoff path is overwritten by each W4 gate run; this manifest pins run id and hashes instead of treating the mutable path as immutable provenance",
+    "summary_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+    "summary_result": "pass",
+    "summary_sha256_actual": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f",
+    "summary_sha256_expected": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+  },
+  "write_surface_freeze": {
+    "commit_path_discipline": "stage only explicit W5 implementation/closeout paths after a green gate; never git add -A or git add .",
+    "must_not_modify": [
+      "v26/w4/**",
+      "v26/contracts/**",
+      "v26/designs/**",
+      "docs/designs/**",
+      "existing docs/plans/**",
+      "pyproject.toml",
+      "uv.lock",
+      "v26/w5/check_startup_conditions.py",
+      "v26/w5/input-manifest.json"
+    ],
+    "preexisting_unrelated_dirty_or_untracked": [
+      " M .gitignore",
+      " M docs/designs/v26-w3-harness-architecture-2026-12-05.md",
+      " M uv.lock",
+      " M v26/w3/README.md",
+      "?? docs/analysis/lightdash-duckdb-retrieval-lessons-2026-12-05.md",
+      "?? docs/analysis/v26-native-long-running-agent-oracle-brief-2026-11-17.md",
+      "?? docs/investigations/gnomon-pgembed-evaluation-2026-11-15.md",
+      "?? docs/investigations/gnomon-skeleton-coding-2026-11-15.md",
+      "?? docs/investigations/selfgraph-vs-pg-agent-memory-graph-2026-11-15.md",
+      "?? docs/investigations/v25-m1-code-inventory-2026-12-05.md",
+      "?? docs/reviews/v26-w3-gate-defects-2026-12-05.md"
+    ],
+    "startup_checker_note": "pre-implementation startup validator; not a W5 gate and not modified",
+    "startup_checker_preserved_sha256": "1de54acdec5503e1d39fe655f2f8800df4274d96aabf82f26de47dcaa7bbe1da"
+  }
+}

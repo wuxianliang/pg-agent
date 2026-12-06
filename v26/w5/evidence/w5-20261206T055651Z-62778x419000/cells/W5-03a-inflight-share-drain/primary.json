@@ -1,0 +1,4580 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-03a-inflight-share-drain 对应的命题与断言：wait edge exact；commit lands inverse/effect rows included in post-drain seal scan；rollback leaves none在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（consumer/retiring episode root holder FOR SHARE; lifecycle/seal FOR UPDATE waits; paired COMMIT/ROLLBACK holders）、明确 fault/crash window（root step holder FOR SHARE 与 lifecycle/seal FOR UPDATE wait/release drain window）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为不关闭 literal successful-holder × seal-scanner direct overlap；仅保留 adjudicated drain-chain 语义。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-03a-inflight-share-drain",
+  "evidence": {
+    "connection_close_reports": [
+      {
+        "already_closed": false,
+        "application_name": "w5c_drain_fx_commit",
+        "backend_pid": 64027,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_fixture"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_drain_holder_commit",
+        "backend_pid": 64028,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_ordinary"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_drain_waiter_commit",
+        "backend_pid": 64029,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_fixture"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_drain_observer_commit",
+        "backend_pid": 64030,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "postgres"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_drain_owner_commit",
+        "backend_pid": 64031,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_owner"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_drain_auditor_commit",
+        "backend_pid": 64032,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_auditor"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_drain_fx_rollback",
+        "backend_pid": 64033,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_fixture"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_drain_holder_rollback",
+        "backend_pid": 64034,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_ordinary"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_drain_waiter_rollback",
+        "backend_pid": 64035,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_fixture"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_drain_observer_rollback",
+        "backend_pid": 64036,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "postgres"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_drain_owner_rollback",
+        "backend_pid": 64037,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_owner"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_drain_auditor_rollback",
+        "backend_pid": 64038,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_auditor"
+      }
+    ],
+    "evidence_provenance": {
+      "fixture_injected_inputs": [
+        "initial Active episode rows",
+        "w5fx_update_episode lifecycle-transition surrogate"
+      ],
+      "observer_role_boundary": "postgres scratch control only for pg_locks/pg_stat_activity visibility; not runtime authority",
+      "runtime_observations": [
+        "w5ordinary_forward_write holder",
+        "lock wait edge",
+        "w5ep_final_close",
+        "w5_auditor post-drain scan"
+      ]
+    },
+    "landed_rows": {
+      "commit_holder": [
+        {
+          "evidence_origin": "runtime_ordinary_forward_write_commit",
+          "kind": "inverse_ledger",
+          "row": {
+            "consumed_receipt_id": null,
+            "ctid": "(0,1)",
+            "descriptor_digest": "eeba03ad659779f2816d6547d4c7a2e0812aeeb5f039a518f72695ea29ca9772",
+            "diagnostic": "{\"origin\": \"ordinary_forward_write_scratch_surrogate\", \"snapshot_id\": \"snap-w5c-drain-commit\"}",
+            "effect_id": "eFwd-w5c-drain-commit",
+            "effect_version": "1",
+            "episode_id": "epX-w5c-drain-commit",
+            "failure_code": null,
+            "fiber_id": "F-w5c-drain-commit",
+            "input_hash": "567da5da55717333491bffbc8ae0297c2fa974197e4037582127b519398078ff",
+            "interpreter_invocations": "0",
+            "inverse_kind": "pg_native_restore",
+            "observed_domain_digest": "f82158d8b51b01e5a1ec71c31fa4d4af1d97e587106ce1c7ed1ae6a18c900a7a",
+            "restore_state": "{\"K/w5c/drain/commit\": {\"payload\": null, \"prior_present\": false, \"target_version\": null, \"owner_effect_id\": null, \"scratch_surrogate\": true, \"owner_effect_version\": null}}",
+            "seq": "1",
+            "settlement": null,
+            "status": "pending",
+            "target_keys": "[\"K/w5c/drain/commit\"]",
+            "xmax": "877",
+            "xmin": "875"
+          }
+        },
+        {
+          "evidence_origin": "runtime_ordinary_forward_write_commit",
+          "kind": "effect_target",
+          "row": {
+            "ctid": "(0,1)",
+            "owner_effect_id": "eFwd-w5c-drain-commit",
+            "owner_effect_version": "1",
+            "payload_state": "{\"release\": \"commit\", \"lane_c_probe\": \"inflight_share_drain\"}",
+            "target_key": "K/w5c/drain/commit",
+            "target_version": "1",
+            "xmax": "877",
+            "xmin": "875"
+          }
+        }
+      ],
+      "rollback_holder": []
+    },
+    "lock_holder_coordinates": {
+      "commit_holder": {
+        "episode_coordinate_after": {
+          "close_receipt_id": null,
+          "ctid": "(0,2)",
+          "episode_id": "epX-w5c-drain-commit",
+          "episode_version": "1",
+          "fiber_id": "F-w5c-drain-commit",
+          "inverse_intake_sealed": "f",
+          "lifecycle_state": "Unloading",
+          "outcome": null,
+          "retire_requested": "t",
+          "xmax": "0",
+          "xmin": "876"
+        },
+        "episode_coordinate_before": {
+          "close_receipt_id": null,
+          "ctid": "(0,1)",
+          "episode_id": "epX-w5c-drain-commit",
+          "episode_version": "1",
+          "fiber_id": "F-w5c-drain-commit",
+          "inverse_intake_sealed": "f",
+          "lifecycle_state": "Active",
+          "outcome": null,
+          "retire_requested": "f",
+          "xmax": "0",
+          "xmin": "874"
+        },
+        "holder": {
+          "declared_lock_mode": "FOR SHARE",
+          "pid": 64028,
+          "query_shape": "BEGIN; SELECT w5spike.w5ordinary_forward_write(...single canonical target key...) -- entrypoint locks provider episode FOR SHARE and writes pending inverse/effect; COMMIT",
+          "role": "w5_ordinary"
+        },
+        "observer": {
+          "pid": 64030,
+          "role": "postgres_scratch_harness_control_not_runtime_authority"
+        },
+        "waiter": {
+          "declared_lock_mode": "fixture-controlled UPDATE row write path",
+          "pid": 64029,
+          "query_shape": "BEGIN; SELECT w5spike.w5fx_update_episode('F-w5c-drain-commit','epX-w5c-drain-commit','Unloading',true,false); COMMIT -- fixture-controlled lifecycle-transition surrogate write path",
+          "role": "w5_fixture"
+        }
+      },
+      "rollback_holder": {
+        "episode_coordinate_after": {
+          "close_receipt_id": null,
+          "ctid": "(0,5)",
+          "episode_id": "epX-w5c-drain-rollback",
+          "episode_version": "1",
+          "fiber_id": "F-w5c-drain-rollback",
+          "inverse_intake_sealed": "f",
+          "lifecycle_state": "Unloading",
+          "outcome": null,
+          "retire_requested": "t",
+          "xmax": "0",
+          "xmin": "880"
+        },
+        "episode_coordinate_before": {
+          "close_receipt_id": null,
+          "ctid": "(0,4)",
+          "episode_id": "epX-w5c-drain-rollback",
+          "episode_version": "1",
+          "fiber_id": "F-w5c-drain-rollback",
+          "inverse_intake_sealed": "f",
+          "lifecycle_state": "Active",
+          "outcome": null,
+          "retire_requested": "f",
+          "xmax": "0",
+          "xmin": "878"
+        },
+        "holder": {
+          "declared_lock_mode": "FOR SHARE",
+          "pid": 64034,
+          "query_shape": "BEGIN; SELECT w5spike.w5ordinary_forward_write(...single canonical target key...) -- entrypoint locks provider episode FOR SHARE and writes pending inverse/effect; ROLLBACK",
+          "role": "w5_ordinary"
+        },
+        "observer": {
+          "pid": 64036,
+          "role": "postgres_scratch_harness_control_not_runtime_authority"
+        },
+        "waiter": {
+          "declared_lock_mode": "fixture-controlled UPDATE row write path",
+          "pid": 64035,
+          "query_shape": "BEGIN; SELECT w5spike.w5fx_update_episode('F-w5c-drain-rollback','epX-w5c-drain-rollback','Unloading',true,false); COMMIT -- fixture-controlled lifecycle-transition surrogate write path",
+          "role": "w5_fixture"
+        }
+      }
+    },
+    "overlap_semantics": "drain_chain_not_direct_overlap",
+    "release_outcome": {
+      "commit_holder": {
+        "holder": {
+          "begin_ok": true,
+          "declared_lock_mode": "FOR SHARE",
+          "episode_lock_scope": "caller_transaction",
+          "forward_write_exception": null,
+          "forward_write_result": {
+            "admit_receipt": "snap-w5c-drain-commit",
+            "effect_rows": 1,
+            "forward_inverse_rows": 1,
+            "lock_facts": {
+              "canonical_target_locks": [
+                "K/w5c/drain/commit"
+              ],
+              "episode_lock_mode": "FOR SHARE",
+              "episode_lock_scope": "caller_transaction",
+              "seq_allocation_after_locks": true,
+              "single_key_spike_only": true,
+              "statement_level_snapshot": true,
+              "target_key_serialization": "scratch_advisory_xact_lock",
+              "target_row_lock_mode": "absent_key_advisory_only"
+            },
+            "not_production_forward_runtime": true,
+            "outcome": "admit",
+            "post_seal_no_append": false,
+            "reject_receipt": null,
+            "rejection_class": null,
+            "scratch_surrogate": true,
+            "seq": 1,
+            "snapshot_fields": {
+              "caller_omega_digest": "omega-w5c-drain",
+              "caller_target_equals_committed_view": true,
+              "captured_pin_digest": "",
+              "captured_pin_present": false,
+              "captured_pin_valid": false,
+              "contract_digest": "contract-w5c-drain",
+              "inverse_intake_sealed": false,
+              "op_class": "ordinary_forward_write",
+              "provider_lifecycle": "Active",
+              "retire_requested": false,
+              "single_statement_snapshot": true,
+              "target_payload_digest": "",
+              "target_present_in_snapshot": false
+            },
+            "snapshot_id": "snap-w5c-drain-commit",
+            "target_key": "K/w5c/drain/commit",
+            "write_delta": {
+              "effect_rows": 1,
+              "forward_inverse_rows": 1
+            },
+            "zero_write_delta": false
+          },
+          "holder_admitted": true,
+          "query_shape": "BEGIN; SELECT w5spike.w5ordinary_forward_write(...single canonical target key...) -- entrypoint locks provider episode FOR SHARE and writes pending inverse/effect; COMMIT",
+          "release_ok": true,
+          "release_sqlstate": "",
+          "release_status": "PGRES_COMMAND_OK",
+          "thread_finished": true,
+          "transaction_status_after_release": "PQTRANS_IDLE"
+        },
+        "requested": "commit",
+        "waiter": {
+          "begin_ok": true,
+          "commit_ok": true,
+          "commit_status": "PGRES_COMMAND_OK",
+          "implied_lock_mode": "row write lock behind holder FOR SHARE; exact holder tuple pair not assumed visible",
+          "query_shape": "BEGIN; SELECT w5spike.w5fx_update_episode('F-w5c-drain-commit','epX-w5c-drain-commit','Unloading',true,false); COMMIT -- fixture-controlled lifecycle-transition surrogate write path",
+          "surrogate_label": "fixture_injected lifecycle-transition surrogate; not runtime lifecycle authority",
+          "thread_finished": true,
+          "transaction_status_after_commit": "PQTRANS_IDLE",
+          "write_path_error": "",
+          "write_path_query_ok": true,
+          "write_path_result": {
+            "fixture": "episode_update",
+            "outcome": "fixture_written"
+          },
+          "write_path_sqlstate": ""
+        }
+      },
+      "rollback_holder": {
+        "holder": {
+          "begin_ok": true,
+          "declared_lock_mode": "FOR SHARE",
+          "episode_lock_scope": "caller_transaction",
+          "forward_write_exception": null,
+          "forward_write_result": {
+            "admit_receipt": "snap-w5c-drain-rollback",
+            "effect_rows": 1,
+            "forward_inverse_rows": 1,
+            "lock_facts": {
+              "canonical_target_locks": [
+                "K/w5c/drain/rollback"
+              ],
+              "episode_lock_mode": "FOR SHARE",
+              "episode_lock_scope": "caller_transaction",
+              "seq_allocation_after_locks": true,
+              "single_key_spike_only": true,
+              "statement_level_snapshot": true,
+              "target_key_serialization": "scratch_advisory_xact_lock",
+              "target_row_lock_mode": "absent_key_advisory_only"
+            },
+            "not_production_forward_runtime": true,
+            "outcome": "admit",
+            "post_seal_no_append": false,
+            "reject_receipt": null,
+            "rejection_class": null,
+            "scratch_surrogate": true,
+            "seq": 1,
+            "snapshot_fields": {
+              "caller_omega_digest": "omega-w5c-drain",
+              "caller_target_equals_committed_view": true,
+              "captured_pin_digest": "",
+              "captured_pin_present": false,
+              "captured_pin_valid": false,
+              "contract_digest": "contract-w5c-drain",
+              "inverse_intake_sealed": false,
+              "op_class": "ordinary_forward_write",
+              "provider_lifecycle": "Active",
+              "retire_requested": false,
+              "single_statement_snapshot": true,
+              "target_payload_digest": "",
+              "target_present_in_snapshot": false
+            },
+            "snapshot_id": "snap-w5c-drain-rollback",
+            "target_key": "K/w5c/drain/rollback",
+            "write_delta": {
+              "effect_rows": 1,
+              "forward_inverse_rows": 1
+            },
+            "zero_write_delta": false
+          },
+          "holder_admitted": true,
+          "query_shape": "BEGIN; SELECT w5spike.w5ordinary_forward_write(...single canonical target key...) -- entrypoint locks provider episode FOR SHARE and writes pending inverse/effect; ROLLBACK",
+          "release_ok": true,
+          "release_sqlstate": "",
+          "release_status": "PGRES_COMMAND_OK",
+          "thread_finished": true,
+          "transaction_status_after_release": "PQTRANS_IDLE"
+        },
+        "requested": "rollback",
+        "waiter": {
+          "begin_ok": true,
+          "commit_ok": true,
+          "commit_status": "PGRES_COMMAND_OK",
+          "implied_lock_mode": "row write lock behind holder FOR SHARE; exact holder tuple pair not assumed visible",
+          "query_shape": "BEGIN; SELECT w5spike.w5fx_update_episode('F-w5c-drain-rollback','epX-w5c-drain-rollback','Unloading',true,false); COMMIT -- fixture-controlled lifecycle-transition surrogate write path",
+          "surrogate_label": "fixture_injected lifecycle-transition surrogate; not runtime lifecycle authority",
+          "thread_finished": true,
+          "transaction_status_after_commit": "PQTRANS_IDLE",
+          "write_path_error": "",
+          "write_path_query_ok": true,
+          "write_path_result": {
+            "fixture": "episode_update",
+            "outcome": "fixture_written"
+          },
+          "write_path_sqlstate": ""
+        }
+      }
+    },
+    "seal_scan_rows": {
+      "commit_holder": {
+        "final_close_lock_order": [
+          "authority:w5-spike-cordis",
+          "episode:F-w5c-drain-commit/epX-w5c-drain-commit",
+          "inverse_ledger:1",
+          "effect_target:K/w5c/drain/commit"
+        ],
+        "final_close_reread_digest": {
+          "consumed_positions": [],
+          "inverse_failed_positions": [],
+          "pending_positions": [
+            1
+          ],
+          "roster_length": 1,
+          "target_projection": {
+            "K/w5c/drain/commit": {
+              "found": true,
+              "owner_effect_id": "eFwd-w5c-drain-commit",
+              "owner_effect_version": 1,
+              "payload_state": {
+                "lane_c_probe": "inflight_share_drain",
+                "release": "commit"
+              },
+              "target_version": 1
+            }
+          },
+          "unresolved_debt_count": 0
+        },
+        "final_close_scan_rows": {
+          "active_acquire_count": 0,
+          "active_compensation_count": 0
+        },
+        "final_close_seal_write": true,
+        "independent_auditor_scan": {
+          "active_acquire_count": 0,
+          "active_acquire_rows": [],
+          "active_compensation_count": 0,
+          "active_compensation_rows": [],
+          "effect_snapshot": {
+            "digest": "916b31094155430dab94e6a140af1e98b7da1c3144e6d2fdab18eff466f9c0aa",
+            "logical_digest": "8ad4bf67d18697b332c5fccdb535737dc2405317af8dd94adf20beb3a0dff1c8",
+            "logical_rows": [
+              {
+                "owner_effect_id": "eFwd-w5c-drain-commit",
+                "owner_effect_version": "1",
+                "payload_state": "{\"release\": \"commit\", \"lane_c_probe\": \"inflight_share_drain\"}",
+                "target_key": "K/w5c/drain/commit",
+                "target_version": "1"
+              }
+            ],
+            "row_count": 1,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "owner_effect_id": "eFwd-w5c-drain-commit",
+                "owner_effect_version": "1",
+                "payload_state": "{\"release\": \"commit\", \"lane_c_probe\": \"inflight_share_drain\"}",
+                "target_key": "K/w5c/drain/commit",
+                "target_version": "1",
+                "xmax": "877",
+                "xmin": "875"
+              }
+            ],
+            "table": "effect_target"
+          },
+          "inverse_snapshot": {
+            "digest": "5eca23b828f5acb8433904b50abc127ed2eba0382f65e1a729380656900d6638",
+            "logical_digest": "cf3818c0b74334b0ab30ad12075472c4630894e2599f3019de7a33be78a2204e",
+            "logical_rows": [
+              {
+                "consumed_receipt_id": null,
+                "descriptor_digest": "eeba03ad659779f2816d6547d4c7a2e0812aeeb5f039a518f72695ea29ca9772",
+                "diagnostic": "{\"origin\": \"ordinary_forward_write_scratch_surrogate\", \"snapshot_id\": \"snap-w5c-drain-commit\"}",
+                "effect_id": "eFwd-w5c-drain-commit",
+                "effect_version": "1",
+                "episode_id": "epX-w5c-drain-commit",
+                "failure_code": null,
+                "fiber_id": "F-w5c-drain-commit",
+                "input_hash": "567da5da55717333491bffbc8ae0297c2fa974197e4037582127b519398078ff",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "f82158d8b51b01e5a1ec71c31fa4d4af1d97e587106ce1c7ed1ae6a18c900a7a",
+                "restore_state": "{\"K/w5c/drain/commit\": {\"payload\": null, \"prior_present\": false, \"target_version\": null, \"owner_effect_id\": null, \"scratch_surrogate\": true, \"owner_effect_version\": null}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "pending",
+                "target_keys": "[\"K/w5c/drain/commit\"]"
+              }
+            ],
+            "row_count": 1,
+            "rows": [
+              {
+                "consumed_receipt_id": null,
+                "ctid": "(0,1)",
+                "descriptor_digest": "eeba03ad659779f2816d6547d4c7a2e0812aeeb5f039a518f72695ea29ca9772",
+                "diagnostic": "{\"origin\": \"ordinary_forward_write_scratch_surrogate\", \"snapshot_id\": \"snap-w5c-drain-commit\"}",
+                "effect_id": "eFwd-w5c-drain-commit",
+                "effect_version": "1",
+                "episode_id": "epX-w5c-drain-commit",
+                "failure_code": null,
+                "fiber_id": "F-w5c-drain-commit",
+                "input_hash": "567da5da55717333491bffbc8ae0297c2fa974197e4037582127b519398078ff",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "f82158d8b51b01e5a1ec71c31fa4d4af1d97e587106ce1c7ed1ae6a18c900a7a",
+                "restore_state": "{\"K/w5c/drain/commit\": {\"payload\": null, \"prior_present\": false, \"target_version\": null, \"owner_effect_id\": null, \"scratch_surrogate\": true, \"owner_effect_version\": null}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "pending",
+                "target_keys": "[\"K/w5c/drain/commit\"]",
+                "xmax": "877",
+                "xmin": "875"
+              }
+            ],
+            "table": "inverse_ledger"
+          },
+          "scan_surface": "post-drain final-close reread plus independent w5_auditor scan"
+        }
+      },
+      "rollback_holder": {
+        "final_close_lock_order": [
+          "authority:w5-spike-cordis",
+          "episode:F-w5c-drain-rollback/epX-w5c-drain-rollback"
+        ],
+        "final_close_reread_digest": {
+          "consumed_positions": [],
+          "debt_count": 0,
+          "relied_count": 0,
+          "roster_length": 0,
+          "sealed": true,
+          "target_projection": {}
+        },
+        "final_close_scan_rows": {
+          "active_acquire_count": 0,
+          "active_compensation_count": 0
+        },
+        "final_close_seal_write": true,
+        "independent_auditor_scan": {
+          "active_acquire_count": 0,
+          "active_acquire_rows": [],
+          "active_compensation_count": 0,
+          "active_compensation_rows": [],
+          "effect_snapshot": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "effect_target"
+          },
+          "inverse_snapshot": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "inverse_ledger"
+          },
+          "scan_surface": "post-drain final-close reread plus independent w5_auditor scan"
+        }
+      }
+    },
+    "variant_details": {
+      "commit_holder": {
+        "episode_id": "epX-w5c-drain-commit",
+        "fiber_id": "F-w5c-drain-commit",
+        "landed_rows": [
+          {
+            "evidence_origin": "runtime_ordinary_forward_write_commit",
+            "kind": "inverse_ledger",
+            "row": {
+              "consumed_receipt_id": null,
+              "ctid": "(0,1)",
+              "descriptor_digest": "eeba03ad659779f2816d6547d4c7a2e0812aeeb5f039a518f72695ea29ca9772",
+              "diagnostic": "{\"origin\": \"ordinary_forward_write_scratch_surrogate\", \"snapshot_id\": \"snap-w5c-drain-commit\"}",
+              "effect_id": "eFwd-w5c-drain-commit",
+              "effect_version": "1",
+              "episode_id": "epX-w5c-drain-commit",
+              "failure_code": null,
+              "fiber_id": "F-w5c-drain-commit",
+              "input_hash": "567da5da55717333491bffbc8ae0297c2fa974197e4037582127b519398078ff",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "f82158d8b51b01e5a1ec71c31fa4d4af1d97e587106ce1c7ed1ae6a18c900a7a",
+              "restore_state": "{\"K/w5c/drain/commit\": {\"payload\": null, \"prior_present\": false, \"target_version\": null, \"owner_effect_id\": null, \"scratch_surrogate\": true, \"owner_effect_version\": null}}",
+              "seq": "1",
+              "settlement": null,
+              "status": "pending",
+              "target_keys": "[\"K/w5c/drain/commit\"]",
+              "xmax": "877",
+              "xmin": "875"
+            }
+          },
+          {
+            "evidence_origin": "runtime_ordinary_forward_write_commit",
+            "kind": "effect_target",
+            "row": {
+              "ctid": "(0,1)",
+              "owner_effect_id": "eFwd-w5c-drain-commit",
+              "owner_effect_version": "1",
+              "payload_state": "{\"release\": \"commit\", \"lane_c_probe\": \"inflight_share_drain\"}",
+              "target_key": "K/w5c/drain/commit",
+              "target_version": "1",
+              "xmax": "877",
+              "xmin": "875"
+            }
+          }
+        ],
+        "lock_holder_coordinates": {
+          "episode_coordinate_after": {
+            "close_receipt_id": null,
+            "ctid": "(0,2)",
+            "episode_id": "epX-w5c-drain-commit",
+            "episode_version": "1",
+            "fiber_id": "F-w5c-drain-commit",
+            "inverse_intake_sealed": "f",
+            "lifecycle_state": "Unloading",
+            "outcome": null,
+            "retire_requested": "t",
+            "xmax": "0",
+            "xmin": "876"
+          },
+          "episode_coordinate_before": {
+            "close_receipt_id": null,
+            "ctid": "(0,1)",
+            "episode_id": "epX-w5c-drain-commit",
+            "episode_version": "1",
+            "fiber_id": "F-w5c-drain-commit",
+            "inverse_intake_sealed": "f",
+            "lifecycle_state": "Active",
+            "outcome": null,
+            "retire_requested": "f",
+            "xmax": "0",
+            "xmin": "874"
+          },
+          "holder": {
+            "declared_lock_mode": "FOR SHARE",
+            "pid": 64028,
+            "query_shape": "BEGIN; SELECT w5spike.w5ordinary_forward_write(...single canonical target key...) -- entrypoint locks provider episode FOR SHARE and writes pending inverse/effect; COMMIT",
+            "role": "w5_ordinary"
+          },
+          "observer": {
+            "pid": 64030,
+            "role": "postgres_scratch_harness_control_not_runtime_authority"
+          },
+          "waiter": {
+            "declared_lock_mode": "fixture-controlled UPDATE row write path",
+            "pid": 64029,
+            "query_shape": "BEGIN; SELECT w5spike.w5fx_update_episode('F-w5c-drain-commit','epX-w5c-drain-commit','Unloading',true,false); COMMIT -- fixture-controlled lifecycle-transition surrogate write path",
+            "role": "w5_fixture"
+          }
+        },
+        "post_drain_final_close": {
+          "result": {
+            "blocking_reasons": [
+              "exact_inverse_prefix_incomplete"
+            ],
+            "close_blocked_receipt": "w5spike:final-close:F-w5c-drain-commit:epX-w5c-drain-commit:blocked:1",
+            "lock_order": [
+              "authority:w5-spike-cordis",
+              "episode:F-w5c-drain-commit/epX-w5c-drain-commit",
+              "inverse_ledger:1",
+              "effect_target:K/w5c/drain/commit"
+            ],
+            "outcome": "CLOSE_BLOCKED",
+            "relied_projection": [],
+            "reread_digest": {
+              "consumed_positions": [],
+              "inverse_failed_positions": [],
+              "pending_positions": [
+                1
+              ],
+              "roster_length": 1,
+              "target_projection": {
+                "K/w5c/drain/commit": {
+                  "found": true,
+                  "owner_effect_id": "eFwd-w5c-drain-commit",
+                  "owner_effect_version": 1,
+                  "payload_state": {
+                    "lane_c_probe": "inflight_share_drain",
+                    "release": "commit"
+                  },
+                  "target_version": 1
+                }
+              },
+              "unresolved_debt_count": 0
+            },
+            "scan_rows": {
+              "active_acquire_count": 0,
+              "active_compensation_count": 0
+            },
+            "seal_write": true
+          },
+          "target_projection_for_probe_key": {
+            "found": true,
+            "owner_effect_id": "eFwd-w5c-drain-commit",
+            "owner_effect_version": 1,
+            "payload_state": {
+              "lane_c_probe": "inflight_share_drain",
+              "release": "commit"
+            },
+            "target_version": 1
+          },
+          "tx": {
+            "commit_error": "",
+            "commit_ok": true,
+            "query_error": null
+          }
+        },
+        "release": "commit",
+        "release_outcome": {
+          "holder": {
+            "begin_ok": true,
+            "declared_lock_mode": "FOR SHARE",
+            "episode_lock_scope": "caller_transaction",
+            "forward_write_exception": null,
+            "forward_write_result": {
+              "admit_receipt": "snap-w5c-drain-commit",
+              "effect_rows": 1,
+              "forward_inverse_rows": 1,
+              "lock_facts": {
+                "canonical_target_locks": [
+                  "K/w5c/drain/commit"
+                ],
+                "episode_lock_mode": "FOR SHARE",
+                "episode_lock_scope": "caller_transaction",
+                "seq_allocation_after_locks": true,
+                "single_key_spike_only": true,
+                "statement_level_snapshot": true,
+                "target_key_serialization": "scratch_advisory_xact_lock",
+                "target_row_lock_mode": "absent_key_advisory_only"
+              },
+              "not_production_forward_runtime": true,
+              "outcome": "admit",
+              "post_seal_no_append": false,
+              "reject_receipt": null,
+              "rejection_class": null,
+              "scratch_surrogate": true,
+              "seq": 1,
+              "snapshot_fields": {
+                "caller_omega_digest": "omega-w5c-drain",
+                "caller_target_equals_committed_view": true,
+                "captured_pin_digest": "",
+                "captured_pin_present": false,
+                "captured_pin_valid": false,
+                "contract_digest": "contract-w5c-drain",
+                "inverse_intake_sealed": false,
+                "op_class": "ordinary_forward_write",
+                "provider_lifecycle": "Active",
+                "retire_requested": false,
+                "single_statement_snapshot": true,
+                "target_payload_digest": "",
+                "target_present_in_snapshot": false
+              },
+              "snapshot_id": "snap-w5c-drain-commit",
+              "target_key": "K/w5c/drain/commit",
+              "write_delta": {
+                "effect_rows": 1,
+                "forward_inverse_rows": 1
+              },
+              "zero_write_delta": false
+            },
+            "holder_admitted": true,
+            "query_shape": "BEGIN; SELECT w5spike.w5ordinary_forward_write(...single canonical target key...) -- entrypoint locks provider episode FOR SHARE and writes pending inverse/effect; COMMIT",
+            "release_ok": true,
+            "release_sqlstate": "",
+            "release_status": "PGRES_COMMAND_OK",
+            "thread_finished": true,
+            "transaction_status_after_release": "PQTRANS_IDLE"
+          },
+          "requested": "commit",
+          "waiter": {
+            "begin_ok": true,
+            "commit_ok": true,
+            "commit_status": "PGRES_COMMAND_OK",
+            "implied_lock_mode": "row write lock behind holder FOR SHARE; exact holder tuple pair not assumed visible",
+            "query_shape": "BEGIN; SELECT w5spike.w5fx_update_episode('F-w5c-drain-commit','epX-w5c-drain-commit','Unloading',true,false); COMMIT -- fixture-controlled lifecycle-transition surrogate write path",
+            "surrogate_label": "fixture_injected lifecycle-transition surrogate; not runtime lifecycle authority",
+            "thread_finished": true,
+            "transaction_status_after_commit": "PQTRANS_IDLE",
+            "write_path_error": "",
+            "write_path_query_ok": true,
+            "write_path_result": {
+              "fixture": "episode_update",
+              "outcome": "fixture_written"
+            },
+            "write_path_sqlstate": ""
+          }
+        },
+        "runtime_binding_boundary": "Lane A w5ordinary_forward_write is the holder runtime entrypoint.  The waiter is a clearly labelled fixture-controlled w5fx_update_episode lifecycle-transition surrogate, not runtime lifecycle authority.  The observer is scratch postgres harness control only for pg_locks/pg_stat_activity visibility.",
+        "seal_scan_rows": {
+          "final_close_lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5c-drain-commit/epX-w5c-drain-commit",
+            "inverse_ledger:1",
+            "effect_target:K/w5c/drain/commit"
+          ],
+          "final_close_reread_digest": {
+            "consumed_positions": [],
+            "inverse_failed_positions": [],
+            "pending_positions": [
+              1
+            ],
+            "roster_length": 1,
+            "target_projection": {
+              "K/w5c/drain/commit": {
+                "found": true,
+                "owner_effect_id": "eFwd-w5c-drain-commit",
+                "owner_effect_version": 1,
+                "payload_state": {
+                  "lane_c_probe": "inflight_share_drain",
+                  "release": "commit"
+                },
+                "target_version": 1
+              }
+            },
+            "unresolved_debt_count": 0
+          },
+          "final_close_scan_rows": {
+            "active_acquire_count": 0,
+            "active_compensation_count": 0
+          },
+          "final_close_seal_write": true,
+          "independent_auditor_scan": {
+            "active_acquire_count": 0,
+            "active_acquire_rows": [],
+            "active_compensation_count": 0,
+            "active_compensation_rows": [],
+            "effect_snapshot": {
+              "digest": "916b31094155430dab94e6a140af1e98b7da1c3144e6d2fdab18eff466f9c0aa",
+              "logical_digest": "8ad4bf67d18697b332c5fccdb535737dc2405317af8dd94adf20beb3a0dff1c8",
+              "logical_rows": [
+                {
+                  "owner_effect_id": "eFwd-w5c-drain-commit",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"release\": \"commit\", \"lane_c_probe\": \"inflight_share_drain\"}",
+                  "target_key": "K/w5c/drain/commit",
+                  "target_version": "1"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "ctid": "(0,1)",
+                  "owner_effect_id": "eFwd-w5c-drain-commit",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"release\": \"commit\", \"lane_c_probe\": \"inflight_share_drain\"}",
+                  "target_key": "K/w5c/drain/commit",
+                  "target_version": "1",
+                  "xmax": "877",
+                  "xmin": "875"
+                }
+              ],
+              "table": "effect_target"
+            },
+            "inverse_snapshot": {
+              "digest": "5eca23b828f5acb8433904b50abc127ed2eba0382f65e1a729380656900d6638",
+              "logical_digest": "cf3818c0b74334b0ab30ad12075472c4630894e2599f3019de7a33be78a2204e",
+              "logical_rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "descriptor_digest": "eeba03ad659779f2816d6547d4c7a2e0812aeeb5f039a518f72695ea29ca9772",
+                  "diagnostic": "{\"origin\": \"ordinary_forward_write_scratch_surrogate\", \"snapshot_id\": \"snap-w5c-drain-commit\"}",
+                  "effect_id": "eFwd-w5c-drain-commit",
+                  "effect_version": "1",
+                  "episode_id": "epX-w5c-drain-commit",
+                  "failure_code": null,
+                  "fiber_id": "F-w5c-drain-commit",
+                  "input_hash": "567da5da55717333491bffbc8ae0297c2fa974197e4037582127b519398078ff",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "f82158d8b51b01e5a1ec71c31fa4d4af1d97e587106ce1c7ed1ae6a18c900a7a",
+                  "restore_state": "{\"K/w5c/drain/commit\": {\"payload\": null, \"prior_present\": false, \"target_version\": null, \"owner_effect_id\": null, \"scratch_surrogate\": true, \"owner_effect_version\": null}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "pending",
+                  "target_keys": "[\"K/w5c/drain/commit\"]"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "ctid": "(0,1)",
+                  "descriptor_digest": "eeba03ad659779f2816d6547d4c7a2e0812aeeb5f039a518f72695ea29ca9772",
+                  "diagnostic": "{\"origin\": \"ordinary_forward_write_scratch_surrogate\", \"snapshot_id\": \"snap-w5c-drain-commit\"}",
+                  "effect_id": "eFwd-w5c-drain-commit",
+                  "effect_version": "1",
+                  "episode_id": "epX-w5c-drain-commit",
+                  "failure_code": null,
+                  "fiber_id": "F-w5c-drain-commit",
+                  "input_hash": "567da5da55717333491bffbc8ae0297c2fa974197e4037582127b519398078ff",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "f82158d8b51b01e5a1ec71c31fa4d4af1d97e587106ce1c7ed1ae6a18c900a7a",
+                  "restore_state": "{\"K/w5c/drain/commit\": {\"payload\": null, \"prior_present\": false, \"target_version\": null, \"owner_effect_id\": null, \"scratch_surrogate\": true, \"owner_effect_version\": null}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "pending",
+                  "target_keys": "[\"K/w5c/drain/commit\"]",
+                  "xmax": "877",
+                  "xmin": "875"
+                }
+              ],
+              "table": "inverse_ledger"
+            },
+            "scan_surface": "post-drain final-close reread plus independent w5_auditor scan"
+          }
+        },
+        "state_snapshots": {
+          "effect_after": {
+            "digest": "916b31094155430dab94e6a140af1e98b7da1c3144e6d2fdab18eff466f9c0aa",
+            "logical_digest": "8ad4bf67d18697b332c5fccdb535737dc2405317af8dd94adf20beb3a0dff1c8",
+            "logical_rows": [
+              {
+                "owner_effect_id": "eFwd-w5c-drain-commit",
+                "owner_effect_version": "1",
+                "payload_state": "{\"release\": \"commit\", \"lane_c_probe\": \"inflight_share_drain\"}",
+                "target_key": "K/w5c/drain/commit",
+                "target_version": "1"
+              }
+            ],
+            "row_count": 1,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "owner_effect_id": "eFwd-w5c-drain-commit",
+                "owner_effect_version": "1",
+                "payload_state": "{\"release\": \"commit\", \"lane_c_probe\": \"inflight_share_drain\"}",
+                "target_key": "K/w5c/drain/commit",
+                "target_version": "1",
+                "xmax": "877",
+                "xmin": "875"
+              }
+            ],
+            "table": "effect_target"
+          },
+          "effect_before": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "effect_target"
+          },
+          "inverse_after": {
+            "digest": "5eca23b828f5acb8433904b50abc127ed2eba0382f65e1a729380656900d6638",
+            "logical_digest": "cf3818c0b74334b0ab30ad12075472c4630894e2599f3019de7a33be78a2204e",
+            "logical_rows": [
+              {
+                "consumed_receipt_id": null,
+                "descriptor_digest": "eeba03ad659779f2816d6547d4c7a2e0812aeeb5f039a518f72695ea29ca9772",
+                "diagnostic": "{\"origin\": \"ordinary_forward_write_scratch_surrogate\", \"snapshot_id\": \"snap-w5c-drain-commit\"}",
+                "effect_id": "eFwd-w5c-drain-commit",
+                "effect_version": "1",
+                "episode_id": "epX-w5c-drain-commit",
+                "failure_code": null,
+                "fiber_id": "F-w5c-drain-commit",
+                "input_hash": "567da5da55717333491bffbc8ae0297c2fa974197e4037582127b519398078ff",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "f82158d8b51b01e5a1ec71c31fa4d4af1d97e587106ce1c7ed1ae6a18c900a7a",
+                "restore_state": "{\"K/w5c/drain/commit\": {\"payload\": null, \"prior_present\": false, \"target_version\": null, \"owner_effect_id\": null, \"scratch_surrogate\": true, \"owner_effect_version\": null}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "pending",
+                "target_keys": "[\"K/w5c/drain/commit\"]"
+              }
+            ],
+            "row_count": 1,
+            "rows": [
+              {
+                "consumed_receipt_id": null,
+                "ctid": "(0,1)",
+                "descriptor_digest": "eeba03ad659779f2816d6547d4c7a2e0812aeeb5f039a518f72695ea29ca9772",
+                "diagnostic": "{\"origin\": \"ordinary_forward_write_scratch_surrogate\", \"snapshot_id\": \"snap-w5c-drain-commit\"}",
+                "effect_id": "eFwd-w5c-drain-commit",
+                "effect_version": "1",
+                "episode_id": "epX-w5c-drain-commit",
+                "failure_code": null,
+                "fiber_id": "F-w5c-drain-commit",
+                "input_hash": "567da5da55717333491bffbc8ae0297c2fa974197e4037582127b519398078ff",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "f82158d8b51b01e5a1ec71c31fa4d4af1d97e587106ce1c7ed1ae6a18c900a7a",
+                "restore_state": "{\"K/w5c/drain/commit\": {\"payload\": null, \"prior_present\": false, \"target_version\": null, \"owner_effect_id\": null, \"scratch_surrogate\": true, \"owner_effect_version\": null}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "pending",
+                "target_keys": "[\"K/w5c/drain/commit\"]",
+                "xmax": "877",
+                "xmin": "875"
+              }
+            ],
+            "table": "inverse_ledger"
+          },
+          "inverse_before": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "inverse_ledger"
+          }
+        },
+        "target_key": "K/w5c/drain/commit",
+        "timing": {
+          "duration_ms": 5.970791,
+          "finished_ns": 149608159006291,
+          "started_ns": 149608153035500
+        },
+        "variant": "commit_holder",
+        "wait_edge": {
+          "edge": {
+            "attribution": "controlled_single_row_wait_edge_without_tuple_coordinate_visibility",
+            "controlled_primary_key_single_row_schedule": true,
+            "direct_overlap_claimed": false,
+            "holder_granted_locks": [
+              {
+                "fastpath": "f",
+                "granted": "t",
+                "locktype": "advisory",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.effect_target_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.effect_target",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.inverse_ledger_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.w5_fixture_pinc_rely",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.w5_fixture_pinc_rely_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.inverse_ledger",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.w5_fixture_admission_snapshot",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.inverse_ledger",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.effect_target",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.effect_target",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.effect_target_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.episode",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.episode_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "f",
+                "granted": "t",
+                "locktype": "transactionid",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "",
+                "transactionid": "875",
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "virtualxid",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": "2/2",
+                "waitstart": null
+              }
+            ],
+            "overlap_semantics": "drain_chain_not_direct_overlap",
+            "postgresql_tuple_lock_visibility_limitation": "PostgreSQL pg_locks normally does not expose the holder's row/tuple lock pair for an ordinary row-write conflict.  This probe therefore treats pg_blocking_pids plus the controlled primary-key single-row schedule as exact session/row wait-edge evidence only for this scratch schedule; absent tuple_coordinate_pairs it does not claim direct pg_locks tuple-pair visibility.  The schedule remains drain_chain evidence and is never labelled direct overlap.",
+            "tuple_coordinate_pairs": [],
+            "waiter_activity": {
+              "application_name": "w5c_drain_waiter_commit",
+              "backend_xid": "876",
+              "backend_xmin": "875",
+              "datname": "postgres",
+              "pid": "64029",
+              "query_prefix": "SELECT w5spike.w5fx_update_episode('F-w5c-drain-commit','epX-w5c-drain-commit','Unloading',true,false)",
+              "state": "active",
+              "usename": "w5_fixture",
+              "wait_event": "transactionid",
+              "wait_event_type": "Lock"
+            },
+            "waiter_blocking_pids_include_holder": true,
+            "waiter_ungranted_locks": [
+              {
+                "fastpath": "f",
+                "granted": "f",
+                "locktype": "transactionid",
+                "mode": "ShareLock",
+                "page": null,
+                "pid": "64029",
+                "relation": "",
+                "transactionid": "875",
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": "2026-12-06 13:57:19.013488+08"
+              }
+            ],
+            "waiter_waiting_on_lock": true
+          },
+          "retained_snapshots": [
+            {
+              "activity": [
+                {
+                  "application_name": "w5c_drain_holder_commit",
+                  "backend_xid": "875",
+                  "backend_xmin": null,
+                  "datname": "postgres",
+                  "pid": "64028",
+                  "query_prefix": "SELECT w5spike.w5ordinary_forward_write('snap-w5c-drain-commit','CF-w5c-drain','CE-w5c-drain','K/w5c/drain/commit','F-w5c-drain-commit','epX-w5c-drain-commit','contract-w5c-drain',",
+                  "state": "idle in transaction",
+                  "usename": "w5_ordinary",
+                  "wait_event": "ClientRead",
+                  "wait_event_type": "Client"
+                },
+                {
+                  "application_name": "w5c_drain_waiter_commit",
+                  "backend_xid": "876",
+                  "backend_xmin": "875",
+                  "datname": "postgres",
+                  "pid": "64029",
+                  "query_prefix": "SELECT w5spike.w5fx_update_episode('F-w5c-drain-commit','epX-w5c-drain-commit','Unloading',true,false)",
+                  "state": "active",
+                  "usename": "w5_fixture",
+                  "wait_event": "transactionid",
+                  "wait_event_type": "Lock"
+                }
+              ],
+              "blocking_pids": [
+                64028
+              ],
+              "blocking_pids_text": "{64028}",
+              "edge": {
+                "attribution": "controlled_single_row_wait_edge_without_tuple_coordinate_visibility",
+                "holder_granted_locks": [
+                  {
+                    "fastpath": "f",
+                    "granted": "t",
+                    "locktype": "advisory",
+                    "mode": "ExclusiveLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "AccessShareLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "w5spike.effect_target_pkey",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "AccessShareLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "w5spike.effect_target",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "AccessShareLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "w5spike.inverse_ledger_pkey",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "AccessShareLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "w5spike.w5_fixture_pinc_rely",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "AccessShareLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "w5spike.w5_fixture_pinc_rely_pkey",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "AccessShareLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "w5spike.inverse_ledger",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "RowExclusiveLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "w5spike.w5_fixture_admission_snapshot",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "RowExclusiveLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "w5spike.inverse_ledger",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "RowExclusiveLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "w5spike.effect_target",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "RowShareLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "w5spike.effect_target",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "RowShareLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "w5spike.effect_target_pkey",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "RowShareLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "w5spike.episode",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "RowShareLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "w5spike.episode_pkey",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "f",
+                    "granted": "t",
+                    "locktype": "transactionid",
+                    "mode": "ExclusiveLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "",
+                    "transactionid": "875",
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "virtualxid",
+                    "mode": "ExclusiveLock",
+                    "page": null,
+                    "pid": "64028",
+                    "relation": "",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": "2/2",
+                    "waitstart": null
+                  }
+                ],
+                "tuple_coordinate_pairs": [],
+                "waiter_activity": {
+                  "application_name": "w5c_drain_waiter_commit",
+                  "backend_xid": "876",
+                  "backend_xmin": "875",
+                  "datname": "postgres",
+                  "pid": "64029",
+                  "query_prefix": "SELECT w5spike.w5fx_update_episode('F-w5c-drain-commit','epX-w5c-drain-commit','Unloading',true,false)",
+                  "state": "active",
+                  "usename": "w5_fixture",
+                  "wait_event": "transactionid",
+                  "wait_event_type": "Lock"
+                },
+                "waiter_blocking_pids_include_holder": true,
+                "waiter_ungranted_locks": [
+                  {
+                    "fastpath": "f",
+                    "granted": "f",
+                    "locktype": "transactionid",
+                    "mode": "ShareLock",
+                    "page": null,
+                    "pid": "64029",
+                    "relation": "",
+                    "transactionid": "875",
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": "2026-12-06 13:57:19.013488+08"
+                  }
+                ],
+                "waiter_waiting_on_lock": true
+              },
+              "holder_pid": 64028,
+              "locks": [
+                {
+                  "fastpath": "f",
+                  "granted": "t",
+                  "locktype": "advisory",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.effect_target_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.effect_target",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.inverse_ledger_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.w5_fixture_pinc_rely",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.w5_fixture_pinc_rely_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.inverse_ledger",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.w5_fixture_admission_snapshot",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.inverse_ledger",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.effect_target",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.effect_target",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.effect_target_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.episode",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.episode_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "f",
+                  "granted": "t",
+                  "locktype": "transactionid",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "",
+                  "transactionid": "875",
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "virtualxid",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": "2/2",
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64029",
+                  "relation": "w5spike.episode_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64029",
+                  "relation": "w5spike.episode",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "f",
+                  "granted": "t",
+                  "locktype": "transactionid",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64029",
+                  "relation": "",
+                  "transactionid": "876",
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "f",
+                  "granted": "f",
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "page": null,
+                  "pid": "64029",
+                  "relation": "",
+                  "transactionid": "875",
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": "2026-12-06 13:57:19.013488+08"
+                },
+                {
+                  "fastpath": "f",
+                  "granted": "t",
+                  "locktype": "tuple",
+                  "mode": "ExclusiveLock",
+                  "page": "0",
+                  "pid": "64029",
+                  "relation": "w5spike.episode",
+                  "transactionid": null,
+                  "tuple": "1",
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "virtualxid",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64029",
+                  "relation": "",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": "3/2",
+                  "waitstart": null
+                }
+              ],
+              "monotonic_ns": 149608158622500,
+              "waiter_pid": 64029
+            }
+          ],
+          "sample_count": 1,
+          "timeout_s": 5.0
+        }
+      },
+      "rollback_holder": {
+        "episode_id": "epX-w5c-drain-rollback",
+        "fiber_id": "F-w5c-drain-rollback",
+        "landed_rows": [],
+        "lock_holder_coordinates": {
+          "episode_coordinate_after": {
+            "close_receipt_id": null,
+            "ctid": "(0,5)",
+            "episode_id": "epX-w5c-drain-rollback",
+            "episode_version": "1",
+            "fiber_id": "F-w5c-drain-rollback",
+            "inverse_intake_sealed": "f",
+            "lifecycle_state": "Unloading",
+            "outcome": null,
+            "retire_requested": "t",
+            "xmax": "0",
+            "xmin": "880"
+          },
+          "episode_coordinate_before": {
+            "close_receipt_id": null,
+            "ctid": "(0,4)",
+            "episode_id": "epX-w5c-drain-rollback",
+            "episode_version": "1",
+            "fiber_id": "F-w5c-drain-rollback",
+            "inverse_intake_sealed": "f",
+            "lifecycle_state": "Active",
+            "outcome": null,
+            "retire_requested": "f",
+            "xmax": "0",
+            "xmin": "878"
+          },
+          "holder": {
+            "declared_lock_mode": "FOR SHARE",
+            "pid": 64034,
+            "query_shape": "BEGIN; SELECT w5spike.w5ordinary_forward_write(...single canonical target key...) -- entrypoint locks provider episode FOR SHARE and writes pending inverse/effect; ROLLBACK",
+            "role": "w5_ordinary"
+          },
+          "observer": {
+            "pid": 64036,
+            "role": "postgres_scratch_harness_control_not_runtime_authority"
+          },
+          "waiter": {
+            "declared_lock_mode": "fixture-controlled UPDATE row write path",
+            "pid": 64035,
+            "query_shape": "BEGIN; SELECT w5spike.w5fx_update_episode('F-w5c-drain-rollback','epX-w5c-drain-rollback','Unloading',true,false); COMMIT -- fixture-controlled lifecycle-transition surrogate write path",
+            "role": "w5_fixture"
+          }
+        },
+        "post_drain_final_close": {
+          "result": {
+            "close_receipt_id": "w5spike:final-close:F-w5c-drain-rollback:epX-w5c-drain-rollback:closed:1",
+            "final_close_tx": "independent LifecycleTx(L-Unload); caller controls this commit",
+            "final_outcome": {
+              "exact_inverse_prefix_complete": true,
+              "result": "closed",
+              "scratch_boundary": "spike_only_not_production"
+            },
+            "lock_order": [
+              "authority:w5-spike-cordis",
+              "episode:F-w5c-drain-rollback/epX-w5c-drain-rollback"
+            ],
+            "outcome": "CLOSE_COMMITTED",
+            "reread_digest": {
+              "consumed_positions": [],
+              "debt_count": 0,
+              "relied_count": 0,
+              "roster_length": 0,
+              "sealed": true,
+              "target_projection": {}
+            },
+            "scan_rows": {
+              "active_acquire_count": 0,
+              "active_compensation_count": 0
+            },
+            "seal_write": true
+          },
+          "target_projection_for_probe_key": null,
+          "tx": {
+            "commit_error": "",
+            "commit_ok": true,
+            "query_error": null
+          }
+        },
+        "release": "rollback",
+        "release_outcome": {
+          "holder": {
+            "begin_ok": true,
+            "declared_lock_mode": "FOR SHARE",
+            "episode_lock_scope": "caller_transaction",
+            "forward_write_exception": null,
+            "forward_write_result": {
+              "admit_receipt": "snap-w5c-drain-rollback",
+              "effect_rows": 1,
+              "forward_inverse_rows": 1,
+              "lock_facts": {
+                "canonical_target_locks": [
+                  "K/w5c/drain/rollback"
+                ],
+                "episode_lock_mode": "FOR SHARE",
+                "episode_lock_scope": "caller_transaction",
+                "seq_allocation_after_locks": true,
+                "single_key_spike_only": true,
+                "statement_level_snapshot": true,
+                "target_key_serialization": "scratch_advisory_xact_lock",
+                "target_row_lock_mode": "absent_key_advisory_only"
+              },
+              "not_production_forward_runtime": true,
+              "outcome": "admit",
+              "post_seal_no_append": false,
+              "reject_receipt": null,
+              "rejection_class": null,
+              "scratch_surrogate": true,
+              "seq": 1,
+              "snapshot_fields": {
+                "caller_omega_digest": "omega-w5c-drain",
+                "caller_target_equals_committed_view": true,
+                "captured_pin_digest": "",
+                "captured_pin_present": false,
+                "captured_pin_valid": false,
+                "contract_digest": "contract-w5c-drain",
+                "inverse_intake_sealed": false,
+                "op_class": "ordinary_forward_write",
+                "provider_lifecycle": "Active",
+                "retire_requested": false,
+                "single_statement_snapshot": true,
+                "target_payload_digest": "",
+                "target_present_in_snapshot": false
+              },
+              "snapshot_id": "snap-w5c-drain-rollback",
+              "target_key": "K/w5c/drain/rollback",
+              "write_delta": {
+                "effect_rows": 1,
+                "forward_inverse_rows": 1
+              },
+              "zero_write_delta": false
+            },
+            "holder_admitted": true,
+            "query_shape": "BEGIN; SELECT w5spike.w5ordinary_forward_write(...single canonical target key...) -- entrypoint locks provider episode FOR SHARE and writes pending inverse/effect; ROLLBACK",
+            "release_ok": true,
+            "release_sqlstate": "",
+            "release_status": "PGRES_COMMAND_OK",
+            "thread_finished": true,
+            "transaction_status_after_release": "PQTRANS_IDLE"
+          },
+          "requested": "rollback",
+          "waiter": {
+            "begin_ok": true,
+            "commit_ok": true,
+            "commit_status": "PGRES_COMMAND_OK",
+            "implied_lock_mode": "row write lock behind holder FOR SHARE; exact holder tuple pair not assumed visible",
+            "query_shape": "BEGIN; SELECT w5spike.w5fx_update_episode('F-w5c-drain-rollback','epX-w5c-drain-rollback','Unloading',true,false); COMMIT -- fixture-controlled lifecycle-transition surrogate write path",
+            "surrogate_label": "fixture_injected lifecycle-transition surrogate; not runtime lifecycle authority",
+            "thread_finished": true,
+            "transaction_status_after_commit": "PQTRANS_IDLE",
+            "write_path_error": "",
+            "write_path_query_ok": true,
+            "write_path_result": {
+              "fixture": "episode_update",
+              "outcome": "fixture_written"
+            },
+            "write_path_sqlstate": ""
+          }
+        },
+        "runtime_binding_boundary": "Lane A w5ordinary_forward_write is the holder runtime entrypoint.  The waiter is a clearly labelled fixture-controlled w5fx_update_episode lifecycle-transition surrogate, not runtime lifecycle authority.  The observer is scratch postgres harness control only for pg_locks/pg_stat_activity visibility.",
+        "seal_scan_rows": {
+          "final_close_lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5c-drain-rollback/epX-w5c-drain-rollback"
+          ],
+          "final_close_reread_digest": {
+            "consumed_positions": [],
+            "debt_count": 0,
+            "relied_count": 0,
+            "roster_length": 0,
+            "sealed": true,
+            "target_projection": {}
+          },
+          "final_close_scan_rows": {
+            "active_acquire_count": 0,
+            "active_compensation_count": 0
+          },
+          "final_close_seal_write": true,
+          "independent_auditor_scan": {
+            "active_acquire_count": 0,
+            "active_acquire_rows": [],
+            "active_compensation_count": 0,
+            "active_compensation_rows": [],
+            "effect_snapshot": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "effect_target"
+            },
+            "inverse_snapshot": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "inverse_ledger"
+            },
+            "scan_surface": "post-drain final-close reread plus independent w5_auditor scan"
+          }
+        },
+        "state_snapshots": {
+          "effect_after": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "effect_target"
+          },
+          "effect_before": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "effect_target"
+          },
+          "inverse_after": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "inverse_ledger"
+          },
+          "inverse_before": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "inverse_ledger"
+          }
+        },
+        "target_key": "K/w5c/drain/rollback",
+        "timing": {
+          "duration_ms": 4.403208,
+          "finished_ns": 149608180678583,
+          "started_ns": 149608176275375
+        },
+        "variant": "rollback_holder",
+        "wait_edge": {
+          "edge": {
+            "attribution": "controlled_single_row_wait_edge_without_tuple_coordinate_visibility",
+            "controlled_primary_key_single_row_schedule": true,
+            "direct_overlap_claimed": false,
+            "holder_granted_locks": [
+              {
+                "fastpath": "f",
+                "granted": "t",
+                "locktype": "advisory",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.effect_target_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.effect_target",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.inverse_ledger_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.w5_fixture_pinc_rely",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.w5_fixture_pinc_rely_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.inverse_ledger",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.w5_fixture_admission_snapshot",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.inverse_ledger",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.effect_target",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.effect_target",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.effect_target_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.episode",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.episode_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "f",
+                "granted": "t",
+                "locktype": "transactionid",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "",
+                "transactionid": "879",
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "virtualxid",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": "8/2",
+                "waitstart": null
+              }
+            ],
+            "overlap_semantics": "drain_chain_not_direct_overlap",
+            "postgresql_tuple_lock_visibility_limitation": "PostgreSQL pg_locks normally does not expose the holder's row/tuple lock pair for an ordinary row-write conflict.  This probe therefore treats pg_blocking_pids plus the controlled primary-key single-row schedule as exact session/row wait-edge evidence only for this scratch schedule; absent tuple_coordinate_pairs it does not claim direct pg_locks tuple-pair visibility.  The schedule remains drain_chain evidence and is never labelled direct overlap.",
+            "tuple_coordinate_pairs": [],
+            "waiter_activity": {
+              "application_name": "w5c_drain_waiter_rollback",
+              "backend_xid": null,
+              "backend_xmin": "879",
+              "datname": "postgres",
+              "pid": "64035",
+              "query_prefix": "SELECT w5spike.w5fx_update_episode('F-w5c-drain-rollback','epX-w5c-drain-rollback','Unloading',true,false)",
+              "state": "active",
+              "usename": "w5_fixture",
+              "wait_event": "transactionid",
+              "wait_event_type": "Lock"
+            },
+            "waiter_blocking_pids_include_holder": true,
+            "waiter_ungranted_locks": [
+              {
+                "fastpath": "f",
+                "granted": "f",
+                "locktype": "transactionid",
+                "mode": "ShareLock",
+                "page": null,
+                "pid": "64035",
+                "relation": "",
+                "transactionid": "879",
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": "2026-12-06 13:57:19.035622+08"
+              }
+            ],
+            "waiter_waiting_on_lock": true
+          },
+          "retained_snapshots": [
+            {
+              "activity": [
+                {
+                  "application_name": "w5c_drain_holder_rollback",
+                  "backend_xid": "879",
+                  "backend_xmin": null,
+                  "datname": "postgres",
+                  "pid": "64034",
+                  "query_prefix": "SELECT w5spike.w5ordinary_forward_write('snap-w5c-drain-rollback','CF-w5c-drain','CE-w5c-drain','K/w5c/drain/rollback','F-w5c-drain-rollback','epX-w5c-drain-rollback','contract-w5c",
+                  "state": "idle in transaction",
+                  "usename": "w5_ordinary",
+                  "wait_event": "ClientRead",
+                  "wait_event_type": "Client"
+                },
+                {
+                  "application_name": "w5c_drain_waiter_rollback",
+                  "backend_xid": null,
+                  "backend_xmin": "879",
+                  "datname": "postgres",
+                  "pid": "64035",
+                  "query_prefix": "SELECT w5spike.w5fx_update_episode('F-w5c-drain-rollback','epX-w5c-drain-rollback','Unloading',true,false)",
+                  "state": "active",
+                  "usename": "w5_fixture",
+                  "wait_event": "transactionid",
+                  "wait_event_type": "Lock"
+                }
+              ],
+              "blocking_pids": [
+                64034
+              ],
+              "blocking_pids_text": "{64034}",
+              "edge": {
+                "attribution": "controlled_single_row_wait_edge_without_tuple_coordinate_visibility",
+                "holder_granted_locks": [
+                  {
+                    "fastpath": "f",
+                    "granted": "t",
+                    "locktype": "advisory",
+                    "mode": "ExclusiveLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "AccessShareLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "w5spike.effect_target_pkey",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "AccessShareLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "w5spike.effect_target",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "AccessShareLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "w5spike.inverse_ledger_pkey",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "AccessShareLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "w5spike.w5_fixture_pinc_rely",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "AccessShareLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "w5spike.w5_fixture_pinc_rely_pkey",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "AccessShareLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "w5spike.inverse_ledger",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "RowExclusiveLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "w5spike.w5_fixture_admission_snapshot",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "RowExclusiveLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "w5spike.inverse_ledger",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "RowExclusiveLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "w5spike.effect_target",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "RowShareLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "w5spike.effect_target",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "RowShareLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "w5spike.effect_target_pkey",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "RowShareLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "w5spike.episode",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "relation",
+                    "mode": "RowShareLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "w5spike.episode_pkey",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "f",
+                    "granted": "t",
+                    "locktype": "transactionid",
+                    "mode": "ExclusiveLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "",
+                    "transactionid": "879",
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": null
+                  },
+                  {
+                    "fastpath": "t",
+                    "granted": "t",
+                    "locktype": "virtualxid",
+                    "mode": "ExclusiveLock",
+                    "page": null,
+                    "pid": "64034",
+                    "relation": "",
+                    "transactionid": null,
+                    "tuple": null,
+                    "virtualxid": "8/2",
+                    "waitstart": null
+                  }
+                ],
+                "tuple_coordinate_pairs": [],
+                "waiter_activity": {
+                  "application_name": "w5c_drain_waiter_rollback",
+                  "backend_xid": null,
+                  "backend_xmin": "879",
+                  "datname": "postgres",
+                  "pid": "64035",
+                  "query_prefix": "SELECT w5spike.w5fx_update_episode('F-w5c-drain-rollback','epX-w5c-drain-rollback','Unloading',true,false)",
+                  "state": "active",
+                  "usename": "w5_fixture",
+                  "wait_event": "transactionid",
+                  "wait_event_type": "Lock"
+                },
+                "waiter_blocking_pids_include_holder": true,
+                "waiter_ungranted_locks": [
+                  {
+                    "fastpath": "f",
+                    "granted": "f",
+                    "locktype": "transactionid",
+                    "mode": "ShareLock",
+                    "page": null,
+                    "pid": "64035",
+                    "relation": "",
+                    "transactionid": "879",
+                    "tuple": null,
+                    "virtualxid": null,
+                    "waitstart": "2026-12-06 13:57:19.035622+08"
+                  }
+                ],
+                "waiter_waiting_on_lock": true
+              },
+              "holder_pid": 64034,
+              "locks": [
+                {
+                  "fastpath": "f",
+                  "granted": "t",
+                  "locktype": "advisory",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.effect_target_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.effect_target",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.inverse_ledger_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.w5_fixture_pinc_rely",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.w5_fixture_pinc_rely_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.inverse_ledger",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.w5_fixture_admission_snapshot",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.inverse_ledger",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.effect_target",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.effect_target",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.effect_target_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.episode",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.episode_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "f",
+                  "granted": "t",
+                  "locktype": "transactionid",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "",
+                  "transactionid": "879",
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "virtualxid",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": "8/2",
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64035",
+                  "relation": "w5spike.episode_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64035",
+                  "relation": "w5spike.episode",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "f",
+                  "granted": "t",
+                  "locktype": "transactionid",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64035",
+                  "relation": "",
+                  "transactionid": "880",
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "f",
+                  "granted": "f",
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "page": null,
+                  "pid": "64035",
+                  "relation": "",
+                  "transactionid": "879",
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": "2026-12-06 13:57:19.035622+08"
+                },
+                {
+                  "fastpath": "f",
+                  "granted": "t",
+                  "locktype": "tuple",
+                  "mode": "ExclusiveLock",
+                  "page": "0",
+                  "pid": "64035",
+                  "relation": "w5spike.episode",
+                  "transactionid": null,
+                  "tuple": "4",
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "virtualxid",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64035",
+                  "relation": "",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": "9/2",
+                  "waitstart": null
+                }
+              ],
+              "monotonic_ns": 149608180450916,
+              "waiter_pid": 64035
+            }
+          ],
+          "sample_count": 1,
+          "timeout_s": 5.0
+        }
+      }
+    },
+    "wait_edge": {
+      "commit_holder": {
+        "edge": {
+          "attribution": "controlled_single_row_wait_edge_without_tuple_coordinate_visibility",
+          "controlled_primary_key_single_row_schedule": true,
+          "direct_overlap_claimed": false,
+          "holder_granted_locks": [
+            {
+              "fastpath": "f",
+              "granted": "t",
+              "locktype": "advisory",
+              "mode": "ExclusiveLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "AccessShareLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "w5spike.effect_target_pkey",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "AccessShareLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "w5spike.effect_target",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "AccessShareLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "w5spike.inverse_ledger_pkey",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "AccessShareLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "w5spike.w5_fixture_pinc_rely",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "AccessShareLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "w5spike.w5_fixture_pinc_rely_pkey",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "AccessShareLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "w5spike.inverse_ledger",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "RowExclusiveLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "w5spike.w5_fixture_admission_snapshot",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "RowExclusiveLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "w5spike.inverse_ledger",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "RowExclusiveLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "w5spike.effect_target",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "RowShareLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "w5spike.effect_target",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "RowShareLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "w5spike.effect_target_pkey",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "RowShareLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "w5spike.episode",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "RowShareLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "w5spike.episode_pkey",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "f",
+              "granted": "t",
+              "locktype": "transactionid",
+              "mode": "ExclusiveLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "",
+              "transactionid": "875",
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "virtualxid",
+              "mode": "ExclusiveLock",
+              "page": null,
+              "pid": "64028",
+              "relation": "",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": "2/2",
+              "waitstart": null
+            }
+          ],
+          "overlap_semantics": "drain_chain_not_direct_overlap",
+          "postgresql_tuple_lock_visibility_limitation": "PostgreSQL pg_locks normally does not expose the holder's row/tuple lock pair for an ordinary row-write conflict.  This probe therefore treats pg_blocking_pids plus the controlled primary-key single-row schedule as exact session/row wait-edge evidence only for this scratch schedule; absent tuple_coordinate_pairs it does not claim direct pg_locks tuple-pair visibility.  The schedule remains drain_chain evidence and is never labelled direct overlap.",
+          "tuple_coordinate_pairs": [],
+          "waiter_activity": {
+            "application_name": "w5c_drain_waiter_commit",
+            "backend_xid": "876",
+            "backend_xmin": "875",
+            "datname": "postgres",
+            "pid": "64029",
+            "query_prefix": "SELECT w5spike.w5fx_update_episode('F-w5c-drain-commit','epX-w5c-drain-commit','Unloading',true,false)",
+            "state": "active",
+            "usename": "w5_fixture",
+            "wait_event": "transactionid",
+            "wait_event_type": "Lock"
+          },
+          "waiter_blocking_pids_include_holder": true,
+          "waiter_ungranted_locks": [
+            {
+              "fastpath": "f",
+              "granted": "f",
+              "locktype": "transactionid",
+              "mode": "ShareLock",
+              "page": null,
+              "pid": "64029",
+              "relation": "",
+              "transactionid": "875",
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": "2026-12-06 13:57:19.013488+08"
+            }
+          ],
+          "waiter_waiting_on_lock": true
+        },
+        "retained_snapshots": [
+          {
+            "activity": [
+              {
+                "application_name": "w5c_drain_holder_commit",
+                "backend_xid": "875",
+                "backend_xmin": null,
+                "datname": "postgres",
+                "pid": "64028",
+                "query_prefix": "SELECT w5spike.w5ordinary_forward_write('snap-w5c-drain-commit','CF-w5c-drain','CE-w5c-drain','K/w5c/drain/commit','F-w5c-drain-commit','epX-w5c-drain-commit','contract-w5c-drain',",
+                "state": "idle in transaction",
+                "usename": "w5_ordinary",
+                "wait_event": "ClientRead",
+                "wait_event_type": "Client"
+              },
+              {
+                "application_name": "w5c_drain_waiter_commit",
+                "backend_xid": "876",
+                "backend_xmin": "875",
+                "datname": "postgres",
+                "pid": "64029",
+                "query_prefix": "SELECT w5spike.w5fx_update_episode('F-w5c-drain-commit','epX-w5c-drain-commit','Unloading',true,false)",
+                "state": "active",
+                "usename": "w5_fixture",
+                "wait_event": "transactionid",
+                "wait_event_type": "Lock"
+              }
+            ],
+            "blocking_pids": [
+              64028
+            ],
+            "blocking_pids_text": "{64028}",
+            "edge": {
+              "attribution": "controlled_single_row_wait_edge_without_tuple_coordinate_visibility",
+              "holder_granted_locks": [
+                {
+                  "fastpath": "f",
+                  "granted": "t",
+                  "locktype": "advisory",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.effect_target_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.effect_target",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.inverse_ledger_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.w5_fixture_pinc_rely",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.w5_fixture_pinc_rely_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.inverse_ledger",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.w5_fixture_admission_snapshot",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.inverse_ledger",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.effect_target",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.effect_target",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.effect_target_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.episode",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "w5spike.episode_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "f",
+                  "granted": "t",
+                  "locktype": "transactionid",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "",
+                  "transactionid": "875",
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "virtualxid",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64028",
+                  "relation": "",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": "2/2",
+                  "waitstart": null
+                }
+              ],
+              "tuple_coordinate_pairs": [],
+              "waiter_activity": {
+                "application_name": "w5c_drain_waiter_commit",
+                "backend_xid": "876",
+                "backend_xmin": "875",
+                "datname": "postgres",
+                "pid": "64029",
+                "query_prefix": "SELECT w5spike.w5fx_update_episode('F-w5c-drain-commit','epX-w5c-drain-commit','Unloading',true,false)",
+                "state": "active",
+                "usename": "w5_fixture",
+                "wait_event": "transactionid",
+                "wait_event_type": "Lock"
+              },
+              "waiter_blocking_pids_include_holder": true,
+              "waiter_ungranted_locks": [
+                {
+                  "fastpath": "f",
+                  "granted": "f",
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "page": null,
+                  "pid": "64029",
+                  "relation": "",
+                  "transactionid": "875",
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": "2026-12-06 13:57:19.013488+08"
+                }
+              ],
+              "waiter_waiting_on_lock": true
+            },
+            "holder_pid": 64028,
+            "locks": [
+              {
+                "fastpath": "f",
+                "granted": "t",
+                "locktype": "advisory",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.effect_target_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.effect_target",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.inverse_ledger_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.w5_fixture_pinc_rely",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.w5_fixture_pinc_rely_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.inverse_ledger",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.w5_fixture_admission_snapshot",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.inverse_ledger",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.effect_target",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.effect_target",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.effect_target_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.episode",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "w5spike.episode_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "f",
+                "granted": "t",
+                "locktype": "transactionid",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "",
+                "transactionid": "875",
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "virtualxid",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64028",
+                "relation": "",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": "2/2",
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64029",
+                "relation": "w5spike.episode_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64029",
+                "relation": "w5spike.episode",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "f",
+                "granted": "t",
+                "locktype": "transactionid",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64029",
+                "relation": "",
+                "transactionid": "876",
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "f",
+                "granted": "f",
+                "locktype": "transactionid",
+                "mode": "ShareLock",
+                "page": null,
+                "pid": "64029",
+                "relation": "",
+                "transactionid": "875",
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": "2026-12-06 13:57:19.013488+08"
+              },
+              {
+                "fastpath": "f",
+                "granted": "t",
+                "locktype": "tuple",
+                "mode": "ExclusiveLock",
+                "page": "0",
+                "pid": "64029",
+                "relation": "w5spike.episode",
+                "transactionid": null,
+                "tuple": "1",
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "virtualxid",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64029",
+                "relation": "",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": "3/2",
+                "waitstart": null
+              }
+            ],
+            "monotonic_ns": 149608158622500,
+            "waiter_pid": 64029
+          }
+        ],
+        "sample_count": 1,
+        "timeout_s": 5.0
+      },
+      "rollback_holder": {
+        "edge": {
+          "attribution": "controlled_single_row_wait_edge_without_tuple_coordinate_visibility",
+          "controlled_primary_key_single_row_schedule": true,
+          "direct_overlap_claimed": false,
+          "holder_granted_locks": [
+            {
+              "fastpath": "f",
+              "granted": "t",
+              "locktype": "advisory",
+              "mode": "ExclusiveLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "AccessShareLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "w5spike.effect_target_pkey",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "AccessShareLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "w5spike.effect_target",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "AccessShareLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "w5spike.inverse_ledger_pkey",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "AccessShareLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "w5spike.w5_fixture_pinc_rely",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "AccessShareLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "w5spike.w5_fixture_pinc_rely_pkey",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "AccessShareLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "w5spike.inverse_ledger",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "RowExclusiveLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "w5spike.w5_fixture_admission_snapshot",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "RowExclusiveLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "w5spike.inverse_ledger",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "RowExclusiveLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "w5spike.effect_target",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "RowShareLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "w5spike.effect_target",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "RowShareLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "w5spike.effect_target_pkey",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "RowShareLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "w5spike.episode",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "relation",
+              "mode": "RowShareLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "w5spike.episode_pkey",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "f",
+              "granted": "t",
+              "locktype": "transactionid",
+              "mode": "ExclusiveLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "",
+              "transactionid": "879",
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": null
+            },
+            {
+              "fastpath": "t",
+              "granted": "t",
+              "locktype": "virtualxid",
+              "mode": "ExclusiveLock",
+              "page": null,
+              "pid": "64034",
+              "relation": "",
+              "transactionid": null,
+              "tuple": null,
+              "virtualxid": "8/2",
+              "waitstart": null
+            }
+          ],
+          "overlap_semantics": "drain_chain_not_direct_overlap",
+          "postgresql_tuple_lock_visibility_limitation": "PostgreSQL pg_locks normally does not expose the holder's row/tuple lock pair for an ordinary row-write conflict.  This probe therefore treats pg_blocking_pids plus the controlled primary-key single-row schedule as exact session/row wait-edge evidence only for this scratch schedule; absent tuple_coordinate_pairs it does not claim direct pg_locks tuple-pair visibility.  The schedule remains drain_chain evidence and is never labelled direct overlap.",
+          "tuple_coordinate_pairs": [],
+          "waiter_activity": {
+            "application_name": "w5c_drain_waiter_rollback",
+            "backend_xid": null,
+            "backend_xmin": "879",
+            "datname": "postgres",
+            "pid": "64035",
+            "query_prefix": "SELECT w5spike.w5fx_update_episode('F-w5c-drain-rollback','epX-w5c-drain-rollback','Unloading',true,false)",
+            "state": "active",
+            "usename": "w5_fixture",
+            "wait_event": "transactionid",
+            "wait_event_type": "Lock"
+          },
+          "waiter_blocking_pids_include_holder": true,
+          "waiter_ungranted_locks": [
+            {
+              "fastpath": "f",
+              "granted": "f",
+              "locktype": "transactionid",
+              "mode": "ShareLock",
+              "page": null,
+              "pid": "64035",
+              "relation": "",
+              "transactionid": "879",
+              "tuple": null,
+              "virtualxid": null,
+              "waitstart": "2026-12-06 13:57:19.035622+08"
+            }
+          ],
+          "waiter_waiting_on_lock": true
+        },
+        "retained_snapshots": [
+          {
+            "activity": [
+              {
+                "application_name": "w5c_drain_holder_rollback",
+                "backend_xid": "879",
+                "backend_xmin": null,
+                "datname": "postgres",
+                "pid": "64034",
+                "query_prefix": "SELECT w5spike.w5ordinary_forward_write('snap-w5c-drain-rollback','CF-w5c-drain','CE-w5c-drain','K/w5c/drain/rollback','F-w5c-drain-rollback','epX-w5c-drain-rollback','contract-w5c",
+                "state": "idle in transaction",
+                "usename": "w5_ordinary",
+                "wait_event": "ClientRead",
+                "wait_event_type": "Client"
+              },
+              {
+                "application_name": "w5c_drain_waiter_rollback",
+                "backend_xid": null,
+                "backend_xmin": "879",
+                "datname": "postgres",
+                "pid": "64035",
+                "query_prefix": "SELECT w5spike.w5fx_update_episode('F-w5c-drain-rollback','epX-w5c-drain-rollback','Unloading',true,false)",
+                "state": "active",
+                "usename": "w5_fixture",
+                "wait_event": "transactionid",
+                "wait_event_type": "Lock"
+              }
+            ],
+            "blocking_pids": [
+              64034
+            ],
+            "blocking_pids_text": "{64034}",
+            "edge": {
+              "attribution": "controlled_single_row_wait_edge_without_tuple_coordinate_visibility",
+              "holder_granted_locks": [
+                {
+                  "fastpath": "f",
+                  "granted": "t",
+                  "locktype": "advisory",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.effect_target_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.effect_target",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.inverse_ledger_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.w5_fixture_pinc_rely",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.w5_fixture_pinc_rely_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.inverse_ledger",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.w5_fixture_admission_snapshot",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.inverse_ledger",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.effect_target",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.effect_target",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.effect_target_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.episode",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "w5spike.episode_pkey",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "f",
+                  "granted": "t",
+                  "locktype": "transactionid",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "",
+                  "transactionid": "879",
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": null
+                },
+                {
+                  "fastpath": "t",
+                  "granted": "t",
+                  "locktype": "virtualxid",
+                  "mode": "ExclusiveLock",
+                  "page": null,
+                  "pid": "64034",
+                  "relation": "",
+                  "transactionid": null,
+                  "tuple": null,
+                  "virtualxid": "8/2",
+                  "waitstart": null
+                }
+              ],
+              "tuple_coordinate_pairs": [],
+              "waiter_activity": {
+                "application_name": "w5c_drain_waiter_rollback",
+                "backend_xid": null,
+                "backend_xmin": "879",
+                "datname": "postgres",
+                "pid": "64035",
+                "query_prefix": "SELECT w5spike.w5fx_update_episode('F-w5c-drain-rollback','epX-w5c-drain-rollback','Unloading',true,false)",
+                "state": "active",
+                "usename": "w5_fixture",
+                "wait_event": "transactionid",
+                "wait_event_type": "Lock"
+              },
+              "waiter_blocking_pids_include_holder": true,
+              "waiter_ungranted_locks": [
+                {
+                  "fastpath": "f",
+                  "granted": "f",
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "page": null,
+                  "pid": "64035",
+                  "relation": "",
+                  "transactionid": "879",
+                  "tuple": null,
+                  "virtualxid": null,
+                  "waitstart": "2026-12-06 13:57:19.035622+08"
+                }
+              ],
+              "waiter_waiting_on_lock": true
+            },
+            "holder_pid": 64034,
+            "locks": [
+              {
+                "fastpath": "f",
+                "granted": "t",
+                "locktype": "advisory",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.effect_target_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.effect_target",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.inverse_ledger_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.w5_fixture_pinc_rely",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.w5_fixture_pinc_rely_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "AccessShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.inverse_ledger",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.w5_fixture_admission_snapshot",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.inverse_ledger",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.effect_target",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.effect_target",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.effect_target_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.episode",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowShareLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "w5spike.episode_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "f",
+                "granted": "t",
+                "locktype": "transactionid",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "",
+                "transactionid": "879",
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "virtualxid",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64034",
+                "relation": "",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": "8/2",
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64035",
+                "relation": "w5spike.episode_pkey",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "relation",
+                "mode": "RowExclusiveLock",
+                "page": null,
+                "pid": "64035",
+                "relation": "w5spike.episode",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "f",
+                "granted": "t",
+                "locktype": "transactionid",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64035",
+                "relation": "",
+                "transactionid": "880",
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "f",
+                "granted": "f",
+                "locktype": "transactionid",
+                "mode": "ShareLock",
+                "page": null,
+                "pid": "64035",
+                "relation": "",
+                "transactionid": "879",
+                "tuple": null,
+                "virtualxid": null,
+                "waitstart": "2026-12-06 13:57:19.035622+08"
+              },
+              {
+                "fastpath": "f",
+                "granted": "t",
+                "locktype": "tuple",
+                "mode": "ExclusiveLock",
+                "page": "0",
+                "pid": "64035",
+                "relation": "w5spike.episode",
+                "transactionid": null,
+                "tuple": "4",
+                "virtualxid": null,
+                "waitstart": null
+              },
+              {
+                "fastpath": "t",
+                "granted": "t",
+                "locktype": "virtualxid",
+                "mode": "ExclusiveLock",
+                "page": null,
+                "pid": "64035",
+                "relation": "",
+                "transactionid": null,
+                "tuple": null,
+                "virtualxid": "9/2",
+                "waitstart": null
+              }
+            ],
+            "monotonic_ns": 149608180450916,
+            "waiter_pid": 64035
+          }
+        ],
+        "sample_count": 1,
+        "timeout_s": 5.0
+      }
+    }
+  },
+  "iterations_observed": 2,
+  "lane": "C",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "drain_chain",
+  "provenance": "runtime",
+  "reason": "complete machine evidence observed with no violation",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "authoritative_evidence_or_handoff_written": false,
+    "cell_id": "W5-03a-inflight-share-drain",
+    "run_id": "w5-20261206T055651Z-62778x419000",
+    "runner_origin": "lane_c:v26/w5/lane_c/observation_probes.py",
+    "runner_schema": "w5-lane-c-observation-runner-c1-v1",
+    "scratch_transport": "copied libpq over private Unix socket; no TCP listener/network/provider"
+  },
+  "runner_origin": "lane_c:v26/w5/lane_c/observation_probes.py",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": [
+    "commit_holder",
+    "rollback_holder"
+  ]
+}

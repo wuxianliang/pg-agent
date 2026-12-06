@@ -1,0 +1,446 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-CS-01-intent-seal-defer 对应的命题与断言：same seal-or-defer scan；non-Unloading episode cannot create span；clean variant can write PLANNED在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（first CompensationIntentTx in active-intent and clean variants；also Active/not-yet-Unloading lifecycle guard variant）、明确 fault/crash window（无显式 fault/crash window；普通事务或读面路径）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为不覆盖真实外部 executor/peer conditional execution、网络 provider、真实 crash/kill 或 production lifecycle；fake executor 是 deterministic in-process spike evidence。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-CS-01-intent-seal-defer",
+  "evidence": {
+    "contract_checks": [
+      {
+        "id": "active_intent_defers_without_span_or_seal",
+        "intent_row_count": 0,
+        "ok": true,
+        "outcome": "DEFER_UNTIL_SEALED",
+        "sealed": "f"
+      },
+      {
+        "id": "clean_scan_seals_and_plans_one_span",
+        "intent_row_count": 1,
+        "ok": true,
+        "outcome": "INTENT_PLANNED",
+        "sealed": "t"
+      },
+      {
+        "id": "active_episode_cannot_create_span",
+        "intent_row_count": 0,
+        "ok": true,
+        "outcome": "LIFECYCLE_GUARD_BLOCKED"
+      },
+      {
+        "id": "episode_state_guard_facts_are_measured_or_structurally_absent",
+        "ok": true,
+        "statuses": {
+          "active_intent": "sql_result_field_absent_auditor_episode_rows_measured",
+          "clean": "sql_result_field_absent_auditor_episode_rows_measured",
+          "non_unloading_guard": "sql_result_field_measured"
+        }
+      }
+    ],
+    "defer_or_planned": {
+      "active_intent": "DEFER_UNTIL_SEALED",
+      "clean": "INTENT_PLANNED",
+      "non_unloading_guard": "LIFECYCLE_GUARD_BLOCKED"
+    },
+    "episode_state_guard": {
+      "active_intent": {
+        "auditor_episode_after": {
+          "inverse_intake_sealed": "f",
+          "lifecycle_state": "Unloading",
+          "outcome_present": "f",
+          "retire_requested": "t",
+          "row_xmin": "874"
+        },
+        "auditor_episode_before": {
+          "inverse_intake_sealed": "f",
+          "lifecycle_state": "Unloading",
+          "outcome_present": "f",
+          "retire_requested": "t",
+          "row_xmin": "874"
+        },
+        "measurement_status": "sql_result_field_absent_auditor_episode_rows_measured",
+        "no_synthesized_expected_values": true,
+        "sql_result_field": null,
+        "sql_result_field_present": false
+      },
+      "clean": {
+        "auditor_episode_after": {
+          "inverse_intake_sealed": "t",
+          "lifecycle_state": "Unloading",
+          "outcome_present": "f",
+          "retire_requested": "t",
+          "row_xmin": "882"
+        },
+        "auditor_episode_before": {
+          "inverse_intake_sealed": "f",
+          "lifecycle_state": "Unloading",
+          "outcome_present": "f",
+          "retire_requested": "t",
+          "row_xmin": "879"
+        },
+        "measurement_status": "sql_result_field_absent_auditor_episode_rows_measured",
+        "no_synthesized_expected_values": true,
+        "sql_result_field": null,
+        "sql_result_field_present": false
+      },
+      "non_unloading_guard": {
+        "auditor_episode_after": {
+          "inverse_intake_sealed": "f",
+          "lifecycle_state": "Active",
+          "outcome_present": "f",
+          "retire_requested": "t",
+          "row_xmin": "883"
+        },
+        "auditor_episode_before": {
+          "inverse_intake_sealed": "f",
+          "lifecycle_state": "Active",
+          "outcome_present": "f",
+          "retire_requested": "t",
+          "row_xmin": "883"
+        },
+        "measurement_status": "sql_result_field_measured",
+        "no_synthesized_expected_values": true,
+        "sql_result_field": {
+          "lifecycle_state": "Active",
+          "retire_requested": true
+        },
+        "sql_result_field_present": true
+      }
+    },
+    "executed_variants": [
+      "active_intent",
+      "clean",
+      "non_unloading_guard"
+    ],
+    "seal_scan": {
+      "active_intent": {
+        "active_acquire_count": 1,
+        "active_compensation_count": 0
+      },
+      "clean": {
+        "active_acquire_count": 0,
+        "active_compensation_count": 0
+      }
+    },
+    "variant_execution_evidence": {
+      "derivation": "labels are present only because per-variant driver evidence was actually produced",
+      "executed_variant_labels": [
+        "active_intent",
+        "clean",
+        "non_unloading_guard"
+      ],
+      "source": "variants_detail actually populated by driver loop",
+      "static_labels_used": false
+    },
+    "variant_reporting": {
+      "expected_inventory_variants": [
+        "active_intent",
+        "clean",
+        "non_unloading_guard"
+      ],
+      "measurement_status": "complete",
+      "missing_executed_variants": [],
+      "reported_from_executed_driver_evidence": true,
+      "static_labels_used": false,
+      "unexpected_executed_variants": []
+    },
+    "variants_detail": {
+      "active_intent": {
+        "episode": {
+          "inverse_intake_sealed": "f",
+          "lifecycle_state": "Unloading",
+          "outcome_present": "f",
+          "retire_requested": "t",
+          "row_xmin": "874"
+        },
+        "episode_state_guard_fact": {
+          "auditor_episode_after": {
+            "inverse_intake_sealed": "f",
+            "lifecycle_state": "Unloading",
+            "outcome_present": "f",
+            "retire_requested": "t",
+            "row_xmin": "874"
+          },
+          "auditor_episode_before": {
+            "inverse_intake_sealed": "f",
+            "lifecycle_state": "Unloading",
+            "outcome_present": "f",
+            "retire_requested": "t",
+            "row_xmin": "874"
+          },
+          "measurement_status": "sql_result_field_absent_auditor_episode_rows_measured",
+          "no_synthesized_expected_values": true,
+          "sql_result_field": null,
+          "sql_result_field_present": false
+        },
+        "injected_active_intent": {
+          "attempt": 1,
+          "evidence_origin": "fixture_injected",
+          "execution_id": "fxacq-F-w5b-cs01-active-active",
+          "fixture_result": {
+            "evidence_origin": "fixture_injected",
+            "fixture": "acquire_intent",
+            "outcome": "fixture_written"
+          },
+          "not_runtime_lifecycle_write": true,
+          "runtime_usage_boundary": "fixture_injected seed rows are deterministic inputs only; they are not runtime lifecycle writes",
+          "status": "dispatched"
+        },
+        "intent_row_count": 0,
+        "spec": {
+          "attempt": 1,
+          "descriptor_digest": "81fa4cd83fc3c3ca734b558c0e82df50c75d27ada8f382a9697337d219a4deaa",
+          "effect_id": "eX-w5b-cs01-active",
+          "effect_version": 1,
+          "episode_id": "epX-w5b-cs01-active",
+          "evidence_origin": "fixture_injected",
+          "execution_id": "exec-w5b-cs01-active",
+          "external_condition_id": "cond-w5b-cs01-active",
+          "fencing_token": 1,
+          "fiber_id": "F-w5b-cs01-active",
+          "fixture_id": "compensation-cs01-active",
+          "idempotency_key": "idem-w5b-cs01-active",
+          "input_hash": "2ed474d979c0e2d24d7775ba81dd2c193abba70ab2edcc7a2093c516a4ef0cea",
+          "key": "K/w5b/cs01-active",
+          "observed_domain_digest": "fdc899cd4017750046f65c3fd65d1d23c10e42738f656c1590cd30b2a988ec88",
+          "runtime_usage_boundary": "fixture_injected seed rows are deterministic inputs only; they are not runtime lifecycle writes",
+          "seq": 1
+        },
+        "tx": {
+          "commit_error": "",
+          "commit_ok": true,
+          "query_error": null,
+          "result": {
+            "defer_receipt": "w5spike:cs-defer:F-w5b-cs01-active:epX-w5b-cs01-active:1",
+            "lock_order": [
+              "authority:w5-spike-cordis",
+              "episode:F-w5b-cs01-active/epX-w5b-cs01-active"
+            ],
+            "outcome": "DEFER_UNTIL_SEALED",
+            "planned": false,
+            "scan_rows": {
+              "active_acquire_count": 1,
+              "active_compensation_count": 0
+            },
+            "seal_write": false
+          }
+        }
+      },
+      "clean": {
+        "episode": {
+          "inverse_intake_sealed": "t",
+          "lifecycle_state": "Unloading",
+          "outcome_present": "f",
+          "retire_requested": "t",
+          "row_xmin": "882"
+        },
+        "episode_state_guard_fact": {
+          "auditor_episode_after": {
+            "inverse_intake_sealed": "t",
+            "lifecycle_state": "Unloading",
+            "outcome_present": "f",
+            "retire_requested": "t",
+            "row_xmin": "882"
+          },
+          "auditor_episode_before": {
+            "inverse_intake_sealed": "f",
+            "lifecycle_state": "Unloading",
+            "outcome_present": "f",
+            "retire_requested": "t",
+            "row_xmin": "879"
+          },
+          "measurement_status": "sql_result_field_absent_auditor_episode_rows_measured",
+          "no_synthesized_expected_values": true,
+          "sql_result_field": null,
+          "sql_result_field_present": false
+        },
+        "intent_row_count": 1,
+        "spec": {
+          "attempt": 1,
+          "descriptor_digest": "b70a2644013c601ef4d39ad62a40c27eb24a44131e0675d04fb4bc85c6eb68bc",
+          "effect_id": "eX-w5b-cs01-clean",
+          "effect_version": 1,
+          "episode_id": "epX-w5b-cs01-clean",
+          "evidence_origin": "fixture_injected",
+          "execution_id": "exec-w5b-cs01-clean",
+          "external_condition_id": "cond-w5b-cs01-clean",
+          "fencing_token": 1,
+          "fiber_id": "F-w5b-cs01-clean",
+          "fixture_id": "compensation-cs01-clean",
+          "idempotency_key": "idem-w5b-cs01-clean",
+          "input_hash": "7e70dda9cf9e45504254af11c7c3c4708fae2f35f90501c74b1200e945a509e3",
+          "key": "K/w5b/cs01-clean",
+          "observed_domain_digest": "fea1f14d82d6f17dc29d67ff3616480c6f3b7c5de59884b116d8e2d5b6e4334d",
+          "runtime_usage_boundary": "fixture_injected seed rows are deterministic inputs only; they are not runtime lifecycle writes",
+          "seq": 1
+        },
+        "tx": {
+          "commit_error": "",
+          "commit_ok": true,
+          "query_error": null,
+          "result": {
+            "condition_digest": "ac4298d84cfafa2e57e2652fd995abd36880bc00415cad3f7ac7cdfb0f4573e3",
+            "control_tx_boundaries": {
+              "CompensationIntentTx": "planned_committed_by_caller"
+            },
+            "evidence_ref": "w5spike:compensation-intent:F-w5b-cs01-clean:epX-w5b-cs01-clean:1:exec-w5b-cs01-clean:1",
+            "execution_identity": {
+              "attempt": 1,
+              "execution_id": "exec-w5b-cs01-clean",
+              "fencing_token": 1,
+              "idempotency_key": "idem-w5b-cs01-clean",
+              "input_hash": "7e70dda9cf9e45504254af11c7c3c4708fae2f35f90501c74b1200e945a509e3",
+              "inverse_identity": {
+                "episode_id": "epX-w5b-cs01-clean",
+                "fiber_id": "F-w5b-cs01-clean",
+                "seq": 1
+              }
+            },
+            "external_condition_id": "cond-w5b-cs01-clean",
+            "intent_status": "planned",
+            "lock_order": [
+              "authority:w5-spike-cordis",
+              "episode:F-w5b-cs01-clean/epX-w5b-cs01-clean",
+              "inverse_ledger:1",
+              "effect_target:K/w5b/cs01-clean"
+            ],
+            "new_execution_attempt_count": 1,
+            "outcome": "INTENT_PLANNED",
+            "ownership": {
+              "condition_digest": "ac4298d84cfafa2e57e2652fd995abd36880bc00415cad3f7ac7cdfb0f4573e3",
+              "external_condition_id": "cond-w5b-cs01-clean",
+              "failure_kind": null,
+              "lock_order": [
+                "effect_target:K/w5b/cs01-clean"
+              ],
+              "ownership_ok": true,
+              "ownership_snapshot": [
+                {
+                  "found": true,
+                  "owner_effect_id": "eX-w5b-cs01-clean",
+                  "owner_effect_version": 1,
+                  "target_key": "K/w5b/cs01-clean",
+                  "target_version": 1
+                }
+              ],
+              "per_key_compare": [
+                {
+                  "actual_owner_effect_id": "eX-w5b-cs01-clean",
+                  "actual_owner_effect_version": 1,
+                  "expected_owner_effect_id": "eX-w5b-cs01-clean",
+                  "expected_owner_effect_version": 1,
+                  "found": true,
+                  "owner_match": true,
+                  "target_key": "K/w5b/cs01-clean"
+                }
+              ],
+              "target_digest": "bff8b9dd7484e1478ff1d6c60e7270453f282a03d3558d4c5666aa22ed8b2d08",
+              "target_key_order": [
+                "K/w5b/cs01-clean"
+              ]
+            },
+            "scan_rows": {
+              "active_acquire_count": 0,
+              "active_compensation_count": 0
+            },
+            "seal_write": true
+          }
+        }
+      },
+      "non_unloading_guard": {
+        "episode": {
+          "inverse_intake_sealed": "f",
+          "lifecycle_state": "Active",
+          "outcome_present": "f",
+          "retire_requested": "t",
+          "row_xmin": "883"
+        },
+        "episode_state_guard_fact": {
+          "auditor_episode_after": {
+            "inverse_intake_sealed": "f",
+            "lifecycle_state": "Active",
+            "outcome_present": "f",
+            "retire_requested": "t",
+            "row_xmin": "883"
+          },
+          "auditor_episode_before": {
+            "inverse_intake_sealed": "f",
+            "lifecycle_state": "Active",
+            "outcome_present": "f",
+            "retire_requested": "t",
+            "row_xmin": "883"
+          },
+          "measurement_status": "sql_result_field_measured",
+          "no_synthesized_expected_values": true,
+          "sql_result_field": {
+            "lifecycle_state": "Active",
+            "retire_requested": true
+          },
+          "sql_result_field_present": true
+        },
+        "intent_row_count": 0,
+        "spec": {
+          "attempt": 1,
+          "descriptor_digest": "15c382c9798db35ea97beadd082ba371d8476950c541c2e16708321e79963aa6",
+          "effect_id": "eX-w5b-cs01-guard",
+          "effect_version": 1,
+          "episode_id": "epX-w5b-cs01-guard",
+          "evidence_origin": "fixture_injected",
+          "execution_id": "exec-w5b-cs01-guard",
+          "external_condition_id": "cond-w5b-cs01-guard",
+          "fencing_token": 1,
+          "fiber_id": "F-w5b-cs01-guard",
+          "fixture_id": "compensation-cs01-guard",
+          "idempotency_key": "idem-w5b-cs01-guard",
+          "input_hash": "64960455aa0f0314dfdf2a3d77edb2f8e59f0dbdd91def4897cf66b5e1d96a7b",
+          "key": "K/w5b/cs01-guard",
+          "observed_domain_digest": "2e74fd84622c24aab048a742e0c6d4d22b10feaea51a40caee36c8e1caa0d31a",
+          "runtime_usage_boundary": "fixture_injected seed rows are deterministic inputs only; they are not runtime lifecycle writes",
+          "seq": 1
+        },
+        "tx": {
+          "commit_error": "",
+          "commit_ok": true,
+          "query_error": null,
+          "result": {
+            "blocking_reason": "episode_not_unloading",
+            "episode_state_guard": {
+              "lifecycle_state": "Active",
+              "retire_requested": true
+            },
+            "lock_order": [
+              "authority:w5-spike-cordis",
+              "episode:F-w5b-cs01-guard/epX-w5b-cs01-guard"
+            ],
+            "outcome": "LIFECYCLE_GUARD_BLOCKED",
+            "zero_write_delta": true
+          }
+        }
+      }
+    }
+  },
+  "iterations_observed": 1,
+  "lane": "B",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "Lane B deterministic CompensationSpan probe completed with all local contract checks satisfied",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "cell_id": "W5-CS-01-intent-seal-defer",
+    "evidence_origin_boundary": "fixture_injected inputs, committed w5cs/w5ep control facts, and fake_executor_spike receipts are separately labelled",
+    "evidence_sha256": "205d731a6da14a1879ec6adb04f912d06ce4bc2b7af45557ae1c91c5efb516a1",
+    "fixture_catalog": "v26/w5/fixtures/catalog.json",
+    "run_id": "w5-20261206T055651Z-62778x419000",
+    "runner": "lane_b:v26/w5/lane_b/gate_runners.py",
+    "scratch_boundary": "fresh copied PostgreSQL 18.4 scratch cluster over private Unix socket; no network or real provider"
+  },
+  "runner_origin": "lane_b:v26/w5/lane_b/gate_runners.py",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": [
+    "active_intent",
+    "clean",
+    "non_unloading_guard"
+  ]
+}

@@ -1,0 +1,598 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-03g-close-blocked-by-failure-or-debt 对应的命题与断言：each variant blocks close；no final outcome在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（final close attempted with pending inverse,inverse_failed,compensation_failed/unknown debt variants）、明确 fault/crash window（无显式 fault/crash window；普通事务或读面路径）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为已核对为空。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-03g-close-blocked-by-failure-or-debt",
+  "evidence": {
+    "blocking_position": {
+      "compensation_failed": 1,
+      "inverse_failed": 1,
+      "pending_inverse": 1,
+      "unknown_debt": 1
+    },
+    "close_blocked": {
+      "compensation_failed": {
+        "blocked": true,
+        "blocking_reasons": [
+          "unresolved_compensation_debt"
+        ],
+        "no_final_outcome": true,
+        "outcome": "CLOSE_BLOCKED"
+      },
+      "inverse_failed": {
+        "blocked": true,
+        "blocking_reasons": [
+          "exact_inverse_prefix_incomplete",
+          "inverse_failed_present"
+        ],
+        "no_final_outcome": true,
+        "outcome": "CLOSE_BLOCKED"
+      },
+      "pending_inverse": {
+        "blocked": true,
+        "blocking_reasons": [
+          "exact_inverse_prefix_incomplete"
+        ],
+        "no_final_outcome": true,
+        "outcome": "CLOSE_BLOCKED"
+      },
+      "unknown_debt": {
+        "blocked": true,
+        "blocking_reasons": [
+          "unresolved_compensation_debt"
+        ],
+        "no_final_outcome": true,
+        "outcome": "CLOSE_BLOCKED"
+      }
+    },
+    "connection_close_reports": [
+      {
+        "already_closed": false,
+        "application_name": "w5c_g_fixture",
+        "backend_pid": 64337,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_fixture"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_g_owner",
+        "backend_pid": 64338,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_owner"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_g_auditor",
+        "backend_pid": 64339,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_auditor"
+      }
+    ],
+    "debt_kind": {
+      "compensation_failed": "compensation_failed",
+      "inverse_failed": null,
+      "pending_inverse": null,
+      "unknown_debt": "unknown"
+    },
+    "evidence_provenance": {
+      "fixture_injected_inputs": [
+        "pending inverse variants",
+        "inverse_failed mutation",
+        "compensation_failed debt",
+        "unknown debt"
+      ],
+      "runtime_observations": [
+        "positive inverse consumption before debt injection",
+        "independent final-close attempts",
+        "post-close auditor episode projections"
+      ]
+    },
+    "variant_details": {
+      "compensation_failed": {
+        "blocking_position": 1,
+        "close_blocked": true,
+        "close_result": {
+          "blocking_reasons": [
+            "unresolved_compensation_debt"
+          ],
+          "close_blocked_receipt": "w5spike:final-close:F-w5c-closeblock-compensation_failed:epX-w5c-closeblock-compensation_failed:blocked:2",
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5c-closeblock-compensation_failed/epX-w5c-closeblock-compensation_failed",
+            "inverse_ledger:1",
+            "effect_target:K/w5c/closeblock/compensation_failed",
+            "compensation_debt:1:compensation_failed"
+          ],
+          "outcome": "CLOSE_BLOCKED",
+          "relied_projection": [],
+          "reread_digest": {
+            "consumed_positions": [
+              1
+            ],
+            "inverse_failed_positions": [],
+            "pending_positions": [],
+            "roster_length": 1,
+            "target_projection": {
+              "K/w5c/closeblock/compensation_failed": {
+                "found": true,
+                "owner_effect_id": "eBefore-w5c",
+                "owner_effect_version": 1,
+                "payload_state": {
+                  "key": "K/w5c/closeblock/compensation_failed",
+                  "state": "before"
+                },
+                "target_version": 4
+              }
+            },
+            "unresolved_debt_count": 1
+          },
+          "scan_rows": [],
+          "seal_write": false
+        },
+        "close_tx": {
+          "commit_error": "",
+          "commit_ok": true,
+          "query_error": null
+        },
+        "consumed_before_debt": {
+          "result": {
+            "atomic_triple": {
+              "compensation_write": true,
+              "consumed_marker": true,
+              "lifecycle_progress": true,
+              "same_top_level_transaction": true
+            },
+            "boundary_opened": true,
+            "boundary_rolled_back": false,
+            "exact_write_set": [
+              "K/w5c/closeblock/compensation_failed"
+            ],
+            "guard_reread": {
+              "lifecycle_state": "Unloading",
+              "relied_count": 0,
+              "relied_rows": [],
+              "sealed": true
+            },
+            "interpreter_invocation_delta": 1,
+            "lock_order": [
+              "authority:w5-spike-cordis",
+              "episode:F-w5c-closeblock-compensation_failed/epX-w5c-closeblock-compensation_failed",
+              "inverse_ledger:1",
+              "effect_target:K/w5c/closeblock/compensation_failed"
+            ],
+            "outcome": "INVERSE_CONSUMED",
+            "owner_compare": {
+              "after_lock": true,
+              "ownership_ok": true,
+              "per_key_compare": [
+                {
+                  "actual_owner_effect_id": "eBlockcompensation_failed",
+                  "actual_owner_effect_version": 1,
+                  "expected_owner_effect_id": "eBlockcompensation_failed",
+                  "expected_owner_effect_version": 1,
+                  "found": true,
+                  "owner_match": true,
+                  "target_key": "K/w5c/closeblock/compensation_failed"
+                }
+              ]
+            },
+            "progress_receipt": "w5spike:retire:F-w5c-closeblock-compensation_failed:epX-w5c-closeblock-compensation_failed:1",
+            "scan_rows": [],
+            "seal_write": false,
+            "settlement": {
+              "compensation_writes": 1,
+              "descriptor_digest": "35c53c8e8c92d607aa157bc178030aa436c754357943ddab4561c66842c0d2c6",
+              "input_hash": "9a6ec9a130d86bbfa12a57f3684216878cc2f85b8cdf35e592b2a1c7381623ab",
+              "inverse_identity": {
+                "episode_id": "epX-w5c-closeblock-compensation_failed",
+                "fiber_id": "F-w5c-closeblock-compensation_failed",
+                "seq": 1
+              },
+              "receipt_id": "w5spike:retire:F-w5c-closeblock-compensation_failed:epX-w5c-closeblock-compensation_failed:1",
+              "target_after": {
+                "K/w5c/closeblock/compensation_failed": {
+                  "key": "K/w5c/closeblock/compensation_failed",
+                  "state": "before"
+                }
+              },
+              "target_before": {
+                "K/w5c/closeblock/compensation_failed": {
+                  "key": "K/w5c/closeblock/compensation_failed",
+                  "state": "current"
+                }
+              },
+              "target_diff_whitelist": [
+                "K/w5c/closeblock/compensation_failed"
+              ]
+            },
+            "target_after": {
+              "K/w5c/closeblock/compensation_failed": {
+                "key": "K/w5c/closeblock/compensation_failed",
+                "state": "before"
+              }
+            },
+            "target_before": {
+              "K/w5c/closeblock/compensation_failed": {
+                "key": "K/w5c/closeblock/compensation_failed",
+                "state": "current"
+              }
+            },
+            "target_diff_whitelist": [
+              "K/w5c/closeblock/compensation_failed"
+            ]
+          },
+          "tx": {
+            "commit_error": "",
+            "commit_ok": true,
+            "query_error": null,
+            "transaction_status_after_commit": "PQTRANS_IDLE"
+          }
+        },
+        "debt_kind": "compensation_failed",
+        "episode_after": {
+          "close_receipt_id": null,
+          "ctid": "(0,3)",
+          "episode_id": "epX-w5c-closeblock-compensation_failed",
+          "episode_version": "1",
+          "fiber_id": "F-w5c-closeblock-compensation_failed",
+          "inverse_intake_sealed": "t",
+          "lifecycle_state": "Unloading",
+          "outcome": null,
+          "retire_requested": "t",
+          "xmax": "889",
+          "xmin": "883"
+        },
+        "episode_id": "epX-w5c-closeblock-compensation_failed",
+        "fiber_id": "F-w5c-closeblock-compensation_failed",
+        "fixture_mutation": {
+          "evidence_origin": "fixture_injected",
+          "fixture": "compensation_debt",
+          "outcome": "fixture_written"
+        },
+        "inverse_identity": {
+          "descriptor_digest": "35c53c8e8c92d607aa157bc178030aa436c754357943ddab4561c66842c0d2c6",
+          "input_hash": "9a6ec9a130d86bbfa12a57f3684216878cc2f85b8cdf35e592b2a1c7381623ab",
+          "seq": 1
+        }
+      },
+      "inverse_failed": {
+        "blocking_position": 1,
+        "close_blocked": true,
+        "close_result": {
+          "blocking_reasons": [
+            "exact_inverse_prefix_incomplete",
+            "inverse_failed_present"
+          ],
+          "close_blocked_receipt": "w5spike:final-close:F-w5c-closeblock-inverse_failed:epX-w5c-closeblock-inverse_failed:blocked:1",
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5c-closeblock-inverse_failed/epX-w5c-closeblock-inverse_failed",
+            "inverse_ledger:1",
+            "effect_target:K/w5c/closeblock/inverse_failed"
+          ],
+          "outcome": "CLOSE_BLOCKED",
+          "relied_projection": [],
+          "reread_digest": {
+            "consumed_positions": [],
+            "inverse_failed_positions": [
+              1
+            ],
+            "pending_positions": [],
+            "roster_length": 1,
+            "target_projection": {
+              "K/w5c/closeblock/inverse_failed": {
+                "found": true,
+                "owner_effect_id": "eBlockinverse_failed",
+                "owner_effect_version": 1,
+                "payload_state": {
+                  "key": "K/w5c/closeblock/inverse_failed",
+                  "state": "current"
+                },
+                "target_version": 5
+              }
+            },
+            "unresolved_debt_count": 0
+          },
+          "scan_rows": [],
+          "seal_write": false
+        },
+        "close_tx": {
+          "commit_error": "",
+          "commit_ok": true,
+          "query_error": null
+        },
+        "consumed_before_debt": null,
+        "debt_kind": null,
+        "episode_after": {
+          "close_receipt_id": null,
+          "ctid": "(0,2)",
+          "episode_id": "epX-w5c-closeblock-inverse_failed",
+          "episode_version": "1",
+          "fiber_id": "F-w5c-closeblock-inverse_failed",
+          "inverse_intake_sealed": "t",
+          "lifecycle_state": "Unloading",
+          "outcome": null,
+          "retire_requested": "t",
+          "xmax": "882",
+          "xmin": "878"
+        },
+        "episode_id": "epX-w5c-closeblock-inverse_failed",
+        "fiber_id": "F-w5c-closeblock-inverse_failed",
+        "fixture_mutation": {
+          "fixture": "inverse_status",
+          "outcome": "fixture_written"
+        },
+        "inverse_identity": {
+          "descriptor_digest": "a7ed8650d92d276d883c737ae2951b5f82765e20a52154a337082d794f7f622c",
+          "input_hash": "0f4ed9d732d7bd9a4b1fff00954d72770181150d41bb019d36618be8f210d763",
+          "seq": 1
+        }
+      },
+      "pending_inverse": {
+        "blocking_position": 1,
+        "close_blocked": true,
+        "close_result": {
+          "blocking_reasons": [
+            "exact_inverse_prefix_incomplete"
+          ],
+          "close_blocked_receipt": "w5spike:final-close:F-w5c-closeblock-pending_inverse:epX-w5c-closeblock-pending_inverse:blocked:1",
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5c-closeblock-pending_inverse/epX-w5c-closeblock-pending_inverse",
+            "inverse_ledger:1",
+            "effect_target:K/w5c/closeblock/pending_inverse"
+          ],
+          "outcome": "CLOSE_BLOCKED",
+          "relied_projection": [],
+          "reread_digest": {
+            "consumed_positions": [],
+            "inverse_failed_positions": [],
+            "pending_positions": [
+              1
+            ],
+            "roster_length": 1,
+            "target_projection": {
+              "K/w5c/closeblock/pending_inverse": {
+                "found": true,
+                "owner_effect_id": "eBlockpending_inverse",
+                "owner_effect_version": 1,
+                "payload_state": {
+                  "key": "K/w5c/closeblock/pending_inverse",
+                  "state": "current"
+                },
+                "target_version": 5
+              }
+            },
+            "unresolved_debt_count": 0
+          },
+          "scan_rows": [],
+          "seal_write": false
+        },
+        "close_tx": {
+          "commit_error": "",
+          "commit_ok": true,
+          "query_error": null
+        },
+        "consumed_before_debt": null,
+        "debt_kind": null,
+        "episode_after": {
+          "close_receipt_id": null,
+          "ctid": "(0,1)",
+          "episode_id": "epX-w5c-closeblock-pending_inverse",
+          "episode_version": "1",
+          "fiber_id": "F-w5c-closeblock-pending_inverse",
+          "inverse_intake_sealed": "t",
+          "lifecycle_state": "Unloading",
+          "outcome": null,
+          "retire_requested": "t",
+          "xmax": "877",
+          "xmin": "874"
+        },
+        "episode_id": "epX-w5c-closeblock-pending_inverse",
+        "fiber_id": "F-w5c-closeblock-pending_inverse",
+        "fixture_mutation": null,
+        "inverse_identity": {
+          "descriptor_digest": "e80c023988d455ae7ccc838e21582bd3d857f065bf7b0e6f51cba16903d1fe05",
+          "input_hash": "98dda4f1183439964a22e05cf1ee57c5aa148f1c6b18065b96cf1b2ef4e79756",
+          "seq": 1
+        }
+      },
+      "unknown_debt": {
+        "blocking_position": 1,
+        "close_blocked": true,
+        "close_result": {
+          "blocking_reasons": [
+            "unresolved_compensation_debt"
+          ],
+          "close_blocked_receipt": "w5spike:final-close:F-w5c-closeblock-unknown_debt:epX-w5c-closeblock-unknown_debt:blocked:2",
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5c-closeblock-unknown_debt/epX-w5c-closeblock-unknown_debt",
+            "inverse_ledger:1",
+            "effect_target:K/w5c/closeblock/unknown_debt",
+            "compensation_debt:1:unknown"
+          ],
+          "outcome": "CLOSE_BLOCKED",
+          "relied_projection": [],
+          "reread_digest": {
+            "consumed_positions": [
+              1
+            ],
+            "inverse_failed_positions": [],
+            "pending_positions": [],
+            "roster_length": 1,
+            "target_projection": {
+              "K/w5c/closeblock/unknown_debt": {
+                "found": true,
+                "owner_effect_id": "eBefore-w5c",
+                "owner_effect_version": 1,
+                "payload_state": {
+                  "key": "K/w5c/closeblock/unknown_debt",
+                  "state": "before"
+                },
+                "target_version": 4
+              }
+            },
+            "unresolved_debt_count": 1
+          },
+          "scan_rows": [],
+          "seal_write": false
+        },
+        "close_tx": {
+          "commit_error": "",
+          "commit_ok": true,
+          "query_error": null
+        },
+        "consumed_before_debt": {
+          "result": {
+            "atomic_triple": {
+              "compensation_write": true,
+              "consumed_marker": true,
+              "lifecycle_progress": true,
+              "same_top_level_transaction": true
+            },
+            "boundary_opened": true,
+            "boundary_rolled_back": false,
+            "exact_write_set": [
+              "K/w5c/closeblock/unknown_debt"
+            ],
+            "guard_reread": {
+              "lifecycle_state": "Unloading",
+              "relied_count": 0,
+              "relied_rows": [],
+              "sealed": true
+            },
+            "interpreter_invocation_delta": 1,
+            "lock_order": [
+              "authority:w5-spike-cordis",
+              "episode:F-w5c-closeblock-unknown_debt/epX-w5c-closeblock-unknown_debt",
+              "inverse_ledger:1",
+              "effect_target:K/w5c/closeblock/unknown_debt"
+            ],
+            "outcome": "INVERSE_CONSUMED",
+            "owner_compare": {
+              "after_lock": true,
+              "ownership_ok": true,
+              "per_key_compare": [
+                {
+                  "actual_owner_effect_id": "eBlockunknown_debt",
+                  "actual_owner_effect_version": 1,
+                  "expected_owner_effect_id": "eBlockunknown_debt",
+                  "expected_owner_effect_version": 1,
+                  "found": true,
+                  "owner_match": true,
+                  "target_key": "K/w5c/closeblock/unknown_debt"
+                }
+              ]
+            },
+            "progress_receipt": "w5spike:retire:F-w5c-closeblock-unknown_debt:epX-w5c-closeblock-unknown_debt:1",
+            "scan_rows": [],
+            "seal_write": false,
+            "settlement": {
+              "compensation_writes": 1,
+              "descriptor_digest": "72d0385d854c73dbbcdc2c1b0926cd1ea0df239e51678380f06c31509c3f01e3",
+              "input_hash": "a6da4b5bdd0ac4e65b10fcbb53e68a30b6200fa1e615202ec4a61c20eaeda63a",
+              "inverse_identity": {
+                "episode_id": "epX-w5c-closeblock-unknown_debt",
+                "fiber_id": "F-w5c-closeblock-unknown_debt",
+                "seq": 1
+              },
+              "receipt_id": "w5spike:retire:F-w5c-closeblock-unknown_debt:epX-w5c-closeblock-unknown_debt:1",
+              "target_after": {
+                "K/w5c/closeblock/unknown_debt": {
+                  "key": "K/w5c/closeblock/unknown_debt",
+                  "state": "before"
+                }
+              },
+              "target_before": {
+                "K/w5c/closeblock/unknown_debt": {
+                  "key": "K/w5c/closeblock/unknown_debt",
+                  "state": "current"
+                }
+              },
+              "target_diff_whitelist": [
+                "K/w5c/closeblock/unknown_debt"
+              ]
+            },
+            "target_after": {
+              "K/w5c/closeblock/unknown_debt": {
+                "key": "K/w5c/closeblock/unknown_debt",
+                "state": "before"
+              }
+            },
+            "target_before": {
+              "K/w5c/closeblock/unknown_debt": {
+                "key": "K/w5c/closeblock/unknown_debt",
+                "state": "current"
+              }
+            },
+            "target_diff_whitelist": [
+              "K/w5c/closeblock/unknown_debt"
+            ]
+          },
+          "tx": {
+            "commit_error": "",
+            "commit_ok": true,
+            "query_error": null,
+            "transaction_status_after_commit": "PQTRANS_IDLE"
+          }
+        },
+        "debt_kind": "unknown",
+        "episode_after": {
+          "close_receipt_id": null,
+          "ctid": "(0,4)",
+          "episode_id": "epX-w5c-closeblock-unknown_debt",
+          "episode_version": "1",
+          "fiber_id": "F-w5c-closeblock-unknown_debt",
+          "inverse_intake_sealed": "t",
+          "lifecycle_state": "Unloading",
+          "outcome": null,
+          "retire_requested": "t",
+          "xmax": "896",
+          "xmin": "890"
+        },
+        "episode_id": "epX-w5c-closeblock-unknown_debt",
+        "fiber_id": "F-w5c-closeblock-unknown_debt",
+        "fixture_mutation": {
+          "evidence_origin": "fixture_injected",
+          "fixture": "compensation_debt",
+          "outcome": "fixture_written"
+        },
+        "inverse_identity": {
+          "descriptor_digest": "72d0385d854c73dbbcdc2c1b0926cd1ea0df239e51678380f06c31509c3f01e3",
+          "input_hash": "a6da4b5bdd0ac4e65b10fcbb53e68a30b6200fa1e615202ec4a61c20eaeda63a",
+          "seq": 1
+        }
+      }
+    }
+  },
+  "iterations_observed": 4,
+  "lane": "C",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "complete machine evidence observed with no violation",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "authoritative_evidence_or_handoff_written": false,
+    "cell_id": "W5-03g-close-blocked-by-failure-or-debt",
+    "run_id": "w5-20261206T055651Z-62778x419000",
+    "runner_origin": "lane_c:v26/w5/lane_c/observation_probes.py",
+    "runner_schema": "w5-lane-c-observation-runner-c1-v1",
+    "scratch_transport": "copied libpq over private Unix socket; no TCP listener/network/provider"
+  },
+  "runner_origin": "lane_c:v26/w5/lane_c/observation_probes.py",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": [
+    "pending_inverse",
+    "inverse_failed",
+    "compensation_failed",
+    "unknown_debt"
+  ]
+}

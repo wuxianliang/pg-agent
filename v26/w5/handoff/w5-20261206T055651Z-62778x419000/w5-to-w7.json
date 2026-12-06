@@ -1,0 +1,367 @@
+{
+  "boundary": "spike_only_not_production",
+  "direct_overlap_labels": {
+    "W4-MISS-17": "drain_chain_only",
+    "W4-MISS-18": "missing/unadjudicated"
+  },
+  "evidence_hashes": {
+    "cells/W5-01a-two-generation-stale/primary.json": "98fab122325953a24afdbd3af11fc502cbd3a36e81a85c40e7ac54241d1b0356",
+    "cells/W5-01b-one-generation-stale/primary.json": "4ccc87158dfbb0e75af9278e75c96236ec088685c56046323cc7aece6dbe4633",
+    "cells/W5-01c-positive-current-owner/primary.json": "aa9619c9ef5acdecf4cbf4dcbdb777174572346e4f8df3d648d9848ddeb3a810",
+    "cells/W5-02a-missing-target/primary.json": "83a56174e7ab326b63477af1064becff4fd2cfef5730e8aa48bb41d1dc400d4e",
+    "cells/W5-02b-same-id-different-version/primary.json": "1a87409c30c84ef8e701439e50ae41414ad75491b889e58583dd21d17423b5aa",
+    "cells/W5-02c-partial-domain-mismatch/primary.json": "0762269948e1bba995ad61ae35b782c31867a6f01870b30626d119692e416bf5",
+    "cells/W5-02d-positive-exact-reclaim/primary.json": "b98be7af58280ab19b3c1ffdaf2611accaf2334f46b80a13634b41302e659a94",
+    "cells/W5-02e-ordinary-inverse-error/primary.json": "9973cb15eaed3b3e09522a9996b390cbd5f3a32ddf6a50fb7b09ad8ffd59c49d",
+    "cells/W5-02f-outer-abort-control/primary.json": "9fc1c9c4af1c2abc72780ee28bb1eddea3a2c08e1e0ebb97627ded6db8e53f5a",
+    "cells/W5-02g-consumed-retry-adopt/primary.json": "40373e6b367a183a7a84610fdf8d45e7c6be30e800232c670ff5b15dcd059f93",
+    "cells/W5-02h-identity-mismatch-rejected/primary.json": "0703351f5e93616e587c93684e99ec9d70b4febe79a6ffb20eef9acadc8b56fd",
+    "cells/W5-02i-failed-resume-no-auto-retry/primary.json": "9dc300aedf06ca728e3df3e1ee1186028b8c0419855c9c51d43a76f181d28a98",
+    "cells/W5-02j-corrupt-stop-regression/primary.json": "535fbd3c19ca31e58d24976c0e728a50fa67d20125021abd94226f88f69d1949",
+    "cells/W5-02k-first-seal-scan-defer-and-seal/primary.json": "7f20b25983758168c3aba3a8bf6fb665512ef017f3cf5b3e11b0cf91694d429b",
+    "cells/W5-03a-inflight-share-drain/primary.json": "e8c9a7ee30a15e60bf02164fc1966f88c4b70cdd2d97d14e6380b4cc7b92da1f",
+    "cells/W5-03b1-retire-requested-root-gap-rejected/primary.json": "bb69513b77334b5c9fc4296960202e057572b9f39b0efd350c89da57b86fcd39",
+    "cells/W5-03b2-unloading-closed-absent-rejected/primary.json": "25db50d5a68fe691648eb072343aa73b568bae228d1c5a361887df1c8705cf1d",
+    "cells/W5-03b3-nested-lazy-inertia-boundary/primary.json": "db0570b4277b18780a799ddacc6368b559e38f7f1d104f112be7dea419dbddd4",
+    "cells/W5-03c-teardown-safe-along-pin/primary.json": "947f80b4400a2ff81c27f92912e1e32be84a8fb2e13079f4f736049a6ade40be",
+    "cells/W5-03d-close-blocked-by-relied/primary.json": "a5716ed76b01bd7cbf93802bf7c014d12f7445f00e070fe6e58fba3b05d39d5c",
+    "cells/W5-03e-close-after-relied-clear/primary.json": "a01d1ab35667dac7efe1e47c2579c4ea9c6b046c82b5021a2cae1d3f3fece84b",
+    "cells/W5-03f-ordinary-prefix-adversary/primary.json": "31ffe570f52d313b5eea072c41a14500d8d94eafe5e003c8ebca714f0f7f2d31",
+    "cells/W5-03g-close-blocked-by-failure-or-debt/primary.json": "dd2d9550b0c6548f488c9d58d4d8d22eda55ed4d9f86896d41e47e1636534858",
+    "cells/W5-03h-empty-ledger-close-seal-scan/primary.json": "bc7f95ef26dc73849c728b5fd44b522ef427b22b64ea8ecf4492bad6b81f48aa",
+    "cells/W5-CS-01-intent-seal-defer/primary.json": "5fe8708894ee8d223e3092f36240a69b94d6d4188fbe3d95fd21498ea80e206d",
+    "cells/W5-CS-02-planned-duplicate-adopt-conflict/primary.json": "d2ef74503375d73a9a247062e8d2231cbb3bc56b29c462356be6160c79ef29ce",
+    "cells/W5-CS-03-control-fence-revalidation/primary.json": "bff5a3a6b21b96156116a09267ae2a95c1fbc9ef71697c43236bf9225816c633",
+    "cells/W5-CS-04-success-settle-atomic/primary.json": "ef72eee7ec19baf6f866f585a8fca56d90f72259514e396c6cb8d3609ff59cda",
+    "cells/W5-CS-05-conditional-rejected-no-consume/primary.json": "813dc8db57d1f3b71353bc0b68ec72c7fd3a93f761cb2ca3ac146a6493a0234d",
+    "cells/W5-CS-06-explicit-failure-zero-new/primary.json": "9464d16252644dab0c3646a0bbe95005cfd214672aef4b72d28753a7a3c856cf",
+    "cells/W5-CS-07-unknown-reconcile-original/primary.json": "fc1a4a609e119c1c786aeba528416d14a3f17b43b1ec039a59e8567a9b8ce485",
+    "cells/W5-CS-08-settle-response-lost-adopt/primary.json": "e326b4f09a741335fa4ce3eb5169a01f5314427796f044679410122a2fb35b4a",
+    "cells/W5-CS-09-degraded-audit-separated/primary.json": "d6fc9885aa0dd2540c1aabb96d72c8539670bb1abb4f50e649fbc70bd82d0717",
+    "cells/W5-CS-10-pre-dispatch-crash-same-attempt/primary.json": "ea82bbb880d252bca1b7b1c5f07b9b5b98aafbbba687a55d2ddb49d07962fdf3",
+    "summary.json": "9d9d52d5b9313ae8d566e16851f1052be7c7265bd38a0603e0c9a926326893d6"
+  },
+  "forbidden_dependencies": [
+    "production_schema",
+    "external_compensation_settlement",
+    "compensation_retry_reconcile",
+    "owner_repair",
+    "retention_gc",
+    "complete_observation_isolation",
+    "pinc_relied_guard"
+  ],
+  "hard_assertion_summaries": {
+    "admission": {
+      "assertion_count": 1,
+      "fail_count": 0,
+      "missing_count": 0,
+      "pass_count": 1,
+      "state": "pass"
+    },
+    "compensation": {
+      "assertion_count": 7,
+      "fail_count": 0,
+      "missing_count": 0,
+      "pass_count": 7,
+      "state": "pass"
+    },
+    "inverse": {
+      "assertion_count": 8,
+      "fail_count": 0,
+      "missing_count": 0,
+      "pass_count": 8,
+      "state": "pass"
+    },
+    "observation": {
+      "assertion_count": 6,
+      "fail_count": 0,
+      "missing_count": 0,
+      "pass_count": 6,
+      "state": "pass"
+    },
+    "retirement": {
+      "assertion_count": 14,
+      "fail_count": 0,
+      "missing_count": 0,
+      "pass_count": 14,
+      "state": "pass"
+    }
+  },
+  "missing_dispositions": [
+    {
+      "cannot_cite_w4_pass_because": "W4/W5 spike schema 都不是 production schema/migration",
+      "disposition": "保持 production/formal gap",
+      "emitted": false,
+      "evidence_ref": null,
+      "fail_closed_behavior": "spike schema 被晋升或当 production schema → fail/stop",
+      "id": "W4-MISS-01",
+      "required_new_evidence": "无；W5 spike schema stays scratch-only",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": []
+    },
+    {
+      "cannot_cite_w4_pass_because": "scratch roles 不能建立 production CordisTxOwner/GRANT/RLS/authorization carrier",
+      "disposition": "owner/formal gap",
+      "emitted": false,
+      "evidence_ref": null,
+      "fail_closed_behavior": "越权 production auth claim → fail；需要 owner carrier → stop",
+      "id": "W4-MISS-02",
+      "required_new_evidence": "无；scratch roles/read face only",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": []
+    },
+    {
+      "cannot_cite_w4_pass_because": "singleton scope 不能外推 multi-scope/domain semantics",
+      "disposition": "formal gap",
+      "emitted": false,
+      "evidence_ref": null,
+      "fail_closed_behavior": "multi-scope需求或 claim → missing/formal，不外推",
+      "id": "W4-MISS-03",
+      "required_new_evidence": "singleton w5-spike-cordis scope evidence only",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": []
+    },
+    {
+      "cannot_cite_w4_pass_because": "W4 只证 controlled edge，不证 PostgreSQL general holder/mode introspection",
+      "disposition": "保持方法债务",
+      "emitted": true,
+      "evidence_ref": null,
+      "fail_closed_behavior": "无法归因等待边则相关 concurrency cell missing",
+      "id": "W4-MISS-04",
+      "required_new_evidence": "如需只使用 controlled waiting-edge evidence",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": [
+        "W5-03a-inflight-share-drain"
+      ]
+    },
+    {
+      "cannot_cite_w4_pass_because": "W4 只测 lock-retention case，不证 general exception/subboundary equivalence",
+      "disposition": "保持 missing unless dependency",
+      "emitted": false,
+      "evidence_ref": null,
+      "fail_closed_behavior": "boundary shape 不成立则核心 cell fail；一般化 claim missing",
+      "id": "W4-MISS-05",
+      "required_new_evidence": "仅验证 W5 ordinary inverse error 的特定 rollback shape",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": [
+        "W5-02e-ordinary-inverse-error"
+      ]
+    },
+    {
+      "cannot_cite_w4_pass_because": "W4 只证证据不足时阻塞，未证 owner-authorized safe settlement/degraded terminal",
+      "disposition": "部分验证",
+      "emitted": true,
+      "evidence_ref": null,
+      "fail_closed_behavior": "自动解锁/伪装 consumed → fail；正向 repair/unlock → owner/formal",
+      "id": "W4-MISS-06",
+      "required_new_evidence": "no skip/retry/fake consumed、degraded separate audit、exact prefix excludes unknown",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": [
+        "W5-CS-05-conditional-rejected-no-consume",
+        "W5-CS-06-explicit-failure-zero-new",
+        "W5-CS-07-unknown-reconcile-original",
+        "W5-CS-09-degraded-audit-separated"
+      ]
+    },
+    {
+      "cannot_cite_w4_pass_because": "W4 未实现 owner authorization/late-settle fence",
+      "disposition": "owner/formal escalation",
+      "emitted": false,
+      "evidence_ref": null,
+      "fail_closed_behavior": "场景出现无法结算 intent → defer/blocked/escalate，不核销",
+      "id": "W4-MISS-07",
+      "required_new_evidence": "无；W5不实现 seal解阻或 late-settle fence",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": []
+    },
+    {
+      "cannot_cite_w4_pass_because": "W4只有 PLANNED/intake subset，不覆盖完整 control/settle/reconcile chain；W5 fake slice也不覆盖真实 peer conditional execution或 complete acquisition-intent lifecycle",
+      "disposition": "直接验证最小 spike control/evidence slice",
+      "emitted": true,
+      "evidence_ref": null,
+      "fail_closed_behavior": "需要真实外部执行 → stop；fake receipt 不得冒充真实对端证据；真实 settlement/lifecycle 仍 missing",
+      "id": "W4-MISS-08",
+      "required_new_evidence": "intent/control/dispatch/settle/reconcile + fake executor + zero-new-dispatch/effect",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": [
+        "W5-CS-01-intent-seal-defer",
+        "W5-CS-02-planned-duplicate-adopt-conflict",
+        "W5-CS-03-control-fence-revalidation",
+        "W5-CS-04-success-settle-atomic",
+        "W5-CS-05-conditional-rejected-no-consume",
+        "W5-CS-06-explicit-failure-zero-new",
+        "W5-CS-07-unknown-reconcile-original",
+        "W5-CS-08-settle-response-lost-adopt",
+        "W5-CS-09-degraded-audit-separated",
+        "W5-CS-10-pre-dispatch-crash-same-attempt"
+      ]
+    },
+    {
+      "cannot_cite_w4_pass_because": "W4只证 inverse primitive/minimal transition，未证完整退役/final close",
+      "disposition": "直接验证核心目标",
+      "emitted": true,
+      "evidence_ref": null,
+      "fail_closed_behavior": "任一核心 stale inverse未拦截或 close提前 → fail/red",
+      "id": "W4-MISS-09",
+      "required_new_evidence": "W5-01/02/03 + final close gate evidence",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": [
+        "W5-01a-two-generation-stale",
+        "W5-01b-one-generation-stale",
+        "W5-01c-positive-current-owner",
+        "W5-02a-missing-target",
+        "W5-02b-same-id-different-version",
+        "W5-02c-partial-domain-mismatch",
+        "W5-02d-positive-exact-reclaim",
+        "W5-02e-ordinary-inverse-error",
+        "W5-02f-outer-abort-control",
+        "W5-02g-consumed-retry-adopt",
+        "W5-02h-identity-mismatch-rejected",
+        "W5-02i-failed-resume-no-auto-retry",
+        "W5-02j-corrupt-stop-regression",
+        "W5-02k-first-seal-scan-defer-and-seal",
+        "W5-03d-close-blocked-by-relied",
+        "W5-03e-close-after-relied-clear",
+        "W5-03g-close-blocked-by-failure-or-debt",
+        "W5-03h-empty-ledger-close-seal-scan"
+      ]
+    },
+    {
+      "cannot_cite_w4_pass_because": "W4只证 spike status-view projection，不证 production all-reader/component isolation",
+      "disposition": "部分验证",
+      "emitted": true,
+      "evidence_ref": null,
+      "fail_closed_behavior": "ordinary可依赖 partial prefix → fail；物理不可实现则 required missing/red",
+      "id": "W4-MISS-10",
+      "required_new_evidence": "lane C ordinary/auditor adversarial evidence",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": [
+        "W5-03f-ordinary-prefix-adversary"
+      ]
+    },
+    {
+      "cannot_cite_w4_pass_because": "W4/W5都不实现 retention/archive/tombstone/GC",
+      "disposition": "owner/formal gap",
+      "emitted": false,
+      "evidence_ref": null,
+      "fail_closed_behavior": "需要清理或窗口外推断 → stop/owner",
+      "id": "W4-MISS-11",
+      "required_new_evidence": "无；no cleanup/no window外推断",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": []
+    },
+    {
+      "cannot_cite_w4_pass_because": "W4未绑定 StepCheckpoint/AdmissionState/PinC/CAD control plane；W5也不实现 CAD lease/release/publish",
+      "disposition": "最小绑定决策已做：scratch-only required",
+      "emitted": false,
+      "evidence_ref": null,
+      "fail_closed_behavior": "最小绑定无法实现 → W5-03 affected cells missing/red；StepCheckpoint full/CAD release/publish remain formal missing",
+      "id": "W4-MISS-12",
+      "required_new_evidence": "PinC/AdmissionState/progress minimal carriers；Lane B implements fixture rows under Lane C probe contract, Lane A exposes only required read/control surface",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": [
+        "W5-03b1-retire-requested-root-gap-rejected",
+        "W5-03b2-unloading-closed-absent-rejected",
+        "W5-03c-teardown-safe-along-pin",
+        "W5-03d-close-blocked-by-relied",
+        "W5-03e-close-after-relied-clear"
+      ]
+    },
+    {
+      "cannot_cite_w4_pass_because": "W4 surrogate 不是 complete lifecycle inverse/effect/progress shape",
+      "disposition": "部分验证",
+      "emitted": false,
+      "evidence_ref": null,
+      "fail_closed_behavior": "guard不足则 close cells missing/red；完整 lifecycle shape remains missing",
+      "id": "W4-MISS-13",
+      "required_new_evidence": "positive control progress same commit + relied close guard",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": [
+        "W5-01c-positive-current-owner",
+        "W5-02d-positive-exact-reclaim",
+        "W5-03d-close-blocked-by-relied",
+        "W5-03e-close-after-relied-clear"
+      ]
+    },
+    {
+      "cannot_cite_w4_pass_because": "W4/W5 singleton evidence不能外推 multi fiber/episode/authority matrix",
+      "disposition": "保持 missing/formal",
+      "emitted": false,
+      "evidence_ref": null,
+      "fail_closed_behavior": "需要 multi-scope matrix → missing/formal",
+      "id": "W4-MISS-14",
+      "required_new_evidence": "singleton authority scope；controlled episodes only",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": []
+    },
+    {
+      "cannot_cite_w4_pass_because": "W4只 episode_status projection，未证 effect_target partial recovery exposure",
+      "disposition": "直接验证核心项",
+      "emitted": true,
+      "evidence_ref": null,
+      "fail_closed_behavior": "ordinary可见/可依赖部分恢复 → fail，不改名通关",
+      "id": "W4-MISS-15",
+      "required_new_evidence": "ordinary read-face reliance probes at P1/P2 after inverse commits",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": [
+        "W5-03f-ordinary-prefix-adversary"
+      ]
+    },
+    {
+      "cannot_cite_w4_pass_because": "W4只单 inverse单 PLANNED subset，不证 cross-attempt identity chain；owner repair/new-attempt policy仍不在 W5",
+      "disposition": "部分验证最小 identity/reconcile slice",
+      "emitted": true,
+      "evidence_ref": null,
+      "fail_closed_behavior": "auto retry/new dispatch → fail；positive owner repair/new attempt → owner/formal",
+      "id": "W4-MISS-16",
+      "required_new_evidence": "persisted execution identity、control-transition fence revalidation、duplicate adopt/conflict、reconcile_original、zero redispatch、debt blocks",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": [
+        "W5-CS-02-planned-duplicate-adopt-conflict",
+        "W5-CS-03-control-fence-revalidation",
+        "W5-CS-07-unknown-reconcile-original",
+        "W5-CS-08-settle-response-lost-adopt",
+        "W5-CS-10-pre-dispatch-crash-same-attempt"
+      ]
+    },
+    {
+      "cannot_cite_w4_pass_because": "W4 pass只代表 adjudicated drain-chain，不是 literal successful-holder × seal-scanner proof",
+      "disposition": "保持 direct-overlap missing",
+      "emitted": true,
+      "evidence_ref": null,
+      "fail_closed_behavior": "若要求 literal overlap → owner/Oracle先裁决；否则 cell不实施/保持 missing",
+      "id": "W4-MISS-17",
+      "required_new_evidence": "只引用 adjudicated drain-chain label；不新增 literal overlap claim",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": [
+        "W5-03a-inflight-share-drain"
+      ]
+    },
+    {
+      "cannot_cite_w4_pass_because": "同 W4-MISS-17；fixture rows不是 runtime lifecycle writes",
+      "disposition": "保持 direct-overlap missing",
+      "emitted": true,
+      "evidence_ref": null,
+      "fail_closed_behavior": "同 W4-MISS-17；把 fixture row 当 runtime fact → fail/red",
+      "id": "W4-MISS-18",
+      "required_new_evidence": "fixture-injected rows只作 scan-matrix facts",
+      "w4_pass_closure_allowed": false,
+      "w5_evidence_cells": []
+    }
+  ],
+  "result": "pass_green_spike_only",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "schema_version": "w5-to-w7-v1",
+  "w4_pins": {
+    "handoff_sha256": "f961e60c791afeb0a8fabe8e2e9d0ed80e43163988cd6ede8ef890ff75b078a9",
+    "run_id": "w4-20261205T203321Z-59514x324000",
+    "summary_sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+  },
+  "write_surface_closure": {
+    "audit_complete": true,
+    "audit_version": "w5-write-surface-audit-c2-v1",
+    "unapproved_write_surfaces": [],
+    "unauthorized_committed_rows": [],
+    "unexplained_committed_rows": []
+  }
+}

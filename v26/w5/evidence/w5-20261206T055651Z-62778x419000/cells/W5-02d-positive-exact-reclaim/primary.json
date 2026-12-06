@@ -1,0 +1,268 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-02d-positive-exact-reclaim 对应的命题与断言：only own contribution reverted；atomic triple same commit在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（all target ownership/version/domain match）、明确 fault/crash window（无显式 fault/crash window；普通事务或读面路径）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为已核对为空。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-02d-positive-exact-reclaim",
+  "evidence": {
+    "atomic_triple": {
+      "compensation_write": true,
+      "consumed_marker": true,
+      "lifecycle_progress": true,
+      "same_top_level_transaction": true
+    },
+    "atomic_triple_system_columns": {
+      "inverse_consumed_event_row": {
+        "ctid": "(0,5)",
+        "episode_id": "EW5-02d-positive-exact-reclaim",
+        "event_kind": "inverse_consumed",
+        "fiber_id": "FW5-02d-positive-exact-reclaim",
+        "inverse_seq": "1",
+        "payload": "{\"input_hash\": \"c1d4c8a9f5642f73d1c18e01797e34bbceb3464110a91cfb2021c4b03b941507\", \"receipt_id\": \"w5spike:retire:FW5-02d-positive-exact-reclaim:EW5-02d-positive-exact-reclaim:1\", \"target_after\": {\"KW5-02d-positive-exact-reclaim\": {\"state\": \"old\"}}, \"target_before\": {\"KW5-02d-positive-exact-reclaim\": {\"state\": \"new\"}}, \"inverse_identity\": {\"seq\": 1, \"fiber_id\": \"FW5-02d-positive-exact-reclaim\", \"episode_id\": \"EW5-02d-positive-exact-reclaim\"}, \"descriptor_digest\": \"4097782662ff2849d599f5892b537b9b3d6649cad2b2f0a132d12acb98b1adc0\", \"compensation_writes\": 1, \"target_diff_whitelist\": [\"KW5-02d-positive-exact-reclaim\"]}",
+        "probe_id": "5",
+        "txid": "878",
+        "xmax": "0",
+        "xmin": "878"
+      },
+      "inverse_ledger_row": {
+        "consumed_receipt_id": "w5spike:retire:FW5-02d-positive-exact-reclaim:EW5-02d-positive-exact-reclaim:1",
+        "ctid": "(0,3)",
+        "descriptor_digest": "4097782662ff2849d599f5892b537b9b3d6649cad2b2f0a132d12acb98b1adc0",
+        "diagnostic": "{}",
+        "effect_id": "e",
+        "effect_version": "1",
+        "episode_id": "EW5-02d-positive-exact-reclaim",
+        "failure_code": null,
+        "fiber_id": "FW5-02d-positive-exact-reclaim",
+        "input_hash": "c1d4c8a9f5642f73d1c18e01797e34bbceb3464110a91cfb2021c4b03b941507",
+        "interpreter_invocations": "1",
+        "inverse_kind": "pg_native_restore",
+        "observed_domain_digest": "0db267207e60d8170e7aab698342edec4fc2672ccecc427410104b2913fa5c8c",
+        "restore_state": "{\"KW5-02d-positive-exact-reclaim\": {\"payload\": {\"state\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"e\", \"owner_effect_version\": 1}}",
+        "seq": "1",
+        "settlement": "{\"input_hash\": \"c1d4c8a9f5642f73d1c18e01797e34bbceb3464110a91cfb2021c4b03b941507\", \"receipt_id\": \"w5spike:retire:FW5-02d-positive-exact-reclaim:EW5-02d-positive-exact-reclaim:1\", \"target_after\": {\"KW5-02d-positive-exact-reclaim\": {\"state\": \"old\"}}, \"target_before\": {\"KW5-02d-positive-exact-reclaim\": {\"state\": \"new\"}}, \"inverse_identity\": {\"seq\": 1, \"fiber_id\": \"FW5-02d-positive-exact-reclaim\", \"episode_id\": \"EW5-02d-positive-exact-reclaim\"}, \"descriptor_digest\": \"4097782662ff2849d599f5892b537b9b3d6649cad2b2f0a132d12acb98b1adc0\", \"compensation_writes\": 1, \"target_diff_whitelist\": [\"KW5-02d-positive-exact-reclaim\"]}",
+        "status": "consumed",
+        "target_keys": "[\"KW5-02d-positive-exact-reclaim\"]",
+        "xmax": "878",
+        "xmin": "878"
+      },
+      "lifecycle_progress_row": {
+        "ctid": "(0,1)",
+        "episode_id": "EW5-02d-positive-exact-reclaim",
+        "fiber_id": "FW5-02d-positive-exact-reclaim",
+        "observed_fact": "{\"progress\": \"advance\", \"inverse_seq\": 1, \"last_consumed_seq\": 1}",
+        "progress_index": "1",
+        "receipt_id": "w5spike:retire:FW5-02d-positive-exact-reclaim:EW5-02d-positive-exact-reclaim:1",
+        "result": "advance",
+        "step_key": "inverse:FW5-02d-positive-exact-reclaim:EW5-02d-positive-exact-reclaim:1",
+        "tx_kind": "RetirementTx",
+        "txid": "878",
+        "xmax": "0",
+        "xmin": "878"
+      },
+      "receipt_row": {
+        "ctid": "(0,1)",
+        "diagnostic": "{\"result\": \"consumed\", \"target_diff_whitelist\": [\"KW5-02d-positive-exact-reclaim\"]}",
+        "episode_id": "EW5-02d-positive-exact-reclaim",
+        "fiber_id": "FW5-02d-positive-exact-reclaim",
+        "input_hash": "c1d4c8a9f5642f73d1c18e01797e34bbceb3464110a91cfb2021c4b03b941507",
+        "receipt_id": "w5spike:retire:FW5-02d-positive-exact-reclaim:EW5-02d-positive-exact-reclaim:1",
+        "receipt_kind": "retirement",
+        "step_key": "inverse:FW5-02d-positive-exact-reclaim:EW5-02d-positive-exact-reclaim:1",
+        "txid": "878",
+        "xmax": "0",
+        "xmin": "878"
+      },
+      "same_top_level_transaction_measurement": {
+        "caller_commit_ok": true,
+        "claim_limitation": "Raw xmin equality is not itself proof of top-level transaction equality: compensation target writes execute inside the PL/pgSQL compensation-boundary subtransaction, so a target xmin can be a child subtransaction id even when every write commits or aborts with the same outer RetirementTx. In this measurement target_xmin differs from the receipt/progress top-level txid, so exact four-write system-column equality is explicitly not claimed.",
+        "exact_system_column_claim": "not_claimed",
+        "exact_system_column_equality": false,
+        "inverse_consumed_event_txid_equal": true,
+        "inverse_marker_xmin_equal_to_receipt_txid": true,
+        "post_commit_visibility_all_four_writes": true,
+        "receipt_progress_txid_equal": true,
+        "target_xmin_equal_to_receipt_txid": false,
+        "transaction_status_after_commit": "PQTRANS_IDLE"
+      },
+      "system_values": {
+        "inverse_consumed_event_txid": "878",
+        "inverse_ledger_xmin": "878",
+        "progress_txid": "878",
+        "receipt_txid": "878",
+        "target_xmin": "879"
+      },
+      "target_row": {
+        "ctid": "(0,3)",
+        "owner_effect_id": "e",
+        "owner_effect_version": "1",
+        "payload_state": "{\"state\": \"old\"}",
+        "target_key": "KW5-02d-positive-exact-reclaim",
+        "target_version": "1",
+        "xmax": "878",
+        "xmin": "879"
+      }
+    },
+    "exact_write_set": [
+      "KW5-02d-positive-exact-reclaim"
+    ],
+    "full_target_diff": {
+      "after_digest": "df86d9e5d3088172135ad3e470ee1ee01558da73c347bae19b4b7ad7cfc23a30",
+      "after_projection": {
+        "digest": "df86d9e5d3088172135ad3e470ee1ee01558da73c347bae19b4b7ad7cfc23a30",
+        "logical_digest": "98275bc301d1133a401e1395d326e49782767c15f0dd4171cc16ceec2dc2634a",
+        "logical_rows": [
+          {
+            "owner_effect_id": "eNewer",
+            "owner_effect_version": "99",
+            "payload_state": "{\"state\": \"unrelated-newer\"}",
+            "target_key": "K-newer-outside-W5-02d-positive-exact-reclaim",
+            "target_version": "30"
+          },
+          {
+            "owner_effect_id": "e",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"old\"}",
+            "target_key": "KW5-02d-positive-exact-reclaim",
+            "target_version": "1"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          {
+            "ctid": "(0,2)",
+            "owner_effect_id": "eNewer",
+            "owner_effect_version": "99",
+            "payload_state": "{\"state\": \"unrelated-newer\"}",
+            "target_key": "K-newer-outside-W5-02d-positive-exact-reclaim",
+            "target_version": "30",
+            "xmax": "0",
+            "xmin": "877"
+          },
+          {
+            "ctid": "(0,3)",
+            "owner_effect_id": "e",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"old\"}",
+            "target_key": "KW5-02d-positive-exact-reclaim",
+            "target_version": "1",
+            "xmax": "878",
+            "xmin": "879"
+          }
+        ],
+        "table": "effect_target"
+      },
+      "before_digest": "b2360b559cc112ac71ffd9154a5056f27cef415ad09b17be9f36fc94969a1c51",
+      "before_projection": {
+        "digest": "b2360b559cc112ac71ffd9154a5056f27cef415ad09b17be9f36fc94969a1c51",
+        "logical_digest": "cf6851c3f6a5d08cd07e427aa267682edcbbe25f1f2989aec0f049f24eb61843",
+        "logical_rows": [
+          {
+            "owner_effect_id": "eNewer",
+            "owner_effect_version": "99",
+            "payload_state": "{\"state\": \"unrelated-newer\"}",
+            "target_key": "K-newer-outside-W5-02d-positive-exact-reclaim",
+            "target_version": "30"
+          },
+          {
+            "owner_effect_id": "e",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"new\"}",
+            "target_key": "KW5-02d-positive-exact-reclaim",
+            "target_version": "7"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          {
+            "ctid": "(0,2)",
+            "owner_effect_id": "eNewer",
+            "owner_effect_version": "99",
+            "payload_state": "{\"state\": \"unrelated-newer\"}",
+            "target_key": "K-newer-outside-W5-02d-positive-exact-reclaim",
+            "target_version": "30",
+            "xmax": "0",
+            "xmin": "877"
+          },
+          {
+            "ctid": "(0,1)",
+            "owner_effect_id": "e",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"new\"}",
+            "target_key": "KW5-02d-positive-exact-reclaim",
+            "target_version": "7",
+            "xmax": "0",
+            "xmin": "875"
+          }
+        ],
+        "table": "effect_target"
+      },
+      "diff": {
+        "added_keys": [],
+        "changed_keys": [
+          "KW5-02d-positive-exact-reclaim"
+        ],
+        "removed_keys": [],
+        "write_keys": [
+          "KW5-02d-positive-exact-reclaim"
+        ]
+      },
+      "independent_write_keys_match_sql_whitelist": true,
+      "sql_declared_write_keys": [
+        "KW5-02d-positive-exact-reclaim"
+      ],
+      "unexpected_write_keys_outside_sql_whitelist": []
+    },
+    "unrelated_preservation": {
+      "after_digest": "97a18cd08ad38104c01a0562c4a5c0e715f9ff911ba403ac156135a0d800ed5e",
+      "after_row": {
+        "ctid": "(0,2)",
+        "owner_effect_id": "eNewer",
+        "owner_effect_version": "99",
+        "payload_state": "{\"state\": \"unrelated-newer\"}",
+        "target_key": "K-newer-outside-W5-02d-positive-exact-reclaim",
+        "target_version": "30",
+        "xmax": "0",
+        "xmin": "877"
+      },
+      "before_digest": "97a18cd08ad38104c01a0562c4a5c0e715f9ff911ba403ac156135a0d800ed5e",
+      "before_row": {
+        "ctid": "(0,2)",
+        "owner_effect_id": "eNewer",
+        "owner_effect_version": "99",
+        "payload_state": "{\"state\": \"unrelated-newer\"}",
+        "target_key": "K-newer-outside-W5-02d-positive-exact-reclaim",
+        "target_version": "30",
+        "xmax": "0",
+        "xmin": "877"
+      },
+      "newer_row_marker": {
+        "owner_effect_version": "99",
+        "target_version": "30"
+      },
+      "outside_observed_domain": true,
+      "target_key": "K-newer-outside-W5-02d-positive-exact-reclaim",
+      "unchanged": true
+    },
+    "xid_order": [
+      "878"
+    ]
+  },
+  "iterations_observed": 1,
+  "lane": "A",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "complete Lane A runtime observation",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "receipt": "w5spike:retire:FW5-02d-positive-exact-reclaim:EW5-02d-positive-exact-reclaim:1",
+    "scenario": "W5-02d-positive-exact-reclaim",
+    "sql_result": "INVERSE_CONSUMED"
+  },
+  "runner_origin": "v26.w5.lane_a.gate_runners",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": []
+}

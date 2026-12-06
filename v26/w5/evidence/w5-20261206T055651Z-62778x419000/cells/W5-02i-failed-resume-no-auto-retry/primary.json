@@ -1,0 +1,2485 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-02i-failed-resume-no-auto-retry 对应的命题与断言：blocked/adopt failure；interpreter delta 0；suffix not consumed；close blocked在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（after inverse_failed, repeatedly resume same identity）、明确 fault/crash window（无显式 fault/crash window；普通事务或读面路径）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为已核对为空。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-02i-failed-resume-no-auto-retry",
+  "evidence": {
+    "close_blocked": true,
+    "close_measurement": {
+      "blocking_reasons": [
+        "exact_inverse_prefix_incomplete",
+        "inverse_failed_present"
+      ],
+      "outcome": "CLOSE_BLOCKED"
+    },
+    "independent_interpreter_invocations": {
+      "after_failure": "1",
+      "after_repeated_resume": "1",
+      "independent_delta": 0
+    },
+    "interpreter_invocation_delta": 0,
+    "positional_suffix_construction": {
+      "consumption_order": "seq DESC",
+      "positions": [
+        {
+          "position": 1,
+          "role": "inverse_failed higher-seq inverse",
+          "seq": 2
+        },
+        {
+          "position": 2,
+          "role": "pending lower-seq suffix actually attempted",
+          "seq": 1
+        }
+      ]
+    },
+    "repeated_resume_evidence": [
+      {
+        "after_state": {
+          "compensation_debt": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_debt"
+          },
+          "compensation_intent": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_intent"
+          },
+          "compensation_local_projection": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_local_projection"
+          },
+          "compensation_peer_evidence": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_peer_evidence"
+          },
+          "effect_target": {
+            "digest": "c9500734c896071f8df933451a855202ac0a24d9dfac695b761f98de5da872c1",
+            "logical_digest": "ba625bd716d489ba362c6f13d4c8aa030fad1d8cde1e20f0677e87e0d6063dd2",
+            "logical_rows": [
+              {
+                "owner_effect_id": "eHigh",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"high-current\"}",
+                "target_key": "K02i-high",
+                "target_version": "5"
+              },
+              {
+                "owner_effect_id": "eLow",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"low-current\"}",
+                "target_key": "K02i-low",
+                "target_version": "6"
+              }
+            ],
+            "row_count": 2,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "owner_effect_id": "eHigh",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"high-current\"}",
+                "target_key": "K02i-high",
+                "target_version": "5",
+                "xmax": "1",
+                "xmin": "875"
+              },
+              {
+                "ctid": "(0,2)",
+                "owner_effect_id": "eLow",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"low-current\"}",
+                "target_key": "K02i-low",
+                "target_version": "6",
+                "xmax": "0",
+                "xmin": "876"
+              }
+            ],
+            "table": "effect_target"
+          },
+          "inverse_ledger": {
+            "digest": "ea438e07bca6645aa04a7fac0a7fe676afa275c172b8f6bb159b00356c5fec51",
+            "logical_digest": "d78cb400bdd5d4dd1acde3c829f534c872c4263cae059c043652d83dc536bb6a",
+            "logical_rows": [
+              {
+                "consumed_receipt_id": null,
+                "descriptor_digest": "2d98346a9d488224c77379e5babf1368531285cb949c97f76046ec250dd55efc",
+                "diagnostic": "{}",
+                "effect_id": "eLow",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": null,
+                "fiber_id": "F02i",
+                "input_hash": "43470c7c66cc606881362c746930260b19d95aa2531d29f0084f2d5c3d51f6b1",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "7c49f08f64545075f0e70bb452ffbed70e31f993601b30863a6f02402595be43",
+                "restore_state": "{\"K02i-low\": {\"payload\": {\"state\": \"low-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeLow\", \"owner_effect_version\": 1}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "pending",
+                "target_keys": "[\"K02i-low\"]"
+              },
+              {
+                "consumed_receipt_id": null,
+                "descriptor_digest": "99ad2f7830ada635507820826a97d8a5ee47ac30b8ad0281d2c33b748a367117",
+                "diagnostic": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\", \"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "effect_id": "eHigh",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": "ordinary_inverse_error",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "interpreter_invocations": "1",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e",
+                "restore_state": "{\"K02i-high\": {\"payload\": {\"state\": \"high-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeHigh\", \"owner_effect_version\": 1}}",
+                "seq": "2",
+                "settlement": null,
+                "status": "inverse_failed",
+                "target_keys": "[\"K02i-high\"]"
+              }
+            ],
+            "row_count": 2,
+            "rows": [
+              {
+                "consumed_receipt_id": null,
+                "ctid": "(0,2)",
+                "descriptor_digest": "2d98346a9d488224c77379e5babf1368531285cb949c97f76046ec250dd55efc",
+                "diagnostic": "{}",
+                "effect_id": "eLow",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": null,
+                "fiber_id": "F02i",
+                "input_hash": "43470c7c66cc606881362c746930260b19d95aa2531d29f0084f2d5c3d51f6b1",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "7c49f08f64545075f0e70bb452ffbed70e31f993601b30863a6f02402595be43",
+                "restore_state": "{\"K02i-low\": {\"payload\": {\"state\": \"low-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeLow\", \"owner_effect_version\": 1}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "pending",
+                "target_keys": "[\"K02i-low\"]",
+                "xmax": "0",
+                "xmin": "878"
+              },
+              {
+                "consumed_receipt_id": null,
+                "ctid": "(0,4)",
+                "descriptor_digest": "99ad2f7830ada635507820826a97d8a5ee47ac30b8ad0281d2c33b748a367117",
+                "diagnostic": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\", \"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "effect_id": "eHigh",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": "ordinary_inverse_error",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "interpreter_invocations": "1",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e",
+                "restore_state": "{\"K02i-high\": {\"payload\": {\"state\": \"high-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeHigh\", \"owner_effect_version\": 1}}",
+                "seq": "2",
+                "settlement": null,
+                "status": "inverse_failed",
+                "target_keys": "[\"K02i-high\"]",
+                "xmax": "881",
+                "xmin": "879"
+              }
+            ],
+            "table": "inverse_ledger"
+          },
+          "inverse_probe_event": {
+            "digest": "19ade9c59b86bde0838517611c19d358887aa4e7cc576955e2a23774d8c1c5af",
+            "logical_digest": "dea21b8551686d0ca179f6a58d763d129a154755babfaa7c20cca14f138582ae",
+            "logical_rows": [
+              {
+                "episode_id": "E02i",
+                "event_kind": "owner_compare_after_lock",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02i-high\", \"owner_match\": true, \"actual_owner_effect_id\": \"eHigh\", \"expected_owner_effect_id\": \"eHigh\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02i-high\"], \"valid\": true, \"digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\", \"canonical_text\": \"[\\\"K02i-high\\\"]\"}, \"target_key_order\": [\"K02i-high\"], \"observed_domain_digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\"}",
+                "probe_id": "1",
+                "txid": "879"
+              },
+              {
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_opened",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"target_key_order\": [\"K02i-high\"]}",
+                "probe_id": "2",
+                "txid": "879"
+              },
+              {
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_rolled_back",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\"}",
+                "probe_id": "4",
+                "txid": "879"
+              },
+              {
+                "episode_id": "E02i",
+                "event_kind": "inverse_failed_committed",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "probe_id": "5",
+                "txid": "879"
+              }
+            ],
+            "row_count": 4,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "episode_id": "E02i",
+                "event_kind": "owner_compare_after_lock",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02i-high\", \"owner_match\": true, \"actual_owner_effect_id\": \"eHigh\", \"expected_owner_effect_id\": \"eHigh\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02i-high\"], \"valid\": true, \"digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\", \"canonical_text\": \"[\\\"K02i-high\\\"]\"}, \"target_key_order\": [\"K02i-high\"], \"observed_domain_digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\"}",
+                "probe_id": "1",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              },
+              {
+                "ctid": "(0,2)",
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_opened",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"target_key_order\": [\"K02i-high\"]}",
+                "probe_id": "2",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              },
+              {
+                "ctid": "(0,4)",
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_rolled_back",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\"}",
+                "probe_id": "4",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              },
+              {
+                "ctid": "(0,5)",
+                "episode_id": "E02i",
+                "event_kind": "inverse_failed_committed",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "probe_id": "5",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              }
+            ],
+            "table": "inverse_probe_event"
+          },
+          "lifecycle_progress": {
+            "digest": "c0a3b0a38271be8ba69316ada4f95b1d64fec92e65c05015d1eae58602c86d5e",
+            "logical_digest": "26f26c1366b3989725b3fa8481eabaa698a79fcc3ae41d9a5490ad165fe5f412",
+            "logical_rows": [
+              {
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"ordinary_inverse_error\"}",
+                "progress_index": "1",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "result": "no-advance",
+                "step_key": "inverse:F02i:E02i:2",
+                "tx_kind": "RetirementTx",
+                "txid": "879"
+              }
+            ],
+            "row_count": 1,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"ordinary_inverse_error\"}",
+                "progress_index": "1",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "result": "no-advance",
+                "step_key": "inverse:F02i:E02i:2",
+                "tx_kind": "RetirementTx",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              }
+            ],
+            "table": "lifecycle_progress"
+          },
+          "receipt_journal": {
+            "digest": "907f89f8f1d3f4e177f66413a4e9f289d8a7867bf45fcb08d9f6ae7611eb8c9c",
+            "logical_digest": "a8b9ccb2cce92e0f824df6e75df831dd1eeea07a6ccaf7af2ba1ea466143264a",
+            "logical_rows": [
+              {
+                "diagnostic": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "receipt_kind": "retirement",
+                "step_key": "inverse:F02i:E02i:2",
+                "txid": "879"
+              }
+            ],
+            "row_count": 1,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "diagnostic": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "receipt_kind": "retirement",
+                "step_key": "inverse:F02i:E02i:2",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              }
+            ],
+            "table": "receipt_journal"
+          }
+        },
+        "attempted_seq": 2,
+        "before_state": {
+          "compensation_debt": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_debt"
+          },
+          "compensation_intent": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_intent"
+          },
+          "compensation_local_projection": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_local_projection"
+          },
+          "compensation_peer_evidence": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_peer_evidence"
+          },
+          "effect_target": {
+            "digest": "c9500734c896071f8df933451a855202ac0a24d9dfac695b761f98de5da872c1",
+            "logical_digest": "ba625bd716d489ba362c6f13d4c8aa030fad1d8cde1e20f0677e87e0d6063dd2",
+            "logical_rows": [
+              {
+                "owner_effect_id": "eHigh",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"high-current\"}",
+                "target_key": "K02i-high",
+                "target_version": "5"
+              },
+              {
+                "owner_effect_id": "eLow",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"low-current\"}",
+                "target_key": "K02i-low",
+                "target_version": "6"
+              }
+            ],
+            "row_count": 2,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "owner_effect_id": "eHigh",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"high-current\"}",
+                "target_key": "K02i-high",
+                "target_version": "5",
+                "xmax": "1",
+                "xmin": "875"
+              },
+              {
+                "ctid": "(0,2)",
+                "owner_effect_id": "eLow",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"low-current\"}",
+                "target_key": "K02i-low",
+                "target_version": "6",
+                "xmax": "0",
+                "xmin": "876"
+              }
+            ],
+            "table": "effect_target"
+          },
+          "inverse_ledger": {
+            "digest": "b4ab824ed151d36c8f541cb16f59b062b6f3582c3b0679a7477eabda25299744",
+            "logical_digest": "d78cb400bdd5d4dd1acde3c829f534c872c4263cae059c043652d83dc536bb6a",
+            "logical_rows": [
+              {
+                "consumed_receipt_id": null,
+                "descriptor_digest": "2d98346a9d488224c77379e5babf1368531285cb949c97f76046ec250dd55efc",
+                "diagnostic": "{}",
+                "effect_id": "eLow",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": null,
+                "fiber_id": "F02i",
+                "input_hash": "43470c7c66cc606881362c746930260b19d95aa2531d29f0084f2d5c3d51f6b1",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "7c49f08f64545075f0e70bb452ffbed70e31f993601b30863a6f02402595be43",
+                "restore_state": "{\"K02i-low\": {\"payload\": {\"state\": \"low-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeLow\", \"owner_effect_version\": 1}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "pending",
+                "target_keys": "[\"K02i-low\"]"
+              },
+              {
+                "consumed_receipt_id": null,
+                "descriptor_digest": "99ad2f7830ada635507820826a97d8a5ee47ac30b8ad0281d2c33b748a367117",
+                "diagnostic": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\", \"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "effect_id": "eHigh",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": "ordinary_inverse_error",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "interpreter_invocations": "1",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e",
+                "restore_state": "{\"K02i-high\": {\"payload\": {\"state\": \"high-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeHigh\", \"owner_effect_version\": 1}}",
+                "seq": "2",
+                "settlement": null,
+                "status": "inverse_failed",
+                "target_keys": "[\"K02i-high\"]"
+              }
+            ],
+            "row_count": 2,
+            "rows": [
+              {
+                "consumed_receipt_id": null,
+                "ctid": "(0,2)",
+                "descriptor_digest": "2d98346a9d488224c77379e5babf1368531285cb949c97f76046ec250dd55efc",
+                "diagnostic": "{}",
+                "effect_id": "eLow",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": null,
+                "fiber_id": "F02i",
+                "input_hash": "43470c7c66cc606881362c746930260b19d95aa2531d29f0084f2d5c3d51f6b1",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "7c49f08f64545075f0e70bb452ffbed70e31f993601b30863a6f02402595be43",
+                "restore_state": "{\"K02i-low\": {\"payload\": {\"state\": \"low-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeLow\", \"owner_effect_version\": 1}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "pending",
+                "target_keys": "[\"K02i-low\"]",
+                "xmax": "0",
+                "xmin": "878"
+              },
+              {
+                "consumed_receipt_id": null,
+                "ctid": "(0,4)",
+                "descriptor_digest": "99ad2f7830ada635507820826a97d8a5ee47ac30b8ad0281d2c33b748a367117",
+                "diagnostic": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\", \"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "effect_id": "eHigh",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": "ordinary_inverse_error",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "interpreter_invocations": "1",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e",
+                "restore_state": "{\"K02i-high\": {\"payload\": {\"state\": \"high-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeHigh\", \"owner_effect_version\": 1}}",
+                "seq": "2",
+                "settlement": null,
+                "status": "inverse_failed",
+                "target_keys": "[\"K02i-high\"]",
+                "xmax": "879",
+                "xmin": "879"
+              }
+            ],
+            "table": "inverse_ledger"
+          },
+          "inverse_probe_event": {
+            "digest": "19ade9c59b86bde0838517611c19d358887aa4e7cc576955e2a23774d8c1c5af",
+            "logical_digest": "dea21b8551686d0ca179f6a58d763d129a154755babfaa7c20cca14f138582ae",
+            "logical_rows": [
+              {
+                "episode_id": "E02i",
+                "event_kind": "owner_compare_after_lock",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02i-high\", \"owner_match\": true, \"actual_owner_effect_id\": \"eHigh\", \"expected_owner_effect_id\": \"eHigh\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02i-high\"], \"valid\": true, \"digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\", \"canonical_text\": \"[\\\"K02i-high\\\"]\"}, \"target_key_order\": [\"K02i-high\"], \"observed_domain_digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\"}",
+                "probe_id": "1",
+                "txid": "879"
+              },
+              {
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_opened",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"target_key_order\": [\"K02i-high\"]}",
+                "probe_id": "2",
+                "txid": "879"
+              },
+              {
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_rolled_back",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\"}",
+                "probe_id": "4",
+                "txid": "879"
+              },
+              {
+                "episode_id": "E02i",
+                "event_kind": "inverse_failed_committed",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "probe_id": "5",
+                "txid": "879"
+              }
+            ],
+            "row_count": 4,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "episode_id": "E02i",
+                "event_kind": "owner_compare_after_lock",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02i-high\", \"owner_match\": true, \"actual_owner_effect_id\": \"eHigh\", \"expected_owner_effect_id\": \"eHigh\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02i-high\"], \"valid\": true, \"digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\", \"canonical_text\": \"[\\\"K02i-high\\\"]\"}, \"target_key_order\": [\"K02i-high\"], \"observed_domain_digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\"}",
+                "probe_id": "1",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              },
+              {
+                "ctid": "(0,2)",
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_opened",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"target_key_order\": [\"K02i-high\"]}",
+                "probe_id": "2",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              },
+              {
+                "ctid": "(0,4)",
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_rolled_back",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\"}",
+                "probe_id": "4",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              },
+              {
+                "ctid": "(0,5)",
+                "episode_id": "E02i",
+                "event_kind": "inverse_failed_committed",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "probe_id": "5",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              }
+            ],
+            "table": "inverse_probe_event"
+          },
+          "lifecycle_progress": {
+            "digest": "c0a3b0a38271be8ba69316ada4f95b1d64fec92e65c05015d1eae58602c86d5e",
+            "logical_digest": "26f26c1366b3989725b3fa8481eabaa698a79fcc3ae41d9a5490ad165fe5f412",
+            "logical_rows": [
+              {
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"ordinary_inverse_error\"}",
+                "progress_index": "1",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "result": "no-advance",
+                "step_key": "inverse:F02i:E02i:2",
+                "tx_kind": "RetirementTx",
+                "txid": "879"
+              }
+            ],
+            "row_count": 1,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"ordinary_inverse_error\"}",
+                "progress_index": "1",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "result": "no-advance",
+                "step_key": "inverse:F02i:E02i:2",
+                "tx_kind": "RetirementTx",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              }
+            ],
+            "table": "lifecycle_progress"
+          },
+          "receipt_journal": {
+            "digest": "907f89f8f1d3f4e177f66413a4e9f289d8a7867bf45fcb08d9f6ae7611eb8c9c",
+            "logical_digest": "a8b9ccb2cce92e0f824df6e75df831dd1eeea07a6ccaf7af2ba1ea466143264a",
+            "logical_rows": [
+              {
+                "diagnostic": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "receipt_kind": "retirement",
+                "step_key": "inverse:F02i:E02i:2",
+                "txid": "879"
+              }
+            ],
+            "row_count": 1,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "diagnostic": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "receipt_kind": "retirement",
+                "step_key": "inverse:F02i:E02i:2",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              }
+            ],
+            "table": "receipt_journal"
+          }
+        },
+        "caller_commit_ok": true,
+        "measured_blocked_without_retry": true,
+        "measured_zero_write": true,
+        "measurement_role": "repeated same-identity resume after inverse_failed",
+        "outcome": "BLOCKED_INVERSE_FAILED",
+        "receipt_observation": {
+          "independent_receipt_table_unchanged": true,
+          "result_failure_receipt": null,
+          "result_progress_receipt": null,
+          "result_receipt_id": null
+        },
+        "result": {
+          "close_blocked": true,
+          "failed_identity": {
+            "episode_id": "E02i",
+            "fiber_id": "F02i",
+            "seq": 2
+          },
+          "interpreter_invocation_delta": 0,
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F02i/E02i",
+            "inverse_ledger:2"
+          ],
+          "outcome": "BLOCKED_INVERSE_FAILED",
+          "retry_attempt_count": 1,
+          "seal_write": false,
+          "suffix_blocked": true
+        },
+        "resume_attempt_index": 1,
+        "table_comparison": {
+          "compensation_debt": {
+            "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_row_count": 0,
+            "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_row_count": 0,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          },
+          "compensation_intent": {
+            "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_row_count": 0,
+            "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_row_count": 0,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          },
+          "compensation_local_projection": {
+            "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_row_count": 0,
+            "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_row_count": 0,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          },
+          "compensation_peer_evidence": {
+            "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_row_count": 0,
+            "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_row_count": 0,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          },
+          "effect_target": {
+            "after_digest": "c9500734c896071f8df933451a855202ac0a24d9dfac695b761f98de5da872c1",
+            "after_logical_digest": "ba625bd716d489ba362c6f13d4c8aa030fad1d8cde1e20f0677e87e0d6063dd2",
+            "after_row_count": 2,
+            "before_digest": "c9500734c896071f8df933451a855202ac0a24d9dfac695b761f98de5da872c1",
+            "before_logical_digest": "ba625bd716d489ba362c6f13d4c8aa030fad1d8cde1e20f0677e87e0d6063dd2",
+            "before_row_count": 2,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          },
+          "inverse_ledger": {
+            "after_digest": "ea438e07bca6645aa04a7fac0a7fe676afa275c172b8f6bb159b00356c5fec51",
+            "after_logical_digest": "d78cb400bdd5d4dd1acde3c829f534c872c4263cae059c043652d83dc536bb6a",
+            "after_row_count": 2,
+            "before_digest": "b4ab824ed151d36c8f541cb16f59b062b6f3582c3b0679a7477eabda25299744",
+            "before_logical_digest": "d78cb400bdd5d4dd1acde3c829f534c872c4263cae059c043652d83dc536bb6a",
+            "before_row_count": 2,
+            "lock_only_system_column_delta": true,
+            "physical_unchanged": false,
+            "unchanged": true
+          },
+          "inverse_probe_event": {
+            "after_digest": "19ade9c59b86bde0838517611c19d358887aa4e7cc576955e2a23774d8c1c5af",
+            "after_logical_digest": "dea21b8551686d0ca179f6a58d763d129a154755babfaa7c20cca14f138582ae",
+            "after_row_count": 4,
+            "before_digest": "19ade9c59b86bde0838517611c19d358887aa4e7cc576955e2a23774d8c1c5af",
+            "before_logical_digest": "dea21b8551686d0ca179f6a58d763d129a154755babfaa7c20cca14f138582ae",
+            "before_row_count": 4,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          },
+          "lifecycle_progress": {
+            "after_digest": "c0a3b0a38271be8ba69316ada4f95b1d64fec92e65c05015d1eae58602c86d5e",
+            "after_logical_digest": "26f26c1366b3989725b3fa8481eabaa698a79fcc3ae41d9a5490ad165fe5f412",
+            "after_row_count": 1,
+            "before_digest": "c0a3b0a38271be8ba69316ada4f95b1d64fec92e65c05015d1eae58602c86d5e",
+            "before_logical_digest": "26f26c1366b3989725b3fa8481eabaa698a79fcc3ae41d9a5490ad165fe5f412",
+            "before_row_count": 1,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          },
+          "receipt_journal": {
+            "after_digest": "907f89f8f1d3f4e177f66413a4e9f289d8a7867bf45fcb08d9f6ae7611eb8c9c",
+            "after_logical_digest": "a8b9ccb2cce92e0f824df6e75df831dd1eeea07a6ccaf7af2ba1ea466143264a",
+            "after_row_count": 1,
+            "before_digest": "907f89f8f1d3f4e177f66413a4e9f289d8a7867bf45fcb08d9f6ae7611eb8c9c",
+            "before_logical_digest": "a8b9ccb2cce92e0f824df6e75df831dd1eeea07a6ccaf7af2ba1ea466143264a",
+            "before_row_count": 1,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          }
+        },
+        "transaction_status_after_commit": "PQTRANS_IDLE",
+        "zero_retry_measurement": {
+          "interpreter_invocations_after": "1",
+          "interpreter_invocations_before": "1",
+          "ledger_unchanged": true,
+          "lifecycle_progress_unchanged": true,
+          "probe_events_unchanged": true,
+          "projection_tables_unchanged": true,
+          "receipt_journal_unchanged": true,
+          "result_interpreter_invocation_delta": 0,
+          "target_unchanged": true
+        }
+      },
+      {
+        "after_state": {
+          "compensation_debt": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_debt"
+          },
+          "compensation_intent": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_intent"
+          },
+          "compensation_local_projection": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_local_projection"
+          },
+          "compensation_peer_evidence": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_peer_evidence"
+          },
+          "effect_target": {
+            "digest": "c9500734c896071f8df933451a855202ac0a24d9dfac695b761f98de5da872c1",
+            "logical_digest": "ba625bd716d489ba362c6f13d4c8aa030fad1d8cde1e20f0677e87e0d6063dd2",
+            "logical_rows": [
+              {
+                "owner_effect_id": "eHigh",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"high-current\"}",
+                "target_key": "K02i-high",
+                "target_version": "5"
+              },
+              {
+                "owner_effect_id": "eLow",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"low-current\"}",
+                "target_key": "K02i-low",
+                "target_version": "6"
+              }
+            ],
+            "row_count": 2,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "owner_effect_id": "eHigh",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"high-current\"}",
+                "target_key": "K02i-high",
+                "target_version": "5",
+                "xmax": "1",
+                "xmin": "875"
+              },
+              {
+                "ctid": "(0,2)",
+                "owner_effect_id": "eLow",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"low-current\"}",
+                "target_key": "K02i-low",
+                "target_version": "6",
+                "xmax": "0",
+                "xmin": "876"
+              }
+            ],
+            "table": "effect_target"
+          },
+          "inverse_ledger": {
+            "digest": "4759ce7eb1c52b4ae24c26bb7a88a7e9382529e381b0e49b3396b6d5880f56d6",
+            "logical_digest": "d78cb400bdd5d4dd1acde3c829f534c872c4263cae059c043652d83dc536bb6a",
+            "logical_rows": [
+              {
+                "consumed_receipt_id": null,
+                "descriptor_digest": "2d98346a9d488224c77379e5babf1368531285cb949c97f76046ec250dd55efc",
+                "diagnostic": "{}",
+                "effect_id": "eLow",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": null,
+                "fiber_id": "F02i",
+                "input_hash": "43470c7c66cc606881362c746930260b19d95aa2531d29f0084f2d5c3d51f6b1",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "7c49f08f64545075f0e70bb452ffbed70e31f993601b30863a6f02402595be43",
+                "restore_state": "{\"K02i-low\": {\"payload\": {\"state\": \"low-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeLow\", \"owner_effect_version\": 1}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "pending",
+                "target_keys": "[\"K02i-low\"]"
+              },
+              {
+                "consumed_receipt_id": null,
+                "descriptor_digest": "99ad2f7830ada635507820826a97d8a5ee47ac30b8ad0281d2c33b748a367117",
+                "diagnostic": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\", \"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "effect_id": "eHigh",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": "ordinary_inverse_error",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "interpreter_invocations": "1",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e",
+                "restore_state": "{\"K02i-high\": {\"payload\": {\"state\": \"high-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeHigh\", \"owner_effect_version\": 1}}",
+                "seq": "2",
+                "settlement": null,
+                "status": "inverse_failed",
+                "target_keys": "[\"K02i-high\"]"
+              }
+            ],
+            "row_count": 2,
+            "rows": [
+              {
+                "consumed_receipt_id": null,
+                "ctid": "(0,2)",
+                "descriptor_digest": "2d98346a9d488224c77379e5babf1368531285cb949c97f76046ec250dd55efc",
+                "diagnostic": "{}",
+                "effect_id": "eLow",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": null,
+                "fiber_id": "F02i",
+                "input_hash": "43470c7c66cc606881362c746930260b19d95aa2531d29f0084f2d5c3d51f6b1",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "7c49f08f64545075f0e70bb452ffbed70e31f993601b30863a6f02402595be43",
+                "restore_state": "{\"K02i-low\": {\"payload\": {\"state\": \"low-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeLow\", \"owner_effect_version\": 1}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "pending",
+                "target_keys": "[\"K02i-low\"]",
+                "xmax": "0",
+                "xmin": "878"
+              },
+              {
+                "consumed_receipt_id": null,
+                "ctid": "(0,4)",
+                "descriptor_digest": "99ad2f7830ada635507820826a97d8a5ee47ac30b8ad0281d2c33b748a367117",
+                "diagnostic": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\", \"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "effect_id": "eHigh",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": "ordinary_inverse_error",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "interpreter_invocations": "1",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e",
+                "restore_state": "{\"K02i-high\": {\"payload\": {\"state\": \"high-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeHigh\", \"owner_effect_version\": 1}}",
+                "seq": "2",
+                "settlement": null,
+                "status": "inverse_failed",
+                "target_keys": "[\"K02i-high\"]",
+                "xmax": "882",
+                "xmin": "879"
+              }
+            ],
+            "table": "inverse_ledger"
+          },
+          "inverse_probe_event": {
+            "digest": "19ade9c59b86bde0838517611c19d358887aa4e7cc576955e2a23774d8c1c5af",
+            "logical_digest": "dea21b8551686d0ca179f6a58d763d129a154755babfaa7c20cca14f138582ae",
+            "logical_rows": [
+              {
+                "episode_id": "E02i",
+                "event_kind": "owner_compare_after_lock",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02i-high\", \"owner_match\": true, \"actual_owner_effect_id\": \"eHigh\", \"expected_owner_effect_id\": \"eHigh\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02i-high\"], \"valid\": true, \"digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\", \"canonical_text\": \"[\\\"K02i-high\\\"]\"}, \"target_key_order\": [\"K02i-high\"], \"observed_domain_digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\"}",
+                "probe_id": "1",
+                "txid": "879"
+              },
+              {
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_opened",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"target_key_order\": [\"K02i-high\"]}",
+                "probe_id": "2",
+                "txid": "879"
+              },
+              {
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_rolled_back",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\"}",
+                "probe_id": "4",
+                "txid": "879"
+              },
+              {
+                "episode_id": "E02i",
+                "event_kind": "inverse_failed_committed",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "probe_id": "5",
+                "txid": "879"
+              }
+            ],
+            "row_count": 4,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "episode_id": "E02i",
+                "event_kind": "owner_compare_after_lock",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02i-high\", \"owner_match\": true, \"actual_owner_effect_id\": \"eHigh\", \"expected_owner_effect_id\": \"eHigh\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02i-high\"], \"valid\": true, \"digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\", \"canonical_text\": \"[\\\"K02i-high\\\"]\"}, \"target_key_order\": [\"K02i-high\"], \"observed_domain_digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\"}",
+                "probe_id": "1",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              },
+              {
+                "ctid": "(0,2)",
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_opened",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"target_key_order\": [\"K02i-high\"]}",
+                "probe_id": "2",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              },
+              {
+                "ctid": "(0,4)",
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_rolled_back",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\"}",
+                "probe_id": "4",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              },
+              {
+                "ctid": "(0,5)",
+                "episode_id": "E02i",
+                "event_kind": "inverse_failed_committed",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "probe_id": "5",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              }
+            ],
+            "table": "inverse_probe_event"
+          },
+          "lifecycle_progress": {
+            "digest": "c0a3b0a38271be8ba69316ada4f95b1d64fec92e65c05015d1eae58602c86d5e",
+            "logical_digest": "26f26c1366b3989725b3fa8481eabaa698a79fcc3ae41d9a5490ad165fe5f412",
+            "logical_rows": [
+              {
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"ordinary_inverse_error\"}",
+                "progress_index": "1",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "result": "no-advance",
+                "step_key": "inverse:F02i:E02i:2",
+                "tx_kind": "RetirementTx",
+                "txid": "879"
+              }
+            ],
+            "row_count": 1,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"ordinary_inverse_error\"}",
+                "progress_index": "1",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "result": "no-advance",
+                "step_key": "inverse:F02i:E02i:2",
+                "tx_kind": "RetirementTx",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              }
+            ],
+            "table": "lifecycle_progress"
+          },
+          "receipt_journal": {
+            "digest": "907f89f8f1d3f4e177f66413a4e9f289d8a7867bf45fcb08d9f6ae7611eb8c9c",
+            "logical_digest": "a8b9ccb2cce92e0f824df6e75df831dd1eeea07a6ccaf7af2ba1ea466143264a",
+            "logical_rows": [
+              {
+                "diagnostic": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "receipt_kind": "retirement",
+                "step_key": "inverse:F02i:E02i:2",
+                "txid": "879"
+              }
+            ],
+            "row_count": 1,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "diagnostic": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "receipt_kind": "retirement",
+                "step_key": "inverse:F02i:E02i:2",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              }
+            ],
+            "table": "receipt_journal"
+          }
+        },
+        "attempted_seq": 2,
+        "before_state": {
+          "compensation_debt": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_debt"
+          },
+          "compensation_intent": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_intent"
+          },
+          "compensation_local_projection": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_local_projection"
+          },
+          "compensation_peer_evidence": {
+            "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "logical_rows": [],
+            "row_count": 0,
+            "rows": [],
+            "table": "compensation_peer_evidence"
+          },
+          "effect_target": {
+            "digest": "c9500734c896071f8df933451a855202ac0a24d9dfac695b761f98de5da872c1",
+            "logical_digest": "ba625bd716d489ba362c6f13d4c8aa030fad1d8cde1e20f0677e87e0d6063dd2",
+            "logical_rows": [
+              {
+                "owner_effect_id": "eHigh",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"high-current\"}",
+                "target_key": "K02i-high",
+                "target_version": "5"
+              },
+              {
+                "owner_effect_id": "eLow",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"low-current\"}",
+                "target_key": "K02i-low",
+                "target_version": "6"
+              }
+            ],
+            "row_count": 2,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "owner_effect_id": "eHigh",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"high-current\"}",
+                "target_key": "K02i-high",
+                "target_version": "5",
+                "xmax": "1",
+                "xmin": "875"
+              },
+              {
+                "ctid": "(0,2)",
+                "owner_effect_id": "eLow",
+                "owner_effect_version": "1",
+                "payload_state": "{\"state\": \"low-current\"}",
+                "target_key": "K02i-low",
+                "target_version": "6",
+                "xmax": "0",
+                "xmin": "876"
+              }
+            ],
+            "table": "effect_target"
+          },
+          "inverse_ledger": {
+            "digest": "ea438e07bca6645aa04a7fac0a7fe676afa275c172b8f6bb159b00356c5fec51",
+            "logical_digest": "d78cb400bdd5d4dd1acde3c829f534c872c4263cae059c043652d83dc536bb6a",
+            "logical_rows": [
+              {
+                "consumed_receipt_id": null,
+                "descriptor_digest": "2d98346a9d488224c77379e5babf1368531285cb949c97f76046ec250dd55efc",
+                "diagnostic": "{}",
+                "effect_id": "eLow",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": null,
+                "fiber_id": "F02i",
+                "input_hash": "43470c7c66cc606881362c746930260b19d95aa2531d29f0084f2d5c3d51f6b1",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "7c49f08f64545075f0e70bb452ffbed70e31f993601b30863a6f02402595be43",
+                "restore_state": "{\"K02i-low\": {\"payload\": {\"state\": \"low-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeLow\", \"owner_effect_version\": 1}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "pending",
+                "target_keys": "[\"K02i-low\"]"
+              },
+              {
+                "consumed_receipt_id": null,
+                "descriptor_digest": "99ad2f7830ada635507820826a97d8a5ee47ac30b8ad0281d2c33b748a367117",
+                "diagnostic": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\", \"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "effect_id": "eHigh",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": "ordinary_inverse_error",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "interpreter_invocations": "1",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e",
+                "restore_state": "{\"K02i-high\": {\"payload\": {\"state\": \"high-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeHigh\", \"owner_effect_version\": 1}}",
+                "seq": "2",
+                "settlement": null,
+                "status": "inverse_failed",
+                "target_keys": "[\"K02i-high\"]"
+              }
+            ],
+            "row_count": 2,
+            "rows": [
+              {
+                "consumed_receipt_id": null,
+                "ctid": "(0,2)",
+                "descriptor_digest": "2d98346a9d488224c77379e5babf1368531285cb949c97f76046ec250dd55efc",
+                "diagnostic": "{}",
+                "effect_id": "eLow",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": null,
+                "fiber_id": "F02i",
+                "input_hash": "43470c7c66cc606881362c746930260b19d95aa2531d29f0084f2d5c3d51f6b1",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "7c49f08f64545075f0e70bb452ffbed70e31f993601b30863a6f02402595be43",
+                "restore_state": "{\"K02i-low\": {\"payload\": {\"state\": \"low-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeLow\", \"owner_effect_version\": 1}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "pending",
+                "target_keys": "[\"K02i-low\"]",
+                "xmax": "0",
+                "xmin": "878"
+              },
+              {
+                "consumed_receipt_id": null,
+                "ctid": "(0,4)",
+                "descriptor_digest": "99ad2f7830ada635507820826a97d8a5ee47ac30b8ad0281d2c33b748a367117",
+                "diagnostic": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\", \"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "effect_id": "eHigh",
+                "effect_version": "1",
+                "episode_id": "E02i",
+                "failure_code": "ordinary_inverse_error",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "interpreter_invocations": "1",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e",
+                "restore_state": "{\"K02i-high\": {\"payload\": {\"state\": \"high-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeHigh\", \"owner_effect_version\": 1}}",
+                "seq": "2",
+                "settlement": null,
+                "status": "inverse_failed",
+                "target_keys": "[\"K02i-high\"]",
+                "xmax": "881",
+                "xmin": "879"
+              }
+            ],
+            "table": "inverse_ledger"
+          },
+          "inverse_probe_event": {
+            "digest": "19ade9c59b86bde0838517611c19d358887aa4e7cc576955e2a23774d8c1c5af",
+            "logical_digest": "dea21b8551686d0ca179f6a58d763d129a154755babfaa7c20cca14f138582ae",
+            "logical_rows": [
+              {
+                "episode_id": "E02i",
+                "event_kind": "owner_compare_after_lock",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02i-high\", \"owner_match\": true, \"actual_owner_effect_id\": \"eHigh\", \"expected_owner_effect_id\": \"eHigh\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02i-high\"], \"valid\": true, \"digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\", \"canonical_text\": \"[\\\"K02i-high\\\"]\"}, \"target_key_order\": [\"K02i-high\"], \"observed_domain_digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\"}",
+                "probe_id": "1",
+                "txid": "879"
+              },
+              {
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_opened",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"target_key_order\": [\"K02i-high\"]}",
+                "probe_id": "2",
+                "txid": "879"
+              },
+              {
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_rolled_back",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\"}",
+                "probe_id": "4",
+                "txid": "879"
+              },
+              {
+                "episode_id": "E02i",
+                "event_kind": "inverse_failed_committed",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "probe_id": "5",
+                "txid": "879"
+              }
+            ],
+            "row_count": 4,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "episode_id": "E02i",
+                "event_kind": "owner_compare_after_lock",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02i-high\", \"owner_match\": true, \"actual_owner_effect_id\": \"eHigh\", \"expected_owner_effect_id\": \"eHigh\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02i-high\"], \"valid\": true, \"digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\", \"canonical_text\": \"[\\\"K02i-high\\\"]\"}, \"target_key_order\": [\"K02i-high\"], \"observed_domain_digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\"}",
+                "probe_id": "1",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              },
+              {
+                "ctid": "(0,2)",
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_opened",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"target_key_order\": [\"K02i-high\"]}",
+                "probe_id": "2",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              },
+              {
+                "ctid": "(0,4)",
+                "episode_id": "E02i",
+                "event_kind": "compensation_boundary_rolled_back",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\"}",
+                "probe_id": "4",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              },
+              {
+                "ctid": "(0,5)",
+                "episode_id": "E02i",
+                "event_kind": "inverse_failed_committed",
+                "fiber_id": "F02i",
+                "inverse_seq": "2",
+                "payload": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "probe_id": "5",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              }
+            ],
+            "table": "inverse_probe_event"
+          },
+          "lifecycle_progress": {
+            "digest": "c0a3b0a38271be8ba69316ada4f95b1d64fec92e65c05015d1eae58602c86d5e",
+            "logical_digest": "26f26c1366b3989725b3fa8481eabaa698a79fcc3ae41d9a5490ad165fe5f412",
+            "logical_rows": [
+              {
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"ordinary_inverse_error\"}",
+                "progress_index": "1",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "result": "no-advance",
+                "step_key": "inverse:F02i:E02i:2",
+                "tx_kind": "RetirementTx",
+                "txid": "879"
+              }
+            ],
+            "row_count": 1,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"ordinary_inverse_error\"}",
+                "progress_index": "1",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "result": "no-advance",
+                "step_key": "inverse:F02i:E02i:2",
+                "tx_kind": "RetirementTx",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              }
+            ],
+            "table": "lifecycle_progress"
+          },
+          "receipt_journal": {
+            "digest": "907f89f8f1d3f4e177f66413a4e9f289d8a7867bf45fcb08d9f6ae7611eb8c9c",
+            "logical_digest": "a8b9ccb2cce92e0f824df6e75df831dd1eeea07a6ccaf7af2ba1ea466143264a",
+            "logical_rows": [
+              {
+                "diagnostic": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "receipt_kind": "retirement",
+                "step_key": "inverse:F02i:E02i:2",
+                "txid": "879"
+              }
+            ],
+            "row_count": 1,
+            "rows": [
+              {
+                "ctid": "(0,1)",
+                "diagnostic": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+                "episode_id": "E02i",
+                "fiber_id": "F02i",
+                "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+                "receipt_id": "w5spike:retire:F02i:E02i:2",
+                "receipt_kind": "retirement",
+                "step_key": "inverse:F02i:E02i:2",
+                "txid": "879",
+                "xmax": "0",
+                "xmin": "879"
+              }
+            ],
+            "table": "receipt_journal"
+          }
+        },
+        "caller_commit_ok": true,
+        "measured_blocked_without_retry": true,
+        "measured_zero_write": true,
+        "measurement_role": "repeated same-identity resume after inverse_failed",
+        "outcome": "BLOCKED_INVERSE_FAILED",
+        "receipt_observation": {
+          "independent_receipt_table_unchanged": true,
+          "result_failure_receipt": null,
+          "result_progress_receipt": null,
+          "result_receipt_id": null
+        },
+        "result": {
+          "close_blocked": true,
+          "failed_identity": {
+            "episode_id": "E02i",
+            "fiber_id": "F02i",
+            "seq": 2
+          },
+          "interpreter_invocation_delta": 0,
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F02i/E02i",
+            "inverse_ledger:2"
+          ],
+          "outcome": "BLOCKED_INVERSE_FAILED",
+          "retry_attempt_count": 1,
+          "seal_write": false,
+          "suffix_blocked": true
+        },
+        "resume_attempt_index": 2,
+        "table_comparison": {
+          "compensation_debt": {
+            "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_row_count": 0,
+            "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_row_count": 0,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          },
+          "compensation_intent": {
+            "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_row_count": 0,
+            "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_row_count": 0,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          },
+          "compensation_local_projection": {
+            "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_row_count": 0,
+            "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_row_count": 0,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          },
+          "compensation_peer_evidence": {
+            "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "after_row_count": 0,
+            "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "before_row_count": 0,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          },
+          "effect_target": {
+            "after_digest": "c9500734c896071f8df933451a855202ac0a24d9dfac695b761f98de5da872c1",
+            "after_logical_digest": "ba625bd716d489ba362c6f13d4c8aa030fad1d8cde1e20f0677e87e0d6063dd2",
+            "after_row_count": 2,
+            "before_digest": "c9500734c896071f8df933451a855202ac0a24d9dfac695b761f98de5da872c1",
+            "before_logical_digest": "ba625bd716d489ba362c6f13d4c8aa030fad1d8cde1e20f0677e87e0d6063dd2",
+            "before_row_count": 2,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          },
+          "inverse_ledger": {
+            "after_digest": "4759ce7eb1c52b4ae24c26bb7a88a7e9382529e381b0e49b3396b6d5880f56d6",
+            "after_logical_digest": "d78cb400bdd5d4dd1acde3c829f534c872c4263cae059c043652d83dc536bb6a",
+            "after_row_count": 2,
+            "before_digest": "ea438e07bca6645aa04a7fac0a7fe676afa275c172b8f6bb159b00356c5fec51",
+            "before_logical_digest": "d78cb400bdd5d4dd1acde3c829f534c872c4263cae059c043652d83dc536bb6a",
+            "before_row_count": 2,
+            "lock_only_system_column_delta": true,
+            "physical_unchanged": false,
+            "unchanged": true
+          },
+          "inverse_probe_event": {
+            "after_digest": "19ade9c59b86bde0838517611c19d358887aa4e7cc576955e2a23774d8c1c5af",
+            "after_logical_digest": "dea21b8551686d0ca179f6a58d763d129a154755babfaa7c20cca14f138582ae",
+            "after_row_count": 4,
+            "before_digest": "19ade9c59b86bde0838517611c19d358887aa4e7cc576955e2a23774d8c1c5af",
+            "before_logical_digest": "dea21b8551686d0ca179f6a58d763d129a154755babfaa7c20cca14f138582ae",
+            "before_row_count": 4,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          },
+          "lifecycle_progress": {
+            "after_digest": "c0a3b0a38271be8ba69316ada4f95b1d64fec92e65c05015d1eae58602c86d5e",
+            "after_logical_digest": "26f26c1366b3989725b3fa8481eabaa698a79fcc3ae41d9a5490ad165fe5f412",
+            "after_row_count": 1,
+            "before_digest": "c0a3b0a38271be8ba69316ada4f95b1d64fec92e65c05015d1eae58602c86d5e",
+            "before_logical_digest": "26f26c1366b3989725b3fa8481eabaa698a79fcc3ae41d9a5490ad165fe5f412",
+            "before_row_count": 1,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          },
+          "receipt_journal": {
+            "after_digest": "907f89f8f1d3f4e177f66413a4e9f289d8a7867bf45fcb08d9f6ae7611eb8c9c",
+            "after_logical_digest": "a8b9ccb2cce92e0f824df6e75df831dd1eeea07a6ccaf7af2ba1ea466143264a",
+            "after_row_count": 1,
+            "before_digest": "907f89f8f1d3f4e177f66413a4e9f289d8a7867bf45fcb08d9f6ae7611eb8c9c",
+            "before_logical_digest": "a8b9ccb2cce92e0f824df6e75df831dd1eeea07a6ccaf7af2ba1ea466143264a",
+            "before_row_count": 1,
+            "lock_only_system_column_delta": false,
+            "physical_unchanged": true,
+            "unchanged": true
+          }
+        },
+        "transaction_status_after_commit": "PQTRANS_IDLE",
+        "zero_retry_measurement": {
+          "interpreter_invocations_after": "1",
+          "interpreter_invocations_before": "1",
+          "ledger_unchanged": true,
+          "lifecycle_progress_unchanged": true,
+          "probe_events_unchanged": true,
+          "projection_tables_unchanged": true,
+          "receipt_journal_unchanged": true,
+          "result_interpreter_invocation_delta": 0,
+          "target_unchanged": true
+        }
+      }
+    ],
+    "retry_attempt_count": 1,
+    "suffix_blocked": true,
+    "suffix_measurement": {
+      "after_state": {
+        "compensation_debt": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_debt"
+        },
+        "compensation_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_intent"
+        },
+        "compensation_local_projection": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_local_projection"
+        },
+        "compensation_peer_evidence": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_peer_evidence"
+        },
+        "effect_target": {
+          "digest": "c9500734c896071f8df933451a855202ac0a24d9dfac695b761f98de5da872c1",
+          "logical_digest": "ba625bd716d489ba362c6f13d4c8aa030fad1d8cde1e20f0677e87e0d6063dd2",
+          "logical_rows": [
+            {
+              "owner_effect_id": "eHigh",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"high-current\"}",
+              "target_key": "K02i-high",
+              "target_version": "5"
+            },
+            {
+              "owner_effect_id": "eLow",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"low-current\"}",
+              "target_key": "K02i-low",
+              "target_version": "6"
+            }
+          ],
+          "row_count": 2,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "owner_effect_id": "eHigh",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"high-current\"}",
+              "target_key": "K02i-high",
+              "target_version": "5",
+              "xmax": "1",
+              "xmin": "875"
+            },
+            {
+              "ctid": "(0,2)",
+              "owner_effect_id": "eLow",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"low-current\"}",
+              "target_key": "K02i-low",
+              "target_version": "6",
+              "xmax": "0",
+              "xmin": "876"
+            }
+          ],
+          "table": "effect_target"
+        },
+        "inverse_ledger": {
+          "digest": "301f766d1ffb8c4b320b8d491a6babf63b699a11c09e03fc824a8ab65ffd124d",
+          "logical_digest": "d78cb400bdd5d4dd1acde3c829f534c872c4263cae059c043652d83dc536bb6a",
+          "logical_rows": [
+            {
+              "consumed_receipt_id": null,
+              "descriptor_digest": "2d98346a9d488224c77379e5babf1368531285cb949c97f76046ec250dd55efc",
+              "diagnostic": "{}",
+              "effect_id": "eLow",
+              "effect_version": "1",
+              "episode_id": "E02i",
+              "failure_code": null,
+              "fiber_id": "F02i",
+              "input_hash": "43470c7c66cc606881362c746930260b19d95aa2531d29f0084f2d5c3d51f6b1",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "7c49f08f64545075f0e70bb452ffbed70e31f993601b30863a6f02402595be43",
+              "restore_state": "{\"K02i-low\": {\"payload\": {\"state\": \"low-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeLow\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": null,
+              "status": "pending",
+              "target_keys": "[\"K02i-low\"]"
+            },
+            {
+              "consumed_receipt_id": null,
+              "descriptor_digest": "99ad2f7830ada635507820826a97d8a5ee47ac30b8ad0281d2c33b748a367117",
+              "diagnostic": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\", \"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+              "effect_id": "eHigh",
+              "effect_version": "1",
+              "episode_id": "E02i",
+              "failure_code": "ordinary_inverse_error",
+              "fiber_id": "F02i",
+              "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+              "interpreter_invocations": "1",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e",
+              "restore_state": "{\"K02i-high\": {\"payload\": {\"state\": \"high-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeHigh\", \"owner_effect_version\": 1}}",
+              "seq": "2",
+              "settlement": null,
+              "status": "inverse_failed",
+              "target_keys": "[\"K02i-high\"]"
+            }
+          ],
+          "row_count": 2,
+          "rows": [
+            {
+              "consumed_receipt_id": null,
+              "ctid": "(0,2)",
+              "descriptor_digest": "2d98346a9d488224c77379e5babf1368531285cb949c97f76046ec250dd55efc",
+              "diagnostic": "{}",
+              "effect_id": "eLow",
+              "effect_version": "1",
+              "episode_id": "E02i",
+              "failure_code": null,
+              "fiber_id": "F02i",
+              "input_hash": "43470c7c66cc606881362c746930260b19d95aa2531d29f0084f2d5c3d51f6b1",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "7c49f08f64545075f0e70bb452ffbed70e31f993601b30863a6f02402595be43",
+              "restore_state": "{\"K02i-low\": {\"payload\": {\"state\": \"low-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeLow\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": null,
+              "status": "pending",
+              "target_keys": "[\"K02i-low\"]",
+              "xmax": "883",
+              "xmin": "878"
+            },
+            {
+              "consumed_receipt_id": null,
+              "ctid": "(0,4)",
+              "descriptor_digest": "99ad2f7830ada635507820826a97d8a5ee47ac30b8ad0281d2c33b748a367117",
+              "diagnostic": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\", \"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+              "effect_id": "eHigh",
+              "effect_version": "1",
+              "episode_id": "E02i",
+              "failure_code": "ordinary_inverse_error",
+              "fiber_id": "F02i",
+              "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+              "interpreter_invocations": "1",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e",
+              "restore_state": "{\"K02i-high\": {\"payload\": {\"state\": \"high-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeHigh\", \"owner_effect_version\": 1}}",
+              "seq": "2",
+              "settlement": null,
+              "status": "inverse_failed",
+              "target_keys": "[\"K02i-high\"]",
+              "xmax": "882",
+              "xmin": "879"
+            }
+          ],
+          "table": "inverse_ledger"
+        },
+        "inverse_probe_event": {
+          "digest": "19ade9c59b86bde0838517611c19d358887aa4e7cc576955e2a23774d8c1c5af",
+          "logical_digest": "dea21b8551686d0ca179f6a58d763d129a154755babfaa7c20cca14f138582ae",
+          "logical_rows": [
+            {
+              "episode_id": "E02i",
+              "event_kind": "owner_compare_after_lock",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02i-high\", \"owner_match\": true, \"actual_owner_effect_id\": \"eHigh\", \"expected_owner_effect_id\": \"eHigh\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02i-high\"], \"valid\": true, \"digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\", \"canonical_text\": \"[\\\"K02i-high\\\"]\"}, \"target_key_order\": [\"K02i-high\"], \"observed_domain_digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\"}",
+              "probe_id": "1",
+              "txid": "879"
+            },
+            {
+              "episode_id": "E02i",
+              "event_kind": "compensation_boundary_opened",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"target_key_order\": [\"K02i-high\"]}",
+              "probe_id": "2",
+              "txid": "879"
+            },
+            {
+              "episode_id": "E02i",
+              "event_kind": "compensation_boundary_rolled_back",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\"}",
+              "probe_id": "4",
+              "txid": "879"
+            },
+            {
+              "episode_id": "E02i",
+              "event_kind": "inverse_failed_committed",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+              "probe_id": "5",
+              "txid": "879"
+            }
+          ],
+          "row_count": 4,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "episode_id": "E02i",
+              "event_kind": "owner_compare_after_lock",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02i-high\", \"owner_match\": true, \"actual_owner_effect_id\": \"eHigh\", \"expected_owner_effect_id\": \"eHigh\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02i-high\"], \"valid\": true, \"digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\", \"canonical_text\": \"[\\\"K02i-high\\\"]\"}, \"target_key_order\": [\"K02i-high\"], \"observed_domain_digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\"}",
+              "probe_id": "1",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            },
+            {
+              "ctid": "(0,2)",
+              "episode_id": "E02i",
+              "event_kind": "compensation_boundary_opened",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"target_key_order\": [\"K02i-high\"]}",
+              "probe_id": "2",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            },
+            {
+              "ctid": "(0,4)",
+              "episode_id": "E02i",
+              "event_kind": "compensation_boundary_rolled_back",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\"}",
+              "probe_id": "4",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            },
+            {
+              "ctid": "(0,5)",
+              "episode_id": "E02i",
+              "event_kind": "inverse_failed_committed",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+              "probe_id": "5",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            }
+          ],
+          "table": "inverse_probe_event"
+        },
+        "lifecycle_progress": {
+          "digest": "c0a3b0a38271be8ba69316ada4f95b1d64fec92e65c05015d1eae58602c86d5e",
+          "logical_digest": "26f26c1366b3989725b3fa8481eabaa698a79fcc3ae41d9a5490ad165fe5f412",
+          "logical_rows": [
+            {
+              "episode_id": "E02i",
+              "fiber_id": "F02i",
+              "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"ordinary_inverse_error\"}",
+              "progress_index": "1",
+              "receipt_id": "w5spike:retire:F02i:E02i:2",
+              "result": "no-advance",
+              "step_key": "inverse:F02i:E02i:2",
+              "tx_kind": "RetirementTx",
+              "txid": "879"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "episode_id": "E02i",
+              "fiber_id": "F02i",
+              "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"ordinary_inverse_error\"}",
+              "progress_index": "1",
+              "receipt_id": "w5spike:retire:F02i:E02i:2",
+              "result": "no-advance",
+              "step_key": "inverse:F02i:E02i:2",
+              "tx_kind": "RetirementTx",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            }
+          ],
+          "table": "lifecycle_progress"
+        },
+        "receipt_journal": {
+          "digest": "907f89f8f1d3f4e177f66413a4e9f289d8a7867bf45fcb08d9f6ae7611eb8c9c",
+          "logical_digest": "a8b9ccb2cce92e0f824df6e75df831dd1eeea07a6ccaf7af2ba1ea466143264a",
+          "logical_rows": [
+            {
+              "diagnostic": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+              "episode_id": "E02i",
+              "fiber_id": "F02i",
+              "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+              "receipt_id": "w5spike:retire:F02i:E02i:2",
+              "receipt_kind": "retirement",
+              "step_key": "inverse:F02i:E02i:2",
+              "txid": "879"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "diagnostic": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+              "episode_id": "E02i",
+              "fiber_id": "F02i",
+              "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+              "receipt_id": "w5spike:retire:F02i:E02i:2",
+              "receipt_kind": "retirement",
+              "step_key": "inverse:F02i:E02i:2",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            }
+          ],
+          "table": "receipt_journal"
+        }
+      },
+      "attempted_seq": 1,
+      "before_state": {
+        "compensation_debt": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_debt"
+        },
+        "compensation_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_intent"
+        },
+        "compensation_local_projection": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_local_projection"
+        },
+        "compensation_peer_evidence": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_peer_evidence"
+        },
+        "effect_target": {
+          "digest": "c9500734c896071f8df933451a855202ac0a24d9dfac695b761f98de5da872c1",
+          "logical_digest": "ba625bd716d489ba362c6f13d4c8aa030fad1d8cde1e20f0677e87e0d6063dd2",
+          "logical_rows": [
+            {
+              "owner_effect_id": "eHigh",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"high-current\"}",
+              "target_key": "K02i-high",
+              "target_version": "5"
+            },
+            {
+              "owner_effect_id": "eLow",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"low-current\"}",
+              "target_key": "K02i-low",
+              "target_version": "6"
+            }
+          ],
+          "row_count": 2,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "owner_effect_id": "eHigh",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"high-current\"}",
+              "target_key": "K02i-high",
+              "target_version": "5",
+              "xmax": "1",
+              "xmin": "875"
+            },
+            {
+              "ctid": "(0,2)",
+              "owner_effect_id": "eLow",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"low-current\"}",
+              "target_key": "K02i-low",
+              "target_version": "6",
+              "xmax": "0",
+              "xmin": "876"
+            }
+          ],
+          "table": "effect_target"
+        },
+        "inverse_ledger": {
+          "digest": "4759ce7eb1c52b4ae24c26bb7a88a7e9382529e381b0e49b3396b6d5880f56d6",
+          "logical_digest": "d78cb400bdd5d4dd1acde3c829f534c872c4263cae059c043652d83dc536bb6a",
+          "logical_rows": [
+            {
+              "consumed_receipt_id": null,
+              "descriptor_digest": "2d98346a9d488224c77379e5babf1368531285cb949c97f76046ec250dd55efc",
+              "diagnostic": "{}",
+              "effect_id": "eLow",
+              "effect_version": "1",
+              "episode_id": "E02i",
+              "failure_code": null,
+              "fiber_id": "F02i",
+              "input_hash": "43470c7c66cc606881362c746930260b19d95aa2531d29f0084f2d5c3d51f6b1",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "7c49f08f64545075f0e70bb452ffbed70e31f993601b30863a6f02402595be43",
+              "restore_state": "{\"K02i-low\": {\"payload\": {\"state\": \"low-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeLow\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": null,
+              "status": "pending",
+              "target_keys": "[\"K02i-low\"]"
+            },
+            {
+              "consumed_receipt_id": null,
+              "descriptor_digest": "99ad2f7830ada635507820826a97d8a5ee47ac30b8ad0281d2c33b748a367117",
+              "diagnostic": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\", \"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+              "effect_id": "eHigh",
+              "effect_version": "1",
+              "episode_id": "E02i",
+              "failure_code": "ordinary_inverse_error",
+              "fiber_id": "F02i",
+              "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+              "interpreter_invocations": "1",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e",
+              "restore_state": "{\"K02i-high\": {\"payload\": {\"state\": \"high-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeHigh\", \"owner_effect_version\": 1}}",
+              "seq": "2",
+              "settlement": null,
+              "status": "inverse_failed",
+              "target_keys": "[\"K02i-high\"]"
+            }
+          ],
+          "row_count": 2,
+          "rows": [
+            {
+              "consumed_receipt_id": null,
+              "ctid": "(0,2)",
+              "descriptor_digest": "2d98346a9d488224c77379e5babf1368531285cb949c97f76046ec250dd55efc",
+              "diagnostic": "{}",
+              "effect_id": "eLow",
+              "effect_version": "1",
+              "episode_id": "E02i",
+              "failure_code": null,
+              "fiber_id": "F02i",
+              "input_hash": "43470c7c66cc606881362c746930260b19d95aa2531d29f0084f2d5c3d51f6b1",
+              "interpreter_invocations": "0",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "7c49f08f64545075f0e70bb452ffbed70e31f993601b30863a6f02402595be43",
+              "restore_state": "{\"K02i-low\": {\"payload\": {\"state\": \"low-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeLow\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": null,
+              "status": "pending",
+              "target_keys": "[\"K02i-low\"]",
+              "xmax": "0",
+              "xmin": "878"
+            },
+            {
+              "consumed_receipt_id": null,
+              "ctid": "(0,4)",
+              "descriptor_digest": "99ad2f7830ada635507820826a97d8a5ee47ac30b8ad0281d2c33b748a367117",
+              "diagnostic": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\", \"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+              "effect_id": "eHigh",
+              "effect_version": "1",
+              "episode_id": "E02i",
+              "failure_code": "ordinary_inverse_error",
+              "fiber_id": "F02i",
+              "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+              "interpreter_invocations": "1",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e",
+              "restore_state": "{\"K02i-high\": {\"payload\": {\"state\": \"high-before\"}, \"target_version\": 0, \"owner_effect_id\": \"eBeforeHigh\", \"owner_effect_version\": 1}}",
+              "seq": "2",
+              "settlement": null,
+              "status": "inverse_failed",
+              "target_keys": "[\"K02i-high\"]",
+              "xmax": "882",
+              "xmin": "879"
+            }
+          ],
+          "table": "inverse_ledger"
+        },
+        "inverse_probe_event": {
+          "digest": "19ade9c59b86bde0838517611c19d358887aa4e7cc576955e2a23774d8c1c5af",
+          "logical_digest": "dea21b8551686d0ca179f6a58d763d129a154755babfaa7c20cca14f138582ae",
+          "logical_rows": [
+            {
+              "episode_id": "E02i",
+              "event_kind": "owner_compare_after_lock",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02i-high\", \"owner_match\": true, \"actual_owner_effect_id\": \"eHigh\", \"expected_owner_effect_id\": \"eHigh\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02i-high\"], \"valid\": true, \"digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\", \"canonical_text\": \"[\\\"K02i-high\\\"]\"}, \"target_key_order\": [\"K02i-high\"], \"observed_domain_digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\"}",
+              "probe_id": "1",
+              "txid": "879"
+            },
+            {
+              "episode_id": "E02i",
+              "event_kind": "compensation_boundary_opened",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"target_key_order\": [\"K02i-high\"]}",
+              "probe_id": "2",
+              "txid": "879"
+            },
+            {
+              "episode_id": "E02i",
+              "event_kind": "compensation_boundary_rolled_back",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\"}",
+              "probe_id": "4",
+              "txid": "879"
+            },
+            {
+              "episode_id": "E02i",
+              "event_kind": "inverse_failed_committed",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+              "probe_id": "5",
+              "txid": "879"
+            }
+          ],
+          "row_count": 4,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "episode_id": "E02i",
+              "event_kind": "owner_compare_after_lock",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02i-high\", \"owner_match\": true, \"actual_owner_effect_id\": \"eHigh\", \"expected_owner_effect_id\": \"eHigh\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02i-high\"], \"valid\": true, \"digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\", \"canonical_text\": \"[\\\"K02i-high\\\"]\"}, \"target_key_order\": [\"K02i-high\"], \"observed_domain_digest\": \"93038b32016b8128b04b2bdcc07896c4f32805cc22e2b2a4f6072ef60840436e\"}",
+              "probe_id": "1",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            },
+            {
+              "ctid": "(0,2)",
+              "episode_id": "E02i",
+              "event_kind": "compensation_boundary_opened",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"target_key_order\": [\"K02i-high\"]}",
+              "probe_id": "2",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            },
+            {
+              "ctid": "(0,4)",
+              "episode_id": "E02i",
+              "event_kind": "compensation_boundary_rolled_back",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"error\": \"w5 scratch forced ordinary inverse error\", \"sqlstate\": \"P0001\"}",
+              "probe_id": "4",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            },
+            {
+              "ctid": "(0,5)",
+              "episode_id": "E02i",
+              "event_kind": "inverse_failed_committed",
+              "fiber_id": "F02i",
+              "inverse_seq": "2",
+              "payload": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+              "probe_id": "5",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            }
+          ],
+          "table": "inverse_probe_event"
+        },
+        "lifecycle_progress": {
+          "digest": "c0a3b0a38271be8ba69316ada4f95b1d64fec92e65c05015d1eae58602c86d5e",
+          "logical_digest": "26f26c1366b3989725b3fa8481eabaa698a79fcc3ae41d9a5490ad165fe5f412",
+          "logical_rows": [
+            {
+              "episode_id": "E02i",
+              "fiber_id": "F02i",
+              "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"ordinary_inverse_error\"}",
+              "progress_index": "1",
+              "receipt_id": "w5spike:retire:F02i:E02i:2",
+              "result": "no-advance",
+              "step_key": "inverse:F02i:E02i:2",
+              "tx_kind": "RetirementTx",
+              "txid": "879"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "episode_id": "E02i",
+              "fiber_id": "F02i",
+              "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 2, \"failure_kind\": \"ordinary_inverse_error\"}",
+              "progress_index": "1",
+              "receipt_id": "w5spike:retire:F02i:E02i:2",
+              "result": "no-advance",
+              "step_key": "inverse:F02i:E02i:2",
+              "tx_kind": "RetirementTx",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            }
+          ],
+          "table": "lifecycle_progress"
+        },
+        "receipt_journal": {
+          "digest": "907f89f8f1d3f4e177f66413a4e9f289d8a7867bf45fcb08d9f6ae7611eb8c9c",
+          "logical_digest": "a8b9ccb2cce92e0f824df6e75df831dd1eeea07a6ccaf7af2ba1ea466143264a",
+          "logical_rows": [
+            {
+              "diagnostic": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+              "episode_id": "E02i",
+              "fiber_id": "F02i",
+              "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+              "receipt_id": "w5spike:retire:F02i:E02i:2",
+              "receipt_kind": "retirement",
+              "step_key": "inverse:F02i:E02i:2",
+              "txid": "879"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "diagnostic": "{\"failure_kind\": \"ordinary_inverse_error\", \"boundary_opened\": true, \"boundary_rolled_back\": true}",
+              "episode_id": "E02i",
+              "fiber_id": "F02i",
+              "input_hash": "c5ff328e5ad0987e9c64643632e495370dab1b88f878bf0c6bad1d14c7bd3590",
+              "receipt_id": "w5spike:retire:F02i:E02i:2",
+              "receipt_kind": "retirement",
+              "step_key": "inverse:F02i:E02i:2",
+              "txid": "879",
+              "xmax": "0",
+              "xmin": "879"
+            }
+          ],
+          "table": "receipt_journal"
+        }
+      },
+      "caller_commit_ok": true,
+      "measured_zero_write": true,
+      "measurement_role": "seq-DESC positional suffix after inverse_failed",
+      "outcome": "BLOCKED_INVERSE_FAILED",
+      "positional_role": "position 2 in seq-DESC consumption order; lower seq is the suffix of the failed higher-seq inverse",
+      "receipt_observation": {
+        "independent_receipt_table_unchanged": true,
+        "result_failure_receipt": null,
+        "result_progress_receipt": null,
+        "result_receipt_id": null
+      },
+      "result": {
+        "blocking_positions": [
+          1
+        ],
+        "close_blocked": true,
+        "interpreter_invocation_delta": 0,
+        "lock_order": [
+          "authority:w5-spike-cordis",
+          "episode:F02i/E02i",
+          "inverse_ledger:1"
+        ],
+        "outcome": "BLOCKED_INVERSE_FAILED",
+        "seal_write": false,
+        "suffix_blocked": true
+      },
+      "table_comparison": {
+        "compensation_debt": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "compensation_intent": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "compensation_local_projection": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "compensation_peer_evidence": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "effect_target": {
+          "after_digest": "c9500734c896071f8df933451a855202ac0a24d9dfac695b761f98de5da872c1",
+          "after_logical_digest": "ba625bd716d489ba362c6f13d4c8aa030fad1d8cde1e20f0677e87e0d6063dd2",
+          "after_row_count": 2,
+          "before_digest": "c9500734c896071f8df933451a855202ac0a24d9dfac695b761f98de5da872c1",
+          "before_logical_digest": "ba625bd716d489ba362c6f13d4c8aa030fad1d8cde1e20f0677e87e0d6063dd2",
+          "before_row_count": 2,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "inverse_ledger": {
+          "after_digest": "301f766d1ffb8c4b320b8d491a6babf63b699a11c09e03fc824a8ab65ffd124d",
+          "after_logical_digest": "d78cb400bdd5d4dd1acde3c829f534c872c4263cae059c043652d83dc536bb6a",
+          "after_row_count": 2,
+          "before_digest": "4759ce7eb1c52b4ae24c26bb7a88a7e9382529e381b0e49b3396b6d5880f56d6",
+          "before_logical_digest": "d78cb400bdd5d4dd1acde3c829f534c872c4263cae059c043652d83dc536bb6a",
+          "before_row_count": 2,
+          "lock_only_system_column_delta": true,
+          "physical_unchanged": false,
+          "unchanged": true
+        },
+        "inverse_probe_event": {
+          "after_digest": "19ade9c59b86bde0838517611c19d358887aa4e7cc576955e2a23774d8c1c5af",
+          "after_logical_digest": "dea21b8551686d0ca179f6a58d763d129a154755babfaa7c20cca14f138582ae",
+          "after_row_count": 4,
+          "before_digest": "19ade9c59b86bde0838517611c19d358887aa4e7cc576955e2a23774d8c1c5af",
+          "before_logical_digest": "dea21b8551686d0ca179f6a58d763d129a154755babfaa7c20cca14f138582ae",
+          "before_row_count": 4,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "lifecycle_progress": {
+          "after_digest": "c0a3b0a38271be8ba69316ada4f95b1d64fec92e65c05015d1eae58602c86d5e",
+          "after_logical_digest": "26f26c1366b3989725b3fa8481eabaa698a79fcc3ae41d9a5490ad165fe5f412",
+          "after_row_count": 1,
+          "before_digest": "c0a3b0a38271be8ba69316ada4f95b1d64fec92e65c05015d1eae58602c86d5e",
+          "before_logical_digest": "26f26c1366b3989725b3fa8481eabaa698a79fcc3ae41d9a5490ad165fe5f412",
+          "before_row_count": 1,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "receipt_journal": {
+          "after_digest": "907f89f8f1d3f4e177f66413a4e9f289d8a7867bf45fcb08d9f6ae7611eb8c9c",
+          "after_logical_digest": "a8b9ccb2cce92e0f824df6e75df831dd1eeea07a6ccaf7af2ba1ea466143264a",
+          "after_row_count": 1,
+          "before_digest": "907f89f8f1d3f4e177f66413a4e9f289d8a7867bf45fcb08d9f6ae7611eb8c9c",
+          "before_logical_digest": "a8b9ccb2cce92e0f824df6e75df831dd1eeea07a6ccaf7af2ba1ea466143264a",
+          "before_row_count": 1,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        }
+      },
+      "transaction_status_after_commit": "PQTRANS_IDLE",
+      "zero_retry_measurement": {
+        "interpreter_invocations_after": "0",
+        "interpreter_invocations_before": "0",
+        "ledger_unchanged": true,
+        "lifecycle_progress_unchanged": true,
+        "probe_events_unchanged": true,
+        "projection_tables_unchanged": true,
+        "receipt_journal_unchanged": true,
+        "result_interpreter_invocation_delta": 0,
+        "target_unchanged": true
+      }
+    }
+  },
+  "iterations_observed": 1,
+  "lane": "A",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "complete Lane A runtime observation",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "receipt": null,
+    "scenario": "W5-02i-failed-resume-no-auto-retry",
+    "sql_result": "BLOCKED_INVERSE_FAILED"
+  },
+  "runner_origin": "v26.w5.lane_a.gate_runners",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": []
+}

@@ -1,0 +1,727 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-02g-consumed-retry-adopt 对应的命题与断言：adopt prior settlement；interpreter invocation delta 0；no duplicate effect/consumed/progress在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（after positive success retry same (fiber,episode,seq)+input_hash）、明确 fault/crash window（无显式 fault/crash window；普通事务或读面路径）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为已核对为空。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-02g-consumed-retry-adopt",
+  "evidence": {
+    "independent_zero_write": {
+      "after_state": {
+        "compensation_debt": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_debt"
+        },
+        "compensation_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_intent"
+        },
+        "compensation_local_projection": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_local_projection"
+        },
+        "compensation_peer_evidence": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_peer_evidence"
+        },
+        "effect_target": {
+          "digest": "4ac3b423213a442869db2374d9bb0d4c9baafee7dbeba7ae6d5d7fa73545d453",
+          "logical_digest": "1ec3ae200a9eba59fb8a9ad187198b1f61c49b6c95dcdc855a9fa5d82774866c",
+          "logical_rows": [
+            {
+              "owner_effect_id": "e",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"old\"}",
+              "target_key": "K02g",
+              "target_version": "1"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,2)",
+              "owner_effect_id": "e",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"old\"}",
+              "target_key": "K02g",
+              "target_version": "1",
+              "xmax": "877",
+              "xmin": "878"
+            }
+          ],
+          "table": "effect_target"
+        },
+        "inverse_ledger": {
+          "digest": "4264c7326df83cc1a651593ae5ade78db0639aebe11afa7cd9a0c82c1f648677",
+          "logical_digest": "8533c9ebd439bf77cef95552e8a9b4806c0b26846eb5a7e94d466af747bc2f54",
+          "logical_rows": [
+            {
+              "consumed_receipt_id": "w5spike:retire:F02g:E02g:1",
+              "descriptor_digest": "8b8590161f7a3aecdd68bbe98f700b9e7eaed2d74ffb58ffd7101a746d2fbb9d",
+              "diagnostic": "{}",
+              "effect_id": "e",
+              "effect_version": "1",
+              "episode_id": "E02g",
+              "failure_code": null,
+              "fiber_id": "F02g",
+              "input_hash": "a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7",
+              "interpreter_invocations": "1",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "e6513c4aa6c061df9072cc865bde5e2a63def22669776e86d6672d1988be6414",
+              "restore_state": "{\"K02g\": {\"payload\": {\"state\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"e\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": "{\"input_hash\": \"a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7\", \"receipt_id\": \"w5spike:retire:F02g:E02g:1\", \"target_after\": {\"K02g\": {\"state\": \"old\"}}, \"target_before\": {\"K02g\": {\"state\": \"new\"}}, \"inverse_identity\": {\"seq\": 1, \"fiber_id\": \"F02g\", \"episode_id\": \"E02g\"}, \"descriptor_digest\": \"8b8590161f7a3aecdd68bbe98f700b9e7eaed2d74ffb58ffd7101a746d2fbb9d\", \"compensation_writes\": 1, \"target_diff_whitelist\": [\"K02g\"]}",
+              "status": "consumed",
+              "target_keys": "[\"K02g\"]"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "consumed_receipt_id": "w5spike:retire:F02g:E02g:1",
+              "ctid": "(0,3)",
+              "descriptor_digest": "8b8590161f7a3aecdd68bbe98f700b9e7eaed2d74ffb58ffd7101a746d2fbb9d",
+              "diagnostic": "{}",
+              "effect_id": "e",
+              "effect_version": "1",
+              "episode_id": "E02g",
+              "failure_code": null,
+              "fiber_id": "F02g",
+              "input_hash": "a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7",
+              "interpreter_invocations": "1",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "e6513c4aa6c061df9072cc865bde5e2a63def22669776e86d6672d1988be6414",
+              "restore_state": "{\"K02g\": {\"payload\": {\"state\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"e\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": "{\"input_hash\": \"a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7\", \"receipt_id\": \"w5spike:retire:F02g:E02g:1\", \"target_after\": {\"K02g\": {\"state\": \"old\"}}, \"target_before\": {\"K02g\": {\"state\": \"new\"}}, \"inverse_identity\": {\"seq\": 1, \"fiber_id\": \"F02g\", \"episode_id\": \"E02g\"}, \"descriptor_digest\": \"8b8590161f7a3aecdd68bbe98f700b9e7eaed2d74ffb58ffd7101a746d2fbb9d\", \"compensation_writes\": 1, \"target_diff_whitelist\": [\"K02g\"]}",
+              "status": "consumed",
+              "target_keys": "[\"K02g\"]",
+              "xmax": "879",
+              "xmin": "877"
+            }
+          ],
+          "table": "inverse_ledger"
+        },
+        "inverse_probe_event": {
+          "digest": "0aabe2ea24d37194e2c603d632918e7d4d82cf817f786d44838189f0e4b5d123",
+          "logical_digest": "ff9dc8c96afcee9691574321d48002b2280c83a0edcf342a2bc5a18635716cab",
+          "logical_rows": [
+            {
+              "episode_id": "E02g",
+              "event_kind": "owner_compare_after_lock",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02g\", \"owner_match\": true, \"actual_owner_effect_id\": \"e\", \"expected_owner_effect_id\": \"e\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02g\"], \"valid\": true, \"digest\": \"e6513c4aa6c061df9072cc865bde5e2a63def22669776e86d6672d1988be6414\", \"canonical_text\": \"[\\\"K02g\\\"]\"}, \"target_key_order\": [\"K02g\"], \"observed_domain_digest\": \"e6513c4aa6c061df9072cc865bde5e2a63def22669776e86d6672d1988be6414\"}",
+              "probe_id": "1",
+              "txid": "877"
+            },
+            {
+              "episode_id": "E02g",
+              "event_kind": "compensation_boundary_opened",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"target_key_order\": [\"K02g\"]}",
+              "probe_id": "2",
+              "txid": "877"
+            },
+            {
+              "episode_id": "E02g",
+              "event_kind": "compensation_target_write",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"target_key\": \"K02g\", \"restore_piece\": {\"payload\": {\"state\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"e\", \"owner_effect_version\": 1}}",
+              "probe_id": "3",
+              "txid": "877"
+            },
+            {
+              "episode_id": "E02g",
+              "event_kind": "compensation_boundary_released",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"compensation_writes\": 1}",
+              "probe_id": "4",
+              "txid": "877"
+            },
+            {
+              "episode_id": "E02g",
+              "event_kind": "inverse_consumed",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"input_hash\": \"a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7\", \"receipt_id\": \"w5spike:retire:F02g:E02g:1\", \"target_after\": {\"K02g\": {\"state\": \"old\"}}, \"target_before\": {\"K02g\": {\"state\": \"new\"}}, \"inverse_identity\": {\"seq\": 1, \"fiber_id\": \"F02g\", \"episode_id\": \"E02g\"}, \"descriptor_digest\": \"8b8590161f7a3aecdd68bbe98f700b9e7eaed2d74ffb58ffd7101a746d2fbb9d\", \"compensation_writes\": 1, \"target_diff_whitelist\": [\"K02g\"]}",
+              "probe_id": "5",
+              "txid": "877"
+            }
+          ],
+          "row_count": 5,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "episode_id": "E02g",
+              "event_kind": "owner_compare_after_lock",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02g\", \"owner_match\": true, \"actual_owner_effect_id\": \"e\", \"expected_owner_effect_id\": \"e\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02g\"], \"valid\": true, \"digest\": \"e6513c4aa6c061df9072cc865bde5e2a63def22669776e86d6672d1988be6414\", \"canonical_text\": \"[\\\"K02g\\\"]\"}, \"target_key_order\": [\"K02g\"], \"observed_domain_digest\": \"e6513c4aa6c061df9072cc865bde5e2a63def22669776e86d6672d1988be6414\"}",
+              "probe_id": "1",
+              "txid": "877",
+              "xmax": "0",
+              "xmin": "877"
+            },
+            {
+              "ctid": "(0,2)",
+              "episode_id": "E02g",
+              "event_kind": "compensation_boundary_opened",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"target_key_order\": [\"K02g\"]}",
+              "probe_id": "2",
+              "txid": "877",
+              "xmax": "0",
+              "xmin": "877"
+            },
+            {
+              "ctid": "(0,3)",
+              "episode_id": "E02g",
+              "event_kind": "compensation_target_write",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"target_key\": \"K02g\", \"restore_piece\": {\"payload\": {\"state\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"e\", \"owner_effect_version\": 1}}",
+              "probe_id": "3",
+              "txid": "877",
+              "xmax": "0",
+              "xmin": "878"
+            },
+            {
+              "ctid": "(0,4)",
+              "episode_id": "E02g",
+              "event_kind": "compensation_boundary_released",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"compensation_writes\": 1}",
+              "probe_id": "4",
+              "txid": "877",
+              "xmax": "0",
+              "xmin": "877"
+            },
+            {
+              "ctid": "(0,5)",
+              "episode_id": "E02g",
+              "event_kind": "inverse_consumed",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"input_hash\": \"a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7\", \"receipt_id\": \"w5spike:retire:F02g:E02g:1\", \"target_after\": {\"K02g\": {\"state\": \"old\"}}, \"target_before\": {\"K02g\": {\"state\": \"new\"}}, \"inverse_identity\": {\"seq\": 1, \"fiber_id\": \"F02g\", \"episode_id\": \"E02g\"}, \"descriptor_digest\": \"8b8590161f7a3aecdd68bbe98f700b9e7eaed2d74ffb58ffd7101a746d2fbb9d\", \"compensation_writes\": 1, \"target_diff_whitelist\": [\"K02g\"]}",
+              "probe_id": "5",
+              "txid": "877",
+              "xmax": "0",
+              "xmin": "877"
+            }
+          ],
+          "table": "inverse_probe_event"
+        },
+        "lifecycle_progress": {
+          "digest": "2a7f51a1b66b437d0ff0abe747e8c5b660cf011a1391c46a332d81ce4cd6e841",
+          "logical_digest": "4f84f0e237912bb6208c9815e18695399187c9af34502c06487e5c8da620b34c",
+          "logical_rows": [
+            {
+              "episode_id": "E02g",
+              "fiber_id": "F02g",
+              "observed_fact": "{\"progress\": \"advance\", \"inverse_seq\": 1, \"last_consumed_seq\": 1}",
+              "progress_index": "1",
+              "receipt_id": "w5spike:retire:F02g:E02g:1",
+              "result": "advance",
+              "step_key": "inverse:F02g:E02g:1",
+              "tx_kind": "RetirementTx",
+              "txid": "877"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "episode_id": "E02g",
+              "fiber_id": "F02g",
+              "observed_fact": "{\"progress\": \"advance\", \"inverse_seq\": 1, \"last_consumed_seq\": 1}",
+              "progress_index": "1",
+              "receipt_id": "w5spike:retire:F02g:E02g:1",
+              "result": "advance",
+              "step_key": "inverse:F02g:E02g:1",
+              "tx_kind": "RetirementTx",
+              "txid": "877",
+              "xmax": "0",
+              "xmin": "877"
+            }
+          ],
+          "table": "lifecycle_progress"
+        },
+        "receipt_journal": {
+          "digest": "0d418fde1ca93909b565e8b1dd0332fc9e2a9bffd846111f66a22d62057194df",
+          "logical_digest": "31bf22a146b423dfeea5f37e8fa1628013be6753476dc8f767a8b50b8680152b",
+          "logical_rows": [
+            {
+              "diagnostic": "{\"result\": \"consumed\", \"target_diff_whitelist\": [\"K02g\"]}",
+              "episode_id": "E02g",
+              "fiber_id": "F02g",
+              "input_hash": "a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7",
+              "receipt_id": "w5spike:retire:F02g:E02g:1",
+              "receipt_kind": "retirement",
+              "step_key": "inverse:F02g:E02g:1",
+              "txid": "877"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "diagnostic": "{\"result\": \"consumed\", \"target_diff_whitelist\": [\"K02g\"]}",
+              "episode_id": "E02g",
+              "fiber_id": "F02g",
+              "input_hash": "a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7",
+              "receipt_id": "w5spike:retire:F02g:E02g:1",
+              "receipt_kind": "retirement",
+              "step_key": "inverse:F02g:E02g:1",
+              "txid": "877",
+              "xmax": "0",
+              "xmin": "877"
+            }
+          ],
+          "table": "receipt_journal"
+        }
+      },
+      "all_tables_unchanged": true,
+      "before_state": {
+        "compensation_debt": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_debt"
+        },
+        "compensation_intent": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_intent"
+        },
+        "compensation_local_projection": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_local_projection"
+        },
+        "compensation_peer_evidence": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "compensation_peer_evidence"
+        },
+        "effect_target": {
+          "digest": "4ac3b423213a442869db2374d9bb0d4c9baafee7dbeba7ae6d5d7fa73545d453",
+          "logical_digest": "1ec3ae200a9eba59fb8a9ad187198b1f61c49b6c95dcdc855a9fa5d82774866c",
+          "logical_rows": [
+            {
+              "owner_effect_id": "e",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"old\"}",
+              "target_key": "K02g",
+              "target_version": "1"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,2)",
+              "owner_effect_id": "e",
+              "owner_effect_version": "1",
+              "payload_state": "{\"state\": \"old\"}",
+              "target_key": "K02g",
+              "target_version": "1",
+              "xmax": "877",
+              "xmin": "878"
+            }
+          ],
+          "table": "effect_target"
+        },
+        "inverse_ledger": {
+          "digest": "2d1904b74a69f717c3cf86e11d17c94451fa9da9d8c38ee82d7554fbb5a073ff",
+          "logical_digest": "8533c9ebd439bf77cef95552e8a9b4806c0b26846eb5a7e94d466af747bc2f54",
+          "logical_rows": [
+            {
+              "consumed_receipt_id": "w5spike:retire:F02g:E02g:1",
+              "descriptor_digest": "8b8590161f7a3aecdd68bbe98f700b9e7eaed2d74ffb58ffd7101a746d2fbb9d",
+              "diagnostic": "{}",
+              "effect_id": "e",
+              "effect_version": "1",
+              "episode_id": "E02g",
+              "failure_code": null,
+              "fiber_id": "F02g",
+              "input_hash": "a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7",
+              "interpreter_invocations": "1",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "e6513c4aa6c061df9072cc865bde5e2a63def22669776e86d6672d1988be6414",
+              "restore_state": "{\"K02g\": {\"payload\": {\"state\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"e\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": "{\"input_hash\": \"a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7\", \"receipt_id\": \"w5spike:retire:F02g:E02g:1\", \"target_after\": {\"K02g\": {\"state\": \"old\"}}, \"target_before\": {\"K02g\": {\"state\": \"new\"}}, \"inverse_identity\": {\"seq\": 1, \"fiber_id\": \"F02g\", \"episode_id\": \"E02g\"}, \"descriptor_digest\": \"8b8590161f7a3aecdd68bbe98f700b9e7eaed2d74ffb58ffd7101a746d2fbb9d\", \"compensation_writes\": 1, \"target_diff_whitelist\": [\"K02g\"]}",
+              "status": "consumed",
+              "target_keys": "[\"K02g\"]"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "consumed_receipt_id": "w5spike:retire:F02g:E02g:1",
+              "ctid": "(0,3)",
+              "descriptor_digest": "8b8590161f7a3aecdd68bbe98f700b9e7eaed2d74ffb58ffd7101a746d2fbb9d",
+              "diagnostic": "{}",
+              "effect_id": "e",
+              "effect_version": "1",
+              "episode_id": "E02g",
+              "failure_code": null,
+              "fiber_id": "F02g",
+              "input_hash": "a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7",
+              "interpreter_invocations": "1",
+              "inverse_kind": "pg_native_restore",
+              "observed_domain_digest": "e6513c4aa6c061df9072cc865bde5e2a63def22669776e86d6672d1988be6414",
+              "restore_state": "{\"K02g\": {\"payload\": {\"state\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"e\", \"owner_effect_version\": 1}}",
+              "seq": "1",
+              "settlement": "{\"input_hash\": \"a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7\", \"receipt_id\": \"w5spike:retire:F02g:E02g:1\", \"target_after\": {\"K02g\": {\"state\": \"old\"}}, \"target_before\": {\"K02g\": {\"state\": \"new\"}}, \"inverse_identity\": {\"seq\": 1, \"fiber_id\": \"F02g\", \"episode_id\": \"E02g\"}, \"descriptor_digest\": \"8b8590161f7a3aecdd68bbe98f700b9e7eaed2d74ffb58ffd7101a746d2fbb9d\", \"compensation_writes\": 1, \"target_diff_whitelist\": [\"K02g\"]}",
+              "status": "consumed",
+              "target_keys": "[\"K02g\"]",
+              "xmax": "877",
+              "xmin": "877"
+            }
+          ],
+          "table": "inverse_ledger"
+        },
+        "inverse_probe_event": {
+          "digest": "0aabe2ea24d37194e2c603d632918e7d4d82cf817f786d44838189f0e4b5d123",
+          "logical_digest": "ff9dc8c96afcee9691574321d48002b2280c83a0edcf342a2bc5a18635716cab",
+          "logical_rows": [
+            {
+              "episode_id": "E02g",
+              "event_kind": "owner_compare_after_lock",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02g\", \"owner_match\": true, \"actual_owner_effect_id\": \"e\", \"expected_owner_effect_id\": \"e\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02g\"], \"valid\": true, \"digest\": \"e6513c4aa6c061df9072cc865bde5e2a63def22669776e86d6672d1988be6414\", \"canonical_text\": \"[\\\"K02g\\\"]\"}, \"target_key_order\": [\"K02g\"], \"observed_domain_digest\": \"e6513c4aa6c061df9072cc865bde5e2a63def22669776e86d6672d1988be6414\"}",
+              "probe_id": "1",
+              "txid": "877"
+            },
+            {
+              "episode_id": "E02g",
+              "event_kind": "compensation_boundary_opened",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"target_key_order\": [\"K02g\"]}",
+              "probe_id": "2",
+              "txid": "877"
+            },
+            {
+              "episode_id": "E02g",
+              "event_kind": "compensation_target_write",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"target_key\": \"K02g\", \"restore_piece\": {\"payload\": {\"state\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"e\", \"owner_effect_version\": 1}}",
+              "probe_id": "3",
+              "txid": "877"
+            },
+            {
+              "episode_id": "E02g",
+              "event_kind": "compensation_boundary_released",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"compensation_writes\": 1}",
+              "probe_id": "4",
+              "txid": "877"
+            },
+            {
+              "episode_id": "E02g",
+              "event_kind": "inverse_consumed",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"input_hash\": \"a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7\", \"receipt_id\": \"w5spike:retire:F02g:E02g:1\", \"target_after\": {\"K02g\": {\"state\": \"old\"}}, \"target_before\": {\"K02g\": {\"state\": \"new\"}}, \"inverse_identity\": {\"seq\": 1, \"fiber_id\": \"F02g\", \"episode_id\": \"E02g\"}, \"descriptor_digest\": \"8b8590161f7a3aecdd68bbe98f700b9e7eaed2d74ffb58ffd7101a746d2fbb9d\", \"compensation_writes\": 1, \"target_diff_whitelist\": [\"K02g\"]}",
+              "probe_id": "5",
+              "txid": "877"
+            }
+          ],
+          "row_count": 5,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "episode_id": "E02g",
+              "event_kind": "owner_compare_after_lock",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"failure_kind\": null, \"ownership_ok\": true, \"per_key_compare\": [{\"found\": true, \"target_key\": \"K02g\", \"owner_match\": true, \"actual_owner_effect_id\": \"e\", \"expected_owner_effect_id\": \"e\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"K02g\"], \"valid\": true, \"digest\": \"e6513c4aa6c061df9072cc865bde5e2a63def22669776e86d6672d1988be6414\", \"canonical_text\": \"[\\\"K02g\\\"]\"}, \"target_key_order\": [\"K02g\"], \"observed_domain_digest\": \"e6513c4aa6c061df9072cc865bde5e2a63def22669776e86d6672d1988be6414\"}",
+              "probe_id": "1",
+              "txid": "877",
+              "xmax": "0",
+              "xmin": "877"
+            },
+            {
+              "ctid": "(0,2)",
+              "episode_id": "E02g",
+              "event_kind": "compensation_boundary_opened",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"target_key_order\": [\"K02g\"]}",
+              "probe_id": "2",
+              "txid": "877",
+              "xmax": "0",
+              "xmin": "877"
+            },
+            {
+              "ctid": "(0,3)",
+              "episode_id": "E02g",
+              "event_kind": "compensation_target_write",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"target_key\": \"K02g\", \"restore_piece\": {\"payload\": {\"state\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"e\", \"owner_effect_version\": 1}}",
+              "probe_id": "3",
+              "txid": "877",
+              "xmax": "0",
+              "xmin": "878"
+            },
+            {
+              "ctid": "(0,4)",
+              "episode_id": "E02g",
+              "event_kind": "compensation_boundary_released",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"compensation_writes\": 1}",
+              "probe_id": "4",
+              "txid": "877",
+              "xmax": "0",
+              "xmin": "877"
+            },
+            {
+              "ctid": "(0,5)",
+              "episode_id": "E02g",
+              "event_kind": "inverse_consumed",
+              "fiber_id": "F02g",
+              "inverse_seq": "1",
+              "payload": "{\"input_hash\": \"a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7\", \"receipt_id\": \"w5spike:retire:F02g:E02g:1\", \"target_after\": {\"K02g\": {\"state\": \"old\"}}, \"target_before\": {\"K02g\": {\"state\": \"new\"}}, \"inverse_identity\": {\"seq\": 1, \"fiber_id\": \"F02g\", \"episode_id\": \"E02g\"}, \"descriptor_digest\": \"8b8590161f7a3aecdd68bbe98f700b9e7eaed2d74ffb58ffd7101a746d2fbb9d\", \"compensation_writes\": 1, \"target_diff_whitelist\": [\"K02g\"]}",
+              "probe_id": "5",
+              "txid": "877",
+              "xmax": "0",
+              "xmin": "877"
+            }
+          ],
+          "table": "inverse_probe_event"
+        },
+        "lifecycle_progress": {
+          "digest": "2a7f51a1b66b437d0ff0abe747e8c5b660cf011a1391c46a332d81ce4cd6e841",
+          "logical_digest": "4f84f0e237912bb6208c9815e18695399187c9af34502c06487e5c8da620b34c",
+          "logical_rows": [
+            {
+              "episode_id": "E02g",
+              "fiber_id": "F02g",
+              "observed_fact": "{\"progress\": \"advance\", \"inverse_seq\": 1, \"last_consumed_seq\": 1}",
+              "progress_index": "1",
+              "receipt_id": "w5spike:retire:F02g:E02g:1",
+              "result": "advance",
+              "step_key": "inverse:F02g:E02g:1",
+              "tx_kind": "RetirementTx",
+              "txid": "877"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "episode_id": "E02g",
+              "fiber_id": "F02g",
+              "observed_fact": "{\"progress\": \"advance\", \"inverse_seq\": 1, \"last_consumed_seq\": 1}",
+              "progress_index": "1",
+              "receipt_id": "w5spike:retire:F02g:E02g:1",
+              "result": "advance",
+              "step_key": "inverse:F02g:E02g:1",
+              "tx_kind": "RetirementTx",
+              "txid": "877",
+              "xmax": "0",
+              "xmin": "877"
+            }
+          ],
+          "table": "lifecycle_progress"
+        },
+        "receipt_journal": {
+          "digest": "0d418fde1ca93909b565e8b1dd0332fc9e2a9bffd846111f66a22d62057194df",
+          "logical_digest": "31bf22a146b423dfeea5f37e8fa1628013be6753476dc8f767a8b50b8680152b",
+          "logical_rows": [
+            {
+              "diagnostic": "{\"result\": \"consumed\", \"target_diff_whitelist\": [\"K02g\"]}",
+              "episode_id": "E02g",
+              "fiber_id": "F02g",
+              "input_hash": "a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7",
+              "receipt_id": "w5spike:retire:F02g:E02g:1",
+              "receipt_kind": "retirement",
+              "step_key": "inverse:F02g:E02g:1",
+              "txid": "877"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,1)",
+              "diagnostic": "{\"result\": \"consumed\", \"target_diff_whitelist\": [\"K02g\"]}",
+              "episode_id": "E02g",
+              "fiber_id": "F02g",
+              "input_hash": "a4d41831cdf7208954507ee3a0099071c3ee654639c50d2ecdb17ae15c7b8fd7",
+              "receipt_id": "w5spike:retire:F02g:E02g:1",
+              "receipt_kind": "retirement",
+              "step_key": "inverse:F02g:E02g:1",
+              "txid": "877",
+              "xmax": "0",
+              "xmin": "877"
+            }
+          ],
+          "table": "receipt_journal"
+        }
+      },
+      "table_comparison": {
+        "compensation_debt": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "compensation_intent": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "compensation_local_projection": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "compensation_peer_evidence": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "effect_target": {
+          "after_digest": "4ac3b423213a442869db2374d9bb0d4c9baafee7dbeba7ae6d5d7fa73545d453",
+          "after_logical_digest": "1ec3ae200a9eba59fb8a9ad187198b1f61c49b6c95dcdc855a9fa5d82774866c",
+          "after_row_count": 1,
+          "before_digest": "4ac3b423213a442869db2374d9bb0d4c9baafee7dbeba7ae6d5d7fa73545d453",
+          "before_logical_digest": "1ec3ae200a9eba59fb8a9ad187198b1f61c49b6c95dcdc855a9fa5d82774866c",
+          "before_row_count": 1,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "inverse_ledger": {
+          "after_digest": "4264c7326df83cc1a651593ae5ade78db0639aebe11afa7cd9a0c82c1f648677",
+          "after_logical_digest": "8533c9ebd439bf77cef95552e8a9b4806c0b26846eb5a7e94d466af747bc2f54",
+          "after_row_count": 1,
+          "before_digest": "2d1904b74a69f717c3cf86e11d17c94451fa9da9d8c38ee82d7554fbb5a073ff",
+          "before_logical_digest": "8533c9ebd439bf77cef95552e8a9b4806c0b26846eb5a7e94d466af747bc2f54",
+          "before_row_count": 1,
+          "lock_only_system_column_delta": true,
+          "physical_unchanged": false,
+          "unchanged": true
+        },
+        "inverse_probe_event": {
+          "after_digest": "0aabe2ea24d37194e2c603d632918e7d4d82cf817f786d44838189f0e4b5d123",
+          "after_logical_digest": "ff9dc8c96afcee9691574321d48002b2280c83a0edcf342a2bc5a18635716cab",
+          "after_row_count": 5,
+          "before_digest": "0aabe2ea24d37194e2c603d632918e7d4d82cf817f786d44838189f0e4b5d123",
+          "before_logical_digest": "ff9dc8c96afcee9691574321d48002b2280c83a0edcf342a2bc5a18635716cab",
+          "before_row_count": 5,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "lifecycle_progress": {
+          "after_digest": "2a7f51a1b66b437d0ff0abe747e8c5b660cf011a1391c46a332d81ce4cd6e841",
+          "after_logical_digest": "4f84f0e237912bb6208c9815e18695399187c9af34502c06487e5c8da620b34c",
+          "after_row_count": 1,
+          "before_digest": "2a7f51a1b66b437d0ff0abe747e8c5b660cf011a1391c46a332d81ce4cd6e841",
+          "before_logical_digest": "4f84f0e237912bb6208c9815e18695399187c9af34502c06487e5c8da620b34c",
+          "before_row_count": 1,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "receipt_journal": {
+          "after_digest": "0d418fde1ca93909b565e8b1dd0332fc9e2a9bffd846111f66a22d62057194df",
+          "after_logical_digest": "31bf22a146b423dfeea5f37e8fa1628013be6753476dc8f767a8b50b8680152b",
+          "after_row_count": 1,
+          "before_digest": "0d418fde1ca93909b565e8b1dd0332fc9e2a9bffd846111f66a22d62057194df",
+          "before_logical_digest": "31bf22a146b423dfeea5f37e8fa1628013be6753476dc8f767a8b50b8680152b",
+          "before_row_count": 1,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        }
+      }
+    },
+    "interpreter_invocation_delta": 0,
+    "retry_count": 1,
+    "write_delta": {
+      "new_consumed_rows": 0,
+      "new_progress_rows": 0,
+      "target_writes": 0
+    }
+  },
+  "iterations_observed": 1,
+  "lane": "A",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "complete Lane A runtime observation",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "receipt": null,
+    "scenario": "W5-02g-consumed-retry-adopt",
+    "sql_result": "ADOPT_PRIOR_SETTLEMENT"
+  },
+  "runner_origin": "v26.w5.lane_a.gate_runners",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": []
+}

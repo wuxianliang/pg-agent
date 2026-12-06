@@ -1,0 +1,1319 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-CS-10-pre-dispatch-crash-same-attempt 对应的命题与断言：no send occurred；resume revalidates and continues the same control attempt；if revalidation fails it blocks without deleting history/creating a new attempt在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（crash after PLANNED/CLAIMED but before DISPATCHED commit）、明确 fault/crash window（PLANNED/CLAIMED 后、DISPATCHED commit 前 crash window）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为不覆盖真实外部 executor/peer conditional execution、网络 provider、真实 crash/kill 或 production lifecycle；fake executor 是 deterministic in-process spike evidence。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-CS-10-pre-dispatch-crash-same-attempt",
+  "evidence": {
+    "after_resume_auditor_snapshot": {
+      "auditor_independent": true,
+      "identity": "F-w5b-cs10-pre-crash/epX-w5b-cs10-pre-crash/1",
+      "row_digests": {
+        "compensation_control_event": "a03f92804a120eea18112bc1e69632e92c58b7cb8d580e03b112f306f809dbe4",
+        "compensation_debt": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "compensation_intent": "346a8a3d6ccf58e4c2ea475cc90254050c1a32694ab2bb41c55b839ddf7098b2",
+        "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "compensation_peer_evidence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "effect_target": "8c95bfc3b8e8bb6a436ca49f8bad695e3e4028e9db3a6a204d0c5d6c41443932",
+        "inverse_ledger": "f4cc274df877bf0285a1ec343376daaec700f782683454ebc25f00f20807eebf",
+        "lifecycle_progress": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "receipt_journal": "3acac9f1187e243e52ab0a515d83aaef4ad222b135288021727704202430ae4d"
+      },
+      "snapshot_digest": "a01737bbeafe7b4d4113676506c51ded0e120ed3f9814daa1a9164311dc93818",
+      "tables": {
+        "compensation_control_event": [
+          {
+            "control_event_id": "1",
+            "event_kind": "intent_planned",
+            "payload": "{\"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\", \"execution_identity\": {\"input_hash\": \"83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs10-pre-crash\"}, \"ownership_snapshot\": [{\"found\": true, \"target_key\": \"K/w5b/cs10-pre-crash\", \"target_version\": 1, \"owner_effect_id\": \"eX-w5b-cs10-pre-crash\", \"owner_effect_version\": 1}]}",
+            "txid": "877"
+          },
+          {
+            "control_event_id": "2",
+            "event_kind": "control_claimed",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"\", \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\"}",
+            "txid": "878"
+          },
+          {
+            "control_event_id": "3",
+            "event_kind": "control_dispatched",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de\", \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\"}",
+            "txid": "879"
+          }
+        ],
+        "compensation_debt": [],
+        "compensation_intent": [
+          {
+            "attempt": "1",
+            "compensation_status": "dispatched",
+            "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+            "episode_id": "epX-w5b-cs10-pre-crash",
+            "evidence_ref": "w5spike:compensation-intent:F-w5b-cs10-pre-crash:epX-w5b-cs10-pre-crash:1:exec-w5b-cs10-pre-crash:1:dispatched",
+            "execution_id": "exec-w5b-cs10-pre-crash",
+            "external_condition_id": "cond-w5b-cs10-pre-crash",
+            "fencing_token": "1",
+            "fiber_id": "F-w5b-cs10-pre-crash",
+            "idempotency_key": "idem-w5b-cs10-pre-crash",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "inverse_seq": "1",
+            "outbound_digest": "0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de",
+            "row_xmin": "879"
+          }
+        ],
+        "compensation_local_projection": [],
+        "compensation_peer_evidence": [],
+        "effect_target": [
+          {
+            "owner_effect_id": "eX-w5b-cs10-pre-crash",
+            "owner_effect_version": "1",
+            "payload_state": "{\"stem\": \"cs10-pre-crash\", \"state\": \"current\"}",
+            "row_xmin": "875",
+            "target_key": "K/w5b/cs10-pre-crash",
+            "target_version": "1"
+          }
+        ],
+        "inverse_ledger": [
+          {
+            "consumed_receipt_id": null,
+            "descriptor_digest": "ef4249be5fa783336e1481ddfed78f02d6aa0c185834d8323a8ba041cde6c2d5",
+            "diagnostic": "{}",
+            "effect_id": "eX-w5b-cs10-pre-crash",
+            "effect_version": "1",
+            "episode_id": "epX-w5b-cs10-pre-crash",
+            "failure_code": null,
+            "fiber_id": "F-w5b-cs10-pre-crash",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "interpreter_invocations": "0",
+            "inverse_kind": "external_fake",
+            "observed_domain_digest": "30917f2efe4771e4b0e9547e3fcb93c37df40a81ac8babd6fa6b8750e9156bb2",
+            "row_xmin": "876",
+            "seq": "1",
+            "settlement": null,
+            "status": "pending",
+            "target_keys": "[\"K/w5b/cs10-pre-crash\"]"
+          }
+        ],
+        "lifecycle_progress": [],
+        "receipt_journal": [
+          {
+            "diagnostic": "{\"transition\": \"claim\", \"no_external_io\": true, \"outbound_digest\": \"\"}",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "receipt_id": "w5spike:control:claim:exec-w5b-cs10-pre-crash:1:878",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:1",
+            "txid": "878"
+          },
+          {
+            "diagnostic": "{\"transition\": \"dispatch\", \"no_external_io\": true, \"outbound_digest\": \"0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de\"}",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "receipt_id": "w5spike:control:dispatch:exec-w5b-cs10-pre-crash:1:879",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:1",
+            "txid": "879"
+          }
+        ]
+      }
+    },
+    "attempt_count": {
+      "positive": 1,
+      "revalidation_failure": 1
+    },
+    "before_crash_auditor_snapshot": {
+      "auditor_independent": true,
+      "identity": "F-w5b-cs10-pre-crash/epX-w5b-cs10-pre-crash/1",
+      "row_digests": {
+        "compensation_control_event": "a44a374ee6cc648a210e3eaa907bf5d49e2e9a77177fdcb82c9d63fa1a60f717",
+        "compensation_debt": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "compensation_intent": "be7e18f1317e345453c068ac1875de917201d13bbfb172b8f5cc9e54996d228f",
+        "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "compensation_peer_evidence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "effect_target": "8c95bfc3b8e8bb6a436ca49f8bad695e3e4028e9db3a6a204d0c5d6c41443932",
+        "inverse_ledger": "f4cc274df877bf0285a1ec343376daaec700f782683454ebc25f00f20807eebf",
+        "lifecycle_progress": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "receipt_journal": "afa0b64e5feb9f284796540a4027d5ea16ee37ec872b3cca1d9c59f28289baea"
+      },
+      "snapshot_digest": "6510403807e079025203a53725c4fd5a4faba2977edac9da44b24eb5af1201fd",
+      "tables": {
+        "compensation_control_event": [
+          {
+            "control_event_id": "1",
+            "event_kind": "intent_planned",
+            "payload": "{\"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\", \"execution_identity\": {\"input_hash\": \"83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs10-pre-crash\"}, \"ownership_snapshot\": [{\"found\": true, \"target_key\": \"K/w5b/cs10-pre-crash\", \"target_version\": 1, \"owner_effect_id\": \"eX-w5b-cs10-pre-crash\", \"owner_effect_version\": 1}]}",
+            "txid": "877"
+          },
+          {
+            "control_event_id": "2",
+            "event_kind": "control_claimed",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"\", \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\"}",
+            "txid": "878"
+          }
+        ],
+        "compensation_debt": [],
+        "compensation_intent": [
+          {
+            "attempt": "1",
+            "compensation_status": "claimed",
+            "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+            "episode_id": "epX-w5b-cs10-pre-crash",
+            "evidence_ref": "w5spike:compensation-intent:F-w5b-cs10-pre-crash:epX-w5b-cs10-pre-crash:1:exec-w5b-cs10-pre-crash:1",
+            "execution_id": "exec-w5b-cs10-pre-crash",
+            "external_condition_id": "cond-w5b-cs10-pre-crash",
+            "fencing_token": "1",
+            "fiber_id": "F-w5b-cs10-pre-crash",
+            "idempotency_key": "idem-w5b-cs10-pre-crash",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "inverse_seq": "1",
+            "outbound_digest": "",
+            "row_xmin": "878"
+          }
+        ],
+        "compensation_local_projection": [],
+        "compensation_peer_evidence": [],
+        "effect_target": [
+          {
+            "owner_effect_id": "eX-w5b-cs10-pre-crash",
+            "owner_effect_version": "1",
+            "payload_state": "{\"stem\": \"cs10-pre-crash\", \"state\": \"current\"}",
+            "row_xmin": "875",
+            "target_key": "K/w5b/cs10-pre-crash",
+            "target_version": "1"
+          }
+        ],
+        "inverse_ledger": [
+          {
+            "consumed_receipt_id": null,
+            "descriptor_digest": "ef4249be5fa783336e1481ddfed78f02d6aa0c185834d8323a8ba041cde6c2d5",
+            "diagnostic": "{}",
+            "effect_id": "eX-w5b-cs10-pre-crash",
+            "effect_version": "1",
+            "episode_id": "epX-w5b-cs10-pre-crash",
+            "failure_code": null,
+            "fiber_id": "F-w5b-cs10-pre-crash",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "interpreter_invocations": "0",
+            "inverse_kind": "external_fake",
+            "observed_domain_digest": "30917f2efe4771e4b0e9547e3fcb93c37df40a81ac8babd6fa6b8750e9156bb2",
+            "row_xmin": "876",
+            "seq": "1",
+            "settlement": null,
+            "status": "pending",
+            "target_keys": "[\"K/w5b/cs10-pre-crash\"]"
+          }
+        ],
+        "lifecycle_progress": [],
+        "receipt_journal": [
+          {
+            "diagnostic": "{\"transition\": \"claim\", \"no_external_io\": true, \"outbound_digest\": \"\"}",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "receipt_id": "w5spike:control:claim:exec-w5b-cs10-pre-crash:1:878",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:1",
+            "txid": "878"
+          }
+        ]
+      }
+    },
+    "claim_tx": {
+      "commit_error": "",
+      "commit_ok": true,
+      "query_error": null,
+      "result": {
+        "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+        "control_receipt": "w5spike:control:claim:exec-w5b-cs10-pre-crash:1:878",
+        "control_tx_boundaries": {
+          "dispatch_committed_before_fake_invocation": false,
+          "external_io_inside_tx": false,
+          "independent_short_control_tx": true
+        },
+        "execution_identity": {
+          "attempt": 1,
+          "execution_id": "exec-w5b-cs10-pre-crash",
+          "fencing_token": 1,
+          "idempotency_key": "idem-w5b-cs10-pre-crash",
+          "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+          "inverse_identity": {
+            "episode_id": "epX-w5b-cs10-pre-crash",
+            "fiber_id": "F-w5b-cs10-pre-crash",
+            "seq": 1
+          }
+        },
+        "intent_status": "claimed",
+        "lock_order": [
+          "authority:w5-spike-cordis",
+          "episode:F-w5b-cs10-pre-crash/epX-w5b-cs10-pre-crash",
+          "inverse_ledger:1",
+          "compensation_intent:exec-w5b-cs10-pre-crash:1",
+          "effect_target:K/w5b/cs10-pre-crash"
+        ],
+        "new_dispatch_count": 0,
+        "outbound_digest": "",
+        "outcome": "INTENT_CLAIMED",
+        "ownership": {
+          "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+          "external_condition_id": "cond-w5b-cs10-pre-crash",
+          "failure_kind": null,
+          "lock_order": [
+            "effect_target:K/w5b/cs10-pre-crash"
+          ],
+          "ownership_ok": true,
+          "ownership_snapshot": [
+            {
+              "found": true,
+              "owner_effect_id": "eX-w5b-cs10-pre-crash",
+              "owner_effect_version": 1,
+              "target_key": "K/w5b/cs10-pre-crash",
+              "target_version": 1
+            }
+          ],
+          "per_key_compare": [
+            {
+              "actual_owner_effect_id": "eX-w5b-cs10-pre-crash",
+              "actual_owner_effect_version": 1,
+              "expected_owner_effect_id": "eX-w5b-cs10-pre-crash",
+              "expected_owner_effect_version": 1,
+              "found": true,
+              "owner_match": true,
+              "target_key": "K/w5b/cs10-pre-crash"
+            }
+          ],
+          "target_digest": "1161f76289d2ed2ea328df89f507707b61dfba6852ca63155c72a2cf269bc943",
+          "target_key_order": [
+            "K/w5b/cs10-pre-crash"
+          ]
+        },
+        "transition_count": 1,
+        "transition_count_delta": 1
+      }
+    },
+    "contract_checks": [
+      {
+        "attempts": 1,
+        "crash_delta": {
+          "effect_log_delta": 0,
+          "invocation_index_delta": 0,
+          "send_counter_delta": 0
+        },
+        "crash_window_control_delta": {
+          "compensation_intent_digest_equal": true,
+          "control_event_digest_equal": true,
+          "dispatched_event_count_after": 0,
+          "dispatched_event_count_before": 0,
+          "new_dispatched_event_count": 0,
+          "new_intent_row_count": 0
+        },
+        "id": "pre_dispatch_crash_had_zero_sql_dispatch_then_same_attempt_resumed",
+        "ok": true,
+        "proof": {
+          "attempt": 1,
+          "compensation_status": "dispatched",
+          "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+          "episode_id": "epX-w5b-cs10-pre-crash",
+          "evidence_origin": "runtime_committed_control_boundary",
+          "evidence_ref": "w5spike:compensation-intent:F-w5b-cs10-pre-crash:epX-w5b-cs10-pre-crash:1:exec-w5b-cs10-pre-crash:1:dispatched",
+          "execution_id": "exec-w5b-cs10-pre-crash",
+          "external_condition_id": "cond-w5b-cs10-pre-crash",
+          "fencing_token": 1,
+          "fiber_id": "F-w5b-cs10-pre-crash",
+          "idempotency_key": "idem-w5b-cs10-pre-crash",
+          "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+          "inverse_seq": 1,
+          "outbound_digest": "0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de",
+          "proof_digest": "d4ec60ccd12e85a84fcc6a2a2179ae66f7ddfc8cfad2744a84abb2d61d4264de"
+        },
+        "resume_dispatch_delta": {
+          "dispatched_event_count_after_resume": 1,
+          "dispatched_event_count_before_resume": 0,
+          "duplicate_dispatched_event_count_after_resume": 0,
+          "intent_row_count_after_resume": 1,
+          "intent_row_count_before_resume": 1,
+          "legitimate_resume_dispatch_event_delta": 1,
+          "new_intent_row_count_in_resume": 0,
+          "resume_control_event_row": {
+            "control_event_id": "3",
+            "event_kind": "control_dispatched",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de\", \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\"}",
+            "txid": "879"
+          },
+          "total_dispatched_event_count_after_resume": 1
+        },
+        "resumed": "INTENT_DISPATCHED"
+      },
+      {
+        "attempts": 1,
+        "fail_control_delta": {
+          "compensation_intent_digest_equal": true,
+          "control_event_digest_equal": true,
+          "dispatched_event_count_after": 0,
+          "dispatched_event_count_before": 0,
+          "new_dispatched_event_count": 0,
+          "new_intent_row_count": 0
+        },
+        "fail_delta": {
+          "effect_log_delta": 0,
+          "invocation_index_delta": 0,
+          "send_counter_delta": 0
+        },
+        "id": "revalidation_failure_blocks_without_delete_or_new_attempt",
+        "ok": true,
+        "outcome": "CONTROL_REVALIDATION_BLOCKED"
+      }
+    ],
+    "crash_after_auditor_snapshot": {
+      "auditor_independent": true,
+      "identity": "F-w5b-cs10-pre-crash/epX-w5b-cs10-pre-crash/1",
+      "row_digests": {
+        "compensation_control_event": "a44a374ee6cc648a210e3eaa907bf5d49e2e9a77177fdcb82c9d63fa1a60f717",
+        "compensation_debt": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "compensation_intent": "be7e18f1317e345453c068ac1875de917201d13bbfb172b8f5cc9e54996d228f",
+        "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "compensation_peer_evidence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "effect_target": "8c95bfc3b8e8bb6a436ca49f8bad695e3e4028e9db3a6a204d0c5d6c41443932",
+        "inverse_ledger": "f4cc274df877bf0285a1ec343376daaec700f782683454ebc25f00f20807eebf",
+        "lifecycle_progress": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "receipt_journal": "afa0b64e5feb9f284796540a4027d5ea16ee37ec872b3cca1d9c59f28289baea"
+      },
+      "snapshot_digest": "6510403807e079025203a53725c4fd5a4faba2977edac9da44b24eb5af1201fd",
+      "tables": {
+        "compensation_control_event": [
+          {
+            "control_event_id": "1",
+            "event_kind": "intent_planned",
+            "payload": "{\"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\", \"execution_identity\": {\"input_hash\": \"83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs10-pre-crash\"}, \"ownership_snapshot\": [{\"found\": true, \"target_key\": \"K/w5b/cs10-pre-crash\", \"target_version\": 1, \"owner_effect_id\": \"eX-w5b-cs10-pre-crash\", \"owner_effect_version\": 1}]}",
+            "txid": "877"
+          },
+          {
+            "control_event_id": "2",
+            "event_kind": "control_claimed",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"\", \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\"}",
+            "txid": "878"
+          }
+        ],
+        "compensation_debt": [],
+        "compensation_intent": [
+          {
+            "attempt": "1",
+            "compensation_status": "claimed",
+            "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+            "episode_id": "epX-w5b-cs10-pre-crash",
+            "evidence_ref": "w5spike:compensation-intent:F-w5b-cs10-pre-crash:epX-w5b-cs10-pre-crash:1:exec-w5b-cs10-pre-crash:1",
+            "execution_id": "exec-w5b-cs10-pre-crash",
+            "external_condition_id": "cond-w5b-cs10-pre-crash",
+            "fencing_token": "1",
+            "fiber_id": "F-w5b-cs10-pre-crash",
+            "idempotency_key": "idem-w5b-cs10-pre-crash",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "inverse_seq": "1",
+            "outbound_digest": "",
+            "row_xmin": "878"
+          }
+        ],
+        "compensation_local_projection": [],
+        "compensation_peer_evidence": [],
+        "effect_target": [
+          {
+            "owner_effect_id": "eX-w5b-cs10-pre-crash",
+            "owner_effect_version": "1",
+            "payload_state": "{\"stem\": \"cs10-pre-crash\", \"state\": \"current\"}",
+            "row_xmin": "875",
+            "target_key": "K/w5b/cs10-pre-crash",
+            "target_version": "1"
+          }
+        ],
+        "inverse_ledger": [
+          {
+            "consumed_receipt_id": null,
+            "descriptor_digest": "ef4249be5fa783336e1481ddfed78f02d6aa0c185834d8323a8ba041cde6c2d5",
+            "diagnostic": "{}",
+            "effect_id": "eX-w5b-cs10-pre-crash",
+            "effect_version": "1",
+            "episode_id": "epX-w5b-cs10-pre-crash",
+            "failure_code": null,
+            "fiber_id": "F-w5b-cs10-pre-crash",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "interpreter_invocations": "0",
+            "inverse_kind": "external_fake",
+            "observed_domain_digest": "30917f2efe4771e4b0e9547e3fcb93c37df40a81ac8babd6fa6b8750e9156bb2",
+            "row_xmin": "876",
+            "seq": "1",
+            "settlement": null,
+            "status": "pending",
+            "target_keys": "[\"K/w5b/cs10-pre-crash\"]"
+          }
+        ],
+        "lifecycle_progress": [],
+        "receipt_journal": [
+          {
+            "diagnostic": "{\"transition\": \"claim\", \"no_external_io\": true, \"outbound_digest\": \"\"}",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "receipt_id": "w5spike:control:claim:exec-w5b-cs10-pre-crash:1:878",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:1",
+            "txid": "878"
+          }
+        ]
+      }
+    },
+    "crash_window": {
+      "label": "post_claim_pre_dispatch_commit",
+      "positive_resume": "same_execution_attempt_after_no_send",
+      "revalidation_failure": "stale_fence_blocks_without_history_rewrite"
+    },
+    "events": [
+      {
+        "control_event_id": "1",
+        "event_kind": "intent_planned",
+        "payload": "{\"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\", \"execution_identity\": {\"input_hash\": \"83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs10-pre-crash\"}, \"ownership_snapshot\": [{\"found\": true, \"target_key\": \"K/w5b/cs10-pre-crash\", \"target_version\": 1, \"owner_effect_id\": \"eX-w5b-cs10-pre-crash\", \"owner_effect_version\": 1}]}",
+        "txid": "877"
+      },
+      {
+        "control_event_id": "2",
+        "event_kind": "control_claimed",
+        "payload": "{\"no_external_io\": true, \"outbound_digest\": \"\", \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\"}",
+        "txid": "878"
+      },
+      {
+        "control_event_id": "3",
+        "event_kind": "control_dispatched",
+        "payload": "{\"no_external_io\": true, \"outbound_digest\": \"0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de\", \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\"}",
+        "txid": "879"
+      },
+      {
+        "control_event_id": "4",
+        "event_kind": "settle_success",
+        "payload": "{\"receipt_id\": \"fxreceipt-exec-w5b-cs10-pre-crash-1-1-conditional_success\", \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\", \"scripted_outcome\": \"conditional_success\"}",
+        "txid": "880"
+      }
+    ],
+    "final_auditor_snapshot": {
+      "auditor_independent": true,
+      "identity": "F-w5b-cs10-pre-crash/epX-w5b-cs10-pre-crash/1",
+      "row_digests": {
+        "compensation_control_event": "b6ab674e756413c2b813066f8f326af8e876dcb404fc109e64111f6fa0f55dc3",
+        "compensation_debt": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "compensation_intent": "2db7576fc9437bccb753a18a0f9d2c43fe3c7813b4350617cddd70700c7882c1",
+        "compensation_local_projection": "18c40efdf1c4e99a240cc76eb3f0fe92cef324ab2864c3f8f560386cc9466781",
+        "compensation_peer_evidence": "052033486e4f9c65087d8265ffa22c4b58aa5243c528079552573214e60783bb",
+        "effect_target": "8c95bfc3b8e8bb6a436ca49f8bad695e3e4028e9db3a6a204d0c5d6c41443932",
+        "inverse_ledger": "fb45e27a9258dd6724557d6d4e39bcff4f47161c42a5bf3ba84326e45b5bfe10",
+        "lifecycle_progress": "c96373cebfd4d723a9ba561cdf457578e51a558cea30b6d67eb64c6e3f98a4cd",
+        "receipt_journal": "634a83495efe4d593d6857b809ec622da301aa408f71fca43384dd93df80a813"
+      },
+      "snapshot_digest": "2a64e50e3601fe38eb222958794fc70b38021f4633b219d1fdb212c27ec64a51",
+      "tables": {
+        "compensation_control_event": [
+          {
+            "control_event_id": "1",
+            "event_kind": "intent_planned",
+            "payload": "{\"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\", \"execution_identity\": {\"input_hash\": \"83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs10-pre-crash\"}, \"ownership_snapshot\": [{\"found\": true, \"target_key\": \"K/w5b/cs10-pre-crash\", \"target_version\": 1, \"owner_effect_id\": \"eX-w5b-cs10-pre-crash\", \"owner_effect_version\": 1}]}",
+            "txid": "877"
+          },
+          {
+            "control_event_id": "2",
+            "event_kind": "control_claimed",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"\", \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\"}",
+            "txid": "878"
+          },
+          {
+            "control_event_id": "3",
+            "event_kind": "control_dispatched",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de\", \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\"}",
+            "txid": "879"
+          },
+          {
+            "control_event_id": "4",
+            "event_kind": "settle_success",
+            "payload": "{\"receipt_id\": \"fxreceipt-exec-w5b-cs10-pre-crash-1-1-conditional_success\", \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\", \"scripted_outcome\": \"conditional_success\"}",
+            "txid": "880"
+          }
+        ],
+        "compensation_debt": [],
+        "compensation_intent": [
+          {
+            "attempt": "1",
+            "compensation_status": "settled",
+            "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+            "episode_id": "epX-w5b-cs10-pre-crash",
+            "evidence_ref": "fxreceipt-exec-w5b-cs10-pre-crash-1-1-conditional_success",
+            "execution_id": "exec-w5b-cs10-pre-crash",
+            "external_condition_id": "cond-w5b-cs10-pre-crash",
+            "fencing_token": "1",
+            "fiber_id": "F-w5b-cs10-pre-crash",
+            "idempotency_key": "idem-w5b-cs10-pre-crash",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "inverse_seq": "1",
+            "outbound_digest": "0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de",
+            "row_xmin": "880"
+          }
+        ],
+        "compensation_local_projection": [
+          {
+            "adopted_original_settlement": "f",
+            "attempt": "1",
+            "execution_id": "exec-w5b-cs10-pre-crash",
+            "inverse_seq": "1",
+            "projection": "{\"external_effect\": \"fake_executor_conditional_success\", \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\", \"scratch_projection\": true}",
+            "receipt_id": "fxreceipt-exec-w5b-cs10-pre-crash-1-1-conditional_success",
+            "txid": "880"
+          }
+        ],
+        "compensation_peer_evidence": [
+          {
+            "attempt": "1",
+            "evidence_origin": "fake_executor_spike",
+            "execution_id": "exec-w5b-cs10-pre-crash",
+            "fake_invocation_index": "1",
+            "inverse_seq": "1",
+            "no_new_effect_log_position": "1",
+            "receipt_id": "fxreceipt-exec-w5b-cs10-pre-crash-1-1-conditional_success",
+            "scripted_outcome": "conditional_success",
+            "txid": "880"
+          }
+        ],
+        "effect_target": [
+          {
+            "owner_effect_id": "eX-w5b-cs10-pre-crash",
+            "owner_effect_version": "1",
+            "payload_state": "{\"stem\": \"cs10-pre-crash\", \"state\": \"current\"}",
+            "row_xmin": "875",
+            "target_key": "K/w5b/cs10-pre-crash",
+            "target_version": "1"
+          }
+        ],
+        "inverse_ledger": [
+          {
+            "consumed_receipt_id": "w5spike:compensation-settle:exec-w5b-cs10-pre-crash:1:880",
+            "descriptor_digest": "ef4249be5fa783336e1481ddfed78f02d6aa0c185834d8323a8ba041cde6c2d5",
+            "diagnostic": "{}",
+            "effect_id": "eX-w5b-cs10-pre-crash",
+            "effect_version": "1",
+            "episode_id": "epX-w5b-cs10-pre-crash",
+            "failure_code": null,
+            "fiber_id": "F-w5b-cs10-pre-crash",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "interpreter_invocations": "0",
+            "inverse_kind": "external_fake",
+            "observed_domain_digest": "30917f2efe4771e4b0e9547e3fcb93c37df40a81ac8babd6fa6b8750e9156bb2",
+            "row_xmin": "880",
+            "seq": "1",
+            "settlement": "{\"receipt_id\": \"fxreceipt-exec-w5b-cs10-pre-crash-1-1-conditional_success\", \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\", \"inverse_identity\": {\"seq\": 1, \"fiber_id\": \"F-w5b-cs10-pre-crash\", \"episode_id\": \"epX-w5b-cs10-pre-crash\"}, \"execution_identity\": {\"attempt\": 1, \"input_hash\": \"83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d\", \"execution_id\": \"exec-w5b-cs10-pre-crash\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs10-pre-crash\"}, \"peer_evidence_origin\": \"fake_executor_spike\", \"adopted_original_settlement\": false}",
+            "status": "consumed",
+            "target_keys": "[\"K/w5b/cs10-pre-crash\"]"
+          }
+        ],
+        "lifecycle_progress": [
+          {
+            "observed_fact": "{\"inverse_seq\": 1, \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\", \"adopted_original_settlement\": false}",
+            "progress_index": "1",
+            "receipt_id": "w5spike:compensation-settle:exec-w5b-cs10-pre-crash:1:880",
+            "result": "advance",
+            "step_key": "compensation-settle:1",
+            "tx_kind": "CompensationSettleTx",
+            "txid": "880"
+          }
+        ],
+        "receipt_journal": [
+          {
+            "diagnostic": "{\"transition\": \"claim\", \"no_external_io\": true, \"outbound_digest\": \"\"}",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "receipt_id": "w5spike:control:claim:exec-w5b-cs10-pre-crash:1:878",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:1",
+            "txid": "878"
+          },
+          {
+            "diagnostic": "{\"transition\": \"dispatch\", \"no_external_io\": true, \"outbound_digest\": \"0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de\"}",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "receipt_id": "w5spike:control:dispatch:exec-w5b-cs10-pre-crash:1:879",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:1",
+            "txid": "879"
+          },
+          {
+            "diagnostic": "{\"peer_receipt_id\": \"fxreceipt-exec-w5b-cs10-pre-crash-1-1-conditional_success\", \"scripted_outcome\": \"conditional_success\", \"adopted_original_settlement\": false}",
+            "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+            "receipt_id": "w5spike:compensation-settle:exec-w5b-cs10-pre-crash:1:880",
+            "receipt_kind": "compensation_settle",
+            "step_key": "compensation-settle:1",
+            "txid": "880"
+          }
+        ]
+      }
+    },
+    "intent_identity": {
+      "positive": {
+        "attempt": 1,
+        "execution_id": "exec-w5b-cs10-pre-crash",
+        "fencing_token": 1,
+        "idempotency_key": "idem-w5b-cs10-pre-crash",
+        "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+        "inverse_identity": {
+          "episode_id": "epX-w5b-cs10-pre-crash",
+          "fiber_id": "F-w5b-cs10-pre-crash",
+          "seq": 1
+        }
+      },
+      "positive_auditor_rows": [
+        {
+          "attempt": "1",
+          "compensation_status": "dispatched",
+          "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+          "episode_id": "epX-w5b-cs10-pre-crash",
+          "evidence_ref": "w5spike:compensation-intent:F-w5b-cs10-pre-crash:epX-w5b-cs10-pre-crash:1:exec-w5b-cs10-pre-crash:1:dispatched",
+          "execution_id": "exec-w5b-cs10-pre-crash",
+          "external_condition_id": "cond-w5b-cs10-pre-crash",
+          "fencing_token": "1",
+          "fiber_id": "F-w5b-cs10-pre-crash",
+          "idempotency_key": "idem-w5b-cs10-pre-crash",
+          "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+          "inverse_seq": "1",
+          "outbound_digest": "0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de",
+          "row_xmin": "879"
+        }
+      ],
+      "revalidation_failure": {
+        "attempt": 1,
+        "execution_id": "exec-w5b-cs10-pre-crash-stale",
+        "fencing_token": 1,
+        "idempotency_key": "idem-w5b-cs10-pre-crash-stale",
+        "input_hash": "c6b280559f6d93edfeaaa03189aa7c2857df263234b3700a85c037cf6737dc62"
+      }
+    },
+    "invocation": {
+      "dispatch_proof": {
+        "attempt": 1,
+        "compensation_status": "dispatched",
+        "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+        "episode_id": "epX-w5b-cs10-pre-crash",
+        "evidence_origin": "runtime_committed_control_boundary",
+        "evidence_ref": "w5spike:compensation-intent:F-w5b-cs10-pre-crash:epX-w5b-cs10-pre-crash:1:exec-w5b-cs10-pre-crash:1:dispatched",
+        "execution_id": "exec-w5b-cs10-pre-crash",
+        "external_condition_id": "cond-w5b-cs10-pre-crash",
+        "fencing_token": 1,
+        "fiber_id": "F-w5b-cs10-pre-crash",
+        "idempotency_key": "idem-w5b-cs10-pre-crash",
+        "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+        "inverse_seq": 1,
+        "outbound_digest": "0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de",
+        "proof_digest": "d4ec60ccd12e85a84fcc6a2a2179ae66f7ddfc8cfad2744a84abb2d61d4264de"
+      },
+      "executor_after": {
+        "effect_log": [
+          {
+            "attempt": 1,
+            "evidence_origin": "fake_executor_spike",
+            "execution_id": "exec-w5b-cs10-pre-crash",
+            "invocation_index": 1,
+            "kind": "fake_conditional_compensation_effect",
+            "position": 1
+          }
+        ],
+        "effect_log_position": 1,
+        "evidence_origin": "fake_executor_spike",
+        "invocation_index": 1,
+        "invocation_log": [
+          {
+            "attempt": 1,
+            "crash_window": "post_claim_pre_dispatch_commit_resume_same_attempt",
+            "evidence_origin": "fake_executor_spike",
+            "execution_id": "exec-w5b-cs10-pre-crash",
+            "invocation_index": 1,
+            "outbound_digest": "0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de",
+            "script_id": "cs10-pre-dispatch-crash",
+            "scripted_outcome": "conditional_success"
+          }
+        ],
+        "script_id": "cs10-pre-dispatch-crash",
+        "scripted_outcome": "conditional_success",
+        "send_counter": 1
+      },
+      "executor_before": {
+        "effect_log": [],
+        "effect_log_position": 0,
+        "evidence_origin": "fake_executor_spike",
+        "invocation_index": 0,
+        "invocation_log": [],
+        "script_id": "cs10-pre-dispatch-crash",
+        "scripted_outcome": "conditional_success",
+        "send_counter": 0
+      },
+      "executor_delta": {
+        "effect_log_delta": 1,
+        "invocation_index_delta": 1,
+        "send_counter_delta": 1
+      },
+      "receipt": {
+        "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+        "crash_window": "post_claim_pre_dispatch_commit_resume_same_attempt",
+        "evidence_origin": "fake_executor_spike",
+        "execution_identity": {
+          "attempt": 1,
+          "execution_id": "exec-w5b-cs10-pre-crash",
+          "fencing_token": 1,
+          "idempotency_key": "idem-w5b-cs10-pre-crash",
+          "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d"
+        },
+        "external_condition_id": "cond-w5b-cs10-pre-crash",
+        "fake_invocation_index": 1,
+        "inverse_identity": {
+          "episode_id": "epX-w5b-cs10-pre-crash",
+          "fiber_id": "F-w5b-cs10-pre-crash",
+          "seq": 1
+        },
+        "no_new_effect_log_position": 1,
+        "outbound_digest": "0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de",
+        "receipt_id": "fxreceipt-exec-w5b-cs10-pre-crash-1-1-conditional_success",
+        "schema": "w5-fake-executor-receipt-v1",
+        "script_id": "cs10-pre-dispatch-crash",
+        "scripted_outcome": "conditional_success"
+      }
+    },
+    "no_send_counter_delta": {
+      "counter_boundary": "harness fake executor counters are independent corroboration, not SQL dispatch evidence",
+      "positive_crash_window": 0,
+      "revalidation_failure_window": 0
+    },
+    "planned_tx": {
+      "commit_error": "",
+      "commit_ok": true,
+      "query_error": null,
+      "result": {
+        "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+        "control_tx_boundaries": {
+          "CompensationIntentTx": "planned_committed_by_caller"
+        },
+        "evidence_ref": "w5spike:compensation-intent:F-w5b-cs10-pre-crash:epX-w5b-cs10-pre-crash:1:exec-w5b-cs10-pre-crash:1",
+        "execution_identity": {
+          "attempt": 1,
+          "execution_id": "exec-w5b-cs10-pre-crash",
+          "fencing_token": 1,
+          "idempotency_key": "idem-w5b-cs10-pre-crash",
+          "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+          "inverse_identity": {
+            "episode_id": "epX-w5b-cs10-pre-crash",
+            "fiber_id": "F-w5b-cs10-pre-crash",
+            "seq": 1
+          }
+        },
+        "external_condition_id": "cond-w5b-cs10-pre-crash",
+        "intent_status": "planned",
+        "lock_order": [
+          "authority:w5-spike-cordis",
+          "episode:F-w5b-cs10-pre-crash/epX-w5b-cs10-pre-crash",
+          "inverse_ledger:1",
+          "effect_target:K/w5b/cs10-pre-crash"
+        ],
+        "new_execution_attempt_count": 1,
+        "outcome": "INTENT_PLANNED",
+        "ownership": {
+          "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+          "external_condition_id": "cond-w5b-cs10-pre-crash",
+          "failure_kind": null,
+          "lock_order": [
+            "effect_target:K/w5b/cs10-pre-crash"
+          ],
+          "ownership_ok": true,
+          "ownership_snapshot": [
+            {
+              "found": true,
+              "owner_effect_id": "eX-w5b-cs10-pre-crash",
+              "owner_effect_version": 1,
+              "target_key": "K/w5b/cs10-pre-crash",
+              "target_version": 1
+            }
+          ],
+          "per_key_compare": [
+            {
+              "actual_owner_effect_id": "eX-w5b-cs10-pre-crash",
+              "actual_owner_effect_version": 1,
+              "expected_owner_effect_id": "eX-w5b-cs10-pre-crash",
+              "expected_owner_effect_version": 1,
+              "found": true,
+              "owner_match": true,
+              "target_key": "K/w5b/cs10-pre-crash"
+            }
+          ],
+          "target_digest": "1161f76289d2ed2ea328df89f507707b61dfba6852ca63155c72a2cf269bc943",
+          "target_key_order": [
+            "K/w5b/cs10-pre-crash"
+          ]
+        },
+        "scan_rows": [],
+        "seal_write": true
+      }
+    },
+    "resumed_dispatch_tx": {
+      "commit_error": "",
+      "commit_ok": true,
+      "query_error": null,
+      "result": {
+        "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+        "control_receipt": "w5spike:control:dispatch:exec-w5b-cs10-pre-crash:1:879",
+        "control_tx_boundaries": {
+          "dispatch_committed_before_fake_invocation": true,
+          "external_io_inside_tx": false,
+          "independent_short_control_tx": true
+        },
+        "execution_identity": {
+          "attempt": 1,
+          "execution_id": "exec-w5b-cs10-pre-crash",
+          "fencing_token": 1,
+          "idempotency_key": "idem-w5b-cs10-pre-crash",
+          "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+          "inverse_identity": {
+            "episode_id": "epX-w5b-cs10-pre-crash",
+            "fiber_id": "F-w5b-cs10-pre-crash",
+            "seq": 1
+          }
+        },
+        "intent_status": "dispatched",
+        "lock_order": [
+          "authority:w5-spike-cordis",
+          "episode:F-w5b-cs10-pre-crash/epX-w5b-cs10-pre-crash",
+          "inverse_ledger:1",
+          "compensation_intent:exec-w5b-cs10-pre-crash:1",
+          "effect_target:K/w5b/cs10-pre-crash"
+        ],
+        "new_dispatch_count": 1,
+        "outbound_digest": "0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de",
+        "outcome": "INTENT_DISPATCHED",
+        "ownership": {
+          "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+          "external_condition_id": "cond-w5b-cs10-pre-crash",
+          "failure_kind": null,
+          "lock_order": [
+            "effect_target:K/w5b/cs10-pre-crash"
+          ],
+          "ownership_ok": true,
+          "ownership_snapshot": [
+            {
+              "found": true,
+              "owner_effect_id": "eX-w5b-cs10-pre-crash",
+              "owner_effect_version": 1,
+              "target_key": "K/w5b/cs10-pre-crash",
+              "target_version": 1
+            }
+          ],
+          "per_key_compare": [
+            {
+              "actual_owner_effect_id": "eX-w5b-cs10-pre-crash",
+              "actual_owner_effect_version": 1,
+              "expected_owner_effect_id": "eX-w5b-cs10-pre-crash",
+              "expected_owner_effect_version": 1,
+              "found": true,
+              "owner_match": true,
+              "target_key": "K/w5b/cs10-pre-crash"
+            }
+          ],
+          "target_digest": "1161f76289d2ed2ea328df89f507707b61dfba6852ca63155c72a2cf269bc943",
+          "target_key_order": [
+            "K/w5b/cs10-pre-crash"
+          ]
+        },
+        "transition_count": 2,
+        "transition_count_delta": 1
+      }
+    },
+    "revalidation_failure": {
+      "after_failure_auditor_snapshot": {
+        "auditor_independent": true,
+        "identity": "F-w5b-cs10-pre-crash-stale/epX-w5b-cs10-pre-crash-stale/1",
+        "row_digests": {
+          "compensation_control_event": "ab8194348b4629db663461d8f346d89d3196b46c9f2d6005b62464519d292f7e",
+          "compensation_debt": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "compensation_intent": "51d454d35c4527b37347972e568692ccba893872a641a96afde0ede7ed1001c7",
+          "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "compensation_peer_evidence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "effect_target": "f95a8e3b850c14fd5aed6cdc175b4fc650ef68e92bf312bfb0d6a5d95a7e58ce",
+          "inverse_ledger": "c16ddcb5f5b42af8b0f951a1b316b947b354953c0c55e909c0b22b1eef066086",
+          "lifecycle_progress": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "receipt_journal": "cb4d8d4134037aca7c143b4942f2fc72d50dc5572db96b9ecce052db9a022963"
+        },
+        "snapshot_digest": "850fe986a769c760aa530343da1ecaabe4e10e8622f1df3862d4d9e663a81121",
+        "tables": {
+          "compensation_control_event": [
+            {
+              "control_event_id": "5",
+              "event_kind": "intent_planned",
+              "payload": "{\"condition_digest\": \"96fffbe68eb33546184e57e05a8d991a1db0ae4e9e3aa5e1a2477cc5eddc6890\", \"execution_identity\": {\"input_hash\": \"c6b280559f6d93edfeaaa03189aa7c2857df263234b3700a85c037cf6737dc62\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs10-pre-crash-stale\"}, \"ownership_snapshot\": [{\"found\": true, \"target_key\": \"K/w5b/cs10-pre-crash-stale\", \"target_version\": 1, \"owner_effect_id\": \"eX-w5b-cs10-pre-crash-stale\", \"owner_effect_version\": 1}]}",
+              "txid": "884"
+            },
+            {
+              "control_event_id": "6",
+              "event_kind": "control_claimed",
+              "payload": "{\"no_external_io\": true, \"outbound_digest\": \"\", \"condition_digest\": \"96fffbe68eb33546184e57e05a8d991a1db0ae4e9e3aa5e1a2477cc5eddc6890\"}",
+              "txid": "885"
+            }
+          ],
+          "compensation_debt": [],
+          "compensation_intent": [
+            {
+              "attempt": "1",
+              "compensation_status": "claimed",
+              "condition_digest": "96fffbe68eb33546184e57e05a8d991a1db0ae4e9e3aa5e1a2477cc5eddc6890",
+              "episode_id": "epX-w5b-cs10-pre-crash-stale",
+              "evidence_ref": "w5spike:compensation-intent:F-w5b-cs10-pre-crash-stale:epX-w5b-cs10-pre-crash-stale:1:exec-w5b-cs10-pre-crash-stale:1",
+              "execution_id": "exec-w5b-cs10-pre-crash-stale",
+              "external_condition_id": "cond-w5b-cs10-pre-crash-stale",
+              "fencing_token": "1",
+              "fiber_id": "F-w5b-cs10-pre-crash-stale",
+              "idempotency_key": "idem-w5b-cs10-pre-crash-stale",
+              "input_hash": "c6b280559f6d93edfeaaa03189aa7c2857df263234b3700a85c037cf6737dc62",
+              "inverse_seq": "1",
+              "outbound_digest": "",
+              "row_xmin": "885"
+            }
+          ],
+          "compensation_local_projection": [],
+          "compensation_peer_evidence": [],
+          "effect_target": [
+            {
+              "owner_effect_id": "eX-w5b-cs10-pre-crash-stale",
+              "owner_effect_version": "1",
+              "payload_state": "{\"stem\": \"cs10-pre-crash-stale\", \"state\": \"current\"}",
+              "row_xmin": "882",
+              "target_key": "K/w5b/cs10-pre-crash-stale",
+              "target_version": "1"
+            }
+          ],
+          "inverse_ledger": [
+            {
+              "consumed_receipt_id": null,
+              "descriptor_digest": "d1a34916d8bd0771e963cae8987a57e2fb0ae521d9cf375517845ed3c2b97d34",
+              "diagnostic": "{}",
+              "effect_id": "eX-w5b-cs10-pre-crash-stale",
+              "effect_version": "1",
+              "episode_id": "epX-w5b-cs10-pre-crash-stale",
+              "failure_code": null,
+              "fiber_id": "F-w5b-cs10-pre-crash-stale",
+              "input_hash": "c6b280559f6d93edfeaaa03189aa7c2857df263234b3700a85c037cf6737dc62",
+              "interpreter_invocations": "0",
+              "inverse_kind": "external_fake",
+              "observed_domain_digest": "ba989073e25a30c5971188bcf06473110fa85a664da2f44c8a6394966a0924d2",
+              "row_xmin": "883",
+              "seq": "1",
+              "settlement": null,
+              "status": "pending",
+              "target_keys": "[\"K/w5b/cs10-pre-crash-stale\"]"
+            }
+          ],
+          "lifecycle_progress": [],
+          "receipt_journal": [
+            {
+              "diagnostic": "{\"transition\": \"claim\", \"no_external_io\": true, \"outbound_digest\": \"\"}",
+              "input_hash": "c6b280559f6d93edfeaaa03189aa7c2857df263234b3700a85c037cf6737dc62",
+              "receipt_id": "w5spike:control:claim:exec-w5b-cs10-pre-crash-stale:1:885",
+              "receipt_kind": "compensation_control",
+              "step_key": "compensation-control:1",
+              "txid": "885"
+            }
+          ]
+        }
+      },
+      "attempt_count": 1,
+      "before_crash_auditor_snapshot": {
+        "auditor_independent": true,
+        "identity": "F-w5b-cs10-pre-crash-stale/epX-w5b-cs10-pre-crash-stale/1",
+        "row_digests": {
+          "compensation_control_event": "ab8194348b4629db663461d8f346d89d3196b46c9f2d6005b62464519d292f7e",
+          "compensation_debt": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "compensation_intent": "51d454d35c4527b37347972e568692ccba893872a641a96afde0ede7ed1001c7",
+          "compensation_local_projection": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "compensation_peer_evidence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "effect_target": "f95a8e3b850c14fd5aed6cdc175b4fc650ef68e92bf312bfb0d6a5d95a7e58ce",
+          "inverse_ledger": "c16ddcb5f5b42af8b0f951a1b316b947b354953c0c55e909c0b22b1eef066086",
+          "lifecycle_progress": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "receipt_journal": "cb4d8d4134037aca7c143b4942f2fc72d50dc5572db96b9ecce052db9a022963"
+        },
+        "snapshot_digest": "850fe986a769c760aa530343da1ecaabe4e10e8622f1df3862d4d9e663a81121",
+        "tables": {
+          "compensation_control_event": [
+            {
+              "control_event_id": "5",
+              "event_kind": "intent_planned",
+              "payload": "{\"condition_digest\": \"96fffbe68eb33546184e57e05a8d991a1db0ae4e9e3aa5e1a2477cc5eddc6890\", \"execution_identity\": {\"input_hash\": \"c6b280559f6d93edfeaaa03189aa7c2857df263234b3700a85c037cf6737dc62\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs10-pre-crash-stale\"}, \"ownership_snapshot\": [{\"found\": true, \"target_key\": \"K/w5b/cs10-pre-crash-stale\", \"target_version\": 1, \"owner_effect_id\": \"eX-w5b-cs10-pre-crash-stale\", \"owner_effect_version\": 1}]}",
+              "txid": "884"
+            },
+            {
+              "control_event_id": "6",
+              "event_kind": "control_claimed",
+              "payload": "{\"no_external_io\": true, \"outbound_digest\": \"\", \"condition_digest\": \"96fffbe68eb33546184e57e05a8d991a1db0ae4e9e3aa5e1a2477cc5eddc6890\"}",
+              "txid": "885"
+            }
+          ],
+          "compensation_debt": [],
+          "compensation_intent": [
+            {
+              "attempt": "1",
+              "compensation_status": "claimed",
+              "condition_digest": "96fffbe68eb33546184e57e05a8d991a1db0ae4e9e3aa5e1a2477cc5eddc6890",
+              "episode_id": "epX-w5b-cs10-pre-crash-stale",
+              "evidence_ref": "w5spike:compensation-intent:F-w5b-cs10-pre-crash-stale:epX-w5b-cs10-pre-crash-stale:1:exec-w5b-cs10-pre-crash-stale:1",
+              "execution_id": "exec-w5b-cs10-pre-crash-stale",
+              "external_condition_id": "cond-w5b-cs10-pre-crash-stale",
+              "fencing_token": "1",
+              "fiber_id": "F-w5b-cs10-pre-crash-stale",
+              "idempotency_key": "idem-w5b-cs10-pre-crash-stale",
+              "input_hash": "c6b280559f6d93edfeaaa03189aa7c2857df263234b3700a85c037cf6737dc62",
+              "inverse_seq": "1",
+              "outbound_digest": "",
+              "row_xmin": "885"
+            }
+          ],
+          "compensation_local_projection": [],
+          "compensation_peer_evidence": [],
+          "effect_target": [
+            {
+              "owner_effect_id": "eX-w5b-cs10-pre-crash-stale",
+              "owner_effect_version": "1",
+              "payload_state": "{\"stem\": \"cs10-pre-crash-stale\", \"state\": \"current\"}",
+              "row_xmin": "882",
+              "target_key": "K/w5b/cs10-pre-crash-stale",
+              "target_version": "1"
+            }
+          ],
+          "inverse_ledger": [
+            {
+              "consumed_receipt_id": null,
+              "descriptor_digest": "d1a34916d8bd0771e963cae8987a57e2fb0ae521d9cf375517845ed3c2b97d34",
+              "diagnostic": "{}",
+              "effect_id": "eX-w5b-cs10-pre-crash-stale",
+              "effect_version": "1",
+              "episode_id": "epX-w5b-cs10-pre-crash-stale",
+              "failure_code": null,
+              "fiber_id": "F-w5b-cs10-pre-crash-stale",
+              "input_hash": "c6b280559f6d93edfeaaa03189aa7c2857df263234b3700a85c037cf6737dc62",
+              "interpreter_invocations": "0",
+              "inverse_kind": "external_fake",
+              "observed_domain_digest": "ba989073e25a30c5971188bcf06473110fa85a664da2f44c8a6394966a0924d2",
+              "row_xmin": "883",
+              "seq": "1",
+              "settlement": null,
+              "status": "pending",
+              "target_keys": "[\"K/w5b/cs10-pre-crash-stale\"]"
+            }
+          ],
+          "lifecycle_progress": [],
+          "receipt_journal": [
+            {
+              "diagnostic": "{\"transition\": \"claim\", \"no_external_io\": true, \"outbound_digest\": \"\"}",
+              "input_hash": "c6b280559f6d93edfeaaa03189aa7c2857df263234b3700a85c037cf6737dc62",
+              "receipt_id": "w5spike:control:claim:exec-w5b-cs10-pre-crash-stale:1:885",
+              "receipt_kind": "compensation_control",
+              "step_key": "compensation-control:1",
+              "txid": "885"
+            }
+          ]
+        }
+      },
+      "executor_delta": {
+        "effect_log_delta": 0,
+        "invocation_index_delta": 0,
+        "send_counter_delta": 0
+      },
+      "failed_resume_tx": {
+        "commit_error": "",
+        "commit_ok": true,
+        "query_error": null,
+        "result": {
+          "current_fencing_token": 2,
+          "intent_fencing_token": 1,
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5b-cs10-pre-crash-stale/epX-w5b-cs10-pre-crash-stale",
+            "inverse_ledger:1",
+            "compensation_intent:exec-w5b-cs10-pre-crash-stale:1"
+          ],
+          "new_dispatch_count": 0,
+          "outcome": "CONTROL_REVALIDATION_BLOCKED",
+          "presented_fencing_token": 1,
+          "reason": "stale fence",
+          "transition_count_delta": 0,
+          "zero_write_delta": true
+        }
+      },
+      "spec": {
+        "attempt": 1,
+        "descriptor_digest": "d1a34916d8bd0771e963cae8987a57e2fb0ae521d9cf375517845ed3c2b97d34",
+        "effect_id": "eX-w5b-cs10-pre-crash-stale",
+        "effect_version": 1,
+        "episode_id": "epX-w5b-cs10-pre-crash-stale",
+        "evidence_origin": "fixture_injected",
+        "execution_id": "exec-w5b-cs10-pre-crash-stale",
+        "external_condition_id": "cond-w5b-cs10-pre-crash-stale",
+        "fencing_token": 1,
+        "fiber_id": "F-w5b-cs10-pre-crash-stale",
+        "fixture_id": "compensation-cs10-pre-crash-stale",
+        "idempotency_key": "idem-w5b-cs10-pre-crash-stale",
+        "input_hash": "c6b280559f6d93edfeaaa03189aa7c2857df263234b3700a85c037cf6737dc62",
+        "key": "K/w5b/cs10-pre-crash-stale",
+        "observed_domain_digest": "ba989073e25a30c5971188bcf06473110fa85a664da2f44c8a6394966a0924d2",
+        "runtime_usage_boundary": "fixture_injected seed rows are deterministic inputs only; they are not runtime lifecycle writes",
+        "seq": 1
+      },
+      "zero_new_dispatch": {
+        "compensation_intent_digest_equal": true,
+        "control_event_digest_equal": true,
+        "dispatched_event_count_after": 0,
+        "dispatched_event_count_before": 0,
+        "new_dispatched_event_count": 0,
+        "new_intent_row_count": 0
+      }
+    },
+    "settle_tx": {
+      "commit_error": "",
+      "commit_ok": true,
+      "query_error": null,
+      "result": {
+        "atomic_triple": {
+          "consumed_marker": true,
+          "lifecycle_progress": true,
+          "local_projection": true,
+          "peer_evidence": true,
+          "same_top_level_transaction": true
+        },
+        "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+        "debt_kind": null,
+        "external_invocation_delta": 0,
+        "lock_order": [
+          "authority:w5-spike-cordis",
+          "episode:F-w5b-cs10-pre-crash/epX-w5b-cs10-pre-crash",
+          "inverse_ledger:1",
+          "compensation_intent:exec-w5b-cs10-pre-crash:1",
+          "effect_target:K/w5b/cs10-pre-crash"
+        ],
+        "new_dispatch_count": 0,
+        "new_effect_count": 0,
+        "new_execution_attempt_count": 0,
+        "outcome": "SUCCESS_SETTLED",
+        "ownership": {
+          "condition_digest": "c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6",
+          "external_condition_id": "cond-w5b-cs10-pre-crash",
+          "failure_kind": null,
+          "lock_order": [
+            "effect_target:K/w5b/cs10-pre-crash"
+          ],
+          "ownership_ok": true,
+          "ownership_snapshot": [
+            {
+              "found": true,
+              "owner_effect_id": "eX-w5b-cs10-pre-crash",
+              "owner_effect_version": 1,
+              "target_key": "K/w5b/cs10-pre-crash",
+              "target_version": 1
+            }
+          ],
+          "per_key_compare": [
+            {
+              "actual_owner_effect_id": "eX-w5b-cs10-pre-crash",
+              "actual_owner_effect_version": 1,
+              "expected_owner_effect_id": "eX-w5b-cs10-pre-crash",
+              "expected_owner_effect_version": 1,
+              "found": true,
+              "owner_match": true,
+              "target_key": "K/w5b/cs10-pre-crash"
+            }
+          ],
+          "target_digest": "1161f76289d2ed2ea328df89f507707b61dfba6852ca63155c72a2cf269bc943",
+          "target_key_order": [
+            "K/w5b/cs10-pre-crash"
+          ]
+        },
+        "peer_receipt_id": "fxreceipt-exec-w5b-cs10-pre-crash-1-1-conditional_success",
+        "receipt_schema": {
+          "problems": [],
+          "valid": true
+        },
+        "scripted_outcome": "conditional_success",
+        "send_counter_delta": 0,
+        "settle_receipt": "w5spike:compensation-settle:exec-w5b-cs10-pre-crash:1:880",
+        "settle_revalidation": {
+          "fence_current": true,
+          "identity_match": true,
+          "ownership_ok": true
+        }
+      }
+    },
+    "spec": {
+      "attempt": 1,
+      "descriptor_digest": "ef4249be5fa783336e1481ddfed78f02d6aa0c185834d8323a8ba041cde6c2d5",
+      "effect_id": "eX-w5b-cs10-pre-crash",
+      "effect_version": 1,
+      "episode_id": "epX-w5b-cs10-pre-crash",
+      "evidence_origin": "fixture_injected",
+      "execution_id": "exec-w5b-cs10-pre-crash",
+      "external_condition_id": "cond-w5b-cs10-pre-crash",
+      "fencing_token": 1,
+      "fiber_id": "F-w5b-cs10-pre-crash",
+      "fixture_id": "compensation-cs10-pre-crash",
+      "idempotency_key": "idem-w5b-cs10-pre-crash",
+      "input_hash": "83faee84dca935d7f5c9dec1cf00ef5f3113c782808f6e40e3534bd906a6de8d",
+      "key": "K/w5b/cs10-pre-crash",
+      "observed_domain_digest": "30917f2efe4771e4b0e9547e3fcb93c37df40a81ac8babd6fa6b8750e9156bb2",
+      "runtime_usage_boundary": "fixture_injected seed rows are deterministic inputs only; they are not runtime lifecycle writes",
+      "seq": 1
+    },
+    "variant_reporting": {
+      "expected_inventory_variants": [],
+      "measurement_status": "not_applicable_no_inventory_variants",
+      "missing_executed_variants": [],
+      "reported_from_executed_driver_evidence": true,
+      "static_labels_used": false,
+      "unexpected_executed_variants": []
+    },
+    "zero_new_dispatch": {
+      "positive_crash_window": {
+        "compensation_intent_digest_equal": true,
+        "control_event_digest_equal": true,
+        "dispatched_event_count_after": 0,
+        "dispatched_event_count_before": 0,
+        "new_dispatched_event_count": 0,
+        "new_intent_row_count": 0
+      },
+      "resume_window": {
+        "dispatched_event_count_after_resume": 1,
+        "dispatched_event_count_before_resume": 0,
+        "duplicate_dispatched_event_count_after_resume": 0,
+        "intent_row_count_after_resume": 1,
+        "intent_row_count_before_resume": 1,
+        "legitimate_resume_dispatch_event_delta": 1,
+        "new_intent_row_count_in_resume": 0,
+        "resume_control_event_row": {
+          "control_event_id": "3",
+          "event_kind": "control_dispatched",
+          "payload": "{\"no_external_io\": true, \"outbound_digest\": \"0627d47e340b7a64fc8b9772bf40ce75cc6988606f56bdb7310f0a2bc7fdf2de\", \"condition_digest\": \"c755d0843006d3e471327d8a61ae9dd4aa5f4a7df5b1a72e2a4e3186b4ce03e6\"}",
+          "txid": "879"
+        },
+        "total_dispatched_event_count_after_resume": 1
+      },
+      "revalidation_failure_window": {
+        "compensation_intent_digest_equal": true,
+        "control_event_digest_equal": true,
+        "dispatched_event_count_after": 0,
+        "dispatched_event_count_before": 0,
+        "new_dispatched_event_count": 0,
+        "new_intent_row_count": 0
+      }
+    }
+  },
+  "iterations_observed": 1,
+  "lane": "B",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "Lane B deterministic CompensationSpan probe completed with all local contract checks satisfied",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "cell_id": "W5-CS-10-pre-dispatch-crash-same-attempt",
+    "evidence_origin_boundary": "fixture_injected inputs, committed w5cs/w5ep control facts, and fake_executor_spike receipts are separately labelled",
+    "evidence_sha256": "f73988c5437bdd5a34bf65f1601df0a132302423af0c6331fa784c66334fe525",
+    "fixture_catalog": "v26/w5/fixtures/catalog.json",
+    "run_id": "w5-20261206T055651Z-62778x419000",
+    "runner": "lane_b:v26/w5/lane_b/gate_runners.py",
+    "scratch_boundary": "fresh copied PostgreSQL 18.4 scratch cluster over private Unix socket; no network or real provider"
+  },
+  "runner_origin": "lane_b:v26/w5/lane_b/gate_runners.py",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": []
+}

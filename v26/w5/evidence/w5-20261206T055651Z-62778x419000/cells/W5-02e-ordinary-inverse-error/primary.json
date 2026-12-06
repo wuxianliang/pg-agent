@@ -1,0 +1,100 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-02e-ordinary-inverse-error 对应的命题与断言：compensation boundary rollback；outer failure+diagnostic+no-advance progress commit；no half compensation在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（ownership passes；interpreter performs partial write then ordinary error）、明确 fault/crash window（ownership pass 后 interpreter partial write 再触发 ordinary error 的 compensation boundary rollback window）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为已核对为空。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-02e-ordinary-inverse-error",
+  "evidence": {
+    "boundary_opened": true,
+    "boundary_rolled_back": true,
+    "independent_target_projection_before_after": {
+      "after": {
+        "digest": "89c58ae9d619204390082fc3abd39dcf9fa223629c77230ebaedbed78481d53a",
+        "logical_digest": "e55565f12da84a4f12822261687eeeb33c968ef439fa9212e3dba77246384402",
+        "logical_rows": [
+          {
+            "owner_effect_id": "e",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"new\"}",
+            "target_key": "K02e",
+            "target_version": "7"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          {
+            "ctid": "(0,1)",
+            "owner_effect_id": "e",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"new\"}",
+            "target_key": "K02e",
+            "target_version": "7",
+            "xmax": "1",
+            "xmin": "875"
+          }
+        ],
+        "table": "effect_target"
+      },
+      "before": {
+        "digest": "f4d12948114fb7ade88c12117b0c42217e0448985248ad399140a1758b85a6c3",
+        "logical_digest": "e55565f12da84a4f12822261687eeeb33c968ef439fa9212e3dba77246384402",
+        "logical_rows": [
+          {
+            "owner_effect_id": "e",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"new\"}",
+            "target_key": "K02e",
+            "target_version": "7"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          {
+            "ctid": "(0,1)",
+            "owner_effect_id": "e",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"new\"}",
+            "target_key": "K02e",
+            "target_version": "7",
+            "xmax": "0",
+            "xmin": "875"
+          }
+        ],
+        "table": "effect_target"
+      },
+      "comparison": {
+        "after_digest": "89c58ae9d619204390082fc3abd39dcf9fa223629c77230ebaedbed78481d53a",
+        "after_logical_digest": "e55565f12da84a4f12822261687eeeb33c968ef439fa9212e3dba77246384402",
+        "after_row_count": 1,
+        "before_digest": "f4d12948114fb7ade88c12117b0c42217e0448985248ad399140a1758b85a6c3",
+        "before_logical_digest": "e55565f12da84a4f12822261687eeeb33c968ef439fa9212e3dba77246384402",
+        "before_row_count": 1,
+        "lock_only_system_column_delta": true,
+        "physical_unchanged": false,
+        "unchanged": true
+      }
+    },
+    "outer_failure_commit": "w5spike:retire:F02e:E02e:1",
+    "target_digest_before_after": [
+      "e55565f12da84a4f12822261687eeeb33c968ef439fa9212e3dba77246384402",
+      "e55565f12da84a4f12822261687eeeb33c968ef439fa9212e3dba77246384402"
+    ]
+  },
+  "iterations_observed": 1,
+  "lane": "A",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "complete Lane A runtime observation",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "receipt": "w5spike:retire:F02e:E02e:1",
+    "scenario": "W5-02e-ordinary-inverse-error",
+    "sql_result": "INVERSE_FAILED_COMMITTED"
+  },
+  "runner_origin": "v26.w5.lane_a.gate_runners",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": []
+}

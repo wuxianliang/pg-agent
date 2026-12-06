@@ -1,0 +1,412 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-03b1-retire-requested-root-gap-rejected 对应的命题与断言：single-snapshot admission fails closed with drift/retiring class；no new forward inverse/effect在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（retire request/target-flip committed but lifecycle transition not committed；new root ordinary call）、明确 fault/crash window（retire request/target flip 已 committed 但 lifecycle transition 未 committed 的 root/new-step gap）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为已核对为空。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-03b1-retire-requested-root-gap-rejected",
+  "evidence": {
+    "case": {
+      "after_state": {
+        "effect": {
+          "digest": "899d8e57bbf09abc068dae950b93a112cab0795aa1da47b2a7b9e4d78aff099a",
+          "logical_digest": "68380e7bbfb392915c086ac35c1c97f23abcb7f773823fce1730b5a162ba3581",
+          "logical_rows": [
+            {
+              "owner_effect_id": "eGenC-w5c",
+              "owner_effect_version": "2",
+              "payload_state": "{\"generation\": \"C\"}",
+              "target_key": "K/w5c/b1/rootgap",
+              "target_version": "5"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,2)",
+              "owner_effect_id": "eGenC-w5c",
+              "owner_effect_version": "2",
+              "payload_state": "{\"generation\": \"C\"}",
+              "target_key": "K/w5c/b1/rootgap",
+              "target_version": "5",
+              "xmax": "0",
+              "xmin": "877"
+            }
+          ],
+          "table": "effect_target"
+        },
+        "inverse": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "inverse_ledger"
+        }
+      },
+      "before_state": {
+        "effect": {
+          "digest": "899d8e57bbf09abc068dae950b93a112cab0795aa1da47b2a7b9e4d78aff099a",
+          "logical_digest": "68380e7bbfb392915c086ac35c1c97f23abcb7f773823fce1730b5a162ba3581",
+          "logical_rows": [
+            {
+              "owner_effect_id": "eGenC-w5c",
+              "owner_effect_version": "2",
+              "payload_state": "{\"generation\": \"C\"}",
+              "target_key": "K/w5c/b1/rootgap",
+              "target_version": "5"
+            }
+          ],
+          "row_count": 1,
+          "rows": [
+            {
+              "ctid": "(0,2)",
+              "owner_effect_id": "eGenC-w5c",
+              "owner_effect_version": "2",
+              "payload_state": "{\"generation\": \"C\"}",
+              "target_key": "K/w5c/b1/rootgap",
+              "target_version": "5",
+              "xmax": "0",
+              "xmin": "877"
+            }
+          ],
+          "table": "effect_target"
+        },
+        "inverse": {
+          "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logical_rows": [],
+          "row_count": 0,
+          "rows": [],
+          "table": "inverse_ledger"
+        }
+      },
+      "evidence_origin_boundary": "episode/target inputs are fixture_injected; ordinary forward-write rejection and measured deltas are runtime observations",
+      "measured_zero_write_delta": {
+        "audit_rows_not_counted_as_forward_writes": true,
+        "effect_compare": {
+          "after_digest": "899d8e57bbf09abc068dae950b93a112cab0795aa1da47b2a7b9e4d78aff099a",
+          "after_logical_digest": "68380e7bbfb392915c086ac35c1c97f23abcb7f773823fce1730b5a162ba3581",
+          "after_row_count": 1,
+          "before_digest": "899d8e57bbf09abc068dae950b93a112cab0795aa1da47b2a7b9e4d78aff099a",
+          "before_logical_digest": "68380e7bbfb392915c086ac35c1c97f23abcb7f773823fce1730b5a162ba3581",
+          "before_row_count": 1,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "effect_rows_delta": 0,
+        "effect_rows_exactly_unchanged": true,
+        "forward_inverse_rows_delta": 0,
+        "inverse_compare": {
+          "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_row_count": 0,
+          "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "before_row_count": 0,
+          "lock_only_system_column_delta": false,
+          "physical_unchanged": true,
+          "unchanged": true
+        },
+        "inverse_rows_exactly_unchanged": true,
+        "measured_zero": true
+      },
+      "provider_state": "Active",
+      "reject_receipt": "snap-w5c-b1-rootgap",
+      "rejection_class": "provider_retiring",
+      "result": {
+        "admit_receipt": null,
+        "effect_rows": 0,
+        "forward_inverse_rows": 0,
+        "lock_facts": {
+          "canonical_target_locks": [
+            "K/w5c/b1/rootgap"
+          ],
+          "episode_lock_mode": "FOR SHARE",
+          "episode_lock_scope": "caller_transaction",
+          "seq_allocation_after_locks": true,
+          "single_key_spike_only": true,
+          "statement_level_snapshot": true,
+          "target_key_serialization": "scratch_advisory_xact_lock",
+          "target_row_lock_mode": "not_taken_after_reject"
+        },
+        "not_production_forward_runtime": true,
+        "outcome": "reject",
+        "post_seal_no_append": false,
+        "reject_receipt": "snap-w5c-b1-rootgap",
+        "rejection_class": "provider_retiring",
+        "scratch_surrogate": true,
+        "seq": null,
+        "snapshot_fields": {
+          "caller_omega_digest": "omega-w5c-observation",
+          "caller_target_equals_committed_view": true,
+          "captured_pin_digest": "",
+          "captured_pin_present": false,
+          "captured_pin_valid": false,
+          "contract_digest": "contract-w5c-observation",
+          "inverse_intake_sealed": false,
+          "op_class": "ordinary_forward_write",
+          "provider_lifecycle": "Active",
+          "retire_requested": true,
+          "single_statement_snapshot": true,
+          "target_payload_digest": "233d63db562cc4adc516412f0deef4eed8910a2c18c26765f32054702a185d00",
+          "target_present_in_snapshot": true
+        },
+        "snapshot_id": "snap-w5c-b1-rootgap",
+        "target_key": "K/w5c/b1/rootgap",
+        "write_delta": {
+          "effect_rows": 0,
+          "forward_inverse_rows": 0
+        },
+        "zero_write_delta": {
+          "effect_rows": 0,
+          "forward_inverse_rows": 0
+        }
+      },
+      "snapshot_fields": {
+        "caller_omega_digest": "omega-w5c-observation",
+        "caller_target_equals_committed_view": true,
+        "captured_pin_digest": "",
+        "captured_pin_present": false,
+        "captured_pin_valid": false,
+        "contract_digest": "contract-w5c-observation",
+        "inverse_intake_sealed": false,
+        "op_class": "ordinary_forward_write",
+        "provider_lifecycle": "Active",
+        "retire_requested": true,
+        "single_statement_snapshot": true,
+        "target_payload_digest": "233d63db562cc4adc516412f0deef4eed8910a2c18c26765f32054702a185d00",
+        "target_present_in_snapshot": true
+      },
+      "snapshot_id": "snap-w5c-b1-rootgap"
+    },
+    "connection_close_reports": [
+      {
+        "already_closed": false,
+        "application_name": "w5c_b1_fixture",
+        "backend_pid": 64077,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_fixture"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_b1_setup_auditor",
+        "backend_pid": 64078,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_auditor"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_b1_ordinary",
+        "backend_pid": 64079,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_ordinary"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_b1_auditor",
+        "backend_pid": 64080,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_auditor"
+      }
+    ],
+    "evidence_provenance": {
+      "fixture_injected_inputs": [
+        "Active episode seed",
+        "committed retire request",
+        "committed target generation flip"
+      ],
+      "runtime_observations": [
+        "ordinary forward-write rejection",
+        "independent auditor write delta"
+      ]
+    },
+    "reject_receipt": {
+      "outcome": "reject",
+      "reject_receipt": "snap-w5c-b1-rootgap",
+      "rejection_class": "provider_retiring"
+    },
+    "retire_request_input_evidence": {
+      "episode_after_retire": {
+        "close_receipt_id": null,
+        "ctid": "(0,2)",
+        "episode_id": "epX-w5c-b1-rootgap",
+        "episode_version": "1",
+        "fiber_id": "F-w5c-b1-rootgap",
+        "inverse_intake_sealed": "f",
+        "lifecycle_state": "Active",
+        "outcome": null,
+        "retire_requested": "t",
+        "xmax": "0",
+        "xmin": "876"
+      },
+      "episode_before_retire": {
+        "close_receipt_id": null,
+        "ctid": "(0,1)",
+        "episode_id": "epX-w5c-b1-rootgap",
+        "episode_version": "1",
+        "fiber_id": "F-w5c-b1-rootgap",
+        "inverse_intake_sealed": "f",
+        "lifecycle_state": "Active",
+        "outcome": null,
+        "retire_requested": "f",
+        "xmax": "0",
+        "xmin": "874"
+      },
+      "evidence_origin": "fixture_injected",
+      "fixture_update_result": {
+        "fixture": "episode_update",
+        "outcome": "fixture_written"
+      },
+      "lifecycle_state_left_active_uncommitted_in_spike": true
+    },
+    "snapshot_fields": {
+      "caller_omega_digest": "omega-w5c-observation",
+      "caller_target_equals_committed_view": true,
+      "captured_pin_digest": "",
+      "captured_pin_present": false,
+      "captured_pin_valid": false,
+      "contract_digest": "contract-w5c-observation",
+      "inverse_intake_sealed": false,
+      "op_class": "ordinary_forward_write",
+      "provider_lifecycle": "Active",
+      "retire_requested": true,
+      "single_statement_snapshot": true,
+      "target_payload_digest": "233d63db562cc4adc516412f0deef4eed8910a2c18c26765f32054702a185d00",
+      "target_present_in_snapshot": true
+    },
+    "target_flip_input_evidence": {
+      "after_generation": {
+        "owner_effect_id": "eGenC-w5c",
+        "owner_effect_version": 2,
+        "payload": {
+          "generation": "C"
+        },
+        "target_version": 5
+      },
+      "before_generation": {
+        "owner_effect_id": "eGenB-w5c",
+        "owner_effect_version": 1,
+        "payload": {
+          "generation": "B"
+        },
+        "target_version": 4
+      },
+      "evidence_origin": "fixture_injected",
+      "fixture_update_result": {
+        "fixture": "effect_target_update",
+        "outcome": "fixture_written"
+      },
+      "target_snapshot_after_flip": {
+        "digest": "899d8e57bbf09abc068dae950b93a112cab0795aa1da47b2a7b9e4d78aff099a",
+        "logical_digest": "68380e7bbfb392915c086ac35c1c97f23abcb7f773823fce1730b5a162ba3581",
+        "logical_rows": [
+          {
+            "owner_effect_id": "eGenC-w5c",
+            "owner_effect_version": "2",
+            "payload_state": "{\"generation\": \"C\"}",
+            "target_key": "K/w5c/b1/rootgap",
+            "target_version": "5"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          {
+            "ctid": "(0,2)",
+            "owner_effect_id": "eGenC-w5c",
+            "owner_effect_version": "2",
+            "payload_state": "{\"generation\": \"C\"}",
+            "target_key": "K/w5c/b1/rootgap",
+            "target_version": "5",
+            "xmax": "0",
+            "xmin": "877"
+          }
+        ],
+        "table": "effect_target"
+      },
+      "target_snapshot_before_flip": {
+        "digest": "27518ad393ef5093bd9183b5f9f240f74adc88a38161ecf170d78443030fc5c4",
+        "logical_digest": "7f80fab27e6996ad0f809cdf034fc394a769bad1daf9981dced9cc1379833de6",
+        "logical_rows": [
+          {
+            "owner_effect_id": "eGenB-w5c",
+            "owner_effect_version": "1",
+            "payload_state": "{\"generation\": \"B\"}",
+            "target_key": "K/w5c/b1/rootgap",
+            "target_version": "4"
+          }
+        ],
+        "row_count": 1,
+        "rows": [
+          {
+            "ctid": "(0,1)",
+            "owner_effect_id": "eGenB-w5c",
+            "owner_effect_version": "1",
+            "payload_state": "{\"generation\": \"B\"}",
+            "target_key": "K/w5c/b1/rootgap",
+            "target_version": "4",
+            "xmax": "0",
+            "xmin": "875"
+          }
+        ],
+        "table": "effect_target"
+      }
+    },
+    "zero_write_delta": {
+      "audit_rows_not_counted_as_forward_writes": true,
+      "effect_compare": {
+        "after_digest": "899d8e57bbf09abc068dae950b93a112cab0795aa1da47b2a7b9e4d78aff099a",
+        "after_logical_digest": "68380e7bbfb392915c086ac35c1c97f23abcb7f773823fce1730b5a162ba3581",
+        "after_row_count": 1,
+        "before_digest": "899d8e57bbf09abc068dae950b93a112cab0795aa1da47b2a7b9e4d78aff099a",
+        "before_logical_digest": "68380e7bbfb392915c086ac35c1c97f23abcb7f773823fce1730b5a162ba3581",
+        "before_row_count": 1,
+        "lock_only_system_column_delta": false,
+        "physical_unchanged": true,
+        "unchanged": true
+      },
+      "effect_rows_delta": 0,
+      "effect_rows_exactly_unchanged": true,
+      "forward_inverse_rows_delta": 0,
+      "inverse_compare": {
+        "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "after_row_count": 0,
+        "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "before_row_count": 0,
+        "lock_only_system_column_delta": false,
+        "physical_unchanged": true,
+        "unchanged": true
+      },
+      "inverse_rows_exactly_unchanged": true,
+      "measured_zero": true
+    }
+  },
+  "iterations_observed": 1,
+  "lane": "C",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "complete machine evidence observed with no violation",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "authoritative_evidence_or_handoff_written": false,
+    "cell_id": "W5-03b1-retire-requested-root-gap-rejected",
+    "run_id": "w5-20261206T055651Z-62778x419000",
+    "runner_origin": "lane_c:v26/w5/lane_c/observation_probes.py",
+    "runner_schema": "w5-lane-c-observation-runner-c1-v1",
+    "scratch_transport": "copied libpq over private Unix socket; no TCP listener/network/provider"
+  },
+  "runner_origin": "lane_c:v26/w5/lane_c/observation_probes.py",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": [
+    "active_retire_requested_gap"
+  ]
+}

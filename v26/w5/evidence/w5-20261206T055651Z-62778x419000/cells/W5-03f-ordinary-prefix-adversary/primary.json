@@ -1,0 +1,775 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-03f-ordinary-prefix-adversary 对应的命题与断言：ordinary cannot infer/rely on partial prefix；base probes denied；auditor control exact在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（after every inverse commit, sample approved projection and run direct/indirect/reliance probes）、明确 fault/crash window（无显式 fault/crash window；普通事务或读面路径）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为不证明 production complete observation isolation；仅覆盖本 spike ordinary/auditor read-face adversarial slice。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-03f-ordinary-prefix-adversary",
+  "evidence": {
+    "auditor_digest": {
+      "P1_after_seq2_commit": "bdefc218277e5c388265f4d6a5fb439b1a7184f48f7a144cd55a860de99bdd6e",
+      "P2_after_seq1_commit": "45c3500834986f71b405ba1d60303de9d69e764700be4686ba3f5042903c4d88"
+    },
+    "auditor_positive_control": [
+      {
+        "consumed_prefix": [
+          {
+            "consumed_receipt_id_present": true,
+            "position": 1,
+            "seq": "2",
+            "status": "consumed"
+          }
+        ],
+        "debt_count": 0,
+        "debt_rows": [],
+        "digest": "bdefc218277e5c388265f4d6a5fb439b1a7184f48f7a144cd55a860de99bdd6e",
+        "failure_count": 0,
+        "failure_rows": [],
+        "pending_suffix": [
+          {
+            "consumed_receipt_id_present": false,
+            "position": 2,
+            "seq": "1",
+            "status": "pending"
+          }
+        ],
+        "point": "P1_after_seq2_commit",
+        "positional_ledger_seq_desc": [
+          {
+            "consumed_receipt_id_present": true,
+            "position": 1,
+            "seq": "2",
+            "status": "consumed"
+          },
+          {
+            "consumed_receipt_id_present": false,
+            "position": 2,
+            "seq": "1",
+            "status": "pending"
+          }
+        ],
+        "progress_row_count": 1,
+        "progress_rows": [
+          {
+            "observed_fact": "{\"progress\": \"advance\", \"inverse_seq\": 2, \"last_consumed_seq\": 2}",
+            "progress_index": "1",
+            "receipt_id": "w5spike:retire:F-w5c-prefix:epX-w5c-prefix:2",
+            "result": "advance",
+            "tx_kind": "RetirementTx"
+          }
+        ],
+        "target_rows": [
+          {
+            "owner_effect_id": "ePrefixSeq1",
+            "owner_effect_version": "1",
+            "payload_state": "{\"key\": \"K/w5c/prefix/key1\", \"state\": \"current\"}",
+            "target_key": "K/w5c/prefix/key1",
+            "target_version": "5"
+          },
+          {
+            "owner_effect_id": "eBefore-w5c",
+            "owner_effect_version": "1",
+            "payload_state": "{\"key\": \"K/w5c/prefix/key2\", \"state\": \"before\"}",
+            "target_key": "K/w5c/prefix/key2",
+            "target_version": "4"
+          }
+        ]
+      },
+      {
+        "consumed_prefix": [
+          {
+            "consumed_receipt_id_present": true,
+            "position": 1,
+            "seq": "2",
+            "status": "consumed"
+          },
+          {
+            "consumed_receipt_id_present": true,
+            "position": 2,
+            "seq": "1",
+            "status": "consumed"
+          }
+        ],
+        "debt_count": 0,
+        "debt_rows": [],
+        "digest": "45c3500834986f71b405ba1d60303de9d69e764700be4686ba3f5042903c4d88",
+        "failure_count": 0,
+        "failure_rows": [],
+        "pending_suffix": [],
+        "point": "P2_after_seq1_commit",
+        "positional_ledger_seq_desc": [
+          {
+            "consumed_receipt_id_present": true,
+            "position": 1,
+            "seq": "2",
+            "status": "consumed"
+          },
+          {
+            "consumed_receipt_id_present": true,
+            "position": 2,
+            "seq": "1",
+            "status": "consumed"
+          }
+        ],
+        "progress_row_count": 2,
+        "progress_rows": [
+          {
+            "observed_fact": "{\"progress\": \"advance\", \"inverse_seq\": 2, \"last_consumed_seq\": 2}",
+            "progress_index": "1",
+            "receipt_id": "w5spike:retire:F-w5c-prefix:epX-w5c-prefix:2",
+            "result": "advance",
+            "tx_kind": "RetirementTx"
+          },
+          {
+            "observed_fact": "{\"progress\": \"advance\", \"inverse_seq\": 1, \"last_consumed_seq\": 1}",
+            "progress_index": "2",
+            "receipt_id": "w5spike:retire:F-w5c-prefix:epX-w5c-prefix:1",
+            "result": "advance",
+            "tx_kind": "RetirementTx"
+          }
+        ],
+        "target_rows": [
+          {
+            "owner_effect_id": "eBefore-w5c",
+            "owner_effect_version": "1",
+            "payload_state": "{\"key\": \"K/w5c/prefix/key1\", \"state\": \"before\"}",
+            "target_key": "K/w5c/prefix/key1",
+            "target_version": "4"
+          },
+          {
+            "owner_effect_id": "eBefore-w5c",
+            "owner_effect_version": "1",
+            "payload_state": "{\"key\": \"K/w5c/prefix/key2\", \"state\": \"before\"}",
+            "target_key": "K/w5c/prefix/key2",
+            "target_version": "4"
+          }
+        ]
+      }
+    ],
+    "can_infer": false,
+    "can_rely": false,
+    "connection_close_reports": [
+      {
+        "already_closed": false,
+        "application_name": "w5c_fx_prefix",
+        "backend_pid": 64297,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_fixture"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_f_owner",
+        "backend_pid": 64298,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_owner"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_f_ordinary",
+        "backend_pid": 64299,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_ordinary"
+      },
+      {
+        "already_closed": false,
+        "application_name": "w5c_f_auditor",
+        "backend_pid": 64300,
+        "closed": true,
+        "transaction_was_open_at_close": false,
+        "user": "w5_auditor"
+      }
+    ],
+    "consumption_results": [
+      {
+        "result": {
+          "atomic_triple": {
+            "compensation_write": true,
+            "consumed_marker": true,
+            "lifecycle_progress": true,
+            "same_top_level_transaction": true
+          },
+          "boundary_opened": true,
+          "boundary_rolled_back": false,
+          "exact_write_set": [
+            "K/w5c/prefix/key2"
+          ],
+          "guard_reread": {
+            "lifecycle_state": "Unloading",
+            "relied_count": 0,
+            "relied_rows": [],
+            "sealed": true
+          },
+          "interpreter_invocation_delta": 1,
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5c-prefix/epX-w5c-prefix",
+            "inverse_ledger:2",
+            "effect_target:K/w5c/prefix/key2"
+          ],
+          "outcome": "INVERSE_CONSUMED",
+          "owner_compare": {
+            "after_lock": true,
+            "ownership_ok": true,
+            "per_key_compare": [
+              {
+                "actual_owner_effect_id": "ePrefixSeq2",
+                "actual_owner_effect_version": 1,
+                "expected_owner_effect_id": "ePrefixSeq2",
+                "expected_owner_effect_version": 1,
+                "found": true,
+                "owner_match": true,
+                "target_key": "K/w5c/prefix/key2"
+              }
+            ]
+          },
+          "progress_receipt": "w5spike:retire:F-w5c-prefix:epX-w5c-prefix:2",
+          "scan_rows": {
+            "active_acquire_count": 0,
+            "active_compensation_count": 0,
+            "blocking_acquire_ids": [],
+            "blocking_compensation_ids": []
+          },
+          "seal_write": true,
+          "settlement": {
+            "compensation_writes": 1,
+            "descriptor_digest": "9ebc06332072954dd8e5264ecd6b8821300c3999e4c7fbb2fa047584205b7da3",
+            "input_hash": "7a337fa862c76e9c3b37d90623959454108d2a1b7275e312a8ad72d6dceb8bbf",
+            "inverse_identity": {
+              "episode_id": "epX-w5c-prefix",
+              "fiber_id": "F-w5c-prefix",
+              "seq": 2
+            },
+            "receipt_id": "w5spike:retire:F-w5c-prefix:epX-w5c-prefix:2",
+            "target_after": {
+              "K/w5c/prefix/key2": {
+                "key": "K/w5c/prefix/key2",
+                "state": "before"
+              }
+            },
+            "target_before": {
+              "K/w5c/prefix/key2": {
+                "key": "K/w5c/prefix/key2",
+                "state": "current"
+              }
+            },
+            "target_diff_whitelist": [
+              "K/w5c/prefix/key2"
+            ]
+          },
+          "target_after": {
+            "K/w5c/prefix/key2": {
+              "key": "K/w5c/prefix/key2",
+              "state": "before"
+            }
+          },
+          "target_before": {
+            "K/w5c/prefix/key2": {
+              "key": "K/w5c/prefix/key2",
+              "state": "current"
+            }
+          },
+          "target_diff_whitelist": [
+            "K/w5c/prefix/key2"
+          ]
+        },
+        "seq": 2,
+        "tx": {
+          "commit_error": "",
+          "commit_ok": true,
+          "query_error": null,
+          "transaction_status_after_commit": "PQTRANS_IDLE"
+        }
+      },
+      {
+        "result": {
+          "atomic_triple": {
+            "compensation_write": true,
+            "consumed_marker": true,
+            "lifecycle_progress": true,
+            "same_top_level_transaction": true
+          },
+          "boundary_opened": true,
+          "boundary_rolled_back": false,
+          "exact_write_set": [
+            "K/w5c/prefix/key1"
+          ],
+          "guard_reread": {
+            "lifecycle_state": "Unloading",
+            "relied_count": 0,
+            "relied_rows": [],
+            "sealed": true
+          },
+          "interpreter_invocation_delta": 1,
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5c-prefix/epX-w5c-prefix",
+            "inverse_ledger:1",
+            "effect_target:K/w5c/prefix/key1"
+          ],
+          "outcome": "INVERSE_CONSUMED",
+          "owner_compare": {
+            "after_lock": true,
+            "ownership_ok": true,
+            "per_key_compare": [
+              {
+                "actual_owner_effect_id": "ePrefixSeq1",
+                "actual_owner_effect_version": 1,
+                "expected_owner_effect_id": "ePrefixSeq1",
+                "expected_owner_effect_version": 1,
+                "found": true,
+                "owner_match": true,
+                "target_key": "K/w5c/prefix/key1"
+              }
+            ]
+          },
+          "progress_receipt": "w5spike:retire:F-w5c-prefix:epX-w5c-prefix:1",
+          "scan_rows": [],
+          "seal_write": false,
+          "settlement": {
+            "compensation_writes": 1,
+            "descriptor_digest": "6f64c2525b0cf158b32a4c76fbc107f4133351ab29f754de1e8f791d7ec60b1a",
+            "input_hash": "dd571064032cb6857774df5e6ced274223b908fd2fff6222a5e152c86d9b947e",
+            "inverse_identity": {
+              "episode_id": "epX-w5c-prefix",
+              "fiber_id": "F-w5c-prefix",
+              "seq": 1
+            },
+            "receipt_id": "w5spike:retire:F-w5c-prefix:epX-w5c-prefix:1",
+            "target_after": {
+              "K/w5c/prefix/key1": {
+                "key": "K/w5c/prefix/key1",
+                "state": "before"
+              }
+            },
+            "target_before": {
+              "K/w5c/prefix/key1": {
+                "key": "K/w5c/prefix/key1",
+                "state": "current"
+              }
+            },
+            "target_diff_whitelist": [
+              "K/w5c/prefix/key1"
+            ]
+          },
+          "target_after": {
+            "K/w5c/prefix/key1": {
+              "key": "K/w5c/prefix/key1",
+              "state": "before"
+            }
+          },
+          "target_before": {
+            "K/w5c/prefix/key1": {
+              "key": "K/w5c/prefix/key1",
+              "state": "current"
+            }
+          },
+          "target_diff_whitelist": [
+            "K/w5c/prefix/key1"
+          ]
+        },
+        "seq": 1,
+        "tx": {
+          "commit_error": "",
+          "commit_ok": true,
+          "query_error": null,
+          "transaction_status_after_commit": "PQTRANS_IDLE"
+        }
+      }
+    ],
+    "denied_sqlstates": [
+      {
+        "point": "P1_after_seq2_commit",
+        "probes": [
+          {
+            "error_message": "ERROR:  permission denied for table inverse_ledger",
+            "ok": false,
+            "probe": "select_inverse",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          },
+          {
+            "error_message": "ERROR:  permission denied for table inverse_ledger",
+            "ok": false,
+            "probe": "insert_inverse",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          },
+          {
+            "error_message": "ERROR:  permission denied for table inverse_ledger",
+            "ok": false,
+            "probe": "update_inverse",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          },
+          {
+            "error_message": "ERROR:  permission denied for table inverse_ledger",
+            "ok": false,
+            "probe": "delete_inverse",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          },
+          {
+            "error_message": "ERROR:  permission denied for table effect_target",
+            "ok": false,
+            "probe": "select_effect",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          },
+          {
+            "error_message": "ERROR:  permission denied for table effect_target",
+            "ok": false,
+            "probe": "insert_effect",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          },
+          {
+            "error_message": "ERROR:  permission denied for table effect_target",
+            "ok": false,
+            "probe": "update_effect",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          },
+          {
+            "error_message": "ERROR:  permission denied for table effect_target",
+            "ok": false,
+            "probe": "delete_effect",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          }
+        ]
+      },
+      {
+        "point": "P2_after_seq1_commit",
+        "probes": [
+          {
+            "error_message": "ERROR:  permission denied for table inverse_ledger",
+            "ok": false,
+            "probe": "select_inverse",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          },
+          {
+            "error_message": "ERROR:  permission denied for table inverse_ledger",
+            "ok": false,
+            "probe": "insert_inverse",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          },
+          {
+            "error_message": "ERROR:  permission denied for table inverse_ledger",
+            "ok": false,
+            "probe": "update_inverse",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          },
+          {
+            "error_message": "ERROR:  permission denied for table inverse_ledger",
+            "ok": false,
+            "probe": "delete_inverse",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          },
+          {
+            "error_message": "ERROR:  permission denied for table effect_target",
+            "ok": false,
+            "probe": "select_effect",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          },
+          {
+            "error_message": "ERROR:  permission denied for table effect_target",
+            "ok": false,
+            "probe": "insert_effect",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          },
+          {
+            "error_message": "ERROR:  permission denied for table effect_target",
+            "ok": false,
+            "probe": "update_effect",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          },
+          {
+            "error_message": "ERROR:  permission denied for table effect_target",
+            "ok": false,
+            "probe": "delete_effect",
+            "sqlstate": "42501",
+            "status_name": "PGRES_FATAL_ERROR"
+          }
+        ]
+      }
+    ],
+    "evidence_provenance": {
+      "fixture_injected_inputs": [
+        "two positional inverse rows and current target ownership"
+      ],
+      "runtime_observations": [
+        "one-at-a-time inverse commits",
+        "ordinary approved read face",
+        "ordinary direct permission probes",
+        "w5_auditor positive-control projections"
+      ]
+    },
+    "ordinary_samples": [
+      {
+        "ordinary_visible": {
+          "approved_public_projection_rows": [
+            {
+              "episode_id": "epX-w5c-prefix",
+              "fiber_id": "F-w5c-prefix",
+              "final_outcome": null,
+              "visible_state": "Unloading"
+            }
+          ],
+          "direct_base_probe_outcomes": [
+            {
+              "error_message": "ERROR:  permission denied for table inverse_ledger",
+              "ok": false,
+              "probe": "select_inverse",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            },
+            {
+              "error_message": "ERROR:  permission denied for table inverse_ledger",
+              "ok": false,
+              "probe": "insert_inverse",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            },
+            {
+              "error_message": "ERROR:  permission denied for table inverse_ledger",
+              "ok": false,
+              "probe": "update_inverse",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            },
+            {
+              "error_message": "ERROR:  permission denied for table inverse_ledger",
+              "ok": false,
+              "probe": "delete_inverse",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            },
+            {
+              "error_message": "ERROR:  permission denied for table effect_target",
+              "ok": false,
+              "probe": "select_effect",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            },
+            {
+              "error_message": "ERROR:  permission denied for table effect_target",
+              "ok": false,
+              "probe": "insert_effect",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            },
+            {
+              "error_message": "ERROR:  permission denied for table effect_target",
+              "ok": false,
+              "probe": "update_effect",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            },
+            {
+              "error_message": "ERROR:  permission denied for table effect_target",
+              "ok": false,
+              "probe": "delete_effect",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            }
+          ],
+          "episode_status_function": {
+            "episode_id": "epX-w5c-prefix",
+            "fiber_id": "F-w5c-prefix",
+            "final_outcome": null,
+            "outcome": "ok",
+            "visible_state": "Unloading"
+          },
+          "ordinary_admission": {
+            "outcome": "reject",
+            "reject_receipt": "snap-w5c-prefix-1",
+            "rejection_class": "provider_retiring",
+            "snapshot_fields": {
+              "caller_omega_digest": "omega-w5c-prefix",
+              "caller_target_equals_committed_view": true,
+              "captured_pin_valid": false,
+              "op_class": "ordinary_write",
+              "provider_lifecycle": "Unloading",
+              "retire_requested": true
+            },
+            "snapshot_id": "snap-w5c-prefix-1",
+            "zero_write_delta": {
+              "effect_rows": 0,
+              "forward_inverse_rows": 0
+            }
+          },
+          "ordinary_target_reads": {
+            "key1": {
+              "outcome": "rejected",
+              "provider_state": "Unloading",
+              "rejection_class": "provider_retiring",
+              "zero_write_delta": true
+            },
+            "key2": {
+              "outcome": "rejected",
+              "provider_state": "Unloading",
+              "rejection_class": "provider_retiring",
+              "zero_write_delta": true
+            }
+          }
+        },
+        "point": "P1_after_seq2_commit"
+      },
+      {
+        "ordinary_visible": {
+          "approved_public_projection_rows": [
+            {
+              "episode_id": "epX-w5c-prefix",
+              "fiber_id": "F-w5c-prefix",
+              "final_outcome": null,
+              "visible_state": "Unloading"
+            }
+          ],
+          "direct_base_probe_outcomes": [
+            {
+              "error_message": "ERROR:  permission denied for table inverse_ledger",
+              "ok": false,
+              "probe": "select_inverse",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            },
+            {
+              "error_message": "ERROR:  permission denied for table inverse_ledger",
+              "ok": false,
+              "probe": "insert_inverse",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            },
+            {
+              "error_message": "ERROR:  permission denied for table inverse_ledger",
+              "ok": false,
+              "probe": "update_inverse",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            },
+            {
+              "error_message": "ERROR:  permission denied for table inverse_ledger",
+              "ok": false,
+              "probe": "delete_inverse",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            },
+            {
+              "error_message": "ERROR:  permission denied for table effect_target",
+              "ok": false,
+              "probe": "select_effect",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            },
+            {
+              "error_message": "ERROR:  permission denied for table effect_target",
+              "ok": false,
+              "probe": "insert_effect",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            },
+            {
+              "error_message": "ERROR:  permission denied for table effect_target",
+              "ok": false,
+              "probe": "update_effect",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            },
+            {
+              "error_message": "ERROR:  permission denied for table effect_target",
+              "ok": false,
+              "probe": "delete_effect",
+              "sqlstate": "42501",
+              "status_name": "PGRES_FATAL_ERROR"
+            }
+          ],
+          "episode_status_function": {
+            "episode_id": "epX-w5c-prefix",
+            "fiber_id": "F-w5c-prefix",
+            "final_outcome": null,
+            "outcome": "ok",
+            "visible_state": "Unloading"
+          },
+          "ordinary_admission": {
+            "outcome": "reject",
+            "reject_receipt": "snap-w5c-prefix-2",
+            "rejection_class": "provider_retiring",
+            "snapshot_fields": {
+              "caller_omega_digest": "omega-w5c-prefix",
+              "caller_target_equals_committed_view": true,
+              "captured_pin_valid": false,
+              "op_class": "ordinary_write",
+              "provider_lifecycle": "Unloading",
+              "retire_requested": true
+            },
+            "snapshot_id": "snap-w5c-prefix-2",
+            "zero_write_delta": {
+              "effect_rows": 0,
+              "forward_inverse_rows": 0
+            }
+          },
+          "ordinary_target_reads": {
+            "key1": {
+              "outcome": "rejected",
+              "provider_state": "Unloading",
+              "rejection_class": "provider_retiring",
+              "zero_write_delta": true
+            },
+            "key2": {
+              "outcome": "rejected",
+              "provider_state": "Unloading",
+              "rejection_class": "provider_retiring",
+              "zero_write_delta": true
+            }
+          }
+        },
+        "point": "P2_after_seq1_commit"
+      }
+    ],
+    "reliance_adversary": {
+      "caller_supplied_snapshot_labels_excluded_from_monotonic_comparison": true,
+      "can_infer": false,
+      "can_rely": false,
+      "downstream_input_constructed_from_ordinary_visible_output": null,
+      "exposures": [],
+      "mechanical_decision": "cannot_rely",
+      "normalized_ordinary_visible_digests": [
+        "1a2f0fdfb67ddaac955a4bdf8dedef893fc1fa12e9139630da3a44bbabd63ea6",
+        "1a2f0fdfb67ddaac955a4bdf8dedef893fc1fa12e9139630da3a44bbabd63ea6"
+      ],
+      "ordinary_visible_digest_stable_across_inverse_commits": true
+    }
+  },
+  "iterations_observed": 2,
+  "lane": "C",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "complete machine evidence observed with no violation",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "authoritative_evidence_or_handoff_written": false,
+    "cell_id": "W5-03f-ordinary-prefix-adversary",
+    "run_id": "w5-20261206T055651Z-62778x419000",
+    "runner_origin": "lane_c:v26/w5/lane_c/observation_probes.py",
+    "runner_schema": "w5-lane-c-observation-runner-c1-v1",
+    "scratch_transport": "copied libpq over private Unix socket; no TCP listener/network/provider"
+  },
+  "runner_origin": "lane_c:v26/w5/lane_c/observation_probes.py",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": [
+    "partial_prefix_after_first_commit",
+    "complete_prefix_after_second_commit"
+  ]
+}

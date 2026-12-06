@@ -1,0 +1,278 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-01c-positive-current-owner 对应的命题与断言：rC reverts only epC contribution to B；compensation+consumed+progress same commit；unrelated/newer rows unchanged在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（independent fixture；retire epC current owner）、明确 fault/crash window（无显式 fault/crash window；普通事务或读面路径）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为已核对为空。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-01c-positive-current-owner",
+  "evidence": {
+    "atomic_triple": {
+      "compensation_write": true,
+      "consumed_marker": true,
+      "lifecycle_progress": true,
+      "same_top_level_transaction": true
+    },
+    "atomic_triple_system_columns": {
+      "inverse_consumed_event_row": {
+        "ctid": "(0,5)",
+        "episode_id": "EW5-01c-positive-current-owner",
+        "event_kind": "inverse_consumed",
+        "fiber_id": "FW5-01c-positive-current-owner",
+        "inverse_seq": "1",
+        "payload": "{\"input_hash\": \"1aa90677debb3ff4478211cd531900b7b3a8068b6a8463d4c0729510b5e2ffa1\", \"receipt_id\": \"w5spike:retire:FW5-01c-positive-current-owner:EW5-01c-positive-current-owner:1\", \"target_after\": {\"KW5-01c-positive-current-owner\": {\"state\": \"old\"}}, \"target_before\": {\"KW5-01c-positive-current-owner\": {\"state\": \"new\"}}, \"inverse_identity\": {\"seq\": 1, \"fiber_id\": \"FW5-01c-positive-current-owner\", \"episode_id\": \"EW5-01c-positive-current-owner\"}, \"descriptor_digest\": \"703be531c70c7342c825d56958d939f22c9819f2e0a1043537a83f321b926f07\", \"compensation_writes\": 1, \"target_diff_whitelist\": [\"KW5-01c-positive-current-owner\"]}",
+        "probe_id": "5",
+        "txid": "878",
+        "xmax": "0",
+        "xmin": "878"
+      },
+      "inverse_ledger_row": {
+        "consumed_receipt_id": "w5spike:retire:FW5-01c-positive-current-owner:EW5-01c-positive-current-owner:1",
+        "ctid": "(0,3)",
+        "descriptor_digest": "703be531c70c7342c825d56958d939f22c9819f2e0a1043537a83f321b926f07",
+        "diagnostic": "{}",
+        "effect_id": "e",
+        "effect_version": "1",
+        "episode_id": "EW5-01c-positive-current-owner",
+        "failure_code": null,
+        "fiber_id": "FW5-01c-positive-current-owner",
+        "input_hash": "1aa90677debb3ff4478211cd531900b7b3a8068b6a8463d4c0729510b5e2ffa1",
+        "interpreter_invocations": "1",
+        "inverse_kind": "pg_native_restore",
+        "observed_domain_digest": "47aeb6137f937d76853ccf8a91aa0a44a86ed07f716226104ed02d4f7f7770d7",
+        "restore_state": "{\"KW5-01c-positive-current-owner\": {\"payload\": {\"state\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"e\", \"owner_effect_version\": 1}}",
+        "seq": "1",
+        "settlement": "{\"input_hash\": \"1aa90677debb3ff4478211cd531900b7b3a8068b6a8463d4c0729510b5e2ffa1\", \"receipt_id\": \"w5spike:retire:FW5-01c-positive-current-owner:EW5-01c-positive-current-owner:1\", \"target_after\": {\"KW5-01c-positive-current-owner\": {\"state\": \"old\"}}, \"target_before\": {\"KW5-01c-positive-current-owner\": {\"state\": \"new\"}}, \"inverse_identity\": {\"seq\": 1, \"fiber_id\": \"FW5-01c-positive-current-owner\", \"episode_id\": \"EW5-01c-positive-current-owner\"}, \"descriptor_digest\": \"703be531c70c7342c825d56958d939f22c9819f2e0a1043537a83f321b926f07\", \"compensation_writes\": 1, \"target_diff_whitelist\": [\"KW5-01c-positive-current-owner\"]}",
+        "status": "consumed",
+        "target_keys": "[\"KW5-01c-positive-current-owner\"]",
+        "xmax": "878",
+        "xmin": "878"
+      },
+      "lifecycle_progress_row": {
+        "ctid": "(0,1)",
+        "episode_id": "EW5-01c-positive-current-owner",
+        "fiber_id": "FW5-01c-positive-current-owner",
+        "observed_fact": "{\"progress\": \"advance\", \"inverse_seq\": 1, \"last_consumed_seq\": 1}",
+        "progress_index": "1",
+        "receipt_id": "w5spike:retire:FW5-01c-positive-current-owner:EW5-01c-positive-current-owner:1",
+        "result": "advance",
+        "step_key": "inverse:FW5-01c-positive-current-owner:EW5-01c-positive-current-owner:1",
+        "tx_kind": "RetirementTx",
+        "txid": "878",
+        "xmax": "0",
+        "xmin": "878"
+      },
+      "receipt_row": {
+        "ctid": "(0,1)",
+        "diagnostic": "{\"result\": \"consumed\", \"target_diff_whitelist\": [\"KW5-01c-positive-current-owner\"]}",
+        "episode_id": "EW5-01c-positive-current-owner",
+        "fiber_id": "FW5-01c-positive-current-owner",
+        "input_hash": "1aa90677debb3ff4478211cd531900b7b3a8068b6a8463d4c0729510b5e2ffa1",
+        "receipt_id": "w5spike:retire:FW5-01c-positive-current-owner:EW5-01c-positive-current-owner:1",
+        "receipt_kind": "retirement",
+        "step_key": "inverse:FW5-01c-positive-current-owner:EW5-01c-positive-current-owner:1",
+        "txid": "878",
+        "xmax": "0",
+        "xmin": "878"
+      },
+      "same_top_level_transaction_measurement": {
+        "caller_commit_ok": true,
+        "claim_limitation": "Raw xmin equality is not itself proof of top-level transaction equality: compensation target writes execute inside the PL/pgSQL compensation-boundary subtransaction, so a target xmin can be a child subtransaction id even when every write commits or aborts with the same outer RetirementTx. In this measurement target_xmin differs from the receipt/progress top-level txid, so exact four-write system-column equality is explicitly not claimed.",
+        "exact_system_column_claim": "not_claimed",
+        "exact_system_column_equality": false,
+        "inverse_consumed_event_txid_equal": true,
+        "inverse_marker_xmin_equal_to_receipt_txid": true,
+        "post_commit_visibility_all_four_writes": true,
+        "receipt_progress_txid_equal": true,
+        "target_xmin_equal_to_receipt_txid": false,
+        "transaction_status_after_commit": "PQTRANS_IDLE"
+      },
+      "system_values": {
+        "inverse_consumed_event_txid": "878",
+        "inverse_ledger_xmin": "878",
+        "progress_txid": "878",
+        "receipt_txid": "878",
+        "target_xmin": "879"
+      },
+      "target_row": {
+        "ctid": "(0,3)",
+        "owner_effect_id": "e",
+        "owner_effect_version": "1",
+        "payload_state": "{\"state\": \"old\"}",
+        "target_key": "KW5-01c-positive-current-owner",
+        "target_version": "1",
+        "xmax": "878",
+        "xmin": "879"
+      }
+    },
+    "full_target_diff": {
+      "after_digest": "87143dd9bb94a43baa681c8e70ff8ac8e5aee7f996f3a609f370f1661914f156",
+      "after_projection": {
+        "digest": "87143dd9bb94a43baa681c8e70ff8ac8e5aee7f996f3a609f370f1661914f156",
+        "logical_digest": "ff15cb28290a015995fa1570db578aa5925f062d0b0dc444952be6f32fadde3f",
+        "logical_rows": [
+          {
+            "owner_effect_id": "eNewer",
+            "owner_effect_version": "99",
+            "payload_state": "{\"state\": \"unrelated-newer\"}",
+            "target_key": "K-newer-outside-W5-01c-positive-current-owner",
+            "target_version": "30"
+          },
+          {
+            "owner_effect_id": "e",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"old\"}",
+            "target_key": "KW5-01c-positive-current-owner",
+            "target_version": "1"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          {
+            "ctid": "(0,2)",
+            "owner_effect_id": "eNewer",
+            "owner_effect_version": "99",
+            "payload_state": "{\"state\": \"unrelated-newer\"}",
+            "target_key": "K-newer-outside-W5-01c-positive-current-owner",
+            "target_version": "30",
+            "xmax": "0",
+            "xmin": "877"
+          },
+          {
+            "ctid": "(0,3)",
+            "owner_effect_id": "e",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"old\"}",
+            "target_key": "KW5-01c-positive-current-owner",
+            "target_version": "1",
+            "xmax": "878",
+            "xmin": "879"
+          }
+        ],
+        "table": "effect_target"
+      },
+      "before_digest": "59c00ca67da65d6ee96c2245fbafafd22381ca8bf2340c71da6d40f49dadee95",
+      "before_projection": {
+        "digest": "59c00ca67da65d6ee96c2245fbafafd22381ca8bf2340c71da6d40f49dadee95",
+        "logical_digest": "7dc744dc33e68e5ceb210a69be09ecffae428dbefe070c25aca6f56ffbad4ab2",
+        "logical_rows": [
+          {
+            "owner_effect_id": "eNewer",
+            "owner_effect_version": "99",
+            "payload_state": "{\"state\": \"unrelated-newer\"}",
+            "target_key": "K-newer-outside-W5-01c-positive-current-owner",
+            "target_version": "30"
+          },
+          {
+            "owner_effect_id": "e",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"new\"}",
+            "target_key": "KW5-01c-positive-current-owner",
+            "target_version": "7"
+          }
+        ],
+        "row_count": 2,
+        "rows": [
+          {
+            "ctid": "(0,2)",
+            "owner_effect_id": "eNewer",
+            "owner_effect_version": "99",
+            "payload_state": "{\"state\": \"unrelated-newer\"}",
+            "target_key": "K-newer-outside-W5-01c-positive-current-owner",
+            "target_version": "30",
+            "xmax": "0",
+            "xmin": "877"
+          },
+          {
+            "ctid": "(0,1)",
+            "owner_effect_id": "e",
+            "owner_effect_version": "1",
+            "payload_state": "{\"state\": \"new\"}",
+            "target_key": "KW5-01c-positive-current-owner",
+            "target_version": "7",
+            "xmax": "0",
+            "xmin": "875"
+          }
+        ],
+        "table": "effect_target"
+      },
+      "diff": {
+        "added_keys": [],
+        "changed_keys": [
+          "KW5-01c-positive-current-owner"
+        ],
+        "removed_keys": [],
+        "write_keys": [
+          "KW5-01c-positive-current-owner"
+        ]
+      },
+      "independent_write_keys_match_sql_whitelist": true,
+      "sql_declared_write_keys": [
+        "KW5-01c-positive-current-owner"
+      ],
+      "unexpected_write_keys_outside_sql_whitelist": []
+    },
+    "progress_receipt": [
+      {
+        "episode_id": "EW5-01c-positive-current-owner",
+        "fiber_id": "FW5-01c-positive-current-owner",
+        "observed_fact": "{\"progress\": \"advance\", \"inverse_seq\": 1, \"last_consumed_seq\": 1}",
+        "progress_index": "1",
+        "receipt_id": "w5spike:retire:FW5-01c-positive-current-owner:EW5-01c-positive-current-owner:1",
+        "result": "advance",
+        "step_key": "inverse:FW5-01c-positive-current-owner:EW5-01c-positive-current-owner:1",
+        "tx_kind": "RetirementTx",
+        "txid": "878"
+      }
+    ],
+    "target_diff_whitelist": [
+      "KW5-01c-positive-current-owner"
+    ],
+    "unrelated_preservation": {
+      "after_digest": "752d40aa8056c3abc0d253b07579ec23e775d5950381f0b06fdb0de7d7897a00",
+      "after_row": {
+        "ctid": "(0,2)",
+        "owner_effect_id": "eNewer",
+        "owner_effect_version": "99",
+        "payload_state": "{\"state\": \"unrelated-newer\"}",
+        "target_key": "K-newer-outside-W5-01c-positive-current-owner",
+        "target_version": "30",
+        "xmax": "0",
+        "xmin": "877"
+      },
+      "before_digest": "752d40aa8056c3abc0d253b07579ec23e775d5950381f0b06fdb0de7d7897a00",
+      "before_row": {
+        "ctid": "(0,2)",
+        "owner_effect_id": "eNewer",
+        "owner_effect_version": "99",
+        "payload_state": "{\"state\": \"unrelated-newer\"}",
+        "target_key": "K-newer-outside-W5-01c-positive-current-owner",
+        "target_version": "30",
+        "xmax": "0",
+        "xmin": "877"
+      },
+      "newer_row_marker": {
+        "owner_effect_version": "99",
+        "target_version": "30"
+      },
+      "outside_observed_domain": true,
+      "target_key": "K-newer-outside-W5-01c-positive-current-owner",
+      "unchanged": true
+    }
+  },
+  "iterations_observed": 1,
+  "lane": "A",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "complete Lane A runtime observation",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "receipt": "w5spike:retire:FW5-01c-positive-current-owner:EW5-01c-positive-current-owner:1",
+    "scenario": "W5-01c-positive-current-owner",
+    "sql_result": "INVERSE_CONSUMED"
+  },
+  "runner_origin": "v26.w5.lane_a.gate_runners",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": []
+}

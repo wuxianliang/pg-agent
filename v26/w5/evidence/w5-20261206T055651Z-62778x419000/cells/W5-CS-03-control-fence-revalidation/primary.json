@@ -1,0 +1,682 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-CS-03-control-fence-revalidation 对应的命题与断言：each control tx revalidates inverse pending/input_hash/current fence；invalid variant writes no transition在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（PLANNED→CLAIMED→DISPATCHED with valid current fence；paired stale fence/input_hash mutation probe）、明确 fault/crash window（无显式 fault/crash window；普通事务或读面路径）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为不覆盖真实外部 executor/peer conditional execution、网络 provider、真实 crash/kill 或 production lifecycle；fake executor 是 deterministic in-process spike evidence。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-CS-03-control-fence-revalidation",
+  "evidence": {
+    "contract_checks": [
+      {
+        "claim": "INTENT_CLAIMED",
+        "dispatch": "INTENT_DISPATCHED",
+        "events": [
+          "intent_planned",
+          "control_claimed",
+          "control_dispatched"
+        ],
+        "id": "valid_current_fence_claim_dispatch_committed",
+        "ok": true
+      },
+      {
+        "commit_evidence": {
+          "control_event_id_ordering": {
+            "claimed_before_dispatched": true,
+            "planned_before_claimed": true
+          },
+          "event_rows": [
+            {
+              "control_event_id": "1",
+              "event_kind": "intent_planned",
+              "payload": "{\"condition_digest\": \"45c73a33162bbaa60958251b98c0cb86500f4456a403d1fb70154e0c00659b22\", \"execution_identity\": {\"input_hash\": \"966ae9e639834180cdf9e0f17a69b2e1894aaeb362f0643337992f15d1dc8f3d\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs03-valid\"}, \"ownership_snapshot\": [{\"found\": true, \"target_key\": \"K/w5b/cs03-valid\", \"target_version\": 1, \"owner_effect_id\": \"eX-w5b-cs03-valid\", \"owner_effect_version\": 1}]}",
+              "txid": "877"
+            },
+            {
+              "control_event_id": "2",
+              "event_kind": "control_claimed",
+              "payload": "{\"no_external_io\": true, \"outbound_digest\": \"\", \"condition_digest\": \"45c73a33162bbaa60958251b98c0cb86500f4456a403d1fb70154e0c00659b22\"}",
+              "txid": "878"
+            },
+            {
+              "control_event_id": "3",
+              "event_kind": "control_dispatched",
+              "payload": "{\"no_external_io\": true, \"outbound_digest\": \"e2f6dabd40da7ebc5ba0241accdca9b51c1199563932d9a9720878816119c95a\", \"condition_digest\": \"45c73a33162bbaa60958251b98c0cb86500f4456a403d1fb70154e0c00659b22\"}",
+              "txid": "879"
+            }
+          ],
+          "independent_of_python_commit_ok": true,
+          "measurement_status": "measured",
+          "missing_event_kinds": [],
+          "txid_ordering": {
+            "claimed_before_dispatched": true,
+            "planned_before_claimed": true
+          }
+        },
+        "id": "valid_chain_commit_order_is_independently_audited",
+        "ok": true
+      },
+      {
+        "events": [
+          "intent_planned",
+          "control_claimed"
+        ],
+        "id": "mutated_input_hash_blocks_transition",
+        "ok": true,
+        "outcome": "CONTROL_REVALIDATION_BLOCKED",
+        "zero_write_delta": true
+      },
+      {
+        "id": "stale_fence_blocks_dispatch_without_new_attempt_or_dispatch",
+        "ok": true,
+        "outbound_digest": "",
+        "outcome": "CONTROL_REVALIDATION_BLOCKED",
+        "status": "claimed"
+      }
+    ],
+    "control_tx_boundaries": {
+      "invalid_stale_fence_or_input_hash": {
+        "auditor_control_events_after_mutated_input": [
+          {
+            "control_event_id": "4",
+            "event_kind": "intent_planned",
+            "payload": "{\"condition_digest\": \"774c8f07380f6b2253fd7ce76f825c63ec00a8f0e8b96412c7f65b39ed7b4f67\", \"execution_identity\": {\"input_hash\": \"d97a802d9164f8d6b719be172ece734a6ef43f9f8092ba1cdff9242d87666e05\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs03-invalid\"}, \"ownership_snapshot\": [{\"found\": true, \"target_key\": \"K/w5b/cs03-invalid\", \"target_version\": 1, \"owner_effect_id\": \"eX-w5b-cs03-invalid\", \"owner_effect_version\": 1}]}",
+            "txid": "883"
+          },
+          {
+            "control_event_id": "5",
+            "event_kind": "control_claimed",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"\", \"condition_digest\": \"774c8f07380f6b2253fd7ce76f825c63ec00a8f0e8b96412c7f65b39ed7b4f67\"}",
+            "txid": "884"
+          }
+        ],
+        "auditor_control_events_after_stale_fence": [
+          {
+            "control_event_id": "4",
+            "event_kind": "intent_planned",
+            "payload": "{\"condition_digest\": \"774c8f07380f6b2253fd7ce76f825c63ec00a8f0e8b96412c7f65b39ed7b4f67\", \"execution_identity\": {\"input_hash\": \"d97a802d9164f8d6b719be172ece734a6ef43f9f8092ba1cdff9242d87666e05\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs03-invalid\"}, \"ownership_snapshot\": [{\"found\": true, \"target_key\": \"K/w5b/cs03-invalid\", \"target_version\": 1, \"owner_effect_id\": \"eX-w5b-cs03-invalid\", \"owner_effect_version\": 1}]}",
+            "txid": "883"
+          },
+          {
+            "control_event_id": "5",
+            "event_kind": "control_claimed",
+            "payload": "{\"no_external_io\": true, \"outbound_digest\": \"\", \"condition_digest\": \"774c8f07380f6b2253fd7ce76f825c63ec00a8f0e8b96412c7f65b39ed7b4f67\"}",
+            "txid": "884"
+          }
+        ],
+        "auditor_receipt_journal_rows": [
+          {
+            "diagnostic": "{\"transition\": \"claim\", \"no_external_io\": true, \"outbound_digest\": \"\"}",
+            "input_hash": "d97a802d9164f8d6b719be172ece734a6ef43f9f8092ba1cdff9242d87666e05",
+            "receipt_id": "w5spike:control:claim:exec-w5b-cs03-invalid:1:884",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:1",
+            "txid": "884"
+          }
+        ],
+        "mutated_commit_ok": true,
+        "no_external_io": true,
+        "stale_commit_ok": true
+      },
+      "valid_current_fence": {
+        "auditor_receipt_journal_rows": [
+          {
+            "diagnostic": "{\"transition\": \"claim\", \"no_external_io\": true, \"outbound_digest\": \"\"}",
+            "input_hash": "966ae9e639834180cdf9e0f17a69b2e1894aaeb362f0643337992f15d1dc8f3d",
+            "receipt_id": "w5spike:control:claim:exec-w5b-cs03-valid:1:878",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:1",
+            "txid": "878"
+          },
+          {
+            "diagnostic": "{\"transition\": \"dispatch\", \"no_external_io\": true, \"outbound_digest\": \"e2f6dabd40da7ebc5ba0241accdca9b51c1199563932d9a9720878816119c95a\"}",
+            "input_hash": "966ae9e639834180cdf9e0f17a69b2e1894aaeb362f0643337992f15d1dc8f3d",
+            "receipt_id": "w5spike:control:dispatch:exec-w5b-cs03-valid:1:879",
+            "receipt_kind": "compensation_control",
+            "step_key": "compensation-control:1",
+            "txid": "879"
+          }
+        ],
+        "claim_commit_ok": true,
+        "dispatch_commit_ok": true,
+        "external_io_inside_tx": false,
+        "independent_control_event_commit_evidence": {
+          "control_event_id_ordering": {
+            "claimed_before_dispatched": true,
+            "planned_before_claimed": true
+          },
+          "event_rows": [
+            {
+              "control_event_id": "1",
+              "event_kind": "intent_planned",
+              "payload": "{\"condition_digest\": \"45c73a33162bbaa60958251b98c0cb86500f4456a403d1fb70154e0c00659b22\", \"execution_identity\": {\"input_hash\": \"966ae9e639834180cdf9e0f17a69b2e1894aaeb362f0643337992f15d1dc8f3d\", \"fencing_token\": 1, \"idempotency_key\": \"idem-w5b-cs03-valid\"}, \"ownership_snapshot\": [{\"found\": true, \"target_key\": \"K/w5b/cs03-valid\", \"target_version\": 1, \"owner_effect_id\": \"eX-w5b-cs03-valid\", \"owner_effect_version\": 1}]}",
+              "txid": "877"
+            },
+            {
+              "control_event_id": "2",
+              "event_kind": "control_claimed",
+              "payload": "{\"no_external_io\": true, \"outbound_digest\": \"\", \"condition_digest\": \"45c73a33162bbaa60958251b98c0cb86500f4456a403d1fb70154e0c00659b22\"}",
+              "txid": "878"
+            },
+            {
+              "control_event_id": "3",
+              "event_kind": "control_dispatched",
+              "payload": "{\"no_external_io\": true, \"outbound_digest\": \"e2f6dabd40da7ebc5ba0241accdca9b51c1199563932d9a9720878816119c95a\", \"condition_digest\": \"45c73a33162bbaa60958251b98c0cb86500f4456a403d1fb70154e0c00659b22\"}",
+              "txid": "879"
+            }
+          ],
+          "independent_of_python_commit_ok": true,
+          "measurement_status": "measured",
+          "missing_event_kinds": [],
+          "txid_ordering": {
+            "claimed_before_dispatched": true,
+            "planned_before_claimed": true
+          }
+        },
+        "planned_commit_ok": true
+      }
+    },
+    "executed_variants": [
+      "valid_current_fence",
+      "invalid_stale_fence_or_input_hash"
+    ],
+    "fence_validation": {
+      "current_fence_after_fixture_mutation": 2,
+      "mutated_input_hash": "CONTROL_REVALIDATION_BLOCKED",
+      "presented_stale_fence": 1,
+      "stale_fence": "CONTROL_REVALIDATION_BLOCKED",
+      "valid_claim": "INTENT_CLAIMED",
+      "valid_dispatch": "INTENT_DISPATCHED"
+    },
+    "specs": {
+      "invalid": {
+        "attempt": 1,
+        "descriptor_digest": "a00ebccd1aa44a2b54f789303b58bd1b0acc98a5968c6dab6a5fe571364d301b",
+        "effect_id": "eX-w5b-cs03-invalid",
+        "effect_version": 1,
+        "episode_id": "epX-w5b-cs03-invalid",
+        "evidence_origin": "fixture_injected",
+        "execution_id": "exec-w5b-cs03-invalid",
+        "external_condition_id": "cond-w5b-cs03-invalid",
+        "fencing_token": 1,
+        "fiber_id": "F-w5b-cs03-invalid",
+        "fixture_id": "compensation-cs03-invalid",
+        "idempotency_key": "idem-w5b-cs03-invalid",
+        "input_hash": "d97a802d9164f8d6b719be172ece734a6ef43f9f8092ba1cdff9242d87666e05",
+        "key": "K/w5b/cs03-invalid",
+        "observed_domain_digest": "e3d531bbcb05dbab6140b3c1b65ca0d38c4c36b36bb857782c54c7522f3ed7ba",
+        "runtime_usage_boundary": "fixture_injected seed rows are deterministic inputs only; they are not runtime lifecycle writes",
+        "seq": 1
+      },
+      "valid": {
+        "attempt": 1,
+        "descriptor_digest": "230bda1fd9fcf8bc73f071f0e4d9fb66fa9d4acc0741f8546f2130cbba1f9594",
+        "effect_id": "eX-w5b-cs03-valid",
+        "effect_version": 1,
+        "episode_id": "epX-w5b-cs03-valid",
+        "evidence_origin": "fixture_injected",
+        "execution_id": "exec-w5b-cs03-valid",
+        "external_condition_id": "cond-w5b-cs03-valid",
+        "fencing_token": 1,
+        "fiber_id": "F-w5b-cs03-valid",
+        "fixture_id": "compensation-cs03-valid",
+        "idempotency_key": "idem-w5b-cs03-valid",
+        "input_hash": "966ae9e639834180cdf9e0f17a69b2e1894aaeb362f0643337992f15d1dc8f3d",
+        "key": "K/w5b/cs03-valid",
+        "observed_domain_digest": "0f65419f9e692ddbf46bcfc6252cef1de3b6188f7cb9098c0bf3f21b421e8969",
+        "runtime_usage_boundary": "fixture_injected seed rows are deterministic inputs only; they are not runtime lifecycle writes",
+        "seq": 1
+      }
+    },
+    "transactions": {
+      "invalid_claim": {
+        "commit_error": "",
+        "commit_ok": true,
+        "query_error": null,
+        "result": {
+          "condition_digest": "774c8f07380f6b2253fd7ce76f825c63ec00a8f0e8b96412c7f65b39ed7b4f67",
+          "control_receipt": "w5spike:control:claim:exec-w5b-cs03-invalid:1:884",
+          "control_tx_boundaries": {
+            "dispatch_committed_before_fake_invocation": false,
+            "external_io_inside_tx": false,
+            "independent_short_control_tx": true
+          },
+          "execution_identity": {
+            "attempt": 1,
+            "execution_id": "exec-w5b-cs03-invalid",
+            "fencing_token": 1,
+            "idempotency_key": "idem-w5b-cs03-invalid",
+            "input_hash": "d97a802d9164f8d6b719be172ece734a6ef43f9f8092ba1cdff9242d87666e05",
+            "inverse_identity": {
+              "episode_id": "epX-w5b-cs03-invalid",
+              "fiber_id": "F-w5b-cs03-invalid",
+              "seq": 1
+            }
+          },
+          "intent_status": "claimed",
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5b-cs03-invalid/epX-w5b-cs03-invalid",
+            "inverse_ledger:1",
+            "compensation_intent:exec-w5b-cs03-invalid:1",
+            "effect_target:K/w5b/cs03-invalid"
+          ],
+          "new_dispatch_count": 0,
+          "outbound_digest": "",
+          "outcome": "INTENT_CLAIMED",
+          "ownership": {
+            "condition_digest": "774c8f07380f6b2253fd7ce76f825c63ec00a8f0e8b96412c7f65b39ed7b4f67",
+            "external_condition_id": "cond-w5b-cs03-invalid",
+            "failure_kind": null,
+            "lock_order": [
+              "effect_target:K/w5b/cs03-invalid"
+            ],
+            "ownership_ok": true,
+            "ownership_snapshot": [
+              {
+                "found": true,
+                "owner_effect_id": "eX-w5b-cs03-invalid",
+                "owner_effect_version": 1,
+                "target_key": "K/w5b/cs03-invalid",
+                "target_version": 1
+              }
+            ],
+            "per_key_compare": [
+              {
+                "actual_owner_effect_id": "eX-w5b-cs03-invalid",
+                "actual_owner_effect_version": 1,
+                "expected_owner_effect_id": "eX-w5b-cs03-invalid",
+                "expected_owner_effect_version": 1,
+                "found": true,
+                "owner_match": true,
+                "target_key": "K/w5b/cs03-invalid"
+              }
+            ],
+            "target_digest": "1210dda9cd026796f35bdff4ed7f7138dc549488a322946cf2102e9518538bcc",
+            "target_key_order": [
+              "K/w5b/cs03-invalid"
+            ]
+          },
+          "transition_count": 1,
+          "transition_count_delta": 1
+        }
+      },
+      "invalid_planned": {
+        "commit_error": "",
+        "commit_ok": true,
+        "query_error": null,
+        "result": {
+          "condition_digest": "774c8f07380f6b2253fd7ce76f825c63ec00a8f0e8b96412c7f65b39ed7b4f67",
+          "control_tx_boundaries": {
+            "CompensationIntentTx": "planned_committed_by_caller"
+          },
+          "evidence_ref": "w5spike:compensation-intent:F-w5b-cs03-invalid:epX-w5b-cs03-invalid:1:exec-w5b-cs03-invalid:1",
+          "execution_identity": {
+            "attempt": 1,
+            "execution_id": "exec-w5b-cs03-invalid",
+            "fencing_token": 1,
+            "idempotency_key": "idem-w5b-cs03-invalid",
+            "input_hash": "d97a802d9164f8d6b719be172ece734a6ef43f9f8092ba1cdff9242d87666e05",
+            "inverse_identity": {
+              "episode_id": "epX-w5b-cs03-invalid",
+              "fiber_id": "F-w5b-cs03-invalid",
+              "seq": 1
+            }
+          },
+          "external_condition_id": "cond-w5b-cs03-invalid",
+          "intent_status": "planned",
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5b-cs03-invalid/epX-w5b-cs03-invalid",
+            "inverse_ledger:1",
+            "effect_target:K/w5b/cs03-invalid"
+          ],
+          "new_execution_attempt_count": 1,
+          "outcome": "INTENT_PLANNED",
+          "ownership": {
+            "condition_digest": "774c8f07380f6b2253fd7ce76f825c63ec00a8f0e8b96412c7f65b39ed7b4f67",
+            "external_condition_id": "cond-w5b-cs03-invalid",
+            "failure_kind": null,
+            "lock_order": [
+              "effect_target:K/w5b/cs03-invalid"
+            ],
+            "ownership_ok": true,
+            "ownership_snapshot": [
+              {
+                "found": true,
+                "owner_effect_id": "eX-w5b-cs03-invalid",
+                "owner_effect_version": 1,
+                "target_key": "K/w5b/cs03-invalid",
+                "target_version": 1
+              }
+            ],
+            "per_key_compare": [
+              {
+                "actual_owner_effect_id": "eX-w5b-cs03-invalid",
+                "actual_owner_effect_version": 1,
+                "expected_owner_effect_id": "eX-w5b-cs03-invalid",
+                "expected_owner_effect_version": 1,
+                "found": true,
+                "owner_match": true,
+                "target_key": "K/w5b/cs03-invalid"
+              }
+            ],
+            "target_digest": "1210dda9cd026796f35bdff4ed7f7138dc549488a322946cf2102e9518538bcc",
+            "target_key_order": [
+              "K/w5b/cs03-invalid"
+            ]
+          },
+          "scan_rows": [],
+          "seal_write": true
+        }
+      },
+      "mutated_dispatch": {
+        "commit_error": "",
+        "commit_ok": true,
+        "query_error": null,
+        "result": {
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5b-cs03-invalid/epX-w5b-cs03-invalid",
+            "inverse_ledger:1",
+            "compensation_intent:exec-w5b-cs03-invalid:1"
+          ],
+          "outcome": "CONTROL_REVALIDATION_BLOCKED",
+          "reason": "input/idempotency identity mismatch",
+          "zero_write_delta": true
+        }
+      },
+      "stale_dispatch": {
+        "commit_error": "",
+        "commit_ok": true,
+        "query_error": null,
+        "result": {
+          "current_fencing_token": 2,
+          "intent_fencing_token": 1,
+          "lock_order": [
+            "authority:w5-spike-cordis",
+            "episode:F-w5b-cs03-invalid/epX-w5b-cs03-invalid",
+            "inverse_ledger:1",
+            "compensation_intent:exec-w5b-cs03-invalid:1"
+          ],
+          "new_dispatch_count": 0,
+          "outcome": "CONTROL_REVALIDATION_BLOCKED",
+          "presented_fencing_token": 1,
+          "reason": "stale fence",
+          "transition_count_delta": 0,
+          "zero_write_delta": true
+        }
+      },
+      "valid_chain": {
+        "claim_tx": {
+          "commit_error": "",
+          "commit_ok": true,
+          "query_error": null,
+          "result": {
+            "condition_digest": "45c73a33162bbaa60958251b98c0cb86500f4456a403d1fb70154e0c00659b22",
+            "control_receipt": "w5spike:control:claim:exec-w5b-cs03-valid:1:878",
+            "control_tx_boundaries": {
+              "dispatch_committed_before_fake_invocation": false,
+              "external_io_inside_tx": false,
+              "independent_short_control_tx": true
+            },
+            "execution_identity": {
+              "attempt": 1,
+              "execution_id": "exec-w5b-cs03-valid",
+              "fencing_token": 1,
+              "idempotency_key": "idem-w5b-cs03-valid",
+              "input_hash": "966ae9e639834180cdf9e0f17a69b2e1894aaeb362f0643337992f15d1dc8f3d",
+              "inverse_identity": {
+                "episode_id": "epX-w5b-cs03-valid",
+                "fiber_id": "F-w5b-cs03-valid",
+                "seq": 1
+              }
+            },
+            "intent_status": "claimed",
+            "lock_order": [
+              "authority:w5-spike-cordis",
+              "episode:F-w5b-cs03-valid/epX-w5b-cs03-valid",
+              "inverse_ledger:1",
+              "compensation_intent:exec-w5b-cs03-valid:1",
+              "effect_target:K/w5b/cs03-valid"
+            ],
+            "new_dispatch_count": 0,
+            "outbound_digest": "",
+            "outcome": "INTENT_CLAIMED",
+            "ownership": {
+              "condition_digest": "45c73a33162bbaa60958251b98c0cb86500f4456a403d1fb70154e0c00659b22",
+              "external_condition_id": "cond-w5b-cs03-valid",
+              "failure_kind": null,
+              "lock_order": [
+                "effect_target:K/w5b/cs03-valid"
+              ],
+              "ownership_ok": true,
+              "ownership_snapshot": [
+                {
+                  "found": true,
+                  "owner_effect_id": "eX-w5b-cs03-valid",
+                  "owner_effect_version": 1,
+                  "target_key": "K/w5b/cs03-valid",
+                  "target_version": 1
+                }
+              ],
+              "per_key_compare": [
+                {
+                  "actual_owner_effect_id": "eX-w5b-cs03-valid",
+                  "actual_owner_effect_version": 1,
+                  "expected_owner_effect_id": "eX-w5b-cs03-valid",
+                  "expected_owner_effect_version": 1,
+                  "found": true,
+                  "owner_match": true,
+                  "target_key": "K/w5b/cs03-valid"
+                }
+              ],
+              "target_digest": "545e01626c3deb055c489caf5e76674be675253a98fa670263c205d00c16418a",
+              "target_key_order": [
+                "K/w5b/cs03-valid"
+              ]
+            },
+            "transition_count": 1,
+            "transition_count_delta": 1
+          }
+        },
+        "dispatch_tx": {
+          "commit_error": "",
+          "commit_ok": true,
+          "query_error": null,
+          "result": {
+            "condition_digest": "45c73a33162bbaa60958251b98c0cb86500f4456a403d1fb70154e0c00659b22",
+            "control_receipt": "w5spike:control:dispatch:exec-w5b-cs03-valid:1:879",
+            "control_tx_boundaries": {
+              "dispatch_committed_before_fake_invocation": true,
+              "external_io_inside_tx": false,
+              "independent_short_control_tx": true
+            },
+            "execution_identity": {
+              "attempt": 1,
+              "execution_id": "exec-w5b-cs03-valid",
+              "fencing_token": 1,
+              "idempotency_key": "idem-w5b-cs03-valid",
+              "input_hash": "966ae9e639834180cdf9e0f17a69b2e1894aaeb362f0643337992f15d1dc8f3d",
+              "inverse_identity": {
+                "episode_id": "epX-w5b-cs03-valid",
+                "fiber_id": "F-w5b-cs03-valid",
+                "seq": 1
+              }
+            },
+            "intent_status": "dispatched",
+            "lock_order": [
+              "authority:w5-spike-cordis",
+              "episode:F-w5b-cs03-valid/epX-w5b-cs03-valid",
+              "inverse_ledger:1",
+              "compensation_intent:exec-w5b-cs03-valid:1",
+              "effect_target:K/w5b/cs03-valid"
+            ],
+            "new_dispatch_count": 1,
+            "outbound_digest": "e2f6dabd40da7ebc5ba0241accdca9b51c1199563932d9a9720878816119c95a",
+            "outcome": "INTENT_DISPATCHED",
+            "ownership": {
+              "condition_digest": "45c73a33162bbaa60958251b98c0cb86500f4456a403d1fb70154e0c00659b22",
+              "external_condition_id": "cond-w5b-cs03-valid",
+              "failure_kind": null,
+              "lock_order": [
+                "effect_target:K/w5b/cs03-valid"
+              ],
+              "ownership_ok": true,
+              "ownership_snapshot": [
+                {
+                  "found": true,
+                  "owner_effect_id": "eX-w5b-cs03-valid",
+                  "owner_effect_version": 1,
+                  "target_key": "K/w5b/cs03-valid",
+                  "target_version": 1
+                }
+              ],
+              "per_key_compare": [
+                {
+                  "actual_owner_effect_id": "eX-w5b-cs03-valid",
+                  "actual_owner_effect_version": 1,
+                  "expected_owner_effect_id": "eX-w5b-cs03-valid",
+                  "expected_owner_effect_version": 1,
+                  "found": true,
+                  "owner_match": true,
+                  "target_key": "K/w5b/cs03-valid"
+                }
+              ],
+              "target_digest": "545e01626c3deb055c489caf5e76674be675253a98fa670263c205d00c16418a",
+              "target_key_order": [
+                "K/w5b/cs03-valid"
+              ]
+            },
+            "transition_count": 2,
+            "transition_count_delta": 1
+          }
+        },
+        "planned_tx": {
+          "commit_error": "",
+          "commit_ok": true,
+          "query_error": null,
+          "result": {
+            "condition_digest": "45c73a33162bbaa60958251b98c0cb86500f4456a403d1fb70154e0c00659b22",
+            "control_tx_boundaries": {
+              "CompensationIntentTx": "planned_committed_by_caller"
+            },
+            "evidence_ref": "w5spike:compensation-intent:F-w5b-cs03-valid:epX-w5b-cs03-valid:1:exec-w5b-cs03-valid:1",
+            "execution_identity": {
+              "attempt": 1,
+              "execution_id": "exec-w5b-cs03-valid",
+              "fencing_token": 1,
+              "idempotency_key": "idem-w5b-cs03-valid",
+              "input_hash": "966ae9e639834180cdf9e0f17a69b2e1894aaeb362f0643337992f15d1dc8f3d",
+              "inverse_identity": {
+                "episode_id": "epX-w5b-cs03-valid",
+                "fiber_id": "F-w5b-cs03-valid",
+                "seq": 1
+              }
+            },
+            "external_condition_id": "cond-w5b-cs03-valid",
+            "intent_status": "planned",
+            "lock_order": [
+              "authority:w5-spike-cordis",
+              "episode:F-w5b-cs03-valid/epX-w5b-cs03-valid",
+              "inverse_ledger:1",
+              "effect_target:K/w5b/cs03-valid"
+            ],
+            "new_execution_attempt_count": 1,
+            "outcome": "INTENT_PLANNED",
+            "ownership": {
+              "condition_digest": "45c73a33162bbaa60958251b98c0cb86500f4456a403d1fb70154e0c00659b22",
+              "external_condition_id": "cond-w5b-cs03-valid",
+              "failure_kind": null,
+              "lock_order": [
+                "effect_target:K/w5b/cs03-valid"
+              ],
+              "ownership_ok": true,
+              "ownership_snapshot": [
+                {
+                  "found": true,
+                  "owner_effect_id": "eX-w5b-cs03-valid",
+                  "owner_effect_version": 1,
+                  "target_key": "K/w5b/cs03-valid",
+                  "target_version": 1
+                }
+              ],
+              "per_key_compare": [
+                {
+                  "actual_owner_effect_id": "eX-w5b-cs03-valid",
+                  "actual_owner_effect_version": 1,
+                  "expected_owner_effect_id": "eX-w5b-cs03-valid",
+                  "expected_owner_effect_version": 1,
+                  "found": true,
+                  "owner_match": true,
+                  "target_key": "K/w5b/cs03-valid"
+                }
+              ],
+              "target_digest": "545e01626c3deb055c489caf5e76674be675253a98fa670263c205d00c16418a",
+              "target_key_order": [
+                "K/w5b/cs03-valid"
+              ]
+            },
+            "scan_rows": [],
+            "seal_write": true
+          }
+        }
+      }
+    },
+    "transition_count": {
+      "invalid_control_events": [
+        "intent_planned",
+        "control_claimed"
+      ],
+      "invalid_final_status": "claimed",
+      "invalid_transition_count_delta": 0,
+      "valid_control_events": [
+        "intent_planned",
+        "control_claimed",
+        "control_dispatched"
+      ]
+    },
+    "variant_execution_evidence": {
+      "derivation": "labels are present only because per-variant driver evidence was actually produced",
+      "executed_variant_labels": [
+        "valid_current_fence",
+        "invalid_stale_fence_or_input_hash"
+      ],
+      "source": "control transaction evidence presence",
+      "static_labels_used": false
+    },
+    "variant_reporting": {
+      "expected_inventory_variants": [
+        "valid_current_fence",
+        "invalid_stale_fence_or_input_hash"
+      ],
+      "measurement_status": "complete",
+      "missing_executed_variants": [],
+      "reported_from_executed_driver_evidence": true,
+      "static_labels_used": false,
+      "unexpected_executed_variants": []
+    }
+  },
+  "iterations_observed": 1,
+  "lane": "B",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "Lane B deterministic CompensationSpan probe completed with all local contract checks satisfied",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "cell_id": "W5-CS-03-control-fence-revalidation",
+    "evidence_origin_boundary": "fixture_injected inputs, committed w5cs/w5ep control facts, and fake_executor_spike receipts are separately labelled",
+    "evidence_sha256": "971102c83a5f98c87fa6ab610e6b9aac5f2bcc5560d5f0644f90554c2d048270",
+    "fixture_catalog": "v26/w5/fixtures/catalog.json",
+    "run_id": "w5-20261206T055651Z-62778x419000",
+    "runner": "lane_b:v26/w5/lane_b/gate_runners.py",
+    "scratch_boundary": "fresh copied PostgreSQL 18.4 scratch cluster over private Unix socket; no network or real provider"
+  },
+  "runner_origin": "lane_b:v26/w5/lane_b/gate_runners.py",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": [
+    "valid_current_fence",
+    "invalid_stale_fence_or_input_hash"
+  ]
+}

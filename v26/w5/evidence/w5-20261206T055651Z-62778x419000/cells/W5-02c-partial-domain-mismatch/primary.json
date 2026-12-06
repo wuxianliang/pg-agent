@@ -1,0 +1,2557 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundary_text": "本证据仅支持W5-02c-partial-domain-mismatch 对应的命题与断言：all keys locked ascending before interpretation；one inverse-level failure；zero partial compensation在v26 W5 spike schema、PostgreSQL scratch version measured by cell evidence where present; no additional gate probe executed、w5_owner,w5_fixture,w5_ordinary,w5_auditor,postgres static scratch roles、固定 fixtures/schedules/fake executor（multi-key inverse；one key matches and another missing/mismatched）、明确 fault/crash window（无显式 fault/crash window；普通事务或读面路径）下的pass判断。证据等级为闸门级，执行状态为实际状态，未覆盖项为已核对为空。对应总计划 §6不适用及理由：本 cell 属于总计划 §9.1 authoritative gate inventory，不消费或增补 §6 的 W4 handoff consumer projection。本证据不授权生产实现或启用、Q2 的 C1 实现批准、组合面生产验收、合同升版、范围扩张或停止条件豁免。",
+  "cell_id": "W5-02c-partial-domain-mismatch",
+  "evidence": {
+    "all_or_nothing_digest": [
+      "34b85b32f0f5de6ebc2baf3978749c5783773cad389744cd2f5e978aaced63fc",
+      "7a2779053c5311a9f742f0df5715f8b4ecbb51a584e2c391dfd022e7aa888bdb"
+    ],
+    "all_or_nothing_independent": [
+      {
+        "comparison": {
+          "after_digest": "34b85b32f0f5de6ebc2baf3978749c5783773cad389744cd2f5e978aaced63fc",
+          "after_logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+          "after_row_count": 1,
+          "before_digest": "6211034ad3ed97cabcffd3ecab00cc309c7ed46cfd7a6ca482a58d16637956c8",
+          "before_logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+          "before_row_count": 1,
+          "lock_only_system_column_delta": true,
+          "physical_unchanged": false,
+          "unchanged": true
+        },
+        "rows_unchanged": true
+      },
+      {
+        "comparison": {
+          "after_digest": "7a2779053c5311a9f742f0df5715f8b4ecbb51a584e2c391dfd022e7aa888bdb",
+          "after_logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+          "after_row_count": 2,
+          "before_digest": "4a170c4a232c4307be463a4d4c93a24ce729cad822676fb530e6249c9abe9338",
+          "before_logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+          "before_row_count": 2,
+          "lock_only_system_column_delta": true,
+          "physical_unchanged": false,
+          "unchanged": true
+        },
+        "rows_unchanged": true
+      }
+    ],
+    "per_key_compare": [
+      [
+        {
+          "actual_owner_effect_id": "eP",
+          "actual_owner_effect_version": 1,
+          "expected_owner_effect_id": "eP",
+          "expected_owner_effect_version": 1,
+          "found": true,
+          "owner_match": true,
+          "target_key": "Amissing_key"
+        },
+        {
+          "expected_owner_effect_id": "eP",
+          "expected_owner_effect_version": 1,
+          "found": false,
+          "missing_target": true,
+          "target_key": "Zmissing_key"
+        }
+      ],
+      [
+        {
+          "actual_owner_effect_id": "eP",
+          "actual_owner_effect_version": 1,
+          "expected_owner_effect_id": "eP",
+          "expected_owner_effect_version": 1,
+          "found": true,
+          "owner_match": true,
+          "target_key": "Amismatched_key"
+        },
+        {
+          "actual_owner_effect_id": "eOther",
+          "actual_owner_effect_version": 1,
+          "expected_owner_effect_id": "eP",
+          "expected_owner_effect_version": 1,
+          "found": true,
+          "owner_match": false,
+          "target_key": "Zmismatched_key"
+        }
+      ]
+    ],
+    "target_key_order": [
+      {
+        "all_or_nothing_digest": "34b85b32f0f5de6ebc2baf3978749c5783773cad389744cd2f5e978aaced63fc",
+        "all_or_nothing_independent": {
+          "comparison": {
+            "after_digest": "34b85b32f0f5de6ebc2baf3978749c5783773cad389744cd2f5e978aaced63fc",
+            "after_logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+            "after_row_count": 1,
+            "before_digest": "6211034ad3ed97cabcffd3ecab00cc309c7ed46cfd7a6ca482a58d16637956c8",
+            "before_logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+            "before_row_count": 1,
+            "lock_only_system_column_delta": true,
+            "physical_unchanged": false,
+            "unchanged": true
+          },
+          "rows_unchanged": true
+        },
+        "failure_kind": "partial_domain_mismatch",
+        "ownership_failure_audit": {
+          "after_state": {
+            "compensation_debt": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_debt"
+            },
+            "compensation_intent": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_intent"
+            },
+            "compensation_local_projection": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_local_projection"
+            },
+            "compensation_peer_evidence": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_peer_evidence"
+            },
+            "effect_target": {
+              "digest": "34b85b32f0f5de6ebc2baf3978749c5783773cad389744cd2f5e978aaced63fc",
+              "logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+              "logical_rows": [
+                {
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amissing_key",
+                  "target_version": "1"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "ctid": "(0,1)",
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amissing_key",
+                  "target_version": "1",
+                  "xmax": "877",
+                  "xmin": "875"
+                }
+              ],
+              "table": "effect_target"
+            },
+            "inverse_ledger": {
+              "digest": "a8d2c00b682864d2ada4352db79834babe18ec61afdcad6aea73fb892e025233",
+              "logical_digest": "21871c4c0be5bb133298e40995018e1f8d5884ec53c6be0aece69c8bb88f5a44",
+              "logical_rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "descriptor_digest": "d60135889ac41a72fe367203ab31517cb01dd3515a0354c15ac3a35731b5c691",
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amissing_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": false, \"target_key\": \"Zmissing_key\", \"missing_target\": true, \"expected_owner_effect_id\": \"eP\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amissing_key\", \"Zmissing_key\"], \"valid\": true, \"digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\", \"canonical_text\": \"[\\\"Amissing_key\\\",\\\"Zmissing_key\\\"]\"}, \"observed_domain_digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\"}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmissing_key",
+                  "failure_code": "partial_domain_mismatch",
+                  "fiber_id": "F02cmissing_key",
+                  "input_hash": "c27aa172054a7985c7d6ec4506f270208a1fa36b48763f280e559b476f273b30",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3",
+                  "restore_state": "{\"Amissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "inverse_failed",
+                  "target_keys": "[\"Amissing_key\", \"Zmissing_key\"]"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "ctid": "(0,2)",
+                  "descriptor_digest": "d60135889ac41a72fe367203ab31517cb01dd3515a0354c15ac3a35731b5c691",
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amissing_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": false, \"target_key\": \"Zmissing_key\", \"missing_target\": true, \"expected_owner_effect_id\": \"eP\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amissing_key\", \"Zmissing_key\"], \"valid\": true, \"digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\", \"canonical_text\": \"[\\\"Amissing_key\\\",\\\"Zmissing_key\\\"]\"}, \"observed_domain_digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\"}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmissing_key",
+                  "failure_code": "partial_domain_mismatch",
+                  "fiber_id": "F02cmissing_key",
+                  "input_hash": "c27aa172054a7985c7d6ec4506f270208a1fa36b48763f280e559b476f273b30",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3",
+                  "restore_state": "{\"Amissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "inverse_failed",
+                  "target_keys": "[\"Amissing_key\", \"Zmissing_key\"]",
+                  "xmax": "877",
+                  "xmin": "877"
+                }
+              ],
+              "table": "inverse_ledger"
+            },
+            "inverse_probe_event": {
+              "digest": "cf0818187c4278312ba9d6766f5f090964fd587b9fdef17c999c7d51febdc1bb",
+              "logical_digest": "523318f95d77d2aad5ea0f7a06cd51c251e96b1fff7ca43f34e2f4a055a356e0",
+              "logical_rows": [
+                {
+                  "episode_id": "E02cmissing_key",
+                  "event_kind": "owner_compare_after_lock",
+                  "fiber_id": "F02cmissing_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"ownership_ok\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amissing_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": false, \"target_key\": \"Zmissing_key\", \"missing_target\": true, \"expected_owner_effect_id\": \"eP\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amissing_key\", \"Zmissing_key\"], \"valid\": true, \"digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\", \"canonical_text\": \"[\\\"Amissing_key\\\",\\\"Zmissing_key\\\"]\"}, \"target_key_order\": [\"Amissing_key\", \"Zmissing_key\"], \"observed_domain_digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\"}",
+                  "probe_id": "1",
+                  "txid": "877"
+                },
+                {
+                  "episode_id": "E02cmissing_key",
+                  "event_kind": "inverse_failed_committed",
+                  "fiber_id": "F02cmissing_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "probe_id": "2",
+                  "txid": "877"
+                }
+              ],
+              "row_count": 2,
+              "rows": [
+                {
+                  "ctid": "(0,1)",
+                  "episode_id": "E02cmissing_key",
+                  "event_kind": "owner_compare_after_lock",
+                  "fiber_id": "F02cmissing_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"ownership_ok\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amissing_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": false, \"target_key\": \"Zmissing_key\", \"missing_target\": true, \"expected_owner_effect_id\": \"eP\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amissing_key\", \"Zmissing_key\"], \"valid\": true, \"digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\", \"canonical_text\": \"[\\\"Amissing_key\\\",\\\"Zmissing_key\\\"]\"}, \"target_key_order\": [\"Amissing_key\", \"Zmissing_key\"], \"observed_domain_digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\"}",
+                  "probe_id": "1",
+                  "txid": "877",
+                  "xmax": "0",
+                  "xmin": "877"
+                },
+                {
+                  "ctid": "(0,2)",
+                  "episode_id": "E02cmissing_key",
+                  "event_kind": "inverse_failed_committed",
+                  "fiber_id": "F02cmissing_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "probe_id": "2",
+                  "txid": "877",
+                  "xmax": "0",
+                  "xmin": "877"
+                }
+              ],
+              "table": "inverse_probe_event"
+            },
+            "lifecycle_progress": {
+              "digest": "b318e73b669f762d8b0c176c7700bbd8e236a2429e24ac08d66d2c8c63927c63",
+              "logical_digest": "04caf007e5518ee91ae34b78fcba42c0039a4d01868a119076639a999f8bda0d",
+              "logical_rows": [
+                {
+                  "episode_id": "E02cmissing_key",
+                  "fiber_id": "F02cmissing_key",
+                  "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 1, \"failure_kind\": \"partial_domain_mismatch\"}",
+                  "progress_index": "1",
+                  "receipt_id": "w5spike:retire:F02cmissing_key:E02cmissing_key:1",
+                  "result": "no-advance",
+                  "step_key": "inverse:F02cmissing_key:E02cmissing_key:1",
+                  "tx_kind": "RetirementTx",
+                  "txid": "877"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "ctid": "(0,1)",
+                  "episode_id": "E02cmissing_key",
+                  "fiber_id": "F02cmissing_key",
+                  "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 1, \"failure_kind\": \"partial_domain_mismatch\"}",
+                  "progress_index": "1",
+                  "receipt_id": "w5spike:retire:F02cmissing_key:E02cmissing_key:1",
+                  "result": "no-advance",
+                  "step_key": "inverse:F02cmissing_key:E02cmissing_key:1",
+                  "tx_kind": "RetirementTx",
+                  "txid": "877",
+                  "xmax": "0",
+                  "xmin": "877"
+                }
+              ],
+              "table": "lifecycle_progress"
+            },
+            "receipt_journal": {
+              "digest": "7cfbac0ba7eee0dac08080ffb90c808c4d8257c652cde7797d3edac4f374aa47",
+              "logical_digest": "761e2a278bf08ab2057e815bf39a2b3815bbf806fd405959dfdd03a489f888e8",
+              "logical_rows": [
+                {
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "episode_id": "E02cmissing_key",
+                  "fiber_id": "F02cmissing_key",
+                  "input_hash": "c27aa172054a7985c7d6ec4506f270208a1fa36b48763f280e559b476f273b30",
+                  "receipt_id": "w5spike:retire:F02cmissing_key:E02cmissing_key:1",
+                  "receipt_kind": "retirement",
+                  "step_key": "inverse:F02cmissing_key:E02cmissing_key:1",
+                  "txid": "877"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "ctid": "(0,1)",
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "episode_id": "E02cmissing_key",
+                  "fiber_id": "F02cmissing_key",
+                  "input_hash": "c27aa172054a7985c7d6ec4506f270208a1fa36b48763f280e559b476f273b30",
+                  "receipt_id": "w5spike:retire:F02cmissing_key:E02cmissing_key:1",
+                  "receipt_kind": "retirement",
+                  "step_key": "inverse:F02cmissing_key:E02cmissing_key:1",
+                  "txid": "877",
+                  "xmax": "0",
+                  "xmin": "877"
+                }
+              ],
+              "table": "receipt_journal"
+            }
+          },
+          "before_state": {
+            "compensation_debt": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_debt"
+            },
+            "compensation_intent": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_intent"
+            },
+            "compensation_local_projection": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_local_projection"
+            },
+            "compensation_peer_evidence": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_peer_evidence"
+            },
+            "effect_target": {
+              "digest": "6211034ad3ed97cabcffd3ecab00cc309c7ed46cfd7a6ca482a58d16637956c8",
+              "logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+              "logical_rows": [
+                {
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amissing_key",
+                  "target_version": "1"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "ctid": "(0,1)",
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amissing_key",
+                  "target_version": "1",
+                  "xmax": "0",
+                  "xmin": "875"
+                }
+              ],
+              "table": "effect_target"
+            },
+            "inverse_ledger": {
+              "digest": "c7e1f5d7fac3ed36682e96dc8411f5d264845c7ef0656bc0cea140630ddbcfcb",
+              "logical_digest": "385bb611d88c3a0984d9f5ac03c852636b76254c24d4e207799b2189a78ec0af",
+              "logical_rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "descriptor_digest": "d60135889ac41a72fe367203ab31517cb01dd3515a0354c15ac3a35731b5c691",
+                  "diagnostic": "{}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmissing_key",
+                  "failure_code": null,
+                  "fiber_id": "F02cmissing_key",
+                  "input_hash": "c27aa172054a7985c7d6ec4506f270208a1fa36b48763f280e559b476f273b30",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3",
+                  "restore_state": "{\"Amissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "pending",
+                  "target_keys": "[\"Amissing_key\", \"Zmissing_key\"]"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "ctid": "(0,1)",
+                  "descriptor_digest": "d60135889ac41a72fe367203ab31517cb01dd3515a0354c15ac3a35731b5c691",
+                  "diagnostic": "{}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmissing_key",
+                  "failure_code": null,
+                  "fiber_id": "F02cmissing_key",
+                  "input_hash": "c27aa172054a7985c7d6ec4506f270208a1fa36b48763f280e559b476f273b30",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3",
+                  "restore_state": "{\"Amissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "pending",
+                  "target_keys": "[\"Amissing_key\", \"Zmissing_key\"]",
+                  "xmax": "0",
+                  "xmin": "876"
+                }
+              ],
+              "table": "inverse_ledger"
+            },
+            "inverse_probe_event": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "inverse_probe_event"
+            },
+            "lifecycle_progress": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "lifecycle_progress"
+            },
+            "receipt_journal": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "receipt_journal"
+            }
+          },
+          "boundary_no_compensation": {
+            "boundary_open_event_count": 0,
+            "compensation_target_write_event_count": 0,
+            "no_compensation_boundary_observed": true,
+            "probe_event_names": [
+              "owner_compare_after_lock",
+              "inverse_failed_committed"
+            ],
+            "sql_boundary_opened": false
+          },
+          "failure_row_exactness": {
+            "absent_ok_present_in_result_or_auditor_rows": false,
+            "exactly_one_failure_row": true,
+            "failure_rows": [
+              {
+                "consumed_receipt_id": null,
+                "ctid": "(0,2)",
+                "descriptor_digest": "d60135889ac41a72fe367203ab31517cb01dd3515a0354c15ac3a35731b5c691",
+                "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amissing_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": false, \"target_key\": \"Zmissing_key\", \"missing_target\": true, \"expected_owner_effect_id\": \"eP\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amissing_key\", \"Zmissing_key\"], \"valid\": true, \"digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\", \"canonical_text\": \"[\\\"Amissing_key\\\",\\\"Zmissing_key\\\"]\"}, \"observed_domain_digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\"}",
+                "effect_id": "eP",
+                "effect_version": "1",
+                "episode_id": "E02cmissing_key",
+                "failure_code": "partial_domain_mismatch",
+                "fiber_id": "F02cmissing_key",
+                "input_hash": "c27aa172054a7985c7d6ec4506f270208a1fa36b48763f280e559b476f273b30",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3",
+                "restore_state": "{\"Amissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "inverse_failed",
+                "target_keys": "[\"Amissing_key\", \"Zmissing_key\"]",
+                "xmax": "877",
+                "xmin": "877"
+              }
+            ],
+            "ledger_after_digest": "a8d2c00b682864d2ada4352db79834babe18ec61afdcad6aea73fb892e025233",
+            "ledger_before_digest": "c7e1f5d7fac3ed36682e96dc8411f5d264845c7ef0656bc0cea140630ddbcfcb",
+            "ledger_row_count_after": 1,
+            "ledger_row_count_before": 1
+          },
+          "outer_failure_commit": {
+            "progress_digest_after": "b318e73b669f762d8b0c176c7700bbd8e236a2429e24ac08d66d2c8c63927c63",
+            "progress_row_count_after": 1,
+            "receipt_digest_after": "7cfbac0ba7eee0dac08080ffb90c808c4d8257c652cde7797d3edac4f374aa47",
+            "receipt_row_count_after": 1
+          },
+          "table_comparison": {
+            "compensation_debt": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "compensation_intent": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "compensation_local_projection": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "compensation_peer_evidence": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "effect_target": {
+              "after_digest": "34b85b32f0f5de6ebc2baf3978749c5783773cad389744cd2f5e978aaced63fc",
+              "after_logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+              "after_row_count": 1,
+              "before_digest": "6211034ad3ed97cabcffd3ecab00cc309c7ed46cfd7a6ca482a58d16637956c8",
+              "before_logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+              "before_row_count": 1,
+              "lock_only_system_column_delta": true,
+              "physical_unchanged": false,
+              "unchanged": true
+            },
+            "inverse_ledger": {
+              "after_digest": "a8d2c00b682864d2ada4352db79834babe18ec61afdcad6aea73fb892e025233",
+              "after_logical_digest": "21871c4c0be5bb133298e40995018e1f8d5884ec53c6be0aece69c8bb88f5a44",
+              "after_row_count": 1,
+              "before_digest": "c7e1f5d7fac3ed36682e96dc8411f5d264845c7ef0656bc0cea140630ddbcfcb",
+              "before_logical_digest": "385bb611d88c3a0984d9f5ac03c852636b76254c24d4e207799b2189a78ec0af",
+              "before_row_count": 1,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            },
+            "inverse_probe_event": {
+              "after_digest": "cf0818187c4278312ba9d6766f5f090964fd587b9fdef17c999c7d51febdc1bb",
+              "after_logical_digest": "523318f95d77d2aad5ea0f7a06cd51c251e96b1fff7ca43f34e2f4a055a356e0",
+              "after_row_count": 2,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            },
+            "lifecycle_progress": {
+              "after_digest": "b318e73b669f762d8b0c176c7700bbd8e236a2429e24ac08d66d2c8c63927c63",
+              "after_logical_digest": "04caf007e5518ee91ae34b78fcba42c0039a4d01868a119076639a999f8bda0d",
+              "after_row_count": 1,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            },
+            "receipt_journal": {
+              "after_digest": "7cfbac0ba7eee0dac08080ffb90c808c4d8257c652cde7797d3edac4f374aa47",
+              "after_logical_digest": "761e2a278bf08ab2057e815bf39a2b3815bbf806fd405959dfdd03a489f888e8",
+              "after_row_count": 1,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            }
+          },
+          "target_preservation": {
+            "comparison": {
+              "after_digest": "34b85b32f0f5de6ebc2baf3978749c5783773cad389744cd2f5e978aaced63fc",
+              "after_logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+              "after_row_count": 1,
+              "before_digest": "6211034ad3ed97cabcffd3ecab00cc309c7ed46cfd7a6ca482a58d16637956c8",
+              "before_logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+              "before_row_count": 1,
+              "lock_only_system_column_delta": true,
+              "physical_unchanged": false,
+              "unchanged": true
+            },
+            "rows_unchanged": true
+          }
+        },
+        "per_key_compare": [
+          {
+            "actual_owner_effect_id": "eP",
+            "actual_owner_effect_version": 1,
+            "expected_owner_effect_id": "eP",
+            "expected_owner_effect_version": 1,
+            "found": true,
+            "owner_match": true,
+            "target_key": "Amissing_key"
+          },
+          {
+            "expected_owner_effect_id": "eP",
+            "expected_owner_effect_version": 1,
+            "found": false,
+            "missing_target": true,
+            "target_key": "Zmissing_key"
+          }
+        ],
+        "target_key_order": [
+          "Amissing_key",
+          "Zmissing_key"
+        ],
+        "target_key_order_evidence": {
+          "canonical_expected_order": [
+            "Amissing_key",
+            "Zmissing_key"
+          ],
+          "independent_probe_event_output": [
+            "Amissing_key",
+            "Zmissing_key"
+          ],
+          "input_order_not_canonical": [
+            "Zmissing_key",
+            "Amissing_key"
+          ],
+          "no_expected_input_fallback_used": true,
+          "sql_matches_independent_probe": true,
+          "sql_output": [
+            "Amissing_key",
+            "Zmissing_key"
+          ],
+          "sql_output_present": true
+        },
+        "variant": "missing_key"
+      },
+      {
+        "all_or_nothing_digest": "7a2779053c5311a9f742f0df5715f8b4ecbb51a584e2c391dfd022e7aa888bdb",
+        "all_or_nothing_independent": {
+          "comparison": {
+            "after_digest": "7a2779053c5311a9f742f0df5715f8b4ecbb51a584e2c391dfd022e7aa888bdb",
+            "after_logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+            "after_row_count": 2,
+            "before_digest": "4a170c4a232c4307be463a4d4c93a24ce729cad822676fb530e6249c9abe9338",
+            "before_logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+            "before_row_count": 2,
+            "lock_only_system_column_delta": true,
+            "physical_unchanged": false,
+            "unchanged": true
+          },
+          "rows_unchanged": true
+        },
+        "failure_kind": "partial_domain_mismatch",
+        "ownership_failure_audit": {
+          "after_state": {
+            "compensation_debt": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_debt"
+            },
+            "compensation_intent": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_intent"
+            },
+            "compensation_local_projection": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_local_projection"
+            },
+            "compensation_peer_evidence": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_peer_evidence"
+            },
+            "effect_target": {
+              "digest": "7a2779053c5311a9f742f0df5715f8b4ecbb51a584e2c391dfd022e7aa888bdb",
+              "logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+              "logical_rows": [
+                {
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amismatched_key",
+                  "target_version": "1"
+                },
+                {
+                  "owner_effect_id": "eOther",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Zmismatched_key",
+                  "target_version": "1"
+                }
+              ],
+              "row_count": 2,
+              "rows": [
+                {
+                  "ctid": "(0,2)",
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amismatched_key",
+                  "target_version": "1",
+                  "xmax": "882",
+                  "xmin": "879"
+                },
+                {
+                  "ctid": "(0,3)",
+                  "owner_effect_id": "eOther",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Zmismatched_key",
+                  "target_version": "1",
+                  "xmax": "882",
+                  "xmin": "880"
+                }
+              ],
+              "table": "effect_target"
+            },
+            "inverse_ledger": {
+              "digest": "726b3d2df0c497b0d6f58a0f54f410de29efcefec3c5c7850ea70593f6077eab",
+              "logical_digest": "3d6358067a399ca3819e0d26174107899d201f839b2658a6940a535602352225",
+              "logical_rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "descriptor_digest": "0befe72b9c6256bf50decda265e0918d88f06a96ba19cf5cfcf9a42321bff309",
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amismatched_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": true, \"target_key\": \"Zmismatched_key\", \"owner_match\": false, \"actual_owner_effect_id\": \"eOther\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amismatched_key\", \"Zmismatched_key\"], \"valid\": true, \"digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\", \"canonical_text\": \"[\\\"Amismatched_key\\\",\\\"Zmismatched_key\\\"]\"}, \"observed_domain_digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\"}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmismatched_key",
+                  "failure_code": "partial_domain_mismatch",
+                  "fiber_id": "F02cmismatched_key",
+                  "input_hash": "4dda1fb292d6844907bf439c011fba5cab9dbed7fb4fad61f78a482a5d09e4de",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e",
+                  "restore_state": "{\"Amismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "inverse_failed",
+                  "target_keys": "[\"Amismatched_key\", \"Zmismatched_key\"]"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "ctid": "(0,4)",
+                  "descriptor_digest": "0befe72b9c6256bf50decda265e0918d88f06a96ba19cf5cfcf9a42321bff309",
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amismatched_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": true, \"target_key\": \"Zmismatched_key\", \"owner_match\": false, \"actual_owner_effect_id\": \"eOther\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amismatched_key\", \"Zmismatched_key\"], \"valid\": true, \"digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\", \"canonical_text\": \"[\\\"Amismatched_key\\\",\\\"Zmismatched_key\\\"]\"}, \"observed_domain_digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\"}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmismatched_key",
+                  "failure_code": "partial_domain_mismatch",
+                  "fiber_id": "F02cmismatched_key",
+                  "input_hash": "4dda1fb292d6844907bf439c011fba5cab9dbed7fb4fad61f78a482a5d09e4de",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e",
+                  "restore_state": "{\"Amismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "inverse_failed",
+                  "target_keys": "[\"Amismatched_key\", \"Zmismatched_key\"]",
+                  "xmax": "882",
+                  "xmin": "882"
+                }
+              ],
+              "table": "inverse_ledger"
+            },
+            "inverse_probe_event": {
+              "digest": "7b2b18d48ba8e425c5f9d1c210648fe608d0e366b84f3e155a65bbfcaba93a01",
+              "logical_digest": "3c36c263c23ad7ed57da7e148099acd6674e2b1e21ecf846d2964866f225892d",
+              "logical_rows": [
+                {
+                  "episode_id": "E02cmismatched_key",
+                  "event_kind": "owner_compare_after_lock",
+                  "fiber_id": "F02cmismatched_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"ownership_ok\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amismatched_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": true, \"target_key\": \"Zmismatched_key\", \"owner_match\": false, \"actual_owner_effect_id\": \"eOther\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amismatched_key\", \"Zmismatched_key\"], \"valid\": true, \"digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\", \"canonical_text\": \"[\\\"Amismatched_key\\\",\\\"Zmismatched_key\\\"]\"}, \"target_key_order\": [\"Amismatched_key\", \"Zmismatched_key\"], \"observed_domain_digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\"}",
+                  "probe_id": "3",
+                  "txid": "882"
+                },
+                {
+                  "episode_id": "E02cmismatched_key",
+                  "event_kind": "inverse_failed_committed",
+                  "fiber_id": "F02cmismatched_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "probe_id": "4",
+                  "txid": "882"
+                }
+              ],
+              "row_count": 2,
+              "rows": [
+                {
+                  "ctid": "(0,3)",
+                  "episode_id": "E02cmismatched_key",
+                  "event_kind": "owner_compare_after_lock",
+                  "fiber_id": "F02cmismatched_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"ownership_ok\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amismatched_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": true, \"target_key\": \"Zmismatched_key\", \"owner_match\": false, \"actual_owner_effect_id\": \"eOther\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amismatched_key\", \"Zmismatched_key\"], \"valid\": true, \"digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\", \"canonical_text\": \"[\\\"Amismatched_key\\\",\\\"Zmismatched_key\\\"]\"}, \"target_key_order\": [\"Amismatched_key\", \"Zmismatched_key\"], \"observed_domain_digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\"}",
+                  "probe_id": "3",
+                  "txid": "882",
+                  "xmax": "0",
+                  "xmin": "882"
+                },
+                {
+                  "ctid": "(0,4)",
+                  "episode_id": "E02cmismatched_key",
+                  "event_kind": "inverse_failed_committed",
+                  "fiber_id": "F02cmismatched_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "probe_id": "4",
+                  "txid": "882",
+                  "xmax": "0",
+                  "xmin": "882"
+                }
+              ],
+              "table": "inverse_probe_event"
+            },
+            "lifecycle_progress": {
+              "digest": "36be432785013b70fa2e87c325a8a41cce92443f5115ab10d8474c096e3ee2d2",
+              "logical_digest": "ed9a982502166f0adb5d98455ddb437da6406076dfecd5c5bd7329d4a5c575a2",
+              "logical_rows": [
+                {
+                  "episode_id": "E02cmismatched_key",
+                  "fiber_id": "F02cmismatched_key",
+                  "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 1, \"failure_kind\": \"partial_domain_mismatch\"}",
+                  "progress_index": "1",
+                  "receipt_id": "w5spike:retire:F02cmismatched_key:E02cmismatched_key:1",
+                  "result": "no-advance",
+                  "step_key": "inverse:F02cmismatched_key:E02cmismatched_key:1",
+                  "tx_kind": "RetirementTx",
+                  "txid": "882"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "ctid": "(0,2)",
+                  "episode_id": "E02cmismatched_key",
+                  "fiber_id": "F02cmismatched_key",
+                  "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 1, \"failure_kind\": \"partial_domain_mismatch\"}",
+                  "progress_index": "1",
+                  "receipt_id": "w5spike:retire:F02cmismatched_key:E02cmismatched_key:1",
+                  "result": "no-advance",
+                  "step_key": "inverse:F02cmismatched_key:E02cmismatched_key:1",
+                  "tx_kind": "RetirementTx",
+                  "txid": "882",
+                  "xmax": "0",
+                  "xmin": "882"
+                }
+              ],
+              "table": "lifecycle_progress"
+            },
+            "receipt_journal": {
+              "digest": "dccc1e2eb849c3286d7af9bc58c6f39bf0790f37cd7237ecda13fa9b0d73f5eb",
+              "logical_digest": "f0edace7e5d1058a99091e0b4d1158c4e25a73fedc483cac4f16f589d3812e30",
+              "logical_rows": [
+                {
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "episode_id": "E02cmismatched_key",
+                  "fiber_id": "F02cmismatched_key",
+                  "input_hash": "4dda1fb292d6844907bf439c011fba5cab9dbed7fb4fad61f78a482a5d09e4de",
+                  "receipt_id": "w5spike:retire:F02cmismatched_key:E02cmismatched_key:1",
+                  "receipt_kind": "retirement",
+                  "step_key": "inverse:F02cmismatched_key:E02cmismatched_key:1",
+                  "txid": "882"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "ctid": "(0,2)",
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "episode_id": "E02cmismatched_key",
+                  "fiber_id": "F02cmismatched_key",
+                  "input_hash": "4dda1fb292d6844907bf439c011fba5cab9dbed7fb4fad61f78a482a5d09e4de",
+                  "receipt_id": "w5spike:retire:F02cmismatched_key:E02cmismatched_key:1",
+                  "receipt_kind": "retirement",
+                  "step_key": "inverse:F02cmismatched_key:E02cmismatched_key:1",
+                  "txid": "882",
+                  "xmax": "0",
+                  "xmin": "882"
+                }
+              ],
+              "table": "receipt_journal"
+            }
+          },
+          "before_state": {
+            "compensation_debt": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_debt"
+            },
+            "compensation_intent": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_intent"
+            },
+            "compensation_local_projection": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_local_projection"
+            },
+            "compensation_peer_evidence": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_peer_evidence"
+            },
+            "effect_target": {
+              "digest": "4a170c4a232c4307be463a4d4c93a24ce729cad822676fb530e6249c9abe9338",
+              "logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+              "logical_rows": [
+                {
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amismatched_key",
+                  "target_version": "1"
+                },
+                {
+                  "owner_effect_id": "eOther",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Zmismatched_key",
+                  "target_version": "1"
+                }
+              ],
+              "row_count": 2,
+              "rows": [
+                {
+                  "ctid": "(0,2)",
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amismatched_key",
+                  "target_version": "1",
+                  "xmax": "0",
+                  "xmin": "879"
+                },
+                {
+                  "ctid": "(0,3)",
+                  "owner_effect_id": "eOther",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Zmismatched_key",
+                  "target_version": "1",
+                  "xmax": "0",
+                  "xmin": "880"
+                }
+              ],
+              "table": "effect_target"
+            },
+            "inverse_ledger": {
+              "digest": "c0e41f666c520637e434b26c1a40fe5925b3d7a39a2f083b4d64b7129413088f",
+              "logical_digest": "0df004e25349114e89930bcee613f0358e15d1c3ecd751a39f3524f285b00d94",
+              "logical_rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "descriptor_digest": "0befe72b9c6256bf50decda265e0918d88f06a96ba19cf5cfcf9a42321bff309",
+                  "diagnostic": "{}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmismatched_key",
+                  "failure_code": null,
+                  "fiber_id": "F02cmismatched_key",
+                  "input_hash": "4dda1fb292d6844907bf439c011fba5cab9dbed7fb4fad61f78a482a5d09e4de",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e",
+                  "restore_state": "{\"Amismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "pending",
+                  "target_keys": "[\"Amismatched_key\", \"Zmismatched_key\"]"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "ctid": "(0,3)",
+                  "descriptor_digest": "0befe72b9c6256bf50decda265e0918d88f06a96ba19cf5cfcf9a42321bff309",
+                  "diagnostic": "{}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmismatched_key",
+                  "failure_code": null,
+                  "fiber_id": "F02cmismatched_key",
+                  "input_hash": "4dda1fb292d6844907bf439c011fba5cab9dbed7fb4fad61f78a482a5d09e4de",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e",
+                  "restore_state": "{\"Amismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "pending",
+                  "target_keys": "[\"Amismatched_key\", \"Zmismatched_key\"]",
+                  "xmax": "0",
+                  "xmin": "881"
+                }
+              ],
+              "table": "inverse_ledger"
+            },
+            "inverse_probe_event": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "inverse_probe_event"
+            },
+            "lifecycle_progress": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "lifecycle_progress"
+            },
+            "receipt_journal": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "receipt_journal"
+            }
+          },
+          "boundary_no_compensation": {
+            "boundary_open_event_count": 0,
+            "compensation_target_write_event_count": 0,
+            "no_compensation_boundary_observed": true,
+            "probe_event_names": [
+              "owner_compare_after_lock",
+              "inverse_failed_committed"
+            ],
+            "sql_boundary_opened": false
+          },
+          "failure_row_exactness": {
+            "absent_ok_present_in_result_or_auditor_rows": false,
+            "exactly_one_failure_row": true,
+            "failure_rows": [
+              {
+                "consumed_receipt_id": null,
+                "ctid": "(0,4)",
+                "descriptor_digest": "0befe72b9c6256bf50decda265e0918d88f06a96ba19cf5cfcf9a42321bff309",
+                "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amismatched_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": true, \"target_key\": \"Zmismatched_key\", \"owner_match\": false, \"actual_owner_effect_id\": \"eOther\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amismatched_key\", \"Zmismatched_key\"], \"valid\": true, \"digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\", \"canonical_text\": \"[\\\"Amismatched_key\\\",\\\"Zmismatched_key\\\"]\"}, \"observed_domain_digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\"}",
+                "effect_id": "eP",
+                "effect_version": "1",
+                "episode_id": "E02cmismatched_key",
+                "failure_code": "partial_domain_mismatch",
+                "fiber_id": "F02cmismatched_key",
+                "input_hash": "4dda1fb292d6844907bf439c011fba5cab9dbed7fb4fad61f78a482a5d09e4de",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e",
+                "restore_state": "{\"Amismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "inverse_failed",
+                "target_keys": "[\"Amismatched_key\", \"Zmismatched_key\"]",
+                "xmax": "882",
+                "xmin": "882"
+              }
+            ],
+            "ledger_after_digest": "726b3d2df0c497b0d6f58a0f54f410de29efcefec3c5c7850ea70593f6077eab",
+            "ledger_before_digest": "c0e41f666c520637e434b26c1a40fe5925b3d7a39a2f083b4d64b7129413088f",
+            "ledger_row_count_after": 1,
+            "ledger_row_count_before": 1
+          },
+          "outer_failure_commit": {
+            "progress_digest_after": "36be432785013b70fa2e87c325a8a41cce92443f5115ab10d8474c096e3ee2d2",
+            "progress_row_count_after": 1,
+            "receipt_digest_after": "dccc1e2eb849c3286d7af9bc58c6f39bf0790f37cd7237ecda13fa9b0d73f5eb",
+            "receipt_row_count_after": 1
+          },
+          "table_comparison": {
+            "compensation_debt": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "compensation_intent": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "compensation_local_projection": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "compensation_peer_evidence": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "effect_target": {
+              "after_digest": "7a2779053c5311a9f742f0df5715f8b4ecbb51a584e2c391dfd022e7aa888bdb",
+              "after_logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+              "after_row_count": 2,
+              "before_digest": "4a170c4a232c4307be463a4d4c93a24ce729cad822676fb530e6249c9abe9338",
+              "before_logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+              "before_row_count": 2,
+              "lock_only_system_column_delta": true,
+              "physical_unchanged": false,
+              "unchanged": true
+            },
+            "inverse_ledger": {
+              "after_digest": "726b3d2df0c497b0d6f58a0f54f410de29efcefec3c5c7850ea70593f6077eab",
+              "after_logical_digest": "3d6358067a399ca3819e0d26174107899d201f839b2658a6940a535602352225",
+              "after_row_count": 1,
+              "before_digest": "c0e41f666c520637e434b26c1a40fe5925b3d7a39a2f083b4d64b7129413088f",
+              "before_logical_digest": "0df004e25349114e89930bcee613f0358e15d1c3ecd751a39f3524f285b00d94",
+              "before_row_count": 1,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            },
+            "inverse_probe_event": {
+              "after_digest": "7b2b18d48ba8e425c5f9d1c210648fe608d0e366b84f3e155a65bbfcaba93a01",
+              "after_logical_digest": "3c36c263c23ad7ed57da7e148099acd6674e2b1e21ecf846d2964866f225892d",
+              "after_row_count": 2,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            },
+            "lifecycle_progress": {
+              "after_digest": "36be432785013b70fa2e87c325a8a41cce92443f5115ab10d8474c096e3ee2d2",
+              "after_logical_digest": "ed9a982502166f0adb5d98455ddb437da6406076dfecd5c5bd7329d4a5c575a2",
+              "after_row_count": 1,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            },
+            "receipt_journal": {
+              "after_digest": "dccc1e2eb849c3286d7af9bc58c6f39bf0790f37cd7237ecda13fa9b0d73f5eb",
+              "after_logical_digest": "f0edace7e5d1058a99091e0b4d1158c4e25a73fedc483cac4f16f589d3812e30",
+              "after_row_count": 1,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            }
+          },
+          "target_preservation": {
+            "comparison": {
+              "after_digest": "7a2779053c5311a9f742f0df5715f8b4ecbb51a584e2c391dfd022e7aa888bdb",
+              "after_logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+              "after_row_count": 2,
+              "before_digest": "4a170c4a232c4307be463a4d4c93a24ce729cad822676fb530e6249c9abe9338",
+              "before_logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+              "before_row_count": 2,
+              "lock_only_system_column_delta": true,
+              "physical_unchanged": false,
+              "unchanged": true
+            },
+            "rows_unchanged": true
+          }
+        },
+        "per_key_compare": [
+          {
+            "actual_owner_effect_id": "eP",
+            "actual_owner_effect_version": 1,
+            "expected_owner_effect_id": "eP",
+            "expected_owner_effect_version": 1,
+            "found": true,
+            "owner_match": true,
+            "target_key": "Amismatched_key"
+          },
+          {
+            "actual_owner_effect_id": "eOther",
+            "actual_owner_effect_version": 1,
+            "expected_owner_effect_id": "eP",
+            "expected_owner_effect_version": 1,
+            "found": true,
+            "owner_match": false,
+            "target_key": "Zmismatched_key"
+          }
+        ],
+        "target_key_order": [
+          "Amismatched_key",
+          "Zmismatched_key"
+        ],
+        "target_key_order_evidence": {
+          "canonical_expected_order": [
+            "Amismatched_key",
+            "Zmismatched_key"
+          ],
+          "independent_probe_event_output": [
+            "Amismatched_key",
+            "Zmismatched_key"
+          ],
+          "input_order_not_canonical": [
+            "Zmismatched_key",
+            "Amismatched_key"
+          ],
+          "no_expected_input_fallback_used": true,
+          "sql_matches_independent_probe": true,
+          "sql_output": [
+            "Amismatched_key",
+            "Zmismatched_key"
+          ],
+          "sql_output_present": true
+        },
+        "variant": "mismatched_key"
+      }
+    ]
+  },
+  "iterations_observed": 1,
+  "lane": "A",
+  "missing_evidence_keys": [],
+  "missing_variants": [],
+  "obligation_class": "required",
+  "observation_kind": "observed_pass",
+  "overlap_semantics": "not_applicable",
+  "provenance": "runtime",
+  "reason": "complete Lane A runtime observation",
+  "run_id": "w5-20261206T055651Z-62778x419000",
+  "runner_evidence_ref": {
+    "scenario": "W5-02c",
+    "variants": [
+      {
+        "all_or_nothing_digest": "34b85b32f0f5de6ebc2baf3978749c5783773cad389744cd2f5e978aaced63fc",
+        "all_or_nothing_independent": {
+          "comparison": {
+            "after_digest": "34b85b32f0f5de6ebc2baf3978749c5783773cad389744cd2f5e978aaced63fc",
+            "after_logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+            "after_row_count": 1,
+            "before_digest": "6211034ad3ed97cabcffd3ecab00cc309c7ed46cfd7a6ca482a58d16637956c8",
+            "before_logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+            "before_row_count": 1,
+            "lock_only_system_column_delta": true,
+            "physical_unchanged": false,
+            "unchanged": true
+          },
+          "rows_unchanged": true
+        },
+        "failure_kind": "partial_domain_mismatch",
+        "ownership_failure_audit": {
+          "after_state": {
+            "compensation_debt": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_debt"
+            },
+            "compensation_intent": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_intent"
+            },
+            "compensation_local_projection": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_local_projection"
+            },
+            "compensation_peer_evidence": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_peer_evidence"
+            },
+            "effect_target": {
+              "digest": "34b85b32f0f5de6ebc2baf3978749c5783773cad389744cd2f5e978aaced63fc",
+              "logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+              "logical_rows": [
+                {
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amissing_key",
+                  "target_version": "1"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "ctid": "(0,1)",
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amissing_key",
+                  "target_version": "1",
+                  "xmax": "877",
+                  "xmin": "875"
+                }
+              ],
+              "table": "effect_target"
+            },
+            "inverse_ledger": {
+              "digest": "a8d2c00b682864d2ada4352db79834babe18ec61afdcad6aea73fb892e025233",
+              "logical_digest": "21871c4c0be5bb133298e40995018e1f8d5884ec53c6be0aece69c8bb88f5a44",
+              "logical_rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "descriptor_digest": "d60135889ac41a72fe367203ab31517cb01dd3515a0354c15ac3a35731b5c691",
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amissing_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": false, \"target_key\": \"Zmissing_key\", \"missing_target\": true, \"expected_owner_effect_id\": \"eP\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amissing_key\", \"Zmissing_key\"], \"valid\": true, \"digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\", \"canonical_text\": \"[\\\"Amissing_key\\\",\\\"Zmissing_key\\\"]\"}, \"observed_domain_digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\"}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmissing_key",
+                  "failure_code": "partial_domain_mismatch",
+                  "fiber_id": "F02cmissing_key",
+                  "input_hash": "c27aa172054a7985c7d6ec4506f270208a1fa36b48763f280e559b476f273b30",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3",
+                  "restore_state": "{\"Amissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "inverse_failed",
+                  "target_keys": "[\"Amissing_key\", \"Zmissing_key\"]"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "ctid": "(0,2)",
+                  "descriptor_digest": "d60135889ac41a72fe367203ab31517cb01dd3515a0354c15ac3a35731b5c691",
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amissing_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": false, \"target_key\": \"Zmissing_key\", \"missing_target\": true, \"expected_owner_effect_id\": \"eP\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amissing_key\", \"Zmissing_key\"], \"valid\": true, \"digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\", \"canonical_text\": \"[\\\"Amissing_key\\\",\\\"Zmissing_key\\\"]\"}, \"observed_domain_digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\"}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmissing_key",
+                  "failure_code": "partial_domain_mismatch",
+                  "fiber_id": "F02cmissing_key",
+                  "input_hash": "c27aa172054a7985c7d6ec4506f270208a1fa36b48763f280e559b476f273b30",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3",
+                  "restore_state": "{\"Amissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "inverse_failed",
+                  "target_keys": "[\"Amissing_key\", \"Zmissing_key\"]",
+                  "xmax": "877",
+                  "xmin": "877"
+                }
+              ],
+              "table": "inverse_ledger"
+            },
+            "inverse_probe_event": {
+              "digest": "cf0818187c4278312ba9d6766f5f090964fd587b9fdef17c999c7d51febdc1bb",
+              "logical_digest": "523318f95d77d2aad5ea0f7a06cd51c251e96b1fff7ca43f34e2f4a055a356e0",
+              "logical_rows": [
+                {
+                  "episode_id": "E02cmissing_key",
+                  "event_kind": "owner_compare_after_lock",
+                  "fiber_id": "F02cmissing_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"ownership_ok\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amissing_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": false, \"target_key\": \"Zmissing_key\", \"missing_target\": true, \"expected_owner_effect_id\": \"eP\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amissing_key\", \"Zmissing_key\"], \"valid\": true, \"digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\", \"canonical_text\": \"[\\\"Amissing_key\\\",\\\"Zmissing_key\\\"]\"}, \"target_key_order\": [\"Amissing_key\", \"Zmissing_key\"], \"observed_domain_digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\"}",
+                  "probe_id": "1",
+                  "txid": "877"
+                },
+                {
+                  "episode_id": "E02cmissing_key",
+                  "event_kind": "inverse_failed_committed",
+                  "fiber_id": "F02cmissing_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "probe_id": "2",
+                  "txid": "877"
+                }
+              ],
+              "row_count": 2,
+              "rows": [
+                {
+                  "ctid": "(0,1)",
+                  "episode_id": "E02cmissing_key",
+                  "event_kind": "owner_compare_after_lock",
+                  "fiber_id": "F02cmissing_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"ownership_ok\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amissing_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": false, \"target_key\": \"Zmissing_key\", \"missing_target\": true, \"expected_owner_effect_id\": \"eP\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amissing_key\", \"Zmissing_key\"], \"valid\": true, \"digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\", \"canonical_text\": \"[\\\"Amissing_key\\\",\\\"Zmissing_key\\\"]\"}, \"target_key_order\": [\"Amissing_key\", \"Zmissing_key\"], \"observed_domain_digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\"}",
+                  "probe_id": "1",
+                  "txid": "877",
+                  "xmax": "0",
+                  "xmin": "877"
+                },
+                {
+                  "ctid": "(0,2)",
+                  "episode_id": "E02cmissing_key",
+                  "event_kind": "inverse_failed_committed",
+                  "fiber_id": "F02cmissing_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "probe_id": "2",
+                  "txid": "877",
+                  "xmax": "0",
+                  "xmin": "877"
+                }
+              ],
+              "table": "inverse_probe_event"
+            },
+            "lifecycle_progress": {
+              "digest": "b318e73b669f762d8b0c176c7700bbd8e236a2429e24ac08d66d2c8c63927c63",
+              "logical_digest": "04caf007e5518ee91ae34b78fcba42c0039a4d01868a119076639a999f8bda0d",
+              "logical_rows": [
+                {
+                  "episode_id": "E02cmissing_key",
+                  "fiber_id": "F02cmissing_key",
+                  "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 1, \"failure_kind\": \"partial_domain_mismatch\"}",
+                  "progress_index": "1",
+                  "receipt_id": "w5spike:retire:F02cmissing_key:E02cmissing_key:1",
+                  "result": "no-advance",
+                  "step_key": "inverse:F02cmissing_key:E02cmissing_key:1",
+                  "tx_kind": "RetirementTx",
+                  "txid": "877"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "ctid": "(0,1)",
+                  "episode_id": "E02cmissing_key",
+                  "fiber_id": "F02cmissing_key",
+                  "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 1, \"failure_kind\": \"partial_domain_mismatch\"}",
+                  "progress_index": "1",
+                  "receipt_id": "w5spike:retire:F02cmissing_key:E02cmissing_key:1",
+                  "result": "no-advance",
+                  "step_key": "inverse:F02cmissing_key:E02cmissing_key:1",
+                  "tx_kind": "RetirementTx",
+                  "txid": "877",
+                  "xmax": "0",
+                  "xmin": "877"
+                }
+              ],
+              "table": "lifecycle_progress"
+            },
+            "receipt_journal": {
+              "digest": "7cfbac0ba7eee0dac08080ffb90c808c4d8257c652cde7797d3edac4f374aa47",
+              "logical_digest": "761e2a278bf08ab2057e815bf39a2b3815bbf806fd405959dfdd03a489f888e8",
+              "logical_rows": [
+                {
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "episode_id": "E02cmissing_key",
+                  "fiber_id": "F02cmissing_key",
+                  "input_hash": "c27aa172054a7985c7d6ec4506f270208a1fa36b48763f280e559b476f273b30",
+                  "receipt_id": "w5spike:retire:F02cmissing_key:E02cmissing_key:1",
+                  "receipt_kind": "retirement",
+                  "step_key": "inverse:F02cmissing_key:E02cmissing_key:1",
+                  "txid": "877"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "ctid": "(0,1)",
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "episode_id": "E02cmissing_key",
+                  "fiber_id": "F02cmissing_key",
+                  "input_hash": "c27aa172054a7985c7d6ec4506f270208a1fa36b48763f280e559b476f273b30",
+                  "receipt_id": "w5spike:retire:F02cmissing_key:E02cmissing_key:1",
+                  "receipt_kind": "retirement",
+                  "step_key": "inverse:F02cmissing_key:E02cmissing_key:1",
+                  "txid": "877",
+                  "xmax": "0",
+                  "xmin": "877"
+                }
+              ],
+              "table": "receipt_journal"
+            }
+          },
+          "before_state": {
+            "compensation_debt": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_debt"
+            },
+            "compensation_intent": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_intent"
+            },
+            "compensation_local_projection": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_local_projection"
+            },
+            "compensation_peer_evidence": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_peer_evidence"
+            },
+            "effect_target": {
+              "digest": "6211034ad3ed97cabcffd3ecab00cc309c7ed46cfd7a6ca482a58d16637956c8",
+              "logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+              "logical_rows": [
+                {
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amissing_key",
+                  "target_version": "1"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "ctid": "(0,1)",
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amissing_key",
+                  "target_version": "1",
+                  "xmax": "0",
+                  "xmin": "875"
+                }
+              ],
+              "table": "effect_target"
+            },
+            "inverse_ledger": {
+              "digest": "c7e1f5d7fac3ed36682e96dc8411f5d264845c7ef0656bc0cea140630ddbcfcb",
+              "logical_digest": "385bb611d88c3a0984d9f5ac03c852636b76254c24d4e207799b2189a78ec0af",
+              "logical_rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "descriptor_digest": "d60135889ac41a72fe367203ab31517cb01dd3515a0354c15ac3a35731b5c691",
+                  "diagnostic": "{}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmissing_key",
+                  "failure_code": null,
+                  "fiber_id": "F02cmissing_key",
+                  "input_hash": "c27aa172054a7985c7d6ec4506f270208a1fa36b48763f280e559b476f273b30",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3",
+                  "restore_state": "{\"Amissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "pending",
+                  "target_keys": "[\"Amissing_key\", \"Zmissing_key\"]"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "ctid": "(0,1)",
+                  "descriptor_digest": "d60135889ac41a72fe367203ab31517cb01dd3515a0354c15ac3a35731b5c691",
+                  "diagnostic": "{}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmissing_key",
+                  "failure_code": null,
+                  "fiber_id": "F02cmissing_key",
+                  "input_hash": "c27aa172054a7985c7d6ec4506f270208a1fa36b48763f280e559b476f273b30",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3",
+                  "restore_state": "{\"Amissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "pending",
+                  "target_keys": "[\"Amissing_key\", \"Zmissing_key\"]",
+                  "xmax": "0",
+                  "xmin": "876"
+                }
+              ],
+              "table": "inverse_ledger"
+            },
+            "inverse_probe_event": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "inverse_probe_event"
+            },
+            "lifecycle_progress": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "lifecycle_progress"
+            },
+            "receipt_journal": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "receipt_journal"
+            }
+          },
+          "boundary_no_compensation": {
+            "boundary_open_event_count": 0,
+            "compensation_target_write_event_count": 0,
+            "no_compensation_boundary_observed": true,
+            "probe_event_names": [
+              "owner_compare_after_lock",
+              "inverse_failed_committed"
+            ],
+            "sql_boundary_opened": false
+          },
+          "failure_row_exactness": {
+            "absent_ok_present_in_result_or_auditor_rows": false,
+            "exactly_one_failure_row": true,
+            "failure_rows": [
+              {
+                "consumed_receipt_id": null,
+                "ctid": "(0,2)",
+                "descriptor_digest": "d60135889ac41a72fe367203ab31517cb01dd3515a0354c15ac3a35731b5c691",
+                "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amissing_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": false, \"target_key\": \"Zmissing_key\", \"missing_target\": true, \"expected_owner_effect_id\": \"eP\", \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amissing_key\", \"Zmissing_key\"], \"valid\": true, \"digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\", \"canonical_text\": \"[\\\"Amissing_key\\\",\\\"Zmissing_key\\\"]\"}, \"observed_domain_digest\": \"1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3\"}",
+                "effect_id": "eP",
+                "effect_version": "1",
+                "episode_id": "E02cmissing_key",
+                "failure_code": "partial_domain_mismatch",
+                "fiber_id": "F02cmissing_key",
+                "input_hash": "c27aa172054a7985c7d6ec4506f270208a1fa36b48763f280e559b476f273b30",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "1e454d14703a9ff39e62f67e9c8f2e73f406c12e01e24c1f53a09c64ce6ad5c3",
+                "restore_state": "{\"Amissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmissing_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "inverse_failed",
+                "target_keys": "[\"Amissing_key\", \"Zmissing_key\"]",
+                "xmax": "877",
+                "xmin": "877"
+              }
+            ],
+            "ledger_after_digest": "a8d2c00b682864d2ada4352db79834babe18ec61afdcad6aea73fb892e025233",
+            "ledger_before_digest": "c7e1f5d7fac3ed36682e96dc8411f5d264845c7ef0656bc0cea140630ddbcfcb",
+            "ledger_row_count_after": 1,
+            "ledger_row_count_before": 1
+          },
+          "outer_failure_commit": {
+            "progress_digest_after": "b318e73b669f762d8b0c176c7700bbd8e236a2429e24ac08d66d2c8c63927c63",
+            "progress_row_count_after": 1,
+            "receipt_digest_after": "7cfbac0ba7eee0dac08080ffb90c808c4d8257c652cde7797d3edac4f374aa47",
+            "receipt_row_count_after": 1
+          },
+          "table_comparison": {
+            "compensation_debt": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "compensation_intent": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "compensation_local_projection": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "compensation_peer_evidence": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "effect_target": {
+              "after_digest": "34b85b32f0f5de6ebc2baf3978749c5783773cad389744cd2f5e978aaced63fc",
+              "after_logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+              "after_row_count": 1,
+              "before_digest": "6211034ad3ed97cabcffd3ecab00cc309c7ed46cfd7a6ca482a58d16637956c8",
+              "before_logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+              "before_row_count": 1,
+              "lock_only_system_column_delta": true,
+              "physical_unchanged": false,
+              "unchanged": true
+            },
+            "inverse_ledger": {
+              "after_digest": "a8d2c00b682864d2ada4352db79834babe18ec61afdcad6aea73fb892e025233",
+              "after_logical_digest": "21871c4c0be5bb133298e40995018e1f8d5884ec53c6be0aece69c8bb88f5a44",
+              "after_row_count": 1,
+              "before_digest": "c7e1f5d7fac3ed36682e96dc8411f5d264845c7ef0656bc0cea140630ddbcfcb",
+              "before_logical_digest": "385bb611d88c3a0984d9f5ac03c852636b76254c24d4e207799b2189a78ec0af",
+              "before_row_count": 1,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            },
+            "inverse_probe_event": {
+              "after_digest": "cf0818187c4278312ba9d6766f5f090964fd587b9fdef17c999c7d51febdc1bb",
+              "after_logical_digest": "523318f95d77d2aad5ea0f7a06cd51c251e96b1fff7ca43f34e2f4a055a356e0",
+              "after_row_count": 2,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            },
+            "lifecycle_progress": {
+              "after_digest": "b318e73b669f762d8b0c176c7700bbd8e236a2429e24ac08d66d2c8c63927c63",
+              "after_logical_digest": "04caf007e5518ee91ae34b78fcba42c0039a4d01868a119076639a999f8bda0d",
+              "after_row_count": 1,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            },
+            "receipt_journal": {
+              "after_digest": "7cfbac0ba7eee0dac08080ffb90c808c4d8257c652cde7797d3edac4f374aa47",
+              "after_logical_digest": "761e2a278bf08ab2057e815bf39a2b3815bbf806fd405959dfdd03a489f888e8",
+              "after_row_count": 1,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            }
+          },
+          "target_preservation": {
+            "comparison": {
+              "after_digest": "34b85b32f0f5de6ebc2baf3978749c5783773cad389744cd2f5e978aaced63fc",
+              "after_logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+              "after_row_count": 1,
+              "before_digest": "6211034ad3ed97cabcffd3ecab00cc309c7ed46cfd7a6ca482a58d16637956c8",
+              "before_logical_digest": "be8ecf7558153c29ec5f72e5083c3cb66c757cd5e8b271fee74706a0b0d1c2b1",
+              "before_row_count": 1,
+              "lock_only_system_column_delta": true,
+              "physical_unchanged": false,
+              "unchanged": true
+            },
+            "rows_unchanged": true
+          }
+        },
+        "per_key_compare": [
+          {
+            "actual_owner_effect_id": "eP",
+            "actual_owner_effect_version": 1,
+            "expected_owner_effect_id": "eP",
+            "expected_owner_effect_version": 1,
+            "found": true,
+            "owner_match": true,
+            "target_key": "Amissing_key"
+          },
+          {
+            "expected_owner_effect_id": "eP",
+            "expected_owner_effect_version": 1,
+            "found": false,
+            "missing_target": true,
+            "target_key": "Zmissing_key"
+          }
+        ],
+        "target_key_order": [
+          "Amissing_key",
+          "Zmissing_key"
+        ],
+        "target_key_order_evidence": {
+          "canonical_expected_order": [
+            "Amissing_key",
+            "Zmissing_key"
+          ],
+          "independent_probe_event_output": [
+            "Amissing_key",
+            "Zmissing_key"
+          ],
+          "input_order_not_canonical": [
+            "Zmissing_key",
+            "Amissing_key"
+          ],
+          "no_expected_input_fallback_used": true,
+          "sql_matches_independent_probe": true,
+          "sql_output": [
+            "Amissing_key",
+            "Zmissing_key"
+          ],
+          "sql_output_present": true
+        },
+        "variant": "missing_key"
+      },
+      {
+        "all_or_nothing_digest": "7a2779053c5311a9f742f0df5715f8b4ecbb51a584e2c391dfd022e7aa888bdb",
+        "all_or_nothing_independent": {
+          "comparison": {
+            "after_digest": "7a2779053c5311a9f742f0df5715f8b4ecbb51a584e2c391dfd022e7aa888bdb",
+            "after_logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+            "after_row_count": 2,
+            "before_digest": "4a170c4a232c4307be463a4d4c93a24ce729cad822676fb530e6249c9abe9338",
+            "before_logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+            "before_row_count": 2,
+            "lock_only_system_column_delta": true,
+            "physical_unchanged": false,
+            "unchanged": true
+          },
+          "rows_unchanged": true
+        },
+        "failure_kind": "partial_domain_mismatch",
+        "ownership_failure_audit": {
+          "after_state": {
+            "compensation_debt": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_debt"
+            },
+            "compensation_intent": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_intent"
+            },
+            "compensation_local_projection": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_local_projection"
+            },
+            "compensation_peer_evidence": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_peer_evidence"
+            },
+            "effect_target": {
+              "digest": "7a2779053c5311a9f742f0df5715f8b4ecbb51a584e2c391dfd022e7aa888bdb",
+              "logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+              "logical_rows": [
+                {
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amismatched_key",
+                  "target_version": "1"
+                },
+                {
+                  "owner_effect_id": "eOther",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Zmismatched_key",
+                  "target_version": "1"
+                }
+              ],
+              "row_count": 2,
+              "rows": [
+                {
+                  "ctid": "(0,2)",
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amismatched_key",
+                  "target_version": "1",
+                  "xmax": "882",
+                  "xmin": "879"
+                },
+                {
+                  "ctid": "(0,3)",
+                  "owner_effect_id": "eOther",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Zmismatched_key",
+                  "target_version": "1",
+                  "xmax": "882",
+                  "xmin": "880"
+                }
+              ],
+              "table": "effect_target"
+            },
+            "inverse_ledger": {
+              "digest": "726b3d2df0c497b0d6f58a0f54f410de29efcefec3c5c7850ea70593f6077eab",
+              "logical_digest": "3d6358067a399ca3819e0d26174107899d201f839b2658a6940a535602352225",
+              "logical_rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "descriptor_digest": "0befe72b9c6256bf50decda265e0918d88f06a96ba19cf5cfcf9a42321bff309",
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amismatched_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": true, \"target_key\": \"Zmismatched_key\", \"owner_match\": false, \"actual_owner_effect_id\": \"eOther\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amismatched_key\", \"Zmismatched_key\"], \"valid\": true, \"digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\", \"canonical_text\": \"[\\\"Amismatched_key\\\",\\\"Zmismatched_key\\\"]\"}, \"observed_domain_digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\"}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmismatched_key",
+                  "failure_code": "partial_domain_mismatch",
+                  "fiber_id": "F02cmismatched_key",
+                  "input_hash": "4dda1fb292d6844907bf439c011fba5cab9dbed7fb4fad61f78a482a5d09e4de",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e",
+                  "restore_state": "{\"Amismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "inverse_failed",
+                  "target_keys": "[\"Amismatched_key\", \"Zmismatched_key\"]"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "ctid": "(0,4)",
+                  "descriptor_digest": "0befe72b9c6256bf50decda265e0918d88f06a96ba19cf5cfcf9a42321bff309",
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amismatched_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": true, \"target_key\": \"Zmismatched_key\", \"owner_match\": false, \"actual_owner_effect_id\": \"eOther\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amismatched_key\", \"Zmismatched_key\"], \"valid\": true, \"digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\", \"canonical_text\": \"[\\\"Amismatched_key\\\",\\\"Zmismatched_key\\\"]\"}, \"observed_domain_digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\"}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmismatched_key",
+                  "failure_code": "partial_domain_mismatch",
+                  "fiber_id": "F02cmismatched_key",
+                  "input_hash": "4dda1fb292d6844907bf439c011fba5cab9dbed7fb4fad61f78a482a5d09e4de",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e",
+                  "restore_state": "{\"Amismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "inverse_failed",
+                  "target_keys": "[\"Amismatched_key\", \"Zmismatched_key\"]",
+                  "xmax": "882",
+                  "xmin": "882"
+                }
+              ],
+              "table": "inverse_ledger"
+            },
+            "inverse_probe_event": {
+              "digest": "7b2b18d48ba8e425c5f9d1c210648fe608d0e366b84f3e155a65bbfcaba93a01",
+              "logical_digest": "3c36c263c23ad7ed57da7e148099acd6674e2b1e21ecf846d2964866f225892d",
+              "logical_rows": [
+                {
+                  "episode_id": "E02cmismatched_key",
+                  "event_kind": "owner_compare_after_lock",
+                  "fiber_id": "F02cmismatched_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"ownership_ok\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amismatched_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": true, \"target_key\": \"Zmismatched_key\", \"owner_match\": false, \"actual_owner_effect_id\": \"eOther\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amismatched_key\", \"Zmismatched_key\"], \"valid\": true, \"digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\", \"canonical_text\": \"[\\\"Amismatched_key\\\",\\\"Zmismatched_key\\\"]\"}, \"target_key_order\": [\"Amismatched_key\", \"Zmismatched_key\"], \"observed_domain_digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\"}",
+                  "probe_id": "3",
+                  "txid": "882"
+                },
+                {
+                  "episode_id": "E02cmismatched_key",
+                  "event_kind": "inverse_failed_committed",
+                  "fiber_id": "F02cmismatched_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "probe_id": "4",
+                  "txid": "882"
+                }
+              ],
+              "row_count": 2,
+              "rows": [
+                {
+                  "ctid": "(0,3)",
+                  "episode_id": "E02cmismatched_key",
+                  "event_kind": "owner_compare_after_lock",
+                  "fiber_id": "F02cmismatched_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"ownership_ok\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amismatched_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": true, \"target_key\": \"Zmismatched_key\", \"owner_match\": false, \"actual_owner_effect_id\": \"eOther\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amismatched_key\", \"Zmismatched_key\"], \"valid\": true, \"digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\", \"canonical_text\": \"[\\\"Amismatched_key\\\",\\\"Zmismatched_key\\\"]\"}, \"target_key_order\": [\"Amismatched_key\", \"Zmismatched_key\"], \"observed_domain_digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\"}",
+                  "probe_id": "3",
+                  "txid": "882",
+                  "xmax": "0",
+                  "xmin": "882"
+                },
+                {
+                  "ctid": "(0,4)",
+                  "episode_id": "E02cmismatched_key",
+                  "event_kind": "inverse_failed_committed",
+                  "fiber_id": "F02cmismatched_key",
+                  "inverse_seq": "1",
+                  "payload": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "probe_id": "4",
+                  "txid": "882",
+                  "xmax": "0",
+                  "xmin": "882"
+                }
+              ],
+              "table": "inverse_probe_event"
+            },
+            "lifecycle_progress": {
+              "digest": "36be432785013b70fa2e87c325a8a41cce92443f5115ab10d8474c096e3ee2d2",
+              "logical_digest": "ed9a982502166f0adb5d98455ddb437da6406076dfecd5c5bd7329d4a5c575a2",
+              "logical_rows": [
+                {
+                  "episode_id": "E02cmismatched_key",
+                  "fiber_id": "F02cmismatched_key",
+                  "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 1, \"failure_kind\": \"partial_domain_mismatch\"}",
+                  "progress_index": "1",
+                  "receipt_id": "w5spike:retire:F02cmismatched_key:E02cmismatched_key:1",
+                  "result": "no-advance",
+                  "step_key": "inverse:F02cmismatched_key:E02cmismatched_key:1",
+                  "tx_kind": "RetirementTx",
+                  "txid": "882"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "ctid": "(0,2)",
+                  "episode_id": "E02cmismatched_key",
+                  "fiber_id": "F02cmismatched_key",
+                  "observed_fact": "{\"progress\": \"no-advance\", \"inverse_seq\": 1, \"failure_kind\": \"partial_domain_mismatch\"}",
+                  "progress_index": "1",
+                  "receipt_id": "w5spike:retire:F02cmismatched_key:E02cmismatched_key:1",
+                  "result": "no-advance",
+                  "step_key": "inverse:F02cmismatched_key:E02cmismatched_key:1",
+                  "tx_kind": "RetirementTx",
+                  "txid": "882",
+                  "xmax": "0",
+                  "xmin": "882"
+                }
+              ],
+              "table": "lifecycle_progress"
+            },
+            "receipt_journal": {
+              "digest": "dccc1e2eb849c3286d7af9bc58c6f39bf0790f37cd7237ecda13fa9b0d73f5eb",
+              "logical_digest": "f0edace7e5d1058a99091e0b4d1158c4e25a73fedc483cac4f16f589d3812e30",
+              "logical_rows": [
+                {
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "episode_id": "E02cmismatched_key",
+                  "fiber_id": "F02cmismatched_key",
+                  "input_hash": "4dda1fb292d6844907bf439c011fba5cab9dbed7fb4fad61f78a482a5d09e4de",
+                  "receipt_id": "w5spike:retire:F02cmismatched_key:E02cmismatched_key:1",
+                  "receipt_kind": "retirement",
+                  "step_key": "inverse:F02cmismatched_key:E02cmismatched_key:1",
+                  "txid": "882"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "ctid": "(0,2)",
+                  "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false}",
+                  "episode_id": "E02cmismatched_key",
+                  "fiber_id": "F02cmismatched_key",
+                  "input_hash": "4dda1fb292d6844907bf439c011fba5cab9dbed7fb4fad61f78a482a5d09e4de",
+                  "receipt_id": "w5spike:retire:F02cmismatched_key:E02cmismatched_key:1",
+                  "receipt_kind": "retirement",
+                  "step_key": "inverse:F02cmismatched_key:E02cmismatched_key:1",
+                  "txid": "882",
+                  "xmax": "0",
+                  "xmin": "882"
+                }
+              ],
+              "table": "receipt_journal"
+            }
+          },
+          "before_state": {
+            "compensation_debt": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_debt"
+            },
+            "compensation_intent": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_intent"
+            },
+            "compensation_local_projection": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_local_projection"
+            },
+            "compensation_peer_evidence": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "compensation_peer_evidence"
+            },
+            "effect_target": {
+              "digest": "4a170c4a232c4307be463a4d4c93a24ce729cad822676fb530e6249c9abe9338",
+              "logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+              "logical_rows": [
+                {
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amismatched_key",
+                  "target_version": "1"
+                },
+                {
+                  "owner_effect_id": "eOther",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Zmismatched_key",
+                  "target_version": "1"
+                }
+              ],
+              "row_count": 2,
+              "rows": [
+                {
+                  "ctid": "(0,2)",
+                  "owner_effect_id": "eP",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Amismatched_key",
+                  "target_version": "1",
+                  "xmax": "0",
+                  "xmin": "879"
+                },
+                {
+                  "ctid": "(0,3)",
+                  "owner_effect_id": "eOther",
+                  "owner_effect_version": "1",
+                  "payload_state": "{\"s\": \"n\"}",
+                  "target_key": "Zmismatched_key",
+                  "target_version": "1",
+                  "xmax": "0",
+                  "xmin": "880"
+                }
+              ],
+              "table": "effect_target"
+            },
+            "inverse_ledger": {
+              "digest": "c0e41f666c520637e434b26c1a40fe5925b3d7a39a2f083b4d64b7129413088f",
+              "logical_digest": "0df004e25349114e89930bcee613f0358e15d1c3ecd751a39f3524f285b00d94",
+              "logical_rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "descriptor_digest": "0befe72b9c6256bf50decda265e0918d88f06a96ba19cf5cfcf9a42321bff309",
+                  "diagnostic": "{}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmismatched_key",
+                  "failure_code": null,
+                  "fiber_id": "F02cmismatched_key",
+                  "input_hash": "4dda1fb292d6844907bf439c011fba5cab9dbed7fb4fad61f78a482a5d09e4de",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e",
+                  "restore_state": "{\"Amismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "pending",
+                  "target_keys": "[\"Amismatched_key\", \"Zmismatched_key\"]"
+                }
+              ],
+              "row_count": 1,
+              "rows": [
+                {
+                  "consumed_receipt_id": null,
+                  "ctid": "(0,3)",
+                  "descriptor_digest": "0befe72b9c6256bf50decda265e0918d88f06a96ba19cf5cfcf9a42321bff309",
+                  "diagnostic": "{}",
+                  "effect_id": "eP",
+                  "effect_version": "1",
+                  "episode_id": "E02cmismatched_key",
+                  "failure_code": null,
+                  "fiber_id": "F02cmismatched_key",
+                  "input_hash": "4dda1fb292d6844907bf439c011fba5cab9dbed7fb4fad61f78a482a5d09e4de",
+                  "interpreter_invocations": "0",
+                  "inverse_kind": "pg_native_restore",
+                  "observed_domain_digest": "02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e",
+                  "restore_state": "{\"Amismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                  "seq": "1",
+                  "settlement": null,
+                  "status": "pending",
+                  "target_keys": "[\"Amismatched_key\", \"Zmismatched_key\"]",
+                  "xmax": "0",
+                  "xmin": "881"
+                }
+              ],
+              "table": "inverse_ledger"
+            },
+            "inverse_probe_event": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "inverse_probe_event"
+            },
+            "lifecycle_progress": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "lifecycle_progress"
+            },
+            "receipt_journal": {
+              "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "logical_rows": [],
+              "row_count": 0,
+              "rows": [],
+              "table": "receipt_journal"
+            }
+          },
+          "boundary_no_compensation": {
+            "boundary_open_event_count": 0,
+            "compensation_target_write_event_count": 0,
+            "no_compensation_boundary_observed": true,
+            "probe_event_names": [
+              "owner_compare_after_lock",
+              "inverse_failed_committed"
+            ],
+            "sql_boundary_opened": false
+          },
+          "failure_row_exactness": {
+            "absent_ok_present_in_result_or_auditor_rows": false,
+            "exactly_one_failure_row": true,
+            "failure_rows": [
+              {
+                "consumed_receipt_id": null,
+                "ctid": "(0,4)",
+                "descriptor_digest": "0befe72b9c6256bf50decda265e0918d88f06a96ba19cf5cfcf9a42321bff309",
+                "diagnostic": "{\"failure_kind\": \"partial_domain_mismatch\", \"boundary_opened\": false, \"per_key_compare\": [{\"found\": true, \"target_key\": \"Amismatched_key\", \"owner_match\": true, \"actual_owner_effect_id\": \"eP\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}, {\"found\": true, \"target_key\": \"Zmismatched_key\", \"owner_match\": false, \"actual_owner_effect_id\": \"eOther\", \"expected_owner_effect_id\": \"eP\", \"actual_owner_effect_version\": 1, \"expected_owner_effect_version\": 1}], \"canonical_domain\": {\"keys\": [\"Amismatched_key\", \"Zmismatched_key\"], \"valid\": true, \"digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\", \"canonical_text\": \"[\\\"Amismatched_key\\\",\\\"Zmismatched_key\\\"]\"}, \"observed_domain_digest\": \"02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e\"}",
+                "effect_id": "eP",
+                "effect_version": "1",
+                "episode_id": "E02cmismatched_key",
+                "failure_code": "partial_domain_mismatch",
+                "fiber_id": "F02cmismatched_key",
+                "input_hash": "4dda1fb292d6844907bf439c011fba5cab9dbed7fb4fad61f78a482a5d09e4de",
+                "interpreter_invocations": "0",
+                "inverse_kind": "pg_native_restore",
+                "observed_domain_digest": "02f4b01be6c09877f7f3365629f08233cb4a97b4571d3766735c82427612702e",
+                "restore_state": "{\"Amismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}, \"Zmismatched_key\": {\"payload\": {\"s\": \"old\"}, \"target_version\": 1, \"owner_effect_id\": \"eP\", \"owner_effect_version\": 1}}",
+                "seq": "1",
+                "settlement": null,
+                "status": "inverse_failed",
+                "target_keys": "[\"Amismatched_key\", \"Zmismatched_key\"]",
+                "xmax": "882",
+                "xmin": "882"
+              }
+            ],
+            "ledger_after_digest": "726b3d2df0c497b0d6f58a0f54f410de29efcefec3c5c7850ea70593f6077eab",
+            "ledger_before_digest": "c0e41f666c520637e434b26c1a40fe5925b3d7a39a2f083b4d64b7129413088f",
+            "ledger_row_count_after": 1,
+            "ledger_row_count_before": 1
+          },
+          "outer_failure_commit": {
+            "progress_digest_after": "36be432785013b70fa2e87c325a8a41cce92443f5115ab10d8474c096e3ee2d2",
+            "progress_row_count_after": 1,
+            "receipt_digest_after": "dccc1e2eb849c3286d7af9bc58c6f39bf0790f37cd7237ecda13fa9b0d73f5eb",
+            "receipt_row_count_after": 1
+          },
+          "table_comparison": {
+            "compensation_debt": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "compensation_intent": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "compensation_local_projection": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "compensation_peer_evidence": {
+              "after_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "after_row_count": 0,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": true,
+              "unchanged": true
+            },
+            "effect_target": {
+              "after_digest": "7a2779053c5311a9f742f0df5715f8b4ecbb51a584e2c391dfd022e7aa888bdb",
+              "after_logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+              "after_row_count": 2,
+              "before_digest": "4a170c4a232c4307be463a4d4c93a24ce729cad822676fb530e6249c9abe9338",
+              "before_logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+              "before_row_count": 2,
+              "lock_only_system_column_delta": true,
+              "physical_unchanged": false,
+              "unchanged": true
+            },
+            "inverse_ledger": {
+              "after_digest": "726b3d2df0c497b0d6f58a0f54f410de29efcefec3c5c7850ea70593f6077eab",
+              "after_logical_digest": "3d6358067a399ca3819e0d26174107899d201f839b2658a6940a535602352225",
+              "after_row_count": 1,
+              "before_digest": "c0e41f666c520637e434b26c1a40fe5925b3d7a39a2f083b4d64b7129413088f",
+              "before_logical_digest": "0df004e25349114e89930bcee613f0358e15d1c3ecd751a39f3524f285b00d94",
+              "before_row_count": 1,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            },
+            "inverse_probe_event": {
+              "after_digest": "7b2b18d48ba8e425c5f9d1c210648fe608d0e366b84f3e155a65bbfcaba93a01",
+              "after_logical_digest": "3c36c263c23ad7ed57da7e148099acd6674e2b1e21ecf846d2964866f225892d",
+              "after_row_count": 2,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            },
+            "lifecycle_progress": {
+              "after_digest": "36be432785013b70fa2e87c325a8a41cce92443f5115ab10d8474c096e3ee2d2",
+              "after_logical_digest": "ed9a982502166f0adb5d98455ddb437da6406076dfecd5c5bd7329d4a5c575a2",
+              "after_row_count": 1,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            },
+            "receipt_journal": {
+              "after_digest": "dccc1e2eb849c3286d7af9bc58c6f39bf0790f37cd7237ecda13fa9b0d73f5eb",
+              "after_logical_digest": "f0edace7e5d1058a99091e0b4d1158c4e25a73fedc483cac4f16f589d3812e30",
+              "after_row_count": 1,
+              "before_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_logical_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "before_row_count": 0,
+              "lock_only_system_column_delta": false,
+              "physical_unchanged": false,
+              "unchanged": false
+            }
+          },
+          "target_preservation": {
+            "comparison": {
+              "after_digest": "7a2779053c5311a9f742f0df5715f8b4ecbb51a584e2c391dfd022e7aa888bdb",
+              "after_logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+              "after_row_count": 2,
+              "before_digest": "4a170c4a232c4307be463a4d4c93a24ce729cad822676fb530e6249c9abe9338",
+              "before_logical_digest": "d0cd1d03262a2576f32e7045d64cb8f4922abac19d937978ac200ccc30f17000",
+              "before_row_count": 2,
+              "lock_only_system_column_delta": true,
+              "physical_unchanged": false,
+              "unchanged": true
+            },
+            "rows_unchanged": true
+          }
+        },
+        "per_key_compare": [
+          {
+            "actual_owner_effect_id": "eP",
+            "actual_owner_effect_version": 1,
+            "expected_owner_effect_id": "eP",
+            "expected_owner_effect_version": 1,
+            "found": true,
+            "owner_match": true,
+            "target_key": "Amismatched_key"
+          },
+          {
+            "actual_owner_effect_id": "eOther",
+            "actual_owner_effect_version": 1,
+            "expected_owner_effect_id": "eP",
+            "expected_owner_effect_version": 1,
+            "found": true,
+            "owner_match": false,
+            "target_key": "Zmismatched_key"
+          }
+        ],
+        "target_key_order": [
+          "Amismatched_key",
+          "Zmismatched_key"
+        ],
+        "target_key_order_evidence": {
+          "canonical_expected_order": [
+            "Amismatched_key",
+            "Zmismatched_key"
+          ],
+          "independent_probe_event_output": [
+            "Amismatched_key",
+            "Zmismatched_key"
+          ],
+          "input_order_not_canonical": [
+            "Zmismatched_key",
+            "Amismatched_key"
+          ],
+          "no_expected_input_fallback_used": true,
+          "sql_matches_independent_probe": true,
+          "sql_output": [
+            "Amismatched_key",
+            "Zmismatched_key"
+          ],
+          "sql_output_present": true
+        },
+        "variant": "mismatched_key"
+      }
+    ]
+  },
+  "runner_origin": "v26.w5.lane_a.gate_runners",
+  "schema_version": "w5-cell-evidence-v1",
+  "status": "pass",
+  "variants": [
+    "missing_key",
+    "mismatched_key"
+  ]
+}

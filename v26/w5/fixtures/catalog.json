@@ -1,0 +1,268 @@
+{
+  "schema_version": "w5-lane-b-fixture-catalog-v1",
+  "boundary": "spike_only_not_production",
+  "catalog_owner": "lane_b",
+  "generated_by": "manual deterministic fixture definition; runtime hashes are computed by v26.w5.lane_b.catalog using Lane A helper formulas",
+  "identity_formulas": {
+    "input_hash": "sha256_utf8(f'{fiber}|{episode}|{seq}|{effect_id}|{effect_version}')",
+    "descriptor_digest": "sha256_utf8(canonical_json({'effect': effect_id, 'version': effect_version, 'domain': ordered_keys}))",
+    "observed_domain_digest": "sha256_utf8(compact_json_array_text(sorted_unique_target_keys))",
+    "canonical_json": "json.dumps(..., sort_keys=True, separators=(',', ':'), ensure_ascii=False)",
+    "target_key_rule": "deduplicated and sorted ascending; every key matches ^[A-Za-z0-9_.:/-]+$"
+  },
+  "evidence_origin_rules": {
+    "fixture_injected": "Rows written through w5fx_* are control-plane seed inputs only. They are never runtime lifecycle writes and must not be cited as runtime inverse/effect production facts.",
+    "runtime_usage_boundary": "Runtime facts are produced only by committed w5ep_*/w5cs_* control transactions or approved w5read_* read-face calls. Lane B runner evidence labels these separately from fixture seeds.",
+    "fake_executor_spike": "Fake executor receipts are deterministic in-process synthetic evidence only. They do not prove a real peer, network, provider, or conditional execution system."
+  },
+  "entries": [
+    {
+      "fixture_id": "abc-three-generation-base",
+      "kind": "abc_generation_inventory",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "seed rows only; inverse consumption must occur through committed RetirementTx execution",
+      "not_runtime_lifecycle_write": true,
+      "consumers": ["W5-01a-two-generation-stale", "W5-01b-one-generation-stale", "W5-01c-positive-current-owner"],
+      "identity_seed": {
+        "fiber": "F-w5-abc",
+        "stable_key": "K/w5/abc",
+        "episodes": {
+          "A": {"episode": "epA-w5-abc", "effect_id": "eA-w5-abc", "effect_version": 1, "inverse_seq": 1, "forward_payload": {"generation": "A"}, "restore_payload": {"generation": "pre-A"}, "restore_owner_effect_id": "ePre-w5-abc", "restore_owner_effect_version": 0, "restore_target_version": 0},
+          "B": {"episode": "epB-w5-abc", "effect_id": "eB-w5-abc", "effect_version": 2, "inverse_seq": 1, "forward_payload": {"generation": "B"}, "restore_payload": {"generation": "A"}, "restore_owner_effect_id": "eA-w5-abc", "restore_owner_effect_version": 1, "restore_target_version": 1},
+          "C": {"episode": "epC-w5-abc", "effect_id": "eC-w5-abc", "effect_version": 3, "inverse_seq": 1, "forward_payload": {"generation": "C"}, "restore_payload": {"generation": "B"}, "restore_owner_effect_id": "eB-w5-abc", "restore_owner_effect_version": 2, "restore_target_version": 2}
+        },
+        "current_target": {"owner_effect_id": "eC-w5-abc", "owner_effect_version": 3, "target_version": 3, "payload": {"generation": "C"}}
+      }
+    },
+    {
+      "fixture_id": "abc-two-generation-stale",
+      "kind": "abc_stale_inverse_case",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "uses abc-three-generation-base seed rows; only RetirementTx output is runtime evidence",
+      "not_runtime_lifecycle_write": true,
+      "base_fixture_id": "abc-three-generation-base",
+      "case_depth": "two_generations_stale",
+      "retiring_generation": "A",
+      "attempt_inverse": "rA",
+      "expected_owner_generation": "C",
+      "expected_result_class": "owner_version_mismatch_inverse_failed_blocked"
+    },
+    {
+      "fixture_id": "abc-one-generation-stale",
+      "kind": "abc_stale_inverse_case",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "uses abc-three-generation-base seed rows; only RetirementTx output is runtime evidence",
+      "not_runtime_lifecycle_write": true,
+      "base_fixture_id": "abc-three-generation-base",
+      "case_depth": "one_generation_stale",
+      "retiring_generation": "B",
+      "attempt_inverse": "rB",
+      "expected_owner_generation": "C",
+      "expected_result_class": "owner_version_mismatch_inverse_failed_blocked"
+    },
+    {
+      "fixture_id": "abc-positive-exact-reclaim",
+      "kind": "abc_positive_control_case",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "uses abc-three-generation-base seed rows; positive consumption is runtime RetirementTx evidence only after commit",
+      "not_runtime_lifecycle_write": true,
+      "base_fixture_id": "abc-three-generation-base",
+      "retiring_generation": "C",
+      "attempt_inverse": "rC",
+      "expected_result_class": "exact_reclaim_to_B_atomic_triple"
+    },
+    {
+      "fixture_id": "abc-missing-target",
+      "kind": "ownership_failure_case",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "absence is a seed input; runtime ownership failure must come from RetirementTx",
+      "not_runtime_lifecycle_write": true,
+      "base_fixture_id": "abc-three-generation-base",
+      "mutation": "delete current target row for the stable key before consumption",
+      "expected_result_class": "missing_target_inverse_failed_no_absent_ok"
+    },
+    {
+      "fixture_id": "abc-same-id-different-version",
+      "kind": "ownership_failure_case",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "version mutation is a seed input; runtime ownership failure must come from RetirementTx",
+      "not_runtime_lifecycle_write": true,
+      "base_fixture_id": "abc-three-generation-base",
+      "mutation": "keep owner_effect_id eC-w5-abc but change owner_effect_version to 99",
+      "expected_result_class": "same_id_version_mismatch_inverse_failed"
+    },
+    {
+      "fixture_id": "abc-partial-domain-missing-key",
+      "kind": "partial_domain_case",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "multi-key seed rows are inputs; all-or-nothing ownership behavior is runtime RetirementTx evidence only",
+      "not_runtime_lifecycle_write": true,
+      "identity_seed": {
+        "fiber": "F-w5-abc-partial-missing",
+        "episode": "epP-w5-abc-partial-missing",
+        "effect_id": "eP-w5-abc-partial-missing",
+        "effect_version": 1,
+        "inverse_seq": 1,
+        "target_keys": ["K/w5/abc-partial/a", "K/w5/abc-partial/b"],
+        "present_key": "K/w5/abc-partial/a",
+        "absent_key": "K/w5/abc-partial/b"
+      },
+      "expected_result_class": "one_inverse_level_missing_target_zero_partial_compensation"
+    },
+    {
+      "fixture_id": "abc-partial-domain-mismatched-key",
+      "kind": "partial_domain_case",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "multi-key seed rows are inputs; all-or-nothing ownership behavior is runtime RetirementTx evidence only",
+      "not_runtime_lifecycle_write": true,
+      "identity_seed": {
+        "fiber": "F-w5-abc-partial-mismatch",
+        "episode": "epP-w5-abc-partial-mismatch",
+        "effect_id": "eP-w5-abc-partial-mismatch",
+        "effect_version": 1,
+        "inverse_seq": 1,
+        "target_keys": ["K/w5/abc-partial/a", "K/w5/abc-partial/b"],
+        "matching_key": "K/w5/abc-partial/a",
+        "mismatched_key": "K/w5/abc-partial/b"
+      },
+      "expected_result_class": "one_inverse_level_owner_mismatch_zero_partial_compensation"
+    },
+    {
+      "fixture_id": "compensation-conditional-success",
+      "kind": "compensation_conditional_outcome",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "external_fake inverse seed is input only; span facts come from committed w5cs_* transactions; receipt is fake_executor_spike",
+      "not_runtime_lifecycle_write": true,
+      "scripted_outcome": "conditional_success",
+      "consumers": ["W5-CS-04-success-settle-atomic"],
+      "seed_shape": "single-key external_fake inverse; current target owned by the same deterministic effect identity"
+    },
+    {
+      "fixture_id": "compensation-conditional-rejected",
+      "kind": "compensation_conditional_outcome",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "external_fake inverse seed is input only; rejection is deterministic fake evidence and must not become consumed",
+      "not_runtime_lifecycle_write": true,
+      "scripted_outcome": "conditional_rejected",
+      "consumers": ["W5-CS-05-conditional-rejected-no-consume"]
+    },
+    {
+      "fixture_id": "compensation-stale-fence-rejected",
+      "kind": "compensation_conditional_outcome",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "scripted stale-fence rejection is fake evidence only; actual control fence revalidation is separately exercised through w5fx_set_episode_fence plus w5cs_* control input",
+      "not_runtime_lifecycle_write": true,
+      "scripted_outcome": "stale_fence_rejected",
+      "consumers": ["W5-CS-05-conditional-rejected-no-consume", "W5-CS-03-control-fence-revalidation"]
+    },
+    {
+      "fixture_id": "compensation-explicit-failure",
+      "kind": "compensation_conditional_outcome",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "explicit failure is deterministic fake evidence only; failure/debt facts must come from committed CompensationSettleTx",
+      "not_runtime_lifecycle_write": true,
+      "scripted_outcome": "explicit_failure",
+      "consumers": ["W5-CS-06-explicit-failure-zero-new"]
+    },
+    {
+      "fixture_id": "compensation-unknown",
+      "kind": "compensation_conditional_outcome",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "unknown means no reliable terminal settlement evidence; reconcile may only bind the original identity",
+      "not_runtime_lifecycle_write": true,
+      "scripted_outcome": "unknown",
+      "consumers": ["W5-CS-07-unknown-reconcile-original", "W5-CS-09-degraded-audit-separated"]
+    },
+    {
+      "fixture_id": "crash-pre-dispatch-same-attempt",
+      "kind": "crash_window_input",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "deterministic control-boundary input simulation: after committed PLANNED/CLAIMED and before DISPATCHED commit no fake send is authorized; resume uses the same execution_id/attempt",
+      "not_runtime_lifecycle_write": true,
+      "crash_window": "post_claim_pre_dispatch_commit",
+      "expected_result_class": "zero_send_before_dispatch_commit_then_same_attempt_resume",
+      "consumers": ["W5-CS-10-pre-dispatch-crash-same-attempt"]
+    },
+    {
+      "fixture_id": "crash-post-dispatch-pre-receipt-unknown",
+      "kind": "crash_window_input",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "deterministic control-boundary input simulation: committed DISPATCHED exists, receipt is dropped/unknown before settlement, and only ReconcileTx on the original identity is allowed",
+      "not_runtime_lifecycle_write": true,
+      "crash_window": "post_dispatch_pre_receipt",
+      "expected_result_class": "unknown_debt_reconcile_original_zero_redispatch",
+      "consumers": ["W5-CS-07-unknown-reconcile-original"]
+    },
+    {
+      "fixture_id": "crash-settle-response-lost-adopt",
+      "kind": "crash_window_input",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "deterministic control-boundary input simulation: settlement commit succeeded but client response is treated as lost; same identity/receipt retry or reconcile adopts without duplicate effect",
+      "not_runtime_lifecycle_write": true,
+      "crash_window": "settle_commit_response_lost",
+      "expected_result_class": "adopt_prior_settlement_zero_duplicate",
+      "consumers": ["W5-CS-08-settle-response-lost-adopt"]
+    },
+    {
+      "fixture_id": "control-stale-fence-revalidation",
+      "kind": "control_revalidation_input",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "fence advancement is fixture-only adversarial input; blocked control transition must come from committed w5cs_control_transition revalidation",
+      "not_runtime_lifecycle_write": true,
+      "mutation": "advance episode current_fencing_token after CLAIMED then present old fencing_token to dispatch",
+      "expected_result_class": "control_revalidation_blocked_zero_transition_zero_dispatch",
+      "consumers": ["W5-CS-03-control-fence-revalidation"]
+    },
+    {
+      "fixture_id": "degraded-audit-separated",
+      "kind": "degraded_audit_projection_input",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "compensated_unknown degraded projection is fixture-only projection_only evidence; runtime exact prefix, consumed status, debt, suffix and close must not use it",
+      "not_runtime_lifecycle_write": true,
+      "degraded_kind": "compensated_unknown",
+      "projection_only": true,
+      "expected_result_class": "degraded_separate_exact_prefix_excluded_close_blocked",
+      "consumers": ["W5-CS-09-degraded-audit-separated"]
+    },
+    {
+      "fixture_id": "race-inflight-share-drain-commit",
+      "kind": "inflight_reader_race_schedule",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "harness-controlled lock-schedule primitive only; it is not runtime root-step lifecycle evidence unless Lane A exposes a committed root-step runtime binding that lands forward inverse/effect rows",
+      "not_runtime_lifecycle_write": true,
+      "schedule": "holder SELECT episode FOR SHARE and hold; waiter SELECT same episode FOR UPDATE; observe blocking edge; holder COMMIT",
+      "release_outcome": "commit",
+      "consumers": ["W5-03a-inflight-share-drain"]
+    },
+    {
+      "fixture_id": "race-inflight-share-drain-rollback",
+      "kind": "inflight_reader_race_schedule",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "harness-controlled lock-schedule primitive only; it is not runtime root-step lifecycle evidence unless Lane A exposes a committed root-step runtime binding that lands forward inverse/effect rows",
+      "not_runtime_lifecycle_write": true,
+      "schedule": "holder SELECT episode FOR SHARE and hold; waiter SELECT same episode FOR UPDATE; observe blocking edge; holder ROLLBACK",
+      "release_outcome": "rollback",
+      "consumers": ["W5-03a-inflight-share-drain"]
+    },
+    {
+      "fixture_id": "reader-race-retire-requested-root-gap",
+      "kind": "inflight_reader_race_schedule",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "ordinary admission inputs are fixture seeds; admission/rejection facts must come from approved w5ordinary_admission execution",
+      "not_runtime_lifecycle_write": true,
+      "schedule": "Active provider with retire_requested=true but lifecycle transition not committed; one ordinary root admission call",
+      "expected_result_class": "provider_retiring_fail_closed_zero_write",
+      "consumers": ["W5-03b1-retire-requested-root-gap-rejected"]
+    },
+    {
+      "fixture_id": "reader-race-provider-state-rejections",
+      "kind": "inflight_reader_race_schedule",
+      "evidence_origin": "fixture_injected",
+      "runtime_usage_boundary": "provider state inputs are fixture seeds; ordinary read/admission outputs must come from approved read face execution",
+      "not_runtime_lifecycle_write": true,
+      "schedule": "paired Unloading, Closed, and absent provider ordinary non-teardown admission calls",
+      "expected_result_class": "correct_rejection_class_zero_write",
+      "consumers": ["W5-03b2-unloading-closed-absent-rejected"]
+    }
+  ]
+}
