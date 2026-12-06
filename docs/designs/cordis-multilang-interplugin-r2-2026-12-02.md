@@ -119,7 +119,7 @@ world fiber {
 
 ### 4.2 process body：IO 必需的例外形态
 
-process body 的 wire 纪律精确依赖候选合同 `v25-process-backend-contract-v1-2026-12-03.md`：one-shot line-json 是 base profile，daemon 只是待独立验收的 extension；process body 定位为**例外**，只有必须持长连接/外部资源/非确定性 IO 的 fiber 才用。其 confinement、内存可观测性、崩溃语义全部按降级声明（M8），且：
+process body 的 wire 纪律当前依赖 [V25 外部执行核心设计](v25-external-execution-core-design-2026-12-06.md) 的 `v25-process-invoke-v1`（EGM 修订候选稿）：one-shot line-json invoke 是 base profile，daemon 只是待独立验收的 extension；process body 定位为**例外**，只有必须持长连接/外部资源/非确定性 IO 的 fiber 才用。其 confinement、内存可观测性、崩溃语义全部按降级声明（M8），且：
 
 - daemon process body 的 spawn 是 activation 的第一条 acquisition，逆为 `kill_reap`（审查 L7 修正）；one-shot base profile 每步是独立 attempt，没有可跨 step spawn/kill 的常驻 body；
 - process body  fiber 的私有内存若影响 outcome，contract 必须声明哪些状态已 reify；未 reify 部分按边界外处理并具名削弱 Recovery/Confluence 宣称；
@@ -241,7 +241,7 @@ r2 协议：
 
 ### 8.1 key 与 contract
 
-key = `namespace:name@major`（版本编码进 key 身份，§8.3）。contract：operations 及分类（A2）、teardown_safe 标记、mutability 类（§10）、state_kind、schema（process 边界沿用 `v25-process-backend-contract-v1` 的 strict JSON/封闭帧子集；wasm 边界由 pgwasm WIT/ABI 另行定义）、digest。
+key = `namespace:name@major`（版本编码进 key 身份，§8.3）。contract：operations 及分类（A2）、teardown_safe 标记、mutability 类（§10）、state_kind、schema（process 边界使用 [V25 外部执行核心设计](v25-external-execution-core-design-2026-12-06.md) 的 strict JSON/封闭帧子集；wasm 边界由 pgwasm WIT/ABI 另行定义）、digest。
 
 ### 8.2 ≃ 的分层实例化（审查 L3 修正）
 
@@ -389,7 +389,7 @@ listener 注册为 commutative key effect——**仅以 dispatch 顺序不依赖
 
 | 资产 | 关系 |
 |---|---|
-| v25 执行/进程合同 | process body 依赖候选 `v25-execution-host-core`（事务外执行三态、fencing、秘密/deadline/恢复纪律）与 `v25-process-backend-contract-v1`（one-shot line-json base profile；daemon 是独立 extension）；wasm body 是新执行层，与 process backend **并列**不冲突。v25 不拥有 fiber/pin/episode/逆账本语义 |
+| v25 执行/进程合同 | process body 依赖 [V25 外部执行核心设计](v25-external-execution-core-design-2026-12-06.md)（事务外执行三态、fencing、秘密/deadline/恢复纪律与 `v25-process-invoke-v1`）；旧 `v25-execution-host-core` / `v25-process-backend-contract-v1` 已降为历史参考。wasm body 是新执行层，与 process backend **并列**不冲突。v25 不拥有 fiber/pin/episode/逆账本语义 |
 | v24 内核 effect/advance | emission 与 process 路径的账本不变；wasm 组合调用树是库内事务，不进 v24 effect 队列——**两个执行域的边界是 fiber body 类型** |
 | v2/cordis DP1–DP6 | 生命周期 SQL 语义、五模式 dispatch、公平扫描方法学的参考资产；v2 的 L-Finish totality 与 pin 可读性论证已被使用的事实本稿承认，但 arXiv v1 中相应引用应写为 Theorem 70（Ordering）/Lemma 59(2)，不是旧快照的 Thm 63（审查 F1/F4 修正） |
 | pgwasm | **不继承运行时模型**。其 catalog schema 方向、artifact layout、WIT/type mapping、fixture/构建配置可逐项参考；其池语义、能力实施、AOT 校验和线程/engine/pool 生命周期假设是反例清单（§15），动态 trampoline 开户方式不采用 |

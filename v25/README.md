@@ -1,5 +1,7 @@
 # v25 M0 baseline
 
+> **ARCHIVED — 历史参考（2026-12-06）**：本目录当前是旧 V25 迁移线的 M0 基线与历史证据区，不是新 V25 开发入口。新入口为 [V25 外部执行核心设计](../docs/designs/v25-external-execution-core-design-2026-12-06.md)。旧 Rust 实现位于独立分支/worktree，只作参考，不自动恢复。
+
 当前状态：**M0 COMPLETE（2026-11-08）**。完整 runner exit0，27项主检查、1365容量样本、19条继承命令及当次M4 34项全部通过，`milestone_acceptance=true`，errors/unverified均为空。`v24/**` 保持冻结，没有 `v25/rust/` Rust生产代码。
 
 最终证据：`prompt-exports/v25-m0-acceptance-20261108-05/acceptance-receipt.json`，SHA-256 `594ef5610ce66f10366f9a8846d14ff07bd697008ef5694118877ec9406a3599`；源码aggregate `d3dacc4c58382ff6e7f7fb00c12220393ff43f187738d6ddee532248421d4cf3`（585文件，before=after=current）。1365样本含195 warmup与1170测量样本；容量只报告、不设性能阈值。历史失败及已确认的OS墙钟回拨见baseline review，均未覆盖或拼接为通过。

@@ -1,5 +1,7 @@
 # v25 Rust control pump 设计稿
 
+> **ARCHIVED — 历史参考（2026-12-06）**：本稿属于已停止的 Rust 迁移路线，仅作设计与开发参考。当前入口为 [V25 外部执行核心设计](v25-external-execution-core-design-2026-12-06.md)。本稿不授权恢复 M0–M3、parity、shadow 或旧 Rust pump 实施。
+
 日期：2026-11-06。版本：v25-design-r1。状态：**设计，未实施，未运行 v25 gate**。
 
 配套计划：[v25 实施与验收计划](../plans/v25-rust-control-pump-2026-11-06.md)。本次仅新增这两份文档；不修改既有文档、运行时代码，不暂存、提交或推送。

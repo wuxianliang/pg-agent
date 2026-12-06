@@ -1,5 +1,7 @@
 # v25 执行宿主核心合同（execution host core）
 
+> **SUPERSEDED / REFERENCE — 历史参考（2026-12-06）**：本稿是旧候选骨架，仅作新设计的历史输入。当前入口为 [V25 外部执行核心设计](v25-external-execution-core-design-2026-12-06.md)；本稿不再作为实施或验收权威。
+
 日期：2026-12-03 · 状态：**候选骨架 r2，未裁决，未实施** · 关系：从 `v25-rust-control-pump-2026-11-06.md`（v25 分支谱系上的迁移设计，不在 main）蒸馏出的实现无关核心；旧文档中的 Rust 迁移、Python parity、M0–M3、M2 shadow 与 UI/provider 兼容细节不属于本核心。
 
 ## 0. 定位

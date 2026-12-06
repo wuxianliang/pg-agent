@@ -1,5 +1,7 @@
 # v25 进程后端合同 v1（process backend contract）
 
+> **SUPERSEDED / REFERENCE — 历史参考（2026-12-06）**：本稿是旧候选 profile，仅作新设计的历史输入。当前入口为 [V25 外部执行核心设计](v25-external-execution-core-design-2026-12-06.md)；本稿不再作为实施或验收权威。
+
 日期：2026-12-03 · 状态：**候选骨架 r2，未裁决，未实施** · 上游：`v25-execution-host-core-2026-12-03.md` · 关系：复用 legacy `v24.line-json.v2` 的线上帧形状；不反写 legacy wire v1、v24 tool parity 或 Rust migration 细则。
 
 ## 0. 定位与版本轴
