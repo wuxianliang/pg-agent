@@ -1,6 +1,6 @@
 # v25-owner
 
-状态：E3 Rust reference owner 已实现并通过本目录内的离线 conformance gate。当前证据 run 为 `E3-20261206T205815Z-local`：receipt `verdict="pass_green"`，22/22 vectors `pass`；coverage `verdict="complete"`，16/16 rows covered、0 missing；fault-injection report `verdict="complete"`，24/24 required injection points covered。本状态只覆盖 reference owner/core port contract，不是 PostgreSQL-backed owner 或生产批准。
+状态：E3 Rust reference owner 已实现并通过本目录内的离线 conformance gate。当前证据 run 为 `E3-20261206T210110Z-local`：receipt `verdict="pass_green"`，22/22 vectors `pass`；coverage `verdict="complete"`，16/16 rows covered、0 missing；fault-injection report `verdict="complete"`，24/24 required injection points covered。本状态只覆盖 reference owner/core port contract，不是 PostgreSQL-backed owner 或生产批准。
 
 权威设计：`docs/designs/v25-external-execution-core-design-2026-12-06.md`。权威实施计划：`docs/plans/v25-external-execution-core-implementation-plan-2026-12-07.md` §8。最终 review/evidence：`docs/reviews/v25-e3-reference-owner-review-2026-12-07.md`。
 
@@ -70,8 +70,8 @@ runner 写出的 artifacts 在 Unix 上强制 `0600`，并扫描常见 secret/pr
 |---|---:|---|---|
 | `vectors/e3_vectors.json` | 10879 | `0a868e54649f4790578f54836bd81bacdfc5b62e0852148c4cc45426ed9f742a` | `0600` |
 | `conformance/e3_manifest.json` | 11548 | `a0554dc58222898d114ccc83554d7a2f14a6d6cfdcd30b52e600c158e9725333` | `0600` |
-| `conformance/e3_receipt.json` | 4677 | `1c6c2d126bc3372930efa18b331f8568ec8e503d93f115564618d8082be6c48a` | `0600` |
-| `conformance/e3_coverage.json` | 6088 | `1a12ce266c36e92609daac4bc2dfa9707da6c22ca380acd3250d284903d1f42b` | `0600` |
+| `conformance/e3_receipt.json` | 4686 | `b4e3241426dd008f1ab4bbd7e890b9e2d6fbcf85d84611e5cd0ec6bf1a47f12f` | `0600` |
+| `conformance/e3_coverage.json` | 6088 | `913fa1ca5fad54f022e4b9dcf7320f6333a341f471d61edfd4b7e5c8dcaa5d12` | `0600` |
 | `conformance/e3_fault_injection_report.json` | 5211 | `dd256098b75ee2838adfeb6275ebaf231b2dc4d12ce1f46f12da73e576c63ddf` | `0600` |
 
 ## 测试与 gate

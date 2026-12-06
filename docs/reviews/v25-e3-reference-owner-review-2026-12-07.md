@@ -19,11 +19,11 @@
 | external IO | receipt 中 `external_io_count` 总和 10；process cases 为本地 tempdir fixture process 计数，无网络/provider/database |
 | dependency/physical isolation scan | `E3-ISO-001` pass |
 | artifact permission/content check | pass；vectors/manifest/receipt/coverage/fault report 均为 `0600`，无 sensitive marker |
-| commit/push | 实现 agent 未执行；协调者独立验收后按仓库约定单 milestone commit/push |
+| commit/push | 实施会话在 gate 后提交并推送 `2b3da2e`；协调者已复核提交范围仅含 E3 路径，并独立重跑全部 gate |
 
 E3 verdict：**pass_green / coverage complete（限于 single-thread Rust reference owner、E1 fake core ports、file-backed evidence fixture 与 offline E2 process fixture 范围）**。这不是 production owner verdict。
 
-当前 receipt `run_id`：`E3-20261206T205815Z-local`。
+当前 receipt `run_id`：`E3-20261206T210110Z-local`。
 
 ## 实跑命令与结果
 
@@ -85,8 +85,8 @@ E3 conformance verdict=pass_green coverage=complete
 |---|---:|---|---|
 | `v25/owner/vectors/e3_vectors.json` | 10879 | `0a868e54649f4790578f54836bd81bacdfc5b62e0852148c4cc45426ed9f742a` | `0600` |
 | `v25/owner/conformance/e3_manifest.json` | 11548 | `a0554dc58222898d114ccc83554d7a2f14a6d6cfdcd30b52e600c158e9725333` | `0600` |
-| `v25/owner/conformance/e3_receipt.json` | 4677 | `1c6c2d126bc3372930efa18b331f8568ec8e503d93f115564618d8082be6c48a` | `0600` |
-| `v25/owner/conformance/e3_coverage.json` | 6088 | `1a12ce266c36e92609daac4bc2dfa9707da6c22ca380acd3250d284903d1f42b` | `0600` |
+| `v25/owner/conformance/e3_receipt.json` | 4686 | `b4e3241426dd008f1ab4bbd7e890b9e2d6fbcf85d84611e5cd0ec6bf1a47f12f` | `0600` |
+| `v25/owner/conformance/e3_coverage.json` | 6088 | `913fa1ca5fad54f022e4b9dcf7320f6333a341f471d61edfd4b7e5c8dcaa5d12` | `0600` |
 | `v25/owner/conformance/e3_fault_injection_report.json` | 5211 | `dd256098b75ee2838adfeb6275ebaf231b2dc4d12ce1f46f12da73e576c63ddf` | `0600` |
 
 说明：receipt/coverage digest 会因后续重新 run 的 `run_id`、时间和 cross-reference digest 而改变；上表是当前保留文件的精确 digest。vectors 文件是 canonical compact JSON，无 trailing LF。
@@ -174,7 +174,7 @@ Ledger verification now also writes a bounded canonical JSON file fixture in eac
 - `v25/owner/**`（新增 crate、vectors、conformance artifacts、README）
 - `docs/reviews/v25-e3-reference-owner-review-2026-12-07.md`
 
-未修改 `v25/core/**`、`v25/process/**`、`v24/**`、`v26/**`、plans、contracts、`.loopx/**` 或 unrelated dirty files。未执行 broad git add。实现 agent 按用户指令未 commit/push；协调者完成独立 gate 复核后按仓库约定执行单 milestone commit/push。
+未修改 `v25/core/**`、`v25/process/**`、`v24/**`、`v26/**`、plans、contracts、`.loopx/**` 或 unrelated dirty files。未执行 broad git add。实施会话在 gate 后创建单 milestone commit `2b3da2e` 并推送；协调者复核 18 个提交路径全部属于 E3 范围，并独立重跑 fmt/clippy/24 tests/22 vectors。
 
 ## 当前限制/不声称事项
 
