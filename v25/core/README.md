@@ -1,6 +1,6 @@
 # v25-core
 
-状态：E1 纯 Rust core 已实现并通过本目录内的离线 conformance gate。当前证据 run 为 `E1-20261206T184017Z-local`：receipt `verdict="pass_green"`，46/46 vectors `pass`；coverage `verdict="complete"`，11 行 `covered`、1 行显式 `not_applicable`（`R-OWNER-ISOLATION` 静态隔离行）、0 行 `missing`。
+状态：E1 纯 Rust core 已实现并通过本目录内的离线 conformance gate。当前证据 run 为 `E1-20261206T225506Z-local`：receipt `verdict="pass_green"`，46/46 vectors `pass`；coverage `verdict="complete"`，11 行 `covered`、1 行显式 `not_applicable`（`R-OWNER-ISOLATION` 静态隔离行）、0 行 `missing`。
 
 权威设计：`docs/designs/v25-external-execution-core-design-2026-12-06.md`。权威实施计划：`docs/plans/v25-external-execution-core-implementation-plan-2026-12-07.md`。最终证据：`docs/reviews/v25-e1-conformance-evidence-2026-12-07.md`。
 
@@ -42,7 +42,7 @@ E1 明确不包含：
 - `src/types.rs`：`ExecutionRecord`、`ArtifactRef`、闭集 `RetryPolicy::v1()`、单次 `DispatchPermit`、outcome/receipt/failover/evidence 类型。`ExecutionRecord` canonical identity 不含 `ticket_digest`。
 - `src/state.rs`：显式闭式迁移表；未列迁移 invalid；settle/replay outcome mismatch 拒绝；settled 后 late evidence 不覆盖 outcome。
 - `src/ports.rs`：五个逻辑端口及 closed result/error 类型。`Executor::execute` 的唯一合法调用形状要求 committed boundary。
-- `src/fake/ledger.rs`：内存 fake ledger；claim/boundary/settle 的 before-commit 与 after-commit-before-ack 注入、fence CAS、replay、reconcile、A→B→C ordered failover、authorization expiry debt。durable snapshot 不含 permit material。
+- `src/fake/ledger.rs`：内存 fake ledger；claim/boundary/settle 的 before-commit 与 after-commit-before-ack 注入、fence CAS、replay、successor reconcile receipt/annotation 语义、A→B→C ordered failover、authorization expiry debt。durable snapshot 不含 permit material。
 - `src/fake/clock.rs`：可控 conservative clock；stale sample、missing RTT、clock rewind、lease 不足 fail-closed；revalidate 新样本重置 elapsed 起点且 RTT 只扣一次。
 - `src/fake/idle_guard.rs`：受控连接枚举/probe/非 IDLE/unknown/concurrent borrower fail-closed。
 - `src/fake/evidence.rs`：本地 append-only JSONL；初始 `O_EXCL`、目录 0700、文件 0600；每行必须是 closed-key canonical evidence record；partial append、截断、未知键、非 canonical bytes、权限错误或 unreadable 均 fail-closed。
@@ -78,7 +78,7 @@ runner 写出的三个 conformance artifacts 在 Unix 上强制 `0600`，并扫�
 cargo +1.96.0 test --manifest-path v25/core/Cargo.toml --locked
 ```
 
-最终实跑结果：exit 0，61/61 passed。
+最终实跑结果：exit 0，64/64 passed。
 
 格式检查：
 

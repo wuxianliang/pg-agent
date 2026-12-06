@@ -12,13 +12,14 @@ use v25_core::ports::{EvidenceError, EvidenceStore, LedgerPort};
 use v25_core::state::CoreState;
 use v25_core::strict_json::{JsonObject, JsonValue};
 use v25_core::types::{
-    ArtifactMode, ArtifactRef, CurrentAuth, EvidenceRecord, ExecutionRecord, ExternalOutcome,
-    LeaseObservation, LedgerTimeSample, OwnerIncarnation, RetryPolicy,
+    ArtifactMode, ArtifactRef, BoundaryReceipt, CurrentAuth, EvidenceRecord, ExecutionRecord,
+    ExternalOutcome, LeaseObservation, LedgerTimeSample, OutcomeRecord, OwnerIncarnation,
+    RetryPolicy,
 };
 use v25_owner::harness::{OwnerHarness, OwnerPoint};
 use v25_owner::{
-    DispatchRequest, OwnerError, OwnerPath, RecoveryClassification, RecoveryRequest,
-    ReferenceOwner, TerminalSettlement,
+    DispatchRequest, OwnerError, OwnerPath, RecoveryClassification, RecoveryReport,
+    RecoveryRequest, ReferenceOwner, TerminalSettlement,
 };
 
 static NEXT_DIR: AtomicU64 = AtomicU64::new(1);
@@ -159,6 +160,116 @@ fn evidence_for(evidence: &mut FakeEvidenceStore, execution_id: &str) -> Vec<Evi
         .into_iter()
         .filter(|record| record.execution_id == execution_id)
         .collect()
+}
+
+fn crash_during_dispatch(parts: &mut Setup, point: OwnerPoint) {
+    let mut owner = ReferenceOwner::new(
+        parts.incarnation.clone(),
+        parts.current_auth.clone(),
+        &mut parts.ledger,
+        &mut parts.clock,
+        &mut parts.idle_guard,
+        &mut parts.evidence,
+        &mut parts.executor,
+        OwnerHarness::with_crash_at(point),
+    )
+    .expect("owner");
+    owner.admit().expect("admission");
+    let error = owner
+        .dispatch_once(&parts.request)
+        .expect_err("injected crash");
+    assert_eq!(error, OwnerError::CrashInjected(point));
+}
+
+fn activate_successor_for_test(parts: &mut Setup) -> OwnerIncarnation {
+    parts
+        .ledger
+        .record_termination_evidence("fence-a", "terminated-a");
+    parts.ledger.advance_time_ms(120);
+    let successor = owner_incarnation("owner-b", "fence-b", 120, 120);
+    parts
+        .ledger
+        .activate_successor(successor.clone(), 120, false, true)
+        .expect("successor activation");
+    successor
+}
+
+fn recover_as_successor(parts: &mut Setup) -> RecoveryReport {
+    let successor_incarnation = activate_successor_for_test(parts);
+    let execution_id = parts.record.execution_id().to_owned();
+    let wire = sha256_hex(WIRE);
+    let mut successor = ReferenceOwner::new(
+        successor_incarnation,
+        auth("owner-b", "fence-b", 1_000),
+        &mut parts.ledger,
+        &mut parts.clock,
+        &mut parts.idle_guard,
+        &mut parts.evidence,
+        &mut parts.executor,
+        OwnerHarness::default(),
+    )
+    .expect("successor owner");
+    successor.admit().expect("successor admission");
+    let report = successor
+        .recover_execution(RecoveryRequest {
+            execution_id: &execution_id,
+            attempt: 1,
+            expected_wire_sha256: &wire,
+        })
+        .expect("successor recovery");
+    drop(successor);
+    report
+}
+
+fn correlated_evidence(
+    parts: &Setup,
+    boundary: &BoundaryReceipt,
+    observation: &str,
+) -> EvidenceRecord {
+    EvidenceRecord {
+        execution_id: parts.record.execution_id().to_owned(),
+        attempt: 1,
+        idempotency_key: parts.record.idempotency_key().to_owned(),
+        original_fence: parts.record.original_fence().to_owned(),
+        current_fence: parts.record.original_fence().to_owned(),
+        ticket_digest: parts.record.ticket_digest_hex(),
+        boundary_id: boundary.boundary_id.clone(),
+        observation: observation.to_owned(),
+        response_digest: None,
+        wire_sha256: sha256_hex(WIRE),
+        monotonic_ms: 2,
+        ledger_time_lower_bound_ms: None,
+        ledger_time_upper_bound_ms: 0,
+        exit_code: None,
+        signal: None,
+        timed_out: false,
+        stderr_truncated: false,
+        cleanup_status: "late_test_evidence".to_owned(),
+        residual_debt: None,
+        artifact_digest: parts.record.artifact_ref().artifact_digest().to_owned(),
+        runtime_digest: parts.record.artifact_ref().runtime_digest().to_owned(),
+    }
+}
+
+fn assert_successor_settled(parts: &Setup, report: &RecoveryReport, outcome: ExternalOutcome) {
+    assert_eq!(report.outcome, Some(outcome));
+    assert_eq!(
+        report.terminal_settlement,
+        Some(TerminalSettlement::from_outcome(outcome))
+    );
+    let receipt = report.settle.as_ref().expect("settle receipt");
+    assert_eq!(receipt.outcome, outcome);
+    assert_eq!(
+        receipt.outcome_digest,
+        OutcomeRecord::new(outcome).digest_hex()
+    );
+    assert_eq!(report.external_io_count, 0);
+    assert_eq!(report.retry_count, 0);
+    assert!(!report.permit_recovered);
+    assert_eq!(
+        parts.ledger.state_of(parts.record.execution_id(), 1),
+        Some(CoreState::Settled(outcome))
+    );
 }
 
 #[test]
@@ -918,9 +1029,7 @@ fn successor_reconcile_original_never_redispatches_original_attempt() {
         report.terminal_settlement,
         Some(TerminalSettlement::UnknownDebt)
     );
-    assert_eq!(report.external_io_count, 0);
-    assert_eq!(report.retry_count, 0);
-    assert!(!report.permit_recovered);
+    assert_successor_settled(&parts, &report, ExternalOutcome::SendUncertain);
     assert_eq!(parts.executor.invocation_count(), 1);
     let boundary = parts
         .ledger
@@ -932,6 +1041,114 @@ fn successor_reconcile_original_never_redispatches_original_attempt() {
     assert_eq!(evidence.len(), 1);
     assert_eq!(evidence[0].original_fence, "fence-a");
     assert_eq!(evidence[0].current_fence, "fence-b");
+}
+
+#[test]
+fn successor_uncertain_evidence_settles_unknown_debt_without_redispatch() {
+    let mut parts = setup(
+        "successor-uncertain-evidence",
+        ExternalOutcome::SendUncertain,
+    );
+    crash_during_dispatch(&mut parts, OwnerPoint::LedgerReceipt);
+    assert_eq!(parts.executor.invocation_count(), 1);
+    assert_eq!(
+        evidence_for(&mut parts.evidence, parts.record.execution_id()).len(),
+        1
+    );
+
+    let report = recover_as_successor(&mut parts);
+    assert!(matches!(
+        report.classification,
+        RecoveryClassification::ReconcileDebt(_)
+    ));
+    assert_successor_settled(&parts, &report, ExternalOutcome::SendUncertain);
+    assert_eq!(parts.executor.invocation_count(), 1);
+}
+
+#[test]
+fn successor_late_response_before_settle_adopts_and_settles_without_redispatch() {
+    let mut parts = setup("successor-late-before-settle", ExternalOutcome::RespondedOk);
+    crash_during_dispatch(&mut parts, OwnerPoint::LedgerReceipt);
+    assert_eq!(parts.executor.invocation_count(), 1);
+
+    let report = recover_as_successor(&mut parts);
+    assert_eq!(
+        report.classification,
+        RecoveryClassification::ReconcileAdopted
+    );
+    assert_successor_settled(&parts, &report, ExternalOutcome::RespondedOk);
+    assert_eq!(parts.executor.invocation_count(), 1);
+}
+
+#[test]
+fn successor_late_response_after_settle_is_annotation_only_without_redispatch() {
+    let mut parts = setup(
+        "successor-late-after-settle",
+        ExternalOutcome::SendUncertain,
+    );
+    {
+        let mut owner = ReferenceOwner::new(
+            parts.incarnation.clone(),
+            parts.current_auth.clone(),
+            &mut parts.ledger,
+            &mut parts.clock,
+            &mut parts.idle_guard,
+            &mut parts.evidence,
+            &mut parts.executor,
+            OwnerHarness::default(),
+        )
+        .expect("owner");
+        owner.admit().expect("admission");
+        owner
+            .dispatch_once(&parts.request)
+            .expect("original uncertain dispatch");
+    }
+    assert_eq!(parts.executor.invocation_count(), 1);
+    assert_eq!(
+        parts.ledger.state_of(parts.record.execution_id(), 1),
+        Some(CoreState::Settled(ExternalOutcome::SendUncertain))
+    );
+    let boundary = parts
+        .ledger
+        .reread_boundary(parts.record.execution_id(), 1)
+        .expect("reread boundary")
+        .expect("boundary");
+    let late = correlated_evidence(&parts, &boundary, "responded_ok");
+    parts.evidence.append(&late).expect("append late evidence");
+
+    let report = recover_as_successor(&mut parts);
+    assert_successor_settled(&parts, &report, ExternalOutcome::SendUncertain);
+    assert!(
+        parts
+            .ledger
+            .annotations(parts.record.execution_id(), 1)
+            .iter()
+            .any(|annotation| annotation == "late_evidence_annotation_only")
+    );
+    assert_eq!(parts.executor.invocation_count(), 1);
+}
+
+#[test]
+fn successor_no_committed_boundary_settles_known_not_sent_without_io() {
+    let mut parts = setup(
+        "successor-no-committed-boundary",
+        ExternalOutcome::RespondedOk,
+    );
+    crash_during_dispatch(&mut parts, OwnerPoint::AfterClaimBeforeBoundary);
+    assert_eq!(parts.executor.invocation_count(), 0);
+    assert_eq!(
+        parts.ledger.state_of(parts.record.execution_id(), 1),
+        Some(CoreState::Claimed)
+    );
+
+    let report = recover_as_successor(&mut parts);
+    assert_eq!(
+        report.classification,
+        RecoveryClassification::ReconcileAdopted
+    );
+    assert_successor_settled(&parts, &report, ExternalOutcome::KnownNotSent);
+    assert_eq!(parts.executor.invocation_count(), 0);
+    assert!(!parts.ledger.durable_snapshot_contains_permit_material());
 }
 
 #[test]

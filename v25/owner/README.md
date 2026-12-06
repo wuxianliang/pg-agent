@@ -1,6 +1,6 @@
 # v25-owner
 
-状态：E3 Rust reference owner 已实现并通过本目录内的离线 conformance gate。当前证据 run 为 `E3-20261206T210110Z-local`：receipt `verdict="pass_green"`，22/22 vectors `pass`；coverage `verdict="complete"`，16/16 rows covered、0 missing；fault-injection report `verdict="complete"`，24/24 required injection points covered。本状态只覆盖 reference owner/core port contract，不是 PostgreSQL-backed owner 或生产批准。
+状态：E3 Rust reference owner 已实现并通过本目录内的离线 conformance gate。当前证据 run 为 `E3-20261206T225507Z-local`：receipt `verdict="pass_green"`，27/27 vectors `pass`；coverage `verdict="complete"`，16/16 rows covered、0 missing；fault-injection report `verdict="complete"`，24/24 required injection points covered。本状态只覆盖 reference owner/core port contract，不是 PostgreSQL-backed owner 或生产批准。
 
 权威设计：`docs/designs/v25-external-execution-core-design-2026-12-06.md`。权威实施计划：`docs/plans/v25-external-execution-core-implementation-plan-2026-12-07.md` §8。最终 review/evidence：`docs/reviews/v25-e3-reference-owner-review-2026-12-07.md`。
 
@@ -15,9 +15,9 @@ E3 实现 single-active-incarnation、单线程、同步 Rust reference owner，
 - `ReferenceOwner` generic over `LedgerPort`/`Clock`/`IdleGuardPort`/`EvidenceStore`/`Executor`；
 - OwnerIncarnation single-active admission、pure failover admission arithmetic、authorization expiry + cleanup margin、A→B→C ordered takeover；
 - claim/boundary/settle COMMIT ack-loss 后的 ledger reread 与幂等 re-presentment；ledger-level re-presentment 不是 external retry；
-- restart/crash recovery 只重读 durable ledger/evidence；不恢复、不序列化、不重建 permit；successor 只能 `reconcile_original`，不能 re-dispatch original attempt；
+- restart/crash recovery 只重读 durable ledger/evidence；不恢复、不序列化、不重建 permit；successor 只能 `reconcile_original` 并随即幂等 settle original attempt，不能 re-dispatch original attempt；
 - evidence append 先于 ledger receipt/settle；append failure、partial append、unreadable evidence、ledger visibility failure 均 fail-closed；
-- `send_uncertain` settle 为 `UNKNOWN_DEBT` 语义，`retry_count=0`，owner 在 same-owner 与 restart 两条路径均阻止 second external IO；
+- `send_uncertain` settle 为 `UNKNOWN_DEBT` 语义，`retry_count=0`，owner 在 same-owner、restart 与 successor recovery 路径均阻止 second external IO；
 - E2 `ProcessInvokeExecutor` owner-level replay：canonical descriptor digest/ArtifactRef、exact invoke wire digest、offline tempdir Python fixture；无网络/provider/database。
 
 E3 明确不包含：
@@ -42,18 +42,18 @@ E3 明确不包含：
 - `src/failover.rs`：pure OwnerIncarnation admission arithmetic 与 fail-closed successor policy。
 - `src/harness.rs`：owner-phase crash injection points；unit tests 与 conformance runner 共用。
 - `src/faults.rs`：§5.5 E3 closed injection-point/action validation 与 one-shot actual-consumption controller。
-- `src/bin/v25_owner_conformance.rs`：22 个 owner_crash vectors 的显式 runner、process/fake fixtures、fault consumption record、manifest/receipt/coverage/fault report generation。
-- `tests/state_machine.rs`：21 个 narrow state-machine integration tests。
+- `src/bin/v25_owner_conformance.rs`：27 个 owner_crash vectors 的显式 runner、process/fake fixtures、fault consumption record、manifest/receipt/coverage/fault report generation。
+- `tests/state_machine.rs`：25 个 narrow state-machine integration tests。
 
 ## 规模说明
 
-计划估算 E3 为约 1.2–2.0k LOC Rust + vectors。当前 owner production modules（`src/lib.rs`、`owner.rs`、`recovery.rs`、`failover.rs`、`harness.rs`、`faults.rs`）合计 1545 行，处于该范围；另有 2252 行显式 conformance runner 与 1125 行 narrow integration tests，总计 4922 行。超出估算的部分是 fault/vector harness、artifact validation 与 E1/E2 replay 验证证据，不是 scheduler、daemon、adapter 或额外生产功能。
+计划估算 E3 为约 1.2–2.0k LOC Rust + vectors。当前 owner production modules（`src/lib.rs`、`owner.rs`、`recovery.rs`、`failover.rs`、`harness.rs`、`faults.rs`）合计 1571 行，处于该范围；另有 2469 行显式 conformance runner 与 1342 行 narrow integration tests，总计 5382 行。超出估算的部分是 fault/vector harness、artifact validation 与 E1/E2 replay 验证证据，不是 scheduler、daemon、adapter 或额外生产功能。
 
 ## Vectors 与 artifacts
 
 输入 vectors：
 
-- `vectors/e3_vectors.json`：22 个 required vectors（`E3-FAIL-001..006`、`E3-ISO-001..003`、`E3-ORC-001..006`、`E3-REC-001..007`），按 `vector_id` UTF-8 byte order 排序；canonical compact JSON，无 trailing LF；每个 entry 含 embedded `vector_digest`。
+- `vectors/e3_vectors.json`：27 个 required vectors（`E3-FAIL-001..006`、`E3-ISO-001..003`、`E3-ORC-001..006`、`E3-REC-001..012`），按 `vector_id` UTF-8 byte order 排序；canonical compact JSON，无 trailing LF；每个 entry 含 embedded `vector_digest`。
 
 生成 artifacts：
 
@@ -68,11 +68,11 @@ runner 写出的 artifacts 在 Unix 上强制 `0600`，并扫描常见 secret/pr
 
 | artifact | bytes | sha256 | mode |
 |---|---:|---|---|
-| `vectors/e3_vectors.json` | 10879 | `0a868e54649f4790578f54836bd81bacdfc5b62e0852148c4cc45426ed9f742a` | `0600` |
-| `conformance/e3_manifest.json` | 11548 | `a0554dc58222898d114ccc83554d7a2f14a6d6cfdcd30b52e600c158e9725333` | `0600` |
-| `conformance/e3_receipt.json` | 4686 | `b4e3241426dd008f1ab4bbd7e890b9e2d6fbcf85d84611e5cd0ec6bf1a47f12f` | `0600` |
-| `conformance/e3_coverage.json` | 6088 | `913fa1ca5fad54f022e4b9dcf7320f6333a341f471d61edfd4b7e5c8dcaa5d12` | `0600` |
-| `conformance/e3_fault_injection_report.json` | 5211 | `dd256098b75ee2838adfeb6275ebaf231b2dc4d12ce1f46f12da73e576c63ddf` | `0600` |
+| `vectors/e3_vectors.json` | 13924 | `b0bdeddc323495b24bd7f1aa8c84cdf9e38ba450b35a4d24f08cd58446c33d97` | `0600` |
+| `conformance/e3_manifest.json` | 14593 | `4a580d813c6b4efcfc83076809656e684420891c9884b85025550400a252f794` | `0600` |
+| `conformance/e3_receipt.json` | 5532 | `6f974d43cef5e92b0ba085907ea25a78eac9bf7caaa2d71f88f22c1bb3f0b899` | `0600` |
+| `conformance/e3_coverage.json` | 6712 | `01f0576aaf82b4146e9c52d7bb174cf1c4765370d2ed99e2fbb7b4f5325cf41b` | `0600` |
+| `conformance/e3_fault_injection_report.json` | 5983 | `9e7087e0246a3e4b2312131b7aa6a0e78ec41c08ac003515d452b9b76a051d7f` | `0600` |
 
 ## 测试与 gate
 
@@ -82,7 +82,7 @@ runner 写出的 artifacts 在 Unix 上强制 `0600`，并扫描常见 secret/pr
 cargo +1.96.0 test --manifest-path v25/owner/Cargo.toml --locked
 ```
 
-最终实跑结果：exit 0；3/3 failover unit tests + 21/21 state-machine integration tests passed（doc tests 0）。
+最终实跑结果：exit 0；3/3 failover unit tests + 25/25 state-machine integration tests passed（doc tests 0）。
 
 格式检查：
 
@@ -131,7 +131,7 @@ Owner-level replay 不替代 E1/E2 milestone evidence，只验证关键语义在
 - E1 permit/boundary/ack-loss：`E3-REC-001/002/004/005`、`E3-ORC-002`；
 - E1 clock/IdleGuard：`E3-ORC-003`；
 - E1 evidence/visibility：`E3-REC-006/007`、`E3-FAIL-006`；
-- E1 failover/reconcile：`E3-FAIL-001..006`；
+- E1 failover/reconcile：`E3-FAIL-001..006`、`E3-REC-008..012`；
 - E2 exact wire/process success 与 real spawned-child env/cwd probe：`E3-ORC-001`、`E3-ISO-002`；
 - E2 responded classification/no-retry：`E3-ORC-005/006`、`E3-ISO-003`。
 

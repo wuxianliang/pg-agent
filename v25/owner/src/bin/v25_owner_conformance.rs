@@ -17,15 +17,16 @@ use v25_core::fake::executor::FakeExecutor;
 use v25_core::fake::idle_guard::{ControlledConnectionState, FakeIdleGuard};
 use v25_core::fake::ledger::{CommitFault, FakeLedger};
 use v25_core::ports::{
-    BoundaryCommitResult, ClaimResult, Clock, ClockError, EvidenceError, ExecutionObservation,
-    Executor, ExecutorRejection, LedgerPort, PortError, ReconcileResult, RevalidateResult,
-    SettleResult,
+    BoundaryCommitResult, ClaimResult, Clock, ClockError, EvidenceError, EvidenceStore,
+    ExecutionObservation, Executor, ExecutorRejection, LedgerPort, PortError, ReconcileResult,
+    RevalidateResult, SettleResult,
 };
 use v25_core::state::CoreState;
 use v25_core::strict_json::{JsonObject, JsonValue, ParseLimits, parse_bytes_with_limits};
 use v25_core::types::{
     ArtifactMode, ArtifactRef, BoundaryReceipt, CurrentAuth, EvidenceRecord, ExecutionRecord,
-    ExternalOutcome, LeaseObservation, OriginalIdentity, OwnerIncarnation, RetryPolicy,
+    ExternalOutcome, LeaseObservation, OriginalIdentity, OutcomeRecord, OwnerIncarnation,
+    RetryPolicy,
 };
 use v25_owner::faults::{
     CLOSED_E3_FAULT_ACTIONS, FaultConsumption, FaultController, REQUIRED_E3_INJECTION_POINTS,
@@ -814,6 +815,119 @@ fn activate_successor_tracked(
     result
 }
 
+fn crash_original(parts: &mut FixtureParts, point: OwnerPoint) -> Result<(), String> {
+    let err = attempt_dispatch(parts, OwnerHarness::with_crash_at(point))
+        .expect_err("injected crash must fire");
+    ensure(
+        err == OwnerError::CrashInjected(point),
+        "crash point mismatch",
+    )
+}
+
+fn recover_with_successor(parts: &mut FixtureParts, label: &str) -> Result<RecoveryReport, String> {
+    terminate_tracked(parts, "fence-a", "terminated-a");
+    parts.ledger.advance_time_ms(120);
+    let inc = successor("owner-b", "fence-b", 120, 120);
+    activate_successor_tracked(parts, inc.clone(), 120, false, true)
+        .map_err(|e| format!("successor activation: {e}"))?;
+    write_and_verify_ledger_fixture(parts, label)?;
+    let mut owner = ReferenceOwner::new(
+        inc,
+        auth("owner-b", "fence-b", 1_000),
+        &mut parts.ledger,
+        &mut parts.clock,
+        &mut parts.idle_guard,
+        &mut parts.evidence,
+        &mut parts.executor,
+        OwnerHarness::default(),
+    )
+    .map_err(|e| e.to_string())?;
+    owner.admit().map_err(|e| e.to_string())?;
+    let id = parts.record.execution_id().to_owned();
+    let wire = parts.request.expected_wire_sha256.clone();
+    let report = owner
+        .recover_execution(RecoveryRequest {
+            execution_id: &id,
+            attempt: 1,
+            expected_wire_sha256: &wire,
+        })
+        .map_err(|e| e.to_string())?;
+    drop(owner);
+    Ok(report)
+}
+
+fn assert_successor_settled(
+    parts: &FixtureParts,
+    report: &RecoveryReport,
+    outcome: ExternalOutcome,
+) -> Result<(), String> {
+    assert_successor_settled_with_io(parts, report, outcome, 1)
+}
+
+fn assert_successor_settled_with_io(
+    parts: &FixtureParts,
+    report: &RecoveryReport,
+    outcome: ExternalOutcome,
+    expected_io: u32,
+) -> Result<(), String> {
+    assert_settled(parts, outcome)?;
+    ensure(report.outcome == Some(outcome), "report outcome mismatch")?;
+    ensure(
+        report.terminal_settlement == Some(TerminalSettlement::from_outcome(outcome)),
+        "terminal settlement does not reflect settled outcome",
+    )?;
+    let receipt = report
+        .settle
+        .as_ref()
+        .ok_or("missing successor settle receipt")?;
+    ensure(
+        receipt.outcome == outcome
+            && receipt.outcome_digest == OutcomeRecord::new(outcome).digest_hex(),
+        "settle receipt outcome/digest mismatch",
+    )?;
+    ensure(
+        report.external_io_count == 0 && report.retry_count == 0,
+        "successor recovery performed or retried IO",
+    )?;
+    ensure(!report.permit_recovered, "successor recovered permit")?;
+    ensure(
+        parts.executor.invocation_count == expected_io
+            && parts.executor.external_io_total == expected_io
+            && parts.executor.retry_total == 0,
+        "successor redispatched or retried original IO",
+    )
+}
+
+fn correlated_owner_evidence(
+    parts: &FixtureParts,
+    boundary: &BoundaryReceipt,
+    observation: &str,
+) -> EvidenceRecord {
+    EvidenceRecord {
+        execution_id: parts.record.execution_id().to_owned(),
+        attempt: 1,
+        idempotency_key: parts.record.idempotency_key().to_owned(),
+        original_fence: parts.record.original_fence().to_owned(),
+        current_fence: parts.record.original_fence().to_owned(),
+        ticket_digest: parts.record.ticket_digest_hex(),
+        boundary_id: boundary.boundary_id.clone(),
+        observation: observation.to_owned(),
+        response_digest: None,
+        wire_sha256: parts.request.expected_wire_sha256.clone(),
+        monotonic_ms: 2,
+        ledger_time_lower_bound_ms: None,
+        ledger_time_upper_bound_ms: 0,
+        exit_code: None,
+        signal: None,
+        timed_out: false,
+        stderr_truncated: false,
+        cleanup_status: "late_response".to_owned(),
+        residual_debt: None,
+        artifact_digest: parts.record.artifact_ref().artifact_digest().to_owned(),
+        runtime_digest: parts.record.artifact_ref().runtime_digest().to_owned(),
+    }
+}
+
 fn run_fail(vector_id: &str, controller: &mut FaultController) -> Result<Observed, String> {
     match vector_id {
         "E3-FAIL-001" => {
@@ -881,44 +995,12 @@ fn run_fail(vector_id: &str, controller: &mut FaultController) -> Result<Observe
         }
         "E3-FAIL-003" => {
             let mut parts = fake_fixture("e3-fail-003", ExternalOutcome::RespondedOk)?;
-            let err = attempt_dispatch(
+            crash_original(
                 &mut parts,
-                OwnerHarness::with_crash_at(OwnerPoint::ExecutorAfterExternalIoBeforeEvidence),
-            )
-            .expect_err("after-IO crash must fire");
-            ensure(
-                err == OwnerError::CrashInjected(OwnerPoint::ExecutorAfterExternalIoBeforeEvidence),
-                "after-IO crash mismatch",
+                OwnerPoint::ExecutorAfterExternalIoBeforeEvidence,
             )?;
-            ensure(parts.executor.invocation_count == 1, "first IO missing")?;
-            terminate_tracked(&mut parts, "fence-a", "terminated-a");
-            parts.ledger.advance_time_ms(120);
-            let inc = successor("owner-b", "fence-b", 120, 120);
-            activate_successor_tracked(&mut parts, inc.clone(), 120, false, true)
-                .map_err(|e| format!("successor activation: {e}"))?;
-            write_and_verify_ledger_fixture(&parts, "fail-003-successor-pre-recovery")?;
-            let mut owner = ReferenceOwner::new(
-                inc,
-                auth("owner-b", "fence-b", 1_000),
-                &mut parts.ledger,
-                &mut parts.clock,
-                &mut parts.idle_guard,
-                &mut parts.evidence,
-                &mut parts.executor,
-                OwnerHarness::default(),
-            )
-            .map_err(|e| e.to_string())?;
-            owner.admit().map_err(|e| e.to_string())?;
-            let id = parts.record.execution_id().to_owned();
-            let wire = parts.request.expected_wire_sha256.clone();
-            let report = owner
-                .recover_execution(RecoveryRequest {
-                    execution_id: &id,
-                    attempt: 1,
-                    expected_wire_sha256: &wire,
-                })
-                .map_err(|e| e.to_string())?;
-            drop(owner);
+            controller.consume("executor.after_external_io_before_evidence", "crash_owner");
+            let report = recover_with_successor(&mut parts, "fail-003-successor-pre-recovery")?;
             ensure(
                 matches!(
                     report.classification,
@@ -926,15 +1008,12 @@ fn run_fail(vector_id: &str, controller: &mut FaultController) -> Result<Observe
                 ),
                 "successor did not adopt debt",
             )?;
-            ensure(
-                parts.executor.invocation_count == 1,
-                "successor redispatched original IO",
-            )?;
+            assert_successor_settled(&parts, &report, ExternalOutcome::SendUncertain)?;
             controller.consume("successor.reconcile", "restart_owner");
             controller.verify_complete()?;
             Ok(observed(
                 "send_uncertain",
-                "RECONCILED",
+                "SETTLED",
                 1,
                 &["failover:successor-reconcile"],
             ))
@@ -1781,6 +1860,144 @@ fn run_rec(vector_id: &str, controller: &mut FaultController) -> Result<Observed
                 &["recovery:ledger-visibility-fail-closed"],
             ))
         }
+        "E3-REC-008" => {
+            let mut parts = fake_fixture("e3-rec-008", ExternalOutcome::RespondedOk)?;
+            crash_original(
+                &mut parts,
+                OwnerPoint::ExecutorAfterExternalIoBeforeEvidence,
+            )?;
+            controller.consume("executor.after_external_io_before_evidence", "crash_owner");
+            let report = recover_with_successor(&mut parts, "rec-008-successor-pre-recovery")?;
+            ensure(
+                matches!(
+                    report.classification,
+                    RecoveryClassification::ReconcileDebt(_)
+                ),
+                "missing successor evidence did not adopt debt",
+            )?;
+            assert_successor_settled(&parts, &report, ExternalOutcome::SendUncertain)?;
+            controller.consume("successor.reconcile", "restart_owner");
+            controller.verify_complete()?;
+            Ok(observed(
+                "send_uncertain",
+                "SETTLED",
+                1,
+                &["recovery:successor-evidence-missing"],
+            ))
+        }
+        "E3-REC-009" => {
+            let mut parts = fake_fixture("e3-rec-009", ExternalOutcome::SendUncertain)?;
+            crash_original(&mut parts, OwnerPoint::EvidenceAppendAfterFsyncBeforeAck)?;
+            controller.consume("evidence.append.after_fsync_before_ack", "crash_owner");
+            let report = recover_with_successor(&mut parts, "rec-009-successor-pre-recovery")?;
+            ensure(
+                matches!(
+                    report.classification,
+                    RecoveryClassification::ReconcileDebt(_)
+                ),
+                "uncertain successor evidence did not adopt debt",
+            )?;
+            assert_successor_settled(&parts, &report, ExternalOutcome::SendUncertain)?;
+            controller.consume("successor.reconcile", "restart_owner");
+            controller.verify_complete()?;
+            Ok(observed(
+                "send_uncertain",
+                "SETTLED",
+                1,
+                &["recovery:successor-evidence-uncertain"],
+            ))
+        }
+        "E3-REC-010" => {
+            let mut parts = fake_fixture("e3-rec-010", ExternalOutcome::RespondedOk)?;
+            crash_original(&mut parts, OwnerPoint::EvidenceAppendAfterFsyncBeforeAck)?;
+            controller.consume("evidence.append.after_fsync_before_ack", "crash_owner");
+            let report = recover_with_successor(&mut parts, "rec-010-successor-pre-recovery")?;
+            ensure(
+                report.classification == RecoveryClassification::ReconcileAdopted,
+                "late response before settle was not adopted",
+            )?;
+            assert_successor_settled(&parts, &report, ExternalOutcome::RespondedOk)?;
+            controller.consume("successor.reconcile", "restart_owner");
+            controller.verify_complete()?;
+            Ok(observed(
+                "responded_ok",
+                "SETTLED",
+                1,
+                &["recovery:successor-late-response-before-settle"],
+            ))
+        }
+        "E3-REC-011" => {
+            let mut parts = fake_fixture("e3-rec-011", ExternalOutcome::SendUncertain)?;
+            let run =
+                attempt_dispatch(&mut parts, OwnerHarness::default()).map_err(|e| e.to_string())?;
+            ensure(
+                run.report.outcome == ExternalOutcome::SendUncertain,
+                "original uncertain dispatch mismatch",
+            )?;
+            assert_settled(&parts, ExternalOutcome::SendUncertain)?;
+            let original_settle = run
+                .report
+                .settle
+                .clone()
+                .ok_or("missing original settle receipt")?;
+            let boundary = parts
+                .ledger
+                .reread_boundary(parts.record.execution_id(), 1)
+                .map_err(|e| e.to_string())?
+                .ok_or("missing original boundary")?;
+            let late = correlated_owner_evidence(&parts, &boundary, "responded_ok");
+            parts
+                .evidence
+                .append(&late)
+                .map_err(|e| format!("late evidence append: {e}"))?;
+            let report = recover_with_successor(&mut parts, "rec-011-successor-pre-recovery")?;
+            assert_successor_settled(&parts, &report, ExternalOutcome::SendUncertain)?;
+            ensure(
+                report.settle.as_ref() == Some(&original_settle),
+                "late-after-settle recovery did not replay the original settle receipt",
+            )?;
+            ensure(
+                parts
+                    .ledger
+                    .annotations(parts.record.execution_id(), 1)
+                    .iter()
+                    .any(|annotation| annotation == "late_evidence_annotation_only"),
+                "late response after settle missing annotation-only marker",
+            )?;
+            controller.consume("successor.reconcile", "restart_owner");
+            controller.verify_complete()?;
+            Ok(observed(
+                "send_uncertain",
+                "SETTLED",
+                1,
+                &["recovery:successor-late-response-after-settle"],
+            ))
+        }
+        "E3-REC-012" => {
+            let mut parts = fake_fixture("e3-rec-012", ExternalOutcome::RespondedOk)?;
+            crash_original(&mut parts, OwnerPoint::AfterClaimBeforeBoundary)?;
+            controller.consume("owner.after_claim_before_boundary", "crash_owner");
+            ensure(
+                parts.executor.invocation_count == 0
+                    && parts.ledger.state_of(parts.record.execution_id(), 1)
+                        == Some(CoreState::Claimed),
+                "after-claim successor fixture reached IO or boundary",
+            )?;
+            let report = recover_with_successor(&mut parts, "rec-012-successor-pre-recovery")?;
+            ensure(
+                report.classification == RecoveryClassification::ReconcileAdopted,
+                "successor no-boundary recovery was not adopted",
+            )?;
+            assert_successor_settled_with_io(&parts, &report, ExternalOutcome::KnownNotSent, 0)?;
+            controller.consume("successor.reconcile", "restart_owner");
+            controller.verify_complete()?;
+            Ok(observed(
+                "known_not_sent",
+                "SETTLED",
+                0,
+                &["recovery:successor-no-committed-boundary"],
+            ))
+        }
         other => Err(format!("unknown REC vector {other}")),
     }
 }
@@ -2011,8 +2228,8 @@ fn run() -> Result<bool, String> {
     let vector_bytes = read_artifact(&args.vectors).map_err(|e| e.to_string())?;
     let vectors = load_vector_file(&vector_bytes).map_err(|e| e.to_string())?;
     ensure(
-        vectors.len() == 22,
-        format!("E3 vector count {} != 22", vectors.len()),
+        vectors.len() == 27,
+        format!("E3 vector count {} != 27", vectors.len()),
     )?;
     let design_bytes = read_artifact(DESIGN_PATH).map_err(|e| e.to_string())?;
     let manifest = build_e3_manifest(&design_bytes, &args.vectors, &vector_bytes, &vectors);

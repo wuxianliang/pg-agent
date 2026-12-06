@@ -660,10 +660,34 @@ fn run_vector(vector: &VectorDefinition) -> Result<Observed, String> {
             ) {
                 return Err("successor did not adopt uncertainty as debt".to_owned());
             }
+            if ledger.state_of(record.execution_id(), 1)
+                != Some(CoreState::Receipted(ExternalOutcome::SendUncertain))
+            {
+                return Err("successor uncertainty was not receipted before settle".to_owned());
+            }
+            let settled = settle(
+                &mut ledger,
+                &record,
+                &successor,
+                ExternalOutcome::SendUncertain,
+            );
+            let SettleResult::Committed(receipt) = settled else {
+                return Err(format!("successor uncertain settle failed: {settled:?}"));
+            };
+            if receipt.outcome != ExternalOutcome::SendUncertain
+                || receipt.outcome_digest != outcome_digest(ExternalOutcome::SendUncertain)
+            {
+                return Err("successor settle receipt outcome/digest mismatch".to_owned());
+            }
+            if ledger.state_of(record.execution_id(), 1)
+                != Some(CoreState::Settled(ExternalOutcome::SendUncertain))
+            {
+                return Err("successor uncertainty did not reach settled state".to_owned());
+            }
             drop(original_auth);
             observed(
                 "send_uncertain",
-                "DISPATCHED",
+                "SETTLED",
                 0,
                 &["fake-ledger:successor-reconcile-debt"],
             )
@@ -696,16 +720,20 @@ fn run_vector(vector: &VectorDefinition) -> Result<Observed, String> {
             ) {
                 return Err("successor did not adopt late response before settle".to_owned());
             }
-            if !matches!(
-                settle(
-                    &mut ledger,
-                    &record,
-                    &successor,
-                    ExternalOutcome::RespondedOk
-                ),
-                SettleResult::Committed(_)
-            ) {
+            let settled = settle(
+                &mut ledger,
+                &record,
+                &successor,
+                ExternalOutcome::RespondedOk,
+            );
+            let SettleResult::Committed(receipt) = settled else {
                 return Err("late response settle was not committed once".to_owned());
+            };
+            if receipt.outcome != ExternalOutcome::RespondedOk
+                || ledger.state_of(record.execution_id(), 1)
+                    != Some(CoreState::Settled(ExternalOutcome::RespondedOk))
+            {
+                return Err("late response did not reach real settled state".to_owned());
             }
             observed(
                 "responded_ok",

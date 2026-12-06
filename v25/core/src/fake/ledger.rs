@@ -523,38 +523,99 @@ impl LedgerPort for FakeLedger {
         });
         let mut saw_uncertain = false;
         let mut saw_responded = None;
+        let mut conflicting_responded = false;
         for record in matching {
-            match record.observation.as_str() {
-                "send_uncertain" => saw_uncertain = true,
-                "responded_ok" => saw_responded = Some(ExternalOutcome::RespondedOk),
-                "responded_error" => saw_responded = Some(ExternalOutcome::RespondedError),
-                "known_not_sent" => saw_responded = Some(ExternalOutcome::KnownNotSent),
-                _ => {}
+            let candidate = match record.observation.as_str() {
+                "send_uncertain" => {
+                    saw_uncertain = true;
+                    None
+                }
+                "responded_ok" => Some(ExternalOutcome::RespondedOk),
+                "responded_error" => Some(ExternalOutcome::RespondedError),
+                "known_not_sent" => Some(ExternalOutcome::KnownNotSent),
+                _ => None,
+            };
+            if let Some(candidate) = candidate {
+                match saw_responded {
+                    None => saw_responded = Some(candidate),
+                    Some(existing) if existing == candidate => {}
+                    Some(_) => conflicting_responded = true,
+                }
             }
         }
-        if saw_uncertain {
+        if already_settled {
+            if saw_uncertain || saw_responded.is_some() {
+                attempt_state
+                    .annotations
+                    .push("late_evidence_annotation_only".to_owned());
+            }
+            if saw_uncertain {
+                return ReconcileResult::Debt("send_uncertain_adopted_as_debt");
+            }
+            return ReconcileResult::Adopted;
+        }
+        if saw_uncertain || conflicting_responded {
+            match attempt_state.state {
+                CoreState::Dispatched => {
+                    attempt_state.state = transition(
+                        attempt_state.state,
+                        StateEvent::ResponseEvidenceDurable(ExternalOutcome::SendUncertain),
+                    )
+                    .expect("DISPATCHED -> RECEIPTED is a legal migration");
+                }
+                CoreState::Receipted(ExternalOutcome::SendUncertain) => {}
+                CoreState::Receipted(_) => {
+                    return ReconcileResult::Conflict("receipt_outcome_conflict");
+                }
+                _ => return ReconcileResult::Conflict("invalid_reconcile_transition"),
+            }
             attempt_state
                 .annotations
                 .push("successor_adopted_unknown_debt".to_owned());
             return ReconcileResult::Debt("send_uncertain_adopted_as_debt");
         }
         if let Some(outcome) = saw_responded {
-            if already_settled {
-                attempt_state
-                    .annotations
-                    .push("late_evidence_annotation_only".to_owned());
-            } else if matches!(attempt_state.state, CoreState::Dispatched) {
-                attempt_state.state = CoreState::Receipted(outcome);
+            match attempt_state.state {
+                CoreState::Dispatched => {
+                    attempt_state.state = transition(
+                        attempt_state.state,
+                        StateEvent::ResponseEvidenceDurable(outcome),
+                    )
+                    .expect("DISPATCHED -> RECEIPTED is a legal migration");
+                }
+                CoreState::Receipted(existing) if existing == outcome => {}
+                CoreState::Receipted(_) => {
+                    return ReconcileResult::Conflict("receipt_outcome_conflict");
+                }
+                CoreState::Claimed if outcome == ExternalOutcome::KnownNotSent => {}
+                _ => return ReconcileResult::Conflict("invalid_reconcile_transition"),
             }
             return ReconcileResult::Adopted;
         }
-        if already_settled {
-            return ReconcileResult::Adopted;
+        match attempt_state.state {
+            CoreState::Claimed => ReconcileResult::Adopted,
+            CoreState::Dispatched => {
+                attempt_state.state = transition(
+                    attempt_state.state,
+                    StateEvent::ResponseEvidenceDurable(ExternalOutcome::SendUncertain),
+                )
+                .expect("DISPATCHED -> RECEIPTED is a legal migration");
+                attempt_state
+                    .annotations
+                    .push("successor_evidence_missing_debt".to_owned());
+                ReconcileResult::Debt("evidence_missing")
+            }
+            CoreState::Receipted(ExternalOutcome::SendUncertain) => {
+                attempt_state
+                    .annotations
+                    .push("successor_evidence_missing_debt".to_owned());
+                ReconcileResult::Debt("evidence_missing")
+            }
+            CoreState::Receipted(_) => ReconcileResult::Adopted,
+            CoreState::Planned | CoreState::Settled(_) => {
+                ReconcileResult::Conflict("invalid_reconcile_transition")
+            }
         }
-        attempt_state
-            .annotations
-            .push("successor_evidence_missing_debt".to_owned());
-        ReconcileResult::Debt("evidence_missing")
     }
 
     fn reread_record(
@@ -665,6 +726,148 @@ mod tests {
             ClaimResult::Claimed(permit) => permit,
             other => panic!("claim failed: {other:?}"),
         }
+    }
+
+    fn activate_successor(ledger: &mut FakeLedger) -> CurrentAuth {
+        ledger.record_termination_evidence("fence-a", "terminated");
+        ledger.advance_time_ms(120);
+        let successor = OwnerIncarnation {
+            owner: "owner-b".to_owned(),
+            fence: "fence-b".to_owned(),
+            activated_at_ms: 120,
+            admit_after_ms: 120,
+            max_action_deadline_ms: 100,
+            cleanup_margin_ms: 20,
+            termination_evidence: None,
+        };
+        assert_eq!(
+            ledger.activate_successor(successor, 120, false, true),
+            Ok(())
+        );
+        sample_auth("owner-b", "fence-b")
+    }
+
+    fn evidence_for(
+        record: &ExecutionRecord,
+        boundary: &BoundaryReceipt,
+        observation: &str,
+    ) -> EvidenceRecord {
+        EvidenceRecord {
+            execution_id: record.execution_id().to_owned(),
+            attempt: record.attempt(),
+            idempotency_key: record.idempotency_key().to_owned(),
+            original_fence: record.original_fence().to_owned(),
+            current_fence: record.original_fence().to_owned(),
+            ticket_digest: record.ticket_digest_hex(),
+            boundary_id: boundary.boundary_id.clone(),
+            observation: observation.to_owned(),
+            response_digest: None,
+            wire_sha256: sha256_hex(b"wire"),
+            monotonic_ms: 1,
+            ledger_time_lower_bound_ms: Some(0),
+            ledger_time_upper_bound_ms: 1,
+            exit_code: None,
+            signal: None,
+            timed_out: false,
+            stderr_truncated: false,
+            cleanup_status: "test".to_owned(),
+            residual_debt: None,
+            artifact_digest: record.artifact_ref().artifact_digest().to_owned(),
+            runtime_digest: record.artifact_ref().runtime_digest().to_owned(),
+        }
+    }
+
+    fn dispatch_after_successor() -> (FakeLedger, ExecutionRecord, BoundaryReceipt, CurrentAuth) {
+        let (mut ledger, record, auth) = setup();
+        let mut permit = claim(&mut ledger, &record, &auth);
+        let boundary = match ledger.commit_boundary(&mut permit) {
+            BoundaryCommitResult::Committed(boundary) => boundary,
+            other => panic!("boundary failed: {other:?}"),
+        };
+        let successor = activate_successor(&mut ledger);
+        (ledger, record, boundary, successor)
+    }
+
+    #[test]
+    fn ledger_successor_reconcile_missing_evidence_receipts_uncertain_before_settle() {
+        let (mut ledger, record, _boundary, successor) = dispatch_after_successor();
+        assert_eq!(
+            ledger.reconcile_original(&record.original_identity(), &successor, &[]),
+            ReconcileResult::Debt("evidence_missing")
+        );
+        assert_eq!(
+            ledger.state_of(record.execution_id(), 1),
+            Some(CoreState::Receipted(ExternalOutcome::SendUncertain))
+        );
+        let outcome = OutcomeRecord::new(ExternalOutcome::SendUncertain);
+        let settled = ledger.settle(
+            &record.original_identity(),
+            &successor,
+            ExternalOutcome::SendUncertain,
+            &outcome.digest_hex(),
+        );
+        let SettleResult::Committed(receipt) = settled else {
+            panic!("successor uncertain settle failed: {settled:?}");
+        };
+        assert_eq!(receipt.outcome, ExternalOutcome::SendUncertain);
+        assert_eq!(receipt.outcome_digest, outcome.digest_hex());
+        assert_eq!(
+            ledger.state_of(record.execution_id(), 1),
+            Some(CoreState::Settled(ExternalOutcome::SendUncertain))
+        );
+    }
+
+    #[test]
+    fn ledger_successor_reconcile_uncertain_evidence_receipts_uncertain_before_settle() {
+        let (mut ledger, record, boundary, successor) = dispatch_after_successor();
+        let evidence = vec![evidence_for(&record, &boundary, "send_uncertain")];
+        assert_eq!(
+            ledger.reconcile_original(&record.original_identity(), &successor, &evidence),
+            ReconcileResult::Debt("send_uncertain_adopted_as_debt")
+        );
+        assert_eq!(
+            ledger.state_of(record.execution_id(), 1),
+            Some(CoreState::Receipted(ExternalOutcome::SendUncertain))
+        );
+    }
+
+    #[test]
+    fn ledger_successor_late_response_after_settle_is_annotation_only() {
+        let (mut ledger, record, auth) = setup();
+        let mut permit = claim(&mut ledger, &record, &auth);
+        let boundary = match ledger.commit_boundary(&mut permit) {
+            BoundaryCommitResult::Committed(boundary) => boundary,
+            other => panic!("boundary failed: {other:?}"),
+        };
+        ledger
+            .record_receipt(&record, &auth, ExternalOutcome::RespondedOk)
+            .unwrap();
+        let outcome = OutcomeRecord::new(ExternalOutcome::RespondedOk);
+        assert!(matches!(
+            ledger.settle(
+                &record.original_identity(),
+                &auth,
+                ExternalOutcome::RespondedOk,
+                &outcome.digest_hex()
+            ),
+            SettleResult::Committed(_)
+        ));
+        let successor = activate_successor(&mut ledger);
+        let evidence = vec![evidence_for(&record, &boundary, "responded_error")];
+        assert_eq!(
+            ledger.reconcile_original(&record.original_identity(), &successor, &evidence),
+            ReconcileResult::Adopted
+        );
+        assert!(
+            ledger
+                .annotations(record.execution_id(), 1)
+                .iter()
+                .any(|annotation| annotation == "late_evidence_annotation_only")
+        );
+        assert_eq!(
+            ledger.state_of(record.execution_id(), 1),
+            Some(CoreState::Settled(ExternalOutcome::RespondedOk))
+        );
     }
 
     #[test]

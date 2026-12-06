@@ -118,7 +118,13 @@ where
                 &self.current_auth,
                 &no_boundary_evidence,
             );
-            return self.reconcile_report(record, None, None, None, reconcile);
+            return self.reconcile_report(
+                record,
+                None,
+                Some(ExternalOutcome::KnownNotSent),
+                None,
+                reconcile,
+            );
         };
 
         let related = evidence
@@ -247,36 +253,56 @@ where
 
     fn reconcile_report(
         &mut self,
-        _record: ExecutionRecord,
+        record: ExecutionRecord,
         boundary: Option<BoundaryReceipt>,
         outcome: Option<ExternalOutcome>,
         evidence: Option<EvidenceAppendReceipt>,
         reconcile: ReconcileResult,
     ) -> Result<RecoveryReport, OwnerError> {
-        match reconcile {
-            ReconcileResult::Adopted => {
-                let mut report = RecoveryReport::empty(RecoveryClassification::ReconcileAdopted);
-                report.boundary = boundary;
-                report.outcome = outcome;
-                report.terminal_settlement = outcome.map(TerminalSettlement::from_outcome);
-                report.evidence = evidence;
-                report.reconcile = Some(ReconcileResult::Adopted);
-                Ok(report)
-            }
+        let reconcile_result = reconcile.clone();
+        let classification = match reconcile {
+            ReconcileResult::Adopted => RecoveryClassification::ReconcileAdopted,
             ReconcileResult::Debt(reason) => {
-                let mut report =
-                    RecoveryReport::empty(RecoveryClassification::ReconcileDebt(reason.to_owned()));
-                report.boundary = boundary;
-                report.outcome = outcome;
-                report.terminal_settlement = outcome.map(TerminalSettlement::from_outcome);
-                report.evidence = evidence;
-                report.reconcile = Some(ReconcileResult::Debt(reason));
-                Ok(report)
+                RecoveryClassification::ReconcileDebt(reason.to_owned())
             }
-            ReconcileResult::Conflict(reason) => Err(OwnerError::LedgerConflict(reason)),
-            ReconcileResult::StaleOwner(reason) => Err(OwnerError::StaleOwner(reason)),
-            ReconcileResult::Unknown(reason) => Err(OwnerError::LedgerUnknown(reason)),
+            ReconcileResult::Conflict(reason) => return Err(OwnerError::LedgerConflict(reason)),
+            ReconcileResult::StaleOwner(reason) => return Err(OwnerError::StaleOwner(reason)),
+            ReconcileResult::Unknown(reason) => return Err(OwnerError::LedgerUnknown(reason)),
+        };
+
+        let post_reconcile_state = self
+            .ledger
+            .reread_core_state(record.execution_id(), record.attempt())?;
+        let settle_outcome = match post_reconcile_state {
+            Some(CoreState::Settled(existing)) | Some(CoreState::Receipted(existing)) => existing,
+            Some(CoreState::Claimed)
+                if boundary.is_none() && outcome == Some(ExternalOutcome::KnownNotSent) =>
+            {
+                ExternalOutcome::KnownNotSent
+            }
+            _ => return Err(OwnerError::LedgerCorruptState),
+        };
+        let settle = self.settle_idempotent(&record, settle_outcome)?;
+        if settle.outcome != settle_outcome {
+            return Err(OwnerError::InvariantViolation(
+                "settle receipt outcome does not match reconcile outcome",
+            ));
         }
+        let settled_state = self
+            .ledger
+            .reread_core_state(record.execution_id(), record.attempt())?;
+        if settled_state != Some(CoreState::Settled(settle_outcome)) {
+            return Err(OwnerError::LedgerCorruptState);
+        }
+
+        let mut report = RecoveryReport::empty(classification);
+        report.boundary = boundary;
+        report.outcome = Some(settle_outcome);
+        report.terminal_settlement = Some(TerminalSettlement::from_outcome(settle_outcome));
+        report.evidence = evidence;
+        report.settle = Some(settle);
+        report.reconcile = Some(reconcile_result);
+        Ok(report)
     }
 }
 
