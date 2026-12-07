@@ -1,0 +1,18 @@
+[package]
+name = "v26-integration-host"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+w6-host = { path = "../../w6/host" }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.149"
+sha2 = "=0.10.9"
+wasmtime = { version = "=44.0.0", default-features = false, features = ["runtime", "cranelift", "component-model"] }
+
+[profile.dev]
+panic = "unwind"
+lto = false
+opt-level = 1
+codegen-units = 256

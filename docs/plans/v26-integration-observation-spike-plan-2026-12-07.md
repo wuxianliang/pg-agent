@@ -8,6 +8,62 @@
 调查 SHA-256： `1c907e85deb5580a8e3fd8c5bcec57333c9c3fe75a9e052efe2f0eba7f83b3f1`
 W6 上游基线： commit `4d42297f9bf4d08de0f695554635291e278a38bf`, run `w6-20261206T183938Z-20241x904000`
 
+## 0. Owner-authorized amendment — 2026-12-07
+
+**Status: binding owner amendment.** The owner decision is already taken and binding: amend this plan to match wasmtime engine semantics. This section is controlling text for the narrow points below. It does not implement code or vectors, does not execute a gate, and does not weaken unrelated requirements.
+
+### 0.1 Wasmtime engine evidence
+
+Read-only source inspection of the pinned wasmtime 44.0.0 dependency confirms that wasmtime-environ 44.0.0 `trap_encoding.rs` defines:
+
+```text
+CannotEnterComponent = "cannot enter component instance"
+```
+
+wasmtime 44.0.0 `src/runtime/component/func.rs` checks `store.0.may_enter(instance)` before entering a component export and raises that trap via `bail!(crate::Trap::CannotEnterComponent)`. The runtime's `may_enter` rule is false when the store has been poisoned due to a trap. Therefore, after a guest trap the same component instance cannot be re-entered; post-trap reuse on one `Instance` is physically impossible, and a raw probe cannot observe post-trap inherited guest memory because the engine refuses re-entry before guest execution.
+
+### 0.2 Surviving known-reuse controls
+
+The known-reuse control inventory is amended as follows:
+
+| control | required semantics | exact cargo test name |
+|---|---|---|
+| KR01 `after_ok` | Raw one-Instance reuse control proving that inherited linear-memory counter/sentinel state is detectable after raw `ok`. | `known_reuse_control_negative_control_not_execution_authorization_detects_inherited_memory_after_ok` |
+| KR02 `after_guest_err` | Raw one-Instance reuse control proving that inherited linear-memory counter/sentinel state is detectable after raw `guest_err`. | `known_reuse_control_negative_control_not_execution_authorization_detects_inherited_memory_after_guest_err` |
+| KR03 post-trap refusal | Control asserting that after a guest trap the engine refuses re-entry of the same instance. The fresh-attempt initial-state half is already proven by P13. | `known_reuse_control_negative_control_not_execution_authorization_detects_inherited_memory_after_trap` |
+
+KR04, KR05, and KR06 are removed as raw reuse controls because their named branches are adapter-level and cannot occur in a raw reuse probe that bypasses the adapter: post-entry `local_budget`, post-call fuel-accounting `host_error`, and post-call response-serialization `host_error` are adapter classifications or harness faults, not raw guest outcomes. Branch evidence is carried by P14 and P15, which remain mandatory and must still pass unchanged. Their removal is not a waiver of those branches.
+
+The historical KR03 identifier contains the stale wording `detects_inherited_memory_after_trap`. That identifier is retained as a stable control ID/name, while its required assertion is the amended post-trap refusal semantics above; it is not renamed in this docs phase, and the test must retain executable assertions of the amended semantics.
+
+### 0.3 `field_errors` host contract and correction of red vector assertions
+
+The controlling sections are §4.1 and §5: §4.1 defines duplicate-free closed-envelope field validation, and §5 defines the response shape containing `outcome.field_errors`. §4.2 is the fixture-registry section and does not define response shape; any shorthand reference to “per plan §4.2” is corrected to §4.1/§5.
+
+`field_errors[].code` is the fixed local error code and `field_errors[].path` is the JSON path. They must not be inverted. `field_errors` remains capped at 32 entries, with field paths capped at 128 bytes and no raw invalid values echoed. This host contract makes correction of the 32 red assertions unambiguous. In particular:
+
+- N02-01 vector `{code:"$.abi_version", path:null}` must become host-contract `{code:"unsupported_abi_version", path:"$.abi_version"}`
+- N03-01 `{code:"$.execution_id", path:null}` -> `{code:"invalid_execution_id", path:"$.execution_id"}`
+- N04-01 `{code:"$.budget_context.wall_clock_deadline", path:null}` -> `{code:"invalid_budget_context", path:"$.budget_context.wall_clock_deadline"}`
+- N10-02 `{code:"$.schema_version", path:null}` -> `{code:"invalid_schema_version", path:"$.schema_version"}`
+- N11-01 `{code:"$.raw", path:null}` -> `{code:"unknown_field", path:"$.raw"}`
+
+### 0.4 Inventory/count reconciliation
+
+Read-only inspection of the current pre-amendment vector matrix shows `expected_counts.by_scope.cargo_unit_control=6` and `expected_counts.expanded_total=145`. The required `cargo_unit_control` inventory is now exactly three surviving cases: KR01, KR02, and KR03 with the exact cargo test names in §0.2. Because KR04–KR06 are exactly three removed cases and read-only inspection of the plan, current vector matrix, and runner shows no other explicit numeric count dependency beyond those case entries, the expected expanded total is **derived** as 142 (= 145 − 3); it is not an independently re-audited count. Any matrix, summary, README, or conformance text that says or implies six `cargo_unit_control` cases or a 145-case expanded total must be reconciled before a fresh gate. All other scope counts remain unchanged unless a separate explicit count defect is found; no silent recalculation is authorized.
+
+### 0.5 Additional open deviation/gap
+
+Add `V26-INT-MISS-05` as the least disruptive explicit new identifier. It records the owner-authorized wasmtime post-trap re-entry semantics and the removal of impossible raw reuse controls KR04–KR06: raw post-trap reuse cannot prove memory inheritance because wasmtime 44.0.0 refuses re-entry, and the adapter-level branches formerly named by KR04–KR06 are instead evidenced by P14/P15. This is an open documented deviation/scope limitation, not a pass and not production readiness. Existing `V26-INT-MISS-01..04` are not removed or renumbered. `V26-INT-MISS-05` must later appear in the integration deviation ledger and in every gate summary/handoff `integration_open_gaps` array.
+
+### 0.6 Final-plan-review hash correction
+
+`docs/reviews/v26-integration-final-plan-review-2026-12-07.md` records reviewed plan hash `794fdaa697a27f5a0a0e920b0aba9e727f69f44e1511ea65ab3411c95ef87dc2`, while the current pre-amendment plan bytes were sha256 `5e981370b78547e9af95f535a2c55bd9edf4bd8e0ff1cae7dd0c28ccfe9c7b8b`. The prior ACCEPT therefore does not by itself review the amended bytes. A fresh independent review of the exact amended plan bytes is required before implementation may proceed or before any existing implementation evidence may be treated as reviewed under this plan.
+
+### 0.7 Requirements expressly unchanged
+
+Except for the narrow amendment above, every other requirement remains unchanged. In particular: P11–P15 remain required and must pass; ENG01 strictness is unchanged; P18 remains the named cargo test `post_call_empty_output_zero_cap_retains_ok_without_suppression_or_receipt`; run-scoped immutable handoffs are unchanged; the one-batch-one-Engine authoritative topology is unchanged; all `W6-MISS-02..09` gaps remain open unchanged; and `V26-INT-MISS-01..04` remain open unchanged. This amendment adds `V26-INT-MISS-05` but closes no gap and grants no production, PostgreSQL, P1, W7, or release authorization.
+
 ## 1. Goal and acceptance boundary
 
 Build the smallest truthful local adapter that presents an `execute_step`-shaped JSON request/response boundary while reusing W6's current result-ABI, zero-import byte/ABI/cwasm admission machinery. The adapter proves selected offline request, budget, lifecycle, and outcome mechanics. It does **not** implement `pgagent_wasm.execute_step`, a PostgreSQL function, a catalog executor, a production trust chain, a capability service, or a receipt writer.
@@ -269,7 +325,7 @@ Fresh constructors alone are insufficient. Add one integration-local C17 `freshn
 - two adapter `measure` calls with the same `execution_id`, attempts 1 and 2, must return byte-identical initial-state outputs and distinct fresh Store/Instance IDs;
 - for trap freshness, attempt 1 mutates then traps and attempt 2 `measure` must still return initial state. For output-budget freshness, attempt 1 mutates and returns raw `Ok` but is classified `local_budget` by a zero output cap; attempt 2 must return initial state. For guest-error freshness, use a three-attempt sequence: `measure` mutates, empty input returns the stock glue's `guest_err` without entering the body, and a final `measure` must return initial state;
 - for post-call host-error freshness, attempt 1 mutates and returns raw `Ok` but a typed harness-only fuel-accounting or response-serialization fault converts it to `host_error`; attempt 2 removes the fault and must return initial state;
-- test-only known-reuse controls in `v26/integration/host/tests` deliberately repeat those sequences on one Instance and must observe changed counter/sentinel output. These controls never go through the adapter entrypoint and are labeled `negative_control_not_execution_authorization`.
+- test-only known-reuse controls in `v26/integration/host/tests` deliberately reuse one Instance outside the adapter. Under §0.2, KR01/KR02 must observe changed counter/sentinel output after raw `ok`/`guest_err`; KR03 must assert the engine's post-trap re-entry refusal rather than impossible post-trap memory inheritance. KR04–KR06 are removed as raw reuse controls. These controls never go through the adapter entrypoint and are labeled `negative_control_not_execution_authorization`.
 
 This proves the probe detects inherited linear-memory state and that the adapter avoids it. C static slots do not prove WebAssembly-global semantics. **WebAssembly-global and table-content semantic non-inheritance, plus independent instance-deallocation/RSS evidence, remain explicitly missing** unless separate integration-local probes are added without expanding dependencies. The gate carries the first group as `V26-INT-MISS-01` and deallocation/RSS as `V26-INT-MISS-02`; it must not convert constructor evidence into a pass for them.
 
@@ -307,7 +363,7 @@ The gate uses current W6 read-only fixtures plus an integration-local freshness 
 | P08 | Input exactly at `input_bytes_limit` | `ok`; one-byte-over negative is N08 |
 | P09 | Empty input with zero `input_bytes_limit` | Raw `guest_err` after valid zero-byte admission; the limit is neither unlimited nor an implicit shape error |
 | P10 | Future deadline with epoch off | outcome proceeds normally; response explicitly says deadline unenforced, not deadline-pass evidence |
-| P11–P15 | Freshness attempts after ok/guest_err/trap/local_budget/post-call host_error | initial-state outputs on every fresh attempt; each known-reuse control differs |
+| P11–P15 | Freshness attempts after ok/guest_err/trap/local_budget/post-call host_error | initial-state outputs on every fresh attempt; surviving KR01–KR03 controls satisfy §0.2, while the adapter-level branch evidence remains with P14/P15 |
 | P16 | Nonempty host-SQL budgets and nonzero `max_nesting_depth` | zero-import execution remains identical; values grant no SQL/nesting capability |
 | P17 | Gate comparator receives intentional semantic mutation | comparator reports mismatch; self-test passes because wrong output cannot become `ok` acceptance |
 | P18 | Gate-owned unit control outside the primary batch: raw `Ok(vec![])` with `output_bytes_limit=0` | `ok` with empty output; no new guest fixture or same-Engine batch claim is needed |
@@ -389,7 +445,7 @@ Writer self-tests use disposable `v26/integration/.build/**` directories, never 
 
 ### 9.6 Deliberately uncached semantic freshness status
 
-Required linear-memory freshness cases P11–P15 and their known-reuse controls must pass. WebAssembly-global/table-content freshness and deallocation/RSS are expected open gaps, not `not_applicable` passes. If required freshness artifacts cannot be built from the existing offline toolchain, the gate is red/INCOMPLETE; the implementer may not silently substitute constructor assertions. Only the explicitly registered missing dimensions may be emitted open.
+Required linear-memory freshness cases P11–P15 and the surviving KR01–KR03 known-reuse controls in §0.2 must pass; KR04–KR06 are removed and must not be replaced with impossible raw probes. WebAssembly-global/table-content freshness and deallocation/RSS are expected open gaps, not `not_applicable` passes. If required freshness artifacts cannot be built from the existing offline toolchain, the gate is red/INCOMPLETE; the implementer may not silently substitute constructor assertions. Only the explicitly registered missing dimensions may be emitted open.
 
 ## 10. New authoritative gate and evidence
 
@@ -450,7 +506,7 @@ All paths below are new except the explicitly named read-only references and clo
 | `v26/integration/host/src/harness.rs` | Closed batch-only override/fault configuration, anchored run-scoped resolution, batch response/runtime accounting |
 | `v26/integration/host/src/bin/v26_integration_observe.rs` | One-request development/CLI-control mode plus single-process authoritative batch mode; no SQL/server/receipt/raw mode |
 | `v26/integration/host/tests/request_matrix.rs` | Shape, budget, zero-fuel, capability, and failure-classification unit tests |
-| `v26/integration/host/tests/freshness.rs` | Fresh attempts and explicitly labeled known-reuse control |
+| `v26/integration/host/tests/freshness.rs` | Fresh attempts and the explicitly labeled surviving KR01–KR03 known-reuse controls in §0.2 |
 | `v26/integration/fixtures/registry.json` | Non-authoritative fixture locator and W6/integration source coordinates |
 | `v26/integration/fixtures/bodies/freshness.c` | Linear-memory inheritance detector using existing W6 C17 glue ABI; Wasm-global/table freshness remains open |
 | `v26/integration/fixtures/artifacts/**` | Committed integration-only components/cwasm/descriptors/identities/build provenance |
@@ -476,7 +532,7 @@ G0 is one milestone. WI-1 through WI-6 are implementation work items, not separa
 |---|---|---|---|---|---|
 | WI-1 / Lane A | Freeze executable models | Closed request/response and batch/harness serde tests cover every field/type, duplicate members, exact 13 fields, UUID/attempt/hex, empty capability, and response planes | `host/Cargo.*`, `model.rs`, `request_matrix.rs` | G0 plan | M |
 | WI-2 / Lane A | Reuse W6 without editing it | Expected-ABI binding and six-stage preflight propagate exactly; adapter-owned fresh execution enforces selected budgets, complete output, raw outcomes, and no-receipt flags | `lib.rs`, `budget.rs`, `adapter.rs`, `harness.rs`, CLI | WI-1; actual W6 public API | L |
-| WI-3 / Lane B | Add only necessary integration fixtures | C17/cpp20 and selected negatives resolve read-only; the freshness artifact has reproducible source/cwasm coordinates; 496-byte C17 input proves full 512-byte output; known-reuse controls detect inheritance | `fixtures/**`, `freshness.rs` | WI-1 model; existing offline W6 recipe/toolchain | M |
+| WI-3 / Lane B | Add only necessary integration fixtures | C17/cpp20 and selected negatives resolve read-only; the freshness artifact has reproducible source/cwasm coordinates; 496-byte C17 input proves full 512-byte output; KR01/KR02 detect inheritance and KR03 proves post-trap re-entry refusal | `fixtures/**`, `freshness.rs` | WI-1 model; existing offline W6 recipe/toolchain | M |
 | WI-4 / Lane C | Build matrix and new gate | Every §9 expanded case runs through the batch or a named control interface, ENG01 holds, comparator/writer self-tests can fail, evidence is append-only, counts reconcile, protected hashes stay stable, open gaps emit, red stops | `vectors/**`, `run_checks.py` | WI-2 and WI-3 complete | L |
 | WI-5 / coordinator + independent reviewer | Reconcile evidence and review | New final-candidate gate green; reviewer checks that exact source/run and returns no blocking finding; README/matrix/ledger/run-scoped handoff agree on run and gaps | README, named docs/reviews, handoff | WI-4 green | M |
 | WI-6 / coordinator | Audit and publish one milestone | Exact path allowlist/staging audit passes; one non-amend commit containing the run ID is pushed non-force; unrelated dirty paths untouched | enumerated allowlist only | WI-5 review PASS | S |
@@ -513,7 +569,7 @@ Review scope:
 - exact request/response and 13-field shape, zero-fuel choice, capability non-authority, and epoch-off claims;
 - expected-ABI binding and W6 byte/ABI/cwasm order, including no premature deserialize;
 - limiter/fuel versus trap/host classification and complete bounded output;
-- fresh-attempt semantic probes and known-reuse controls, including post-call `host_error`, with WebAssembly-global/table/deallocation still missing;
+- fresh-attempt semantic probes P11–P15, including post-call `host_error`, plus the surviving KR01–KR03 controls in §0.2, with WebAssembly-global/table/deallocation still missing;
 - every pre-guest no-receipt assertion and absence of production enum/fingerprint/trust mapping;
 - gate independence, one-Engine batch accounting, harness-only mutation/fault provenance, CLI/registry/writer controls, append-only evidence, exact counts/open gaps, protected paths, and absence of network/provider/PG/DuckDB/dependency installation;
 - path exclusivity and unrelated dirty-file preservation.
@@ -564,7 +620,7 @@ Do not use `--no-verify`. Push with `git push origin main`; never force-push. If
 | Deadline field implies hard timeout | Local integer wire format, future validation, `absent_epoch_off` marker, no ticker; P10 makes the limitation visible |
 | Post-hoc time caps imply interruption/performance | Zero/injected-duration deterministic tests; total-preflight and instantiate-only labels; W6-MISS-06 stays open |
 | Serialization cap is overclaimed | Request + successful-response-only local rule; diagnostic exemption and C4 accounting gap explicitly recorded |
-| Constructor freshness is mistaken for semantic freshness | Linear-memory probes plus known-reuse controls cover ok/guest_err/trap/local_budget/post-call host_error; WebAssembly-global/table/deallocation gaps stay open |
+| Constructor freshness is mistaken for semantic freshness | Linear-memory freshness probes cover ok/guest_err/trap/local_budget/post-call host_error; KR01/KR02 prove inheritance detection after raw ok/guest_err and KR03 proves post-trap re-entry refusal, while adapter-level branch evidence remains P14/P15; WebAssembly-global/table/deallocation gaps stay open |
 | Raw guest errors/traps become production errors | Preserve raw kinds/hashes/previews; no `business_error`, `budget_exhausted`, SQLSTATE, or receipt mapping |
 | Fixture coordinates become a trust chain | Registry labeled non-authoritative; no handle/roles/source-catalog approval; C1 gates remain explicit |
 | Existing dirty worktree is overwritten or committed | Path-exclusive lanes, baseline hashes/status, exact staged-path audit, no bulk add/ignore edits |
@@ -591,7 +647,7 @@ Every integration summary, ledger, and handoff carries this exact array:
 | `W6-MISS-08` | **OPEN — C1 + production measurements required.** Echoing W6 coordinates and canonical status `missing` does not create a canonical fingerprint. |
 | `W6-MISS-09` | **OPEN — genuinely independent toolchain evidence required.** C/C++ share LLVM/Clang and cannot close P4 independence. |
 
-Integration-local gaps additionally include WebAssembly-global/table-content freshness (`V26-INT-MISS-01`), independent deallocation/RSS (`V26-INT-MISS-02`), diagnostic-envelope serialization accounting (`V26-INT-MISS-03`), and crash-time complete-summary/transactional multi-file evidence hardening (`V26-INT-MISS-04`). A partial/crashed run is always INCOMPLETE/non-PASS and cannot close out, but the spike does not claim crash-complete recovery. These are emitted open, never counted as passes. Any further missing required probe is a gate failure, not a new silent waiver.
+Integration-local gaps additionally include WebAssembly-global/table-content freshness (`V26-INT-MISS-01`), independent deallocation/RSS (`V26-INT-MISS-02`), diagnostic-envelope serialization accounting (`V26-INT-MISS-03`), crash-time complete-summary/transactional multi-file evidence hardening (`V26-INT-MISS-04`), and the owner-authorized wasmtime post-trap re-entry semantics/removal of impossible raw reuse controls KR04–KR06 (`V26-INT-MISS-05`). A partial/crashed run is always INCOMPLETE/non-PASS and cannot close out, but the spike does not claim crash-complete recovery. These are emitted open, never counted as passes. Any further missing required probe is a gate failure, not a new silent waiver.
 
 ### 15.2 Owner decisions and evidence gates beyond G0
 
@@ -610,7 +666,7 @@ The prescribed Context Builder plan pass was attempted against this plan's curat
 
 The independent design critique at `docs/reviews/v26-integration-observation-spike-plan-critique-2026-12-07.md` returned **FAIL** on the pre-revision draft with six findings. This revision resolves them through run-scoped handoffs and final-run review ordering; a one-Engine batch interface; typed harness-only overrides/faults; post-call `host_error` freshness; typed zero-fuel evidence with explicit stage alternatives; and CLI/duplicate-member/registry/writer/secret-scan controls plus crash-hardening gap registration. No second critique or Oracle adjudication is claimed.
 
-The surviving questions are exactly the owner-gated items in §15.2 plus the explicitly registered WebAssembly-global/table/deallocation/diagnostic-serialization/crash-hardening gaps. Local architecture, request/response shape, empty capability context, zero-fuel classification, epoch-off behavior, outcome planes, failure order, gate ownership, and evidence rules are resolved for G0 and need no further user checkpoint.
+The surviving questions are exactly the owner-gated items in §15.2 plus the explicitly registered `V26-INT-MISS-01..05` gaps. Local architecture, request/response shape, empty capability context, zero-fuel classification, epoch-off behavior, outcome planes, failure order, gate ownership, and evidence rules are resolved for G0 and need no further user checkpoint.
 
 ## 17. References
 

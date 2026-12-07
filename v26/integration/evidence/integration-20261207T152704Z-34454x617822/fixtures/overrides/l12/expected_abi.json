@@ -1,0 +1,77 @@
+{
+  "abi_version": "w6-pgagent-fiber-step-result-v1",
+  "contract_wit_path": "v26/contracts/wit/fiber.wit",
+  "core_exports": {
+    "functions": [
+      {
+        "name": "cm32p2||step",
+        "params": [
+          "i32",
+          "i32"
+        ],
+        "results": [
+          "i32"
+        ]
+      },
+      {
+        "name": "cm32p2_realloc",
+        "params": [
+          "i32",
+          "i32",
+          "i32",
+          "i32"
+        ],
+        "results": [
+          "i32"
+        ]
+      },
+      {
+        "name": "cm32p2||step_post",
+        "params": [
+          "i32"
+        ],
+        "results": []
+      },
+      {
+        "name": "cm32p2_initialize",
+        "params": [],
+        "results": []
+      }
+    ],
+    "legacy_names": [
+      "memory",
+      "cabi_realloc",
+      "step"
+    ],
+    "memory": [
+      {
+        "name": "cm32p2_memory"
+      }
+    ]
+  },
+  "exports": [
+    {
+      "async": false,
+      "kind": "component-func",
+      "name": "step",
+      "params": [
+        {
+          "name": "input",
+          "type": "list<u8>"
+        }
+      ],
+      "results": [
+        {
+          "type": "result<list<u8>,string>"
+        }
+      ]
+    }
+  ],
+  "imports": [],
+  "package": "pgagent:fiber@0.1.0",
+  "profile": "standard32/cm32p2",
+  "schema_version": "w6-expected-abi-v1",
+  "string_encoding": "utf8",
+  "world": "fiber"
+}
+
