@@ -15,18 +15,45 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::classify::{CleanupObservation, ExitObservation};
+use crate::execution_fd::PrivateExecutionFile;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SpawnFaultInjection {
     #[default]
     None,
     CleanupVerifyUnproven,
+    StdoutOverCap,
+    StderrOverCap,
+    SpawnNotStarted,
+    CorruptStdinWrite,
+    CorruptStderrRead,
+    FailBeforeReap,
+    ForceTimeout,
+    KillChildSignal,
+    ProcessGroupKillFailOnceAndCleanupVerifyUnproven,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SpawnStageEvents {
+    pub stdin_write: bool,
+    pub stdin_write_corrupted: bool,
+    pub stdout_read: bool,
+    pub stdout_overcap_injected: bool,
+    pub stderr_read: bool,
+    pub stderr_read_corrupted: bool,
+    pub stderr_overcap_injected: bool,
+    pub deadline_wait: bool,
+    pub child_exit: bool,
+    pub child_reap: bool,
+    pub process_group_kill: bool,
+    pub process_group_kill_fault_injected: bool,
+    pub cleanup_verify: bool,
 }
 
 #[derive(Clone, Debug)]
 pub struct OneShotSpec {
     pub argv0: String,
-    pub artifact_path: String,
+    pub verified_artifact_bytes: Vec<u8>,
     pub cwd: String,
     pub env: BTreeMap<String, String>,
     pub request_wire: Vec<u8>,
@@ -46,6 +73,7 @@ pub struct OneShotOutcome {
     pub stderr_truncated: bool,
     pub cleanup: CleanupObservation,
     pub elapsed_ms: u64,
+    pub events: SpawnStageEvents,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -60,13 +88,30 @@ fn invalid_input(message: &str) -> OneShotError {
 
 pub fn run_one_shot(spec: &OneShotSpec) -> Result<OneShotOutcome, OneShotError> {
     validate_spec(spec)?;
-    let inheritable_fds = inheritable_fds().map_err(|err| {
+    let execution_file =
+        PrivateExecutionFile::create(&spec.verified_artifact_bytes).map_err(|err| {
+            OneShotError::SpawnNotStarted(format!(
+                "cannot create private verified execution file: {err}"
+            ))
+        })?;
+    execution_file.rewind().map_err(|err| {
+        OneShotError::SpawnNotStarted(format!(
+            "cannot rewind private verified execution fd: {err}"
+        ))
+    })?;
+    let execution_fd = execution_file.fd();
+    let cloexec_guard = execution_file.clear_cloexec_for_spawn().map_err(|err| {
+        OneShotError::SpawnNotStarted(format!(
+            "cannot prepare private verified execution fd inheritance: {err}"
+        ))
+    })?;
+    let inheritable_fds = inheritable_fds_except(execution_fd).map_err(|err| {
         OneShotError::SpawnNotStarted(format!("cannot enumerate inheritable fds: {err}"))
     })?;
 
     let mut command = Command::new(&spec.argv0);
     command
-        .arg(&spec.artifact_path)
+        .arg(execution_file.fd_path())
         .current_dir(&spec.cwd)
         .env_clear()
         .envs(&spec.env)
@@ -76,7 +121,8 @@ pub fn run_one_shot(spec: &OneShotSpec) -> Result<OneShotOutcome, OneShotError> 
         .process_group(0);
 
     // Rust std does not promise to close arbitrary inherited non-CLOEXEC fds.
-    // Close exactly those fds in the forked child. CLOEXEC fds need not be
+    // Close exactly those fds in the forked child, with the verified execution
+    // fd filtered out before the closure is created. CLOEXEC fds need not be
     // closed here because exec closes them, and closing them could destroy the
     // std error pipe that proves exec failure. The Vec was fully allocated
     // before fork; the closure performs no allocation.
@@ -94,7 +140,12 @@ pub fn run_one_shot(spec: &OneShotSpec) -> Result<OneShotOutcome, OneShotError> 
         });
     }
 
-    let mut child = match command.spawn() {
+    if spec.fault_injection == SpawnFaultInjection::SpawnNotStarted {
+        command.current_dir(format!("{}/__v25_spawn_not_started_missing__", spec.cwd));
+    }
+    let spawn_result = command.spawn();
+    drop(cloexec_guard);
+    let mut child = match spawn_result {
         Ok(child) => child,
         Err(err) => {
             return Err(OneShotError::SpawnNotStarted(format!(
@@ -104,6 +155,9 @@ pub fn run_one_shot(spec: &OneShotSpec) -> Result<OneShotOutcome, OneShotError> 
     };
     let pid = child.id() as libc::pid_t;
     let start = Instant::now();
+    if spec.fault_injection == SpawnFaultInjection::KillChildSignal {
+        let _ = kill_process_group(pid, libc::SIGKILL);
+    }
 
     let stdin_fd = child.stdin.take().expect("piped stdin").into_raw_fd();
     let stdout_fd = child.stdout.take().expect("piped stdout").into_raw_fd();
@@ -153,7 +207,23 @@ pub fn run_one_shot(spec: &OneShotSpec) -> Result<OneShotOutcome, OneShotError> 
     // Preserve the leader unreaped until the final group signal. A successful
     // one-shot leader is already dead at this point; this signal is for same-
     // group descendants only. ESRCH is acceptable but not proof by itself.
-    let _ = kill_process_group(pid, libc::SIGKILL);
+    if spec.fault_injection == SpawnFaultInjection::ProcessGroupKillFailOnceAndCleanupVerifyUnproven
+    {
+        // Inject a mis-targeted first kill at the process_group.kill boundary:
+        // the leader pid is signalled rather than the process group. If a fixture
+        // descendant keeps the group present, that survival is observed as a real
+        // runtime effect. The subsequent correct group kill is mandatory cleanup
+        // and prevents the injection itself from leaking processes.
+        let _ = unsafe { libc::kill(pid, libc::SIGKILL) };
+        pump.events.process_group_kill = true;
+        if matches!(process_group_absent(pid), Ok(false)) {
+            pump.events.process_group_kill_fault_injected = true;
+        }
+        let _ = kill_process_group(pid, libc::SIGKILL);
+    } else {
+        let _ = kill_process_group(pid, libc::SIGKILL);
+        pump.events.process_group_kill = true;
+    }
 
     let status = match child.wait() {
         Ok(status) => status,
@@ -163,14 +233,32 @@ pub fn run_one_shot(spec: &OneShotSpec) -> Result<OneShotOutcome, OneShotError> 
             )));
         }
     };
+    if spec.fault_injection == SpawnFaultInjection::FailBeforeReap {
+        return Err(OneShotError::IoAfterSpawn(
+            "injected child.reap fail_before fault after direct-child cleanup".to_owned(),
+        ));
+    }
+    pump.events.child_reap = true;
 
     let cleanup = match spec.fault_injection {
-        SpawnFaultInjection::None => verify_process_group_absent(pid, spec.cleanup_margin_ms),
-        SpawnFaultInjection::CleanupVerifyUnproven => {
+        SpawnFaultInjection::CleanupVerifyUnproven
+        | SpawnFaultInjection::ProcessGroupKillFailOnceAndCleanupVerifyUnproven => {
             let _ = verify_process_group_absent(pid, spec.cleanup_margin_ms);
             CleanupObservation::Unproven
         }
+        SpawnFaultInjection::None
+        | SpawnFaultInjection::StdoutOverCap
+        | SpawnFaultInjection::StderrOverCap
+        | SpawnFaultInjection::SpawnNotStarted
+        | SpawnFaultInjection::CorruptStdinWrite
+        | SpawnFaultInjection::CorruptStderrRead
+        | SpawnFaultInjection::FailBeforeReap
+        | SpawnFaultInjection::ForceTimeout
+        | SpawnFaultInjection::KillChildSignal => {
+            verify_process_group_absent(pid, spec.cleanup_margin_ms)
+        }
     };
+    pump.events.cleanup_verify = true;
     let exit = if pump.timed_out {
         ExitObservation::Timeout
     } else if let Some(code) = status.code() {
@@ -198,20 +286,13 @@ pub fn run_one_shot(spec: &OneShotSpec) -> Result<OneShotOutcome, OneShotError> 
         stderr_truncated: pump.stderr_truncated,
         cleanup,
         elapsed_ms: start.elapsed().as_millis().min(u128::from(u64::MAX)) as u64,
+        events: pump.events,
     })
 }
 
 fn validate_spec(spec: &OneShotSpec) -> Result<(), OneShotError> {
     if spec.argv0.is_empty() || !spec.argv0.starts_with('/') || spec.argv0.contains('\0') {
         return Err(invalid_input("argv0 must be an absolute NUL-free path"));
-    }
-    if spec.artifact_path.is_empty()
-        || !spec.artifact_path.starts_with('/')
-        || spec.artifact_path.contains('\0')
-    {
-        return Err(invalid_input(
-            "artifact_path must be an absolute NUL-free path",
-        ));
     }
     if spec.cwd.is_empty() || !spec.cwd.starts_with('/') || spec.cwd.contains('\0') {
         return Err(invalid_input("cwd must be an absolute NUL-free path"));
@@ -236,6 +317,7 @@ struct PumpOutcome {
     stderr_truncated: bool,
     timed_out: bool,
     cleanup_group_unproven: bool,
+    events: SpawnStageEvents,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -260,23 +342,40 @@ fn pump_io(
     let mut exit_observed = false;
     let mut timed_out = false;
     let mut kill_sent_at: Option<Instant> = None;
-    let action_deadline = start + Duration::from_millis(spec.timeout_ms);
+    let action_deadline = if spec.fault_injection == SpawnFaultInjection::ForceTimeout {
+        start
+    } else {
+        start + Duration::from_millis(spec.timeout_ms)
+    };
     let cleanup_margin = Duration::from_millis(spec.cleanup_margin_ms);
+    let mut stdout_overcap_injection_pending =
+        spec.fault_injection == SpawnFaultInjection::StdoutOverCap;
+    let mut stderr_overcap_injection_pending =
+        spec.fault_injection == SpawnFaultInjection::StderrOverCap;
+    let mut events = SpawnStageEvents::default();
+    let mut request_wire = spec.request_wire.clone();
+    if spec.fault_injection == SpawnFaultInjection::CorruptStdinWrite && !request_wire.is_empty() {
+        request_wire[0] = 0xff;
+    }
 
     loop {
         if exit_observed && stdin_fd.is_some() {
             close_owned(stdin_fd);
         }
-        if stdin_fd.is_some() && stdin_offset == spec.request_wire.len() {
+        if stdin_fd.is_some() && stdin_offset == request_wire.len() {
             close_owned(stdin_fd);
         }
 
         match observe_child_exit(pid) {
-            Ok(true) => exit_observed = true,
+            Ok(true) => {
+                exit_observed = true;
+                events.child_exit = true;
+            }
             Ok(false) => {}
             Err(_) => {
                 if child.try_wait()?.is_some() {
                     exit_observed = true;
+                    events.child_exit = true;
                 }
             }
         }
@@ -284,6 +383,7 @@ fn pump_io(
         let now = Instant::now();
         if !timed_out && now >= action_deadline {
             timed_out = true;
+            events.deadline_wait = true;
             let _ = kill_process_group(pid, libc::SIGKILL);
             kill_sent_at = Some(now);
             close_owned(stdin_fd);
@@ -303,6 +403,7 @@ fn pump_io(
                 stderr_truncated,
                 timed_out,
                 cleanup_group_unproven: true,
+                events,
             });
         }
 
@@ -374,8 +475,13 @@ fn pump_io(
             match role {
                 0 => {
                     if revents & (libc::POLLOUT | libc::POLLERR | libc::POLLHUP) != 0 {
-                        match write_stdin(pollfds[index].fd, &spec.request_wire, &mut stdin_offset)?
-                        {
+                        match write_stdin(
+                            pollfds[index].fd,
+                            &request_wire,
+                            &mut stdin_offset,
+                            &mut events,
+                            spec.fault_injection == SpawnFaultInjection::CorruptStdinWrite,
+                        )? {
                             WriteResult::Done | WriteResult::Closed => close_owned(stdin_fd),
                             WriteResult::Open => {}
                         }
@@ -383,7 +489,7 @@ fn pump_io(
                 }
                 1 => {
                     if revents & (libc::POLLIN | libc::POLLHUP | libc::POLLERR) != 0 {
-                        read_stream(
+                        let read_bytes = read_stream(
                             pollfds[index].fd,
                             spec.stdout_cap,
                             &mut stdout,
@@ -391,11 +497,24 @@ fn pump_io(
                             &mut stdout_limit_exceeded,
                             &mut stdout_eof,
                         )?;
+                        if read_bytes > 0 {
+                            events.stdout_read = true;
+                        }
+                        if read_bytes > 0 && stdout_overcap_injection_pending {
+                            inject_stream_over_cap(
+                                spec.stdout_cap,
+                                &mut stdout,
+                                &mut stdout_total,
+                                &mut stdout_limit_exceeded,
+                            );
+                            stdout_overcap_injection_pending = false;
+                            events.stdout_overcap_injected = true;
+                        }
                     }
                 }
                 _ => {
                     if revents & (libc::POLLIN | libc::POLLHUP | libc::POLLERR) != 0 {
-                        read_stream(
+                        let read_bytes = read_stream(
                             pollfds[index].fd,
                             spec.stderr_cap,
                             &mut stderr,
@@ -403,6 +522,26 @@ fn pump_io(
                             &mut stderr_truncated,
                             &mut stderr_eof,
                         )?;
+                        if read_bytes > 0 {
+                            events.stderr_read = true;
+                            if spec.fault_injection == SpawnFaultInjection::CorruptStderrRead
+                                && !events.stderr_read_corrupted
+                                && !stderr.is_empty()
+                            {
+                                stderr[0] ^= 0xff;
+                                events.stderr_read_corrupted = true;
+                            }
+                        }
+                        if read_bytes > 0 && stderr_overcap_injection_pending {
+                            inject_stream_over_cap(
+                                spec.stderr_cap,
+                                &mut stderr,
+                                &mut stderr_total,
+                                &mut stderr_truncated,
+                            );
+                            stderr_overcap_injection_pending = false;
+                            events.stderr_overcap_injected = true;
+                        }
                     }
                 }
             }
@@ -416,6 +555,7 @@ fn pump_io(
         stderr_truncated,
         timed_out,
         cleanup_group_unproven: false,
+        events,
     })
 }
 
@@ -425,13 +565,23 @@ enum WriteResult {
     Closed,
 }
 
-fn write_stdin(fd: RawFd, bytes: &[u8], offset: &mut usize) -> io::Result<WriteResult> {
+fn write_stdin(
+    fd: RawFd,
+    bytes: &[u8],
+    offset: &mut usize,
+    events: &mut SpawnStageEvents,
+    corruption_armed: bool,
+) -> io::Result<WriteResult> {
     if *offset >= bytes.len() {
         return Ok(WriteResult::Done);
     }
     let remaining = &bytes[*offset..];
     let written = unsafe { libc::write(fd, remaining.as_ptr().cast(), remaining.len()) };
     if written > 0 {
+        events.stdin_write = true;
+        if corruption_armed {
+            events.stdin_write_corrupted = true;
+        }
         *offset += written as usize;
         if *offset == bytes.len() {
             return Ok(WriteResult::Done);
@@ -458,12 +608,14 @@ fn read_stream(
     total: &mut u64,
     over_cap: &mut bool,
     eof: &mut bool,
-) -> io::Result<()> {
+) -> io::Result<usize> {
     let mut buffer = [0u8; 8192];
+    let mut bytes_read = 0usize;
     loop {
         let read = unsafe { libc::read(fd, buffer.as_mut_ptr().cast(), buffer.len()) };
         if read > 0 {
             let read = read as usize;
+            bytes_read = bytes_read.saturating_add(read);
             *total = total.saturating_add(read as u64);
             if *total > cap as u64 {
                 *over_cap = true;
@@ -475,15 +627,35 @@ fn read_stream(
         }
         if read == 0 {
             *eof = true;
-            return Ok(());
+            return Ok(bytes_read);
         }
         let err = io::Error::last_os_error();
         match err.kind() {
-            io::ErrorKind::WouldBlock => return Ok(()),
+            io::ErrorKind::WouldBlock => return Ok(bytes_read),
             io::ErrorKind::Interrupted => continue,
             _ => return Err(err),
         }
     }
+}
+
+fn inject_stream_over_cap(
+    cap: usize,
+    retained: &mut Vec<u8>,
+    total: &mut u64,
+    over_cap: &mut bool,
+) {
+    let target_total = cap as u64 + 1;
+    if *total >= target_total {
+        *over_cap = true;
+        return;
+    }
+    let injected = target_total - *total;
+    *total = target_total;
+    *over_cap = true;
+    let remaining_capacity = cap.saturating_sub(retained.len());
+    let keep = remaining_capacity.min(injected as usize);
+    let new_len = retained.len() + keep;
+    retained.resize(new_len, b'x');
 }
 
 fn set_nonblocking(fd: RawFd) -> io::Result<()> {
@@ -574,6 +746,12 @@ fn fd_is_inheritable(fd: RawFd) -> bool {
     flags >= 0 && flags & libc::FD_CLOEXEC == 0
 }
 
+fn inheritable_fds_except(exempted_fd: RawFd) -> io::Result<Vec<RawFd>> {
+    let mut fds = inheritable_fds()?;
+    fds.retain(|fd| *fd != exempted_fd);
+    Ok(fds)
+}
+
 fn inheritable_fds() -> io::Result<Vec<RawFd>> {
     for directory in ["/proc/self/fd", "/dev/fd"] {
         if let Ok(entries) = fs::read_dir(directory) {
@@ -623,19 +801,14 @@ mod tests {
         fs::canonicalize(path).expect("canonical tempdir")
     }
 
-    fn write_script(dir: &std::path::Path, body: &str) -> String {
-        let path = dir.join("fixture.py");
-        fs::write(&path, body).expect("write script");
-        fs::canonicalize(path)
-            .expect("canonical script")
-            .to_string_lossy()
-            .into_owned()
+    fn script_bytes(body: &str) -> Vec<u8> {
+        body.as_bytes().to_vec()
     }
 
-    fn python_spec(dir: &std::path::Path, script: String, request: Vec<u8>) -> OneShotSpec {
+    fn python_spec(dir: &std::path::Path, script: Vec<u8>, request: Vec<u8>) -> OneShotSpec {
         OneShotSpec {
-            argv0: "/usr/bin/python3".to_owned(),
-            artifact_path: script,
+            argv0: crate::fixture::python_interpreter().expect("absolute python3"),
+            verified_artifact_bytes: script,
             cwd: dir.to_string_lossy().into_owned(),
             env: BTreeMap::from([("LANG".to_owned(), "C".to_owned())]),
             request_wire: request,
@@ -648,10 +821,35 @@ mod tests {
     }
 
     #[test]
+    fn dev_fd_is_inherited_and_readable_by_cat() {
+        let dir = tempdir();
+        let mut spec = python_spec(&dir, b"verified-fd-bytes".to_vec(), Vec::new());
+        spec.argv0 = "/bin/cat".to_owned();
+        let outcome = run_one_shot(&spec).expect("run");
+        assert_eq!(outcome.exit, ExitObservation::Code(0));
+        assert_eq!(outcome.stdout, b"verified-fd-bytes");
+        std::fs::remove_dir_all(dir).expect("cleanup");
+    }
+
+    #[test]
+    fn dev_fd_python_executes_print_script() {
+        let dir = tempdir();
+        let spec = python_spec(&dir, b"print('FDOK', flush=True)\n".to_vec(), Vec::new());
+        let outcome = run_one_shot(&spec).expect("run");
+        assert_eq!(
+            outcome.stdout,
+            b"FDOK\n",
+            "exit={:?} stderr={}",
+            outcome.exit,
+            String::from_utf8_lossy(&outcome.stderr)
+        );
+        std::fs::remove_dir_all(dir).expect("cleanup");
+    }
+
+    #[test]
     fn one_shot_success_reads_exact_response() {
         let dir = tempdir();
-        let script = write_script(
-            &dir,
+        let script = script_bytes(
             r#"
 import sys
 sys.stdin.read()
@@ -664,7 +862,10 @@ sys.stdout.flush()
         assert_eq!(outcome.exit, ExitObservation::Code(0));
         assert_eq!(
             outcome.stdout,
-            b"{\"v\":2,\"ok\":true,\"result\":{\"value\":null}}\n"
+            b"{\"v\":2,\"ok\":true,\"result\":{\"value\":null}}\n",
+            "exit={:?} stderr={}",
+            outcome.exit,
+            String::from_utf8_lossy(&outcome.stderr)
         );
         assert_eq!(outcome.cleanup, CleanupObservation::VerifiedClean);
         std::fs::remove_dir_all(dir).expect("cleanup");
@@ -675,11 +876,7 @@ sys.stdout.flush()
         let dir = tempdir();
         let spec = OneShotSpec {
             argv0: "/definitely/not/a/runtime".to_owned(),
-            ..python_spec(
-                &dir,
-                "/definitely/not/an/artifact".to_owned(),
-                b"{}\n".to_vec(),
-            )
+            ..python_spec(&dir, b"print('not used')\n".to_vec(), b"{}\n".to_vec())
         };
         let result = run_one_shot(&spec);
         assert!(matches!(result, Err(OneShotError::SpawnNotStarted(_))));
@@ -689,8 +886,7 @@ sys.stdout.flush()
     #[test]
     fn stderr_over_cap_truncates_but_does_not_kill_valid_frame() {
         let dir = tempdir();
-        let script = write_script(
-            &dir,
+        let script = script_bytes(
             r#"
 import sys
 sys.stdin.read()
@@ -712,8 +908,7 @@ sys.stdout.flush()
     #[test]
     fn stdout_over_cap_continues_drain() {
         let dir = tempdir();
-        let script = write_script(
-            &dir,
+        let script = script_bytes(
             r#"
 import sys
 sys.stdin.read()
@@ -732,8 +927,7 @@ sys.stdout.flush()
     #[test]
     fn timeout_kills_and_reaps_process_group() {
         let dir = tempdir();
-        let script = write_script(
-            &dir,
+        let script = script_bytes(
             r#"
 import time
 time.sleep(30)
@@ -749,7 +943,7 @@ time.sleep(30)
     }
 
     #[test]
-    fn noncloexec_extra_fd_is_closed_before_exec() {
+    fn noncloexec_extra_fd_is_closed_but_execution_fd_survives() {
         let dir = tempdir();
         let probe = dir.join("probe");
         fs::write(&probe, b"probe").expect("write probe");
@@ -763,8 +957,7 @@ time.sleep(30)
             unsafe { libc::fcntl(fd, libc::F_SETFD, flags & !libc::FD_CLOEXEC) },
             0
         );
-        let script = write_script(
-            &dir,
+        let script = script_bytes(
             r#"
 import os, sys
 sys.stdin.read()
@@ -776,7 +969,19 @@ if probe >= 0:
         exists = True
     except OSError:
         exists = False
-value = 'extra' if exists else 'clean'
+exec_fd = -1
+try:
+    exec_fd = int(sys.argv[0].rsplit('/', 1)[1])
+except (IndexError, ValueError):
+    exec_fd = -1
+exec_exists = False
+if exec_fd >= 0:
+    try:
+        os.fstat(exec_fd)
+        exec_exists = True
+    except OSError:
+        exec_exists = False
+value = ('extra' if exists else 'clean') + ':' + ('fdopen' if exec_exists else 'fdclosed') + ':' + ('argvfd' if sys.argv[0].startswith('/dev/fd/') else 'argvpath')
 sys.stdout.write('{"v":2,"ok":true,"result":{"value":"' + value + '"}}\n')
 sys.stdout.flush()
 "#,
@@ -786,17 +991,53 @@ sys.stdout.flush()
         let outcome = run_one_shot(&spec).expect("run");
         unsafe { libc::close(fd) };
         assert!(
-            String::from_utf8_lossy(&outcome.stdout).contains("clean"),
-            "stdout was {}",
-            String::from_utf8_lossy(&outcome.stdout)
+            String::from_utf8_lossy(&outcome.stdout).contains("clean:fdopen:argvfd"),
+            "stdout was {}; exit={:?}; stderr={}",
+            String::from_utf8_lossy(&outcome.stdout),
+            outcome.exit,
+            String::from_utf8_lossy(&outcome.stderr)
         );
         std::fs::remove_dir_all(dir).expect("cleanup");
     }
+
+    #[test]
+    fn process_group_kill_injection_observes_survivor_then_cleans_up() {
+        let dir = tempdir();
+        let script = script_bytes(
+            r#"
+import subprocess, sys
+sys.stdin.read()
+subprocess.Popen(
+    [sys.executable, '-c', 'import time; time.sleep(5)'],
+    stdin=subprocess.DEVNULL,
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
+)
+sys.stdout.write('{"v":2,"ok":true,"result":{"value":null}}\n')
+sys.stdout.flush()
+"#,
+        );
+        let mut spec = python_spec(
+            &dir,
+            script,
+            b"{}
+"
+            .to_vec(),
+        );
+        spec.fault_injection =
+            SpawnFaultInjection::ProcessGroupKillFailOnceAndCleanupVerifyUnproven;
+        let outcome = run_one_shot(&spec).expect("run");
+        assert_eq!(outcome.exit, ExitObservation::Code(0));
+        assert!(outcome.events.process_group_kill);
+        assert!(outcome.events.process_group_kill_fault_injected);
+        assert_eq!(outcome.cleanup, CleanupObservation::Unproven);
+        std::fs::remove_dir_all(dir).expect("cleanup");
+    }
+
     #[test]
     fn child_process_group_id_is_child_pid() {
         let dir = tempdir();
-        let script = write_script(
-            &dir,
+        let script = script_bytes(
             r#"
 import os, sys
 sys.stdin.read()

@@ -2,7 +2,7 @@
 
 use std::error::Error;
 use std::fmt;
-use std::fs::{self, File};
+use std::fs;
 use std::io::Read;
 use std::path::Path;
 
@@ -50,7 +50,7 @@ pub struct VerifiedArtifact {
     path: String,
     digest: String,
     len: u64,
-    file: File,
+    bytes: Vec<u8>,
 }
 
 impl VerifiedArtifact {
@@ -70,8 +70,12 @@ impl VerifiedArtifact {
         self.len == 0
     }
 
-    pub fn file(&self) -> &File {
-        &self.file
+    pub fn bytes(&self) -> &[u8] {
+        &self.bytes
+    }
+
+    pub fn into_bytes(self) -> Vec<u8> {
+        self.bytes
     }
 }
 
@@ -85,7 +89,7 @@ pub fn verify_artifact(
             path.as_ref().display()
         ))
     })?;
-    let mut file = File::open(&canonical).map_err(|err| {
+    let mut file = fs::File::open(&canonical).map_err(|err| {
         ArtifactError::new(format!(
             "cannot open artifact {}: {err}",
             canonical.display()
@@ -109,7 +113,7 @@ pub fn verify_artifact(
             .to_owned(),
         digest,
         len: bytes.len() as u64,
-        file,
+        bytes,
     })
 }
 
@@ -274,6 +278,20 @@ mod tests {
         tampered[0] ^= 1;
         assert_ne!(digest, artifact_digest(&tampered));
         assert!(verify_artifact(&artifact, &artifact_digest(&tampered)).is_err());
+        fs::remove_dir_all(dir).expect("cleanup tempdir");
+    }
+
+    #[test]
+    fn verified_artifact_retains_exact_bytes_after_post_verify_modification() {
+        let dir = tempdir();
+        let artifact = dir.join("fixture.py");
+        let original = b"print('verified')\n";
+        fs::write(&artifact, original).expect("write artifact");
+        let digest = artifact_digest(original);
+        let verified = verify_artifact(&artifact, &digest).expect("verify artifact");
+        fs::write(&artifact, b"print('replacement')\n").expect("modify artifact");
+        assert_eq!(verified.bytes(), original);
+        assert_eq!(verified.into_bytes(), original);
         fs::remove_dir_all(dir).expect("cleanup tempdir");
     }
 

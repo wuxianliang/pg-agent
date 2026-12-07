@@ -40,9 +40,9 @@ impl Drop for FixtureLayout {
 
 pub fn python_interpreter() -> Option<String> {
     for candidate in [
-        "/usr/bin/python3",
         "/opt/homebrew/bin/python3",
         "/usr/local/bin/python3",
+        "/usr/bin/python3",
     ] {
         if fs::metadata(candidate).is_ok() {
             let canonical = fs::canonicalize(candidate).ok()?;

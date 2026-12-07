@@ -176,7 +176,7 @@ time.sleep(2)
         subprocess.Popen([sys.executable, "-c", child], stdin=subprocess.DEVNULL, close_fds=False)
         write_out(frame_success(None))
         return 0
-    if case in ("cleanup_fail", "survive_process_group"):
+    if case == "cleanup_fail":
         child = """
 import time
 time.sleep(1)
@@ -188,6 +188,24 @@ time.sleep(1)
             stderr=subprocess.DEVNULL,
         )
         write_out(frame_success(None))
+        return 0
+    if case == "survive_process_group":
+        child = """
+import time
+time.sleep(10)
+"""
+        proc = subprocess.Popen(
+            [sys.executable, "-c", child],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        write_out(frame_success({
+            "parent_pid": os.getpid(),
+            "parent_pgid": os.getpgrp(),
+            "surviving_child_pid": proc.pid,
+            "surviving_child_pgid": os.getpgid(proc.pid),
+        }))
         return 0
     if case == "probe_ids":
         write_out(frame_success({"pgid_is_pid": os.getpid() == os.getpgrp(), "pid": os.getpid(), "pgid": os.getpgrp()}))

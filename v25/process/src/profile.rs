@@ -17,7 +17,9 @@ use crate::descriptor::ProcessDescriptorV1;
 use crate::frame::{
     InvokeRequest, InvokeResponse, RESPONSE_MAX_BYTES, STDERR_RETAINED_BYTES, decode_response_frame,
 };
-use crate::spawn_unix::{OneShotError, OneShotSpec, SpawnFaultInjection, run_one_shot};
+use crate::spawn_unix::{
+    OneShotError, OneShotSpec, SpawnFaultInjection, SpawnStageEvents, run_one_shot,
+};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProfileError {
@@ -47,15 +49,31 @@ pub struct ProcessExecutionReport {
     pub cleanup: Option<CleanupObservation>,
     pub stdout_limit_exceeded: bool,
     pub response: Option<InvokeResponse>,
+    pub response_decode_error: Option<String>,
+    pub stdout: Vec<u8>,
+    pub spawn_events: Option<SpawnStageEvents>,
     pub detail: String,
 }
 
 type FaultHook = Box<dyn Fn(&str) + Send>;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ResponseDecodeFaultInjection {
+    ReturnInvalid,
+    Truncate,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ResponseClassifyFaultInjection {
+    Timeout,
+}
+
 pub struct ProcessInvokeExecutor {
     descriptor: ProcessDescriptorV1,
     fault_hook: Option<FaultHook>,
-    inject_cleanup_failure: bool,
+    spawn_fault_injection: SpawnFaultInjection,
+    response_decode_fault: Option<ResponseDecodeFaultInjection>,
+    response_classify_fault: Option<ResponseClassifyFaultInjection>,
     request: InvokeRequest,
     request_wire: Vec<u8>,
     input_bytes_sha256: String,
@@ -83,7 +101,9 @@ impl ProcessInvokeExecutor {
             input_bytes_sha256,
             wire_sha256,
             fault_hook: None,
-            inject_cleanup_failure: false,
+            spawn_fault_injection: SpawnFaultInjection::None,
+            response_decode_fault: None,
+            response_classify_fault: None,
             last_report: None,
         })
     }
@@ -118,7 +138,82 @@ impl ProcessInvokeExecutor {
     /// constructors leave this disabled; it never skips the real kill/reap or
     /// group verification work, it only makes the verification result unproven.
     pub fn inject_cleanup_verify_failure_for_conformance(&mut self) {
-        self.inject_cleanup_failure = true;
+        self.spawn_fault_injection = SpawnFaultInjection::CleanupVerifyUnproven;
+    }
+
+    /// Conformance-only combined process_group.kill/cleanup.verify injection.
+    /// The first group kill is deliberately mis-targeted so a fixture descendant
+    /// observably survives it; a correct kill is still performed immediately as
+    /// cleanup, and cleanup verification is then forced to Unproven after the
+    /// real verification work.
+    pub fn inject_process_group_survive_and_cleanup_failure_for_conformance(&mut self) {
+        self.spawn_fault_injection =
+            SpawnFaultInjection::ProcessGroupKillFailOnceAndCleanupVerifyUnproven;
+    }
+
+    /// Conformance-only stdout.read injection which amplifies real child output
+    /// at the pipe-read boundary until the configured stdout cap is exceeded.
+    pub fn inject_stdout_over_cap_for_conformance(&mut self) {
+        self.spawn_fault_injection = SpawnFaultInjection::StdoutOverCap;
+    }
+
+    /// Conformance-only stderr.read injection which amplifies real child output
+    /// at the pipe-read boundary until the configured stderr cap is exceeded.
+    pub fn inject_stderr_over_cap_for_conformance(&mut self) {
+        self.spawn_fault_injection = SpawnFaultInjection::StderrOverCap;
+    }
+
+    /// Conformance-only spawn exec-error-pipe fault. The target is never started.
+    pub fn inject_spawn_not_started_for_conformance(&mut self) {
+        self.spawn_fault_injection = SpawnFaultInjection::SpawnNotStarted;
+    }
+
+    /// Conformance-only stdin.write byte corruption at the pipe-write boundary.
+    pub fn inject_stdin_write_corruption_for_conformance(&mut self) {
+        self.spawn_fault_injection = SpawnFaultInjection::CorruptStdinWrite;
+    }
+
+    /// Conformance-only stderr.read byte corruption at the pipe-read boundary.
+    pub fn inject_stderr_read_corruption_for_conformance(&mut self) {
+        self.spawn_fault_injection = SpawnFaultInjection::CorruptStderrRead;
+    }
+
+    /// Conformance-only child.reap fail_before fault. Cleanup still reaps the
+    /// real child internally so the injection cannot leak a zombie.
+    pub fn inject_child_reap_fail_before_for_conformance(&mut self) {
+        self.spawn_fault_injection = SpawnFaultInjection::FailBeforeReap;
+    }
+
+    /// Conformance-only deadline.wait timeout injection: the action deadline is
+    /// forced to expire inside the runtime pump rather than merely selecting a
+    /// fixture case.
+    pub fn inject_deadline_timeout_for_conformance(&mut self) {
+        self.spawn_fault_injection = SpawnFaultInjection::ForceTimeout;
+    }
+
+    /// Conformance-only child.exit signal injection: the real child process
+    /// group is signalled after spawn and the resulting signal exit is observed.
+    pub fn inject_child_exit_signal_for_conformance(&mut self) {
+        self.spawn_fault_injection = SpawnFaultInjection::KillChildSignal;
+    }
+
+    /// Conformance-only response.decode byte fault. The mutation is applied to
+    /// the exact bytes after process cleanup and immediately before strict
+    /// response decoding; normal constructors leave it disabled.
+    pub fn inject_response_decode_fault_for_conformance(
+        &mut self,
+        fault: ResponseDecodeFaultInjection,
+    ) {
+        self.response_decode_fault = Some(fault);
+    }
+
+    /// Conformance-only response.classify timeout injection. The exact runtime
+    /// classification input is mutated at the response.classify boundary; the
+    /// child process itself is allowed to exit successfully so a timeout
+    /// classification is attributable to the injection rather than fixture
+    /// semantics.
+    pub fn inject_response_classify_timeout_for_conformance(&mut self) {
+        self.response_classify_fault = Some(ResponseClassifyFaultInjection::Timeout);
     }
 
     fn inject_fault_hook(&self, point: &'static str) {
@@ -139,6 +234,9 @@ impl ProcessInvokeExecutor {
             cleanup: None,
             stdout_limit_exceeded: false,
             response: None,
+            response_decode_error: None,
+            stdout: Vec::new(),
+            spawn_events: None,
             detail: detail.into(),
         });
         ExecutionObservation {
@@ -150,7 +248,7 @@ impl ProcessInvokeExecutor {
         }
     }
 
-    fn preflight(&self, record: &ExecutionRecord) -> Result<(), String> {
+    fn preflight(&self, record: &ExecutionRecord) -> Result<Vec<u8>, String> {
         verify_artifact_ref_binding(&self.descriptor, record.artifact_ref())
             .map_err(|err| format!("artifact ref binding invalid: {err}"))?;
         if record.input_bytes_sha256() != self.input_bytes_sha256 {
@@ -162,6 +260,7 @@ impl ProcessInvokeExecutor {
                     .to_owned(),
             );
         }
+        self.inject_fault_hook("artifact.verify");
         let artifact = verify_artifact(
             self.descriptor.artifact_path(),
             record.artifact_ref().artifact_digest(),
@@ -170,7 +269,6 @@ impl ProcessInvokeExecutor {
         if artifact.path() != self.descriptor.artifact_path() {
             return Err("artifact canonical path does not match descriptor".to_owned());
         }
-        self.inject_fault_hook("artifact.verify");
         let runtime = verify_runtime(
             self.descriptor.argv0(),
             self.descriptor.artifact_mode(),
@@ -181,16 +279,20 @@ impl ProcessInvokeExecutor {
             return Err("runtime canonical path does not match descriptor".to_owned());
         }
         self.inject_fault_hook("runtime.verify");
-        // The second artifact read is deliberately immediately adjacent to
-        // spawn. It detects controlled replacement after artifact.verify in
-        // the conformance harness and keeps the residual window minimal. It
-        // is not used as evidence that a replacement already executed.
-        verify_artifact(
-            self.descriptor.artifact_path(),
-            record.artifact_ref().artifact_digest(),
+        // A synchronous conformance hook may replace the fixture runtime after
+        // the first verification. Re-verifying here detects that deterministic
+        // replacement before spawn. This shrinks but does not eliminate the
+        // documented runtime path replacement race.
+        let runtime = verify_runtime(
+            self.descriptor.argv0(),
+            self.descriptor.artifact_mode(),
+            record.artifact_ref().runtime_digest(),
         )
-        .map_err(|err| format!("artifact pre-spawn re-verification failed: {err}"))?;
-        Ok(())
+        .map_err(|err| format!("runtime post-hook re-verification failed: {err}"))?;
+        if runtime.argv0() != self.descriptor.argv0() {
+            return Err("runtime canonical path does not match descriptor".to_owned());
+        }
+        Ok(artifact.into_bytes())
     }
 }
 
@@ -213,9 +315,12 @@ impl Executor for ProcessInvokeExecutor {
         if self.request.reservation() != expected_reservation {
             return Err(ExecutorRejection::BoundaryExecutionMismatch);
         }
-        if let Err(detail) = self.preflight(record) {
-            return Ok(self.not_sent(detail, ProcessRuntimeObservation::PreSpawnInvalid));
-        }
+        let verified_artifact_bytes = match self.preflight(record) {
+            Ok(bytes) => bytes,
+            Err(detail) => {
+                return Ok(self.not_sent(detail, ProcessRuntimeObservation::PreSpawnInvalid));
+            }
+        };
 
         let stdout_cap = self
             .descriptor
@@ -229,7 +334,7 @@ impl Executor for ProcessInvokeExecutor {
             .min(STDERR_RETAINED_BYTES as u64) as usize;
         let spec = OneShotSpec {
             argv0: self.descriptor.argv0().to_owned(),
-            artifact_path: self.descriptor.artifact_path().to_owned(),
+            verified_artifact_bytes,
             cwd: self.descriptor.cwd().to_owned(),
             env: self.descriptor.env().clone(),
             request_wire: self.request_wire.clone(),
@@ -237,11 +342,7 @@ impl Executor for ProcessInvokeExecutor {
             stdout_cap,
             stderr_cap,
             cleanup_margin_ms: self.descriptor.limits().cleanup_margin_ms,
-            fault_injection: if self.inject_cleanup_failure {
-                SpawnFaultInjection::CleanupVerifyUnproven
-            } else {
-                SpawnFaultInjection::None
-            },
+            fault_injection: self.spawn_fault_injection,
         };
 
         self.inject_fault_hook("spawn.before");
@@ -264,6 +365,9 @@ impl Executor for ProcessInvokeExecutor {
                     cleanup: Some(CleanupObservation::Unproven),
                     stdout_limit_exceeded: false,
                     response: None,
+                    response_decode_error: None,
+                    stdout: Vec::new(),
+                    spawn_events: None,
                     detail,
                 });
                 return Ok(ExecutionObservation {
@@ -277,25 +381,55 @@ impl Executor for ProcessInvokeExecutor {
         };
 
         self.inject_fault_hook("response.decode");
-        let decoded = decode_response_frame(&outcome.stdout).ok();
+        let mut response_wire = outcome.stdout.clone();
+        if let Some(fault) = self.response_decode_fault {
+            match fault {
+                ResponseDecodeFaultInjection::ReturnInvalid => {
+                    if response_wire.is_empty() {
+                        response_wire.extend_from_slice(b"invalid\n");
+                    } else {
+                        response_wire[0] = b'!';
+                    }
+                }
+                ResponseDecodeFaultInjection::Truncate => {
+                    let truncated_len = response_wire.len() / 2;
+                    response_wire.truncate(truncated_len);
+                }
+            }
+        }
+        let decoded_result = decode_response_frame(&response_wire);
+        let response_decode_error = decoded_result.as_ref().err().map(ToString::to_string);
+        let decoded = decoded_result.ok();
         let frame = match decoded {
             Some(InvokeResponse::Success { .. }) => FrameObservation::ValidSuccess,
             Some(InvokeResponse::TypedError { .. }) => FrameObservation::ValidError,
             None => FrameObservation::InvalidOrMissing,
         };
         self.inject_fault_hook("response.classify");
-        let classification = classify(ProcessRuntimeObservation::Completed {
-            exit: outcome.exit,
-            frame,
-            stdout_limit_exceeded: outcome.stdout_limit_exceeded,
-            stderr_truncated: outcome.stderr_truncated,
-            cleanup: outcome.cleanup,
-        });
+        let runtime_observation =
+            if self.response_classify_fault == Some(ResponseClassifyFaultInjection::Timeout) {
+                ProcessRuntimeObservation::Completed {
+                    exit: ExitObservation::Timeout,
+                    frame,
+                    stdout_limit_exceeded: outcome.stdout_limit_exceeded,
+                    stderr_truncated: outcome.stderr_truncated,
+                    cleanup: outcome.cleanup,
+                }
+            } else {
+                ProcessRuntimeObservation::Completed {
+                    exit: outcome.exit,
+                    frame,
+                    stdout_limit_exceeded: outcome.stdout_limit_exceeded,
+                    stderr_truncated: outcome.stderr_truncated,
+                    cleanup: outcome.cleanup,
+                }
+            };
+        let classification = classify(runtime_observation);
         let response_digest = if matches!(
             frame,
             FrameObservation::ValidSuccess | FrameObservation::ValidError
         ) {
-            Some(sha256_hex(&outcome.stdout))
+            Some(sha256_hex(&response_wire))
         } else {
             None
         };
@@ -305,6 +439,9 @@ impl Executor for ProcessInvokeExecutor {
             cleanup: Some(outcome.cleanup),
             stdout_limit_exceeded: outcome.stdout_limit_exceeded,
             response: decoded,
+            response_decode_error,
+            stdout: outcome.stdout.clone(),
+            spawn_events: Some(outcome.events.clone()),
             detail: classification.reason.to_owned(),
         });
         Ok(ExecutionObservation {
@@ -321,6 +458,12 @@ impl Executor for ProcessInvokeExecutor {
 mod tests {
     use super::*;
     use crate::fixture::{input_case, materialize_fixture, record_and_boundary};
+    use std::fs;
+    use std::os::unix::fs::MetadataExt;
+    use std::sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    };
     use v25_core::types::ExternalOutcome;
 
     fn executor_for(
@@ -334,6 +477,40 @@ mod tests {
             input_case(case),
         )
         .expect("executor")
+    }
+
+    const REPLACEMENT_SCRIPT: &[u8] = br#"import sys
+sys.stdin.read()
+sys.stdout.write('{"v":2,"ok":false,"error":{"code":"replaced","message":"replaced"}}\n')
+sys.stdout.flush()
+sys.exit(3)
+"#;
+
+    fn execute_with_spawn_hook(
+        layout: &crate::fixture::FixtureLayout,
+        execution_id: &str,
+        hook: impl Fn(&str) + Send + 'static,
+    ) -> (
+        v25_core::ports::ExecutionObservation,
+        ProcessExecutionReport,
+    ) {
+        let mut executor = executor_for(layout, execution_id, "success");
+        executor.set_fault_hook(Box::new(hook));
+        let (record, boundary) = record_and_boundary(layout, execution_id, executor.request_wire());
+        let observation = executor.execute(Some(&boundary), &record).expect("execute");
+        let report = executor.last_report().cloned().expect("report");
+        (observation, report)
+    }
+
+    fn assert_verified_bytes_executed(
+        observation: &v25_core::ports::ExecutionObservation,
+        report: &ProcessExecutionReport,
+    ) {
+        assert_eq!(observation.outcome, ExternalOutcome::RespondedOk);
+        assert_eq!(observation.external_io_count, 1);
+        assert_eq!(observation.retry_count, 0);
+        assert!(observation.response_digest.is_some());
+        assert_eq!(report.classification.reason, "responded");
     }
 
     #[test]
@@ -351,6 +528,68 @@ mod tests {
         let report = executor.last_report().expect("report");
         assert_eq!(report.classification.reason, "responded");
         assert_eq!(report.cleanup, Some(CleanupObservation::VerifiedClean));
+    }
+
+    #[test]
+    fn post_verify_rename_replacement_executes_verified_bytes() {
+        let layout = materialize_fixture().expect("fixture");
+        let execution_id = "exec-profile-rename-replacement";
+        let artifact_path = layout.artifact_path.clone();
+        let hook_path = artifact_path.clone();
+        let original_ino = fs::metadata(&artifact_path)
+            .expect("artifact metadata")
+            .ino();
+        let fired = Arc::new(AtomicBool::new(false));
+        let fired_in_hook = fired.clone();
+        let (observation, report) = execute_with_spawn_hook(&layout, execution_id, move |point| {
+            if point == "spawn.before" && !fired_in_hook.swap(true, Ordering::SeqCst) {
+                let replacement_path = format!("{hook_path}.replacement");
+                fs::write(&replacement_path, REPLACEMENT_SCRIPT).expect("write replacement");
+                fs::rename(&replacement_path, &hook_path).expect("rename replacement");
+            }
+        });
+        assert!(fired.load(Ordering::SeqCst));
+        assert_verified_bytes_executed(&observation, &report);
+        assert_eq!(
+            fs::read(&artifact_path).expect("read replaced artifact"),
+            REPLACEMENT_SCRIPT
+        );
+        assert_ne!(
+            fs::metadata(&artifact_path)
+                .expect("artifact metadata")
+                .ino(),
+            original_ino
+        );
+    }
+
+    #[test]
+    fn post_verify_in_place_modification_executes_verified_bytes() {
+        let layout = materialize_fixture().expect("fixture");
+        let execution_id = "exec-profile-in-place-modification";
+        let artifact_path = layout.artifact_path.clone();
+        let hook_path = artifact_path.clone();
+        let original_ino = fs::metadata(&artifact_path)
+            .expect("artifact metadata")
+            .ino();
+        let fired = Arc::new(AtomicBool::new(false));
+        let fired_in_hook = fired.clone();
+        let (observation, report) = execute_with_spawn_hook(&layout, execution_id, move |point| {
+            if point == "spawn.before" && !fired_in_hook.swap(true, Ordering::SeqCst) {
+                fs::write(&hook_path, REPLACEMENT_SCRIPT).expect("in-place modification");
+            }
+        });
+        assert!(fired.load(Ordering::SeqCst));
+        assert_verified_bytes_executed(&observation, &report);
+        assert_eq!(
+            fs::read(&artifact_path).expect("read modified artifact"),
+            REPLACEMENT_SCRIPT
+        );
+        assert_eq!(
+            fs::metadata(&artifact_path)
+                .expect("artifact metadata")
+                .ino(),
+            original_ino
+        );
     }
 
     #[test]
@@ -376,6 +615,21 @@ mod tests {
         let observation = executor.execute(Some(&boundary), &record).expect("execute");
         assert_eq!(observation.outcome, ExternalOutcome::SendUncertain);
         assert!(observation.response_digest.is_none());
+    }
+
+    #[test]
+    fn response_classify_timeout_injection_preserves_child_exit_evidence() {
+        let layout = materialize_fixture().expect("fixture");
+        let execution_id = "exec-profile-classify-timeout-injection";
+        let mut executor = executor_for(&layout, execution_id, "success");
+        executor.inject_response_classify_timeout_for_conformance();
+        let (record, boundary) =
+            record_and_boundary(&layout, execution_id, executor.request_wire());
+        let observation = executor.execute(Some(&boundary), &record).expect("execute");
+        assert_eq!(observation.outcome, ExternalOutcome::SendUncertain);
+        let report = executor.last_report().expect("report");
+        assert_eq!(report.exit, Some(ExitObservation::Code(0)));
+        assert_eq!(report.classification.reason, "timeout");
     }
 
     #[test]
