@@ -134,7 +134,7 @@ fn main() -> ExitCode {
             &strict,
             vec![
                 fault("response.decode", "exceed_depth"),
-                fault("frame.encode", "exceed_stdout"),
+                fault("frame.encode", "exceed_request"),
                 fault("stdout.read", "exceed_stdout"),
             ],
             uncertain.clone(),
@@ -146,8 +146,8 @@ fn main() -> ExitCode {
             &strict,
             vec![
                 fault("descriptor.validate", "return_invalid"),
-                fault("argv.build", "tamper_argv"),
-                fault("env.build", "tamper_env"),
+                fault("descriptor.binding", "tamper_argv"),
+                fault("descriptor.binding", "tamper_env"),
             ],
             not_sent.clone(),
         ),
@@ -270,9 +270,9 @@ fn main() -> ExitCode {
             "fault",
             &art,
             vec![
-                fault("argv.build", "tamper_argv"),
-                fault("env.build", "tamper_env"),
-                fault("spawn.before", "tamper_cwd"),
+                fault("descriptor.binding", "tamper_argv"),
+                fault("descriptor.binding", "tamper_env"),
+                fault("descriptor.binding", "tamper_cwd"),
             ],
             not_sent.clone(),
         ),
@@ -289,7 +289,7 @@ fn main() -> ExitCode {
             "shell path relative and nul inputs invalid",
             "negative",
             &art,
-            vec![fault("argv.build", "return_invalid")],
+            vec![fault("descriptor.validate", "return_invalid")],
             not_sent.clone(),
         ),
         vector(
@@ -297,7 +297,7 @@ fn main() -> ExitCode {
             "forbidden environment keys invalid",
             "negative",
             &art,
-            vec![fault("env.build", "leak_forbidden_env")],
+            vec![fault("descriptor.validate", "leak_forbidden_env")],
             not_sent.clone(),
         ),
         vector(

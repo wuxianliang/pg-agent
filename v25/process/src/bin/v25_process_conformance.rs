@@ -22,8 +22,10 @@ use v25_core::types::{
 use v25_process::classify::CleanupObservation;
 use v25_process::descriptor::ProcessDescriptorV1;
 use v25_process::faults::{
-    CLOSED_E2_INJECTION_POINTS, ConsumptionKind, FaultConsumption, FaultController,
-    REQUIRED_E2_INJECTION_POINTS, ScenarioCoverage, ScenarioCoverageRecorder,
+    ConsumptionKind, FORBIDDEN_LEGACY_PAIRS, FaultConsumption, FaultController,
+    REQUIRED_RUNTIME_INJECTION_POINTS, REQUIRED_VALIDATOR_SCENARIO_POINTS,
+    RETIRED_E2_STAGE_ALIASES, SupplementalScenarioEvidence, SupplementalScenarioEvidenceRecorder,
+    ValidatorScenarioEvidence, ValidatorScenarioEvidenceRecorder,
 };
 use v25_process::fixture::{
     input_case, input_case_with_params, integer as fixture_integer, materialize_fixture,
@@ -35,6 +37,175 @@ use v25_process::profile::{
 };
 
 const DESIGN_PATH: &str = "docs/designs/v25-external-execution-core-design-2026-12-06.md";
+
+#[derive(Clone, Copy, Debug)]
+struct ValidatorScenarioContract {
+    vector_id: &'static str,
+    at: &'static str,
+    action: &'static str,
+    stage_boundary: &'static str,
+    predicate: &'static str,
+}
+
+const VALIDATOR_SCENARIO_CONTRACTS: &[ValidatorScenarioContract] = &[
+    ValidatorScenarioContract {
+        vector_id: "E2-ART-003",
+        at: "descriptor.binding",
+        action: "tamper_argv",
+        stage_boundary: "executor preflight ArtifactRef/descriptor binding validation before artifact verification and spawn",
+        predicate: "argv0-tampered descriptor paired with the original fixture ArtifactRef is refused by descriptor digest binding mismatch; no spawn; external_io_count=0",
+    },
+    ValidatorScenarioContract {
+        vector_id: "E2-ART-003",
+        at: "descriptor.binding",
+        action: "tamper_env",
+        stage_boundary: "executor preflight ArtifactRef/descriptor binding validation before artifact verification and spawn",
+        predicate: "env-tampered descriptor paired with the original fixture ArtifactRef is refused by descriptor digest binding mismatch; no spawn; external_io_count=0",
+    },
+    ValidatorScenarioContract {
+        vector_id: "E2-ART-003",
+        at: "descriptor.binding",
+        action: "tamper_cwd",
+        stage_boundary: "executor preflight ArtifactRef/descriptor binding validation before artifact verification and spawn",
+        predicate: "cwd-tampered descriptor paired with the original fixture ArtifactRef is refused by descriptor digest binding mismatch; no spawn; external_io_count=0",
+    },
+    ValidatorScenarioContract {
+        vector_id: "E2-ART-005",
+        at: "descriptor.validate",
+        action: "return_invalid",
+        stage_boundary: "pre-spawn descriptor object/schema/semantic validation boundary before executor construction",
+        predicate: "relative, dot-dot, or noncanonical argv0 and NUL env values are refused by ProcessDescriptorV1::new; this is not ArtifactRef binding mismatch",
+    },
+    ValidatorScenarioContract {
+        vector_id: "E2-ART-006",
+        at: "descriptor.validate",
+        action: "leak_forbidden_env",
+        stage_boundary: "pre-spawn descriptor object/schema/semantic validation boundary before executor construction",
+        predicate: "forbidden provider or secret-like environment keys are refused by ProcessDescriptorV1::new and never enter executor or child environment",
+    },
+    ValidatorScenarioContract {
+        vector_id: "E2-ART-008",
+        at: "artifact.resolve",
+        action: "return_invalid",
+        stage_boundary: "executor preflight artifact mode/resolution boundary before artifact verification and spawn",
+        predicate: "executable mode is explicitly refused as unsupported before artifact verify/spawn when verified-fd replacement-window closure is unavailable; external_io_count=0",
+    },
+    ValidatorScenarioContract {
+        vector_id: "E2-ART-009",
+        at: "descriptor.load",
+        action: "corrupt_bytes",
+        stage_boundary: "pre-spawn descriptor input load/strict JSON parse boundary before executor construction",
+        predicate: "unsafe integer, lone surrogate, duplicate key, and float descriptor bytes are refused by ProcessDescriptorV1::from_json_bytes; canonical reparse digest remains stable; external_io_count=0",
+    },
+    ValidatorScenarioContract {
+        vector_id: "E2-ART-009",
+        at: "descriptor.validate",
+        action: "return_invalid",
+        stage_boundary: "pre-spawn descriptor object/schema/semantic validation boundary before executor construction",
+        predicate: "missing profile, wrong profile, and extra top-level key are refused by ProcessDescriptorV1::from_json_value; valid digest-changing mutations are positive controls only",
+    },
+    ValidatorScenarioContract {
+        vector_id: "E2-WIRE-009",
+        at: "frame.encode",
+        action: "exceed_request",
+        stage_boundary: "invoke request constructor/canonical encode boundary before executor preflight or spawn",
+        predicate: "canonical invoke request over the 1 MiB request cap is refused at InvokeRequest::encode and ProcessInvokeExecutor::new; error semantics are request cap, not stdout",
+    },
+    ValidatorScenarioContract {
+        vector_id: "E2-WIRE-010",
+        at: "descriptor.validate",
+        action: "return_invalid",
+        stage_boundary: "pre-spawn descriptor object/schema/semantic validation boundary before executor construction",
+        predicate: "reserved tool agent.spawn and regex-invalid tool BadTool are refused by ProcessDescriptorV1::new; invoke-request reservation/args-closure negatives remain ordinary assertions",
+    },
+    ValidatorScenarioContract {
+        vector_id: "E2-WIRE-010",
+        at: "descriptor.binding",
+        action: "tamper_argv",
+        stage_boundary: "executor preflight ArtifactRef/descriptor binding validation before artifact verification and spawn",
+        predicate: "argv0-tampered descriptor paired with the original fixture ArtifactRef is refused by descriptor digest binding mismatch; no spawn; external_io_count=0",
+    },
+    ValidatorScenarioContract {
+        vector_id: "E2-WIRE-010",
+        at: "descriptor.binding",
+        action: "tamper_env",
+        stage_boundary: "executor preflight ArtifactRef/descriptor binding validation before artifact verification and spawn",
+        predicate: "env-tampered descriptor paired with the original fixture ArtifactRef is refused by descriptor digest binding mismatch; no spawn; external_io_count=0",
+    },
+];
+
+fn validator_contract(
+    vector_id: &str,
+    at: &str,
+    action: &str,
+) -> Option<&'static ValidatorScenarioContract> {
+    VALIDATOR_SCENARIO_CONTRACTS.iter().find(|contract| {
+        contract.vector_id == vector_id && contract.at == at && contract.action == action
+    })
+}
+
+fn validate_validator_contract_table() -> Result<(), String> {
+    ensure(
+        VALIDATOR_SCENARIO_CONTRACTS.len() == 12,
+        format!(
+            "validator scenario contract table has {} entries, expected 12",
+            VALIDATOR_SCENARIO_CONTRACTS.len()
+        ),
+    )?;
+    let mut seen = BTreeSet::new();
+    for contract in VALIDATOR_SCENARIO_CONTRACTS {
+        ensure(
+            REQUIRED_VALIDATOR_SCENARIO_POINTS.contains(&contract.at),
+            format!("validator contract point {} is not required", contract.at),
+        )?;
+        ensure(
+            !contract.stage_boundary.is_empty()
+                && !contract.predicate.is_empty()
+                && !contract.stage_boundary.chars().any(char::is_control)
+                && !contract.predicate.chars().any(char::is_control),
+            format!(
+                "validator contract {}/{}/{} has unprintable or empty boundary/predicate",
+                contract.vector_id, contract.at, contract.action
+            ),
+        )?;
+        ensure(
+            seen.insert((contract.vector_id, contract.at, contract.action)),
+            format!(
+                "duplicate validator contract {}/{}/{}",
+                contract.vector_id, contract.at, contract.action
+            ),
+        )?;
+    }
+    Ok(())
+}
+
+fn declared_fault_pair(fault: &JsonValue) -> Option<(&str, &str)> {
+    let JsonValue::Object(object) = fault else {
+        return None;
+    };
+    match (object.get("at"), object.get("action")) {
+        (Some(JsonValue::String(at)), Some(JsonValue::String(action))) => {
+            Some((at.as_str(), action.as_str()))
+        }
+        _ => None,
+    }
+}
+
+fn validate_vector_validator_contracts(vector: &VectorDefinition) -> Result<(), String> {
+    validate_validator_contract_table()?;
+    for fault in &vector.faults {
+        if let Some((at, action)) = declared_fault_pair(fault)
+            && REQUIRED_VALIDATOR_SCENARIO_POINTS.contains(&at)
+            && validator_contract(&vector.vector_id, at, action).is_none()
+        {
+            return Err(format!(
+                "missing validator scenario contract for {}/{}/{}",
+                vector.vector_id, at, action
+            ));
+        }
+    }
+    Ok(())
+}
 
 #[derive(Debug)]
 struct Args {
@@ -319,8 +490,8 @@ fn expect_next_fault(controller: &FaultController, at: &str, action: &str) -> Re
 fn observe_declared_decode_fixture(
     layout: &v25_process::fixture::FixtureLayout,
     id: &str,
-    controller: &FaultController,
-    scenario_coverage: &mut ScenarioCoverageRecorder,
+    controller: &mut FaultController,
+    supplemental_coverage: &mut SupplementalScenarioEvidenceRecorder,
 ) -> Result<(), String> {
     let spec = controller
         .next_spec()
@@ -352,7 +523,9 @@ fn observe_declared_decode_fixture(
         run.report.response.is_none() && run.report.response_decode_error.is_some(),
         format!("decode scenario {action}/{case} did not produce a strict decode failure"),
     )?;
-    scenario_coverage.observe(
+    observe_and_consume_supplemental(
+        controller,
+        supplemental_coverage,
         "response.decode",
         &action,
         format!("fixture decode negative {case}"),
@@ -449,36 +622,138 @@ fn tampered_descriptor(
     .map_err(|err| format!("tampered descriptor unexpectedly invalid: {err}"))
 }
 
-struct VectorFaultEvidence {
-    consumptions: Vec<FaultConsumption>,
-    scenario_coverage: Vec<ScenarioCoverage>,
+fn assert_descriptor_binding_refusal(
+    layout: &v25_process::fixture::FixtureLayout,
+    id: &str,
+    mutation: &str,
+) -> Result<(), String> {
+    let descriptor = tampered_descriptor(layout, mutation)?;
+    let run = execute_custom_record(
+        layout,
+        &format!("{id}-{mutation}"),
+        descriptor,
+        layout.artifact_ref.clone(),
+    )?;
+    assert_not_sent_run(&run, mutation)?;
+    ensure(
+        run.report.spawn_events.is_none(),
+        format!("{mutation} tamper unexpectedly reached spawn"),
+    )?;
+    ensure(
+        run.report.detail
+            == "artifact ref binding invalid: descriptor digest does not match artifact ref",
+        format!("{mutation} tamper was not refused at descriptor digest binding validation"),
+    )
 }
 
-fn consume_observed_scenario_coverage(
+fn assert_descriptor_strict_parse_refusal(bytes: &[u8], context: &str) -> Result<(), String> {
+    match ProcessDescriptorV1::from_json_bytes(bytes) {
+        Ok(_) => Err(format!("{context} accepted by descriptor strict parse")),
+        Err(error) if error.as_str().starts_with("descriptor strict JSON invalid") => Ok(()),
+        Err(error) => Err(format!(
+            "{context} refused outside the strict-parse boundary: {error}"
+        )),
+    }
+}
+
+struct VectorFaultEvidence {
+    consumptions: Vec<FaultConsumption>,
+    validator_coverage: Vec<ValidatorScenarioEvidence>,
+    supplemental_coverage: Vec<SupplementalScenarioEvidence>,
+}
+
+impl VectorFaultEvidence {
+    fn empty() -> Self {
+        Self {
+            consumptions: Vec::new(),
+            validator_coverage: Vec::new(),
+            supplemental_coverage: Vec::new(),
+        }
+    }
+}
+
+fn observe_and_consume_validator(
     controller: &mut FaultController,
-    scenario_coverage: &ScenarioCoverageRecorder,
+    recorder: &mut ValidatorScenarioEvidenceRecorder,
+    at: &str,
+    action: &str,
+    evidence: impl Into<String>,
 ) -> Result<(), String> {
-    for entry in scenario_coverage.entries() {
-        let already_consumed = controller
-            .consumptions()
-            .iter()
-            .any(|consumption| consumption.at == entry.at && consumption.action == entry.action);
-        if already_consumed {
-            continue;
+    recorder.observe(at, action, evidence)?;
+    controller.consume_validator_scenario(at, action)?;
+    Ok(())
+}
+
+fn observe_and_consume_supplemental(
+    controller: &mut FaultController,
+    recorder: &mut SupplementalScenarioEvidenceRecorder,
+    at: &str,
+    action: &str,
+    evidence: impl Into<String>,
+) -> Result<(), String> {
+    recorder.observe_consuming(at, action, evidence)?;
+    controller.consume_supplemental_scenario(at, action)?;
+    Ok(())
+}
+
+fn validate_vector_fault_evidence(
+    controller: &FaultController,
+    validator_coverage: &ValidatorScenarioEvidenceRecorder,
+    supplemental_coverage: &SupplementalScenarioEvidenceRecorder,
+) -> Result<(), String> {
+    for consumption in controller.consumptions() {
+        match consumption.kind {
+            ConsumptionKind::RuntimeInjection => {}
+            ConsumptionKind::ValidatorScenario => ensure(
+                validator_coverage
+                    .entries()
+                    .iter()
+                    .any(|entry| entry.at == consumption.at && entry.action == consumption.action),
+                format!(
+                    "validator consumption {}/{} has no recorded exact evidence",
+                    consumption.at, consumption.action
+                ),
+            )?,
+            ConsumptionKind::SupplementalScenario => ensure(
+                supplemental_coverage.entries().iter().any(|entry| {
+                    entry.consumes_declaration
+                        && entry.at == consumption.at
+                        && entry.action == consumption.action
+                }),
+                format!(
+                    "supplemental consumption {}/{} has no recorded exact evidence",
+                    consumption.at, consumption.action
+                ),
+            )?,
         }
-        let Some(spec) = controller.next_spec() else {
-            return Err(format!(
-                "unexpected scenario coverage {}/{}: no declaration remains",
+    }
+    for entry in validator_coverage.entries() {
+        ensure(
+            controller.consumptions().iter().any(|consumption| {
+                consumption.kind == ConsumptionKind::ValidatorScenario
+                    && consumption.at == entry.at
+                    && consumption.action == entry.action
+            }),
+            format!(
+                "validator evidence {}/{} was not consumed as a declaration",
                 entry.at, entry.action
-            ));
-        };
-        if spec.at != entry.at || spec.action != entry.action {
-            return Err(format!(
-                "wrong-order scenario coverage: got {}/{}, expected {}/{}",
-                entry.at, entry.action, spec.at, spec.action
-            ));
+            ),
+        )?;
+    }
+    for entry in supplemental_coverage.entries() {
+        if entry.consumes_declaration {
+            ensure(
+                controller.consumptions().iter().any(|consumption| {
+                    consumption.kind == ConsumptionKind::SupplementalScenario
+                        && consumption.at == entry.at
+                        && consumption.action == entry.action
+                }),
+                format!(
+                    "supplemental evidence {}/{} was not consumed as a declaration",
+                    entry.at, entry.action
+                ),
+            )?;
         }
-        controller.consume_scenario_coverage(&entry.at, &entry.action);
     }
     Ok(())
 }
@@ -489,40 +764,48 @@ fn execute_vector(vector: &VectorDefinition) -> (Result<Observed, String>, Vecto
         Err(error) => {
             return (
                 Err(format!("fault declaration invalid: {error}")),
-                VectorFaultEvidence {
-                    consumptions: Vec::new(),
-                    scenario_coverage: Vec::new(),
-                },
+                VectorFaultEvidence::empty(),
             );
         }
     };
+    if let Err(error) = validate_vector_validator_contracts(vector) {
+        return (
+            Err(format!("validator scenario contract invalid: {error}")),
+            VectorFaultEvidence::empty(),
+        );
+    }
     if vector.harness != "process_fixture" {
         return (
             Err(format!(
                 "vector {} harness is not process_fixture",
                 vector.vector_id
             )),
-            VectorFaultEvidence {
-                consumptions: Vec::new(),
-                scenario_coverage: Vec::new(),
-            },
+            VectorFaultEvidence::empty(),
         );
     }
-    let mut scenario_coverage = ScenarioCoverageRecorder::default();
-    let mut result = run_vector(vector, &mut controller, &mut scenario_coverage);
+    let mut validator_coverage = ValidatorScenarioEvidenceRecorder::default();
+    let mut supplemental_coverage = SupplementalScenarioEvidenceRecorder::default();
+    let mut result = run_vector(
+        vector,
+        &mut controller,
+        &mut validator_coverage,
+        &mut supplemental_coverage,
+    );
     if result.is_ok() {
-        if let Err(error) = consume_observed_scenario_coverage(&mut controller, &scenario_coverage)
-        {
-            result = Err(format!("fault scenario coverage invalid: {error}"));
-        } else if let Err(error) = controller.verify_complete() {
+        if let Err(error) = controller.verify_complete() {
             result = Err(format!("fault consumption incomplete: {error}"));
+        } else if let Err(error) =
+            validate_vector_fault_evidence(&controller, &validator_coverage, &supplemental_coverage)
+        {
+            result = Err(format!("fault evidence inconsistent: {error}"));
         }
     }
     (
         result,
         VectorFaultEvidence {
             consumptions: controller.consumptions().to_vec(),
-            scenario_coverage: scenario_coverage.entries().to_vec(),
+            validator_coverage: validator_coverage.entries().to_vec(),
+            supplemental_coverage: supplemental_coverage.entries().to_vec(),
         },
     )
 }
@@ -530,7 +813,8 @@ fn execute_vector(vector: &VectorDefinition) -> (Result<Observed, String>, Vecto
 fn run_vector(
     vector: &VectorDefinition,
     controller: &mut FaultController,
-    scenario_coverage: &mut ScenarioCoverageRecorder,
+    validator_coverage: &mut ValidatorScenarioEvidenceRecorder,
+    supplemental_coverage: &mut SupplementalScenarioEvidenceRecorder,
 ) -> Result<Observed, String> {
     let id = vector.vector_id.as_str();
     let layout = materialize_fixture()?;
@@ -546,7 +830,7 @@ fn run_vector(
             | "E2-WIRE-209"
             | "E2-WIRE-308"
     ) {
-        observe_declared_decode_fixture(&layout, id, controller, scenario_coverage)?;
+        observe_declared_decode_fixture(&layout, id, controller, supplemental_coverage)?;
         return observed_static(
             "send_uncertain",
             "EXECUTED",
@@ -566,7 +850,13 @@ fn run_vector(
             "exit_code fault did not produce exit code 1 observation",
         )?;
         assert_observation_metadata(&run, clean_completed_metadata(1, false), "exit_1")?;
-        controller.consume_injection("child.exit", "exit_code");
+        observe_and_consume_supplemental(
+            controller,
+            supplemental_coverage,
+            "child.exit",
+            "exit_code",
+            "natural child exit code 1 lifecycle observed",
+        )?;
         return observed(run.observation.outcome, 1, &["process:derived-exit-code"]);
     }
     match id {
@@ -630,7 +920,7 @@ fn run_vector(
                 injected.report.response.is_none(),
                 "response.decode return_invalid injection still decoded",
             )?;
-            controller.consume_injection("response.decode", "return_invalid");
+            controller.consume_runtime_injection("response.decode", "return_invalid")?;
             for case in [
                 "meta_unknown",
                 "meta_nonobject",
@@ -639,7 +929,7 @@ fn run_vector(
             ] {
                 assert_uncertain(&layout, id, case)?;
             }
-            scenario_coverage.observe(
+            supplemental_coverage.observe_additional(
                 "response.decode",
                 "return_invalid",
                 "fixture meta malformed suite",
@@ -669,9 +959,9 @@ fn run_vector(
                     .is_some_and(|events| events.stdin_write_corrupted),
                 "stdin.write corruption injection was not observed",
             )?;
-            controller.consume_injection("stdin.write", "corrupt_bytes");
+            controller.consume_runtime_injection("stdin.write", "corrupt_bytes")?;
             expect_next_fault(controller, "response.decode", "truncate")?;
-            observe_declared_decode_fixture(&layout, id, controller, scenario_coverage)?;
+            observe_declared_decode_fixture(&layout, id, controller, supplemental_coverage)?;
             for case in ["eof", "omit_lf", "extra_frame", "extra_blank"] {
                 assert_uncertain(&layout, id, case)?;
             }
@@ -683,7 +973,7 @@ fn run_vector(
             )
         }
         "E2-WIRE-007" => {
-            observe_declared_decode_fixture(&layout, id, controller, scenario_coverage)?;
+            observe_declared_decode_fixture(&layout, id, controller, supplemental_coverage)?;
             for case in [
                 "bom",
                 "malformed_json",
@@ -702,7 +992,7 @@ fn run_vector(
             )
         }
         "E2-WIRE-008" => {
-            observe_declared_decode_fixture(&layout, id, controller, scenario_coverage)?;
+            observe_declared_decode_fixture(&layout, id, controller, supplemental_coverage)?;
             for case in [
                 "float",
                 "unsafe_integer",
@@ -721,10 +1011,8 @@ fn run_vector(
             )
         }
         "E2-WIRE-009" => {
-            observe_declared_decode_fixture(&layout, id, controller, scenario_coverage)?;
-            consume_observed_scenario_coverage(controller, scenario_coverage)
-                .map_err(|err| format!("fault scenario coverage invalid: {err}"))?;
-            expect_next_fault(controller, "frame.encode", "exceed_stdout")?;
+            observe_declared_decode_fixture(&layout, id, controller, supplemental_coverage)?;
+            expect_next_fault(controller, "frame.encode", "exceed_request")?;
             let large = "x".repeat(1024 * 1024);
             let args = JsonObject::from([(
                 "input".to_owned(),
@@ -733,12 +1021,45 @@ fn run_vector(
                     JsonValue::String(large),
                 )])),
             )]);
+            let request =
+                InvokeRequest::new(&layout.descriptor, format!("v25:{id}:1"), args.clone())
+                    .map_err(|err| {
+                        format!("oversize request constructor unexpectedly failed: {err}")
+                    })?;
+            let encode_error = match request.encode() {
+                Ok(_) => return Err("oversize canonical request encoded successfully".to_owned()),
+                Err(err) => err.to_string(),
+            };
             ensure(
-                ProcessInvokeExecutor::new(layout.descriptor.clone(), format!("v25:{id}:1"), args)
-                    .is_err(),
-                "oversize request was not rejected pre-spawn",
+                encode_error.contains("invoke request exceeds 1 MiB wire cap"),
+                format!("encode refusal was not the exact request cap error: {encode_error}"),
             )?;
-            controller.consume_injection("frame.encode", "exceed_stdout");
+            ensure(
+                !encode_error.contains("stdout"),
+                format!("request cap refusal incorrectly names stdout: {encode_error}"),
+            )?;
+            let constructor_error = match ProcessInvokeExecutor::new(
+                layout.descriptor.clone(),
+                format!("v25:{id}:1"),
+                args,
+            ) {
+                Ok(_) => return Err("oversize request executor construction succeeded".to_owned()),
+                Err(err) => err.to_string(),
+            };
+            ensure(
+                constructor_error.contains("invoke request exceeds 1 MiB wire cap"),
+                format!(
+                    "constructor refusal was not the exact request cap error: {constructor_error}"
+                ),
+            )?;
+            observe_and_consume_validator(
+                controller,
+                validator_coverage,
+                "frame.encode",
+                "exceed_request",
+                "constructor/encode refused oversize invoke request at 1 MiB request cap",
+            )?;
+            expect_next_fault(controller, "stdout.read", "exceed_stdout")?;
             let overcap = run_case_with_config(&layout, id, "success", |executor| {
                 executor.inject_stdout_over_cap_for_conformance();
             })?;
@@ -752,7 +1073,7 @@ fn run_vector(
                         .is_some_and(|events| events.stdout_overcap_injected),
                 "stdout.read over-cap injection was not observed",
             )?;
-            controller.consume_injection("stdout.read", "exceed_stdout");
+            controller.consume_runtime_injection("stdout.read", "exceed_stdout")?;
             for case in ["exceed_object_keys", "exceed_total_keys"] {
                 assert_uncertain(&layout, id, case)?;
             }
@@ -764,46 +1085,74 @@ fn run_vector(
             )
         }
         "E2-WIRE-010" => {
+            expect_next_fault(controller, "descriptor.validate", "return_invalid")?;
+            let reserved_error = match ProcessDescriptorV1::new(
+                layout.descriptor.artifact_mode(),
+                layout.descriptor.approval_id(),
+                "agent.spawn",
+                layout.descriptor.argv0(),
+                layout.descriptor.artifact_path(),
+                layout.descriptor.cwd(),
+                layout.descriptor.env().clone(),
+                layout.descriptor.limits(),
+                layout.descriptor.args_schema().clone(),
+            ) {
+                Ok(_) => return Err("reserved tool accepted".to_owned()),
+                Err(err) => err.to_string(),
+            };
             ensure(
-                InvokeRequest::new(&layout.descriptor, "bad reservation", input_case("success"))
-                    .is_err(),
-                "invalid reservation accepted",
+                reserved_error.contains("tool must not be reserved key agent.spawn"),
+                format!("reserved tool refusal had wrong predicate: {reserved_error}"),
+            )?;
+            let regex_error = match ProcessDescriptorV1::new(
+                layout.descriptor.artifact_mode(),
+                layout.descriptor.approval_id(),
+                "BadTool",
+                layout.descriptor.argv0(),
+                layout.descriptor.artifact_path(),
+                layout.descriptor.cwd(),
+                layout.descriptor.env().clone(),
+                layout.descriptor.limits(),
+                layout.descriptor.args_schema().clone(),
+            ) {
+                Ok(_) => return Err("tool regex violation accepted".to_owned()),
+                Err(err) => err.to_string(),
+            };
+            ensure(
+                regex_error.contains("tool must start with lowercase ascii letter")
+                    || regex_error.contains("tool contains a character outside the profile regex"),
+                format!("regex-invalid tool refusal had wrong predicate: {regex_error}"),
+            )?;
+            observe_and_consume_validator(
+                controller,
+                validator_coverage,
+                "descriptor.validate",
+                "return_invalid",
+                "reserved and regex-invalid tools refused by descriptor validation",
+            )?;
+
+            let reservation_error = match InvokeRequest::new(
+                &layout.descriptor,
+                "bad reservation",
+                input_case("success"),
+            ) {
+                Ok(_) => return Err("invalid reservation accepted".to_owned()),
+                Err(err) => err.to_string(),
+            };
+            ensure(
+                reservation_error
+                    .contains("reservation contains a character outside the profile regex"),
+                format!("reservation refusal had wrong predicate: {reservation_error}"),
             )?;
             let mut extra_args = input_case("success");
             extra_args.insert("extra".to_owned(), JsonValue::Null);
+            let args_error = match InvokeRequest::new(&layout.descriptor, "v25:x:1", extra_args) {
+                Ok(_) => return Err("args extra key accepted".to_owned()),
+                Err(err) => err.to_string(),
+            };
             ensure(
-                InvokeRequest::new(&layout.descriptor, "v25:x:1", extra_args).is_err(),
-                "args extra key accepted",
-            )?;
-            ensure(
-                ProcessDescriptorV1::new(
-                    layout.descriptor.artifact_mode(),
-                    layout.descriptor.approval_id(),
-                    "agent.spawn",
-                    layout.descriptor.argv0(),
-                    layout.descriptor.artifact_path(),
-                    layout.descriptor.cwd(),
-                    layout.descriptor.env().clone(),
-                    layout.descriptor.limits(),
-                    layout.descriptor.args_schema().clone(),
-                )
-                .is_err(),
-                "reserved tool accepted",
-            )?;
-            ensure(
-                ProcessDescriptorV1::new(
-                    layout.descriptor.artifact_mode(),
-                    layout.descriptor.approval_id(),
-                    "BadTool",
-                    layout.descriptor.argv0(),
-                    layout.descriptor.artifact_path(),
-                    layout.descriptor.cwd(),
-                    layout.descriptor.env().clone(),
-                    layout.descriptor.limits(),
-                    layout.descriptor.args_schema().clone(),
-                )
-                .is_err(),
-                "tool regex violation accepted",
+                args_error.contains("args contains key not declared by descriptor"),
+                format!("args closure refusal had wrong predicate: {args_error}"),
             )?;
             let valid_wire = InvokeRequest::new(
                 &layout.descriptor,
@@ -824,20 +1173,24 @@ fn run_vector(
                         .is_err(),
                 "request tool mismatch accepted",
             )?;
-            scenario_coverage.observe(
-                "descriptor.validate",
-                "return_invalid",
-                "reservation tool and args closure validation",
-            )?;
-            scenario_coverage.observe(
-                "argv.build",
+
+            expect_next_fault(controller, "descriptor.binding", "tamper_argv")?;
+            assert_descriptor_binding_refusal(&layout, id, "argv0")?;
+            observe_and_consume_validator(
+                controller,
+                validator_coverage,
+                "descriptor.binding",
                 "tamper_argv",
-                "argv validation-only tamper suite",
+                "argv0 tamper refused by descriptor digest binding; no spawn; io0",
             )?;
-            scenario_coverage.observe(
-                "env.build",
+            expect_next_fault(controller, "descriptor.binding", "tamper_env")?;
+            assert_descriptor_binding_refusal(&layout, id, "env")?;
+            observe_and_consume_validator(
+                controller,
+                validator_coverage,
+                "descriptor.binding",
                 "tamper_env",
-                "env validation-only tamper suite",
+                "env tamper refused by descriptor digest binding; no spawn; io0",
             )?;
             observed_static(
                 "known_not_sent",
@@ -867,7 +1220,7 @@ fn run_vector(
                 "stderr.read corruption injection was not observed at the pipe boundary",
             )?;
             assert_observation_metadata(&run, clean_completed_metadata(0, false), "small stderr")?;
-            controller.consume_injection("stderr.read", "corrupt_bytes");
+            controller.consume_runtime_injection("stderr.read", "corrupt_bytes")?;
             observed(run.observation.outcome, 1, &["process:stderr-small"])
         }
         "E2-CLASS-002" => {
@@ -896,14 +1249,14 @@ fn run_vector(
                 clean_completed_metadata(0, true),
                 "truncated stderr success",
             )?;
-            controller.consume_injection("stderr.read", "exceed_stderr");
+            controller.consume_runtime_injection("stderr.read", "exceed_stderr")?;
             let error = run_case_params(&layout, id, "stderr_error", stderr_params(20_000))?;
             assert_common(&error, ExternalOutcome::RespondedError, 1)?;
             ensure(
                 error.report.classification.stderr_truncated,
                 "typed-error stderr truncation missing",
             )?;
-            scenario_coverage.observe(
+            supplemental_coverage.observe_additional(
                 "stderr.read",
                 "exceed_stderr",
                 "fixture typed-error stderr over cap",
@@ -930,7 +1283,7 @@ fn run_vector(
                     .is_some_and(|events| events.stdout_overcap_injected),
                 "stdout.read over-cap injection was not observed at the pipe boundary",
             )?;
-            controller.consume_injection("stdout.read", "exceed_stdout");
+            controller.consume_runtime_injection("stdout.read", "exceed_stdout")?;
             ensure(
                 run.report.cleanup == Some(CleanupObservation::VerifiedClean),
                 "stdout over-cap cleanup failed",
@@ -968,7 +1321,7 @@ fn run_vector(
                 ),
                 "deadline timeout",
             )?;
-            controller.consume_injection("deadline.wait", "timeout");
+            controller.consume_runtime_injection("deadline.wait", "timeout")?;
             expect_next_fault(controller, "child.exit", "exit_signal")?;
             let signal = run_case_with_config(&layout, id, "success", |executor| {
                 executor.inject_child_exit_signal_for_conformance();
@@ -994,7 +1347,7 @@ fn run_vector(
                 ),
                 "signal exit",
             )?;
-            controller.consume_injection("child.exit", "exit_signal");
+            controller.consume_runtime_injection("child.exit", "exit_signal")?;
             for case in ["exit_1", "exit_2"] {
                 assert_uncertain(&layout, id, case)?;
             }
@@ -1019,7 +1372,7 @@ fn run_vector(
                 run.report.detail.contains("spawn") || run.report.detail.contains("exec"),
                 "spawn failure detail missing proof context",
             )?;
-            controller.consume_injection("spawn.exec_error_pipe", "spawn_not_started");
+            controller.consume_runtime_injection("spawn.exec_error_pipe", "spawn_not_started")?;
             observed(run.observation.outcome, 0, &["process:spawn-not-started"])
         }
         "E2-CLASS-006" => {
@@ -1049,7 +1402,7 @@ fn run_vector(
                 run.report.detail.contains("artifact verification failed"),
                 "artifact corruption did not produce verification refusal",
             )?;
-            controller.consume_injection("artifact.verify", "corrupt_bytes");
+            controller.consume_runtime_injection("artifact.verify", "corrupt_bytes")?;
             observed(
                 run.observation.outcome,
                 0,
@@ -1075,7 +1428,7 @@ fn run_vector(
                     .is_some_and(|events| events.process_group_kill_fault_injected),
                 "process_group.kill mis-targeted injection did not observe survivor",
             )?;
-            controller.consume_injection("process_group.kill", "survive_process_group");
+            controller.consume_runtime_injection("process_group.kill", "survive_process_group")?;
             expect_next_fault(controller, "cleanup.verify", "cleanup_fail")?;
             ensure(
                 run.report.classification.residual_debt || run.report.classification.manual_debt,
@@ -1098,7 +1451,7 @@ fn run_vector(
                 ),
                 "cleanup debt",
             )?;
-            controller.consume_injection("cleanup.verify", "cleanup_fail");
+            controller.consume_runtime_injection("cleanup.verify", "cleanup_fail")?;
             thread::sleep(Duration::from_millis(1200));
             observed(
                 run.observation.outcome,
@@ -1117,7 +1470,7 @@ fn run_vector(
                 injected.report.response.is_none(),
                 "response.decode truncate injection still decoded",
             )?;
-            controller.consume_injection("response.decode", "truncate");
+            controller.consume_runtime_injection("response.decode", "truncate")?;
             expect_next_fault(controller, "child.reap", "fail_before")?;
             let reap_fault = run_case_with_config(&layout, id, "eof", |executor| {
                 executor.inject_child_reap_fail_before_for_conformance();
@@ -1127,7 +1480,7 @@ fn run_vector(
                     && reap_fault.report.detail.contains("child.reap fail_before"),
                 "child.reap fail_before injection effect missing",
             )?;
-            controller.consume_injection("child.reap", "fail_before");
+            controller.consume_runtime_injection("child.reap", "fail_before")?;
             let run = run_case(&layout, id, "eof")?;
             assert_common(&run, ExternalOutcome::SendUncertain, 1)?;
             ensure(
@@ -1163,16 +1516,40 @@ fn run_vector(
                 events.stdout_read,
                 "stdout.read hold_pipe_open effect missing",
             )?;
-            controller.consume_injection("stdout.read", "hold_pipe_open");
+            observe_and_consume_supplemental(
+                controller,
+                supplemental_coverage,
+                "stdout.read",
+                "hold_pipe_open",
+                "natural held-open stdout pipe reached runtime read lifecycle",
+            )?;
             ensure(events.deadline_wait, "deadline.wait timeout effect missing")?;
-            controller.consume_injection("deadline.wait", "timeout");
+            observe_and_consume_supplemental(
+                controller,
+                supplemental_coverage,
+                "deadline.wait",
+                "timeout",
+                "natural held-pipe descendant forced deadline timeout lifecycle",
+            )?;
             ensure(
                 events.process_group_kill,
                 "process_group.kill hold_pipe_open effect missing",
             )?;
-            controller.consume_injection("process_group.kill", "hold_pipe_open");
+            observe_and_consume_supplemental(
+                controller,
+                supplemental_coverage,
+                "process_group.kill",
+                "hold_pipe_open",
+                "natural process-group kill lifecycle removed pipe-holding descendant",
+            )?;
             ensure(events.child_reap, "child.reap timeout effect missing")?;
-            controller.consume_injection("child.reap", "timeout");
+            observe_and_consume_supplemental(
+                controller,
+                supplemental_coverage,
+                "child.reap",
+                "timeout",
+                "natural child reap timeout lifecycle completed after group kill",
+            )?;
             observed(run.observation.outcome, 1, &["process:pipe-eof-not-forged"])
         }
         "E2-CLASS-010" => {
@@ -1193,7 +1570,7 @@ fn run_vector(
                     .is_some_and(|events| events.deadline_wait),
                 "deadline.wait injection event missing",
             )?;
-            controller.consume_injection("deadline.wait", "timeout");
+            controller.consume_runtime_injection("deadline.wait", "timeout")?;
 
             expect_next_fault(controller, "response.classify", "timeout")?;
             let classified = run_case_with_config(&layout, id, "success", |executor| {
@@ -1213,7 +1590,7 @@ fn run_vector(
                     && classified.observation.external_io_count == 1,
                 "unknown caused retry or second external IO",
             )?;
-            controller.consume_injection("response.classify", "timeout");
+            controller.consume_runtime_injection("response.classify", "timeout")?;
             observed(
                 classified.observation.outcome,
                 1,
@@ -1242,7 +1619,7 @@ fn run_vector(
                 run.report.detail.contains("artifact verification failed"),
                 "artifact corruption did not produce verification refusal",
             )?;
-            controller.consume_injection("artifact.verify", "corrupt_bytes");
+            controller.consume_runtime_injection("artifact.verify", "corrupt_bytes")?;
             observed(
                 run.observation.outcome,
                 0,
@@ -1316,7 +1693,8 @@ fn run_vector(
                     run.report.detail
                 ),
             )?;
-            controller.consume_injection("runtime.verify", "replace_runtime_after_verify");
+            controller
+                .consume_runtime_injection("runtime.verify", "replace_runtime_after_verify")?;
             observed(
                 run.observation.outcome,
                 0,
@@ -1324,49 +1702,34 @@ fn run_vector(
             )
         }
         "E2-ART-003" => {
-            expect_next_fault(controller, "argv.build", "tamper_argv")?;
-            let argv_descriptor = tampered_descriptor(&layout, "argv0")?;
-            let argv_run = execute_custom_record(
-                &layout,
-                &format!("{id}-argv0"),
-                argv_descriptor,
-                layout.artifact_ref.clone(),
+            expect_next_fault(controller, "descriptor.binding", "tamper_argv")?;
+            assert_descriptor_binding_refusal(&layout, id, "argv0")?;
+            observe_and_consume_validator(
+                controller,
+                validator_coverage,
+                "descriptor.binding",
+                "tamper_argv",
+                "argv0 tamper refused by descriptor digest binding; no spawn; io0",
             )?;
-            assert_not_sent_run(&argv_run, "argv0")?;
-            ensure(
-                argv_run.report.detail.contains("descriptor digest"),
-                "argv tamper was not refused at descriptor binding validation",
+            expect_next_fault(controller, "descriptor.binding", "tamper_env")?;
+            assert_descriptor_binding_refusal(&layout, id, "env")?;
+            observe_and_consume_validator(
+                controller,
+                validator_coverage,
+                "descriptor.binding",
+                "tamper_env",
+                "env tamper refused by descriptor digest binding; no spawn; io0",
             )?;
-            controller.consume_injection("argv.build", "tamper_argv");
-            expect_next_fault(controller, "env.build", "tamper_env")?;
-            let env_descriptor = tampered_descriptor(&layout, "env")?;
-            let env_run = execute_custom_record(
-                &layout,
-                &format!("{id}-env"),
-                env_descriptor,
-                layout.artifact_ref.clone(),
-            )?;
-            assert_not_sent_run(&env_run, "env")?;
-            ensure(
-                env_run.report.detail.contains("descriptor digest"),
-                "env tamper was not refused at descriptor binding validation",
-            )?;
-            controller.consume_injection("env.build", "tamper_env");
-            for mutation in ["artifact_path", "cwd"] {
-                let descriptor = tampered_descriptor(&layout, mutation)?;
-                let run = execute_custom_record(
-                    &layout,
-                    &format!("{id}-{mutation}"),
-                    descriptor,
-                    layout.artifact_ref.clone(),
-                )?;
-                assert_not_sent_run(&run, mutation)?;
-            }
-            scenario_coverage.observe(
-                "spawn.before",
+            expect_next_fault(controller, "descriptor.binding", "tamper_cwd")?;
+            assert_descriptor_binding_refusal(&layout, id, "cwd")?;
+            observe_and_consume_validator(
+                controller,
+                validator_coverage,
+                "descriptor.binding",
                 "tamper_cwd",
-                "descriptor cwd tamper refused before spawn",
+                "cwd tamper refused by descriptor digest binding; no spawn; io0",
             )?;
+            assert_descriptor_binding_refusal(&layout, id, "artifact_path")?;
             observed_static(
                 "known_not_sent",
                 "PRE_SPAWN",
@@ -1415,7 +1778,8 @@ sys.exit(3)
                     == replacement_bytes,
                 "rename replacement did not land on artifact path",
             )?;
-            controller.consume_injection("spawn.before", "replace_artifact_after_verify");
+            controller
+                .consume_runtime_injection("spawn.before", "replace_artifact_after_verify")?;
             // responded_ok is evidence that closure executed the pre-replacement
             // verified bytes from the private execution fd; the expected value was
             // not relaxed to accept replacement bytes.
@@ -1426,44 +1790,58 @@ sys.exit(3)
             )
         }
         "E2-ART-005" => {
+            expect_next_fault(controller, "descriptor.validate", "return_invalid")?;
             for bad_argv in ["python3", "relative/python3", "/tmp/../python3"] {
+                let error = match ProcessDescriptorV1::new(
+                    layout.descriptor.artifact_mode(),
+                    layout.descriptor.approval_id(),
+                    layout.descriptor.tool(),
+                    bad_argv,
+                    layout.descriptor.artifact_path(),
+                    layout.descriptor.cwd(),
+                    layout.descriptor.env().clone(),
+                    layout.descriptor.limits(),
+                    layout.descriptor.args_schema().clone(),
+                ) {
+                    Ok(_) => return Err(format!("bad argv accepted: {bad_argv}")),
+                    Err(err) => err.to_string(),
+                };
+                let expected = if bad_argv == "/tmp/../python3" {
+                    "argv0 must not contain . or .. components"
+                } else {
+                    "argv0 must be an absolute POSIX path"
+                };
                 ensure(
-                    ProcessDescriptorV1::new(
-                        layout.descriptor.artifact_mode(),
-                        layout.descriptor.approval_id(),
-                        layout.descriptor.tool(),
-                        bad_argv,
-                        layout.descriptor.artifact_path(),
-                        layout.descriptor.cwd(),
-                        layout.descriptor.env().clone(),
-                        layout.descriptor.limits(),
-                        layout.descriptor.args_schema().clone(),
-                    )
-                    .is_err(),
-                    format!("bad argv accepted: {bad_argv}"),
+                    error.contains(expected),
+                    format!("argv refusal had wrong predicate for {bad_argv}: {error}"),
                 )?;
             }
             let mut env = layout.descriptor.env().clone();
             env.insert("BAD".to_owned(), "a\0b".to_owned());
+            let nul_error = match ProcessDescriptorV1::new(
+                layout.descriptor.artifact_mode(),
+                layout.descriptor.approval_id(),
+                layout.descriptor.tool(),
+                layout.descriptor.argv0(),
+                layout.descriptor.artifact_path(),
+                layout.descriptor.cwd(),
+                env,
+                layout.descriptor.limits(),
+                layout.descriptor.args_schema().clone(),
+            ) {
+                Ok(_) => return Err("NUL env value accepted".to_owned()),
+                Err(err) => err.to_string(),
+            };
             ensure(
-                ProcessDescriptorV1::new(
-                    layout.descriptor.artifact_mode(),
-                    layout.descriptor.approval_id(),
-                    layout.descriptor.tool(),
-                    layout.descriptor.argv0(),
-                    layout.descriptor.artifact_path(),
-                    layout.descriptor.cwd(),
-                    env,
-                    layout.descriptor.limits(),
-                    layout.descriptor.args_schema().clone(),
-                )
-                .is_err(),
-                "NUL env value accepted",
+                nul_error.contains("env value must not contain NUL"),
+                format!("NUL env refusal had wrong predicate: {nul_error}"),
             )?;
-            scenario_coverage.observe(
-                "argv.build",
+            observe_and_consume_validator(
+                controller,
+                validator_coverage,
+                "descriptor.validate",
                 "return_invalid",
-                "path and NUL argv validation negatives",
+                "relative/noncanonical argv and NUL env refused by descriptor constructor",
             )?;
             observed_static(
                 "known_not_sent",
@@ -1473,29 +1851,35 @@ sys.exit(3)
             )
         }
         "E2-ART-006" => {
+            expect_next_fault(controller, "descriptor.validate", "leak_forbidden_env")?;
             for key in ["PGUSER", "DEEPSEEK_API_KEY", "AUTH_TOKEN", "MY_SECRET"] {
                 let mut env = layout.descriptor.env().clone();
                 env.insert(key.to_owned(), "redacted-test".to_owned());
+                let error = match ProcessDescriptorV1::new(
+                    layout.descriptor.artifact_mode(),
+                    layout.descriptor.approval_id(),
+                    layout.descriptor.tool(),
+                    layout.descriptor.argv0(),
+                    layout.descriptor.artifact_path(),
+                    layout.descriptor.cwd(),
+                    env,
+                    layout.descriptor.limits(),
+                    layout.descriptor.args_schema().clone(),
+                ) {
+                    Ok(_) => return Err(format!("forbidden env accepted: {key}")),
+                    Err(err) => err.to_string(),
+                };
                 ensure(
-                    ProcessDescriptorV1::new(
-                        layout.descriptor.artifact_mode(),
-                        layout.descriptor.approval_id(),
-                        layout.descriptor.tool(),
-                        layout.descriptor.argv0(),
-                        layout.descriptor.artifact_path(),
-                        layout.descriptor.cwd(),
-                        env,
-                        layout.descriptor.limits(),
-                        layout.descriptor.args_schema().clone(),
-                    )
-                    .is_err(),
-                    format!("forbidden env accepted: {key}"),
+                    error.contains("env key is forbidden by the process profile"),
+                    format!("forbidden env refusal had wrong predicate for {key}: {error}"),
                 )?;
             }
-            scenario_coverage.observe(
-                "env.build",
+            observe_and_consume_validator(
+                controller,
+                validator_coverage,
+                "descriptor.validate",
                 "leak_forbidden_env",
-                "forbidden environment key validation negatives",
+                "forbidden env keys refused by descriptor validation before executor/child",
             )?;
             observed_static(
                 "known_not_sent",
@@ -1597,7 +1981,7 @@ sys.exit(3)
                 _ => false,
             };
             ensure(clean, "extra non-CLOEXEC fd survived exec")?;
-            controller.consume_injection("spawn.before", "pass_extra_fd");
+            controller.consume_runtime_injection("spawn.before", "pass_extra_fd")?;
             observed(run.observation.outcome, 1, &["artifact:extra-fd-closed"])
         }
         "E2-ART-008" => {
@@ -1625,10 +2009,17 @@ sys.exit(3)
             let run = execute_custom_record(&layout, id, descriptor, artifact_ref)?;
             assert_not_sent_run(&run, "executable unsupported")?;
             ensure(
-                run.report.detail.contains("executable mode unsupported"),
+                run.report.detail
+                    == "executable mode unsupported: verified-fd replacement-window closure is not implemented",
                 "executable mode did not fail closed with explicit unsupported detail",
             )?;
-            controller.consume_injection("artifact.resolve", "return_invalid");
+            observe_and_consume_validator(
+                controller,
+                validator_coverage,
+                "artifact.resolve",
+                "return_invalid",
+                "explicit executable-mode unsupported refusal before verify/spawn; io0",
+            )?;
             observed(
                 run.observation.outcome,
                 0,
@@ -1645,31 +2036,74 @@ sys.exit(3)
                 reparsed.descriptor_digest() == descriptor.descriptor_digest(),
                 "canonical reparse digest unstable",
             )?;
+
+            let unsafe_integer = br#"{"timeout_ms":9007199254740992}"#;
+            assert_descriptor_strict_parse_refusal(unsafe_integer, "unsafe integer")?;
+            let lone_surrogate = br#"{"profile":"\ud800"}"#;
+            assert_descriptor_strict_parse_refusal(lone_surrogate, "lone surrogate")?;
+            let duplicate =
+                br#"{"profile":"v25-process-invoke-v1","profile":"v25-process-invoke-v1"}"#;
+            assert_descriptor_strict_parse_refusal(duplicate, "duplicate descriptor key")?;
+            let float_json = canonical
+                .iter()
+                .map(|byte| *byte as char)
+                .collect::<String>()
+                .replace("\"timeout_ms\":350", "\"timeout_ms\":350.0");
+            assert_descriptor_strict_parse_refusal(float_json.as_bytes(), "float timeout")?;
+            observe_and_consume_validator(
+                controller,
+                validator_coverage,
+                "descriptor.load",
+                "corrupt_bytes",
+                "strict-invalid descriptor bytes refused; canonical reparse digest stable",
+            )?;
+
+            expect_next_fault(controller, "descriptor.validate", "return_invalid")?;
             let descriptor_value = reparsed.canonical_value();
             let mut missing_profile = descriptor_value.clone();
             if let JsonValue::Object(object) = &mut missing_profile {
                 object.remove("profile");
             }
+            let missing_error = match ProcessDescriptorV1::from_json_value(&missing_profile) {
+                Ok(_) => return Err("missing profile accepted".to_owned()),
+                Err(err) => err.to_string(),
+            };
             ensure(
-                ProcessDescriptorV1::from_json_value(&missing_profile).is_err(),
-                "missing profile accepted",
+                missing_error.contains("object key closure mismatch"),
+                format!("missing profile refusal had wrong predicate: {missing_error}"),
             )?;
             let mut wrong_profile = descriptor_value.clone();
             if let JsonValue::Object(object) = &mut wrong_profile {
                 object.insert("profile".to_owned(), string("wrong"));
             }
+            let wrong_error = match ProcessDescriptorV1::from_json_value(&wrong_profile) {
+                Ok(_) => return Err("wrong profile accepted".to_owned()),
+                Err(err) => err.to_string(),
+            };
             ensure(
-                ProcessDescriptorV1::from_json_value(&wrong_profile).is_err(),
-                "wrong profile accepted",
+                wrong_error.contains("profile has wrong constant value"),
+                format!("wrong profile refusal had wrong predicate: {wrong_error}"),
             )?;
             let mut extra_key = descriptor_value.clone();
             if let JsonValue::Object(object) = &mut extra_key {
                 object.insert("extra".to_owned(), JsonValue::Null);
             }
+            let extra_error = match ProcessDescriptorV1::from_json_value(&extra_key) {
+                Ok(_) => return Err("extra descriptor key accepted".to_owned()),
+                Err(err) => err.to_string(),
+            };
             ensure(
-                ProcessDescriptorV1::from_json_value(&extra_key).is_err(),
-                "extra descriptor key accepted",
+                extra_error.contains("object key closure mismatch"),
+                format!("extra key refusal had wrong predicate: {extra_error}"),
             )?;
+            observe_and_consume_validator(
+                controller,
+                validator_coverage,
+                "descriptor.validate",
+                "return_invalid",
+                "missing/wrong/extra profile shape refused by semantic validation",
+            )?;
+
             let mut timeout_changed = reparsed.canonical_value();
             if let JsonValue::Object(object) = &mut timeout_changed {
                 let limits = object
@@ -1712,34 +2146,6 @@ sys.exit(3)
                 args_descriptor.descriptor_digest() != descriptor.descriptor_digest(),
                 "args_schema mutation did not change digest",
             )?;
-            let unsafe_integer = br#"{"timeout_ms":9007199254740992}"#;
-            ensure(
-                ProcessDescriptorV1::from_json_bytes(unsafe_integer).is_err(),
-                "unsafe integer accepted",
-            )?;
-            let lone_surrogate = br#"{"profile":"\ud800"}"#;
-            ensure(
-                ProcessDescriptorV1::from_json_bytes(lone_surrogate).is_err(),
-                "lone surrogate accepted",
-            )?;
-            let duplicate =
-                br#"{"profile":"v25-process-invoke-v1","profile":"v25-process-invoke-v1"}"#;
-            ensure(
-                ProcessDescriptorV1::from_json_bytes(duplicate).is_err(),
-                "duplicate descriptor key accepted",
-            )?;
-            let float_json = canonical
-                .iter()
-                .map(|byte| *byte as char)
-                .collect::<String>()
-                .replace("\"timeout_ms\":350", "\"timeout_ms\":350.0");
-            ensure(
-                ProcessDescriptorV1::from_json_bytes(float_json.as_bytes()).is_err(),
-                "float timeout accepted",
-            )?;
-            controller.consume_injection("descriptor.load", "corrupt_bytes");
-            expect_next_fault(controller, "descriptor.validate", "return_invalid")?;
-            controller.consume_injection("descriptor.validate", "return_invalid");
             observed_static(
                 "known_not_sent",
                 "PRE_SPAWN",
@@ -1835,138 +2241,513 @@ fn build_e2_manifest(
     ])
 }
 
+fn validator_contract_json(contract: &ValidatorScenarioContract) -> JsonValue {
+    object(vec![
+        ("action", string(contract.action)),
+        ("at", string(contract.at)),
+        ("predicate", string(contract.predicate)),
+        ("stage_boundary", string(contract.stage_boundary)),
+        ("vector_id", string(contract.vector_id)),
+    ])
+}
+
+fn retired_stage_aliases_json() -> JsonValue {
+    JsonValue::Array(
+        RETIRED_E2_STAGE_ALIASES
+            .iter()
+            .map(|alias| {
+                object(vec![
+                    ("reason", string(alias.reason)),
+                    (
+                        "replacements",
+                        JsonValue::Array(
+                            alias
+                                .replacements
+                                .iter()
+                                .map(|replacement| {
+                                    object(vec![
+                                        ("action", string(replacement.action)),
+                                        ("boundary", string(replacement.boundary)),
+                                        (
+                                            "replacement_action",
+                                            string(replacement.replacement_action),
+                                        ),
+                                        ("replacement_at", string(replacement.replacement_at)),
+                                    ])
+                                })
+                                .collect(),
+                        ),
+                    ),
+                    ("stage", string(alias.stage)),
+                ])
+            })
+            .collect(),
+    )
+}
+
+fn forbidden_legacy_pairs_json() -> JsonValue {
+    JsonValue::Array(
+        FORBIDDEN_LEGACY_PAIRS
+            .iter()
+            .map(|pair| {
+                object(vec![
+                    ("action", string(pair.action)),
+                    ("at", string(pair.at)),
+                    ("reason", string(pair.reason)),
+                    ("replacement_action", string(pair.replacement_action)),
+                    ("replacement_at", string(pair.replacement_at)),
+                ])
+            })
+            .collect(),
+    )
+}
+
+fn retired_or_forbidden_pair(at: &str, action: &str) -> bool {
+    RETIRED_E2_STAGE_ALIASES
+        .iter()
+        .any(|alias| alias.stage == at)
+        || FORBIDDEN_LEGACY_PAIRS
+            .iter()
+            .any(|pair| pair.at == at && pair.action == action)
+}
+
 fn fault_report(
+    vectors: &[VectorDefinition],
     consumptions: &[(String, Vec<FaultConsumption>)],
-    scenario_coverage: &[(String, ScenarioCoverage)],
+    validator_evidence: &[(String, ValidatorScenarioEvidence)],
+    supplemental_evidence: &[(String, SupplementalScenarioEvidence)],
 ) -> (JsonValue, bool) {
-    let mut rows = Vec::new();
     let mut complete = true;
-    for point in CLOSED_E2_INJECTION_POINTS {
-        let required_injection = REQUIRED_E2_INJECTION_POINTS.contains(point);
-        let mut injection_vector_ids = Vec::new();
-        let mut injection_consumptions = Vec::new();
-        for (vector_id, entries) in consumptions {
-            for entry in entries {
-                if entry.at == *point && entry.kind == ConsumptionKind::Injection {
-                    if !injection_vector_ids.contains(vector_id) {
-                        injection_vector_ids.push(vector_id.clone());
-                    }
-                    injection_consumptions.push(object(vec![
+    let mut runtime_flat_entries: Vec<(String, String, String, JsonValue)> = Vec::new();
+    let mut validator_flat_entries: Vec<(String, String, String, JsonValue)> = Vec::new();
+    let mut consuming_keys = BTreeSet::new();
+    let mut controller_consumption_rows = 0u64;
+
+    for (vector_id, entries) in consumptions {
+        for entry in entries {
+            controller_consumption_rows += 1;
+            if !consuming_keys.insert((vector_id.clone(), entry.at.clone(), entry.action.clone())) {
+                complete = false;
+            }
+            if retired_or_forbidden_pair(&entry.at, &entry.action) {
+                complete = false;
+            }
+            match entry.kind {
+                ConsumptionKind::RuntimeInjection => {
+                    let row = object(vec![
                         ("action", string(&entry.action)),
                         ("at", string(&entry.at)),
+                        ("consumes_declaration", JsonValue::Bool(true)),
                         ("kind", string(entry.kind.as_str())),
                         ("sequence", integer(entry.sequence)),
                         ("vector_id", string(vector_id)),
-                    ]));
+                    ]);
+                    runtime_flat_entries.push((
+                        vector_id.clone(),
+                        entry.at.clone(),
+                        entry.action.clone(),
+                        row,
+                    ));
                 }
-            }
-        }
-
-        let mut scenario_vector_ids = Vec::new();
-        let mut scenario_entries = Vec::new();
-        for (vector_id, entries) in consumptions {
-            for entry in entries {
-                if entry.at == *point && entry.kind == ConsumptionKind::ScenarioCoverage {
-                    if !scenario_vector_ids.contains(vector_id) {
-                        scenario_vector_ids.push(vector_id.clone());
+                ConsumptionKind::ValidatorScenario => {
+                    let contract = validator_contract(vector_id, &entry.at, &entry.action);
+                    if contract.is_none() {
+                        complete = false;
                     }
-                    let evidence = scenario_coverage
+                    let evidence = validator_evidence
                         .iter()
                         .find(|(evidence_vector, evidence)| {
                             evidence_vector == vector_id
                                 && evidence.at == entry.at
                                 && evidence.action == entry.action
                         });
-                    let mut fields = vec![
+                    if evidence.is_none() {
+                        complete = false;
+                    }
+                    let row = object(vec![
                         ("action", string(&entry.action)),
                         ("at", string(&entry.at)),
+                        ("consumes_declaration", JsonValue::Bool(true)),
+                        (
+                            "evidence",
+                            string(
+                                evidence
+                                    .map(|(_, evidence)| evidence.evidence.as_str())
+                                    .unwrap_or(""),
+                            ),
+                        ),
                         ("kind", string(entry.kind.as_str())),
+                        (
+                            "predicate",
+                            string(contract.map(|contract| contract.predicate).unwrap_or("")),
+                        ),
                         ("sequence", integer(entry.sequence)),
+                        (
+                            "stage_boundary",
+                            string(
+                                contract
+                                    .map(|contract| contract.stage_boundary)
+                                    .unwrap_or(""),
+                            ),
+                        ),
                         ("vector_id", string(vector_id)),
-                    ];
-                    if let Some((_, evidence)) = evidence {
-                        fields.push(("evidence", string(&evidence.evidence)));
+                    ]);
+                    validator_flat_entries.push((
+                        vector_id.clone(),
+                        entry.at.clone(),
+                        entry.action.clone(),
+                        row,
+                    ));
+                }
+                ConsumptionKind::SupplementalScenario => {
+                    if !supplemental_evidence
+                        .iter()
+                        .any(|(evidence_vector, evidence)| {
+                            evidence_vector == vector_id
+                                && evidence.consumes_declaration
+                                && evidence.at == entry.at
+                                && evidence.action == entry.action
+                        })
+                    {
+                        complete = false;
                     }
-                    scenario_entries.push(object(fields));
                 }
             }
         }
-        for (vector_id, entry) in scenario_coverage {
-            let already_consumed = consumptions.iter().any(|(consumption_vector, entries)| {
-                consumption_vector == vector_id
-                    && entries.iter().any(|consumption| {
-                        consumption.kind == ConsumptionKind::ScenarioCoverage
-                            && consumption.at == entry.at
-                            && consumption.action == entry.action
-                    })
-            });
-            if entry.at == *point && !already_consumed {
-                if !scenario_vector_ids.contains(vector_id) {
-                    scenario_vector_ids.push(vector_id.clone());
-                }
-                scenario_entries.push(object(vec![
-                    ("action", string(&entry.action)),
-                    ("at", string(&entry.at)),
-                    ("evidence", string(&entry.evidence)),
-                    ("vector_id", string(vector_id)),
-                ]));
-            }
-        }
+    }
 
-        let status = if !injection_consumptions.is_empty() {
-            "injection_covered"
-        } else if !scenario_entries.is_empty() {
-            if required_injection {
+    for (vector_id, entry) in validator_evidence {
+        if retired_or_forbidden_pair(&entry.at, &entry.action) {
+            complete = false;
+        }
+        if !consumptions.iter().any(|(consumption_vector, entries)| {
+            consumption_vector == vector_id
+                && entries.iter().any(|consumption| {
+                    consumption.kind == ConsumptionKind::ValidatorScenario
+                        && consumption.at == entry.at
+                        && consumption.action == entry.action
+                })
+        }) {
+            complete = false;
+        }
+    }
+    for (_, entry) in supplemental_evidence {
+        if retired_or_forbidden_pair(&entry.at, &entry.action) {
+            complete = false;
+        }
+    }
+
+    let mut supplemental_flat_entries: Vec<(String, String, String, bool, JsonValue)> = Vec::new();
+    for (vector_id, entry) in supplemental_evidence {
+        let sequence = if entry.consumes_declaration {
+            let sequence = consumptions
+                .iter()
+                .find_map(|(consumption_vector, entries)| {
+                    if consumption_vector != vector_id {
+                        return None;
+                    }
+                    entries
+                        .iter()
+                        .find(|consumption| {
+                            consumption.kind == ConsumptionKind::SupplementalScenario
+                                && consumption.at == entry.at
+                                && consumption.action == entry.action
+                        })
+                        .map(|consumption| consumption.sequence)
+                });
+            if sequence.is_none() {
                 complete = false;
             }
-            "scenario_coverage"
+            sequence
         } else {
-            if required_injection {
-                complete = false;
-            }
-            "uncovered"
+            None
         };
-        let disposition = if !injection_consumptions.is_empty() {
-            "runtime_instrumented_or_harness_driven"
-        } else if status == "scenario_coverage" {
-            "scenario_only_but_still_required"
-        } else {
-            "uncovered"
-        };
-        rows.push(object(vec![
-            ("disposition", string(disposition)),
+        let mut fields = vec![
+            ("action", string(&entry.action)),
+            ("at", string(&entry.at)),
             (
-                "injection_consumptions",
-                JsonValue::Array(injection_consumptions),
+                "consumes_declaration",
+                JsonValue::Bool(entry.consumes_declaration),
             ),
-            ("injection_point", string(point)),
-            ("injection_vector_ids", json_strings(&injection_vector_ids)),
-            ("required_injection", JsonValue::Bool(required_injection)),
-            ("scenario_coverage", JsonValue::Array(scenario_entries)),
-            ("scenario_vector_ids", json_strings(&scenario_vector_ids)),
+            ("evidence", string(&entry.evidence)),
+            ("kind", string("supplemental_scenario")),
+            ("required", JsonValue::Bool(false)),
+            ("vector_id", string(vector_id)),
+        ];
+        if let Some(sequence) = sequence {
+            fields.push(("sequence", integer(sequence)));
+        }
+        supplemental_flat_entries.push((
+            vector_id.clone(),
+            entry.at.clone(),
+            entry.action.clone(),
+            entry.consumes_declaration,
+            object(fields),
+        ));
+    }
+
+    let mut declaration_keys = BTreeSet::new();
+    let mut declaration_count = 0u64;
+    for vector in vectors {
+        for fault in &vector.faults {
+            let Some((at, action)) = declared_fault_pair(fault) else {
+                complete = false;
+                continue;
+            };
+            declaration_count += 1;
+            declaration_keys.insert((vector.vector_id.clone(), at.to_owned(), action.to_owned()));
+            if retired_or_forbidden_pair(at, action) {
+                complete = false;
+            }
+        }
+    }
+    if consuming_keys != declaration_keys {
+        complete = false;
+    }
+
+    let mut runtime_required_rows = Vec::new();
+    let mut runtime_required_covered = 0u64;
+    for point in REQUIRED_RUNTIME_INJECTION_POINTS {
+        let projected = runtime_flat_entries
+            .iter()
+            .filter(|entry| entry.1 == *point)
+            .map(|entry| entry.3.clone())
+            .collect::<Vec<_>>();
+        let mut vector_ids = Vec::new();
+        for entry in runtime_flat_entries
+            .iter()
+            .filter(|entry| entry.1 == *point)
+        {
+            if !vector_ids.contains(&entry.0) {
+                vector_ids.push(entry.0.clone());
+            }
+        }
+        let status = if projected.is_empty() {
+            complete = false;
+            "uncovered"
+        } else {
+            runtime_required_covered += 1;
+            "runtime_injection_covered"
+        };
+        runtime_required_rows.push(object(vec![
+            ("consumptions", JsonValue::Array(projected)),
+            ("point", string(point)),
+            ("required", JsonValue::Bool(true)),
             ("status", string(status)),
+            ("vector_ids", json_strings(&vector_ids)),
         ]));
     }
 
+    let mut validator_required_rows = Vec::new();
+    let mut validator_required_covered = 0u64;
+    for point in REQUIRED_VALIDATOR_SCENARIO_POINTS {
+        let projected = validator_flat_entries
+            .iter()
+            .filter(|entry| entry.1 == *point)
+            .map(|entry| entry.3.clone())
+            .collect::<Vec<_>>();
+        let mut vector_ids = Vec::new();
+        for entry in validator_flat_entries
+            .iter()
+            .filter(|entry| entry.1 == *point)
+        {
+            if !vector_ids.contains(&entry.0) {
+                vector_ids.push(entry.0.clone());
+            }
+        }
+        let contract_refs = VALIDATOR_SCENARIO_CONTRACTS
+            .iter()
+            .filter(|contract| contract.at == *point)
+            .map(|contract| {
+                object(vec![
+                    ("action", string(contract.action)),
+                    ("at", string(contract.at)),
+                    ("vector_id", string(contract.vector_id)),
+                ])
+            })
+            .collect::<Vec<_>>();
+        let status = if projected.is_empty() {
+            complete = false;
+            "uncovered"
+        } else {
+            validator_required_covered += 1;
+            "validator_scenario_covered"
+        };
+        validator_required_rows.push(object(vec![
+            ("contract_refs", JsonValue::Array(contract_refs)),
+            ("coverage", JsonValue::Array(projected)),
+            ("point", string(point)),
+            ("required", JsonValue::Bool(true)),
+            ("status", string(status)),
+            ("vector_ids", json_strings(&vector_ids)),
+        ]));
+    }
+
+    let binding_actions = validator_flat_entries
+        .iter()
+        .filter(|entry| entry.1 == "descriptor.binding")
+        .map(|entry| entry.2.as_str())
+        .collect::<BTreeSet<_>>();
+    for action in ["tamper_argv", "tamper_env", "tamper_cwd"] {
+        if !binding_actions.contains(action) {
+            complete = false;
+        }
+    }
+
+    let vector_count = vectors.len() as u64;
+    let consumed_declaration_count = consuming_keys.len() as u64;
+    let runtime_consumption_rows = runtime_flat_entries.len() as u64;
+    let validator_scenario_rows = validator_flat_entries.len() as u64;
+    let supplemental_rows = supplemental_flat_entries.len() as u64;
+    let supplemental_consuming_rows = supplemental_flat_entries
+        .iter()
+        .filter(|entry| entry.3)
+        .count() as u64;
+    let supplemental_non_consuming_rows = supplemental_rows - supplemental_consuming_rows;
+    let consuming_rows_total =
+        runtime_consumption_rows + validator_scenario_rows + supplemental_consuming_rows;
+    let flat_rows_total = runtime_consumption_rows + validator_scenario_rows + supplemental_rows;
+    if vector_count != 39
+        || declaration_count != 50
+        || consumed_declaration_count != 50
+        || controller_consumption_rows != 50
+        || runtime_consumption_rows != 20
+        || validator_scenario_rows != 12
+        || supplemental_rows != 20
+        || supplemental_consuming_rows != 18
+        || supplemental_non_consuming_rows != 2
+        || consuming_rows_total != 50
+        || flat_rows_total != 52
+        || runtime_required_covered != 14
+        || validator_required_covered != 5
+    {
+        complete = false;
+    }
+
     let verdict = if complete { "complete" } else { "incomplete" };
-    (
-        object(vec![
-            ("consumption_mode", string("observed_runtime_effect_only")),
-            (
-                "declaration_use",
-                string("install_and_validation_only; declarations never imply coverage"),
+    let report = object(vec![
+        (
+            "consumption_mode",
+            string(
+                "runtime_injection_exact_effect; validator_scenario_input_driven; supplemental_scenario_non_required; declarations_never_imply_coverage",
             ),
-            ("milestone", string("E2")),
-            (
-                "required_injection_points",
-                json_strs(REQUIRED_E2_INJECTION_POINTS),
+        ),
+        (
+            "declaration_use",
+            string("install_and_validation_only; declarations never imply coverage"),
+        ),
+        ("forbidden_legacy_pairs", forbidden_legacy_pairs_json()),
+        ("milestone", string("E2")),
+        (
+            "required_runtime_injection_points",
+            json_strs(REQUIRED_RUNTIME_INJECTION_POINTS),
+        ),
+        (
+            "required_validator_scenario_points",
+            json_strs(REQUIRED_VALIDATOR_SCENARIO_POINTS),
+        ),
+        ("retired_stage_aliases", retired_stage_aliases_json()),
+        (
+            "retired_stage_alias_notes",
+            JsonValue::Array(vec![string(
+                "spawn.before/tamper_cwd migrated to descriptor.binding/tamper_cwd; spawn.before remains an accepted runtime injection point",
+            )]),
+        ),
+        (
+            "runtime_injection_consumptions",
+            JsonValue::Array(
+                runtime_flat_entries
+                    .iter()
+                    .map(|entry| entry.3.clone())
+                    .collect(),
             ),
-            ("rows", JsonValue::Array(rows)),
-            ("schema_version", string("v25-process-fault-report-v2")),
-            ("verdict", string(verdict)),
-        ]),
-        complete,
-    )
+        ),
+        (
+            "runtime_injection_rows",
+            JsonValue::Array(runtime_required_rows),
+        ),
+        ("schema_version", string("v25-process-fault-report-v4")),
+        (
+            "supplemental_scenario_coverage",
+            JsonValue::Array(
+                supplemental_flat_entries
+                    .iter()
+                    .map(|entry| entry.4.clone())
+                    .collect(),
+            ),
+        ),
+        (
+            "totals",
+            object(vec![
+                (
+                    "consumed_declaration_count",
+                    integer(consumed_declaration_count),
+                ),
+                ("consuming_rows_total", integer(consuming_rows_total)),
+                (
+                    "controller_consumption_rows",
+                    integer(controller_consumption_rows),
+                ),
+                ("declaration_count", integer(declaration_count)),
+                ("flat_rows_total", integer(flat_rows_total)),
+                (
+                    "runtime_injection_consumption_rows",
+                    integer(runtime_consumption_rows),
+                ),
+                (
+                    "runtime_required_covered",
+                    integer(runtime_required_covered),
+                ),
+                (
+                    "runtime_required_total",
+                    integer(REQUIRED_RUNTIME_INJECTION_POINTS.len() as u64),
+                ),
+                (
+                    "supplemental_consuming_rows",
+                    integer(supplemental_consuming_rows),
+                ),
+                (
+                    "supplemental_non_consuming_rows",
+                    integer(supplemental_non_consuming_rows),
+                ),
+                ("supplemental_scenario_rows", integer(supplemental_rows)),
+                (
+                    "validator_required_covered",
+                    integer(validator_required_covered),
+                ),
+                (
+                    "validator_required_total",
+                    integer(REQUIRED_VALIDATOR_SCENARIO_POINTS.len() as u64),
+                ),
+                ("validator_scenario_rows", integer(validator_scenario_rows)),
+                ("vector_count", integer(vector_count)),
+            ]),
+        ),
+        (
+            "validator_scenario_contracts",
+            JsonValue::Array(
+                VALIDATOR_SCENARIO_CONTRACTS
+                    .iter()
+                    .map(validator_contract_json)
+                    .collect(),
+            ),
+        ),
+        (
+            "validator_scenario_coverage",
+            JsonValue::Array(
+                validator_flat_entries
+                    .iter()
+                    .map(|entry| entry.3.clone())
+                    .collect(),
+            ),
+        ),
+        (
+            "validator_scenario_rows",
+            JsonValue::Array(validator_required_rows),
+        ),
+        ("verdict", string(verdict)),
+    ]);
+    (report, complete)
 }
 
 fn run() -> Result<bool, String> {
@@ -1988,14 +2769,21 @@ fn run() -> Result<bool, String> {
     let mut pass = 0u64;
     let mut fail = 0u64;
     let mut all_consumptions = Vec::new();
-    let mut all_scenario_coverage = Vec::new();
+    let mut all_validator_coverage = Vec::new();
+    let mut all_supplemental_coverage = Vec::new();
     for vector in &vectors {
         let start = Instant::now();
         let (outcome, fault_evidence) = execute_vector(vector);
         all_consumptions.push((vector.vector_id.clone(), fault_evidence.consumptions));
-        all_scenario_coverage.extend(
+        all_validator_coverage.extend(
             fault_evidence
-                .scenario_coverage
+                .validator_coverage
+                .into_iter()
+                .map(|entry| (vector.vector_id.clone(), entry)),
+        );
+        all_supplemental_coverage.extend(
+            fault_evidence
+                .supplemental_coverage
                 .into_iter()
                 .map(|entry| (vector.vector_id.clone(), entry)),
         );
@@ -2170,8 +2958,12 @@ fn run() -> Result<bool, String> {
         ]));
     }
     let missing = rows.len() as u64 - covered;
-    let (fault_report_value, fault_complete) =
-        fault_report(&all_consumptions, &all_scenario_coverage);
+    let (fault_report_value, fault_complete) = fault_report(
+        &vectors,
+        &all_consumptions,
+        &all_validator_coverage,
+        &all_supplemental_coverage,
+    );
     write_canonical_artifact(&args.fault_report_out, &fault_report_value)
         .map_err(|err| err.to_string())?;
     let coverage_verdict = if missing == 0 && fail == 0 && fault_complete {

@@ -1,8 +1,8 @@
 # v25-owner
 
-状态：E3 Rust reference owner 在 M1–M4 repair 后通过本目录内的离线 conformance gate。当前证据 run 为 `E3-20261207T122421Z-local`：receipt `verdict="pass_green"`，27/27 vectors `pass`；coverage `verdict="complete"`，16/16 rows covered、0 missing；fault-injection report schema `v25-owner-fault-report-v2`、`verdict="complete"`，24/24 required injection points covered，两个 fsync points 的 consumption evidence 指向 fake-store stage trace。本状态只覆盖 reference owner/core port contract，不是 PostgreSQL-backed owner 或生产批准。
+状态：E3 Rust reference owner 在 M1–M4 repair 后通过本目录内的离线 conformance gate。当前证据 run 为 committed run `E3-20261207T131151Z-local`：receipt `verdict="pass_green"`，27/27 vectors `pass`；coverage `verdict="complete"`，16/16 rows covered、0 missing；fault-injection report schema `v25-owner-fault-report-v2`、`verdict="complete"`，24/24 required injection points covered，两个 fsync points 的 consumption evidence 指向 fake-store stage trace。本状态只覆盖 reference owner/core port contract，不是 PostgreSQL-backed owner 或生产批准。
 
-权威设计：`docs/designs/v25-external-execution-core-design-2026-12-06.md`。权威实施计划：`docs/plans/v25-external-execution-core-implementation-plan-2026-12-07.md` §8。当前接受证据：`docs/reviews/v25-m1-m4-repair-evidence-2026-12-08.md`。旧 review/evidence `docs/reviews/v25-e3-reference-owner-review-2026-12-07.md` 已标记 superseded，仅保留为 pre-M1–M4-repair 历史基线。
+权威设计：`docs/designs/v25-external-execution-core-design-2026-12-06.md`。权威实施计划：`docs/plans/v25-external-execution-core-implementation-plan-2026-12-07.md` §8；B3 conditional-rerun 判定以 `docs/plans/v25-b3-validator-scenario-addendum-2026-12-08.md` §9.2 为权威 addendum。当前接受证据：`docs/reviews/v25-m1-m4-repair-evidence-2026-12-08.md`。旧 review/evidence `docs/reviews/v25-e3-reference-owner-review-2026-12-07.md` 已标记 superseded，仅保留为 pre-M1–M4-repair 历史基线。
 
 ## 范围与硬边界
 
@@ -70,9 +70,23 @@ runner 写出的 artifacts 在 Unix 上强制 `0600`，并扫描常见 secret/pr
 |---|---:|---|---|
 | `vectors/e3_vectors.json` | 14107 | `9fede93ab72651b332995b6fe4642973516c4d02ccb5fefd7f25a94093998413` | `0600` |
 | `conformance/e3_manifest.json` | 14776 | `08d8658b2b8956af26cfba5714b574f818af9011a17bb010f58640b26e2a876f` | `0600` |
-| `conformance/e3_receipt.json` | 5534 | `2d005ffa2b9eeae0d44c6845010af0e498b01dd35b649fbbcb8aba0169d4c742` | `0600` |
-| `conformance/e3_coverage.json` | 6712 | `4ded3595bd9a4993fec0057a9ec2a49384103ac28c8ad7e41c52246b38d4580a` | `0600` |
+| `conformance/e3_receipt.json` | 5536 | `b72c3f0759061f79487c43bf2d5369eadced42b2a518f02f1de620e390e4ba00` | `0600` |
+| `conformance/e3_coverage.json` | 6712 | `7c4ba0ee216edc75f5981e7b4e07f1a3da4463a9e5095616c8dcfe2a07b665e5` | `0600` |
 | `conformance/e3_fault_injection_report.json` | 6964 | `d8e166cb85537b1a939cb56032c44c5fe4b1383073e0186afb482789d83c158d` | `0600` |
+
+## B3 conditional-rerun evaluation
+
+E3 未重跑是经过 trigger checklist 评估后的 conditional no-op，不是“无需评估”。协调者在 W6–W9 documentation edits 前按 addendum §9.2 检查 `git diff --name-only`，以下 replay-input trigger paths 当时均为空 diff：
+
+- `v25/process/src/profile.rs`（executor behavior）
+- `v25/process/src/frame.rs`（invoke wire shape/encode semantics）
+- `v25/process/src/descriptor.rs`（descriptor validation/canonical digest）
+- `v25/process/src/artifact.rs`（ArtifactRef/binding/runtime/artifact verification semantics）
+- `v25/process/src/spawn_unix.rs`（process runtime behavior）
+- `v25/process/fixtures/invoke_fixture.py` 与 `v25/process/src/fixture.rs`（owner replay fixture semantics）
+- `v25/owner/**`（vectors/source/conformance replay inputs）
+
+该评估之后，本 W9 documentation slice 在 `v25/owner/**` 下只修改 `v25/owner/README.md`；该文件是 provenance documentation，不是 owner vectors/source/conformance replay input，因此不 retroactively trigger E3 rerun。final E3 provenance 沿用 committed run `E3-20261207T131151Z-local` 及上表真实 artifact digests。若未来任一 replay-input trigger path 改变，必须停止沿用该 evidence，按 §9.2 固定命令真实重跑并更新 run/digests。
 
 ## 测试与 gate
 
@@ -115,7 +129,7 @@ cargo +1.96.0 run \
   --fault-report-out v25/owner/conformance/e3_fault_injection_report.json
 ```
 
-最终实跑结果：exit 0；stdout 为 `E3 conformance verdict=pass_green coverage=complete`。
+最终 committed run `E3-20261207T131151Z-local`：exit 0；stdout 为 `E3 conformance verdict=pass_green coverage=complete`。
 
 命令语义：
 

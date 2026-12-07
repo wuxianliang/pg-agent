@@ -1,8 +1,10 @@
 # v25-core
 
-状态：E1 纯 Rust core 已实现并通过本目录内的离线 conformance gate。M1–M4 repair 后当前证据 run 为 `E1-20261207T115608Z-local`：receipt `verdict="pass_green"`，46/46 vectors `pass`；coverage `verdict="complete"`，11 行 `covered`、1 行显式 `not_applicable`（`R-OWNER-ISOLATION` 静态隔离行）、0 行 `missing`。当前 core 语义包含 evidence schema v2、`BoundaryReceipt.authorization_expiry_ms`、fact-sensitive outcome digest，以及 fake evidence store 内部 staged write/fsync crash injection。
+状态：E1 纯 Rust core 已实现并通过本目录内的离线 conformance gate。M1–M4 repair 后当前证据 run 为 committed run `E1-20261207T131146Z-local`：receipt `verdict="pass_green"`，46/46 vectors `pass`；coverage `verdict="complete"`，11 行 `covered`、1 行显式 `not_applicable`（`R-OWNER-ISOLATION` 静态隔离行）、0 行 `missing`。当前 core 语义包含 evidence schema v2、`BoundaryReceipt.authorization_expiry_ms`、fact-sensitive outcome digest，以及 fake evidence store 内部 staged write/fsync crash injection。
 
 权威设计：`docs/designs/v25-external-execution-core-design-2026-12-06.md`。权威实施计划：`docs/plans/v25-external-execution-core-implementation-plan-2026-12-07.md`。当前接受证据：`docs/reviews/v25-m1-m4-repair-evidence-2026-12-08.md`。旧证据 `docs/reviews/v25-e1-conformance-evidence-2026-12-07.md` 已标记 superseded，仅保留为 pre-M1–M4-repair 历史基线。
+
+B3 validator-scenario addendum 不改变 `v25/core/**` source、vector 或 conformance semantics，因此 E1 是 conditional no-op：final provenance 沿用 committed run `E1-20261207T131146Z-local` 及其实际 artifact digests；这不是 E1 技术语义变化，也不构成 PostgreSQL durability claim。
 
 ## 范围与硬边界
 
@@ -110,7 +112,7 @@ cargo +1.96.0 run \
   --coverage-out v25/core/conformance/e1_coverage.json
 ```
 
-最终实跑结果：exit 0；stdout 为 `E1 conformance verdict=pass_green coverage=complete`。
+最终 committed run `E1-20261207T131146Z-local`：exit 0；stdout 为 `E1 conformance verdict=pass_green coverage=complete`。
 
 命令语义：
 
