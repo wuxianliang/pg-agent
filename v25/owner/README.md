@@ -1,8 +1,8 @@
 # v25-owner
 
-状态：E3 Rust reference owner 已实现并通过本目录内的离线 conformance gate。当前证据 run 为 `E3-20261206T225507Z-local`：receipt `verdict="pass_green"`，27/27 vectors `pass`；coverage `verdict="complete"`，16/16 rows covered、0 missing；fault-injection report `verdict="complete"`，24/24 required injection points covered。本状态只覆盖 reference owner/core port contract，不是 PostgreSQL-backed owner 或生产批准。
+状态：E3 Rust reference owner 在 M1–M4 repair 后通过本目录内的离线 conformance gate。当前证据 run 为 `E3-20261207T122421Z-local`：receipt `verdict="pass_green"`，27/27 vectors `pass`；coverage `verdict="complete"`，16/16 rows covered、0 missing；fault-injection report schema `v25-owner-fault-report-v2`、`verdict="complete"`，24/24 required injection points covered，两个 fsync points 的 consumption evidence 指向 fake-store stage trace。本状态只覆盖 reference owner/core port contract，不是 PostgreSQL-backed owner 或生产批准。
 
-权威设计：`docs/designs/v25-external-execution-core-design-2026-12-06.md`。权威实施计划：`docs/plans/v25-external-execution-core-implementation-plan-2026-12-07.md` §8。最终 review/evidence：`docs/reviews/v25-e3-reference-owner-review-2026-12-07.md`。
+权威设计：`docs/designs/v25-external-execution-core-design-2026-12-06.md`。权威实施计划：`docs/plans/v25-external-execution-core-implementation-plan-2026-12-07.md` §8。当前接受证据：`docs/reviews/v25-m1-m4-repair-evidence-2026-12-08.md`。旧 review/evidence `docs/reviews/v25-e3-reference-owner-review-2026-12-07.md` 已标记 superseded，仅保留为 pre-M1–M4-repair 历史基线。
 
 ## 范围与硬边界
 
@@ -13,10 +13,10 @@ E3 实现 single-active-incarnation、单线程、同步 Rust reference owner，
 实现内容：
 
 - `ReferenceOwner` generic over `LedgerPort`/`Clock`/`IdleGuardPort`/`EvidenceStore`/`Executor`；
-- OwnerIncarnation single-active admission、pure failover admission arithmetic、authorization expiry + cleanup margin、A→B→C ordered takeover；
+- OwnerIncarnation single-active admission、pure failover admission arithmetic、authorization expiry + cleanup margin、A→B→C ordered takeover；executor pre-check 使用 authorization expiry 作为 external action completion upper bound，lease check 独立包含 cleanup margin，不在 expiry check 中重复扣 cleanup；
 - claim/boundary/settle COMMIT ack-loss 后的 ledger reread 与幂等 re-presentment；ledger-level re-presentment 不是 external retry；
 - restart/crash recovery 只重读 durable ledger/evidence；不恢复、不序列化、不重建 permit；successor 只能 `reconcile_original` 并随即幂等 settle original attempt，不能 re-dispatch original attempt；
-- evidence append 先于 ledger receipt/settle；append failure、partial append、unreadable evidence、ledger visibility failure 均 fail-closed；
+- evidence append 先于 ledger receipt/settle；schema-v2 evidence 绑定 exact response digest、manual debt、residual debt 与 nullable process metadata，settlement digest 由同一组 facts 派生，restart/successor reconciliation 从 durable evidence 重建相同 facts；append failure、partial append、unreadable evidence、ledger visibility failure 均 fail-closed；
 - `send_uncertain` settle 为 `UNKNOWN_DEBT` 语义，`retry_count=0`，owner 在 same-owner、restart 与 successor recovery 路径均阻止 second external IO；
 - E2 `ProcessInvokeExecutor` owner-level replay：canonical descriptor digest/ArtifactRef、exact invoke wire digest、offline tempdir Python fixture；无网络/provider/database。
 
@@ -42,12 +42,12 @@ E3 明确不包含：
 - `src/failover.rs`：pure OwnerIncarnation admission arithmetic 与 fail-closed successor policy。
 - `src/harness.rs`：owner-phase crash injection points；unit tests 与 conformance runner 共用。
 - `src/faults.rs`：§5.5 E3 closed injection-point/action validation 与 one-shot actual-consumption controller。
-- `src/bin/v25_owner_conformance.rs`：27 个 owner_crash vectors 的显式 runner、process/fake fixtures、fault consumption record、manifest/receipt/coverage/fault report generation。
-- `tests/state_machine.rs`：25 个 narrow state-machine integration tests。
+- `src/bin/v25_owner_conformance.rs`：27 个 owner_crash vectors 的显式 runner、process/fake fixtures、exact evidence/settlement-digest assertions、expiry mismatch/insufficiency scenarios、fault consumption record、manifest/receipt/coverage/fault report generation。
+- `tests/state_machine.rs`：29 个 narrow state-machine integration tests。
 
 ## 规模说明
 
-计划估算 E3 为约 1.2–2.0k LOC Rust + vectors。当前 owner production modules（`src/lib.rs`、`owner.rs`、`recovery.rs`、`failover.rs`、`harness.rs`、`faults.rs`）合计 1571 行，处于该范围；另有 2469 行显式 conformance runner 与 1342 行 narrow integration tests，总计 5382 行。超出估算的部分是 fault/vector harness、artifact validation 与 E1/E2 replay 验证证据，不是 scheduler、daemon、adapter 或额外生产功能。
+计划估算 E3 为约 1.2–2.0k LOC Rust + vectors。当前 owner production modules（`src/lib.rs`、`owner.rs`、`recovery.rs`、`failover.rs`、`harness.rs`、`faults.rs`）合计 2151 行，略超该范围；另有 2940 行显式 conformance runner 与 1565 行 narrow integration tests，总计 6656 行。超出估算的部分是 fault/vector harness、artifact validation 与 E1/E2 replay 验证证据，不是 scheduler、daemon、adapter 或额外生产功能。
 
 ## Vectors 与 artifacts
 
@@ -68,11 +68,11 @@ runner 写出的 artifacts 在 Unix 上强制 `0600`，并扫描常见 secret/pr
 
 | artifact | bytes | sha256 | mode |
 |---|---:|---|---|
-| `vectors/e3_vectors.json` | 13924 | `b0bdeddc323495b24bd7f1aa8c84cdf9e38ba450b35a4d24f08cd58446c33d97` | `0600` |
-| `conformance/e3_manifest.json` | 14593 | `4a580d813c6b4efcfc83076809656e684420891c9884b85025550400a252f794` | `0600` |
-| `conformance/e3_receipt.json` | 5532 | `6f974d43cef5e92b0ba085907ea25a78eac9bf7caaa2d71f88f22c1bb3f0b899` | `0600` |
-| `conformance/e3_coverage.json` | 6712 | `01f0576aaf82b4146e9c52d7bb174cf1c4765370d2ed99e2fbb7b4f5325cf41b` | `0600` |
-| `conformance/e3_fault_injection_report.json` | 5983 | `9e7087e0246a3e4b2312131b7aa6a0e78ec41c08ac003515d452b9b76a051d7f` | `0600` |
+| `vectors/e3_vectors.json` | 14107 | `9fede93ab72651b332995b6fe4642973516c4d02ccb5fefd7f25a94093998413` | `0600` |
+| `conformance/e3_manifest.json` | 14776 | `08d8658b2b8956af26cfba5714b574f818af9011a17bb010f58640b26e2a876f` | `0600` |
+| `conformance/e3_receipt.json` | 5534 | `2d005ffa2b9eeae0d44c6845010af0e498b01dd35b649fbbcb8aba0169d4c742` | `0600` |
+| `conformance/e3_coverage.json` | 6712 | `4ded3595bd9a4993fec0057a9ec2a49384103ac28c8ad7e41c52246b38d4580a` | `0600` |
+| `conformance/e3_fault_injection_report.json` | 6964 | `d8e166cb85537b1a939cb56032c44c5fe4b1383073e0186afb482789d83c158d` | `0600` |
 
 ## 测试与 gate
 
@@ -82,7 +82,7 @@ runner 写出的 artifacts 在 Unix 上强制 `0600`，并扫描常见 secret/pr
 cargo +1.96.0 test --manifest-path v25/owner/Cargo.toml --locked
 ```
 
-最终实跑结果：exit 0；3/3 failover unit tests + 25/25 state-machine integration tests passed（doc tests 0）。
+最终实跑结果：exit 0；7/7 owner/failover unit tests + 29/29 state-machine integration tests passed（doc tests 0）。
 
 格式检查：
 
@@ -142,7 +142,7 @@ Owner-level replay 不替代 E1/E2 milestone evidence，只验证关键语义在
 - `src/faults.rs` 只接受计划 §5.5 的 24 个 E3 injection points 与 21 个 closed actions；unknown point/action、重复同一 injection-point declaration、wrong-order consumption、action mismatch、unconsumed declaration 都会 fail。
 - Consumption 不是仅仅复制 declaration：每个 scenario 只在观察到对应 runtime effect（例如 commit unknown、crash point error、activation rejection、evidence error、second-spawn block）后调用 `consume`；report 聚合的是这些 observed consumptions。
 - 24/24 required injection points covered。closed actions 中 `return_stale_owner`、`clock_missing_rtt`、`clock_rewind`、`borrower_unknown`、`skip_revalidate` 当前未被任何 vector 使用，fault report 的 `missing_closed_actions` 明确列出；计划要求覆盖 required injection points，并未要求每个 closed action 都必须出现在 E3 vectors 中。
-- `evidence.append.after_write_before_fsync` 与 `after_fsync_before_ack` 是 owner-level reference approximation：E1 `FakeEvidenceStore` 不暴露 write/fsync 内部切口，因此 harness 在 append 操作返回前后边界模拟 owner crash；它证明 owner 不在这些阶段继续 receipt/settle 或重复 IO，但不声称 kernel/fsync interleaving fidelity。
+- `evidence.append.after_write_before_fsync` 与 `after_fsync_before_ack` 在 `FakeEvidenceStore` 的真实 append 序列内部消费：write 后/sync前或 sync后/receipt前返回 `AppendFailed`，consumption 只有在 `last_append_stage_trace` 等于对应 exact stage 时才记录。fault report v2 对每个 consumption 标注 `fake_store_append_stage_trace`；scope 仍是 owner crash window exact，不声称 host power-loss、kernel crash 或 PostgreSQL durability proof。
 - `idle_guard.borrow_during_guard` 在单线程 reference harness 中以 controlled borrower 使 guard entry fail-closed 并记录 debt；它不是多线程 concurrent borrower race proof。
 
 ## 当前限制

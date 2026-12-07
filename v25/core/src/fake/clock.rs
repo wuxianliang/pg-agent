@@ -3,6 +3,29 @@
 use crate::ports::{Clock, ClockError};
 use crate::types::{LeaseObservation, LedgerTimeSample};
 
+pub fn conservative_now_ms(
+    monotonic_now_ms: u64,
+    sample: &LedgerTimeSample,
+) -> Result<u64, ClockError> {
+    if monotonic_now_ms < sample.captured_at_mono_ms {
+        return Err(ClockError::ClockRewind);
+    }
+    if monotonic_now_ms > sample.valid_until_mono_ms {
+        return Err(ClockError::StaleSample);
+    }
+    let rtt = sample
+        .rtt_upper_bound_ms
+        .ok_or(ClockError::MissingRttUpperBound)?;
+    let elapsed = monotonic_now_ms - sample.captured_at_mono_ms;
+    let elapsed_plus_rtt = elapsed
+        .checked_add(rtt)
+        .ok_or(ClockError::InvalidInterval)?;
+    sample
+        .ledger_time_upper_bound_ms
+        .checked_add(elapsed_plus_rtt)
+        .ok_or(ClockError::InvalidInterval)
+}
+
 #[derive(Clone, Debug)]
 pub struct FakeClock {
     monotonic_now_ms: u64,
@@ -89,26 +112,7 @@ impl Clock for FakeClock {
         observation: &LeaseObservation,
         required_ms: u64,
     ) -> Result<u64, ClockError> {
-        let now = self.monotonic_now_ms;
-        if now < observation.sample.captured_at_mono_ms {
-            return Err(ClockError::ClockRewind);
-        }
-        if now > observation.sample.valid_until_mono_ms {
-            return Err(ClockError::StaleSample);
-        }
-        let rtt = observation
-            .sample
-            .rtt_upper_bound_ms
-            .ok_or(ClockError::MissingRttUpperBound)?;
-        let elapsed = now - observation.sample.captured_at_mono_ms;
-        let elapsed_plus_rtt = elapsed
-            .checked_add(rtt)
-            .ok_or(ClockError::InvalidInterval)?;
-        let conservative_now = observation
-            .sample
-            .ledger_time_upper_bound_ms
-            .checked_add(elapsed_plus_rtt)
-            .ok_or(ClockError::InvalidInterval)?;
+        let conservative_now = conservative_now_ms(self.monotonic_now_ms, &observation.sample)?;
         let remaining = observation.lease_until_ms.saturating_sub(conservative_now);
         if remaining < required_ms {
             Err(ClockError::InsufficientLease)
@@ -141,6 +145,26 @@ mod tests {
             second.sample.captured_at_mono_ms
         );
         assert_eq!(clock.remaining_lease_ms(&second, 1).unwrap(), 440);
+    }
+
+    #[test]
+    fn conservative_now_helper_is_exact_and_checked() {
+        let sample = LedgerTimeSample {
+            ledger_time_upper_bound_ms: 5_000,
+            captured_at_mono_ms: 1_000,
+            rtt_upper_bound_ms: Some(20),
+            valid_until_mono_ms: 1_100,
+        };
+        assert_eq!(conservative_now_ms(1_030, &sample).unwrap(), 5_050);
+
+        let overflowing = LedgerTimeSample {
+            ledger_time_upper_bound_ms: u64::MAX,
+            ..sample.clone()
+        };
+        assert_eq!(
+            conservative_now_ms(1_000, &overflowing),
+            Err(ClockError::InvalidInterval)
+        );
     }
 
     #[test]

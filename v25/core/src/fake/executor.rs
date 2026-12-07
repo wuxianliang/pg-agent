@@ -4,7 +4,10 @@
 
 use crate::digest::sha256_hex;
 use crate::ports::{ExecutionObservation, Executor, ExecutorRejection};
-use crate::types::{BoundaryReceipt, ExecutionRecord, ExternalOutcome};
+use crate::types::{
+    BoundaryReceipt, CleanupMetadata, ExecutionObservationMetadata, ExecutionRecord,
+    ExternalOutcome, ObservationField,
+};
 
 #[derive(Clone, Debug)]
 pub struct FakeExecutor {
@@ -38,6 +41,34 @@ impl FakeExecutor {
     }
 }
 
+fn metadata_for_outcome(outcome: ExternalOutcome) -> ExecutionObservationMetadata {
+    match outcome {
+        ExternalOutcome::KnownNotSent => ExecutionObservationMetadata::not_applicable(),
+        ExternalOutcome::RespondedOk | ExternalOutcome::RespondedError => {
+            ExecutionObservationMetadata {
+                exit_code: ObservationField::NotApplicable,
+                signal: ObservationField::NotApplicable,
+                timed_out: ObservationField::Value(false),
+                stderr_truncated: ObservationField::Value(false),
+                cleanup_status: ObservationField::Value(CleanupMetadata::VerifiedClean),
+                manual_debt: ObservationField::Value(false),
+                residual_debt: ObservationField::Value(None),
+            }
+        }
+        ExternalOutcome::SendUncertain => ExecutionObservationMetadata {
+            exit_code: ObservationField::NotApplicable,
+            signal: ObservationField::NotApplicable,
+            timed_out: ObservationField::Value(false),
+            stderr_truncated: ObservationField::Value(false),
+            cleanup_status: ObservationField::Value(CleanupMetadata::Unproven),
+            manual_debt: ObservationField::Value(true),
+            residual_debt: ObservationField::Value(Some(
+                "fake_send_uncertain_cleanup_unproven".to_owned(),
+            )),
+        },
+    }
+}
+
 impl Executor for FakeExecutor {
     fn execute(
         &mut self,
@@ -64,6 +95,7 @@ impl Executor for FakeExecutor {
             wire_sha256: sha256_hex(&self.exact_wire_bytes),
             external_io_count,
             retry_count: 0,
+            metadata: metadata_for_outcome(self.outcome),
         })
     }
 }
@@ -73,7 +105,9 @@ mod tests {
     use super::*;
     use crate::digest::input_bytes_sha256_hex;
     use crate::strict_json::{JsonObject, JsonValue};
-    use crate::types::{ArtifactMode, ArtifactRef, ExecutionRecord, RetryPolicy};
+    use crate::types::{
+        ArtifactMode, ArtifactRef, CleanupMetadata, ExecutionRecord, ObservationField, RetryPolicy,
+    };
 
     fn record() -> ExecutionRecord {
         let digest = sha256_hex(b"x");
@@ -108,6 +142,7 @@ mod tests {
             ticket_digest: record.ticket_digest_hex(),
             fence: record.original_fence().to_owned(),
             committed_at_ms: 1,
+            authorization_expiry_ms: 101,
         }
     }
 
@@ -136,6 +171,94 @@ mod tests {
         let observation = executor.execute(Some(&boundary), &record).unwrap();
         assert_eq!(observation.external_io_count, 1);
         assert_eq!(observation.retry_count, 0);
+        assert_eq!(
+            observation.metadata.exit_code,
+            ObservationField::NotApplicable
+        );
+        assert_eq!(observation.metadata.signal, ObservationField::NotApplicable);
+        assert_eq!(
+            observation.metadata.timed_out,
+            ObservationField::Value(false)
+        );
+        assert_eq!(
+            observation.metadata.stderr_truncated,
+            ObservationField::Value(false)
+        );
+        assert_eq!(
+            observation.metadata.cleanup_status,
+            ObservationField::Value(CleanupMetadata::VerifiedClean)
+        );
+        assert_eq!(
+            observation.metadata.manual_debt,
+            ObservationField::Value(false)
+        );
+        assert_eq!(
+            observation.metadata.residual_debt,
+            ObservationField::Value(None)
+        );
         assert_eq!(executor.invocation_count(), 1);
+    }
+
+    #[test]
+    fn executor_known_not_sent_may_use_not_applicable_metadata() {
+        let record = record();
+        let boundary = boundary(&record);
+        let mut executor = FakeExecutor::new(ExternalOutcome::KnownNotSent, b"wire".to_vec());
+        let observation = executor.execute(Some(&boundary), &record).unwrap();
+        assert_eq!(observation.external_io_count, 0);
+        assert_eq!(
+            observation.metadata,
+            ExecutionObservationMetadata::not_applicable()
+        );
+    }
+
+    #[test]
+    fn executor_responded_error_uses_same_determinate_logical_metadata() {
+        let record = record();
+        let boundary = boundary(&record);
+        let mut executor = FakeExecutor::new(ExternalOutcome::RespondedError, b"wire".to_vec());
+        let observation = executor.execute(Some(&boundary), &record).unwrap();
+        assert_eq!(observation.external_io_count, 1);
+        assert_eq!(
+            observation.metadata.timed_out,
+            ObservationField::Value(false)
+        );
+        assert_eq!(
+            observation.metadata.stderr_truncated,
+            ObservationField::Value(false)
+        );
+        assert_eq!(
+            observation.metadata.cleanup_status,
+            ObservationField::Value(CleanupMetadata::VerifiedClean)
+        );
+    }
+
+    #[test]
+    fn executor_send_uncertain_does_not_claim_verified_clean() {
+        let record = record();
+        let boundary = boundary(&record);
+        let mut executor = FakeExecutor::new(ExternalOutcome::SendUncertain, b"wire".to_vec());
+        let observation = executor.execute(Some(&boundary), &record).unwrap();
+        assert_eq!(observation.external_io_count, 1);
+        assert_eq!(
+            observation.metadata.timed_out,
+            ObservationField::Value(false)
+        );
+        assert_eq!(
+            observation.metadata.stderr_truncated,
+            ObservationField::Value(false)
+        );
+        assert_eq!(
+            observation.metadata.cleanup_status,
+            ObservationField::Value(CleanupMetadata::Unproven)
+        );
+        assert_eq!(
+            observation.metadata.manual_debt,
+            ObservationField::Value(true)
+        );
+        assert_eq!(
+            observation.metadata.residual_debt,
+            ObservationField::Value(Some("fake_send_uncertain_cleanup_unproven".to_owned()))
+        );
     }
 }

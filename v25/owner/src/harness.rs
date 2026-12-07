@@ -20,8 +20,6 @@ pub enum OwnerPoint {
     ExecutorAfterExternalIoBeforeEvidence,
     EvidenceAppend,
     EvidenceAppendBeforeWrite,
-    EvidenceAppendAfterWriteBeforeFsync,
-    EvidenceAppendAfterFsyncBeforeAck,
     IdleGuardExit,
     LedgerReceipt,
     AfterLedgerReceiptBeforeSettle,

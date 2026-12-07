@@ -1,10 +1,10 @@
 # v25-process
 
-状态：E2 `v25-process-invoke-v1` 当前工作树为 **B2+B3 green**。最终冻结验收（协调者独立复跑）：`cargo fmt --check` exit 0、`cargo clippy --workspace --all-targets --locked --offline -- -D warnings` exit 0、`cargo test --locked` **44/44 passed**、`build_vectors` + 完整 conformance gate **exit 0**（`E2 conformance verdict=pass_green coverage=complete`，39/39 vectors）。fault report schema `v25-process-fault-report-v2`、`verdict="complete"`，20/20 §5.5 required injection points 全部具备实际 injection consumption，**未缩减 required injection set**。
+状态：E2 `v25-process-invoke-v1` 在 M1–M4 repair 后为当前 green。最新实跑：`cargo fmt --check` exit 0、`cargo clippy --workspace --all-targets --locked --offline -- -D warnings` exit 0、`cargo test --locked` **62/62 passed**、`build_vectors` + 完整 conformance gate **exit 0**（run `E2-20261207T115907Z-local`，`E2 conformance verdict=pass_green coverage=complete`，39/39 vectors）。fault report schema `v25-process-fault-report-v2`、`verdict="complete"`，20/20 §5.5 required injection points 全部具备实际 injection consumption，**未缩减 required injection set**。M2 后 executor observation metadata 逐层传播 exact exit/signal/timeout/stderr truncation/cleanup/manual/residual debt 状态；E2 runner 对 success、typed-error exit 3、timeout、signal、stderr truncation、pre-spawn 与 cleanup-debt cases 断言 exact metadata，不再依赖 hard-coded false/None。
 
-历史说明（保留为过程真相）：本轮曾出现并发会话把工作树改写为 schema `v3` / `complete_with_deviations` 并将 6 个 pre-spawn 注入点移出 required set 的中间态；该收窄是对计划 §5.5 的实质偏离，已被放弃。当前 v2 保留全部 20 个 required 点。
+历史说明（保留为过程真相）：B2/B3 repair 曾是 pre-M1–M4-repair baseline；本轮曾出现并发会话把工作树改写为 schema `v3` / `complete_with_deviations` 并将 6 个 pre-spawn 注入点移出 required set 的中间态，该收窄已被放弃。当前 v2 保留全部 20 个 required 点；旧 B2/B3 green 不得作为 M1–M4 后的当前接受证据。
 
-权威设计：`docs/designs/v25-external-execution-core-design-2026-12-06.md` §11。权威实施计划：`docs/plans/v25-external-execution-core-implementation-plan-2026-12-07.md` §7。E2 原始 review/evidence：`docs/reviews/v25-e2-process-invoke-review-2026-12-07.md`；B2/B3 修复 review：`docs/reviews/v25-b2-b3-repair-2026-12-07.md`。
+权威设计：`docs/designs/v25-external-execution-core-design-2026-12-06.md` §11。权威实施计划：`docs/plans/v25-external-execution-core-implementation-plan-2026-12-07.md` §7。当前接受证据：`docs/reviews/v25-m1-m4-repair-evidence-2026-12-08.md`。E2 原始 review/evidence `docs/reviews/v25-e2-process-invoke-review-2026-12-07.md` 与 B2/B3 修复 review `docs/reviews/v25-b2-b3-repair-2026-12-07.md` 仅作历史记录；前者已标记 superseded。
 
 ## 范围与硬边界
 
@@ -45,8 +45,8 @@ script mode 现在是 verified-bytes/private-fd execution：verify 时读取并 
 - `src/execution_fd.rs`：私有 verified-bytes execution file、rewind、CLOEXEC spawn-window guard 与 backing-file lifecycle。
 - `src/spawn_unix.rs`：POSIX spawn/pipe pump/deadline/reap/process-group cleanup/fd policy，以及 conformance-only spawn/pipe lifecycle instrumentation。
 - `src/faults.rs`：自包含 E2 FaultController；closed declaration validation、严格 `at` 唯一、按声明顺序 one-shot consumption，并区分 `injection` 与 `scenario_coverage`。
-- `src/classify.rs`：closed classification table。
-- `src/profile.rs`：`v25_core::ports::Executor` implementation。`wire_sha256` 是 exact request wire bytes 的 plain SHA-256；`input_bytes_sha256` 使用 core input digest domain。
+- `src/classify.rs`：closed classification table 与 `ExecutionObservationMetadata` projection；timeout/signal/exit code/stderr truncation/cleanup debt 按 `Value`/`NotApplicable`/`Unknown` 三态传播，unknown 不伪造为 false/None。
+- `src/profile.rs`：`v25_core::ports::Executor` implementation。`wire_sha256` 是 exact request wire bytes 的 plain SHA-256；`input_bytes_sha256` 使用 core input digest domain；completed/pre-spawn/io-after-spawn observations 均携带显式 metadata，cleanup failure/unproven 产生 orthogonal manual/residual debt 而不抹掉完整响应。
 - `src/fixture.rs`：test/conformance-only fixture materialization helpers。
 - `fixtures/invoke_fixture.py`：offline fake backend，能产生 legal/malformed/lifecycle/cap cases。
 - `src/bin/v25_process_build_vectors.rs`：生成 canonical pinned vector file 与 embedded vector digest。
@@ -56,7 +56,7 @@ script mode 现在是 verified-bytes/private-fd execution：verify 时读取并 
 
 输入 vectors：
 
-- `vectors/e2_vectors.json`：39 个 vector（原有 29 个 vector id/expected 均保留，另有 10 个 derived split vector），按 `vector_id` UTF-8 byte order 排序；canonical compact JSON，无 trailing LF。派生 vector 只用于满足同一 vector 内 injection point `at` 严格唯一：原 vector 中重复 `at` 的后续 declaration object 全局保留在 derived vector 中，未删除 declaration、未弱化 expected。
+- `vectors/e2_vectors.json`：39 个 vector（原有 29 个 vector id/expected 均保留，另有 10 个 derived split vector），按 `vector_id` UTF-8 byte order 排序；canonical compact JSON，无 trailing LF。M1–M4 repair 后该文件由 `v25_process_build_vectors` 重新生成；vector definitions 无需改变，因为既有 vector ids 已覆盖 metadata cases，新增精确性由 conformance runner 对 observation metadata 的断言承担。派生 vector 只用于满足同一 vector 内 injection point `at` 严格唯一：原 vector 中重复 `at` 的后续 declaration object 全局保留在 derived vector 中，未删除 declaration、未弱化 expected。
 
 生成 artifacts：
 
@@ -75,7 +75,7 @@ runner 写出的 artifacts 在 Unix 上强制 `0600`，并扫描常见 secret/pr
 cargo +1.96.0 test --manifest-path v25/process/Cargo.toml --locked
 ```
 
-最终实跑结果：exit 0，42/42 passed。
+最终实跑结果：exit 0，62/62 passed。
 
 格式检查：
 

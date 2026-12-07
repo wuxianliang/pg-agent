@@ -5,8 +5,8 @@
 //! access. E1 supplies only fake/local implementations for conformance.
 
 use crate::types::{
-    BoundaryReceipt, CurrentAuth, DispatchPermit, EvidenceRecord, ExecutionRecord, ExternalOutcome,
-    LeaseObservation, OriginalIdentity, SettleReceipt,
+    BoundaryReceipt, CurrentAuth, DispatchPermit, EvidenceRecord, ExecutionObservationMetadata,
+    ExecutionRecord, ExternalOutcome, LeaseObservation, OriginalIdentity, SettleReceipt,
 };
 use std::error::Error;
 use std::fmt;
@@ -28,7 +28,10 @@ pub enum BoundaryCommitResult {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RevalidateResult {
-    Valid { lease_observation: LeaseObservation },
+    Valid {
+        lease_observation: LeaseObservation,
+        authorization_expiry_ms: u64,
+    },
     Invalid(&'static str),
     Unknown(&'static str),
 }
@@ -242,6 +245,7 @@ pub struct ExecutionObservation {
     pub wire_sha256: String,
     pub external_io_count: u32,
     pub retry_count: u32,
+    pub metadata: ExecutionObservationMetadata,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -12,7 +12,7 @@ use v25_core::conformance::{
 };
 use v25_core::digest::{input_bytes_sha256_hex, sha256_hex};
 use v25_core::fake::clock::FakeClock;
-use v25_core::fake::evidence::FakeEvidenceStore;
+use v25_core::fake::evidence::{EvidenceAppendInjection, FakeEvidenceStore};
 use v25_core::fake::executor::FakeExecutor;
 use v25_core::fake::idle_guard::{ControlledConnectionState, FakeIdleGuard};
 use v25_core::fake::ledger::{CommitFault, FakeLedger};
@@ -25,11 +25,12 @@ use v25_core::state::CoreState;
 use v25_core::strict_json::{JsonObject, JsonValue, ParseLimits, parse_bytes_with_limits};
 use v25_core::types::{
     ArtifactMode, ArtifactRef, BoundaryReceipt, CurrentAuth, EvidenceRecord, ExecutionRecord,
-    ExternalOutcome, LeaseObservation, OriginalIdentity, OutcomeRecord, OwnerIncarnation,
-    RetryPolicy,
+    ExternalOutcome, LeaseObservation, ObservationField, OriginalIdentity, OutcomeRecord,
+    OwnerIncarnation, RetryPolicy,
 };
 use v25_owner::faults::{
     CLOSED_E3_FAULT_ACTIONS, FaultConsumption, FaultController, REQUIRED_E3_INJECTION_POINTS,
+    arm_fake_evidence_append_crash, consume_fake_evidence_append_crash,
 };
 use v25_owner::harness::{OwnerHarness, OwnerPoint};
 use v25_owner::{
@@ -159,6 +160,7 @@ impl Drop for TempDir {
 enum RevalidateMode {
     Normal,
     Unknown,
+    ExpiryMismatch,
 }
 
 struct HarnessLedger {
@@ -174,6 +176,9 @@ impl HarnessLedger {
     }
     fn set_revalidate_unknown(&mut self) {
         self.revalidate_mode = RevalidateMode::Unknown;
+    }
+    fn set_revalidate_expiry_mismatch(&mut self) {
+        self.revalidate_mode = RevalidateMode::ExpiryMismatch;
     }
 }
 impl Deref for HarnessLedger {
@@ -201,7 +206,19 @@ impl LedgerPort for HarnessLedger {
         if self.revalidate_mode == RevalidateMode::Unknown {
             return RevalidateResult::Unknown("injected_revalidate_unknown");
         }
-        self.inner.revalidate(auth, record)
+        let result = self.inner.revalidate(auth, record);
+        if self.revalidate_mode == RevalidateMode::ExpiryMismatch
+            && let RevalidateResult::Valid {
+                lease_observation,
+                authorization_expiry_ms,
+            } = result
+        {
+            return RevalidateResult::Valid {
+                lease_observation,
+                authorization_expiry_ms: authorization_expiry_ms.saturating_add(1),
+            };
+        }
+        result
     }
     fn settle(
         &mut self,
@@ -304,11 +321,17 @@ enum ExecutorBackend {
     Fake(FakeExecutor),
     Process(Box<ProcessInvokeExecutor>),
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ExecutorMetadataFault {
+    None,
+    ContradictorySignal,
+}
 struct CountingExecutor {
     backend: ExecutorBackend,
     invocation_count: u32,
     external_io_total: u32,
     retry_total: u32,
+    metadata_fault: ExecutorMetadataFault,
 }
 impl CountingExecutor {
     fn fake(outcome: ExternalOutcome, wire: Vec<u8>) -> Self {
@@ -317,6 +340,7 @@ impl CountingExecutor {
             invocation_count: 0,
             external_io_total: 0,
             retry_total: 0,
+            metadata_fault: ExecutorMetadataFault::None,
         }
     }
     fn process(executor: ProcessInvokeExecutor) -> Self {
@@ -325,10 +349,15 @@ impl CountingExecutor {
             invocation_count: 0,
             external_io_total: 0,
             retry_total: 0,
+            metadata_fault: ExecutorMetadataFault::None,
         }
     }
 }
 impl CountingExecutor {
+    fn inject_contradictory_signal_metadata(&mut self) {
+        self.metadata_fault = ExecutorMetadataFault::ContradictorySignal;
+    }
+
     fn process_response(&self) -> Option<&InvokeResponse> {
         match &self.backend {
             ExecutorBackend::Process(executor) => executor.last_report()?.response.as_ref(),
@@ -344,10 +373,15 @@ impl Executor for CountingExecutor {
         record: &ExecutionRecord,
     ) -> Result<ExecutionObservation, ExecutorRejection> {
         self.invocation_count = self.invocation_count.saturating_add(1);
-        let result = match &mut self.backend {
+        let mut result = match &mut self.backend {
             ExecutorBackend::Fake(executor) => executor.execute(boundary, record),
             ExecutorBackend::Process(executor) => executor.execute(boundary, record),
         };
+        if self.metadata_fault == ExecutorMetadataFault::ContradictorySignal
+            && let Ok(observation) = &mut result
+        {
+            observation.metadata.signal = ObservationField::Value("TERM".to_owned());
+        }
         if let Ok(observation) = &result {
             self.external_io_total = self
                 .external_io_total
@@ -614,6 +648,107 @@ fn assert_settled(parts: &FixtureParts, outcome: ExternalOutcome) -> Result<(), 
         format!("not settled {}", outcome.as_str()),
     )
 }
+
+fn sole_evidence(parts: &FixtureParts) -> Result<EvidenceRecord, String> {
+    let records = parts
+        .evidence
+        .read_all()
+        .map_err(|error| format!("evidence reread: {error}"))?;
+    let matching = records
+        .into_iter()
+        .filter(|evidence| {
+            evidence.execution_id == parts.record.execution_id() && evidence.attempt == 1
+        })
+        .collect::<Vec<_>>();
+    ensure(
+        matching.len() == 1,
+        format!("evidence count {} != 1", matching.len()),
+    )?;
+    matching
+        .into_iter()
+        .next()
+        .ok_or_else(|| "matching evidence missing".to_owned())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn assert_evidence_projection(
+    evidence: &EvidenceRecord,
+    outcome: ExternalOutcome,
+    response_digest_present: bool,
+    exit_code: Option<i64>,
+    signal: Option<&str>,
+    timed_out: Option<bool>,
+    stderr_truncated: Option<bool>,
+    cleanup_status: &str,
+    manual_debt: bool,
+    residual_debt: Option<&str>,
+) -> Result<(), String> {
+    ensure(
+        evidence.observation == outcome.as_str(),
+        "evidence observation mismatch",
+    )?;
+    ensure(
+        evidence.response_digest.is_some() == response_digest_present,
+        "evidence response digest presence mismatch",
+    )?;
+    ensure(
+        evidence.exit_code == exit_code,
+        "evidence exit_code mismatch",
+    )?;
+    ensure(
+        evidence.signal.as_deref() == signal,
+        "evidence signal mismatch",
+    )?;
+    ensure(
+        evidence.timed_out == timed_out,
+        "evidence timed_out mismatch",
+    )?;
+    ensure(
+        evidence.stderr_truncated == stderr_truncated,
+        "evidence stderr_truncated mismatch",
+    )?;
+    ensure(
+        evidence.cleanup_status == cleanup_status,
+        format!(
+            "evidence cleanup_status {} != {cleanup_status}",
+            evidence.cleanup_status
+        ),
+    )?;
+    ensure(
+        evidence.manual_debt == manual_debt,
+        "evidence manual_debt mismatch",
+    )?;
+    ensure(
+        evidence.residual_debt.as_deref() == residual_debt,
+        format!(
+            "evidence residual_debt {:?} != {residual_debt:?}",
+            evidence.residual_debt
+        ),
+    )
+}
+
+fn assert_fact_bound_settle(
+    parts: &FixtureParts,
+    outcome: ExternalOutcome,
+    settle_outcome_digest: &str,
+) -> Result<(), String> {
+    let evidence = sole_evidence(parts)?;
+    ensure(
+        evidence.observation == outcome.as_str(),
+        "settle/evidence outcome mismatch",
+    )?;
+    let expected = OutcomeRecord::with_facts(
+        outcome,
+        evidence.response_digest.clone(),
+        evidence.manual_debt,
+        evidence.residual_debt.is_some(),
+    )
+    .digest_hex();
+    ensure(
+        settle_outcome_digest == expected,
+        "settle digest is not bound to evidence facts",
+    )
+}
 fn successor(owner: &str, fence: &str, activated: u64, admit_after: u64) -> OwnerIncarnation {
     incarnation(owner, fence, activated, admit_after, 100, 20)
 }
@@ -643,6 +778,10 @@ fn boundary_fixture_value(boundary: Option<&BoundaryReceipt>) -> JsonValue {
     let receipt = boundary.map_or(JsonValue::Null, |boundary| {
         object(vec![
             ("attempt", integer(u64::from(boundary.attempt))),
+            (
+                "authorization_expiry_ms",
+                integer(boundary.authorization_expiry_ms),
+            ),
             ("boundary_id", string(&boundary.boundary_id)),
             ("committed_at_ms", integer(boundary.committed_at_ms)),
             ("execution_id", string(&boundary.execution_id)),
@@ -824,6 +963,21 @@ fn crash_original(parts: &mut FixtureParts, point: OwnerPoint) -> Result<(), Str
     )
 }
 
+fn crash_original_at_evidence_stage(
+    parts: &mut FixtureParts,
+    point: EvidenceAppendInjection,
+    controller: &mut FaultController,
+) -> Result<(), String> {
+    arm_fake_evidence_append_crash(&mut parts.evidence, point)?;
+    let err = attempt_dispatch(parts, OwnerHarness::default())
+        .expect_err("fake-store staged crash must fire");
+    ensure(
+        matches!(err, OwnerError::Evidence(EvidenceError::AppendFailed)),
+        "fake-store staged crash error mismatch",
+    )?;
+    consume_fake_evidence_append_crash(controller, &parts.evidence, point)
+}
+
 fn recover_with_successor(parts: &mut FixtureParts, label: &str) -> Result<RecoveryReport, String> {
     terminate_tracked(parts, "fence-a", "terminated-a");
     parts.ledger.advance_time_ms(120);
@@ -856,6 +1010,46 @@ fn recover_with_successor(parts: &mut FixtureParts, label: &str) -> Result<Recov
     Ok(report)
 }
 
+fn expected_settle_digest(
+    parts: &FixtureParts,
+    report: &RecoveryReport,
+    outcome: ExternalOutcome,
+) -> Result<String, String> {
+    let Some(boundary) = &report.boundary else {
+        return Ok(OutcomeRecord::with_facts(outcome, None, false, false).digest_hex());
+    };
+    let records = parts
+        .evidence
+        .read_all()
+        .map_err(|error| format!("expected-digest evidence reread: {error}"))?;
+    let mut facts = None::<(Option<String>, bool, bool)>;
+    for evidence in records.iter().filter(|evidence| {
+        evidence.execution_id == parts.record.execution_id()
+            && evidence.attempt == 1
+            && evidence.boundary_id == boundary.boundary_id
+            && evidence.observation == outcome.as_str()
+    }) {
+        let candidate = (
+            evidence.response_digest.clone(),
+            evidence.manual_debt,
+            evidence.residual_debt.is_some(),
+        );
+        if let Some(existing) = &facts
+            && *existing != candidate
+        {
+            return Err("matching evidence facts conflict".to_owned());
+        }
+        facts = Some(candidate);
+    }
+    let Some((response_digest, manual_debt, residual_debt)) = facts else {
+        return Err("no matching evidence facts for successor settle".to_owned());
+    };
+    Ok(
+        OutcomeRecord::with_facts(outcome, response_digest, manual_debt, residual_debt)
+            .digest_hex(),
+    )
+}
+
 fn assert_successor_settled(
     parts: &FixtureParts,
     report: &RecoveryReport,
@@ -882,7 +1076,7 @@ fn assert_successor_settled_with_io(
         .ok_or("missing successor settle receipt")?;
     ensure(
         receipt.outcome == outcome
-            && receipt.outcome_digest == OutcomeRecord::new(outcome).digest_hex(),
+            && receipt.outcome_digest == expected_settle_digest(parts, report, outcome)?,
         "settle receipt outcome/digest mismatch",
     )?;
     ensure(
@@ -919,9 +1113,10 @@ fn correlated_owner_evidence(
         ledger_time_upper_bound_ms: 0,
         exit_code: None,
         signal: None,
-        timed_out: false,
-        stderr_truncated: false,
+        timed_out: None,
+        stderr_truncated: None,
         cleanup_status: "late_response".to_owned(),
+        manual_debt: false,
         residual_debt: None,
         artifact_digest: parts.record.artifact_ref().artifact_digest().to_owned(),
         runtime_digest: parts.record.artifact_ref().runtime_digest().to_owned(),
@@ -1381,6 +1576,36 @@ fn run_orc(vector_id: &str, controller: &mut FaultController) -> Result<Observed
                 parts.executor.invocation_count == 1,
                 "process spawn count mismatch",
             )?;
+            let boundary = run.report.boundary.as_ref().ok_or("boundary missing")?;
+            ensure(
+                boundary.authorization_expiry_ms == parts.request.action_deadline_ms,
+                "authorization expiry is not the action-completed equality boundary",
+            )?;
+            ensure(
+                parts.incarnation.cleanup_margin_ms > 0
+                    && boundary
+                        .authorization_expiry_ms
+                        .checked_add(parts.incarnation.cleanup_margin_ms)
+                        .is_some_and(|with_cleanup| {
+                            with_cleanup > boundary.authorization_expiry_ms
+                        }),
+                "cleanup margin is not independent of authorization expiry",
+            )?;
+            let evidence = sole_evidence(&parts)?;
+            assert_evidence_projection(
+                &evidence,
+                ExternalOutcome::RespondedOk,
+                true,
+                Some(0),
+                None,
+                Some(false),
+                Some(false),
+                "verified_clean",
+                false,
+                None,
+            )?;
+            let settle = run.report.settle.as_ref().ok_or("settle missing")?;
+            assert_fact_bound_settle(&parts, ExternalOutcome::RespondedOk, &settle.outcome_digest)?;
             assert_settled(&parts, ExternalOutcome::RespondedOk)?;
             Ok(observed(
                 "responded_ok",
@@ -1477,6 +1702,61 @@ fn run_orc(vector_id: &str, controller: &mut FaultController) -> Result<Observed
                 "revalidate unknown reached IO",
             )?;
             controller.consume("ledger.revalidate.before_return", "return_unknown");
+
+            let mut expiry = fake_fixture("e3-orc-003-expiry", ExternalOutcome::RespondedOk)?;
+            expiry.clock.inner.advance_ms(1);
+            let run = attempt_dispatch(&mut expiry, OwnerHarness::default())
+                .map_err(|e| e.to_string())?;
+            ensure(
+                run.report.outcome == ExternalOutcome::SendUncertain
+                    && run.report.external_io_count == 0
+                    && expiry.executor.invocation_count == 0,
+                "insufficient authorization expiry reached IO",
+            )?;
+            let evidence = sole_evidence(&expiry)?;
+            assert_evidence_projection(
+                &evidence,
+                ExternalOutcome::SendUncertain,
+                false,
+                None,
+                None,
+                None,
+                None,
+                "authorization_expiry_rejected_before_external_io",
+                true,
+                Some("authorization_expiry_rejected_before_external_io"),
+            )?;
+            let settle = run.report.settle.as_ref().ok_or("expiry settle missing")?;
+            assert_fact_bound_settle(
+                &expiry,
+                ExternalOutcome::SendUncertain,
+                &settle.outcome_digest,
+            )?;
+
+            let mut mismatch =
+                fake_fixture("e3-orc-003-expiry-mismatch", ExternalOutcome::RespondedOk)?;
+            mismatch.ledger.set_revalidate_expiry_mismatch();
+            let run = attempt_dispatch(&mut mismatch, OwnerHarness::default())
+                .map_err(|e| e.to_string())?;
+            ensure(
+                run.report.outcome == ExternalOutcome::SendUncertain
+                    && run.report.external_io_count == 0
+                    && mismatch.executor.invocation_count == 0,
+                "authorization expiry mismatch reached IO",
+            )?;
+            let evidence = sole_evidence(&mismatch)?;
+            assert_evidence_projection(
+                &evidence,
+                ExternalOutcome::SendUncertain,
+                false,
+                None,
+                None,
+                None,
+                None,
+                "authorization_expiry_mismatch_before_external_io",
+                true,
+                Some("authorization_expiry_mismatch_before_external_io"),
+            )?;
             controller.verify_complete()?;
             Ok(observed(
                 "send_uncertain",
@@ -1487,20 +1767,47 @@ fn run_orc(vector_id: &str, controller: &mut FaultController) -> Result<Observed
         }
         "E3-ORC-004" => {
             controller.verify_complete()?;
-            let mut parts = fake_fixture("e3-orc-004", ExternalOutcome::RespondedOk)?;
+            let mut parts = process_fixture("e3-orc-004", "cleanup_fail")?;
+            if let ExecutorBackend::Process(executor) = &mut parts.executor.backend {
+                executor.inject_process_group_survive_and_cleanup_failure_for_conformance();
+            }
             let run =
                 attempt_dispatch(&mut parts, OwnerHarness::default()).map_err(|e| e.to_string())?;
             assert_event_order(
                 &run.events,
                 &[
                     OwnerPoint::EvidenceAppendBeforeWrite,
-                    OwnerPoint::EvidenceAppendAfterWriteBeforeFsync,
-                    OwnerPoint::EvidenceAppendAfterFsyncBeforeAck,
                     OwnerPoint::LedgerReceipt,
                     OwnerPoint::Settle,
                 ],
             )?;
             ensure(run.report.evidence.is_some(), "evidence receipt missing")?;
+            let evidence = sole_evidence(&parts)?;
+            assert_evidence_projection(
+                &evidence,
+                ExternalOutcome::RespondedOk,
+                true,
+                Some(0),
+                None,
+                Some(false),
+                Some(false),
+                "unproven",
+                true,
+                Some("process_cleanup_unproven"),
+            )?;
+            let settle = run.report.settle.as_ref().ok_or("settle missing")?;
+            let zero_debt = OutcomeRecord::with_facts(
+                ExternalOutcome::RespondedOk,
+                evidence.response_digest.clone(),
+                false,
+                false,
+            )
+            .digest_hex();
+            ensure(
+                settle.outcome_digest != zero_debt,
+                "cleanup debt did not change the settlement digest",
+            )?;
+            assert_fact_bound_settle(&parts, ExternalOutcome::RespondedOk, &settle.outcome_digest)?;
             assert_settled(&parts, ExternalOutcome::RespondedOk)?;
             Ok(observed(
                 "responded_ok",
@@ -1511,7 +1818,7 @@ fn run_orc(vector_id: &str, controller: &mut FaultController) -> Result<Observed
         }
         "E3-ORC-005" => {
             controller.verify_complete()?;
-            let mut parts = fake_fixture("e3-orc-005", ExternalOutcome::RespondedError)?;
+            let mut parts = process_fixture("e3-orc-005", "typed_error")?;
             let run =
                 attempt_dispatch(&mut parts, OwnerHarness::default()).map_err(|e| e.to_string())?;
             ensure(
@@ -1523,6 +1830,25 @@ fn run_orc(vector_id: &str, controller: &mut FaultController) -> Result<Observed
                 parts.executor.invocation_count == 1,
                 "responded_error executor count mismatch",
             )?;
+            let evidence = sole_evidence(&parts)?;
+            assert_evidence_projection(
+                &evidence,
+                ExternalOutcome::RespondedError,
+                true,
+                Some(3),
+                None,
+                Some(false),
+                Some(false),
+                "verified_clean",
+                false,
+                None,
+            )?;
+            let settle = run.report.settle.as_ref().ok_or("settle missing")?;
+            assert_fact_bound_settle(
+                &parts,
+                ExternalOutcome::RespondedError,
+                &settle.outcome_digest,
+            )?;
             assert_settled(&parts, ExternalOutcome::RespondedError)?;
             Ok(observed(
                 "responded_error",
@@ -1533,7 +1859,10 @@ fn run_orc(vector_id: &str, controller: &mut FaultController) -> Result<Observed
         }
         "E3-ORC-006" => {
             controller.verify_complete()?;
-            let mut parts = fake_fixture("e3-orc-006", ExternalOutcome::SendUncertain)?;
+            let mut parts = process_fixture("e3-orc-006", "success")?;
+            if let ExecutorBackend::Process(executor) = &mut parts.executor.backend {
+                executor.inject_deadline_timeout_for_conformance();
+            }
             let run =
                 attempt_dispatch(&mut parts, OwnerHarness::default()).map_err(|e| e.to_string())?;
             ensure(
@@ -1544,7 +1873,92 @@ fn run_orc(vector_id: &str, controller: &mut FaultController) -> Result<Observed
                 parts.executor.invocation_count == 1,
                 "uncertain second IO observed",
             )?;
+            let evidence = sole_evidence(&parts)?;
+            assert_evidence_projection(
+                &evidence,
+                ExternalOutcome::SendUncertain,
+                false,
+                None,
+                None,
+                Some(true),
+                Some(false),
+                "verified_clean",
+                true,
+                Some("executor_send_uncertain"),
+            )?;
+            let settle = run.report.settle.as_ref().ok_or("settle missing")?;
+            assert_fact_bound_settle(
+                &parts,
+                ExternalOutcome::SendUncertain,
+                &settle.outcome_digest,
+            )?;
             assert_settled(&parts, ExternalOutcome::SendUncertain)?;
+
+            let mut unknown = process_fixture("e3-orc-006-unknown", "success")?;
+            if let ExecutorBackend::Process(executor) = &mut unknown.executor.backend {
+                executor.inject_child_reap_fail_before_for_conformance();
+            }
+            let run = attempt_dispatch(&mut unknown, OwnerHarness::default())
+                .map_err(|e| e.to_string())?;
+            ensure(
+                run.report.outcome == ExternalOutcome::SendUncertain
+                    && unknown.executor.invocation_count == 1,
+                "unknown metadata dispatch mismatch",
+            )?;
+            let evidence = sole_evidence(&unknown)?;
+            assert_evidence_projection(
+                &evidence,
+                ExternalOutcome::SendUncertain,
+                false,
+                None,
+                None,
+                None,
+                None,
+                "unproven",
+                true,
+                Some("executor_metadata_unknown:exit_code+signal+stderr_truncated+timed_out"),
+            )?;
+            let settle = run.report.settle.as_ref().ok_or("unknown settle missing")?;
+            assert_fact_bound_settle(
+                &unknown,
+                ExternalOutcome::SendUncertain,
+                &settle.outcome_digest,
+            )?;
+
+            let mut contradiction = process_fixture("e3-orc-006-contradiction", "success")?;
+            contradiction
+                .executor
+                .inject_contradictory_signal_metadata();
+            let run = attempt_dispatch(&mut contradiction, OwnerHarness::default())
+                .map_err(|e| e.to_string())?;
+            ensure(
+                run.report.outcome == ExternalOutcome::SendUncertain
+                    && contradiction.executor.invocation_count == 1,
+                "contradictory metadata did not downgrade outcome",
+            )?;
+            let evidence = sole_evidence(&contradiction)?;
+            assert_evidence_projection(
+                &evidence,
+                ExternalOutcome::SendUncertain,
+                true,
+                Some(0),
+                Some("TERM"),
+                Some(false),
+                Some(false),
+                "verified_clean",
+                true,
+                Some("executor_metadata_contradiction"),
+            )?;
+            let settle = run
+                .report
+                .settle
+                .as_ref()
+                .ok_or("contradiction settle missing")?;
+            assert_fact_bound_settle(
+                &contradiction,
+                ExternalOutcome::SendUncertain,
+                &settle.outcome_digest,
+            )?;
             Ok(observed(
                 "send_uncertain",
                 "SETTLED",
@@ -1791,28 +2205,44 @@ fn run_rec(vector_id: &str, controller: &mut FaultController) -> Result<Observed
             controller.consume("evidence.append.partial_write", "corrupt_partial_append");
             let mut after_write =
                 fake_fixture("e3-rec-006-after-write", ExternalOutcome::RespondedOk)?;
-            let err = attempt_dispatch(
+            crash_original_at_evidence_stage(
                 &mut after_write,
-                OwnerHarness::with_crash_at(OwnerPoint::EvidenceAppendAfterWriteBeforeFsync),
-            )
-            .expect_err("after-write crash must fire");
-            ensure(
-                err == OwnerError::CrashInjected(OwnerPoint::EvidenceAppendAfterWriteBeforeFsync),
-                "after-write crash mismatch",
+                EvidenceAppendInjection::CrashAfterWriteBeforeFsync,
+                controller,
             )?;
-            controller.consume("evidence.append.after_write_before_fsync", "crash_owner");
+            ensure(
+                after_write
+                    .evidence
+                    .read_all()
+                    .map_err(|error| format!("after-write evidence reread: {error}"))?
+                    .len()
+                    == 1,
+                "after-write crash did not leave the written canonical evidence bytes",
+            )?;
+            let recovery = recover_execution(&mut after_write).map_err(|e| e.to_string())?;
+            ensure(
+                recovery.outcome == Some(ExternalOutcome::RespondedOk)
+                    && recovery.external_io_count == 0
+                    && after_write.executor.invocation_count == 1,
+                "after-write recovery did not adopt durable evidence without reexecution",
+            )?;
+            let settle = recovery
+                .settle
+                .as_ref()
+                .ok_or("after-write settle missing")?;
+            assert_fact_bound_settle(
+                &after_write,
+                ExternalOutcome::RespondedOk,
+                &settle.outcome_digest,
+            )?;
+            assert_settled(&after_write, ExternalOutcome::RespondedOk)?;
             let mut after_fsync =
                 fake_fixture("e3-rec-006-after-fsync", ExternalOutcome::RespondedOk)?;
-            let err = attempt_dispatch(
+            crash_original_at_evidence_stage(
                 &mut after_fsync,
-                OwnerHarness::with_crash_at(OwnerPoint::EvidenceAppendAfterFsyncBeforeAck),
-            )
-            .expect_err("after-fsync crash must fire");
-            ensure(
-                err == OwnerError::CrashInjected(OwnerPoint::EvidenceAppendAfterFsyncBeforeAck),
-                "after-fsync crash mismatch",
+                EvidenceAppendInjection::CrashAfterFsyncBeforeAck,
+                controller,
             )?;
-            controller.consume("evidence.append.after_fsync_before_ack", "crash_owner");
 
             let mut unreadable =
                 fake_fixture("e3-rec-006-unreadable", ExternalOutcome::RespondedOk)?;
@@ -1887,8 +2317,11 @@ fn run_rec(vector_id: &str, controller: &mut FaultController) -> Result<Observed
         }
         "E3-REC-009" => {
             let mut parts = fake_fixture("e3-rec-009", ExternalOutcome::SendUncertain)?;
-            crash_original(&mut parts, OwnerPoint::EvidenceAppendAfterFsyncBeforeAck)?;
-            controller.consume("evidence.append.after_fsync_before_ack", "crash_owner");
+            crash_original_at_evidence_stage(
+                &mut parts,
+                EvidenceAppendInjection::CrashAfterFsyncBeforeAck,
+                controller,
+            )?;
             let report = recover_with_successor(&mut parts, "rec-009-successor-pre-recovery")?;
             ensure(
                 matches!(
@@ -1909,8 +2342,11 @@ fn run_rec(vector_id: &str, controller: &mut FaultController) -> Result<Observed
         }
         "E3-REC-010" => {
             let mut parts = fake_fixture("e3-rec-010", ExternalOutcome::RespondedOk)?;
-            crash_original(&mut parts, OwnerPoint::EvidenceAppendAfterFsyncBeforeAck)?;
-            controller.consume("evidence.append.after_fsync_before_ack", "crash_owner");
+            crash_original_at_evidence_stage(
+                &mut parts,
+                EvidenceAppendInjection::CrashAfterFsyncBeforeAck,
+                controller,
+            )?;
             let report = recover_with_successor(&mut parts, "rec-010-successor-pre-recovery")?;
             ensure(
                 report.classification == RecoveryClassification::ReconcileAdopted,
@@ -2131,11 +2567,31 @@ fn fault_report(consumptions: &[(String, Vec<FaultConsumption>)]) -> (JsonValue,
                     if !vector_ids.contains(vector_id) {
                         vector_ids.push(vector_id.clone());
                     }
-                    consumed.push(object(vec![
+                    let mut consumption = vec![
                         ("action", string(&entry.action)),
                         ("sequence", integer(entry.sequence)),
                         ("vector_id", string(vector_id)),
-                    ]));
+                    ];
+                    if let Some(stage) = match *point {
+                        "evidence.append.after_write_before_fsync" => {
+                            Some("after_write_before_fsync")
+                        }
+                        "evidence.append.after_fsync_before_ack" => Some("after_fsync_before_ack"),
+                        _ => None,
+                    } {
+                        consumption.push((
+                            "consumption_evidence",
+                            object(vec![
+                                ("kind", string("fake_store_append_stage_trace")),
+                                ("stage", string(stage)),
+                                (
+                                    "verification",
+                                    string("consume_fake_evidence_append_crash required last_append_stage_trace at this exact stage"),
+                                ),
+                            ]),
+                        ));
+                    }
+                    consumed.push(object(consumption));
                 }
             }
         }
@@ -2169,11 +2625,26 @@ fn fault_report(consumptions: &[(String, Vec<FaultConsumption>)]) -> (JsonValue,
         .collect::<Vec<_>>();
     (
         object(vec![
-            ("consumption_mode", string("observed_runtime_effect")),
+            (
+                "consumption_mode",
+                string("observed_runtime_effect_with_fake_store_stage_trace"),
+            ),
             ("milestone", string("E3")),
             ("missing_closed_actions", JsonValue::Array(missing_actions)),
             ("rows", JsonValue::Array(rows)),
-            ("schema_version", string("v25-owner-fault-report-v1")),
+            ("schema_version", string("v25-owner-fault-report-v2")),
+            (
+                "scope",
+                object(vec![
+                    ("crash_model", string("owner_crash_window_exact")),
+                    (
+                        "limitation",
+                        string(
+                            "fake-store staging does not prove host power-loss or kernel-crash durability",
+                        ),
+                    ),
+                ]),
+            ),
             (
                 "verdict",
                 string(if complete { "complete" } else { "incomplete" }),
@@ -2223,10 +2694,52 @@ fn coverage_notes(requirement: &str) -> &'static str {
     }
 }
 
+fn declared_fault(at: &str, action: &str) -> JsonValue {
+    object(vec![
+        ("action", string(action)),
+        ("args", JsonValue::Object(JsonObject::new())),
+        ("at", string(at)),
+    ])
+}
+
+fn verify_fault_controller_negative_discipline() -> Result<(), String> {
+    ensure(
+        FaultController::new(&[declared_fault("unknown.point", "drop_ack")]).is_err(),
+        "unknown injection point accepted",
+    )?;
+    ensure(
+        FaultController::new(&[declared_fault(
+            "evidence.append.before_write",
+            "unknown_action",
+        )])
+        .is_err(),
+        "unknown fault action accepted",
+    )?;
+    ensure(
+        FaultController::new(&[
+            declared_fault("evidence.append.before_write", "deny_evidence_write"),
+            declared_fault("evidence.append.before_write", "deny_evidence_write"),
+        ])
+        .is_err(),
+        "repeated injection point accepted",
+    )?;
+    let mut controller = FaultController::new(&[
+        declared_fault("evidence.append.before_write", "deny_evidence_write"),
+        declared_fault("evidence.append.partial_write", "corrupt_partial_append"),
+    ])
+    .map_err(|error| format!("valid fault self-check declarations rejected: {error}"))?;
+    controller.consume("evidence.append.partial_write", "corrupt_partial_append");
+    ensure(
+        controller.verify_complete().is_err(),
+        "wrong-order fault consumption accepted",
+    )
+}
+
 fn run() -> Result<bool, String> {
     let args = parse_args()?;
     let vector_bytes = read_artifact(&args.vectors).map_err(|e| e.to_string())?;
     let vectors = load_vector_file(&vector_bytes).map_err(|e| e.to_string())?;
+    verify_fault_controller_negative_discipline()?;
     ensure(
         vectors.len() == 27,
         format!("E3 vector count {} != 27", vectors.len()),

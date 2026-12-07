@@ -6,6 +6,7 @@
 //! effect represented by that fault; consumption must happen in declaration
 //! order and exactly once per declared fault.
 
+use v25_core::fake::evidence::{EvidenceAppendInjection, FakeEvidenceStore};
 use v25_core::strict_json::JsonValue;
 
 pub const REQUIRED_E3_INJECTION_POINTS: &[&str] = &[
@@ -179,4 +180,49 @@ impl FaultController {
     pub fn declared_len(&self) -> usize {
         self.specs.len()
     }
+}
+
+pub fn fake_evidence_append_injection(at: &str) -> Option<EvidenceAppendInjection> {
+    match at {
+        "evidence.append.after_write_before_fsync" => {
+            Some(EvidenceAppendInjection::CrashAfterWriteBeforeFsync)
+        }
+        "evidence.append.after_fsync_before_ack" => {
+            Some(EvidenceAppendInjection::CrashAfterFsyncBeforeAck)
+        }
+        _ => None,
+    }
+}
+
+pub fn arm_fake_evidence_append_crash(
+    store: &mut FakeEvidenceStore,
+    point: EvidenceAppendInjection,
+) -> Result<(), String> {
+    store
+        .inject_next_append_crash(point)
+        .map_err(|error| format!("arm {}: {error}", point.as_str()))
+}
+
+pub fn consume_fake_evidence_append_crash(
+    controller: &mut FaultController,
+    store: &FakeEvidenceStore,
+    point: EvidenceAppendInjection,
+) -> Result<(), String> {
+    let trace = store.last_append_stage_trace();
+    if trace != Some(point) {
+        return Err(format!(
+            "injection {} was not consumed at the fake-store stage (trace={trace:?})",
+            point.as_str()
+        ));
+    }
+    let declared_at = match point {
+        EvidenceAppendInjection::CrashAfterWriteBeforeFsync => {
+            "evidence.append.after_write_before_fsync"
+        }
+        EvidenceAppendInjection::CrashAfterFsyncBeforeAck => {
+            "evidence.append.after_fsync_before_ack"
+        }
+    };
+    controller.consume(declared_at, "crash_owner");
+    Ok(())
 }

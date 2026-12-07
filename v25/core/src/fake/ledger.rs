@@ -389,6 +389,7 @@ impl LedgerPort for FakeLedger {
             ticket_digest: ticket_digest.clone(),
             fence: permit.captured_fence().to_owned(),
             committed_at_ms: committed_at,
+            authorization_expiry_ms: permit.authorization_expiry_ms(),
         };
         attempt_state.state = transition(attempt_state.state, StateEvent::BoundaryCommitSucceeded)
             .expect("CLAIMED -> DISPATCHED is a legal migration");
@@ -413,9 +414,16 @@ impl LedgerPort for FakeLedger {
             return RevalidateResult::Invalid("stale_owner");
         }
         match self.reread_record(record.execution_id(), record.attempt()) {
-            Ok(Some(stored)) if stored == *record => RevalidateResult::Valid {
-                lease_observation: current_auth.lease.clone(),
-            },
+            Ok(Some(stored)) if stored == *record => {
+                match self.reread_boundary(record.execution_id(), record.attempt()) {
+                    Ok(Some(boundary)) => RevalidateResult::Valid {
+                        lease_observation: current_auth.lease.clone(),
+                        authorization_expiry_ms: boundary.authorization_expiry_ms,
+                    },
+                    Ok(None) => RevalidateResult::Invalid("missing_boundary"),
+                    Err(_) => RevalidateResult::Unknown("ledger_visibility_failure"),
+                }
+            }
             Ok(Some(_)) => RevalidateResult::Invalid("record_identity_conflict"),
             Ok(None) => RevalidateResult::Invalid("missing_intent"),
             Err(_) => RevalidateResult::Unknown("ledger_visibility_failure"),
@@ -768,9 +776,10 @@ mod tests {
             ledger_time_upper_bound_ms: 1,
             exit_code: None,
             signal: None,
-            timed_out: false,
-            stderr_truncated: false,
+            timed_out: None,
+            stderr_truncated: None,
             cleanup_status: "test".to_owned(),
+            manual_debt: false,
             residual_debt: None,
             artifact_digest: record.artifact_ref().artifact_digest().to_owned(),
             runtime_digest: record.artifact_ref().runtime_digest().to_owned(),
@@ -909,6 +918,34 @@ mod tests {
         };
         let second = ledger.commit_boundary(&mut permit);
         assert_eq!(second, BoundaryCommitResult::Replay(first));
+    }
+
+    #[test]
+    fn ledger_boundary_and_revalidate_carry_durable_authorization_expiry() {
+        let (mut ledger, record, auth) = setup();
+        let mut permit = claim(&mut ledger, &record, &auth);
+        let permit_expiry = permit.authorization_expiry_ms();
+        assert_eq!(
+            ledger.revalidate(&auth, &record),
+            RevalidateResult::Invalid("missing_boundary")
+        );
+        let boundary = match ledger.commit_boundary(&mut permit) {
+            BoundaryCommitResult::Committed(boundary) => boundary,
+            other => panic!("boundary failed: {other:?}"),
+        };
+        assert_eq!(boundary.authorization_expiry_ms, permit_expiry);
+        let replayed = ledger
+            .reread_boundary(record.execution_id(), record.attempt())
+            .unwrap()
+            .unwrap();
+        assert_eq!(replayed.authorization_expiry_ms, permit_expiry);
+        assert_eq!(
+            ledger.revalidate(&auth, &record),
+            RevalidateResult::Valid {
+                lease_observation: auth.lease.clone(),
+                authorization_expiry_ms: permit_expiry,
+            }
+        );
     }
 
     #[test]

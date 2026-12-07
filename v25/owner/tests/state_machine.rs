@@ -242,9 +242,10 @@ fn correlated_evidence(
         ledger_time_upper_bound_ms: 0,
         exit_code: None,
         signal: None,
-        timed_out: false,
-        stderr_truncated: false,
+        timed_out: Some(false),
+        stderr_truncated: Some(false),
         cleanup_status: "late_test_evidence".to_owned(),
+        manual_debt: false,
         residual_debt: None,
         artifact_digest: parts.record.artifact_ref().artifact_digest().to_owned(),
         runtime_digest: parts.record.artifact_ref().runtime_digest().to_owned(),
@@ -259,9 +260,38 @@ fn assert_successor_settled(parts: &Setup, report: &RecoveryReport, outcome: Ext
     );
     let receipt = report.settle.as_ref().expect("settle receipt");
     assert_eq!(receipt.outcome, outcome);
+    let mut facts = if report.boundary.is_none() {
+        Some((None, false, false))
+    } else {
+        None::<(Option<String>, bool, bool)>
+    };
+    for evidence in parts
+        .evidence
+        .read_all()
+        .expect("read evidence")
+        .iter()
+        .filter(|evidence| {
+            evidence.execution_id == parts.record.execution_id()
+                && evidence.attempt == 1
+                && evidence.observation == outcome.as_str()
+        })
+    {
+        let candidate = (
+            evidence.response_digest.clone(),
+            evidence.manual_debt,
+            evidence.residual_debt.is_some(),
+        );
+        if let Some(existing) = &facts {
+            assert_eq!(*existing, candidate, "matching evidence facts conflict");
+        }
+        facts = Some(candidate);
+    }
+    let (response_digest, manual_debt, residual_debt) =
+        facts.expect("matching evidence facts for successor settle");
     assert_eq!(
         receipt.outcome_digest,
-        OutcomeRecord::new(outcome).digest_hex()
+        OutcomeRecord::with_facts(outcome, response_digest, manual_debt, residual_debt)
+            .digest_hex()
     );
     assert_eq!(report.external_io_count, 0);
     assert_eq!(report.retry_count, 0);
@@ -492,6 +522,45 @@ fn insufficient_lease_revalidate_blocks_executor_and_settles_unknown_debt() {
     assert_eq!(
         parts.ledger.state_of(parts.record.execution_id(), 1),
         Some(CoreState::Settled(ExternalOutcome::SendUncertain))
+    );
+}
+
+#[test]
+fn authorization_expiry_rejects_before_executor_without_consuming_lease_margin_twice() {
+    let mut parts = setup_with_lease("authorization-expiry", ExternalOutcome::RespondedOk, 121);
+    parts.clock.advance_ms(1);
+    let mut owner = ReferenceOwner::new(
+        parts.incarnation.clone(),
+        parts.current_auth.clone(),
+        &mut parts.ledger,
+        &mut parts.clock,
+        &mut parts.idle_guard,
+        &mut parts.evidence,
+        &mut parts.executor,
+        OwnerHarness::default(),
+    )
+    .expect("owner");
+    owner.admit().expect("admission");
+    let report = owner
+        .dispatch_once(&parts.request)
+        .expect("expiry fail-closed dispatch");
+    drop(owner);
+
+    assert_eq!(report.outcome, ExternalOutcome::SendUncertain);
+    assert_eq!(report.terminal_settlement, TerminalSettlement::UnknownDebt);
+    assert_eq!(report.external_io_count, 0);
+    assert_eq!(report.retry_count, 0);
+    assert_eq!(parts.executor.invocation_count(), 0);
+    let evidence = evidence_for(&mut parts.evidence, parts.record.execution_id());
+    assert_eq!(evidence.len(), 1);
+    assert_eq!(
+        evidence[0].cleanup_status,
+        "authorization_expiry_rejected_before_external_io"
+    );
+    assert!(evidence[0].manual_debt);
+    assert_eq!(
+        evidence[0].residual_debt.as_deref(),
+        Some("authorization_expiry_rejected_before_external_io")
     );
 }
 
@@ -774,9 +843,10 @@ fn non_correlated_positive_evidence_recovers_as_unknown_debt() {
         ledger_time_upper_bound_ms: 0,
         exit_code: None,
         signal: None,
-        timed_out: false,
-        stderr_truncated: false,
+        timed_out: Some(false),
+        stderr_truncated: Some(false),
         cleanup_status: "fixture_mismatch".to_owned(),
+        manual_debt: false,
         residual_debt: None,
         artifact_digest: parts.record.artifact_ref().artifact_digest().to_owned(),
         runtime_digest: parts.record.artifact_ref().runtime_digest().to_owned(),
@@ -817,8 +887,75 @@ fn non_correlated_positive_evidence_recovers_as_unknown_debt() {
 }
 
 #[test]
+fn wire_mismatch_uncertain_settlement_replays_reconstructed_response_fact() {
+    let mut parts = setup("wire-mismatch-recovery", ExternalOutcome::RespondedOk);
+    parts.executor = FakeExecutor::new(ExternalOutcome::RespondedOk, b"wrong-wire".to_vec())
+        .with_response_digest("wrong-wire-response-digest");
+    {
+        let mut owner = ReferenceOwner::new(
+            parts.incarnation.clone(),
+            parts.current_auth.clone(),
+            &mut parts.ledger,
+            &mut parts.clock,
+            &mut parts.idle_guard,
+            &mut parts.evidence,
+            &mut parts.executor,
+            OwnerHarness::default(),
+        )
+        .expect("owner");
+        owner.admit().expect("admission");
+        let report = owner
+            .dispatch_once(&parts.request)
+            .expect("mismatch dispatch");
+        assert_eq!(report.outcome, ExternalOutcome::SendUncertain);
+    }
+    let evidence = evidence_for(&mut parts.evidence, parts.record.execution_id());
+    assert_eq!(evidence.len(), 1);
+    assert_eq!(
+        evidence[0].response_digest.as_deref(),
+        Some("wrong-wire-response-digest")
+    );
+
+    let mut recovered = ReferenceOwner::new(
+        parts.incarnation.clone(),
+        parts.current_auth.clone(),
+        &mut parts.ledger,
+        &mut parts.clock,
+        &mut parts.idle_guard,
+        &mut parts.evidence,
+        &mut parts.executor,
+        OwnerHarness::default(),
+    )
+    .expect("recovered owner");
+    recovered.admit().expect("admission");
+    let report = recovered
+        .recover_execution(RecoveryRequest {
+            execution_id: parts.record.execution_id(),
+            attempt: 1,
+            expected_wire_sha256: &sha256_hex(WIRE),
+        })
+        .expect("settled mismatch recovery");
+    drop(recovered);
+
+    let receipt = report.settle.as_ref().expect("settle replay");
+    assert_eq!(
+        receipt.outcome_digest,
+        OutcomeRecord::with_facts(
+            ExternalOutcome::SendUncertain,
+            Some("wrong-wire-response-digest".to_owned()),
+            true,
+            true,
+        )
+        .digest_hex()
+    );
+    assert_eq!(parts.executor.invocation_count(), 1);
+}
+
+#[test]
 fn crash_before_settle_reuses_existing_evidence_and_never_reexecutes() {
     let mut parts = setup("crash-before-settle", ExternalOutcome::RespondedOk);
+    parts.executor = FakeExecutor::new(ExternalOutcome::RespondedOk, WIRE.to_vec())
+        .with_response_digest("test-response-digest");
     {
         let mut owner = ReferenceOwner::new(
             parts.incarnation.clone(),
@@ -872,6 +1009,25 @@ fn crash_before_settle_reuses_existing_evidence_and_never_reexecutes() {
         report.terminal_settlement,
         Some(TerminalSettlement::RespondedOk)
     );
+    let receipt = report.settle.as_ref().expect("settle receipt");
+    assert_eq!(
+        receipt.outcome_digest,
+        OutcomeRecord::with_facts(
+            ExternalOutcome::RespondedOk,
+            Some("test-response-digest".to_owned()),
+            false,
+            false,
+        )
+        .digest_hex()
+    );
+    let evidence = evidence_for(&mut parts.evidence, parts.record.execution_id());
+    assert_eq!(evidence.len(), 1);
+    assert_eq!(
+        evidence[0].response_digest.as_deref(),
+        Some("test-response-digest")
+    );
+    assert!(!evidence[0].manual_debt);
+    assert_eq!(evidence[0].residual_debt, None);
     assert_eq!(report.external_io_count, 0);
     assert_eq!(report.retry_count, 0);
     assert!(!report.permit_recovered);
@@ -1077,6 +1233,73 @@ fn successor_late_response_before_settle_adopts_and_settles_without_redispatch()
         RecoveryClassification::ReconcileAdopted
     );
     assert_successor_settled(&parts, &report, ExternalOutcome::RespondedOk);
+    assert_eq!(parts.executor.invocation_count(), 1);
+}
+
+#[test]
+fn successor_positive_evidence_with_debt_reconciles_debt_and_binds_facts() {
+    let mut parts = setup("successor-positive-debt", ExternalOutcome::RespondedOk);
+    crash_during_dispatch(
+        &mut parts,
+        OwnerPoint::ExecutorAfterExternalIoBeforeEvidence,
+    );
+    assert_eq!(parts.executor.invocation_count(), 1);
+    let boundary = parts
+        .ledger
+        .reread_boundary(parts.record.execution_id(), 1)
+        .expect("reread boundary")
+        .expect("boundary");
+    let mut debt_evidence = correlated_evidence(&parts, &boundary, "responded_ok");
+    debt_evidence.manual_debt = true;
+    debt_evidence.residual_debt = Some("test_residual_debt".to_owned());
+    parts
+        .evidence
+        .append(&debt_evidence)
+        .expect("append debt evidence");
+
+    let report = recover_as_successor(&mut parts);
+    assert!(matches!(
+        report.classification,
+        RecoveryClassification::ReconcileDebt(_)
+    ));
+    assert_successor_settled(&parts, &report, ExternalOutcome::RespondedOk);
+    let receipt = report.settle.as_ref().expect("settle receipt");
+    assert_eq!(
+        receipt.outcome_digest,
+        OutcomeRecord::with_facts(ExternalOutcome::RespondedOk, None, true, true).digest_hex()
+    );
+    assert_eq!(parts.executor.invocation_count(), 1);
+}
+
+#[test]
+fn successor_conflicting_response_facts_downgrade_to_uncertain_debt() {
+    let mut parts = setup("successor-conflicting-facts", ExternalOutcome::RespondedOk);
+    parts.executor = FakeExecutor::new(ExternalOutcome::RespondedOk, WIRE.to_vec())
+        .with_response_digest("first-response-digest");
+    crash_during_dispatch(&mut parts, OwnerPoint::LedgerReceipt);
+    assert_eq!(parts.executor.invocation_count(), 1);
+    let boundary = parts
+        .ledger
+        .reread_boundary(parts.record.execution_id(), 1)
+        .expect("reread boundary")
+        .expect("boundary");
+    let conflicting = correlated_evidence(&parts, &boundary, "responded_ok");
+    parts
+        .evidence
+        .append(&conflicting)
+        .expect("append conflicting evidence");
+
+    let report = recover_as_successor(&mut parts);
+    assert!(matches!(
+        report.classification,
+        RecoveryClassification::ReconcileDebt(_)
+    ));
+    assert_successor_settled(&parts, &report, ExternalOutcome::SendUncertain);
+    let receipt = report.settle.as_ref().expect("settle receipt");
+    assert_eq!(
+        receipt.outcome_digest,
+        OutcomeRecord::with_facts(ExternalOutcome::SendUncertain, None, true, true).digest_hex()
+    );
     assert_eq!(parts.executor.invocation_count(), 1);
 }
 

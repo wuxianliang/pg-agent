@@ -16,7 +16,8 @@ use v25_core::digest::{input_bytes_sha256_hex, sha256_hex};
 use v25_core::ports::Executor;
 use v25_core::strict_json::{JsonObject, JsonValue};
 use v25_core::types::{
-    ArtifactMode, ArtifactRef, BoundaryReceipt, ExecutionRecord, ExternalOutcome, RetryPolicy,
+    ArtifactMode, ArtifactRef, BoundaryReceipt, CleanupMetadata, ExecutionObservationMetadata,
+    ExecutionRecord, ExternalOutcome, ObservationField, RetryPolicy,
 };
 use v25_process::classify::CleanupObservation;
 use v25_process::descriptor::ProcessDescriptorV1;
@@ -243,6 +244,55 @@ fn assert_common(
     Ok(())
 }
 
+fn completed_metadata(
+    exit_code: ObservationField<i64>,
+    signal: ObservationField<String>,
+    timed_out: bool,
+    stderr_truncated: bool,
+    cleanup_status: CleanupMetadata,
+    manual_debt: bool,
+    residual_debt: Option<&str>,
+) -> ExecutionObservationMetadata {
+    ExecutionObservationMetadata {
+        exit_code,
+        signal,
+        timed_out: ObservationField::Value(timed_out),
+        stderr_truncated: ObservationField::Value(stderr_truncated),
+        cleanup_status: ObservationField::Value(cleanup_status),
+        manual_debt: ObservationField::Value(manual_debt),
+        residual_debt: ObservationField::Value(residual_debt.map(str::to_owned)),
+    }
+}
+
+fn clean_completed_metadata(
+    exit_code: i64,
+    stderr_truncated: bool,
+) -> ExecutionObservationMetadata {
+    completed_metadata(
+        ObservationField::Value(exit_code),
+        ObservationField::NotApplicable,
+        false,
+        stderr_truncated,
+        CleanupMetadata::VerifiedClean,
+        false,
+        None,
+    )
+}
+
+fn assert_observation_metadata(
+    run: &ProfileRun,
+    expected: ExecutionObservationMetadata,
+    context: &str,
+) -> Result<(), String> {
+    ensure(
+        run.observation.metadata == expected,
+        format!(
+            "{context} metadata mismatch actual={:?} expected={expected:?}",
+            run.observation.metadata
+        ),
+    )
+}
+
 fn assert_uncertain(
     layout: &v25_process::fixture::FixtureLayout,
     vector_id: &str,
@@ -361,6 +411,8 @@ fn execute_custom_record_with_config(
         ticket_digest: record.ticket_digest_hex(),
         fence: "fence-e2".to_owned(),
         committed_at_ms: 1,
+        authorization_expiry_ms: 1u64
+            .saturating_add(_layout.descriptor.limits().max_action_deadline_ms),
     };
     execute_with_record(executor, &record, &boundary)
 }
@@ -513,6 +565,7 @@ fn run_vector(
             ),
             "exit_code fault did not produce exit code 1 observation",
         )?;
+        assert_observation_metadata(&run, clean_completed_metadata(1, false), "exit_1")?;
         controller.consume_injection("child.exit", "exit_code");
         return observed(run.observation.outcome, 1, &["process:derived-exit-code"]);
     }
@@ -528,6 +581,7 @@ fn run_vector(
                 run.report.cleanup == Some(CleanupObservation::VerifiedClean),
                 "success cleanup not verified",
             )?;
+            assert_observation_metadata(&run, clean_completed_metadata(0, false), "success")?;
             observed(
                 run.observation.outcome,
                 run.observation.external_io_count,
@@ -537,6 +591,7 @@ fn run_vector(
         "E2-WIRE-002" => {
             let run = run_case(&layout, id, "typed_error")?;
             assert_common(&run, ExternalOutcome::RespondedError, 1)?;
+            assert_observation_metadata(&run, clean_completed_metadata(3, false), "typed_error")?;
             observed(
                 run.observation.outcome,
                 run.observation.external_io_count,
@@ -811,6 +866,7 @@ fn run_vector(
                     .is_some_and(|events| events.stderr_read_corrupted),
                 "stderr.read corruption injection was not observed at the pipe boundary",
             )?;
+            assert_observation_metadata(&run, clean_completed_metadata(0, false), "small stderr")?;
             controller.consume_injection("stderr.read", "corrupt_bytes");
             observed(run.observation.outcome, 1, &["process:stderr-small"])
         }
@@ -834,6 +890,11 @@ fn run_vector(
                     .as_ref()
                     .is_some_and(|events| events.stderr_overcap_injected),
                 "stderr.read over-cap injection was not observed at the pipe boundary",
+            )?;
+            assert_observation_metadata(
+                &success,
+                clean_completed_metadata(0, true),
+                "truncated stderr success",
             )?;
             controller.consume_injection("stderr.read", "exceed_stderr");
             let error = run_case_params(&layout, id, "stderr_error", stderr_params(20_000))?;
@@ -894,6 +955,19 @@ fn run_vector(
                     .is_some_and(|events| events.deadline_wait),
                 "deadline.wait instrumentation event missing",
             )?;
+            assert_observation_metadata(
+                &timeout,
+                completed_metadata(
+                    ObservationField::NotApplicable,
+                    ObservationField::NotApplicable,
+                    true,
+                    false,
+                    CleanupMetadata::VerifiedClean,
+                    false,
+                    None,
+                ),
+                "deadline timeout",
+            )?;
             controller.consume_injection("deadline.wait", "timeout");
             expect_next_fault(controller, "child.exit", "exit_signal")?;
             let signal = run_case_with_config(&layout, id, "success", |executor| {
@@ -906,6 +980,19 @@ fn run_vector(
                     Some(v25_process::classify::ExitObservation::Signal(_))
                 ),
                 "child.exit signal fault did not produce signal observation",
+            )?;
+            assert_observation_metadata(
+                &signal,
+                completed_metadata(
+                    ObservationField::NotApplicable,
+                    ObservationField::Value("9".to_owned()),
+                    false,
+                    false,
+                    CleanupMetadata::VerifiedClean,
+                    false,
+                    None,
+                ),
+                "signal exit",
             )?;
             controller.consume_injection("child.exit", "exit_signal");
             for case in ["exit_1", "exit_2"] {
@@ -923,6 +1010,11 @@ fn run_vector(
                 executor.inject_spawn_not_started_for_conformance();
             })?;
             assert_not_sent_run(&run, "spawn failure")?;
+            assert_observation_metadata(
+                &run,
+                ExecutionObservationMetadata::not_applicable(),
+                "spawn failure",
+            )?;
             ensure(
                 run.report.detail.contains("spawn") || run.report.detail.contains("exec"),
                 "spawn failure detail missing proof context",
@@ -944,6 +1036,11 @@ fn run_vector(
                 }));
             })?;
             assert_not_sent_run(&run, "preflight failure")?;
+            assert_observation_metadata(
+                &run,
+                ExecutionObservationMetadata::not_applicable(),
+                "preflight failure",
+            )?;
             ensure(
                 fired.load(Ordering::SeqCst),
                 "artifact.verify corruption fault did not fire",
@@ -987,6 +1084,19 @@ fn run_vector(
             ensure(
                 run.observation.response_digest.is_some(),
                 "complete response digest missing despite cleanup debt",
+            )?;
+            assert_observation_metadata(
+                &run,
+                completed_metadata(
+                    ObservationField::Value(0),
+                    ObservationField::NotApplicable,
+                    false,
+                    false,
+                    CleanupMetadata::Unproven,
+                    true,
+                    Some("process_cleanup_unproven"),
+                ),
+                "cleanup debt",
             )?;
             controller.consume_injection("cleanup.verify", "cleanup_fail");
             thread::sleep(Duration::from_millis(1200));
@@ -1468,6 +1578,8 @@ sys.exit(3)
                 ticket_digest: record.ticket_digest_hex(),
                 fence: "fence-e2".to_owned(),
                 committed_at_ms: 1,
+                authorization_expiry_ms: 1u64
+                    .saturating_add(layout.descriptor.limits().max_action_deadline_ms),
             };
             let run = execute_with_record(executor, &record, &boundary);
             unsafe { libc::close(fd) };

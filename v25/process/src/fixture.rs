@@ -178,6 +178,8 @@ pub fn record_and_boundary(
         ticket_digest: record.ticket_digest_hex(),
         fence: "fence-e2".to_owned(),
         committed_at_ms: 1,
+        authorization_expiry_ms: 1u64
+            .saturating_add(layout.descriptor.limits().max_action_deadline_ms),
     };
     (record, boundary)
 }

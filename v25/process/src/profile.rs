@@ -6,12 +6,14 @@ use std::fmt;
 use v25_core::digest::{input_bytes_sha256_hex, sha256_hex};
 use v25_core::ports::{ExecutionObservation, Executor, ExecutorRejection};
 use v25_core::strict_json::JsonObject;
-use v25_core::types::{BoundaryReceipt, ExecutionRecord, ExternalOutcome};
+use v25_core::types::{
+    BoundaryReceipt, ExecutionObservationMetadata, ExecutionRecord, ExternalOutcome,
+};
 
 use crate::artifact::{verify_artifact, verify_artifact_ref_binding, verify_runtime};
 use crate::classify::{
     CleanupObservation, ExitObservation, FrameObservation, ProcessClassification,
-    ProcessRuntimeObservation, classify,
+    ProcessRuntimeObservation, classify, completed_metadata, io_after_spawn_metadata,
 };
 use crate::descriptor::ProcessDescriptorV1;
 use crate::frame::{
@@ -245,6 +247,7 @@ impl ProcessInvokeExecutor {
             wire_sha256: self.wire_sha256.clone(),
             external_io_count: 0,
             retry_count: 0,
+            metadata: ExecutionObservationMetadata::not_applicable(),
         }
     }
 
@@ -352,13 +355,8 @@ impl Executor for ProcessInvokeExecutor {
                 return Ok(self.not_sent(detail, ProcessRuntimeObservation::SpawnNotStarted));
             }
             Err(OneShotError::IoAfterSpawn(detail)) => {
-                let classification = ProcessClassification {
-                    outcome: ExternalOutcome::SendUncertain,
-                    manual_debt: true,
-                    residual_debt: true,
-                    stderr_truncated: false,
-                    reason: "io_after_spawn",
-                };
+                let runtime_observation = ProcessRuntimeObservation::IoAfterSpawn;
+                let classification = classify(runtime_observation);
                 self.last_report = Some(ProcessExecutionReport {
                     classification,
                     exit: None,
@@ -376,6 +374,7 @@ impl Executor for ProcessInvokeExecutor {
                     wire_sha256: self.wire_sha256.clone(),
                     external_io_count: 1,
                     retry_count: 0,
+                    metadata: io_after_spawn_metadata(),
                 });
             }
         };
@@ -425,6 +424,12 @@ impl Executor for ProcessInvokeExecutor {
                 }
             };
         let classification = classify(runtime_observation);
+        let metadata = completed_metadata(
+            outcome.exit,
+            outcome.stderr_truncated,
+            outcome.cleanup,
+            classification,
+        );
         let response_digest = if matches!(
             frame,
             FrameObservation::ValidSuccess | FrameObservation::ValidError
@@ -450,6 +455,7 @@ impl Executor for ProcessInvokeExecutor {
             wire_sha256: self.wire_sha256.clone(),
             external_io_count: 1,
             retry_count: 0,
+            metadata,
         })
     }
 }
@@ -457,14 +463,18 @@ impl Executor for ProcessInvokeExecutor {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::fixture::{input_case, materialize_fixture, record_and_boundary};
+    use crate::fixture::{
+        input_case, input_case_with_params, materialize_fixture, record_and_boundary,
+    };
     use std::fs;
     use std::os::unix::fs::MetadataExt;
     use std::sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
     };
-    use v25_core::types::ExternalOutcome;
+    use v25_core::types::{
+        CleanupMetadata, ExecutionObservationMetadata, ExternalOutcome, ObservationField,
+    };
 
     fn executor_for(
         layout: &crate::fixture::FixtureLayout,
@@ -528,6 +538,222 @@ sys.exit(3)
         let report = executor.last_report().expect("report");
         assert_eq!(report.classification.reason, "responded");
         assert_eq!(report.cleanup, Some(CleanupObservation::VerifiedClean));
+        assert_eq!(observation.metadata.exit_code, ObservationField::Value(0));
+        assert_eq!(observation.metadata.signal, ObservationField::NotApplicable);
+        assert_eq!(
+            observation.metadata.timed_out,
+            ObservationField::Value(false)
+        );
+        assert_eq!(
+            observation.metadata.stderr_truncated,
+            ObservationField::Value(false)
+        );
+        assert_eq!(
+            observation.metadata.cleanup_status,
+            ObservationField::Value(CleanupMetadata::VerifiedClean)
+        );
+        assert_eq!(
+            observation.metadata.manual_debt,
+            ObservationField::Value(false)
+        );
+        assert_eq!(
+            observation.metadata.residual_debt,
+            ObservationField::Value(None)
+        );
+    }
+
+    #[test]
+    fn pre_spawn_invalid_metadata_is_not_applicable() {
+        let layout = materialize_fixture().expect("fixture");
+        let execution_id = "exec-profile-pre-spawn-metadata";
+        let mut executor = executor_for(&layout, execution_id, "success");
+        let (record, boundary) = record_and_boundary(&layout, execution_id, b"wrong wire\n");
+        let observation = executor.execute(Some(&boundary), &record).expect("execute");
+        assert_eq!(observation.outcome, ExternalOutcome::KnownNotSent);
+        assert_eq!(observation.external_io_count, 0);
+        assert_eq!(
+            observation.metadata,
+            ExecutionObservationMetadata::not_applicable()
+        );
+    }
+
+    #[test]
+    fn spawn_not_started_metadata_is_not_applicable() {
+        let layout = materialize_fixture().expect("fixture");
+        let execution_id = "exec-profile-spawn-not-started-metadata";
+        let mut executor = executor_for(&layout, execution_id, "success");
+        executor.inject_spawn_not_started_for_conformance();
+        let (record, boundary) =
+            record_and_boundary(&layout, execution_id, executor.request_wire());
+        let observation = executor.execute(Some(&boundary), &record).expect("execute");
+        assert_eq!(observation.outcome, ExternalOutcome::KnownNotSent);
+        assert_eq!(observation.external_io_count, 0);
+        assert_eq!(
+            observation.metadata,
+            ExecutionObservationMetadata::not_applicable()
+        );
+    }
+
+    #[test]
+    fn io_after_spawn_metadata_is_unknown_and_debted() {
+        let layout = materialize_fixture().expect("fixture");
+        let execution_id = "exec-profile-io-after-spawn-metadata";
+        let mut executor = executor_for(&layout, execution_id, "success");
+        executor.inject_child_reap_fail_before_for_conformance();
+        let (record, boundary) =
+            record_and_boundary(&layout, execution_id, executor.request_wire());
+        let observation = executor.execute(Some(&boundary), &record).expect("execute");
+        assert_eq!(observation.outcome, ExternalOutcome::SendUncertain);
+        assert_eq!(observation.external_io_count, 1);
+        assert_eq!(observation.metadata.exit_code, ObservationField::Unknown);
+        assert_eq!(observation.metadata.signal, ObservationField::Unknown);
+        assert_eq!(observation.metadata.timed_out, ObservationField::Unknown);
+        assert_eq!(
+            observation.metadata.stderr_truncated,
+            ObservationField::Unknown
+        );
+        assert_eq!(
+            observation.metadata.cleanup_status,
+            ObservationField::Value(CleanupMetadata::Unproven)
+        );
+        assert_eq!(
+            observation.metadata.manual_debt,
+            ObservationField::Value(true)
+        );
+        assert_eq!(
+            observation.metadata.residual_debt,
+            ObservationField::Value(Some("io_after_spawn".to_owned()))
+        );
+    }
+
+    #[test]
+    fn deadline_timeout_metadata_marks_timeout_without_exit_status() {
+        let layout = materialize_fixture().expect("fixture");
+        let execution_id = "exec-profile-timeout-metadata";
+        let mut executor = executor_for(&layout, execution_id, "success");
+        executor.inject_deadline_timeout_for_conformance();
+        let (record, boundary) =
+            record_and_boundary(&layout, execution_id, executor.request_wire());
+        let observation = executor.execute(Some(&boundary), &record).expect("execute");
+        assert_eq!(observation.outcome, ExternalOutcome::SendUncertain);
+        assert_eq!(
+            observation.metadata.timed_out,
+            ObservationField::Value(true)
+        );
+        assert_eq!(
+            observation.metadata.exit_code,
+            ObservationField::NotApplicable
+        );
+        assert_eq!(observation.metadata.signal, ObservationField::NotApplicable);
+    }
+
+    #[test]
+    fn response_classify_injection_does_not_fabricate_process_metadata() {
+        let layout = materialize_fixture().expect("fixture");
+        let execution_id = "exec-profile-classify-injection-metadata";
+        let mut executor = executor_for(&layout, execution_id, "success");
+        executor.inject_response_classify_timeout_for_conformance();
+        let (record, boundary) =
+            record_and_boundary(&layout, execution_id, executor.request_wire());
+        let observation = executor.execute(Some(&boundary), &record).expect("execute");
+        assert_eq!(observation.outcome, ExternalOutcome::SendUncertain);
+        assert_eq!(observation.metadata.exit_code, ObservationField::Value(0));
+        assert_eq!(
+            observation.metadata.timed_out,
+            ObservationField::Value(false)
+        );
+    }
+
+    #[test]
+    fn nonzero_exit_metadata_is_propagated() {
+        let layout = materialize_fixture().expect("fixture");
+        let execution_id = "exec-profile-exit-metadata";
+        let mut executor = executor_for(&layout, execution_id, "exit_1");
+        let (record, boundary) =
+            record_and_boundary(&layout, execution_id, executor.request_wire());
+        let observation = executor.execute(Some(&boundary), &record).expect("execute");
+        assert_eq!(observation.outcome, ExternalOutcome::SendUncertain);
+        assert_eq!(observation.metadata.exit_code, ObservationField::Value(1));
+        assert_eq!(observation.metadata.signal, ObservationField::NotApplicable);
+        assert_eq!(
+            observation.metadata.timed_out,
+            ObservationField::Value(false)
+        );
+    }
+
+    #[test]
+    fn signal_metadata_is_propagated() {
+        let layout = materialize_fixture().expect("fixture");
+        let execution_id = "exec-profile-signal-metadata";
+        let mut executor = executor_for(&layout, execution_id, "signal");
+        let (record, boundary) =
+            record_and_boundary(&layout, execution_id, executor.request_wire());
+        let observation = executor.execute(Some(&boundary), &record).expect("execute");
+        assert_eq!(observation.outcome, ExternalOutcome::SendUncertain);
+        assert_eq!(
+            observation.metadata.exit_code,
+            ObservationField::NotApplicable
+        );
+        assert_eq!(
+            observation.metadata.signal,
+            ObservationField::Value(libc::SIGTERM.to_string())
+        );
+        assert_eq!(
+            observation.metadata.timed_out,
+            ObservationField::Value(false)
+        );
+    }
+
+    #[test]
+    fn stderr_truncation_metadata_is_propagated() {
+        let layout = materialize_fixture().expect("fixture");
+        let execution_id = "exec-profile-stderr-metadata";
+        let mut executor = ProcessInvokeExecutor::new(
+            layout.descriptor.clone(),
+            format!("v25:{execution_id}:1"),
+            input_case_with_params(
+                "success",
+                JsonObject::from([(
+                    "stderr_bytes".to_owned(),
+                    v25_core::strict_json::JsonValue::Integer(
+                        v25_core::strict_json::SafeInteger::new(20_000).expect("safe integer"),
+                    ),
+                )]),
+            ),
+        )
+        .expect("executor");
+        let (record, boundary) =
+            record_and_boundary(&layout, execution_id, executor.request_wire());
+        let observation = executor.execute(Some(&boundary), &record).expect("execute");
+        assert_eq!(observation.outcome, ExternalOutcome::RespondedOk);
+        assert_eq!(
+            observation.metadata.stderr_truncated,
+            ObservationField::Value(true)
+        );
+    }
+
+    #[test]
+    fn cleanup_debt_metadata_is_propagated_without_reclassifying_response() {
+        let layout = materialize_fixture().expect("fixture");
+        let execution_id = "exec-profile-cleanup-metadata";
+        let mut executor = executor_for(&layout, execution_id, "success");
+        executor.inject_cleanup_verify_failure_for_conformance();
+        let (record, boundary) =
+            record_and_boundary(&layout, execution_id, executor.request_wire());
+        let observation = executor.execute(Some(&boundary), &record).expect("execute");
+        assert_eq!(observation.outcome, ExternalOutcome::RespondedOk);
+        assert_eq!(
+            observation.metadata.cleanup_status,
+            ObservationField::Value(CleanupMetadata::Unproven)
+        );
+        assert_eq!(
+            observation.metadata.manual_debt,
+            ObservationField::Value(true)
+        );
+        assert_eq!(
+            observation.metadata.residual_debt,
+            ObservationField::Value(Some("process_cleanup_unproven".to_owned()))
+        );
     }
 
     #[test]
@@ -650,6 +876,8 @@ sys.exit(3)
             ticket_digest: "0".repeat(64),
             fence: "fence-e2".to_owned(),
             committed_at_ms: 1,
+            authorization_expiry_ms: 1u64
+                .saturating_add(layout.descriptor.limits().max_action_deadline_ms),
         };
         assert_eq!(
             executor.execute(Some(&wrong_boundary), &record),

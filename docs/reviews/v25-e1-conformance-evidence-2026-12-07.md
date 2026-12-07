@@ -2,6 +2,8 @@
 
 日期：2026-12-07
 
+> **SUPERSEDED — pre-M1–M4-repair baseline.** 本文件中的 E1 green 是 2026-12-07 M1–M4 repair 前的历史运行记录，不得作为当前接受证据引用，也不得用于关闭 M1/M2/M3/M4。当前接受证据为 `docs/reviews/v25-m1-m4-repair-evidence-2026-12-08.md` 及其中列出的新生成 conformance artifacts。以下原文仅按历史保留，未改写。
+
 权威计划：`docs/plans/v25-external-execution-core-implementation-plan-2026-12-07.md`。权威设计：`docs/designs/v25-external-execution-core-design-2026-12-06.md`。本文件记录 E1 最终实跑证据；不修改设计/计划，不证明 E2/E3，也不把 fake ledger 当作 PostgreSQL 证明。
 
 ## 总结判定

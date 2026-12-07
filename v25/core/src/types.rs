@@ -11,7 +11,7 @@ use std::error::Error;
 use std::fmt;
 
 pub const RETRY_POLICY_SCHEMA_V1: &str = "v25-retry-policy-v1";
-pub const EVIDENCE_SCHEMA_V1: &str = "v25-evidence-record-v1";
+pub const EVIDENCE_SCHEMA_V2: &str = "v25-evidence-record-v2";
 
 fn integer(value: u64) -> JsonValue {
     let signed = i64::try_from(value).expect("test/core integer does not fit i64");
@@ -373,6 +373,45 @@ pub struct LeaseObservation {
     pub sample: LedgerTimeSample,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ObservationField<T> {
+    Value(T),
+    NotApplicable,
+    Unknown,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CleanupMetadata {
+    VerifiedClean,
+    Failed,
+    Unproven,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ExecutionObservationMetadata {
+    pub exit_code: ObservationField<i64>,
+    pub signal: ObservationField<String>,
+    pub timed_out: ObservationField<bool>,
+    pub stderr_truncated: ObservationField<bool>,
+    pub cleanup_status: ObservationField<CleanupMetadata>,
+    pub manual_debt: ObservationField<bool>,
+    pub residual_debt: ObservationField<Option<String>>,
+}
+
+impl ExecutionObservationMetadata {
+    pub const fn not_applicable() -> Self {
+        Self {
+            exit_code: ObservationField::NotApplicable,
+            signal: ObservationField::NotApplicable,
+            timed_out: ObservationField::NotApplicable,
+            stderr_truncated: ObservationField::NotApplicable,
+            cleanup_status: ObservationField::NotApplicable,
+            manual_debt: ObservationField::NotApplicable,
+            residual_debt: ObservationField::NotApplicable,
+        }
+    }
+}
+
 /// Current owner authorization. This is deliberately separate from
 /// `OriginalIdentity`; a successor can reconcile but cannot redispatch the
 /// original physical attempt.
@@ -457,6 +496,7 @@ pub struct BoundaryReceipt {
     pub ticket_digest: String,
     pub fence: String,
     pub committed_at_ms: u64,
+    pub authorization_expiry_ms: u64,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -511,11 +551,20 @@ pub struct OutcomeRecord {
 
 impl OutcomeRecord {
     pub fn new(outcome: ExternalOutcome) -> Self {
+        Self::with_facts(outcome, None, false, false)
+    }
+
+    pub fn with_facts(
+        outcome: ExternalOutcome,
+        response_digest: Option<String>,
+        manual_debt: bool,
+        residual_debt: bool,
+    ) -> Self {
         Self {
             outcome,
-            manual_debt: false,
-            residual_debt: false,
-            response_digest: None,
+            manual_debt,
+            residual_debt,
+            response_digest,
         }
     }
 
@@ -578,9 +627,10 @@ pub struct EvidenceRecord {
     pub ledger_time_upper_bound_ms: u64,
     pub exit_code: Option<i64>,
     pub signal: Option<String>,
-    pub timed_out: bool,
-    pub stderr_truncated: bool,
+    pub timed_out: Option<bool>,
+    pub stderr_truncated: Option<bool>,
     pub cleanup_status: String,
+    pub manual_debt: bool,
     pub residual_debt: Option<String>,
     pub artifact_digest: String,
     pub runtime_digest: String,
@@ -611,6 +661,7 @@ impl EvidenceRecord {
             ),
             ("idempotency_key", string(&self.idempotency_key)),
             ("ledger_time_interval", JsonValue::Object(interval)),
+            ("manual_debt", JsonValue::Bool(self.manual_debt)),
             ("monotonic_ms", integer(self.monotonic_ms)),
             ("observation", string(&self.observation)),
             ("original_fence", string(&self.original_fence)),
@@ -623,11 +674,18 @@ impl EvidenceRecord {
                 optional_string(self.response_digest.as_deref()),
             ),
             ("runtime_digest", string(&self.runtime_digest)),
-            ("schema_version", string(EVIDENCE_SCHEMA_V1)),
-            ("stderr_truncated", JsonValue::Bool(self.stderr_truncated)),
+            ("schema_version", string(EVIDENCE_SCHEMA_V2)),
+            (
+                "stderr_truncated",
+                self.stderr_truncated
+                    .map_or(JsonValue::Null, JsonValue::Bool),
+            ),
             ("signal", optional_string(self.signal.as_deref())),
             ("ticket_digest", string(&self.ticket_digest)),
-            ("timed_out", JsonValue::Bool(self.timed_out)),
+            (
+                "timed_out",
+                self.timed_out.map_or(JsonValue::Null, JsonValue::Bool),
+            ),
             ("wire_sha256", string(&self.wire_sha256)),
         ])
     }
@@ -734,6 +792,41 @@ mod tests {
     }
 
     #[test]
+    fn types_outcome_digest_is_sensitive_to_response_and_debt_facts() {
+        let response = digest_text(b'x');
+        let base = OutcomeRecord::with_facts(
+            ExternalOutcome::RespondedOk,
+            Some(response.clone()),
+            false,
+            false,
+        );
+        let different_response = OutcomeRecord::with_facts(
+            ExternalOutcome::RespondedOk,
+            Some(digest_text(b'y')),
+            false,
+            false,
+        );
+        let manual_debt = OutcomeRecord::with_facts(
+            ExternalOutcome::RespondedOk,
+            Some(response.clone()),
+            true,
+            false,
+        );
+        let residual_debt =
+            OutcomeRecord::with_facts(ExternalOutcome::RespondedOk, Some(response), false, true);
+        let different_outcome = OutcomeRecord::with_facts(
+            ExternalOutcome::RespondedError,
+            base.response_digest.clone(),
+            false,
+            false,
+        );
+        assert_ne!(base.digest(), different_response.digest());
+        assert_ne!(base.digest(), manual_debt.digest());
+        assert_ne!(base.digest(), residual_debt.digest());
+        assert_ne!(base.digest(), different_outcome.digest());
+    }
+
+    #[test]
     fn types_evidence_record_uses_minimal_metadata_and_schema_version() {
         let record = sample_record();
         let evidence = EvidenceRecord {
@@ -752,15 +845,16 @@ mod tests {
             ledger_time_upper_bound_ms: 11,
             exit_code: Some(0),
             signal: None,
-            timed_out: false,
-            stderr_truncated: false,
+            timed_out: Some(false),
+            stderr_truncated: Some(false),
             cleanup_status: "clean".to_owned(),
+            manual_debt: false,
             residual_debt: None,
             artifact_digest: record.artifact_ref().artifact_digest().to_owned(),
             runtime_digest: record.artifact_ref().runtime_digest().to_owned(),
         };
         let text = String::from_utf8(evidence.canonical_bytes()).unwrap();
-        assert!(text.contains("\"schema_version\":\"v25-evidence-record-v1\""));
+        assert!(text.contains("\"schema_version\":\"v25-evidence-record-v2\""));
         assert!(!text.contains("prompt"));
         assert!(!text.contains("provider"));
     }

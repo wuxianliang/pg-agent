@@ -11,6 +11,7 @@ use std::error::Error;
 use std::fmt;
 
 use v25_core::digest::Sha256Digest;
+use v25_core::fake::clock::conservative_now_ms;
 use v25_core::fake::ledger::FakeLedger;
 use v25_core::ports::{
     BoundaryCommitResult, ClaimResult, Clock, ClockError, EvidenceAppendReceipt, EvidenceError,
@@ -19,8 +20,9 @@ use v25_core::ports::{
 };
 use v25_core::state::CoreState;
 use v25_core::types::{
-    BoundaryReceipt, CurrentAuth, EvidenceRecord, ExecutionRecord, ExternalOutcome, OutcomeRecord,
-    OwnerIncarnation, SettleReceipt,
+    BoundaryReceipt, CleanupMetadata, CurrentAuth, EvidenceRecord, ExecutionRecord,
+    ExternalOutcome, LeaseObservation, ObservationField, OutcomeRecord, OwnerIncarnation,
+    SettleReceipt,
 };
 
 use crate::harness::{OwnerHarness, OwnerPoint};
@@ -213,9 +215,262 @@ enum ClaimOutcome {
     Recovered(DispatchReport),
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct SettlementFacts {
+    pub(crate) outcome: ExternalOutcome,
+    pub(crate) response_digest: Option<String>,
+    pub(crate) manual_debt: bool,
+    pub(crate) residual_debt: bool,
+}
+
+impl SettlementFacts {
+    pub(crate) fn zero(outcome: ExternalOutcome) -> Self {
+        Self {
+            outcome,
+            response_digest: None,
+            manual_debt: false,
+            residual_debt: false,
+        }
+    }
+
+    pub(crate) fn debt(outcome: ExternalOutcome, response_digest: Option<String>) -> Self {
+        Self {
+            outcome,
+            response_digest,
+            manual_debt: true,
+            residual_debt: true,
+        }
+    }
+
+    pub(crate) fn outcome_record(&self) -> OutcomeRecord {
+        OutcomeRecord::with_facts(
+            self.outcome,
+            self.response_digest.clone(),
+            self.manual_debt,
+            self.residual_debt,
+        )
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct FinalObservation {
+    pub(crate) facts: SettlementFacts,
+    pub(crate) wire_sha256: String,
+    pub(crate) external_io_count: u32,
+    pub(crate) retry_count: u32,
+    pub(crate) exit_code: Option<i64>,
+    pub(crate) signal: Option<String>,
+    pub(crate) timed_out: Option<bool>,
+    pub(crate) stderr_truncated: Option<bool>,
+    pub(crate) cleanup_status: String,
+    pub(crate) residual_debt_reason: Option<String>,
+}
+
+impl FinalObservation {
+    pub(crate) fn synthetic_uncertain(
+        wire_sha256: &str,
+        cleanup_status: &str,
+        residual_reason: &str,
+    ) -> Self {
+        Self {
+            facts: SettlementFacts::debt(ExternalOutcome::SendUncertain, None),
+            wire_sha256: wire_sha256.to_owned(),
+            external_io_count: 0,
+            retry_count: 0,
+            exit_code: None,
+            signal: None,
+            timed_out: None,
+            stderr_truncated: None,
+            cleanup_status: cleanup_status.to_owned(),
+            residual_debt_reason: Some(residual_reason.to_owned()),
+        }
+    }
+
+    fn from_executor(observation: &ExecutionObservation, expected_wire_sha256: &str) -> Self {
+        let metadata = &observation.metadata;
+        let wire_mismatch = observation.wire_sha256 != expected_wire_sha256;
+        let mut outcome = observation.outcome;
+        if wire_mismatch {
+            outcome = ExternalOutcome::SendUncertain;
+        }
+        let expected_io_count = match outcome {
+            ExternalOutcome::KnownNotSent => 0,
+            _ => 1,
+        };
+        let count_invariant =
+            observation.external_io_count != expected_io_count || observation.retry_count != 0;
+        if count_invariant {
+            outcome = ExternalOutcome::SendUncertain;
+        }
+        let contradiction =
+            executor_metadata_contradiction(metadata, observation.external_io_count);
+        if contradiction {
+            outcome = ExternalOutcome::SendUncertain;
+        }
+
+        let unknown_fields = unknown_metadata_fields(observation);
+        let executor_hint_reason = executor_hint_reason(observation);
+        let executor_hint_debt = matches!(
+            metadata.cleanup_status,
+            ObservationField::Value(CleanupMetadata::Failed | CleanupMetadata::Unproven)
+        ) || matches!(metadata.manual_debt, ObservationField::Value(true))
+            || matches!(metadata.residual_debt, ObservationField::Value(Some(_)));
+        let debt = wire_mismatch
+            || count_invariant
+            || contradiction
+            || !unknown_fields.is_empty()
+            || executor_hint_debt
+            || outcome == ExternalOutcome::SendUncertain;
+        let reason = if wire_mismatch {
+            Some("executor_wire_digest_mismatch".to_owned())
+        } else if count_invariant {
+            Some("executor_retry_or_io_count_invariant".to_owned())
+        } else if contradiction {
+            Some("executor_metadata_contradiction".to_owned())
+        } else if !unknown_fields.is_empty() {
+            Some(format!(
+                "executor_metadata_unknown:{}",
+                unknown_fields.join("+")
+            ))
+        } else {
+            executor_hint_reason.or_else(|| {
+                (outcome == ExternalOutcome::SendUncertain)
+                    .then(|| "executor_send_uncertain".to_owned())
+            })
+        };
+        let residual_debt_reason = if debt {
+            reason.or_else(|| Some("executor_manual_debt".to_owned()))
+        } else {
+            None
+        };
+
+        Self {
+            facts: SettlementFacts {
+                outcome,
+                response_digest: observation.response_digest.clone(),
+                manual_debt: debt,
+                residual_debt: debt,
+            },
+            wire_sha256: observation.wire_sha256.clone(),
+            external_io_count: observation.external_io_count,
+            retry_count: observation.retry_count,
+            exit_code: observation_value(&metadata.exit_code),
+            signal: observation_value(&metadata.signal),
+            timed_out: observation_value(&metadata.timed_out),
+            stderr_truncated: observation_value(&metadata.stderr_truncated),
+            cleanup_status: cleanup_status_projection(&metadata.cleanup_status).to_owned(),
+            residual_debt_reason,
+        }
+    }
+}
+
 struct InsideGuardOutcome {
-    observation: ExecutionObservation,
+    final_observation: FinalObservation,
     evidence: EvidenceAppendReceipt,
+}
+
+fn observation_value<T: Clone>(field: &ObservationField<T>) -> Option<T> {
+    match field {
+        ObservationField::Value(value) => Some(value.clone()),
+        ObservationField::NotApplicable | ObservationField::Unknown => None,
+    }
+}
+
+fn observation_not_applicable<T>(field: &ObservationField<T>) -> bool {
+    matches!(field, ObservationField::NotApplicable)
+}
+
+fn cleanup_status_projection(field: &ObservationField<CleanupMetadata>) -> &'static str {
+    match field {
+        ObservationField::Value(CleanupMetadata::VerifiedClean) => "verified_clean",
+        ObservationField::Value(CleanupMetadata::Failed) => "failed",
+        ObservationField::Value(CleanupMetadata::Unproven) => "unproven",
+        ObservationField::NotApplicable => "not_applicable",
+        ObservationField::Unknown => "unknown",
+    }
+}
+
+fn executor_metadata_contradiction(
+    metadata: &v25_core::types::ExecutionObservationMetadata,
+    external_io_count: u32,
+) -> bool {
+    let exit_and_signal = matches!(metadata.exit_code, ObservationField::Value(_))
+        && matches!(metadata.signal, ObservationField::Value(_));
+    let timeout_and_exit = matches!(metadata.timed_out, ObservationField::Value(true))
+        && matches!(metadata.exit_code, ObservationField::Value(_));
+    let all_process_facts_not_applicable = observation_not_applicable(&metadata.exit_code)
+        && observation_not_applicable(&metadata.signal)
+        && observation_not_applicable(&metadata.timed_out)
+        && observation_not_applicable(&metadata.stderr_truncated)
+        && observation_not_applicable(&metadata.cleanup_status);
+    exit_and_signal
+        || timeout_and_exit
+        || (external_io_count > 0 && all_process_facts_not_applicable)
+}
+
+fn unknown_metadata_fields(observation: &ExecutionObservation) -> Vec<&'static str> {
+    let metadata = &observation.metadata;
+    let mut fields = Vec::new();
+    if matches!(metadata.cleanup_status, ObservationField::Unknown) {
+        fields.push("cleanup_status");
+    }
+    if matches!(metadata.exit_code, ObservationField::Unknown) {
+        fields.push("exit_code");
+    }
+    if matches!(metadata.manual_debt, ObservationField::Unknown) {
+        fields.push("manual_debt");
+    }
+    if matches!(metadata.residual_debt, ObservationField::Unknown) {
+        fields.push("residual_debt");
+    }
+    if matches!(metadata.signal, ObservationField::Unknown) {
+        fields.push("signal");
+    }
+    if matches!(metadata.stderr_truncated, ObservationField::Unknown) {
+        fields.push("stderr_truncated");
+    }
+    if matches!(metadata.timed_out, ObservationField::Unknown) {
+        fields.push("timed_out");
+    }
+    fields
+}
+
+fn executor_hint_reason(observation: &ExecutionObservation) -> Option<String> {
+    let metadata = &observation.metadata;
+    if let ObservationField::Value(Some(reason)) = &metadata.residual_debt {
+        if reason.is_empty() {
+            return Some("executor_residual_debt_reason_empty".to_owned());
+        }
+        return Some(reason.clone());
+    }
+    if matches!(
+        metadata.cleanup_status,
+        ObservationField::Value(CleanupMetadata::Failed)
+    ) {
+        return Some("executor_cleanup_failed".to_owned());
+    }
+    if matches!(
+        metadata.cleanup_status,
+        ObservationField::Value(CleanupMetadata::Unproven)
+    ) {
+        return Some("executor_cleanup_unproven".to_owned());
+    }
+    if matches!(metadata.manual_debt, ObservationField::Value(true)) {
+        return Some("executor_manual_debt".to_owned());
+    }
+    None
+}
+
+fn authorization_expiry_allows_action(
+    monotonic_now_ms: u64,
+    lease_observation: &LeaseObservation,
+    action_deadline_ms: u64,
+    authorization_expiry_ms: u64,
+) -> Result<bool, ClockError> {
+    let conservative_now = conservative_now_ms(monotonic_now_ms, &lease_observation.sample)?;
+    Ok(conservative_now
+        .checked_add(action_deadline_ms)
+        .is_some_and(|action_complete| action_complete <= authorization_expiry_ms))
 }
 
 /// Single-threaded reference owner. The lifetime parameters are deliberate:
@@ -439,7 +694,7 @@ where
         self.finish_after_evidence(
             request,
             &boundary,
-            inside.observation,
+            inside.final_observation,
             inside.evidence,
             OwnerPath::NewDispatch,
         )
@@ -505,7 +760,8 @@ where
         request: &DispatchRequest,
         path: OwnerPath,
     ) -> Result<DispatchReport, OwnerError> {
-        let settle = self.settle_idempotent(&request.record, ExternalOutcome::KnownNotSent)?;
+        let facts = SettlementFacts::zero(ExternalOutcome::KnownNotSent);
+        let settle = self.settle_idempotent(&request.record, &facts)?;
         Ok(DispatchReport {
             path,
             outcome: ExternalOutcome::KnownNotSent,
@@ -525,10 +781,13 @@ where
         cleanup_status: &'static str,
         path: OwnerPath,
     ) -> Result<DispatchReport, OwnerError> {
-        let observation = synthetic_uncertain_observation(&request.expected_wire_sha256);
-        let evidence =
-            self.append_evidence(request, boundary, &observation, cleanup_status, None)?;
-        self.finish_after_evidence(request, boundary, observation, evidence, path)
+        let final_observation = FinalObservation::synthetic_uncertain(
+            &request.expected_wire_sha256,
+            cleanup_status,
+            cleanup_status,
+        );
+        let evidence = self.append_evidence(request, boundary, &final_observation)?;
+        self.finish_after_evidence(request, boundary, final_observation, evidence, path)
     }
 
     fn observe_inside_guard(
@@ -537,7 +796,6 @@ where
         boundary: &BoundaryReceipt,
     ) -> Result<InsideGuardOutcome, OwnerError> {
         let mut cleanup_status = "executor_observed";
-        let mut residual_debt = None;
         let mut authorized = true;
 
         self.point(OwnerPoint::ClockSample)?;
@@ -557,17 +815,37 @@ where
         if authorized {
             self.point(OwnerPoint::Revalidate)?;
             match self.ledger.revalidate(&self.current_auth, &request.record) {
-                RevalidateResult::Valid { lease_observation } => {
-                    let required = request
+                RevalidateResult::Valid {
+                    lease_observation,
+                    authorization_expiry_ms,
+                } => {
+                    let lease_required = request
                         .action_deadline_ms
-                        .saturating_add(self.incarnation.cleanup_margin_ms);
-                    if self
-                        .clock
-                        .remaining_lease_ms(&lease_observation, required)
-                        .is_err()
-                    {
+                        .checked_add(self.incarnation.cleanup_margin_ms);
+                    let lease_ok = lease_required.is_some_and(|required| {
+                        self.clock
+                            .remaining_lease_ms(&lease_observation, required)
+                            .is_ok()
+                    });
+                    if !lease_ok {
                         authorized = false;
                         cleanup_status = "clock_or_lease_rejected_before_external_io";
+                    } else if authorization_expiry_ms != boundary.authorization_expiry_ms {
+                        authorized = false;
+                        cleanup_status = "authorization_expiry_mismatch_before_external_io";
+                    } else {
+                        match authorization_expiry_allows_action(
+                            self.clock.monotonic_now_ms(),
+                            &lease_observation,
+                            request.action_deadline_ms,
+                            authorization_expiry_ms,
+                        ) {
+                            Ok(true) => {}
+                            Ok(false) | Err(_) => {
+                                authorized = false;
+                                cleanup_status = "authorization_expiry_rejected_before_external_io";
+                            }
+                        }
                     }
                 }
                 RevalidateResult::Invalid(_) | RevalidateResult::Unknown(_) => {
@@ -577,7 +855,7 @@ where
             }
         }
 
-        let observation = if authorized {
+        let final_observation = if authorized {
             self.point(OwnerPoint::ExecutorBeforeExternalIo)?;
             self.executor_invocations.insert((
                 request.record.execution_id().to_owned(),
@@ -592,41 +870,26 @@ where
                 self.point(OwnerPoint::ExecutorAfterExternalIoBeforeEvidence)?;
             }
             match executor_result {
-                Ok(mut observation) => {
-                    if observation.wire_sha256 != request.expected_wire_sha256 {
-                        observation.outcome = ExternalOutcome::SendUncertain;
-                        residual_debt = Some("executor_wire_digest_mismatch");
-                    }
-                    let expected_io_count = match observation.outcome {
-                        ExternalOutcome::KnownNotSent => 0,
-                        _ => 1,
-                    };
-                    if observation.external_io_count != expected_io_count
-                        || observation.retry_count != 0
-                    {
-                        observation.outcome = ExternalOutcome::SendUncertain;
-                        residual_debt = Some("executor_retry_or_io_count_invariant");
-                    }
-                    observation
+                Ok(observation) => {
+                    FinalObservation::from_executor(&observation, &request.expected_wire_sha256)
                 }
-                Err(_) => {
-                    cleanup_status = "executor_rejected_before_external_io";
-                    synthetic_uncertain_observation(&request.expected_wire_sha256)
-                }
+                Err(_) => FinalObservation::synthetic_uncertain(
+                    &request.expected_wire_sha256,
+                    "executor_rejected_before_external_io",
+                    "executor_rejected_before_external_io",
+                ),
             }
         } else {
-            synthetic_uncertain_observation(&request.expected_wire_sha256)
+            FinalObservation::synthetic_uncertain(
+                &request.expected_wire_sha256,
+                cleanup_status,
+                cleanup_status,
+            )
         };
 
-        let evidence = self.append_evidence(
-            request,
-            boundary,
-            &observation,
-            cleanup_status,
-            residual_debt,
-        )?;
+        let evidence = self.append_evidence(request, boundary, &final_observation)?;
         Ok(InsideGuardOutcome {
-            observation,
+            final_observation,
             evidence,
         })
     }
@@ -635,9 +898,7 @@ where
         &mut self,
         request: &DispatchRequest,
         boundary: &BoundaryReceipt,
-        observation: &ExecutionObservation,
-        cleanup_status: &'static str,
-        residual_debt: Option<&'static str>,
+        final_observation: &FinalObservation,
     ) -> Result<EvidenceAppendReceipt, OwnerError> {
         self.point(OwnerPoint::EvidenceAppend)?;
         self.point(OwnerPoint::EvidenceAppendBeforeWrite)?;
@@ -649,53 +910,54 @@ where
             current_fence: self.current_auth.current_fence.clone(),
             ticket_digest: request.record.ticket_digest_hex(),
             boundary_id: boundary.boundary_id.clone(),
-            observation: observation.outcome.as_str().to_owned(),
-            response_digest: observation.response_digest.clone(),
-            wire_sha256: observation.wire_sha256.clone(),
+            observation: final_observation.facts.outcome.as_str().to_owned(),
+            response_digest: final_observation.facts.response_digest.clone(),
+            wire_sha256: final_observation.wire_sha256.clone(),
             monotonic_ms: self.clock.monotonic_now_ms(),
             ledger_time_lower_bound_ms: None,
             ledger_time_upper_bound_ms: self.current_auth.lease.sample.ledger_time_upper_bound_ms,
-            exit_code: None,
-            signal: None,
-            timed_out: false,
-            stderr_truncated: false,
-            cleanup_status: cleanup_status.to_owned(),
-            residual_debt: residual_debt.map(str::to_owned),
+            exit_code: final_observation.exit_code,
+            signal: final_observation.signal.clone(),
+            timed_out: final_observation.timed_out,
+            stderr_truncated: final_observation.stderr_truncated,
+            cleanup_status: final_observation.cleanup_status.clone(),
+            manual_debt: final_observation.facts.manual_debt,
+            residual_debt: final_observation.residual_debt_reason.clone(),
             artifact_digest: request.record.artifact_ref().artifact_digest().to_owned(),
             runtime_digest: request.record.artifact_ref().runtime_digest().to_owned(),
         };
-        let receipt = self
-            .evidence
+        self.evidence
             .append(&evidence)
-            .map_err(OwnerError::Evidence)?;
-        self.point(OwnerPoint::EvidenceAppendAfterWriteBeforeFsync)?;
-        self.point(OwnerPoint::EvidenceAppendAfterFsyncBeforeAck)?;
-        Ok(receipt)
+            .map_err(OwnerError::Evidence)
     }
 
     pub(crate) fn finish_after_evidence(
         &mut self,
         request: &DispatchRequest,
         boundary: &BoundaryReceipt,
-        observation: ExecutionObservation,
+        final_observation: FinalObservation,
         evidence: EvidenceAppendReceipt,
         path: OwnerPath,
     ) -> Result<DispatchReport, OwnerError> {
         self.point(OwnerPoint::LedgerReceipt)?;
         self.ledger
-            .record_outcome_receipt(&request.record, &self.current_auth, observation.outcome)
+            .record_outcome_receipt(
+                &request.record,
+                &self.current_auth,
+                final_observation.facts.outcome,
+            )
             .map_err(OwnerError::LedgerInvalid)?;
         self.point(OwnerPoint::AfterLedgerReceiptBeforeSettle)?;
-        let settle = self.settle_idempotent(&request.record, observation.outcome)?;
+        let settle = self.settle_idempotent(&request.record, &final_observation.facts)?;
         Ok(DispatchReport {
             path,
-            outcome: observation.outcome,
-            terminal_settlement: TerminalSettlement::from_outcome(observation.outcome),
+            outcome: final_observation.facts.outcome,
+            terminal_settlement: TerminalSettlement::from_outcome(final_observation.facts.outcome),
             boundary: Some(boundary.clone()),
             evidence: Some(evidence),
             settle: Some(settle),
-            external_io_count: observation.external_io_count,
-            retry_count: observation.retry_count,
+            external_io_count: final_observation.external_io_count,
+            retry_count: final_observation.retry_count,
         })
     }
 
@@ -705,9 +967,10 @@ where
     pub(crate) fn settle_idempotent(
         &mut self,
         record: &ExecutionRecord,
-        outcome: ExternalOutcome,
+        facts: &SettlementFacts,
     ) -> Result<SettleReceipt, OwnerError> {
-        let outcome_digest = OutcomeRecord::new(outcome).digest_hex();
+        let outcome = facts.outcome;
+        let outcome_digest = facts.outcome_record().digest_hex();
         self.point(OwnerPoint::Settle)?;
         let first = self.ledger.settle(
             &record.original_identity(),
@@ -736,12 +999,126 @@ where
     }
 }
 
-fn synthetic_uncertain_observation(wire_sha256: &str) -> ExecutionObservation {
-    ExecutionObservation {
-        outcome: ExternalOutcome::SendUncertain,
-        response_digest: None,
-        wire_sha256: wire_sha256.to_owned(),
-        external_io_count: 0,
-        retry_count: 0,
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use v25_core::types::{ExecutionObservationMetadata, LedgerTimeSample};
+
+    fn metadata() -> ExecutionObservationMetadata {
+        ExecutionObservationMetadata {
+            exit_code: ObservationField::Value(0),
+            signal: ObservationField::NotApplicable,
+            timed_out: ObservationField::Value(false),
+            stderr_truncated: ObservationField::Value(false),
+            cleanup_status: ObservationField::Value(CleanupMetadata::VerifiedClean),
+            manual_debt: ObservationField::Value(false),
+            residual_debt: ObservationField::Value(None),
+        }
+    }
+
+    fn observation(metadata: ExecutionObservationMetadata) -> ExecutionObservation {
+        ExecutionObservation {
+            outcome: ExternalOutcome::RespondedOk,
+            response_digest: Some("response-digest".to_owned()),
+            wire_sha256: "wire-digest".to_owned(),
+            external_io_count: 1,
+            retry_count: 0,
+            metadata,
+        }
+    }
+
+    #[test]
+    fn executor_facts_bind_response_and_debt_annotations() {
+        let clean = FinalObservation::from_executor(&observation(metadata()), "wire-digest");
+        assert_eq!(clean.facts.outcome, ExternalOutcome::RespondedOk);
+        assert!(!clean.facts.manual_debt);
+        assert!(!clean.facts.residual_debt);
+        assert_eq!(
+            clean.facts.outcome_record().digest_hex(),
+            OutcomeRecord::with_facts(
+                ExternalOutcome::RespondedOk,
+                Some("response-digest".to_owned()),
+                false,
+                false,
+            )
+            .digest_hex()
+        );
+
+        let mut cleanup_failed = metadata();
+        cleanup_failed.cleanup_status = ObservationField::Value(CleanupMetadata::Failed);
+        let debt = FinalObservation::from_executor(&observation(cleanup_failed), "wire-digest");
+        assert_eq!(debt.facts.outcome, ExternalOutcome::RespondedOk);
+        assert!(debt.facts.manual_debt);
+        assert!(debt.facts.residual_debt);
+        assert_eq!(
+            debt.residual_debt_reason.as_deref(),
+            Some("executor_cleanup_failed")
+        );
+        assert_ne!(
+            clean.facts.outcome_record().digest_hex(),
+            debt.facts.outcome_record().digest_hex()
+        );
+    }
+
+    #[test]
+    fn unknown_metadata_projects_null_and_marks_deterministic_debt() {
+        let mut unknown = metadata();
+        unknown.exit_code = ObservationField::Unknown;
+        unknown.timed_out = ObservationField::Unknown;
+        let final_observation =
+            FinalObservation::from_executor(&observation(unknown), "wire-digest");
+        assert_eq!(
+            final_observation.facts.outcome,
+            ExternalOutcome::RespondedOk
+        );
+        assert!(final_observation.facts.manual_debt);
+        assert!(final_observation.facts.residual_debt);
+        assert_eq!(final_observation.exit_code, None);
+        assert_eq!(final_observation.timed_out, None);
+        assert_eq!(
+            final_observation.residual_debt_reason.as_deref(),
+            Some("executor_metadata_unknown:exit_code+timed_out")
+        );
+    }
+
+    #[test]
+    fn contradictory_metadata_downgrades_to_send_uncertain() {
+        let mut contradiction = metadata();
+        contradiction.signal = ObservationField::Value("TERM".to_owned());
+        let final_observation =
+            FinalObservation::from_executor(&observation(contradiction), "wire-digest");
+        assert_eq!(
+            final_observation.facts.outcome,
+            ExternalOutcome::SendUncertain
+        );
+        assert_eq!(
+            final_observation.residual_debt_reason.as_deref(),
+            Some("executor_metadata_contradiction")
+        );
+    }
+
+    #[test]
+    fn authorization_expiry_uses_action_completion_without_cleanup_margin() {
+        let lease = LeaseObservation {
+            lease_until_ms: 2_000,
+            sample: LedgerTimeSample {
+                ledger_time_upper_bound_ms: 1_000,
+                captured_at_mono_ms: 100,
+                rtt_upper_bound_ms: Some(10),
+                valid_until_mono_ms: 200,
+            },
+        };
+        assert_eq!(
+            authorization_expiry_allows_action(110, &lease, 80, 1_100),
+            Ok(true)
+        );
+        assert_eq!(
+            authorization_expiry_allows_action(110, &lease, 81, 1_100),
+            Ok(false)
+        );
+        assert_eq!(
+            authorization_expiry_allows_action(110, &lease, u64::MAX, u64::MAX),
+            Ok(false)
+        );
     }
 }
