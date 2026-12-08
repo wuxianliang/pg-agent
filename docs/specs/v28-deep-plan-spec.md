@@ -177,13 +177,24 @@ This section is the machine-extracted contract for the EGM handoff. The clerk mu
 Acceptance criteria:
 
 - DP1: A Deep Plan exists at `docs/plans/v28-native-eos-deep-plan-2026-12-08.md`.
-- DP2: The plan contains exact schema, command DTO, transaction, V27 adapter, fixture, test, milestone, and closeout chapters.
+- DP2: The plan contains exact schema, command DTO, transaction, V27 adapter, fixture, test, milestone, and closeout chapters, and an independent semantic review verifies their implementation readiness rather than only heading presence.
 - DP3: The plan cites actual V27/V24 files and does not assume non-existent APIs.
 - DP4: The plan isolates export tests to temporary targets and keeps generated `_eos/` files out of the final diff.
 - DP5: The plan defines a durable `quiescing` reclaim fence and exact epoch semantics.
 - DP6: The contract test passes with `python3 -m unittest discover -s tests`.
-- DP7: An independent review record contains a parseable verdict and target plan SHA-256.
+- DP7: An independent review is bound to the target plan SHA-256, has verdict accept or accept-with-conditions with every condition satisfied, and has no unresolved blocker or critical findings.
 - DP8: No `v28/**` implementation file is created or modified during this todo.
+
+## Acceptance to Check Mapping
+
+- DP1: manual file-existence check for `docs/plans/v28-native-eos-deep-plan-2026-12-08.md`.
+- DP2: manual semantic review of exact DDL/DTOs, transaction and epoch/reclaim protocols, V27 calls, fixture lifecycle, negative assertions, milestones, and closeout.
+- DP3: manual code-citation review against actual V27/V24 files.
+- DP4: manual review of export test isolation and final-diff boundaries.
+- DP5: manual review of the durable `quiescing` fence and epoch semantics.
+- DP6: test via `python3 -m unittest discover -s tests`.
+- DP7: manual review-record check for target plan hash, accepting verdict, satisfied conditions, and zero open blocker/critical findings.
+- DP8: manual `git diff --name-only` scope check.
 
 Non-goals for the implementation:
 

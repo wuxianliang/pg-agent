@@ -1,7 +1,7 @@
 # Review report — V28 Native EOS Deep Plan task specification
 
 - Verdict: accept
-- Target spec sha256: 20f0b031999e9de1d3042d3f4ee7090c569bf837a62dcdaf42cb8f450fd33554
+- Target spec sha256: 0d4c6261d0a83887d601fcbb4f1210e3a21efb423147e40c871ae56ab143190a
 - Reviewer: lead (independent pre-handoff review)
 - Date: 2026-12-08
 - Scope: `docs/specs/v28-deep-plan-spec.md` only; no V28 implementation exists yet.
@@ -18,6 +18,18 @@ The specification is a plan-only task with a narrow write scope, an allowlisted 
 - Network safety: the task prohibits network, dependency installation, commit, push, and PR.
 - Architecture traceability: the plan must cite actual V24/V27 files and stop on contradictions.
 - Reclaim/export coverage: the plan must define the durable `quiescing` fence and isolate export tests to temporary targets.
+
+## Validation evidence
+
+Command: `python3 -m unittest discover -s tests -v`
+
+```text
+test_handoff_is_plan_only ... ok
+test_spec_has_required_sections ... ok
+test_write_scope_is_narrow ... ok
+Ran 3 tests in 0.000s
+OK
+```
 
 ## Residual notes
 
