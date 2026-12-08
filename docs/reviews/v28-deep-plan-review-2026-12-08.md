@@ -1,14 +1,14 @@
 # Review report — V28 Native EOS Deep Plan task specification
 
 - Verdict: accept
-- Target spec sha256: 99ebe22ecdce03a53ed65613dc069f814614177ec16cb275229d8b4a3e34905a
+- Target spec sha256: 243d0754d51ea9b2bb9239310eaffdbb7457b919fd1387473e9a6211084a66f9
 - Reviewer: lead (independent pre-handoff review)
 - Date: 2026-12-08
 - Scope: `docs/specs/v28-deep-plan-spec.md` only; no V28 implementation exists yet.
 
 ## Summary
 
-The specification is a plan-only task with a narrow write scope, an allowlisted offline validation command, and acceptance criteria that measure Deep Plan artifacts rather than implemented behavior. It resolves the prior handoff phase mismatch by separating plan acceptance from downstream implementation acceptance.
+The specification is a plan-only task with a narrow write scope, an allowlisted offline validation command, and readiness acceptance criteria that are verifiable before execution. Task completion is measured later by the generated Deep Plan and its separate semantic review, not by pretending future artifacts already exist.
 
 ## Checks performed
 

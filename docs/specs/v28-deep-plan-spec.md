@@ -75,6 +75,18 @@ The Deep Plan must contain:
 
 The plan must not modify the approved design to make implementation easier. Any required architecture change must stop and return a design revision request.
 
+## Frozen V27/V24 Seam
+
+The Deep Plan must bind to the actual existing N1 code, not an invented interface:
+
+- `RuntimeWorker(driver, gateway, *, max_steps=16, ...)` owns the bounded pump; `max_steps` is a constructor attribute, not a `recover_session` argument.
+- `SessionControlAPI(commands, queries, worker, *, endpoint="core")` has no `max_steps` parameter.
+- Public methods are `start/poll/wait/cancel/steer/respond`; V28 uses only `start/poll/wait/cancel` plus `recover_session(principal, session_id, *, catalog=None, drive=False)`.
+- `recover_session` returns a mapping containing `binding`, `recovery`, `send_before`, `send_after`, and `registration`; it does not return a `ResponseEnvelope` directly.
+- `poll/wait` do not advance execution. `recover_session(drive=True)` invokes the existing bounded `RuntimeWorker.pump`.
+- V27 N1 has no public `journal_ref` symbol. V24 `HostJournal` is a concrete execution-domain dependency; V28 may persist an opaque journal reference but must not claim that V27 reconstructs it automatically.
+- V27 N1 has no complete public debt/drain/reconcile receipt. The plan must fail closed to blocked/debt when proof is unavailable.
+
 ## Alternatives Considered
 
 ### Alternative A: Deep Plan Freezes All Implementation Contracts
@@ -156,13 +168,13 @@ The sole validation argv is:
 
 The test must verify:
 
-1. The Deep Plan exists and contains all required chapter headings.
-2. The plan names exact files for M1/M2/M3.
-3. The plan includes full schema, command DTO, transaction, V27 adapter, fixture, test, and closeout chapters.
-4. The plan does not authorize `v28/**` changes during the Deep Plan todo.
-5. The review contains a parseable verdict and target plan hash.
+1. This task specification has all required section headings.
+2. The Handoff Contract is plan-only and uses the exact three-path write scope.
+3. The validation command is `python3 -m unittest discover -s tests`.
+4. No `v28/` implementation directory exists at handoff time.
+5. The specification requires a separate semantic Deep Plan review before implementation.
 
-The contract test must pass before handoff; the independent review decides whether the resulting Deep Plan is accepted.
+The Deep Plan todo may extend this test to validate the generated plan and review artifacts, but it must not weaken the existing checks.
 
 ## Handoff Contract
 
@@ -176,25 +188,25 @@ This section is the machine-extracted contract for the EGM handoff. The clerk mu
 
 Acceptance criteria:
 
-- DP1: A Deep Plan exists at `docs/plans/v28-native-eos-deep-plan-2026-12-08.md`.
-- DP2: The plan contains exact schema, command DTO, transaction, V27 adapter, fixture, test, milestone, and closeout chapters, and an independent semantic review verifies their implementation readiness rather than only heading presence.
-- DP3: The plan cites actual V27/V24 files and does not assume non-existent APIs.
-- DP4: The plan isolates export tests to temporary targets and keeps generated `_eos/` files out of the final diff.
-- DP5: The plan defines a durable `quiescing` reclaim fence and exact epoch semantics.
-- DP6: The contract test passes with `python3 -m unittest discover -s tests`.
-- DP7: An independent review is bound to the target plan SHA-256, has verdict accept or accept-with-conditions with every condition satisfied, and has no unresolved blocker or critical findings.
-- DP8: No `v28/**` implementation file is created or modified during this todo, and the final diff contains only the three exact write-scope paths.
+- DP1: The approved V28 architecture and EGM review are committed and referenced by this specification.
+- DP2: This Deep Plan task specification is committed with the exact three-path write scope.
+- DP3: The contract test passes with `python3 -m unittest discover -s tests`.
+- DP4: No `v28/` implementation directory exists at handoff time.
+- DP5: The pre-handoff review has verdict accept, matches this specification's SHA-256, and has no unresolved blocker or critical findings.
+- DP6: The validation command is offline, standard-library-only, and allowlisted.
+- DP7: The task requires a separate semantic review bound to the generated Deep Plan SHA-256 before implementation is authorized.
+- DP8: The final handoff diff contains only the three exact write-scope paths and no staged, unstaged, or untracked `v28/**` or generated `_eos/` content.
 
 ## Acceptance to Check Mapping
 
-- DP1: manual file-existence check for `docs/plans/v28-native-eos-deep-plan-2026-12-08.md`.
-- DP2: manual semantic review of exact DDL/DTOs, transaction and epoch/reclaim protocols, V27 calls, fixture lifecycle, negative assertions, milestones, and closeout.
-- DP3: manual code-citation review against actual V27/V24 files.
-- DP4: manual review of export test isolation and final-diff boundaries.
-- DP5: manual review of the durable `quiescing` fence and epoch semantics.
-- DP6: test via `python3 -m unittest discover -s tests`.
-- DP7: manual review-record check for target plan hash, accepting verdict, satisfied conditions, and zero open blocker/critical findings.
-- DP8: manual `git status --porcelain` plus staged/unstaged diff inspection confirms that exactly the three allowlisted paths changed, no untracked or staged `v28/**` path exists, and the contract test confirms no `v28/` implementation directory was created.
+- DP1: manual check that the architecture and EGM review files exist and are committed.
+- DP2: manual check of this specification's Handoff Contract and exact write scope.
+- DP3: test via `python3 -m unittest discover -s tests`.
+- DP4: automated contract test `test_no_v28_implementation_directory`.
+- DP5: manual review-record check for verdict, target specification hash, and zero open blocker/critical findings.
+- DP6: manual check that the argv is offline and standard-library-only.
+- DP7: manual check that DP7 and the Stop Conditions require a separate plan review before implementation.
+- DP8: manual `git status --porcelain` plus staged/unstaged/untracked inspection against the frozen clean base.
 
 Non-goals for the implementation:
 
