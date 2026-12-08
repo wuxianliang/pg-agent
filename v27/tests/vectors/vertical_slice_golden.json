@@ -1,0 +1,20 @@
+{
+  "format": "v27-vertical-slice-n1-vectors-1",
+  "terminal_order": ["drain", "recheck", "stage", "publish", "teardown", "successor"],
+  "delivery_states": ["accepted", "not_dispatched", "delivery_uncertain"],
+  "unknown_policy": {
+    "requery_limit": 8,
+    "initial_backoff_ms": 100,
+    "cap_ms": 5000,
+    "auto_resend": false
+  },
+  "crash_windows": [
+    "before_prepare",
+    "claim_after_dispatch_before",
+    "dispatch_after_finish_before",
+    "settle_after_publish_before",
+    "cleanup_partial",
+    "late_result",
+    "ack_loss"
+  ]
+}

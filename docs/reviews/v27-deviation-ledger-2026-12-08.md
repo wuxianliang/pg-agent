@@ -1,6 +1,6 @@
 # V27 Deviation Ledger — 2026-12-08
 
-Scope: **N0 only**. This ledger records the plan-level corrections required by `docs/plans/v27-session-control-runtime-2026-12-08.md` section 0.3, plus any implementation deviations found while executing N0.
+Scope: **N0+N1**. This ledger records the plan-level corrections required by `docs/plans/v27-session-control-runtime-2026-12-08.md` section 0.3, plus implementation deviations/boundaries found while executing N0 and N1.
 
 ## Acceptance result
 
@@ -35,6 +35,19 @@ Result: **exit 0**. Final output line:
 ## Implementation deviations found in N0
 
 None. N0 required no SQL/schema change, no V24 verb semantic change, no persistent client/session binding in V27, no session enumeration, no cross-process dispatch token, and no real provider interrupt/reconcile capability. No section 8.2 hard stop condition was triggered.
+
+## N1 implementation deviations and boundaries
+
+| Item | Disposition |
+|---|---|
+| V24 exact replay shape | V24 returns the original committed response byte-for-byte; it does not relabel that response as `replay`. N1 derives the public `replay` label only when a committed call leaves the authoritative binding/run fingerprint unchanged. This is presentation over V24 evidence, not a V27 idempotency ledger. |
+| Original-identity reconcile | V24's typed DriverPort currently has no `reconcile_original` capability. N1 therefore must not settle/reconstruct late provider evidence itself. `send_uncertain` is never resent; status evidence is queried and missing reconcile support becomes blocked recovery debt. |
+| Started-crash lease expiry | N1 proves the live started-without-finished window is isolated without provider resend and retains journal debt. The lease-expiry transition to `blocked_unknown` is V24-owned and already covered by V24 recovery gates; V27 does not use SQL/psycopg to mutate leases. |
+| Terminal publication | N1 uses an injected in-process publisher hook only to prove ordered staging and identical-delta retry. Complete liveness/recovery publication remains explicitly excluded until later milestones. |
+| Wait wakeups | N1 implements the required initial check, subscribe, immediate second check, bounded wait, and successful timeout envelope. The same-process fake executor is synchronous, so no production asynchronous notifier is claimed. |
+| Replay/cache state | Delivery/incarnation/fence/attempt state is transient coordination evidence only. A process restart discards it; V24 bindings, receipts, events, journal debt, and DriverPort recovery remain authoritative. |
+
+No V24 file was modified. No SQL/schema/migration, real provider adapter, UI cutover, V25/V26 adapter, or cross-process driver was added.
 
 ## Boundary notes
 

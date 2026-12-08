@@ -3,11 +3,11 @@
 ## Status
 
 - Date: 2026-12-08
-- Milestone: **N0 — 合同骨架与 golden vectors**
+- Milestone: **N1 — same-process vertical slice: attempt/fence/delivery/terminal**
 - Status: **PASS**
-- Scope: transport-neutral contracts, canonicalization, deterministic session ids, pure InputRouter, cursor semantics, fake Command/Query port contracts, no-network/no-DB guards.
+- Scope: N0 contracts plus a same-process runtime coordinator consuming V24 typed Command/Query/Binding/Driver ports, a programmable socket-free fake executor gateway, cursorized poll/wait, terminal barrier ordering, and lazy crash-recovery reattach fixtures.
 
-N0 is only a contract skeleton. It does **not** implement the N1 runtime coordinator, V24 adapters, UI/CLI migration, liveness, recovery, compaction, delegation, decision, provider gateways, or V25/V26 adapters.
+N1 is still not a production runtime cutover. It does **not** implement N2 UI/CLI migration, a real provider adapter, cross-process drivers, complete liveness/recovery publication, compaction, delegation, decision, V25/V26 adapters, or any V24-owned SQL/schema behavior.
 
 ## Authority boundaries
 
@@ -32,7 +32,50 @@ The fake ports in `v27/adapters/contracts.py` are executable contract fixtures o
 - `docs/reviews/v27-conformance-matrix-2026-12-08.md` — N0 conformance matrix.
 - `docs/reviews/v27-deviation-ledger-2026-12-08.md` — all section 0.3 plan-level corrections and N0 deviations.
 
-## Acceptance command and result
+## N1 files
+
+- `v27/runtime/incarnation.py` — process-local session incarnation index; stale endpoint/waiter/worker callbacks fail closed.
+- `v27/runtime/attempt.py` — monotonic transient attempt lifecycle view; durable attempts/effects remain V24 authority.
+- `v27/runtime/start_stop_fence.py` — transient start/stop fence capture and invalidation.
+- `v27/runtime/delivery.py` — delivery evidence (`accepted`, `not_dispatched`, `delivery_uncertain`) separated from V24 command receipts.
+- `v27/runtime/terminal_barrier.py` — ordered drain/recheck/stage/publish/teardown barrier with identical-delta publication retry and transient teardown dedupe.
+- `v27/runtime/worker.py` — same-process `RuntimeWorker` and six-verb `SessionControlAPI` composition.
+- `v27/providers/base.py` — transport-neutral provider/executor gateway types and immutable dispatch identity.
+- `v27/providers/fake.py` — programmable fake model/executor, fully local and socket-free.
+- `v27/adapters/v24_commands.py` — narrow adapter over `HostCommandAdapter`; includes deterministic static scope-resolution fixture input.
+- `v27/adapters/v24_queries.py` — narrow adapter over `HostQueryAdapter`/`HostSessionBindingPort`.
+- `v27/adapters/v24_driver.py` — narrow adapter over `KernelDriverAdapter`; captured dispatch stays same-process-only.
+- `v27/tests/test_vertical_slice.py` and `v27/tests/vectors/vertical_slice_golden.json` — N1 standalone gate and vectors.
+
+## N1 acceptance commands and results
+
+Exact commands run from repository root:
+
+```bash
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_contracts.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_vertical_slice.py
+```
+
+Results: both exit 0. Final output lines:
+
+```text
+[passed] v27 N0 session control contracts; cases=246
+[passed] v27 N1 same-process vertical slice; cases=109
+```
+
+The vertical gate uses the V24 ephemeral pgembed/OID-verified fixture and typed ports. It covers start/poll/wait/cancel/active-steer/respond/terminal-successor, exact replay/conflict, redirected and stale cursors, publication retry with the same staged delta, teardown dedupe, send-uncertain no-resend/blocked debt, prepared/finished/started crash windows, lazy cold reattach, incarnation/fence rejection, DB-idle behavior inherited through the V24 worker boundary, and static SQL/network/secret scans. The fake executor opens no socket and all provider behavior is scripted locally.
+
+## N1 boundary notes
+
+- V27 modifies no V24 file and has no SQL/psycopg/HostDB object. V24 remains authoritative for idempotency, session bindings, run transitions, receipts, journal recovery, and settlement.
+- `ScopeResolver` input in N1 is explicit static test composition only; it does not provision scopes or infer catalogs. Missing/alias-mismatched configuration is `config_unknown`.
+- `send_uncertain` is never retried as a new effect. Because V24's typed DriverPort currently exposes no original-identity reconcile method, proven/late evidence is retained as blocked recovery debt rather than rewritten or resubmitted by V27.
+- The prepared-crash fixture proves no external IO occurred and cold reattach resumes the original claimed effect once. The finished-crash fixture proves the saved outcome is settled with zero additional sends. The started-crash fixture proves live uncertainty is isolated without resend and retains journal debt; lease-expiry transition to `blocked_unknown` remains V24-owned behavior already covered by V24 gates because V27 must not manipulate leases through SQL.
+- V24 exact replay returns the original committed response byte-for-byte. N1 labels a write envelope `replay` only when the authoritative binding/run fingerprint is unchanged by a committed call; this is presentation over V24 evidence, not a second idempotency authority.
+
+## N0 acceptance command and result
 
 Exact command run from repository root:
 
@@ -61,4 +104,4 @@ The gate includes socket/urllib tripwires, database-import tripwires, static no-
 
 ## Explicit non-claims
 
-N0 does not claim end-to-end runtime acceptance, real V24 integration, persistent recovery, provider dispatch, UI/CLI compatibility, or production V25/V26 binding. Those are later milestones and remain unimplemented here.
+N1 does not claim production UI/CLI cutover, real provider operation, cross-process dispatch, complete recovery publication/liveness, compaction, delegation, decision, V25/V26 production binding, or ownership of V24 lease expiry/recovery semantics. Those are later milestones or V24-owned behavior.

@@ -1,6 +1,6 @@
 # V27 Conformance Matrix — 2026-12-08
 
-Scope: **N0 only**. This matrix records executable contract coverage for `v27/` as of milestone N0. It does not claim N1+ runtime, adapter, UI, provider, or production integration conformance.
+Scope: **N0+N1**. This matrix records executable contract coverage for `v27/` through milestone N1. It does not claim N2+ UI/provider cutover, cross-process runtime, production integration, or V24-owned SQL/lease semantics.
 
 ## Acceptance run
 
@@ -42,6 +42,52 @@ Result: **exit 0**. Final output line:
 | No pytest | PASS | standalone script; static scan rejects pytest imports in production contracts |
 | Security/log leakage constraints | PASS | `Error` exactly `{code,retryable}`; no message/details/prompt/content/reasoning/key/Authorization/DSN fields; production scan rejects logging/print and secret/DSN literals |
 | README/matrix/ledger established | PASS | this file, `v27/README.md`, `docs/reviews/v27-deviation-ledger-2026-12-08.md` |
+
+## N1 acceptance runs
+
+Exact commands:
+
+```bash
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_contracts.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_vertical_slice.py
+```
+
+Results: **both exit 0**. Final output lines:
+
+```text
+[passed] v27 N0 session control contracts; cases=246
+[passed] v27 N1 same-process vertical slice; cases=109
+```
+
+## N1 requirement coverage
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Six verbs use V24 session-aware typed ports | PASS | `SessionControlAPI` consumes `V24SessionCommandAdapter`, `V24SessionQueryAdapter`, `V24DriverPortAdapter`; no SQL/HostDB object in V27 |
+| start→poll/wait→steer/respond/cancel→terminal vertical path | PASS | `happy_path_replay_cursor_and_terminal_successor`, `active_steer_cancel_respond_and_wait_timeout` |
+| active steer does not switch binding | PASS | active steer assertion: same run id and binding generation 1 |
+| terminal steer successor is atomic in V24 | PASS | completed run terminal steer switches to new run and binding generation 2; replay creates no third provider send |
+| terminal barrier order and publication retry | PASS | ordered barrier implementation plus identical-delta publication retry assertions in happy path |
+| teardown once | PASS | first terminal owner cleanup exactly once; successor terminal cleanup is independent |
+| waiting respond exactly once/exact replay | PASS | controlled interaction fixture, mismatch failure, same-key same-payload replay without duplicate interpretation |
+| composite fence | PASS | wrong run id returns durable stale surface; active/terminal writes use `(expected_run_id, expected_generation)` |
+| cursor redirection/stale incarnation | PASS | old run cursor returns `stale+redirected`; foreign incarnation returns `stale+cursor_stale` |
+| timeout is successful committed read | PASS | active no-wake fixture returns `ok=true`, `wake={ready:false,reason:none}` |
+| SessionIncarnationIndex rejects stale endpoint/callback | PASS | `incarnation_fence_and_waiter_units` replacement and foreign-incarnation vectors |
+| start/stop fence invalidation; follow-up does not refresh old fence | PASS | same unit vectors; stop invalidates both captured tokens |
+| send_uncertain no auto-resend; unknown/debt preserved | PASS | exactly one send, status queried, missing typed original-reconcile capability becomes blocked debt |
+| crash after prepared before dispatch | PASS | zero original sends; cold reattach resumes same effect once; one prepared/started journal record each |
+| crash after finished before settlement | PASS | one original send; recovery settles saved outcome with zero additional sends |
+| crash after started before finished | PASS with stated boundary | live uncertainty is isolated, zero resend, journal debt retained; lease-expiry transition remains V24-owned |
+| cold reattach lazy/no fabricated active/no session scan | PASS | explicit `recover_session` on known session only; recovery sends occur only when original effect is provably resumable |
+| external IO outside DB transactions / idle connections | PASS | V24 `HostWorker.prepare/finish` asserts control/service idle around prepare/external execution/settlement; N1 uses that typed worker path |
+| fake executor no network | PASS | runtime TCP/urllib tripwires plus static production scan |
+| no SQL/psycopg in V27 production seam | PASS | static scan over runtime/provider/adapter files |
+| missing catalog/config fails closed | PASS (contract surface) | `ScopeResolutionError(config_unknown)`; no provisioning or guessing in resolver |
+| N1 commit boundary | PASS | no V24 file modified; new files confined to V27 runtime/provider fake/narrow adapters/tests plus V27 docs |
+
 
 ## Section 0.3 correction coverage
 
