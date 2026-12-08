@@ -1,0 +1,270 @@
+{
+  "format": "v27-session-control-n0-vectors-1",
+  "created": "2026-12-08",
+  "closed_sets": {
+    "dispositions": ["committed", "conflict", "invalid", "replay", "stale", "unknown"],
+    "delivery_states": ["accepted", "delivery_uncertain", "not_dispatched"],
+    "wake_reasons": ["epoch", "event", "interaction", "none", "terminal"],
+    "router_outputs": ["follow_up", "refuse", "start", "steer", "waiting_respond"],
+    "error_codes": [
+      "already_terminal", "blocked_unknown", "config_unknown", "cursor_expired", "cursor_stale",
+      "interaction_mismatch", "interaction_pending", "invalid_args", "not_found_or_denied",
+      "provider_unavailable", "redirected", "registration_stale", "request_conflict", "session_busy",
+      "session_exists", "setup_incomplete", "stale_generation", "successor_template_required",
+      "teardown_uncertain", "unknown"
+    ]
+  },
+  "canonical_cases": [
+    {
+      "id": "canonical.key_order_no_whitespace",
+      "value": {"z": 1, "a": {"b": 2, "a": [true, null, "x"]}},
+      "canonical_text": "{\"a\":{\"a\":[true,null,\"x\"],\"b\":2},\"z\":1}",
+      "sha256": "15060f29ec3da3506016c1c77c6157886e53df3b4fcb4a0ef45d946d8b589006"
+    },
+    {
+      "id": "canonical.unicode_exact_no_normalization",
+      "value": {"é": 1, "e\u0301": 2, "snowman": "☃"},
+      "canonical_text": "{\"é\":2,\"snowman\":\"☃\",\"é\":1}",
+      "sha256": "42e8ff1132bd8ffe23715f6f4aaa0753c14e1a8475a55a92c9020e25710be6ff"
+    }
+  ],
+  "session_id_cases": [
+    {
+      "id": "session_id.alpha",
+      "client_session_key": "ui/session-α",
+      "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984"
+    },
+    {
+      "id": "session_id.precomposed",
+      "client_session_key": "é",
+      "session_id": "fafcf620-3187-5c6d-a503-18dd272e3f5b"
+    },
+    {
+      "id": "session_id.decomposed_not_normalized",
+      "client_session_key": "e\u0301",
+      "session_id": "a7d5282c-2e07-50b4-bd2f-e7789853322f"
+    }
+  ],
+  "start_request": {
+    "principal": "00000000-0000-0000-0000-000000000001",
+    "client_session_key": "ui/session-α",
+    "input": {"message": "hello", "files": ["a.py"]},
+    "budget": {"steps": 3, "tokens": 200},
+    "request_key": "rk-start-1",
+    "endpoint": "local",
+    "catalog": {"digest": "catalog-v0"},
+    "canonical_payload_text": "{\"budget\":{\"steps\":3,\"tokens\":200},\"catalog\":{\"digest\":\"catalog-v0\"},\"client_session_key\":\"ui/session-α\",\"endpoint\":\"local\",\"input\":{\"files\":[\"a.py\"],\"message\":\"hello\"},\"principal\":\"00000000-0000-0000-0000-000000000001\"}",
+    "canonical_payload_sha256": "febc45eb27269f80a9428432ca8517a01d0eea01826ccaf90863e0baa4ea661a"
+  },
+  "request_key_cases": [
+    {
+      "id": "request_key.same_payload_exact_replay",
+      "first_disposition": "committed",
+      "second_disposition": "replay",
+      "second_envelope_disposition": "replay"
+    },
+    {
+      "id": "request_key.same_key_different_payload_conflict",
+      "disposition": "conflict",
+      "error_code": "request_conflict",
+      "retryable": false
+    },
+    {
+      "id": "request_key.different_key_existing_client_session_conflict",
+      "disposition": "conflict",
+      "error_code": "session_exists",
+      "retryable": false
+    }
+  ],
+  "input_router_cases": [
+    {
+      "id": "router.missing_ordinary_start",
+      "snapshot": {"state": "missing", "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984", "run_id": null, "generation": 0},
+      "request": {"kind": "ordinary", "request_key": "rk-r1", "input": {"message": "hello"}},
+      "policy": {},
+      "expected": {"output": "start", "reason": null, "canonical_request": {"input": {"message": "hello"}}}
+    },
+    {
+      "id": "router.active_ordinary_follow_up",
+      "snapshot": {"state": "active", "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984", "run_id": "00000000-0000-0000-0000-000000000101", "generation": 4},
+      "request": {"kind": "ordinary", "request_key": "rk-r2", "input": {"message": "continue"}},
+      "policy": {},
+      "expected": {"output": "follow_up", "reason": null, "canonical_request": {"input": {"message": "continue"}}}
+    },
+    {
+      "id": "router.active_steer_requires_and_carries_successor_candidates",
+      "snapshot": {"state": "active", "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984", "run_id": "00000000-0000-0000-0000-000000000101", "generation": 4},
+      "request": {
+        "kind": "steer", "request_key": "rk-r3", "instruction": "focus on tests",
+        "successor_input": {"message": "seed"}, "successor_budget": {"steps": 1}
+      },
+      "policy": {},
+      "expected": {
+        "output": "steer", "reason": null,
+        "canonical_request": {
+          "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984",
+          "instruction": "focus on tests",
+          "expected_run_id": "00000000-0000-0000-0000-000000000101",
+          "expected_generation": 4,
+          "successor_input": {"message": "seed"},
+          "successor_budget": {"steps": 1}
+        }
+      }
+    },
+    {
+      "id": "router.waiting_ordinary_waiting_respond",
+      "snapshot": {
+        "state": "waiting", "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984",
+        "run_id": "00000000-0000-0000-0000-000000000101", "generation": 4,
+        "waiting_interaction": {"interaction_id": "ix-1", "kind": "question"}
+      },
+      "request": {"kind": "ordinary", "request_key": "rk-r4", "input": {"answer": "yes"}},
+      "policy": {},
+      "expected": {
+        "output": "waiting_respond", "reason": null,
+        "canonical_request": {
+          "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984",
+          "interaction_id": "ix-1",
+          "response": {"answer": "yes"},
+          "expected_run_id": "00000000-0000-0000-0000-000000000101",
+          "expected_generation": 4
+        }
+      }
+    },
+    {
+      "id": "router.waiting_steer_refuses_interaction_pending",
+      "snapshot": {
+        "state": "waiting", "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984",
+        "run_id": "00000000-0000-0000-0000-000000000101", "generation": 4,
+        "waiting_interaction": {"interaction_id": "ix-1", "kind": "question"}
+      },
+      "request": {"kind": "steer", "request_key": "rk-r5", "instruction": "skip"},
+      "policy": {},
+      "expected": {"output": "refuse", "reason": "interaction_pending", "canonical_request": null}
+    },
+    {
+      "id": "router.blocked_unknown_refuses_new_steer",
+      "snapshot": {"state": "blocked_unknown", "blocked_unknown": true, "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984", "run_id": "00000000-0000-0000-0000-000000000101", "generation": 4},
+      "request": {"kind": "steer", "request_key": "rk-r6", "instruction": "retry"},
+      "policy": {},
+      "expected": {"output": "refuse", "reason": "blocked_unknown", "canonical_request": null}
+    },
+    {
+      "id": "router.terminal_ordinary_is_atomic_steer_not_direct_start",
+      "snapshot": {"state": "terminal", "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984", "run_id": "00000000-0000-0000-0000-000000000101", "generation": 4},
+      "request": {"kind": "ordinary", "request_key": "rk-r7", "input": {"message": "next task"}},
+      "policy": {
+        "successor_input": {"message": "next task"},
+        "successor_budget": {"steps": 2},
+        "terminal_instruction": "continue session"
+      },
+      "expected": {
+        "output": "steer", "reason": null,
+        "canonical_request": {
+          "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984",
+          "instruction": "continue session",
+          "expected_run_id": "00000000-0000-0000-0000-000000000101",
+          "expected_generation": 4,
+          "successor_input": {"message": "next task"},
+          "successor_budget": {"steps": 2}
+        }
+      }
+    },
+    {
+      "id": "router.terminal_missing_successor_template_refuses",
+      "snapshot": {"state": "terminal", "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984", "run_id": "00000000-0000-0000-0000-000000000101", "generation": 4},
+      "request": {"kind": "ordinary", "request_key": "rk-r8", "input": {"message": "next task"}},
+      "policy": {},
+      "expected": {"output": "refuse", "reason": "successor_template_required", "canonical_request": null}
+    },
+    {
+      "id": "router.waiting_respond_interaction_mismatch",
+      "snapshot": {
+        "state": "waiting", "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984",
+        "run_id": "00000000-0000-0000-0000-000000000101", "generation": 4,
+        "waiting_interaction": {"interaction_id": "ix-1", "kind": "question"}
+      },
+      "request": {"kind": "respond", "request_key": "rk-r9", "interaction_id": "ix-2", "response": {"answer": "yes"}},
+      "policy": {},
+      "expected": {"output": "refuse", "reason": "interaction_mismatch", "canonical_request": null}
+    }
+  ],
+  "cursor_base": {
+    "evidence": {
+      "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984",
+      "run_id": "00000000-0000-0000-0000-000000000101",
+      "binding_generation": 1,
+      "registration_generation": 7,
+      "epoch_no": 3,
+      "revision": 11,
+      "snapshot": {"state": "active", "revision": 11}
+    },
+    "cursor": {
+      "v": 1,
+      "session_id": "eb75733b-d04e-54f3-a7d6-3c5c905ff984",
+      "run_id": "00000000-0000-0000-0000-000000000101",
+      "binding_generation": 1,
+      "registration_generation": 7,
+      "epoch_no": 3,
+      "after_event_seq": 5,
+      "after_revision": 10,
+      "incarnation_id": "inc-n0"
+    },
+    "incarnation_id": "inc-n0"
+  },
+  "cursor_cases": [
+    {
+      "id": "cursor.initial_accepted",
+      "cursor": null,
+      "expected": {"evaluation": "accepted", "error_code": null, "after_event_seq": 0, "after_revision": 11, "envelope_ok": true, "envelope_disposition": "committed", "retryable": null}
+    },
+    {
+      "id": "cursor.existing_accepted_revision_advances_not_seq",
+      "expected": {"evaluation": "accepted", "error_code": null, "after_event_seq": 5, "after_revision": 11, "envelope_ok": true, "envelope_disposition": "committed", "retryable": null}
+    },
+    {
+      "id": "cursor.run_changed_redirected",
+      "cursor_patch": {"run_id": "00000000-0000-0000-0000-000000000102"},
+      "expected": {"evaluation": "redirected", "error_code": "redirected", "after_event_seq": 0, "after_revision": 11, "envelope_ok": false, "envelope_disposition": "stale", "retryable": true}
+    },
+    {
+      "id": "cursor.binding_changed_redirected",
+      "cursor_patch": {"binding_generation": 2},
+      "expected": {"evaluation": "redirected", "error_code": "redirected", "after_event_seq": 0, "after_revision": 11, "envelope_ok": false, "envelope_disposition": "stale", "retryable": true}
+    },
+    {
+      "id": "cursor.registration_mismatch_stale",
+      "cursor_patch": {"registration_generation": 8},
+      "expected": {"evaluation": "cursor_stale", "error_code": "cursor_stale", "after_event_seq": 0, "after_revision": 11, "envelope_ok": false, "envelope_disposition": "stale", "retryable": true}
+    },
+    {
+      "id": "cursor.epoch_mismatch_stale",
+      "cursor_patch": {"epoch_no": 4},
+      "expected": {"evaluation": "cursor_stale", "error_code": "cursor_stale", "after_event_seq": 0, "after_revision": 11, "envelope_ok": false, "envelope_disposition": "stale", "retryable": true}
+    },
+    {
+      "id": "cursor.incarnation_mismatch_stale",
+      "cursor_patch": {"incarnation_id": "inc-old"},
+      "expected": {"evaluation": "cursor_stale", "error_code": "cursor_stale", "after_event_seq": 0, "after_revision": 11, "envelope_ok": false, "envelope_disposition": "stale", "retryable": true}
+    },
+    {
+      "id": "cursor.future_window_start_expired_fake_only",
+      "evidence_patch": {"window_start": 6},
+      "expected": {"evaluation": "cursor_expired", "error_code": "cursor_expired", "after_event_seq": 6, "after_revision": 11, "envelope_ok": false, "envelope_disposition": "stale", "retryable": false, "window_start": 6}
+    }
+  ],
+  "timeout_case": {
+    "id": "cursor.wait_timeout_committed_wake_none",
+    "expected": {
+      "ok": true,
+      "disposition": "committed",
+      "wake": {"ready": false, "reason": "none"},
+      "after_event_seq": 5,
+      "after_revision": 11
+    }
+  },
+  "security": {
+    "error_keys": ["code", "retryable"],
+    "forbidden_error_fields": ["prompt", "content", "reasoning", "key", "authorization", "dsn", "message", "details"]
+  }
+}

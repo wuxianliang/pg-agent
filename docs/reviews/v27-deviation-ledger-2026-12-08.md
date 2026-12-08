@@ -1,0 +1,43 @@
+# V27 Deviation Ledger — 2026-12-08
+
+Scope: **N0 only**. This ledger records the plan-level corrections required by `docs/plans/v27-session-control-runtime-2026-12-08.md` section 0.3, plus any implementation deviations found while executing N0.
+
+## Acceptance result
+
+Exact command:
+
+```bash
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL UV_NO_ENV_FILE=1 uv run python v27/tests/test_contracts.py
+```
+
+Result: **exit 0**. Final output line:
+
+```text
+[passed] v27 N0 session control contracts; cases=246
+```
+
+## Section 0.3 frozen corrections
+
+| # | Frozen correction | N0 disposition |
+|---|---|---|
+| 1 | **session-aware 写命令使用 composite fence。** V24 M2 已证明仅有 `expected_generation` 不足：successor run 的 generation 会重置。因此 V27 公共 `cancel/steer/respond` 必须携带 `(expected_run_id, expected_generation)`；`binding_generation` 只用于游标/审计，不替代 run identity。 | Implemented in frozen `CancelRequest`, `SteerRequest`, and `RespondRequest`; golden/router steer payloads carry both fields. |
+| 2 | **`session_steer` 内部必须携带 successor candidates。** V24 `start` 要求 object 形状的 `input/budget`。V27 调用 V24 `session_steer` 前必须确定 `successor_input/successor_budget`，即使当前 run 仍处于 active 分支；二者进入同一 canonical payload，保证 active/terminal 竞态下同 key replay 稳定。 | N0 makes no V24 call, but freezes the requirement in `SteerRequest` and InputRouter steer canonical request vectors. |
+| 3 | **core public steer 必须显式携带 successor candidates。** `successor_input/successor_budget` 是 `steer` 的必填 canonical 字段；active 分支不使用它们，但它们仍进入 canonical payload。UI/CLI 或 SDK convenience adapter 可以在调用 core API 前用 deterministic policy 构造这两个字段，构造失败则本地返回 `successor_template_required`；core API 不接受隐式模板、不读取 composition 可变默认值，从而保证 response loss/cold reattach 后同 key 同 payload 仍可 exact replay。 | `SteerRequest` requires both fields. InputRouter may use immutable local policy to construct them before the core request; missing candidates produce `refuse+successor_template_required` in goldens. |
+| 4 | **session id deterministic 派生，且不依赖 V27 事先知道 SQL principal UUID。** `session_id = uuid5(NAMESPACE_URL, "pg-agent/v27/session/client/" + client_session_key)`，其中 `client_session_key` 按 transport 收到的 exact Unicode string 参与 UUIDv5 UTF-8 编码，不做 Unicode normalization。session identity 的授权边界仍是 V24 `(principal_id, session_id)`；不同 principal 使用同一 client key 时只会在各自 principal partition 下解析，互不泄露。相同 request key/payload 由 V24 `session_commands` exact replay，异 payload 由 V24 conflict。V27 不另存 client key 权威表。 | Implemented exactly in `derive_session_id`; golden vectors show precomposed/decomposed Unicode are distinct. Fake replay behavior is test-shape only and not a client-key authority table. |
+| 5 | **read response 不扩展 disposition 闭集。** 设计冻结 `committed/replay/conflict/stale/invalid/unknown`。`poll/wait` 成功形成权威读信封时使用 `committed`（表示本次读 envelope 完成，不表示写入）；run/binding/epoch/incarnation/window 不匹配使用 `stale`，具体原因只在 `error.code` 中为 `redirected/cursor_stale/cursor_expired`。`redirected` 不是 disposition。 | Implemented in closed sets and cursor envelopes. `redirected` is only an error code/evaluation, never a disposition. |
+| 6 | **第一阶段 projection store 仅内存、可丢弃。** N0-N4 不实现本地持久 projection 文件。重启后通过 V24 binding/query/journal debt 重建；若 UI 需要长历史页，只能重新按 QueryPort 可读窗口构建，不能伪造已不可读历史。 | N0 creates no persistent projection store. Fake query data is in-memory test fixture only. |
+| 7 | **cold recovery 是 lazy reattach，不做全 session 扫描。** V24 M2 没有 session binding 枚举公共合同；V27 启动后不伪造 active worker。客户端再次 `poll/wait/write` 或 composition root 明确 reattach 时，V27 用 `resolve_session` + DriverPort recovery 重建。若未来要求自主扫描所有 session，必须先扩展 V24 QueryPort 并重新评审。 | N0 implements no recovery worker and no session scan. Recorded as a boundary for N1+. |
+| 8 | **endpoint/catalog 是 transient config，不是权威。** 冷恢复缺失时，读路径仍可工作；任何需要外部 dispatch 的操作必须标记 `config_unknown`/recovery debt 并等待 composition root 重新供给，不得用旧猜测 catalog 派发。core `steer` 不依赖 transient successor template。 | N0 only models optional start input shape. No dispatch, catalog authority, or core dependency on transient templates is implemented. |
+| 9 | **N4 的 V25/V26 adapter 是 conformance adapter + fixture，不是生产接入承诺。** V26 当前 integration evidence 明确 offline/spike 性质；V25 也不是 session daemon。N4 只验证翻译合同、identity/fence/unknown 矩阵与 negative fixtures；生产物理绑定另立计划。 | Not implemented in N0; explicitly recorded as a non-claim. |
+| 10 | **V24 文件 ownership 串行化。** `v24/host/db.py` 与 kernel ports 由 V24 M1/M2 独占修改；V27 N1 只消费，缺能力即 blocked。`v24/ui/control.py` 的底层 RPC 收窄也先归 V24 M1；V27 N2 只能在 M2 后、V24 M3 前做 narrow product composition/cutover 编辑。`v24/session/service.py/driver.py/store.py` 的 compatibility/read-only freeze 归 V24 M3，V27 N2 不编辑。两条里程碑线不得在同一文件上并行未提交修改。 | Honored. N0 modifies no V24 file and adds no V24 integration. |
+| 11 | **endpoint/catalog 是 scope resolution 输入，不直接进入 V24 session command canonical payload。** V27 composition 的 `ScopeResolver` 必须把 `(principal, endpoint, catalog)` deterministic 解析为已 provisioning 的 `(scope_id, owner_fiber_id, catalog_digest)`；V24 canonical payload 只含解析后的 scope/owner/input/budget。不同 endpoint alias 若解析到同一 scope/owner/input/budget，exact replay 是语义等价；若解析结果不同，canonical payload 不同从而产生 conflict。N1 fixture 必须预先 provisioning scope/owner，不要求 V27 创建 scope；N2 才能使用 UI composition 的窄 provisioning seam。若该 seam 不存在，N2 blocked，不得让 V27 直接调用 scope/install/fiber SQL。 | N0 does not implement ScopeResolver or V24 command payload construction. The fake command port consumes already-canonical bytes only as a replay-shape fixture; no SQL or provisioning seam exists. |
+
+## Implementation deviations found in N0
+
+None. N0 required no SQL/schema change, no V24 verb semantic change, no persistent client/session binding in V27, no session enumeration, no cross-process dispatch token, and no real provider interrupt/reconcile capability. No section 8.2 hard stop condition was triggered.
+
+## Boundary notes
+
+- The `cursor_expired` test uses an explicit fake `window_start` solely to reserve the future contract branch. Current V24 append-only event behavior must not artificially manufacture `cursor_expired` in N1.
+- Fake Command/Query ports are contract fixtures only. They are not authority and must not evolve into a duplicate idempotency, binding, receipt, run-state, or settlement implementation.
+- Error envelopes deliberately expose only stable `code` and `retryable`; they do not carry prompt, content, reasoning, provider key, Authorization value, DSN, message text, or debug details.
