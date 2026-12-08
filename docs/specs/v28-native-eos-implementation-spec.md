@@ -197,6 +197,19 @@ Acceptance criteria:
 - A9: All five validation commands exit 0 and every assertion in Negative Vectors and Required Assertions passes.
 - A10: The final diff stays within scope, updates required closeout artifacts, and does not modify V24/V27 production files.
 
+## Acceptance to Check Mapping
+
+- A1: manual review of PostgreSQL authority and control-recovery evidence.
+- A2: static inventory plus manual architecture review.
+- A3: automated concurrency/fencing tests.
+- A4: automated dispatch crash/recovery tests.
+- A5: automated V27 adapter contract tests and manual code-citation review.
+- A6: automated usage/acceptance settlement and unknown tests.
+- A7: automated GateInput/waiver/stale tests.
+- A8: automated quiescence release-path tests.
+- A9: all five validation commands.
+- A10: manual final-diff and closeout-artifact review.
+
 Non-goals for the implementation:
 
 - No generic Macro Kernel, LoopX runtime dependency, V26 spike promotion, or gnomon core integration.

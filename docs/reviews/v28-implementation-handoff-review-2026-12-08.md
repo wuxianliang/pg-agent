@@ -1,7 +1,7 @@
 # Review report — V28 Native EOS implementation handoff specification
 
 - Verdict: accept
-- Target spec sha256: 74f3eba3e78c7100cb8fa468f13c20ecd65987799d38005ee2f9402d2a23caf0
+- Target spec sha256: 345a1a590c29cf408a28956f4a00f7bb0acdac97da6158ccf3c4dc2e7b495277
 - Reviewer: lead (independent pre-handoff review)
 - Date: 2026-12-08
 - Scope: handoff specification only; the approved architecture and EGM review remain authoritative.
