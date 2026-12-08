@@ -598,3 +598,18 @@ Status: **closeout with abandoned historical evidence (2026-11-04); formal revie
 - Freeze: `git diff --exit-code 994860d -- v24/sql v24/load.py v24/host/deepseek.py` → exit 0; `git diff --exit-code 994860d -- v24/s1 … v24/s12` → exit 0.
 - Preservation: `uv run python v24/ui/test_m5_evidence_preserved.py` → exit 0.
 - W10 `6b32c4a7…e46f6` is historical/unverifiable; its temporary copy was cleared.
+
+## Kernel boundary M0 baseline inventory (2026-12-08)
+
+Append-only record for `docs/plans/v24-kernel-boundary-refactor-2026-12-08.md` Milestone M0. Earlier UI/session-control milestones retain their dated scope. M0 is an inventory/type-contract milestone only; it does not implement M1 ports, M2 schema, V27, or any runtime migration.
+
+| M0 contract | Evidence / disposition |
+|---|---|
+| Machine-readable inventory | `uv run python v24/kernel/test_m0_inventory.py` exit 0. stdout is complete JSON, 57,315 bytes, SHA256 `fa6dc715e77d659da2142bdac83bf36f32268b4847b46cd10827ef8d7036325b`; assertions: 12 SQL files, 27 public SQL entrypoints, 9 HostDB reads, 18 backend methods, 27 backend call sites (25 in `v24/session`), 16 active-binding field events, 40 `sessions.json` write call sites, 23 frozen positions, 29 legacy UI runtime calls. |
+| Authoritative gate | `uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-kernel-m0-checks` exit 0; final line `[passed] M4 complete; commands=35; receipt=/private/tmp/v24-kernel-m0-checks/acceptance-receipt.json`. Receipt status `complete`, `milestone_acceptance=true`, `checks_passed=true`, expected/executed 35/35, `errors=[]`, `source_unchanged=true`; no `[SKIP]` in any referenced log. Receipt SHA256 `412e2fb8f093fb15f72dca8fffd651680b5e21c79c331cb99dad3ce205101b07`. |
+| M4 command/source governance | `v24/kernel/test_m0_inventory.py` is the new first authoritative command; exact count is now 35. `v24/kernel/*.py` is included in `v24/ui/m4_source_manifest.json`, and `run_m4_checks.py`/`test_m4_checks.py` pin the new ordered list, count, and `kernel` group. The runner hashed 36 source files before/after every command with no drift. |
+| SQL baseline | Inventory SHA256 values match the identical DP4/DP5/DP6 `FROZEN` maps for all 12 SQL files. No SQL file was edited; `v24/sql/48_session.sql`, `session_bindings`, and `session_commands` remain absent. `v24/load.py` order remains exactly the existing 12-file canonical order. |
+| Public SQL surface | 27 grant-covered entrypoints recorded with definition/grant line, exact signature, roles `v24_admin,v24_service,v24_operator`, security and volatility. Read surface is stable SECURITY DEFINER; write verbs remain volatile SECURITY INVOKER; helper functions remain immutable SECURITY INVOKER; `advance` remains volatile SECURITY DEFINER. |
+| Host/kernel call inventory | HostDB allows exactly nine `v24.host_*` readers plus `v24.advance`/`v24.command_recover`; claim/settle/recover exact RPC statements are inventoried. `AgentRuntimeBackend` implements all 13 protocol methods plus five duck-typed methods. The inventory records all current `SessionService`/`SessionDriver` backend call sites, legacy UI close/dynamic dispatch, composition sites, and legacy runtime control calls. |
+| `sessions.json` active binding | Inventory records the exact active-binding assignment/initialization events, all `SessionStore` write methods that flush, all 40 write call sites, physical atomic replacement in `store.flush`/`rollback.restore_v1`, and deletion only in `env.drop_env`. |
+| Type-only contracts | `v24/kernel/contracts.py` contains no function definitions and no database/socket/subprocess imports. Dispatch capability is declared same-process-only and non-serializable; M0 creates no wire protocol or multiprocess behavior. |

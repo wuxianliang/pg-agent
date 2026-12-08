@@ -1,6 +1,7 @@
 {
   "format": "v24-session-m4-source-v1",
   "include": [
+    "v24/kernel/*.py",
     "v24/session/*.py",
     "v24/host/worker.py",
     "v24/host/plugins.py",

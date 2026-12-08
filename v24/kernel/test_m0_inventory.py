@@ -1,0 +1,328 @@
+#!/usr/bin/env python3
+"""M0 kernel-boundary inventory gate.
+
+This is a standalone read-only gate.  It prints the complete machine-readable
+inventory as JSON and exits nonzero on any baseline/coverage assertion failure.
+"""
+from __future__ import annotations
+
+import ast
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from v24.kernel.inventory import build_inventory  # noqa: E402
+
+SQL_ORDER = [
+    "00_schema.sql", "10_schema.sql", "20_triggers.sql", "30_advance.sql",
+    "40_interpreters.sql", "45_capability.sql", "46_cleanup.sql", "47_verbs.sql",
+    "48_loop.sql", "49_recovery.sql", "49_host_reads.sql", "50_permissions.sql",
+]
+ENTRYPOINT_NAMES = [
+    "canonical_json", "effect_id_for", "principal_id", "error_v1", "advance",
+    "scope_control", "install", "resolve", "poll", "wait_check",
+    "recoverable_effects", "command_recover", "start", "cancel", "steer",
+    "respond", "fiber_control", "dispose", "host_scopes", "host_runs",
+    "host_effects", "host_run_effects", "host_effect", "host_scope_installs",
+    "host_install_fibers", "host_run_pins", "host_request",
+]
+ROLES = ["v24_admin", "v24_service", "v24_operator"]
+HOST_READS = {
+    "host_scopes", "host_runs", "host_effects", "host_run_effects", "host_effect",
+    "host_scope_installs", "host_install_fibers", "host_run_pins", "host_request",
+}
+MATRIX_METHODS = [
+    "recover", "step", "complete", "observe", "journal_debt_scopes", "rehydrate",
+    "close", "wait_check", "start", "poll", "cancel", "steer", "respond",
+    "dispose_session", "has_history", "interaction_payload", "recover_start", "replay_page",
+]
+DUCK_TYPED = {"dispose_session", "has_history", "interaction_payload", "recover_start", "replay_page"}
+EXPECTED_BACKEND_CALLS = {
+    ("v24/session/driver.py", 242, "_initialize", "journal_debt_scopes", "direct"),
+    ("v24/session/driver.py", 254, "_initialize", "close", "direct"),
+    ("v24/session/driver.py", 490, "_observe", "observe", "direct"),
+    ("v24/session/driver.py", 622, "_roster", "recover", "direct"),
+    ("v24/session/driver.py", 692, "_finish", "complete", "direct"),
+    ("v24/session/driver.py", 734, "tick", "step", "direct"),
+    ("v24/session/driver.py", 735, "tick", "step", "direct"),
+    ("v24/session/driver.py", 789, "_try_quiesce", "close", "direct"),
+    ("v24/session/service.py", 68, "build", "poll", "direct"),
+    ("v24/session/service.py", 77, "build", "close", "direct"),
+    ("v24/session/service.py", 153, "_presentation_owner", "observe", "_backend_call"),
+    ("v24/session/service.py", 157, "_presentation_owner", "interaction_payload", "direct"),
+    ("v24/session/service.py", 173, "_presentation_payload_owner", "interaction_payload", "direct"),
+    ("v24/session/service.py", 182, "page", "replay_page", "_backend_call"),
+    ("v24/session/service.py", 216, "_close_session_owner", "dispose_session", "_backend_call"),
+    ("v24/session/service.py", 238, "_projection", "poll", "_backend_call"),
+    ("v24/session/service.py", 351, "_start_owner", "start", "_backend_call"),
+    ("v24/session/service.py", 426, "_recover_start", "recover_start", "_backend_call_dynamic"),
+    ("v24/session/service.py", 497, "_recover_owner", "recover", "_backend_call"),
+    ("v24/session/service.py", 641, "_steer_locked", "has_history", "_backend_call"),
+    ("v24/session/service.py", 660, "_steer_locked", "start", "_backend_call"),
+    ("v24/session/service.py", 724, "_steer_locked", "steer", "_backend_call"),
+    ("v24/session/service.py", 847, "_respond_owner", "respond", "_backend_call"),
+    ("v24/session/service.py", 901, "_wait_page", "wait_check", "_backend_call"),
+    ("v24/session/service.py", 1291, "_cancel_owner", "cancel", "_backend_call"),
+    ("v24/ui/app.py", 730, "close", "close", "direct"),
+    ("v24/ui/app.py", 803, "_hub", "*", "dynamic_ui_dispatch"),
+}
+EXPECTED_ACTIVE_EVENTS = {
+    ("v24/session/service.py", 1249, "_cancel_owner", "active_run_id", "assign"),
+    ("v24/session/store.py", 263, "_validate_rows", "active_run_id", "setdefault"),
+    ("v24/session/store.py", 297, "_migrate_v1", "active_run_id", "setdefault"),
+    ("v24/session/store.py", 407, "complete_command", "active_run_id", "assign"),
+    ("v24/session/store.py", 435, "freeze_command", "active_run_id", "assign"),
+    ("v24/session/store.py", 477, "complete_steer_run", "active_binding", "assign"),
+    ("v24/session/store.py", 478, "complete_steer_run", "active_run_id", "assign"),
+    ("v24/session/store.py", 510, "_new_session", "active_binding", "initialize"),
+    ("v24/session/store.py", 510, "_new_session", "active_run_id", "initialize"),
+    ("v24/session/store.py", 641, "complete_start", "active_binding", "assign"),
+    ("v24/session/store.py", 642, "complete_start", "active_run_id", "assign"),
+    ("v24/session/store.py", 690, "bind", "active_binding", "assign"),
+    ("v24/session/store.py", 691, "bind", "active_run_id", "assign"),
+    ("v24/session/store.py", 705, "detach", "active_binding", "assign"),
+    ("v24/session/store.py", 706, "detach", "active_run_id", "assign"),
+    ("v24/ui/app.py", 627, "resume", "active_binding", "assign"),
+}
+EXPECTED_WRITE_METHODS = [
+    "_migrate_v1", "append_turn", "begin_command", "begin_start", "bind",
+    "complete_command", "complete_start", "complete_steer_active", "complete_steer_run",
+    "detach", "freeze_command", "freeze_deferred", "new_conversation", "remove",
+]
+EXPECTED_STORE_WRITE_CALLS = {
+    ("v24/session/driver.py", 775, "_try_quiesce", "flush"),
+    ("v24/session/service.py", 219, "_close_session_owner", "remove"),
+    ("v24/session/service.py", 296, "_deferred", "freeze_deferred"),
+    ("v24/session/service.py", 337, "_start_owner", "begin_start"),
+    ("v24/session/service.py", 375, "_start_owner", "complete_start"),
+    ("v24/session/service.py", 434, "_recover_start", "complete_start"),
+    ("v24/session/service.py", 530, "_freeze_recovery_pending", "freeze_deferred"),
+    ("v24/session/service.py", 532, "_freeze_recovery_pending", "freeze_command"),
+    ("v24/session/service.py", 549, "_reject_command", "begin_command"),
+    ("v24/session/service.py", 566, "_reject_command", "complete_command"),
+    ("v24/session/service.py", 652, "_steer_locked", "begin_command"),
+    ("v24/session/service.py", 681, "_steer_locked", "freeze_command"),
+    ("v24/session/service.py", 696, "_steer_locked", "complete_steer_run"),
+    ("v24/session/service.py", 708, "_steer_locked", "freeze_command"),
+    ("v24/session/service.py", 716, "_steer_locked", "begin_command"),
+    ("v24/session/service.py", 741, "_steer_locked", "complete_command"),
+    ("v24/session/service.py", 751, "_steer_locked", "freeze_command"),
+    ("v24/session/service.py", 775, "_steer_locked", "complete_steer_active"),
+    ("v24/session/service.py", 786, "_steer_locked", "freeze_command"),
+    ("v24/session/service.py", 839, "_respond_owner", "begin_command"),
+    ("v24/session/service.py", 862, "_respond_owner", "complete_command"),
+    ("v24/session/service.py", 876, "_respond_owner", "complete_command"),
+    ("v24/session/service.py", 1236, "_cancel_owner", "begin_command"),
+    ("v24/session/service.py", 1257, "_cancel_owner", "complete_command"),
+    ("v24/session/service.py", 1271, "_cancel_owner", "complete_command"),
+    ("v24/session/service.py", 1284, "_cancel_owner", "complete_command"),
+    ("v24/session/service.py", 1312, "_cancel_owner", "freeze_command"),
+    ("v24/session/service.py", 1329, "_cancel_owner", "complete_command"),
+    ("v24/session/service.py", 1339, "_cancel_owner", "complete_command"),
+    ("v24/ui/app.py", 330, "_reclaim", "remove"),
+    ("v24/ui/app.py", 345, "new", "new_conversation"),
+    ("v24/ui/app.py", 358, "new", "flush"),
+    ("v24/ui/app.py", 375, "_turn", "append_turn"),
+    ("v24/ui/app.py", 446, "command", "bind"),
+    ("v24/ui/app.py", 599, "resume", "detach"),
+    ("v24/ui/app.py", 628, "resume", "flush"),
+    ("v24/ui/app.py", 682, "close_conversation", "remove"),
+    ("v24/ui/app.py", 709, "close_conversation", "remove"),
+    ("v24/ui/app.py", 719, "detach", "detach"),
+    ("v24/ui/app.py", 740, "close", "flush"),
+}
+EXPECTED_FROZEN_POSITIONS = {
+    ("v24/cordis/dp4/test_closeout.py", "sql_hash_map"),
+    ("v24/cordis/dp4/test_closeout.py", "dp4_sql_audit"),
+    ("v24/cordis/dp4/test_closeout.py", "frozen_gate"),
+    ("v24/cordis/dp5/test_boundaries.py", "sql_hash_map"),
+    ("v24/cordis/dp5/test_boundaries.py", "d_ui_6_substitutions"),
+    ("v24/cordis/dp5/test_boundaries.py", "d_ui_6_readmes"),
+    ("v24/cordis/dp5/test_boundaries.py", "d_ui_6_head"),
+    ("v24/cordis/dp5/test_boundaries.py", "frozen_gate"),
+    ("v24/cordis/dp6/test_boundaries.py", "sql_hash_map"),
+    ("v24/cordis/dp6/test_boundaries.py", "d_ui_6_substitutions"),
+    ("v24/cordis/dp6/test_boundaries.py", "d_ui_6_readmes"),
+    ("v24/cordis/dp6/test_boundaries.py", "d_ui_6_head"),
+    ("v24/cordis/dp6/test_boundaries.py", "frozen_gate"),
+    ("v24/load.py", "canonical_order"),
+    ("v24/load.py", "sql_load_order"),
+    ("v24/s1/setup_db.py", "expected_tables"),
+    ("v24/s1/setup_db.py", "expected_canonical"),
+    ("v24/ui/env.py", "env_sql_digests"),
+    ("v24/ui/env.py", "env_fingerprint"),
+    ("v24/ui/env.py", "env_expected_tables"),
+    ("v24/ui/m4_source_manifest.json", "source_manifest_include"),
+    ("v24/ui/run_m4_checks.py", "m4_command_count"),
+    ("v24/ui/test_m4_checks.py", "m4_exact_count"),
+}
+
+
+def check(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
+def frozen_map(path):
+    tree = ast.parse((ROOT / path).read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "FROZEN" for target in node.targets
+        ):
+            return ast.literal_eval(node.value)
+    raise AssertionError(f"missing FROZEN map: {path}")
+
+
+def key_rows(rows, names):
+    return {
+        tuple(row[name] for name in names)
+        for row in rows
+    }
+
+
+def assert_baseline(inv):
+    check(inv["format"] == "v24-kernel-m0-inventory-v1", "inventory format")
+    check(re.fullmatch(r"[0-9a-f]{40}", inv["git"]["head"]), "HEAD shape")
+    check(type(inv["git"]["dirty"]) is bool, "dirty type")
+    check(type(inv["git"]["status_entries"]) is int and inv["git"]["status_entries"] >= 0,
+          "status entry count")
+
+    sources = inv["sources"]
+    check(sources["canonical_order"] == SQL_ORDER, "canonical SQL order drift")
+    check(sources["sql_load_order"] == SQL_ORDER, "load SQL order drift")
+    check(sources["canonical_order_equals_load_order"] is True, "canonical/load order mismatch")
+    check([row["path"] for row in sources["sql_files"]] == [f"v24/sql/{name}" for name in SQL_ORDER],
+          "SQL file inventory mismatch")
+    check(all(re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) for row in sources["sql_files"]),
+          "SQL hash shape")
+    dp4 = frozen_map("v24/cordis/dp4/test_closeout.py")
+    dp5 = frozen_map("v24/cordis/dp5/test_boundaries.py")
+    dp6 = frozen_map("v24/cordis/dp6/test_boundaries.py")
+    check(dp4 == dp5 == dp6, "frozen SQL hash maps diverge")
+    check({row["path"].removeprefix("v24/sql/"): row["sha256"] for row in sources["sql_files"]} == dp6,
+          "SQL bytes differ from frozen DP4/DP5/DP6 baseline")
+    for key in ("v24_load_py", "run_m4_checks_py"):
+        check(re.fullmatch(r"[0-9a-f]{64}", sources[key]["sha256"]), f"{key} hash shape")
+
+    entrypoints = inv["sql_public_entrypoints"]
+    check([row["name"] for row in entrypoints] == ENTRYPOINT_NAMES, "public SQL entrypoint set/order")
+    check(all(row["grant_roles"] == ROLES for row in entrypoints), "SQL grant roles drift")
+    check(all(row["signature"] == row["definition_signature"] for row in entrypoints),
+          "grant/definition signature mismatch")
+    for row in entrypoints:
+        name = row["name"]
+        if name in {"poll", "wait_check", "resolve", "recoverable_effects"} or name.startswith("host_"):
+            check((row["security"], row["volatility"]) == ("definer", "stable"), f"{name} read contract")
+        elif name in {"canonical_json", "effect_id_for", "principal_id", "error_v1"}:
+            check((row["security"], row["volatility"]) == ("invoker", "immutable"), f"{name} helper contract")
+        elif name == "advance":
+            check((row["security"], row["volatility"]) == ("definer", "volatile"), "advance contract")
+        else:
+            check((row["security"], row["volatility"]) == ("invoker", "volatile"), f"{name} write contract")
+
+    host = inv["hostdb"]
+    check(set(host["reads"]) == HOST_READS and len(host["reads"]) == 9, "HostDB read surface")
+    check(set(host["read_methods"]) == HOST_READS, "HostDB read wrapper surface")
+    check(set(host["allowed_sql_functions"]) == {"v24." + name for name in HOST_READS} | {"v24.advance", "v24.command_recover"},
+          "HostDB allowed SQL functions")
+    check(host["write_methods"] == {
+        "claim": ["SELECT v24.advance(%s,%s)"],
+        "settle": ["SELECT v24.advance(%s,%s)"],
+        "recover": ["SELECT v24.command_recover(%s,%s,%s)"],
+    }, "HostDB write RPC surface")
+
+    matrix = inv["backend_method_matrix"]
+    check([row["method"] for row in matrix] == MATRIX_METHODS, "backend method matrix")
+    check(all(row["implemented"] for row in matrix), "unimplemented backend protocol/duck method")
+    check({row["method"] for row in matrix if row["classification"] == "duck_typed"} == DUCK_TYPED,
+          "duck-typed backend method set")
+    check(all(row["in_driver_protocol"] or row["in_session_protocol"]
+              for row in matrix if row["classification"] != "duck_typed"), "protocol classification")
+
+    calls = key_rows(inv["backend_call_sites"], ("path", "line", "enclosing", "method", "access"))
+    check(calls == EXPECTED_BACKEND_CALLS, "backend call-site inventory omission/drift")
+    session_calls = {row for row in calls if row[0].startswith("v24/session/")}
+    check(len(session_calls) == 25, "v24/session backend call-site count drift")
+    compositions = key_rows(inv["backend_composition_sites"], ("path", "line", "enclosing", "construct"))
+    check(compositions == {
+        ("v24/ui/app.py", 222, "_initialize", "AgentRuntimeBackend"),
+        ("v24/ui/app.py", 225, "_initialize", "SessionService"),
+        ("v24/ui/app.py", 233, "_initialize", "SessionUiBackend"),
+        ("v24/ui/app.py", 784, "_hub", "Backend"),
+    }, "backend composition inventory drift")
+
+    active = inv["sessions_json_active_binding"]
+    events = key_rows(active["active_field_events"], ("path", "line", "enclosing", "field", "operation"))
+    check(events == EXPECTED_ACTIVE_EVENTS, "sessions.json active-binding field write inventory drift")
+    check(active["write_method_names"] == EXPECTED_WRITE_METHODS, "SessionStore write-method inventory drift")
+    write_calls = key_rows(active["store_write_call_sites"], ("path", "line", "enclosing", "method"))
+    check(write_calls == EXPECTED_STORE_WRITE_CALLS, "sessions.json write call-site inventory omission/drift")
+    physical = key_rows(active["physical_writers"], ("path", "enclosing", "operation"))
+    check(physical == {
+        ("v24/session/store.py", "flush", "atomic_replace_sessions_json"),
+        ("v24/session/rollback.py", "restore_v1", "atomic_replace_sessions_json"),
+        ("v24/ui/env.py", "drop_env", "delete_sessions_json_on_drop"),
+    }, "sessions.json physical writer inventory drift")
+
+    legacy = {(row["line"], row["expression"]) for row in inv["legacy_ui_runtime_call_sites"]}
+    check(len(legacy) == 29, "legacy UI runtime call count drift")
+    check({
+        (443, "self.rt.start_run"), (478, "self.rt.steer"), (498, "self.rt.respond"),
+        (552, "self.rt.cancel"), (693, "self.rt.cancel"),
+    } <= legacy, "legacy UI run-control call missing")
+
+    frozen = key_rows(inv["frozen_baseline_positions"], ("path", "category"))
+    check(frozen == EXPECTED_FROZEN_POSITIONS, "frozen hash/provenance/count position inventory drift")
+
+    sql_text = "\n".join((ROOT / row["path"]).read_text(encoding="utf-8") for row in sources["sql_files"])
+    check("session_bindings" not in sql_text and "session_commands" not in sql_text,
+          "M0 must not contain M2 session schema")
+    check(not (ROOT / "v24/sql/48_session.sql").exists(), "M0 must not add 48_session.sql")
+
+    contracts_source = (ROOT / "v24/kernel/contracts.py").read_text(encoding="utf-8")
+    contracts_tree = ast.parse(contracts_source)
+    check(not any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) for node in ast.walk(contracts_tree)),
+          "contracts.py must contain types only")
+    forbidden_imports = {"psycopg2", "psycopg", "sqlite3", "socket", "subprocess"}
+    imports = set()
+    for node in ast.walk(contracts_tree):
+        if isinstance(node, ast.Import):
+            imports.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imports.add(node.module.split(".")[0])
+    check(not imports & forbidden_imports, "contracts.py must not import I/O modules")
+
+    return {
+        "sql_files": len(sources["sql_files"]),
+        "sql_entrypoints": len(entrypoints),
+        "host_reads": len(host["reads"]),
+        "backend_methods": len(matrix),
+        "backend_call_sites": len(calls),
+        "session_backend_call_sites": len(session_calls),
+        "active_field_events": len(events),
+        "sessions_json_write_call_sites": len(write_calls),
+        "frozen_positions": len(frozen),
+        "legacy_ui_runtime_call_sites": len(legacy),
+    }
+
+
+def main():
+    inventory = build_inventory(ROOT)
+    assertions = assert_baseline(inventory)
+    result = {
+        "format": "v24-kernel-m0-inventory-result-v1",
+        "status": "passed",
+        "assertions": assertions,
+        "inventory": inventory,
+    }
+    print(json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

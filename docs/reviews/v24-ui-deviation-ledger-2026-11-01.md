@@ -466,3 +466,17 @@ Append-only record; historical UI M4/M5 results, evidence and baselines above re
 - W10 `6b32c4a7…e46f6` is **historical, unverifiable**: its temporary copy was cleared; it is not a completion criterion. R1 (fresh 34-command rerun after document freeze) is recorded in the private execution record and commit message.
 - Residual `SC-M4-C23-DOCSTRING`: `v24/session/store.py:623-629` still says "one atomic write"; the file is frozen and was not edited; the wording limitation is recorded here.
 - `PENDING` rows in the historical block above are pre-sign-off state, not current status.
+
+## Kernel boundary M0 deviations and residual limits (2026-12-08)
+
+Append-only record for Milestone M0 of the kernel-boundary refactor. These rows document boundaries that are intentionally not repaired in M0; none is a completion waiver for M1+.
+
+| ID | Deviation / limit | Disposition / evidence |
+|---|---|---|
+| KB-M0-D1 | `AgentRuntimeBackend` still has five duck-typed methods (`dispose_session`, `has_history`, `interaction_payload`, `recover_start`, `replay_page`) outside the formal `DriverBackend`/`SessionBackend` protocols. | Accepted as current-state inventory, not as a port design. The M0 matrix records them exactly; M1 must decide typed ownership without changing behavior. |
+| KB-M0-D2 | Legacy UI still owns runtime composition and direct runtime calls, while session-control UI uses dynamic backend dispatch and direct close. | Accepted as baseline coupling. M0 records 29 legacy runtime calls, four composition sites, `self._session_backend.close`, and `getattr(_BACKEND, method)`; no consumer migration occurred. |
+| KB-M0-D3 | `sessions.json` active binding remains file-local UI/session state with multiple writer paths rather than SQL-owned bindings. | Accepted as pre-M2 state. M0 records all active field events, 14 flushing store methods, 40 write call sites, atomic replacement paths, and drop-env deletion; it does not add `session_bindings`, `session_commands`, or `48_session.sql`. |
+| KB-M0-D4 | The worktree may be dirty for unrelated parallel work; dirty state therefore cannot itself fail M0. | Accepted deliberately. Inventory reports HEAD, boolean dirty state and status-entry count without treating unrelated user work as a product failure. SQL/frozen hashes remain exact hard gates. |
+| KB-M0-D5 | Dispatch capability types are declarations only and are same-process-only/non-serializable. | Accepted boundary. M0 adds no socket/server/multiprocess protocol, portable token, migration mechanism, or runtime dispatch behavior. |
+| KB-M0-D6 | `HostDB._ALLOWED_SQL_FUNCTIONS` remains an inventory fact but is not yet activated as the M1 enforcement seam. | Accepted as current frozen behavior. M0 records the exact allowed set and RPC statements; M1 must make enforcement explicit and audited without raw-SQL callers. |
+| KB-M0-D7 | The independent inventory stdout ends with the JSON closing brace rather than a human `[passed]` line. | Accepted because the required artifact is machine-readable JSON. Exit 0 plus JSON `status=passed` is the gate signal; the authoritative M4 receipt binds log hash `fa6dc715e77d659da2142bdac83bf36f32268b4847b46cd10827ef8d7036325b`. |
