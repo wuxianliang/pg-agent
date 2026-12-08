@@ -228,6 +228,47 @@ CREATE TABLE v24.installs (
 );
 CREATE INDEX i_installs_owner ON v24.installs (owner_fiber_id, owner_episode_id, state);
 
+
+-- M2-ADDITIVE-BEGIN session_tables
+CREATE TABLE v24.session_bindings (
+  principal_id       uuid NOT NULL,
+  session_id         uuid NOT NULL,
+  current_run_id     uuid NOT NULL,
+  binding_generation bigint NOT NULL,
+  last_command_id    uuid,
+  import_provenance  jsonb,
+  created_at         timestamptz NOT NULL DEFAULT now(),
+  updated_at         timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT pk_session_bindings PRIMARY KEY (principal_id, session_id),
+  CONSTRAINT c_session_bindings_generation CHECK (binding_generation >= 1),
+  CONSTRAINT c_session_bindings_provenance CHECK (import_provenance IS NULL OR jsonb_typeof(import_provenance) = 'object'),
+  CONSTRAINT c_session_bindings_time CHECK (updated_at >= created_at)
+);
+CREATE INDEX i_session_bindings_run ON v24.session_bindings (current_run_id);
+
+CREATE TABLE v24.session_commands (
+  principal_id      uuid NOT NULL,
+  request_key       text NOT NULL,
+  session_id        uuid NOT NULL,
+  op                text NOT NULL,
+  canonical_bytes   bytea NOT NULL,
+  request_digest    bytea NOT NULL,
+  inner_request_key text NOT NULL,
+  response          jsonb NOT NULL,
+  created_at        timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT pk_session_commands PRIMARY KEY (principal_id, request_key),
+  CONSTRAINT c_session_commands_key CHECK (length(request_key) BETWEEN 1 AND 512),
+  CONSTRAINT c_session_commands_op CHECK (op IN ('start','cancel','steer','respond')),
+  CONSTRAINT c_session_commands_digest CHECK (length(request_digest) = 32),
+  CONSTRAINT c_session_commands_inner_key CHECK (length(inner_request_key) BETWEEN 1 AND 512),
+  CONSTRAINT c_session_commands_response CHECK (jsonb_typeof(response) = 'object')
+);
+CREATE INDEX i_session_commands_session ON v24.session_commands (principal_id, session_id, created_at);
+
+ALTER TABLE v24.session_bindings
+  ADD CONSTRAINT f_session_bindings_run FOREIGN KEY (current_run_id) REFERENCES v24.runs(run_id);
+-- M2-ADDITIVE-END session_tables
+
 CREATE TABLE v24.events (
   event_id       bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   effect_id      uuid NOT NULL,
@@ -268,6 +309,9 @@ ALTER TABLE v24.pins     ADD CONSTRAINT f_pins_released_by    FOREIGN KEY (relea
 ALTER TABLE v24.installs ADD CONSTRAINT f_installs_created_by FOREIGN KEY (created_by_effect) REFERENCES v24.effects(effect_id) DEFERRABLE INITIALLY DEFERRED;
 ALTER TABLE v24.installs ADD CONSTRAINT f_installs_dispose_by FOREIGN KEY (dispose_effect)    REFERENCES v24.effects(effect_id) DEFERRABLE INITIALLY DEFERRED;
 ALTER TABLE v24.requests ADD CONSTRAINT f_requests_effect    FOREIGN KEY (effect_id)         REFERENCES v24.effects(effect_id) DEFERRABLE INITIALLY DEFERRED;
+-- M2-ADDITIVE-BEGIN session_effect_fk
+ALTER TABLE v24.session_bindings ADD CONSTRAINT f_session_bindings_last_command FOREIGN KEY (last_command_id) REFERENCES v24.effects(effect_id) DEFERRABLE INITIALLY DEFERRED;
+-- M2-ADDITIVE-END session_effect_fk
 
 -- All effect references are deferred, including the self-reference and events.
 ALTER TABLE v24.effects ADD CONSTRAINT f_effects_parent  FOREIGN KEY (parent_effect_id) REFERENCES v24.effects(effect_id) DEFERRABLE INITIALLY DEFERRED;

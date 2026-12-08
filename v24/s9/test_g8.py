@@ -551,16 +551,18 @@ def g8_h10(db, owner, conns, pmap):
     owner.rollback()
     assert tuple(row[0] for row in definers) == h.HOST_DEFINERS, definers
     sql = (ROOT.parent / "sql" / "50_permissions.sql").read_text(encoding="utf-8")
-    assert len(re.findall(r"(?m)^GRANT EXECUTE ON FUNCTION", sql)) == 27, sql
+    assert len(re.findall(r"(?m)^GRANT EXECUTE ON FUNCTION", sql)) == 34, sql
 
     pure = {"canonical_json", "effect_id_for", "principal_id", "error_v1"}
     base = pure | {"advance", "scope_control", "resolve", "poll", "wait_check",
                    "fiber_control", "dispose", "start", "cancel", "steer",
                    "respond", "recoverable_effects", "command_recover"}
+    session_product = {"resolve_session", "session_start", "session_cancel",
+                       "session_respond", "session_steer"}
     expected = {
-        "admin": base | set(h.HOST_READS) | {"install"},
+        "admin": base | set(h.HOST_READS) | {"install", "session_import_binding"} | session_product,
         "service": base | set(h.HOST_READS) | {"install"},
-        "operator": base | set(h.HOST_READS) | {"install"},
+        "operator": base | set(h.HOST_READS) | {"install"} | session_product,
     }
     for alias, conn in conns.items():
         exposed = set(h.one(conn, """SELECT array_agg(proname::text)
@@ -572,7 +574,7 @@ def g8_h10(db, owner, conns, pmap):
         assert not h.one(conn, """SELECT has_function_privilege(session_user,
             'v24.host_scope_allowed(uuid)'::regprocedure,'EXECUTE')""")
         conn.rollback()
-    assert len(expected["admin"]) == 27 and len(expected["service"]) == 27
+    assert len(expected["admin"]) == 33 and len(expected["operator"]) == 32 and len(expected["service"]) == 27
     assert h.one(admin, "SELECT has_function_privilege(session_user,"
                          "'v24.install(uuid,uuid,bytea,bytea,text)'::regprocedure,"
                          "'EXECUTE')")
@@ -597,7 +599,8 @@ def g8_h10(db, owner, conns, pmap):
     for alias, conn in conns.items():
         assert not h.one(conn, """SELECT EXISTS (SELECT 1 FROM pg_proc p
             WHERE p.pronamespace='v24'::regnamespace
-              AND p.prosecdef AND p.proname<>'advance'
+              AND p.prosecdef AND p.proname<>ALL(ARRAY['advance','session_start',
+                  'session_cancel','session_respond','session_steer','session_import_binding'])
               AND p.prosrc ~* '\\m(insert|update|delete|pg_advisory[a-z_0-9]*)\\M')""")
         conn.rollback()
 
@@ -643,9 +646,9 @@ def g8_h10(db, owner, conns, pmap):
                           "AND locktype='advisory'") == 0
     service.rollback()
     assert_fingerprint_stable(owner, service, scope_id)
-    print("[G8-H10] 17 definers exact, 27 GRANTs, 27/27/27 EXECUTE, helper "
+    print("[G8-H10] 24 definer rows exact, 34 GRANTs, 33/32/27 EXECUTE, helper "
           "hidden, admin install allowed, STABLE/fixed path/no PUBLIC/zero "
-          "table rights, scoped denials, ten-table unchanged, no G lock")
+          "table rights, scoped denials, twelve-table unchanged, no G lock")
 
 
 def assert_fingerprint_stable(owner, service, scope_id):

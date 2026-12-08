@@ -9,6 +9,7 @@ from psycopg2.extensions import make_dsn, parse_dsn
 
 ROOT = Path(__file__).resolve().parents[2]
 DB_NAME = "agent_v24_ui"
+M1_SQL_MANIFEST_DIGEST = "911c01fe13c71a9d6d4c5e084bde9ce350257542402e182d1bca6ed1b387300c"
 GROUPS = ("v24_owner", "v24_admin", "v24_service", "v24_operator")
 ROLE_GROUPS = {"admin":"v24_admin", "service":"v24_service"}
 from v24.load import SQL_LOAD_ORDER, load_stage, validate_manifest
@@ -17,6 +18,7 @@ from v24.s1.setup_db import validate_local_dsn, _create_or_check_group, _role_st
 from v24.s1.setup_db import EXPECTED_TABLES
 
 from v24.session.locking import AlreadyRunning, acquire_lock, release_lock
+from v24.kernel.migrate_schema_m2 import migrate as migrate_schema_m2
 
 @dataclass(frozen=True)
 class UiEnv:
@@ -192,7 +194,34 @@ def status_env(env):
     return {"status":"ok" if not diffs else "schema_drift", "diffs":diffs, "db_name":env.db_name}
 
 
-def migrate_env(env): raise RuntimeError("migration_unsupported")
+def migrate_env(env):
+    """Apply the exact additive M1 -> M2 migration, or fail closed."""
+    loaded = env.data_dir / "loaded.json"
+    if not loaded.exists(): raise RuntimeError("uninitialized")
+    old = json.loads(loaded.read_text(encoding="utf-8"))
+    if old.get("sql_manifest_digest") != M1_SQL_MANIFEST_DIGEST:
+        raise RuntimeError("schema_drift")
+    with contextlib.closing(connect(env.maintenance_dsn)) as maint:
+        if _oid(maint, env.db_name) != old.get("database_oid"):
+            raise RuntimeError("schema_drift")
+    owner_dsn = _dsn(_server_info(), env.db_name)
+    result = migrate_schema_m2(owner_dsn)
+    if result.get("status") != "migrated":
+        raise RuntimeError("schema_drift")
+    current = _current(env)
+    updated = dict(old)
+    for key in ("file_digests", "sql_manifest_digest", "db_fingerprint"):
+        updated[key] = current[key]
+    updated["migration_provenance"] = {
+        "tool": "v24/kernel/m2_migration.sql",
+        "from_sql_manifest_digest": old.get("sql_manifest_digest"),
+        "to_sql_manifest_digest": current["sql_manifest_digest"],
+        "pre_wide_fingerprint": result["pre_fingerprint"],
+        "post_wide_fingerprint": result["post_fingerprint"],
+        "migrated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    _write_json(loaded, updated)
+    return {"status":"migrated","post_wide_fingerprint":result["post_fingerprint"]}
 
 def drop_env(env, *, yes=False):
     if not yes: raise RuntimeError("confirmation_required")
@@ -222,7 +251,7 @@ def main(argv=None):
         if a.init: print(json.dumps({"status":"ok","loaded":init_env(env)})); return 0
         if a.status:
             status = status_env(env); print(json.dumps(status)); return 0 if status.get("status") == "ok" else 2
-        if a.migrate: migrate_env(env)
+        if a.migrate: print(json.dumps(migrate_env(env), sort_keys=True)); return 0
         if a.reset: drop_env(env, yes=a.yes); return 0
         p.error("choose an operation")
     except AlreadyRunning as exc: print(f"already_running pid={exc.pid}", file=sys.stderr); return 3

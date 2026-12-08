@@ -4,13 +4,13 @@ Authority: [S1 plan](../../docs/plans/v24-s1-kernel-2026-10-23.md) §§4.13.4, 4
 
 ## Layout and load
 
-`v24/load.py` holds the canonical twelve-file manifest and loads only an active prefix, in order:
+`v24/load.py` holds the canonical thirteen-file manifest and loads only an active prefix, in order:
 
 ```text
 00_schema.sql → 10_schema.sql → 20_triggers.sql
 → 30_advance.sql → 40_interpreters.sql → 45_capability.sql
-→ 46_cleanup.sql → 47_verbs.sql → 48_loop.sql → 49_recovery.sql
-→ 49_host_reads.sql → 50_permissions.sql
+→ 46_cleanup.sql → 47_verbs.sql → 48_loop.sql → 48_session.sql
+→ 49_recovery.sql → 49_host_reads.sql → 50_permissions.sql
 ```
 
 The loader rejects non-prefix manifests, symlinks, unregistered files, and directories posing as SQL. `50_permissions.sql` must stay last: it grants EXECUTE only after every entry point exists, and its fail-closed `DO` block checks function owner, `search_path`, and PUBLIC EXECUTE after the grants.
@@ -19,14 +19,14 @@ The loader rejects non-prefix manifests, symlinks, unregistered files, and direc
 
 ## Identity and ACL
 
-`advance` remains the only write authority. After M-H it is no longer the only `SECURITY DEFINER` function: there are **17** DEFINER functions, `advance` plus the six pre-existing read entry points (`resolve`, `run_owner`, `run_projection`, `poll`, `wait_check`, `recoverable_effects`) and the ten new M-H read functions (nine public `host_*` readers plus the unexposed `host_scope_allowed` helper). The three protocol roles hold **zero table privileges**; they reach domain state only through the entry points.
+`advance` remains the only write authority. After M-H it is no longer the only `SECURITY DEFINER` function: there are **24** DEFINER catalog rows (23 distinct names; `recoverable_effects` has a backward-compatible overload): `advance`, the read-only host/run/recovery readers including `resolve_session`, and the five M2 session write/import definers. The three protocol roles hold **zero table privileges**; they reach domain state only through the entry points.
 
 | role | EXECUTE | advance-internal matrix |
 |---|---|---|
 | `v24_owner` | none via protocol (migration/login identity only) | not a protocol caller |
-| `v24_admin` | **26** functions: `advance`, `scope_control`, four pure helpers, the other read/command entry points, and the nine host readers; **no `install`** | `command_scope_control` + `action=create_root` only; no claim/settlement, no other command |
-| `v24_service` | **27**: admin set + `install` | any command except root creation; claim + host settlement |
-| `v24_operator` | **27**: same as service | any command except root creation; **no** claim/settlement |
+| `v24_admin` | **33** functions: legacy admin surface plus `install`, `resolve_session`, four session commands, and `session_import_binding` | `command_scope_control` + `action=create_root` only; no claim/settlement, no other command |
+| `v24_service` | **27**: legacy worker surface with `install`; **no session product commands/import** | any command except root creation; claim + host settlement |
+| `v24_operator` | **32**: legacy operator surface plus `resolve_session` and four session commands; no import | any command except root creation; **no** claim/settlement |
 
 Identity is `v24.principal_id(session_user)`, never `current_user` or `current_setting('role')`. `SET ROLE` therefore changes the ACL identity but not the principal. `claim_owner` is `session_user::text`.
 

@@ -147,6 +147,12 @@ def seed_rows(conn):
         request(cur, s["effect"], "seed")
         insert(cur, "events", effect_id=s["effect"], seq=1, entity_type="scope",
                entity_id=s["root"], event_kind="created", payload_digest=DIGEST)
+        insert(cur, "session_bindings", principal_id=uuid4(), session_id=uuid4(),
+               current_run_id=s["run"], binding_generation=1,
+               last_command_id=s["effect"])
+        insert(cur, "session_commands", principal_id=uuid4(), request_key="seed-session",
+               session_id=uuid4(), op="start", canonical_bytes=b"{}",
+               request_digest=bytes(32), inner_request_key="seed-inner", response=Json({}))
     conn.commit()
     print("[order] domain/effect cycles closed at COMMIT; fiber pointer updated after episode")
     return s
@@ -165,7 +171,7 @@ def catalog(conn):
                          FROM pg_constraint WHERE connamespace='v24'::regnamespace
                           AND contype='f' AND confrelid='v24.effects'::regclass""")
         rows = cur.fetchall()
-        assert len(rows) == 10, rows
+        assert len(rows) == 11, rows
         assert all(deferred and initial for _, deferred, initial in rows), rows
         cur.execute("""SELECT conname FROM pg_constraint
                         WHERE connamespace='v24'::regnamespace AND contype='f'
@@ -194,9 +200,11 @@ def catalog(conn):
             ("t_scopes_route", 19, False, False),
             ("t_installs_identity", 19, False, False),
             ("t_scopes_parent_route", 21, True, True),
+            ("t_session_commands_no_mut", 58, False, False),
+            ("t_session_bindings_guard", 19, False, False),
         }
     conn.rollback()
-    print("[catalog] ten tables; FK split; nondeferrable episode key; partial indexes; five trigger groups")
+    print("[catalog] twelve tables; FK split; nondeferrable episode key; partial indexes; eight exact triggers")
 
 
 def negatives(conn, s):

@@ -45,8 +45,9 @@ HOST_DEFINERS = (
     "advance", "host_effect", "host_effects", "host_install_fibers",
     "host_request", "host_run_effects", "host_run_pins", "host_runs",
     "host_scope_allowed", "host_scope_installs", "host_scopes", "poll",
-    "recoverable_effects", "resolve", "run_owner", "run_projection",
-    "wait_check",
+    "recoverable_effects", "recoverable_effects", "resolve", "resolve_session",
+    "run_owner", "run_projection", "session_cancel", "session_import_binding",
+    "session_respond", "session_start", "session_steer", "wait_check",
 )
 LIST_KEYS = frozenset(("v", "items", "limit", "has_more", "next_cursor"))
 EFFECT_KEYS = frozenset((

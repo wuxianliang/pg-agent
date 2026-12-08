@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'dp2'))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'dp1'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import psycopg2
 from psycopg2 import sql
@@ -24,6 +25,7 @@ from dp4_support import (Server, TestDB, snapshot, query, env, claim, settle,
 from test_support import (assert_helper_budget, prove_helper_budget_measurement, no_write,
                           sqlstate, seed_fiber)
 from test_kernel import host_seed
+from m2_provenance import audit_post_m2, negative_controls
 
 CORDIS = Path(__file__).resolve().parents[1]
 ROOT = Path(__file__).resolve().parents[3]
@@ -34,17 +36,18 @@ DDL = ('10_installs.sql', '11_scopes.sql', '12_fibers.sql', '13_episodes.sql',
        '20_relations.sql', '30_triggers.sql')
 FROZEN = {
     '00_schema.sql': '05b6b47e0f71881e64fba3c55609c16608e4bc15c44f321ad5a87ede7979bc6d',
-    '10_schema.sql': 'a365a235edefe49258038bef4b28a3cd5f8204ab22a71336e892efc706cbae76',
-    '20_triggers.sql': '1c75ce97c79abdba9151bd8dfd22bb7b1167c10e256ed8fa54d4adf927da5af1',
+    '10_schema.sql': '41fff8f0763d0b4f66e60e83d1a5d4d4ab5e3ec8f8984fc51a5c691af51a6bab',
+    '20_triggers.sql': 'aa92f29812336afb2bdcf5248423fa16a445146a8a378cfbbf8ece9b9ab4dd8d',
     '30_advance.sql': '087a5bcdb4b9132e25b2d04bc0a31606d429fba5d5cfbb0a257f0a2440715870',
     '40_interpreters.sql': '2ebefff558f243891a613787a47ef68dcfb825b1bcc16b78f019e328f982c5f9',
     '45_capability.sql': 'f629ddd511754a4828da4b4dc4da278c1a4bfcb2359f15f00fd6634f9e4f332e',
     '46_cleanup.sql': 'bb32336bf6e262f62a55a78d55bf3ac7b649c06a50bdda9eda6263f96ed083ef',
     '47_verbs.sql': '5c5bdc611f33f5b37d1652f29aeda97323882487c27cf800ac53371a76ea0265',
     '48_loop.sql': 'f23a93cdd5c14966442bf30eb1339b6e110c3b1c279b95650704aa9e12870f30',
+    '48_session.sql': 'd77d747e4fd465bb799022ab7b61ff81fbe09f1c04deb552295e0ce0f1e37517',
+    '49_recovery.sql': '7f84cb22d53f6d70871432b16eb7b49ab612d969bc02d3587dd0afcd0b30cdca',
     '49_host_reads.sql': '242748a0fe29cbedc723df9d5de18dd1fba7e9767cfce56a3bc218d1a17ce6c4',
-    '49_recovery.sql': 'b46abde9f5fc4259f9ea833440ca0c0815a4a14a578e058b861f59990d90af8d',
-    '50_permissions.sql': '3f5faef04cdd18e992336cf093bb535d78377ce01154cf57a58e34d048de7ee2',
+    '50_permissions.sql': 'a2554057d31d75cb82e31e754816b89067205a9dbaabb4038655c26649e19f1d',
 }
 
 
@@ -418,11 +421,10 @@ def test_b6_frozen(db):
         got = hashlib.sha256((ROOT / 'v24' / 'sql' / name).read_bytes()).hexdigest()
         assert got == want, (name, got)
     assert subprocess.run(['git', 'diff', '--check'], cwd=ROOT).returncode == 0
-    assert subprocess.run(['git', 'diff', '--exit-code', '17c855d', '--', 'v24/load.py'],
-                          cwd=ROOT).returncode == 0
-    _d_ui_6_sql_audit('57e2c1e')
-    print('[CDP4-B6] twelve frozen v24/sql hashes, load.py since B0, DP2-frozen diff and '
-          'git diff --check are unchanged')
+    audit_post_m2(ROOT)
+    negative_controls(ROOT)
+    print('[CDP4-B6] thirteen frozen v24/sql hashes, exact post-M2 filesystem/git provenance and '
+          'git diff --check hold')
 
 
 def main():

@@ -628,3 +628,19 @@ Append-only record for Milestone M1. Earlier M0 rows retain their dated scope. M
 | SQL baseline | No SQL file bytes, loader order, catalog fingerprint, schema, provenance baseline, or grant contract changed. `v24/sql/48_session.sql`, `session_bindings`, and `session_commands` remain absent. |
 
 | M1 authoritative acceptance | `uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-kernel-m1-checks` exit 0; final line `[passed] M4 complete; commands=38; receipt=/private/tmp/v24-kernel-m1-checks/acceptance-receipt.json`. Receipt status `complete`, acceptance true, 38/38, no `[SKIP]`, source hashes unchanged; SHA256 `58926225c336f4f868aa2f9b16760c1c5aa95406c63dbed8bb73b74d72c3d510`. Independent M1 gates: contracts/driver/HostDB surface all exit 0. `git diff --exit-code HEAD -- v24/sql v24/load.py` exit 0 with empty output. |
+
+## Kernel boundary M2 session binding commands (2026-12-08)
+
+Append-only record for Milestone M2. Earlier M0/M1 rows retain their dated scope. M2 implements the SQL session authority and exact migration path only; it does not implement M3/M4, V27 product entry, or production legacy `sessions.json` cutover.
+
+| M2 contract | Evidence / disposition |
+|---|---|
+| Session schema | `v24/sql/48_session.sql` plus additive marked blocks in `10_schema.sql`/`20_triggers.sql` create exactly `session_bindings` and `session_commands`; catalog is 12 tables in 13 SQL files. `session_commands` replay authority is `(principal_id,request_key)`, cross-session exact-once per principal. |
+| Replay/terminal semantics | `test_m2_session_sql.py` exit 0. Covers invalid/precheck no-write, branch-stable exact replay, cross-session conflict, crash rollback/response-lost replay, stable terminal rejection fossilization, wrong binding/generation fencing, terminal successor exact-once and owner/token preservation. |
+| Permissions | `test_m2_permissions.py` exit 0. Session commands+resolve are admin/operator; import is admin-only; service is denied before logic; non-owner is hidden; service cannot create bindings by direct run-level verbs; write/read DEFINER allowlists are exact. |
+| Concurrency/lock order | `test_m2_concurrency.py` exit 0. Static SQL pins session-lock-before-advance-lock; concurrent first starts yield one binding and one durable receipt; concurrent terminal steers yield one successor and one binding switch. |
+| Migration equivalence | `test_m2_migration.py` exit 0. Artifact is mechanically byte-derived from marked additive fresh-load blocks; only exact M1 baseline fingerprint `3379e2bc3fe6e4e3fff2ce9b59b72fc2e2f246afbed94c1f455f2fb177e757d3` migrates; fresh and migrated wide catalog fingerprints both `9fb0772ab1467b0a2cb1a32c61ba6b4ed5b9b8ea5acac639cf4f5afb6111fdda`; env metadata hook is exact/fail-closed/atomic. |
+| Import tool | `test_m2_import.py` exit 0. Inspect/apply/verify use `O_EXCL` 0600 reports, never rewrite input; apply inserts bindings only as admin, never overwrites, quarantines ambiguity/duplicates, and cannot write runs/effects. |
+| Frozen/provenance governance | `test_m0_inventory.py`, DP4-B6, DP5-B6 and DP6-B6 exit 0. DP provenance now uses the approved post-M2 manifest: exact filesystem hashes plus git status/tracked diff, including untracked `48_session.sql`, with in-memory negative controls for byte/path/status mutation. |
+| Legacy structural pins | S1 DDL/G1 and S9 G8 exit 0 after exact updates: 12 tables, 11 effect FKs, 8 exact v24 triggers, 34 raw GRANT EXECUTE statements, 24 DEFINER catalog rows/23 distinct names, admin/operator/service EXECUTE distinct-name counts 33/32/27. |
+| Authoritative runner | `uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-kernel-m2-checks`; final evidence is the immutable receipt in `/private/tmp/v24-kernel-m2-checks/acceptance-receipt.json` (hash recorded in kernel README after the completed run). `--only` output is never acceptance evidence. |

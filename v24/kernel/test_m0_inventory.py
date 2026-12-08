@@ -21,7 +21,7 @@ from v24.kernel.inventory import build_inventory  # noqa: E402
 SQL_ORDER = [
     "00_schema.sql", "10_schema.sql", "20_triggers.sql", "30_advance.sql",
     "40_interpreters.sql", "45_capability.sql", "46_cleanup.sql", "47_verbs.sql",
-    "48_loop.sql", "49_recovery.sql", "49_host_reads.sql", "50_permissions.sql",
+    "48_loop.sql", "48_session.sql", "49_recovery.sql", "49_host_reads.sql", "50_permissions.sql",
 ]
 ENTRYPOINT_NAMES = [
     "canonical_json", "effect_id_for", "principal_id", "error_v1", "advance",
@@ -29,7 +29,9 @@ ENTRYPOINT_NAMES = [
     "recoverable_effects", "command_recover", "start", "cancel", "steer",
     "respond", "fiber_control", "dispose", "host_scopes", "host_runs",
     "host_effects", "host_run_effects", "host_effect", "host_scope_installs",
-    "host_install_fibers", "host_run_pins", "host_request",
+    "host_install_fibers", "host_run_pins", "host_request", "recoverable_effects",
+    "resolve_session", "session_start", "session_cancel", "session_respond",
+    "session_steer", "session_import_binding",
 ]
 ROLES = ["v24_admin", "v24_service", "v24_operator"]
 HOST_READS = {
@@ -137,29 +139,44 @@ EXPECTED_STORE_WRITE_CALLS = {
     ("v24/ui/app.py", 740, "close", "flush"),
 }
 EXPECTED_FROZEN_POSITIONS = {
-    ("v24/cordis/dp4/test_closeout.py", "sql_hash_map"),
-    ("v24/cordis/dp4/test_closeout.py", "dp4_sql_audit"),
-    ("v24/cordis/dp4/test_closeout.py", "frozen_gate"),
-    ("v24/cordis/dp5/test_boundaries.py", "sql_hash_map"),
-    ("v24/cordis/dp5/test_boundaries.py", "d_ui_6_substitutions"),
-    ("v24/cordis/dp5/test_boundaries.py", "d_ui_6_readmes"),
-    ("v24/cordis/dp5/test_boundaries.py", "d_ui_6_head"),
-    ("v24/cordis/dp5/test_boundaries.py", "frozen_gate"),
-    ("v24/cordis/dp6/test_boundaries.py", "sql_hash_map"),
-    ("v24/cordis/dp6/test_boundaries.py", "d_ui_6_substitutions"),
-    ("v24/cordis/dp6/test_boundaries.py", "d_ui_6_readmes"),
-    ("v24/cordis/dp6/test_boundaries.py", "d_ui_6_head"),
-    ("v24/cordis/dp6/test_boundaries.py", "frozen_gate"),
-    ("v24/load.py", "canonical_order"),
-    ("v24/load.py", "sql_load_order"),
-    ("v24/s1/setup_db.py", "expected_tables"),
-    ("v24/s1/setup_db.py", "expected_canonical"),
-    ("v24/ui/env.py", "env_sql_digests"),
-    ("v24/ui/env.py", "env_fingerprint"),
-    ("v24/ui/env.py", "env_expected_tables"),
-    ("v24/ui/m4_source_manifest.json", "source_manifest_include"),
-    ("v24/ui/run_m4_checks.py", "m4_command_count"),
-    ("v24/ui/test_m4_checks.py", "m4_exact_count"),
+    ('v24/cordis/dp4/test_closeout.py', 'dp4_sql_audit'),
+    ('v24/cordis/dp4/test_closeout.py', 'frozen_gate'),
+    ('v24/cordis/dp4/test_closeout.py', 'legacy_acl_execute_inventory'),
+    ('v24/cordis/dp4/test_closeout.py', 'sql_hash_map'),
+    ('v24/cordis/dp5/test_boundaries.py', 'd_ui_6_head'),
+    ('v24/cordis/dp5/test_boundaries.py', 'd_ui_6_readmes'),
+    ('v24/cordis/dp5/test_boundaries.py', 'd_ui_6_substitutions'),
+    ('v24/cordis/dp5/test_boundaries.py', 'frozen_gate'),
+    ('v24/cordis/dp5/test_boundaries.py', 'legacy_acl_execute_inventory'),
+    ('v24/cordis/dp5/test_boundaries.py', 'sql_hash_map'),
+    ('v24/cordis/dp6/test_boundaries.py', 'd_ui_6_head'),
+    ('v24/cordis/dp6/test_boundaries.py', 'd_ui_6_readmes'),
+    ('v24/cordis/dp6/test_boundaries.py', 'd_ui_6_substitutions'),
+    ('v24/cordis/dp6/test_boundaries.py', 'frozen_gate'),
+    ('v24/cordis/dp6/test_boundaries.py', 'legacy_acl_execute_inventory'),
+    ('v24/cordis/dp6/test_boundaries.py', 'legacy_catalog_tables'),
+    ('v24/cordis/dp6/test_boundaries.py', 'sql_hash_map'),
+    ('v24/load.py', 'canonical_order'),
+    ('v24/load.py', 'sql_load_order'),
+    ('v24/s1/setup_db.py', 'expected_canonical'),
+    ('v24/s1/setup_db.py', 'expected_tables'),
+    ('v24/s1/setup_db.py', 'legacy_catalog_tables'),
+    ('v24/s1/test_ddl.py', 'legacy_catalog_tables'),
+    ('v24/s1/test_ddl.py', 'legacy_trigger_inventory'),
+    ('v24/s1/test_g1.py', 'legacy_acl_execute_inventory'),
+    ('v24/s1/test_g1.py', 'legacy_catalog_tables'),
+    ('v24/s9/h_support.py', 'legacy_acl_execute_inventory'),
+    ('v24/s9/h_support.py', 'legacy_catalog_tables'),
+    ('v24/s9/test_g8.py', 'legacy_acl_execute_inventory'),
+    ('v24/s9/test_g8.py', 'legacy_catalog_tables'),
+    ('v24/ui/env.py', 'env_expected_tables'),
+    ('v24/ui/env.py', 'env_fingerprint'),
+    ('v24/ui/env.py', 'env_sql_digests'),
+    ('v24/ui/env.py', 'legacy_catalog_tables'),
+    ('v24/ui/m4_source_manifest.json', 'source_manifest_include'),
+    ('v24/ui/run_m4_checks.py', 'm4_command_count'),
+    ('v24/ui/test_m4_checks.py', 'm4_exact_count'),
+    ('v24/ui/test_ui_gate.py', 'legacy_catalog_tables'),
 }
 
 
@@ -211,7 +228,11 @@ def assert_baseline(inv):
 
     entrypoints = inv["sql_public_entrypoints"]
     check([row["name"] for row in entrypoints] == ENTRYPOINT_NAMES, "public SQL entrypoint set/order")
-    check(all(row["grant_roles"] == ROLES for row in entrypoints), "SQL grant roles drift")
+    expected_roles = {name: ROLES for name in ENTRYPOINT_NAMES}
+    for name in ("resolve_session", "session_start", "session_cancel", "session_respond", "session_steer"):
+        expected_roles[name] = ["v24_admin", "v24_operator"]
+    expected_roles["session_import_binding"] = ["v24_admin"]
+    check(all(row["grant_roles"] == expected_roles[row["name"]] for row in entrypoints), "SQL grant roles drift")
     check(all(row["signature"] == row["definition_signature"] for row in entrypoints),
           "grant/definition signature mismatch")
     for row in entrypoints:
@@ -222,6 +243,10 @@ def assert_baseline(inv):
             check((row["security"], row["volatility"]) == ("invoker", "immutable"), f"{name} helper contract")
         elif name == "advance":
             check((row["security"], row["volatility"]) == ("definer", "volatile"), "advance contract")
+        elif name in {"session_start", "session_cancel", "session_respond", "session_steer", "session_import_binding"}:
+            check((row["security"], row["volatility"]) == ("definer", "volatile"), f"{name} session write contract")
+        elif name == "resolve_session":
+            check((row["security"], row["volatility"]) == ("definer", "stable"), "resolve_session read contract")
         else:
             check((row["security"], row["volatility"]) == ("invoker", "volatile"), f"{name} write contract")
 
@@ -298,9 +323,10 @@ def assert_baseline(inv):
     check(frozen == EXPECTED_FROZEN_POSITIONS, "frozen hash/provenance/count position inventory drift")
 
     sql_text = "\n".join((ROOT / row["path"]).read_text(encoding="utf-8") for row in sources["sql_files"])
-    check("session_bindings" not in sql_text and "session_commands" not in sql_text,
-          "M0 must not contain M2 session schema")
-    check(not (ROOT / "v24/sql/48_session.sql").exists(), "M0 must not add 48_session.sql")
+    check("session_bindings" in sql_text and "session_commands" in sql_text,
+          "M2 session schema missing from inventory baseline")
+    check((ROOT / "v24/sql/48_session.sql").is_file(), "M2 must add 48_session.sql")
+    check(len(sources["sql_files"]) == 13, "M2 SQL file count drift")
 
     contracts_source = (ROOT / "v24/kernel/contracts.py").read_text(encoding="utf-8")
     contracts_tree = ast.parse(contracts_source)

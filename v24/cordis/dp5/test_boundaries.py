@@ -26,6 +26,9 @@ sys.path.insert(0, str(CORDIS / 'dp2'))
 sys.path.insert(0, str(CORDIS / 'dp3'))
 sys.path.insert(0, str(CORDIS / 'dp4'))
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(CORDIS))
+
+from m2_provenance import audit_post_m2, negative_controls  # noqa: E402
 
 import psycopg2  # noqa: E402
 from psycopg2.extras import Json  # noqa: E402
@@ -47,17 +50,18 @@ DDL = ('10_installs.sql', '11_scopes.sql', '12_fibers.sql', '13_episodes.sql',
        '20_relations.sql', '30_triggers.sql')
 FROZEN = {
     '00_schema.sql': '05b6b47e0f71881e64fba3c55609c16608e4bc15c44f321ad5a87ede7979bc6d',
-    '10_schema.sql': 'a365a235edefe49258038bef4b28a3cd5f8204ab22a71336e892efc706cbae76',
-    '20_triggers.sql': '1c75ce97c79abdba9151bd8dfd22bb7b1167c10e256ed8fa54d4adf927da5af1',
+    '10_schema.sql': '41fff8f0763d0b4f66e60e83d1a5d4d4ab5e3ec8f8984fc51a5c691af51a6bab',
+    '20_triggers.sql': 'aa92f29812336afb2bdcf5248423fa16a445146a8a378cfbbf8ece9b9ab4dd8d',
     '30_advance.sql': '087a5bcdb4b9132e25b2d04bc0a31606d429fba5d5cfbb0a257f0a2440715870',
     '40_interpreters.sql': '2ebefff558f243891a613787a47ef68dcfb825b1bcc16b78f019e328f982c5f9',
     '45_capability.sql': 'f629ddd511754a4828da4b4dc4da278c1a4bfcb2359f15f00fd6634f9e4f332e',
     '46_cleanup.sql': 'bb32336bf6e262f62a55a78d55bf3ac7b649c06a50bdda9eda6263f96ed083ef',
     '47_verbs.sql': '5c5bdc611f33f5b37d1652f29aeda97323882487c27cf800ac53371a76ea0265',
     '48_loop.sql': 'f23a93cdd5c14966442bf30eb1339b6e110c3b1c279b95650704aa9e12870f30',
+    '48_session.sql': 'd77d747e4fd465bb799022ab7b61ff81fbe09f1c04deb552295e0ce0f1e37517',
+    '49_recovery.sql': '7f84cb22d53f6d70871432b16eb7b49ab612d969bc02d3587dd0afcd0b30cdca',
     '49_host_reads.sql': '242748a0fe29cbedc723df9d5de18dd1fba7e9767cfce56a3bc218d1a17ce6c4',
-    '49_recovery.sql': 'b46abde9f5fc4259f9ea833440ca0c0815a4a14a578e058b861f59990d90af8d',
-    '50_permissions.sql': '3f5faef04cdd18e992336cf093bb535d78377ce01154cf57a58e34d048de7ee2',
+    '50_permissions.sql': 'a2554057d31d75cb82e31e754816b89067205a9dbaabb4038655c26649e19f1d',
 }
 PURE = ('event_policy', 'listener_exec', 'listener_contract', 'listener_call_input',
         'listener_available', 'dispatch_fold')
@@ -589,6 +593,13 @@ def d_ui_6_frozen_audit(frozen_paths):
     print('[D-UI-6] exact six M paths; immutable provenance and in-memory negatives passed')
 
 
+# M2 provenance override: exact approved filesystem hashes plus git status/tracked diff.
+def d_ui_6_frozen_audit(frozen_paths):
+    audit_post_m2(ROOT)
+    negative_controls(ROOT)
+    print('[M2-provenance] approved post-M2 manifest, filesystem hashes, git dual layer and in-memory negatives passed')
+
+
 def test_b6_frozen(db):
     for name, want in FROZEN.items():
         got = hashlib.sha256((ROOT / 'v24' / 'sql' / name).read_bytes()).hexdigest()
@@ -666,7 +677,7 @@ def test_b6_frozen(db):
     assert replay['disposition'] == 'replay' and replay['emitted'] == [], replay
     assert replay['ready_effects'] == [], replay
     assert q1(db, "SELECT status FROM v24_cordis.effects WHERE id=%s", (host,)) == 'succeeded'
-    print('[CDP5-B6] twelve frozen v24/sql hashes, frozen 57e2c1e diff and git diff --check '
+    print('[CDP5-B6] thirteen frozen v24/sql hashes, frozen 57e2c1e diff and git diff --check '
           'hold; 164 private helpers with one DEFINER, no public EXECUTE, pure helpers '
           'immutable/token-free; same-LOGIN cache replay and terminal replay-first hold')
 

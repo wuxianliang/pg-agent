@@ -534,6 +534,7 @@ def _catalog_snapshot(conn) -> dict[str, Any]:
 EXPECTED_TABLES: frozenset[str] = frozenset({
     "scopes", "runs", "effects", "pins", "episodes",
     "fibers", "slots", "installs", "events", "requests",
+    "session_bindings", "session_commands",
 })
 
 
@@ -758,6 +759,7 @@ def _self_check() -> None:
         "46_cleanup.sql",
         "47_verbs.sql",
         "48_loop.sql",
+        "48_session.sql",
         "49_recovery.sql",
         "49_host_reads.sql",
         "50_permissions.sql",

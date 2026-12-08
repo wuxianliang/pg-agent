@@ -91,3 +91,31 @@ CREATE CONSTRAINT TRIGGER t_scopes_parent_route
   AFTER INSERT OR UPDATE ON v24.scopes
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW EXECUTE FUNCTION v24.check_scope_parent_route();
+
+
+-- M2-ADDITIVE-BEGIN session_triggers
+CREATE FUNCTION v24.raise_session_commands_append_only() RETURNS trigger
+LANGUAGE plpgsql SET search_path = pg_catalog, v24 AS $$
+BEGIN
+  RAISE EXCEPTION 'session_commands append-only violation'
+    USING ERRCODE = '23514', CONSTRAINT = 'c_session_commands_append_only';
+END;
+$$;
+CREATE TRIGGER t_session_commands_no_mut BEFORE UPDATE OR DELETE OR TRUNCATE ON v24.session_commands
+FOR EACH STATEMENT EXECUTE FUNCTION v24.raise_session_commands_append_only();
+
+CREATE FUNCTION v24.guard_session_bindings_update() RETURNS trigger
+LANGUAGE plpgsql SET search_path = pg_catalog, v24 AS $$
+BEGIN
+  IF NEW.principal_id IS DISTINCT FROM OLD.principal_id
+     OR NEW.session_id IS DISTINCT FROM OLD.session_id
+     OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
+    RAISE EXCEPTION 'session binding identity immutable'
+      USING ERRCODE = '23514', CONSTRAINT = 'c_session_bindings_identity_immutable';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER t_session_bindings_guard BEFORE UPDATE ON v24.session_bindings
+FOR EACH ROW EXECUTE FUNCTION v24.guard_session_bindings_update();
+-- M2-ADDITIVE-END session_triggers

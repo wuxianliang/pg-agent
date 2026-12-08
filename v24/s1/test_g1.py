@@ -121,8 +121,9 @@ def catalog(owner):
                      "recoverable_effects", "host_scope_allowed", "host_scopes",
                      "host_runs", "host_effects", "host_run_effects", "host_effect",
                      "host_scope_installs", "host_install_fibers", "host_run_pins",
-                     "host_request"}
-    assert {n for n, r in functions.items() if r[0]} == {"advance"} | read_definers
+                     "host_request", "resolve_session"}
+    session_write_definers = {"session_start", "session_cancel", "session_steer", "session_respond", "session_import_binding"}
+    assert {n for n, r in functions.items() if r[0]} == {"advance"} | read_definers | session_write_definers
     assert functions["advance"][2] == ["search_path=pg_catalog, v24"]
     for name in read_definers:
         security, volatility, config, definition = functions[name]
@@ -144,7 +145,7 @@ def catalog(owner):
             if name != "advance":
                 assert not functions[name][0]  # INVOKER; no application table privileges
         if "pg_advisory_xact_lock" in definition:
-            assert name == "advance", name
+            assert name == "advance" or name in session_write_definers, name
     for wrapper in ("scope_control", "install", "start", "cancel", "steer", "respond",
                     "command_recover"):
         assert not functions[wrapper][0], wrapper
@@ -781,7 +782,7 @@ def permissions(db, owner, connections):
         for privilege in ("INSERT", "UPDATE", "DELETE"):
             assert one(migration, "SELECT has_table_privilege(session_user,%s,%s)",
                        ("v24." + table, privilege)), (table, privilege)
-    # Real owner LOGIN inserts into all ten tables, including the identity sequence.
+    # Real owner LOGIN inserts into all twelve tables, including the identity sequence.
     seed_rows(migration)
     probe = uuid4()
     with migration.cursor() as cur:
@@ -808,6 +809,11 @@ def permissions(db, owner, connections):
                            "host_run_effects", "host_effect", "host_scope_installs",
                            "host_install_fibers", "host_run_pins", "host_request"}
         expected.add("install")
+        if alias in {"admin", "operator"}:
+            expected.update({"resolve_session", "session_start", "session_cancel",
+                             "session_steer", "session_respond"})
+        if alias == "admin":
+            expected.add("session_import_binding")
         assert set(exposed) == expected, (alias, exposed)
         before = state(owner)
         for table in sorted(EXPECTED_TABLES):
@@ -894,8 +900,8 @@ def permissions(db, owner, connections):
             cur.execute("RESET ROLE; RESET search_path")
         conn.commit()
         owner.rollback()
-        print(f"[G1-P/{alias}] 30 DML refusals=42501; exact EXECUTE; SET ROLE/TEMP cannot escalate")
-    print("[G1-P/owner] real owner LOGIN inserts ten tables and updates/deletes; no protocol membership")
+        print(f"[G1-P/{alias}] 36 DML refusals=42501; exact EXECUTE; SET ROLE/TEMP cannot escalate")
+    print("[G1-P/owner] real owner LOGIN inserts twelve tables and updates/deletes; no protocol membership")
 
 
 def main():

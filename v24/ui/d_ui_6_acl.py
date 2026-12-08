@@ -172,15 +172,9 @@ def main(argv=None):
         parser.error("choose exactly one of --check/--apply")
     fd = None
     try:
-        env = open_env()
-        fd = acquire_lock(env.data_dir)
-        path, loaded = _loaded(env)
-        current = _validate_identity(env, loaded)
-        state = _state(env, loaded, current)
-        if args.apply:
-            state = apply_acl(env)
-        print(json.dumps({"status": state}, sort_keys=True))
-        return 0
+        # M2 supersedes this one-shot D-UI-6 repair.  The old helper must not
+        # pin or "repair" a pre-M1 permissions digest under the new schema.
+        raise RuntimeError("retired_use_m2_migration")
     except AlreadyRunning as exc:
         print(f"already_running pid={exc.pid}", file=sys.stderr)
         return 3

@@ -2,6 +2,7 @@
   "format": "v24-session-m4-source-v1",
   "include": [
     "v24/kernel/*.py",
+    "v24/kernel/*.sql",
     "v24/session/*.py",
     "v24/host/db.py",
     "v24/host/worker.py",

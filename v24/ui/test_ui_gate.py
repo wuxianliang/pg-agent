@@ -239,7 +239,7 @@ def _assert_closed_schema(db):
             views = cur.fetchone()[0]
             cur.execute("SELECT count(*) FROM pg_extension WHERE extnamespace='v24'::regnamespace")
             extensions = cur.fetchone()[0]
-    check(len(tables) == 10 and views == 0 and extensions == 0, (tables, views, extensions))
+    check(len(tables) == 12 and views == 0 and extensions == 0, (tables, views, extensions))
 
 
 def _run_artifact(plugin, *, tool, args, work_env, extra_env=None):
@@ -1697,7 +1697,7 @@ def _main():
     print('[source] ' + json.dumps(before_sources, sort_keys=True), flush=True)
     pi = ui_root / "plugins" / "pi_tools.py"
     rp = ui_root / "plugins" / "rp_tools.py"
-    check(tuple(path.name for path in validate_manifest()) == SQL_LOAD_ORDER and len(SQL_LOAD_ORDER) == 12, "SQL manifest/order mismatch")
+    check(tuple(path.name for path in validate_manifest()) == SQL_LOAD_ORDER and len(SQL_LOAD_ORDER) == 13, "SQL manifest/order mismatch")
     _artifact_structure((pi, rp))
     _assert_shared_core(pi, rp)
     print("[case] family shared core and canonical JSON parity: passed", flush=True)
@@ -1757,7 +1757,7 @@ def _main():
                 _env_isolation(rt, scope)
                 print("[case] subprocess environment allowlist/workspace-root isolation: passed", flush=True)
                 _assert_closed_schema(db)
-                print("[case] SQL catalog closure: ten tables, no views/extensions", flush=True)
+                print("[case] SQL catalog closure: twelve tables, no views/extensions", flush=True)
                 _big_text_run(rt, scope, owner, workspace)
                 _dispatcher_checks(rt, workspace)
                 _teardown_runs(rt)

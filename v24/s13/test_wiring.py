@@ -64,6 +64,7 @@ from v24.host.tool_results import (  # noqa: E402
     join_content,
 )
 from v24.host.worker import _call_tool_handler  # noqa: E402
+from v24.cordis.m2_provenance import audit_post_m2  # noqa: E402
 
 VECTORS = HERE / "vectors"
 STUB = HERE / "w4_stub_plugin.py"
@@ -787,6 +788,7 @@ BASE = "c8c4bd0"
 # is not a blanket unfreeze.
 HOSTDB_M1_SHA256 = "0169d48f22022609a76a0a8bca787281d54883f16ab9365d412baa1906a7820c"
 S10_G9_M1_SHA256 = "604e790a4025b5d021ec4c1a7b869337156feafc23abc923c82129636a4683d3"
+LOADER_M2_SHA256 = "a370c2377673eb6f3b30518031454a8af4e10e7800502e7ffad91d632074fd35"
 
 
 def _git(*args, check=True):
@@ -957,13 +959,14 @@ def scope_audit():
     """Six pinned-baseline audits; [passed] is deliberately not printed."""
     checks = 0
     frozen = (
-        "v24/b0", "v24/s10", ":(exclude)v24/s10/test_g9.py", "v24/s11", "v24/load.py",
+        "v24/b0", "v24/s10", ":(exclude)v24/s10/test_g9.py", "v24/s11",
         "v24/host/canonical.py", "v24/host/descriptor.py",
         "v24/host/tool_schema.py",
         "v24/host/tool_results.py", "v24/host/line_json.py",
         "v24/host/journal.py", "v24/host/process_io.py",
     )
     assert _git("diff", "--exit-code", BASE, "--", *frozen).returncode == 0
+    assert hashlib.sha256((ROOT / "v24/load.py").read_bytes()).hexdigest() == LOADER_M2_SHA256
     assert hashlib.sha256((ROOT / "v24/host/db.py").read_bytes()).hexdigest() == HOSTDB_M1_SHA256
     assert hashlib.sha256((ROOT / "v24/s10/test_g9.py").read_bytes()).hexdigest() == S10_G9_M1_SHA256
     _renderer_identity_audit()
@@ -971,7 +974,7 @@ def scope_audit():
                      "v24/b0", "v24/s10", "v24/s11", "v24/sql",
                      "v24/s13/vectors").stdout
     assert set(untracked.splitlines()) <= {
-        "v24/s13/vectors/text_plain_v1.json"}, untracked
+        "v24/s13/vectors/text_plain_v1.json", "v24/sql/48_session.sql"}, untracked
     checks += 1
 
     vectors = _git("diff", "--exit-code", BASE, "--", "v24/s13/vectors",
@@ -1042,7 +1045,7 @@ def scope_audit():
         assert found.returncode != 0, (label, found.stdout)
     checks += 1
 
-    _d_ui_6_sql_audit(BASE)
+    audit_post_m2(ROOT)
     checks += 1
     assert checks == 6, checks
     print(f"[scope] passed base={BASE} checks={checks}")

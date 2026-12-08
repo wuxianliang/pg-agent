@@ -117,7 +117,7 @@ def test_execute_and_catalog_matrix(fixture, host):
                  ORDER BY p.proname
             """)
             rows = cur.fetchall()
-        check(len(rows) == 17, f"catalog matrix rows={len(rows)}")
+        check(len(rows) == 18, f"catalog matrix rows={len(rows)}")
         by_name = {row[0]: row for row in rows}
         for name in ("poll", "wait_check", "recoverable_effects") + tuple(
                 n for n in by_name if n.startswith("host_")):
@@ -169,7 +169,7 @@ def main():
             test_public_read_rpc_executes(host)
         finally:
             host.close()
-    print("[passed] v24 kernel M1 HostDB surface")
+    print("[passed] v24 kernel M1 HostDB surface (M2 recovery overload row included)")
 
 
 if __name__ == "__main__":

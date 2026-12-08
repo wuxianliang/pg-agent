@@ -74,19 +74,39 @@ GRANT EXECUTE ON FUNCTION v24.host_run_pins(uuid, uuid, integer)
 GRANT EXECUTE ON FUNCTION v24.host_request(text)
   TO v24_admin, v24_service, v24_operator;
 
+-- M2-ADDITIVE-BEGIN session_grants
+GRANT EXECUTE ON FUNCTION v24.recoverable_effects(uuid, timestamptz, uuid, integer)
+  TO v24_admin, v24_service, v24_operator;
+GRANT EXECUTE ON FUNCTION v24.resolve_session(uuid, uuid)
+  TO v24_admin, v24_operator;
+GRANT EXECUTE ON FUNCTION v24.session_start(uuid, uuid, uuid, uuid, jsonb, jsonb, text)
+  TO v24_admin, v24_operator;
+GRANT EXECUTE ON FUNCTION v24.session_cancel(uuid, uuid, uuid, bigint, text)
+  TO v24_admin, v24_operator;
+GRANT EXECUTE ON FUNCTION v24.session_respond(uuid, uuid, uuid, jsonb, uuid, bigint, text)
+  TO v24_admin, v24_operator;
+GRANT EXECUTE ON FUNCTION v24.session_steer(uuid, uuid, text, jsonb, jsonb, uuid, bigint, text)
+  TO v24_admin, v24_operator;
+GRANT EXECUTE ON FUNCTION v24.session_import_binding(uuid, uuid, bigint, uuid, jsonb)
+  TO v24_admin;
+-- M2-ADDITIVE-END session_grants
+
 -- Fail closed if a later function drifts from the owner/path/PUBLIC contract.
 DO $acl$
 DECLARE
   f record;
 BEGIN
-  IF (SELECT array_agg(p.proname::text ORDER BY p.proname)
-        FROM pg_catalog.pg_proc p
-        WHERE p.pronamespace = 'v24'::regnamespace AND p.prosecdef)
+  IF (SELECT array_agg(name ORDER BY name)
+        FROM (SELECT DISTINCT p.proname::text AS name
+                FROM pg_catalog.pg_proc p
+               WHERE p.pronamespace = 'v24'::regnamespace AND p.prosecdef) names)
      IS DISTINCT FROM ARRAY['advance', 'host_effect', 'host_effects',
        'host_install_fibers', 'host_request', 'host_run_effects',
        'host_run_pins', 'host_runs', 'host_scope_allowed',
        'host_scope_installs', 'host_scopes', 'poll', 'recoverable_effects',
-       'resolve', 'run_owner', 'run_projection', 'wait_check']::text[] THEN
+       'resolve', 'resolve_session', 'run_owner', 'run_projection',
+       'session_cancel', 'session_import_binding', 'session_respond',
+       'session_start', 'session_steer', 'wait_check']::text[] THEN
     RAISE EXCEPTION 'v24 SECURITY DEFINER allowlist drift';
   END IF;
   FOR f IN
@@ -120,11 +140,52 @@ BEGIN
        OR NOT pg_catalog.has_function_privilege('v24_operator', f.oid, 'EXECUTE')) THEN
       RAISE EXCEPTION 'v24 write verb entry-point contract drift: %', f.proname;
     END IF;
-    IF f.prosecdef AND f.proname <> 'advance' THEN
-      IF f.provolatile <> 's'
-         OR f.prosrc ~* '\m(insert|update|delete|pg_advisory[a-z_0-9]*)\M' THEN
-        RAISE EXCEPTION 'v24 read-only SECURITY DEFINER drift: %', f.proname;
+    IF f.prosecdef THEN
+      IF f.proname = ANY (ARRAY['host_effect','host_effects','host_install_fibers',
+          'host_request','host_run_effects','host_run_pins','host_runs',
+          'host_scope_allowed','host_scope_installs','host_scopes','poll',
+          'recoverable_effects','resolve','resolve_session','run_owner',
+          'run_projection','wait_check']::text[]) THEN
+        IF f.provolatile <> 's'
+           OR f.prosrc ~* '\m(insert|update|delete|pg_advisory[a-z_0-9]*)\M' THEN
+          RAISE EXCEPTION 'v24 read-only SECURITY DEFINER drift: %', f.proname;
+        END IF;
+      ELSIF f.proname = ANY (ARRAY['advance','session_cancel',
+          'session_import_binding','session_respond','session_start','session_steer']::text[]) THEN
+        IF f.provolatile <> 'v' THEN
+          RAISE EXCEPTION 'v24 write SECURITY DEFINER volatility drift: %', f.proname;
+        END IF;
+        IF f.proname <> 'advance'
+           AND f.prosrc ~* '\m(insert\s+into|update)\s+v24\.(scopes|runs|effects|pins|episodes|fibers|slots|installs|events|requests)\M' THEN
+          RAISE EXCEPTION 'v24 session wrapper writes kernel tables directly: %', f.proname;
+        END IF;
+      ELSE
+        RAISE EXCEPTION 'v24 SECURITY DEFINER classification drift: %', f.proname;
       END IF;
+    END IF;
+    IF f.proname IN ('session_start','session_cancel','session_respond','session_steer') AND (
+       NOT f.prosecdef OR f.provolatile <> 'v'
+       OR f.proconfig IS DISTINCT FROM ARRAY['search_path=pg_catalog, v24']::text[]
+       OR NOT pg_catalog.has_function_privilege('v24_admin', f.oid, 'EXECUTE')
+       OR pg_catalog.has_function_privilege('v24_service', f.oid, 'EXECUTE')
+       OR NOT pg_catalog.has_function_privilege('v24_operator', f.oid, 'EXECUTE')) THEN
+      RAISE EXCEPTION 'v24 session command role matrix drift: %', f.proname;
+    END IF;
+    IF f.proname = 'resolve_session' AND (
+       NOT f.prosecdef OR f.provolatile <> 's'
+       OR f.proconfig IS DISTINCT FROM ARRAY['search_path=pg_catalog, v24']::text[]
+       OR NOT pg_catalog.has_function_privilege('v24_admin', f.oid, 'EXECUTE')
+       OR pg_catalog.has_function_privilege('v24_service', f.oid, 'EXECUTE')
+       OR NOT pg_catalog.has_function_privilege('v24_operator', f.oid, 'EXECUTE')) THEN
+      RAISE EXCEPTION 'v24 resolve_session role matrix drift';
+    END IF;
+    IF f.proname = 'session_import_binding' AND (
+       NOT f.prosecdef OR f.provolatile <> 'v'
+       OR f.proconfig IS DISTINCT FROM ARRAY['search_path=pg_catalog, v24']::text[]
+       OR NOT pg_catalog.has_function_privilege('v24_admin', f.oid, 'EXECUTE')
+       OR pg_catalog.has_function_privilege('v24_service', f.oid, 'EXECUTE')
+       OR pg_catalog.has_function_privilege('v24_operator', f.oid, 'EXECUTE')) THEN
+      RAISE EXCEPTION 'v24 session_import_binding role matrix drift';
     END IF;
     IF f.proname IN ('poll', 'wait_check') AND (
        NOT f.prosecdef OR f.provolatile <> 's'

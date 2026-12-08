@@ -34,6 +34,73 @@ AS $$
    LIMIT greatest(least(coalesce(p_limit, 0), 16), 0)
 $$;
 
+-- M2-ADDITIVE-BEGIN recovery_cursor
+-- M2 keyset-cursor discovery overload.  The original (scope,limit) function
+-- above is intentionally unchanged; PostgreSQL cannot replace its row type.
+CREATE FUNCTION v24.recoverable_effects(p_scope uuid,
+  p_after_created_at timestamptz, p_after_effect_id uuid,
+  p_limit integer DEFAULT 16)
+RETURNS TABLE(
+  effect_id uuid,
+  kind text,
+  replay_policy text,
+  attempt_no bigint,
+  fence bigint,
+  claim_owner text,
+  lease_until timestamptz,
+  created_at timestamptz,
+  has_more boolean,
+  next_cursor_created_at timestamptz,
+  next_cursor_effect_id uuid
+)
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, v24
+AS $$
+  WITH bounded AS (
+    SELECT greatest(least(coalesce(p_limit, 0), 16), 0) AS lim
+  ), eligible AS (
+    SELECT e.effect_id, e.kind, e.replay_policy, e.attempt_no, e.fence,
+           e.claim_owner, e.lease_until, e.created_at
+      FROM v24.effects e
+      JOIN v24.scopes s ON s.scope_id = e.scope_id
+     WHERE e.scope_id = p_scope
+       AND e.status = 'claimed'
+       AND e.lease_until <= now()
+       AND e.kind IN ('host_prepare','host_release','inspect_resource',
+                      'model_call','tool_call')
+       AND e.replay_policy <> 'manual'
+       AND (s.owner_principal = v24.principal_id(session_user)
+            OR pg_catalog.pg_has_role(session_user, 'v24_admin', 'USAGE'))
+       AND (CASE
+              WHEN p_after_created_at IS NULL AND p_after_effect_id IS NULL THEN true
+              WHEN p_after_created_at IS NOT NULL AND p_after_effect_id IS NOT NULL
+                THEN (e.created_at, e.effect_id) > (p_after_created_at, p_after_effect_id)
+              ELSE false
+            END)
+     ORDER BY e.created_at, e.effect_id
+     LIMIT (SELECT lim FROM bounded) + 1
+  ), numbered AS (
+    SELECT eligible.*, bounded.lim,
+           row_number() OVER (ORDER BY eligible.created_at, eligible.effect_id) AS rn,
+           count(*) OVER () AS total
+      FROM eligible CROSS JOIN bounded
+  ), cursorized AS (
+    SELECT numbered.*,
+           max(CASE WHEN rn = lim THEN created_at END) OVER () AS cursor_created_at,
+           max(CASE WHEN rn = lim THEN effect_id::text END) OVER ()::uuid AS cursor_effect_id
+      FROM numbered
+  )
+  SELECT c.effect_id, c.kind, c.replay_policy, c.attempt_no, c.fence,
+         c.claim_owner, c.lease_until, c.created_at,
+         (c.total > c.lim) AS has_more,
+         CASE WHEN c.total > c.lim THEN c.cursor_created_at END AS next_cursor_created_at,
+         CASE WHEN c.total > c.lim THEN c.cursor_effect_id END AS next_cursor_effect_id
+    FROM cursorized c
+   WHERE c.lim > 0 AND c.rn <= c.lim
+   ORDER BY c.created_at, c.effect_id
+$$;
+-- M2-ADDITIVE-END recovery_cursor
+
 -- S6 W3: the pure no_replay wall projection.  The caller's delta is the only
 -- writer; this helper reads one claimed effect, synthesises its unknown receipt
 -- with the original claim facts plus recovery provenance, and returns the

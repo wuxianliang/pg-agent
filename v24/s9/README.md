@@ -119,7 +119,7 @@ are evidence only; no owner-inserted row is presented as public-path evidence.
   `socket = __import__("socket")` only to monkeypatch and restore
   `socket.socket.connect` / `socket.create_connection` around the run.
 - `49_host_reads.sql` is scanned for `http|dblink|pg_sleep|socket` and DDL
-  keywords; the catalog check still requires exactly ten tables, no views and
+  keywords; the catalog check still requires exactly twelve tables, no views and
   no extensions.
 - All writes in fixtures go through public wrappers except explicitly labelled
   owner seeds. The owner connection is used only to build state and read

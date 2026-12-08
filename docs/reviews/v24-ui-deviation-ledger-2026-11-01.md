@@ -491,5 +491,15 @@ Append-only record for Milestone M1 of the kernel-boundary refactor. Earlier M0 
 | KB-M1-D2 | Session bindings are represented only by the typed fail-closed `bindings.py` placeholder. | M2 schema (`session_bindings`, `session_commands`, `48_session.sql`) remains absent by design. The placeholder stores no state, opens no resource, and raises `SessionBindingUnavailable` for resolve/import/status. |
 | KB-M1-D3 | Legacy UI runtime composition/call coupling is unchanged. | Accepted residual from M0. M1 constrains the private `_rpc` compatibility shim and production HostDB access but does not migrate legacy consumers or session-binding ownership. |
 | KB-M1-D4 | `HostCommandAdapter` receipt classification is a typed transport envelope, not a new receipt authority. | SQL `v24.advance` remains the sole authority for canonicalization/replay/permissions. Python never self-authorizes and does not reimplement SQL semantics; malformed or unknown envelopes map to `unknown`, never success/failure certainty. |
-
 | KB-M1-D5 | The historical W4 wiring gate pinned `v24/host/db.py` byte-for-byte to pre-M1 baseline `c8c4bd0`. | M1 intentionally repins the exact post-M1 HostDB bytes in that gate rather than removing the file from the freeze. This is a deliberate freeze migration, not a behavioral waiver; any further HostDB byte drift remains red until a later milestone deliberately repins it. |
+
+## Kernel boundary M2 deviations and residual limits (2026-12-08)
+
+Append-only record for Milestone M2. These are explicit residuals, not completion waivers.
+
+| ID | Deviation / limit | Disposition / evidence |
+|---|---|---|
+| KB-M2-D1 | `v24/kernel/bindings.py` remains a fail-closed Python placeholder even though the SQL authority now exists. | M2 deliberately implements SQL commands/migration/import without widening the Python port surface. A typed Python binding port is later milestone work; callers must not treat the placeholder as an implementation. |
+| KB-M2-D2 | Legacy production `sessions.json` is inspected/importable only as an explicit offline tool operation; no production control plane is migrated. | `import_sessions.py` never rewrites input, writes only `session_bindings`, refuses overwrite/ambiguity, and emits evidence reports. Drop/rebuild remains the escape path for non-exact catalogs. |
+| KB-M2-D3 | The D-UI-6 one-shot ACL repair helper is retired rather than rebound to M2. | It now fails closed with `retired_use_m2_migration`; it must not pin or mutate pre-M1 permission digests under the M2 schema. Exact M1→M2 migration is owned by `migrate_schema_m2.py`/`env.py`. |
+| KB-M2-D4 | Direct run-level commands remain available to admin/operator and can bypass session ordering by design. | M2 does not remove the run-level seam. Session commands fence successor switching with `(run_id,binding_generation)` and lock ordering; service cannot create bindings through run-level verbs. Product migration to session-first ownership remains later milestone work. |

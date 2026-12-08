@@ -125,7 +125,7 @@ def _surface_attributes(header: str) -> tuple[str, str]:
 def _sql_inventory(root: Path, load_order: tuple[str, ...]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     sql_root = root / "v24/sql"
     files = []
-    definitions: dict[str, dict[str, Any]] = {}
+    definitions: dict[str, list[dict[str, Any]]] = {}
     for name in load_order:
         path = sql_root / name
         raw_bytes = path.read_bytes()
@@ -138,14 +138,14 @@ def _sql_inventory(root: Path, load_order: tuple[str, ...]) -> tuple[list[dict[s
         for match in _CREATE_FUNCTION.finditer(text):
             function_name = match.group(1)
             security, volatility = _surface_attributes(match.group(3))
-            definitions[function_name] = {
+            definitions.setdefault(function_name, []).append({
                 "name": function_name,
                 "signature": _parameter_types(match.group(2)),
                 "security": security,
                 "volatility": volatility,
                 "definition_file": f"v24/sql/{name}",
                 "definition_line": _line(text, match.start()),
-            }
+            })
 
     permissions = sql_root / "50_permissions.sql"
     permission_text = permissions.read_text(encoding="utf-8")
@@ -153,7 +153,9 @@ def _sql_inventory(root: Path, load_order: tuple[str, ...]) -> tuple[list[dict[s
     for match in _GRANT_FUNCTION.finditer(permission_text):
         name = match.group(1)
         roles = [role.strip() for role in match.group(3).split(",")]
-        definition = definitions.get(name)
+        grant_signature = _parameter_types(match.group(2))
+        candidates = definitions.get(name, [])
+        definition = next((row for row in candidates if row["signature"] == grant_signature), None)
         if definition is None:
             definition = {
                 "signature": [], "security": "missing", "volatility": "missing",
@@ -161,7 +163,7 @@ def _sql_inventory(root: Path, load_order: tuple[str, ...]) -> tuple[list[dict[s
             }
         entrypoints.append({
             "name": name,
-            "signature": _parameter_types(match.group(2)),
+            "signature": grant_signature,
             "grant_roles": roles,
             "security": definition["security"],
             "volatility": definition["volatility"],
@@ -524,6 +526,9 @@ def _frozen_positions(root: Path) -> list[dict[str, Any]]:
         ("env_sql_digests", re.compile(r"^def _sql_digests")),
         ("env_fingerprint", re.compile(r"^def _fingerprint")),
         ("env_expected_tables", re.compile(r"table_names\s*!=\s*EXPECTED_TABLES")),
+        ("legacy_acl_execute_inventory", re.compile(r"array_agg\(proname|HOST_DEFINERS|GRANT EXECUTE ON FUNCTION")),
+        ("legacy_catalog_tables", re.compile(r"EXPECTED_TABLES|ten tables|len\(rows\) == 10|SQL catalog closure")),
+        ("legacy_trigger_inventory", re.compile(r"t_events_no_mut|t_session_commands_no_mut")),
     )
     paths = (
         "v24/cordis/dp4/test_closeout.py",
@@ -535,6 +540,11 @@ def _frozen_positions(root: Path) -> list[dict[str, Any]]:
         "v24/ui/run_m4_checks.py",
         "v24/ui/test_m4_checks.py",
         "v24/ui/m4_source_manifest.json",
+        "v24/s1/test_g1.py",
+        "v24/s1/test_ddl.py",
+        "v24/s9/test_g8.py",
+        "v24/s9/h_support.py",
+        "v24/ui/test_ui_gate.py",
     )
     rows = []
     for rel in paths:
