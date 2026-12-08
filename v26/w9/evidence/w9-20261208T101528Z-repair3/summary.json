@@ -1,0 +1,72 @@
+{
+  "artifact_hashes": {
+    "contradiction-annotations.json": {
+      "bytes": 16201,
+      "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/contradiction-annotations.json",
+      "sha256": "940d3d1f01ebaed4770b548a0958d9e2e1e3e0552099172895a21819dd1eaf55"
+    },
+    "decisions.json": {
+      "bytes": 106684,
+      "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/decisions.json",
+      "sha256": "5210464461a03a5a6fbc3cf6c76f8a0605dd300a43d06e3172b310e63ad16631"
+    },
+    "evidence-map.json": {
+      "bytes": 117272,
+      "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/evidence-map.json",
+      "sha256": "fc479344b50b9ab5190e387eaecca387c9cdea1236c86f297976dc551a35fdbb"
+    },
+    "failure-register.json": {
+      "bytes": 152490,
+      "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/failure-register.json",
+      "sha256": "358599a74f67166075a9e5de58b099e05b4b46e39e1d069651c42e6357aedc13"
+    },
+    "index.json": {
+      "bytes": 3582781,
+      "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/index.json",
+      "sha256": "81f5667489004192617e9747de0a70da1c80c41a5afecae2ff1d314e26c06bda"
+    },
+    "integration-debt-delta.json": {
+      "bytes": 84215,
+      "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/integration-debt-delta.json",
+      "sha256": "46fc4da743d3dc6ea6dce81adee7081be244a5f995c70d4ff0ac203714818a4b"
+    },
+    "next-steps.json": {
+      "bytes": 233219,
+      "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/next-steps.json",
+      "sha256": "84c4147d30c7b2bf3026c1514d06ff49603e934bda9f07333e90b322019c061b"
+    },
+    "open-gap-registry.json": {
+      "bytes": 26130,
+      "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/open-gap-registry.json",
+      "sha256": "3f77785cbcbb98399309b4f8552dd67deac9d67b2ccc855ffa9484a778c346b6"
+    },
+    "source-pins.json": {
+      "bytes": 6341033,
+      "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/source-pins.json",
+      "sha256": "dd466833af4c8c0a69b2ba3e65dd179cb5a6cbcd1433941db8a03458de1fc600"
+    },
+    "verdict.json": {
+      "bytes": 117281,
+      "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/verdict.json",
+      "sha256": "7b993a958015494fde0b2834d09b16549693a00e673f46c84df4589079580fcd"
+    },
+    "verdict_md": {
+      "bytes": 123764,
+      "path": "v26/designs/feasibility-verdict-2026-12-08.md",
+      "sha256": "8852bec4114982bf87588a0499004bdcb12e9362d38982388e30cac8a4a90246"
+    }
+  },
+  "authoritative": true,
+  "authorization_boundary": "spike_only_not_production",
+  "check_counts": {
+    "fail": 0,
+    "missing": 0,
+    "not_applicable": 0,
+    "pass": 19
+  },
+  "created_utc": "2026-12-08T10:15:49Z",
+  "dry_run_diagnostics_excluded": true,
+  "result": "validation_green_pending_handoff_write",
+  "run_id": "w9-20261208T101528Z-repair3",
+  "schema_version": "v26-w9-summary-v1"
+}

@@ -1,0 +1,30 @@
+{
+  "append_status": "already_present",
+  "artifacts": {
+    "append_result": {
+      "path": "v26/w9/debt/generated/integration-debt-append-result.json",
+      "sha256": "11ddfdd2de7444f56815d3a6f5c6c11a86c680e01a851ae1ac6a22daaca3d542"
+    },
+    "integration_debt_delta": {
+      "path": "v26/w9/debt/generated/integration-debt-delta.json",
+      "sha256": "46fc4da743d3dc6ea6dce81adee7081be244a5f995c70d4ff0ac203714818a4b"
+    },
+    "schema": {
+      "path": "v26/w9/debt/schema/integration-debt-delta.schema.json",
+      "sha256": "12c2eeede7a45cf0a1f8d0d94a58ab53404404809a8b6a6c88a885916c145b34"
+    },
+    "w9_finalization_addendum": {
+      "path": "v26/w9/debt/generated/w9-finalization-addendum.md",
+      "sha256": "88777a100ba9430d585db39ac39a1b090ebd5ee3fa35da2f4e7815c1fc3a9136"
+    }
+  },
+  "counts": {
+    "debt_items": 5,
+    "debt_schema_rules": 11,
+    "formal_version_decisions_required": 28,
+    "w5_addendum_questions_preserved": 4
+  },
+  "integration_debt_after_sha256": "a1ca24f51fcd8de582921e4db0974290cabe4b2e628c3769f4b787313f6a4612",
+  "integration_debt_before_sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf",
+  "schema_version": "v26-w9-lane-c-debt-manifest-v1"
+}

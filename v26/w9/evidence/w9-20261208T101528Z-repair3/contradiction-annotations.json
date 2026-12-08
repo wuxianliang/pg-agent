@@ -1,0 +1,351 @@
+{
+  "annotations": [
+    {
+      "affected_propositions": [
+        "P2"
+      ],
+      "canonical_quote": "| DEF-W3-R01 | High | `execution_adapter.py:1220,1227,1231`（另见 `:1250`、`:1306`） | 任何 `!result.ok` 都被算作 admission closed，基础设施失败可被记成 fail-closed 证据 |",
+      "consequence": "W3 admission/fail-closed greens are C_contested where they depend on this comparator behavior.",
+      "id": "CA-W3-R01",
+      "non_laundering_rule": "must reduce/condition evidentiary weight or remain a missing/contradiction input; never silently becomes positive proof",
+      "preserved_as_pass": false,
+      "related_gap_or_defect_ids": [
+        "W9-MISS-04"
+      ],
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 19627,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "contradiction_source",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "af789e80728d159bb69322f1618a9b3d941f4bad245357d8d98da19a67a61b7b"
+        }
+      ],
+      "status": "preserved_open_not_laundered",
+      "title": "W3 admission fail-closed comparator defect"
+    },
+    {
+      "affected_propositions": [
+        "P2"
+      ],
+      "canonical_quote": "| DEF-W3-R02 | High | `install_cache.py:78-85`（meta 写入 `:110-116`） | 缓存命中只比对 `source_digest`，不校验缓存文件的 `sha256`/`bytes` |",
+      "consequence": "Artifact integrity evidence in W3 is weakened because cached artifact bytes are not verified on hit.",
+      "id": "CA-W3-R02",
+      "non_laundering_rule": "must reduce/condition evidentiary weight or remain a missing/contradiction input; never silently becomes positive proof",
+      "preserved_as_pass": false,
+      "related_gap_or_defect_ids": [
+        "W9-MISS-04"
+      ],
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 19627,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "contradiction_source",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "af789e80728d159bb69322f1618a9b3d941f4bad245357d8d98da19a67a61b7b"
+        }
+      ],
+      "status": "preserved_open_not_laundered",
+      "title": "W3 install-cache artifact digest defect"
+    },
+    {
+      "affected_propositions": [
+        "P2"
+      ],
+      "canonical_quote": "| DEF-W3-R03 | Medium-High | `pg_scratch.py:406-447`、`run_checks.py:432-439`、`:582` | fast/immediate stop 都失败时只记事件，`close_errors` 不参与 `result_pass` |",
+      "consequence": "Cleanup/close failures can remain invisible to green, so process hygiene evidence is contested.",
+      "id": "CA-W3-R03",
+      "non_laundering_rule": "must reduce/condition evidentiary weight or remain a missing/contradiction input; never silently becomes positive proof",
+      "preserved_as_pass": false,
+      "related_gap_or_defect_ids": [
+        "W9-MISS-04"
+      ],
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 19627,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "contradiction_source",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "af789e80728d159bb69322f1618a9b3d941f4bad245357d8d98da19a67a61b7b"
+        }
+      ],
+      "status": "preserved_open_not_laundered",
+      "title": "W3 scratch stop/close failure swallowing"
+    },
+    {
+      "affected_propositions": [
+        "P2"
+      ],
+      "canonical_quote": "| DEF-W3-R04 | Medium | `matrix.py:764-765`（另见 `:708-724`、`run_checks.py:369`） | invalid-timing 文档的全部 cell 被跳过，且尝试上限差一（`max+1`） |",
+      "consequence": "Timing/admission accounting cannot be treated as fully validated.",
+      "id": "CA-W3-R04",
+      "non_laundering_rule": "must reduce/condition evidentiary weight or remain a missing/contradiction input; never silently becomes positive proof",
+      "preserved_as_pass": false,
+      "related_gap_or_defect_ids": [
+        "W9-MISS-04"
+      ],
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 19627,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "contradiction_source",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "af789e80728d159bb69322f1618a9b3d941f4bad245357d8d98da19a67a61b7b"
+        }
+      ],
+      "status": "preserved_open_not_laundered",
+      "title": "W3 invalid-timing skip and off-by-one ceiling"
+    },
+    {
+      "affected_propositions": [
+        "P2"
+      ],
+      "canonical_quote": "| DEF-W3-R05 | High | `sql_surface.py:31-35,110-147,149-177` | 必需函数签名不校验 schema，运行期调用也不带 schema 限定 |",
+      "consequence": "SQL-surface availability and invocation evidence is contested by missing schema qualification.",
+      "id": "CA-W3-R05",
+      "non_laundering_rule": "must reduce/condition evidentiary weight or remain a missing/contradiction input; never silently becomes positive proof",
+      "preserved_as_pass": false,
+      "related_gap_or_defect_ids": [
+        "W9-MISS-04"
+      ],
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 19627,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "contradiction_source",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "af789e80728d159bb69322f1618a9b3d941f4bad245357d8d98da19a67a61b7b"
+        }
+      ],
+      "status": "preserved_open_not_laundered",
+      "title": "W3 SQL surface schema non-validation"
+    },
+    {
+      "affected_propositions": [
+        "P2"
+      ],
+      "canonical_quote": "最终 run：`w3-20261205T065150Z-96589x299000` / handoff `\"run_id\": \"w3-20261205T065602Z-7313x989000\"`",
+      "consequence": "W7 consumption/re-proof provenance must remain exact; it does not silently inherit the cited final W3 run or repair W3 defects.",
+      "id": "CA-W3-HANDOFF-PROVENANCE",
+      "non_laundering_rule": "must reduce/condition evidentiary weight or remain a missing/contradiction input; never silently becomes positive proof",
+      "preserved_as_pass": false,
+      "related_gap_or_defect_ids": [
+        "W9-MISS-02",
+        "W9-MISS-04"
+      ],
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 5255,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w3-conformance-matrix-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_run_citation",
+          "sha256": "d164d704ccfd47788a67c7208675cb3bc33b0fe7cbed3f090bbcc32e85ec8d58"
+        },
+        {
+          "availability": "present",
+          "bytes": 3490,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/handoff/w3-to-w7.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "handoff_run_citation",
+          "run_id": "w3-20261205T065602Z-7313x989000",
+          "sha256": "7db7e3f37f74904cc3b3171c4da5e9ad54e2e5266e940ebb3c4167f9290a7925"
+        }
+      ],
+      "status": "preserved_open_not_laundered",
+      "title": "W3 final-run and handoff-run provenance mismatch"
+    },
+    {
+      "affected_propositions": [
+        "P3"
+      ],
+      "canonical_quote": "| DEV-W4-16 | append/intent 字面 overlap 受 SQL admission/root-marker/intent-status 限制 | ADJUDICATED__PREAUTHORIZED_MISSING_REMAINS | 历史机器事实保留：`w4ep_invoke_inverse_write`/`w4ep_process_intent_planned` 要求 Active/unsealed，而 seal consume/compensation 要求 locked Unloading；runtime root entrypoints 曾共享 exclusive advisory root marker；`claimed/dispatched/unknown` 无 runtime transition writer。当前 final green 的 append/intent pass 依据 adjudicated drain-chain 替代证据；直接字面 overlap 仍开放为 `W4-MISS-17/18`，不得当成完整字面竞态证明 |",
+      "consequence": "Drain-chain evidence can support only adjudicated spike substitution; literal overlap remains missing.",
+      "id": "CA-W4-LITERAL-OVERLAP-SUBSTITUTION",
+      "non_laundering_rule": "must reduce/condition evidentiary weight or remain a missing/contradiction input; never silently becomes positive proof",
+      "preserved_as_pass": false,
+      "related_gap_or_defect_ids": [
+        "W4-MISS-17",
+        "W4-MISS-18"
+      ],
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 20024,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w4-deviation-ledger-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "contradiction_source",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "581832825b72f6d1dc02749a6240f77c43220c02a1b8670259600290ed97c260"
+        }
+      ],
+      "status": "preserved_open_not_laundered",
+      "title": "W4 literal overlap substituted by adjudicated drain chain"
+    },
+    {
+      "affected_propositions": [
+        "P4"
+      ],
+      "canonical_quote": "| `W6-MISS-09` | P4 toolchain independence（C/C++ 同属 LLVM/Clang family） | EMITTED_OPEN: present in summary and handoff; remains an open bounded gap, not a pass |",
+      "consequence": "C17/C++20 may support narrow two-language-surface wording but cannot close independent compiler ecosystem diversity.",
+      "id": "CA-W6-TOOLCHAIN-INDEPENDENCE",
+      "non_laundering_rule": "must reduce/condition evidentiary weight or remain a missing/contradiction input; never silently becomes positive proof",
+      "preserved_as_pass": false,
+      "related_gap_or_defect_ids": [
+        "W6-MISS-05",
+        "W6-MISS-09"
+      ],
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "contradiction_source",
+          "run_id": "w6-20261206T183938Z-20241x904000",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "preserved_open_not_laundered",
+      "title": "W6 language surfaces are not independent toolchains"
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "canonical_quote": "W7 证明的是 host-mediated 组合、pin/落账/replay 与 fresh-instance 语义，不证明真实 host import、capability 传播或 callback firewall。",
+      "consequence": "W7 can corroborate host-mediated composition only; it is not host-import/capability/callback/reentry evidence.",
+      "id": "CA-W7-HOST-MEDIATED-ONLY",
+      "non_laundering_rule": "must reduce/condition evidentiary weight or remain a missing/contradiction input; never silently becomes positive proof",
+      "preserved_as_pass": false,
+      "related_gap_or_defect_ids": [
+        "W6-MISS-04",
+        "W9-MISS-05"
+      ],
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 4814,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w7/README.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "contradiction_source",
+          "run_id": "w7-20261207T190913Z-92515x722662",
+          "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+        }
+      ],
+      "status": "preserved_open_not_laundered",
+      "title": "W7 composition is host-mediated only"
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "canonical_quote": "This review does not adjudicate C1, C4, production semantics, production readiness, W7, PostgreSQL integration, P1 host imports, release readiness, or owner gates in plan §15.2. A PASS here is only for this offline observation-spike exact source/run.",
+      "consequence": "Integration evidence is corroborating adapter-shape evidence only, not PostgreSQL executor/catalog/trust-chain proof.",
+      "id": "CA-INT-OFFLINE-ADAPTER-ONLY",
+      "non_laundering_rule": "must reduce/condition evidentiary weight or remain a missing/contradiction input; never silently becomes positive proof",
+      "preserved_as_pass": false,
+      "related_gap_or_defect_ids": [
+        "V26-INT-MISS-01",
+        "V26-INT-MISS-02",
+        "V26-INT-MISS-03",
+        "V26-INT-MISS-04",
+        "V26-INT-MISS-05",
+        "W9-MISS-05"
+      ],
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 25414,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-integration-observation-spike-remediation-review-2026-12-07.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "contradiction_source",
+          "run_id": "integration-20261207T152704Z-34454x617822",
+          "sha256": "571170ba99b748765841a95a0ce797d4e8a9a59e9a2af17f825b33f5adcacc86"
+        }
+      ],
+      "status": "preserved_open_not_laundered",
+      "title": "offline integration cannot prove PostgreSQL executor integration"
+    },
+    {
+      "affected_propositions": [
+        "P5"
+      ],
+      "canonical_quote": "- COMMIT-in-flight committed versus rolled-back branch is not controllable; this run observed the rolled-back/zero-row branch followed by explicit retry (`W8-MISS-02`).",
+      "consequence": "The committed in-flight branch must be false/indeterminate, never inferred true; P5 remains transaction-boundary-only with a confirmed missing probe.",
+      "id": "CA-W8-COMMIT-BRANCH-UNCERTAINTY",
+      "non_laundering_rule": "must reduce/condition evidentiary weight or remain a missing/contradiction input; never silently becomes positive proof",
+      "preserved_as_pass": false,
+      "related_gap_or_defect_ids": [
+        "W8-MISS-02"
+      ],
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 18352,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w8-implementation-review-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "contradiction_source",
+          "run_id": "w8-20261208T052014Z-1478xfa7357",
+          "sha256": "b0be67e700ce5d9025c43cc343058ecb0d1d9c38456962205fa663b0b050612a"
+        }
+      ],
+      "status": "preserved_open_not_laundered",
+      "title": "W8 COMMIT-in-flight committed branch not hit"
+    }
+  ],
+  "authorization_boundary": "offline_document_evidence_adjudication_only_not_production",
+  "generated_utc": "2026-12-08T08:06:32Z",
+  "lane": "v26-w9-lane-b",
+  "schema_version": "v26-w9-lane-b-contradiction-annotations-v1"
+}

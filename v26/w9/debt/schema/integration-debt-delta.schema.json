@@ -1,0 +1,51 @@
+{
+  "artifact": "integration-debt-delta.json",
+  "authorization_boundary": "spike_only_not_production",
+  "rules": [
+    {
+      "id": "W9-DEBT-SCHEMA-001",
+      "rule": "schema_version must be v26-w9-integration-debt-delta-v1"
+    },
+    {
+      "id": "W9-DEBT-SCHEMA-002",
+      "rule": "debt_items must be exactly D1 through D5 in order"
+    },
+    {
+      "id": "W9-DEBT-SCHEMA-003",
+      "rule": "each item must set original_questions_preserved true and preserve nonempty original question text"
+    },
+    {
+      "id": "W9-DEBT-SCHEMA-004",
+      "rule": "each item must contain nonempty W7 and W8 implications"
+    },
+    {
+      "id": "W9-DEBT-SCHEMA-005",
+      "rule": "each item must enumerate formal_version_decisions_required with stable IDs"
+    },
+    {
+      "id": "W9-DEBT-SCHEMA-006",
+      "rule": "each formal decision must remain deferred_to_formal_version with answered_in_v26 false"
+    },
+    {
+      "id": "W9-DEBT-SCHEMA-007",
+      "rule": "each item must explicitly state what is not decided in v26"
+    },
+    {
+      "id": "W9-DEBT-SCHEMA-008",
+      "rule": "each item must include exact evidence refs with path, sha256, bytes, role, and Lane A pin semantics"
+    },
+    {
+      "id": "W9-DEBT-SCHEMA-009",
+      "rule": "the four W5 addendum questions must be preserved as informed but unanswered"
+    },
+    {
+      "id": "W9-DEBT-SCHEMA-010",
+      "rule": "no debt item or formal decision may contain a production design answer or implementation instruction"
+    },
+    {
+      "id": "W9-DEBT-SCHEMA-011",
+      "rule": "every item and formal decision must carry explicit non-authorization language"
+    }
+  ],
+  "schema_version": "v26-w9-integration-debt-delta-schema-v1"
+}

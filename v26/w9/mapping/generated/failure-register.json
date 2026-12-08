@@ -1,0 +1,3757 @@
+{
+  "authorization_boundary": "offline_document_evidence_adjudication_only_not_production",
+  "controlled_vocabulary": {
+    "disposition": [
+      "accepted_scope_limit",
+      "closed_by_repair",
+      "open_contradiction",
+      "open_limitation",
+      "stop_condition_active"
+    ],
+    "kind": [
+      "fail_review",
+      "known_defect",
+      "missing_probe",
+      "red_run",
+      "stop_condition",
+      "unresolved_contradiction"
+    ],
+    "observed_status": [
+      "contested",
+      "fail",
+      "incomplete",
+      "missing",
+      "red"
+    ]
+  },
+  "entries": [
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T023710Z-52142x458000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-001",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w2",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result=False; fail_count=0; missing_count=64.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "17fe7571ee35ab90f60d0124f1dc8c5044af80ee0fc0362acca23da0e8f9da13"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w2-20261205T023710Z-52142x458000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6825,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w2/evidence/w2-20261205T023710Z-52142x458000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T023710Z-52142x458000",
+          "sha256": "29499c0e0eec68f039390b50e5c9682d7ca8e49713b90b52fa0580f3064e7645"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 64,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "summary_result": false
+    },
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T023819Z-58731x833000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-002",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w2",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result=False; fail_count=0; missing_count=64.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "17fe7571ee35ab90f60d0124f1dc8c5044af80ee0fc0362acca23da0e8f9da13"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w2-20261205T023819Z-58731x833000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6817,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w2/evidence/w2-20261205T023819Z-58731x833000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T023819Z-58731x833000",
+          "sha256": "f733f6314f19e92e2c1d9b03b52f8b4e56b14e3a0f3192835f6b524c9c056f06"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 64,
+        "not-applicable": 0,
+        "pass": 0
+      },
+      "summary_result": false
+    },
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T023944Z-63002x786000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-003",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w2",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result=False; fail_count=8; missing_count=34.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "17fe7571ee35ab90f60d0124f1dc8c5044af80ee0fc0362acca23da0e8f9da13"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w2-20261205T023944Z-63002x786000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6697,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w2/evidence/w2-20261205T023944Z-63002x786000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T023944Z-63002x786000",
+          "sha256": "c086261060943bdcf3b5670d57079e3c509b8da110d1030d382c87d64d718c7f"
+        }
+      ],
+      "summary_counts": {
+        "fail": 8,
+        "missing": 34,
+        "not-applicable": 0,
+        "pass": 22
+      },
+      "summary_result": false
+    },
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T024109Z-66824x118000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-004",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w2",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result=False; fail_count=5; missing_count=32.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "17fe7571ee35ab90f60d0124f1dc8c5044af80ee0fc0362acca23da0e8f9da13"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w2-20261205T024109Z-66824x118000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6658,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w2/evidence/w2-20261205T024109Z-66824x118000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T024109Z-66824x118000",
+          "sha256": "12cb131744e4810694a6bd0675d1aec7978ac6e24f20202c8a14d1769b01bc1f"
+        }
+      ],
+      "summary_counts": {
+        "fail": 5,
+        "missing": 32,
+        "not-applicable": 0,
+        "pass": 27
+      },
+      "summary_result": false
+    },
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T024206Z-69744x724000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-005",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w2",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result=False; fail_count=11; missing_count=7.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "17fe7571ee35ab90f60d0124f1dc8c5044af80ee0fc0362acca23da0e8f9da13"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w2-20261205T024206Z-69744x724000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6604,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w2/evidence/w2-20261205T024206Z-69744x724000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T024206Z-69744x724000",
+          "sha256": "3eaa9c1f6fda611e485a1d6873c424b0f1840d5ccc7dd0d65b7c7156fef91995"
+        }
+      ],
+      "summary_counts": {
+        "fail": 11,
+        "missing": 7,
+        "not-applicable": 0,
+        "pass": 46
+      },
+      "summary_result": false
+    },
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T024237Z-71345x914000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-006",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w2",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result=False; fail_count=11; missing_count=3.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "17fe7571ee35ab90f60d0124f1dc8c5044af80ee0fc0362acca23da0e8f9da13"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w2-20261205T024237Z-71345x914000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6591,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w2/evidence/w2-20261205T024237Z-71345x914000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T024237Z-71345x914000",
+          "sha256": "f50882ad4c3b1c8aecc448a4c88d66544cbf8982224b72e15f1af80eda91df6b"
+        }
+      ],
+      "summary_counts": {
+        "fail": 11,
+        "missing": 3,
+        "not-applicable": 0,
+        "pass": 50
+      },
+      "summary_result": false
+    },
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T024338Z-74332x275000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-007",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w2",
+      "notes": "Superseded/non-authoritative green or rerun history is represented as an evidentiary coverage limitation, not as a runtime failure and not as independent final proof. Lane A status hint=superseded_intermediate_green; summary_result=True; fail_count=0; missing_count=0.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "17fe7571ee35ab90f60d0124f1dc8c5044af80ee0fc0362acca23da0e8f9da13"
+        }
+      ],
+      "run_coverage_status_hint": "superseded_intermediate_green",
+      "run_id": "w2-20261205T024338Z-74332x275000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w2/evidence/w2-20261205T024338Z-74332x275000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T024338Z-74332x275000",
+          "sha256": "bda37183b80c95a1c8f1ac70cc03968a4841481250ab709dcbfc0843d85b2014"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 0,
+        "not-applicable": 0,
+        "pass": 64
+      },
+      "summary_result": true
+    },
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T024352Z-75126x164000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-008",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w2",
+      "notes": "Superseded/non-authoritative green or rerun history is represented as an evidentiary coverage limitation, not as a runtime failure and not as independent final proof. Lane A status hint=superseded_intermediate_green; summary_result=True; fail_count=0; missing_count=0.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "17fe7571ee35ab90f60d0124f1dc8c5044af80ee0fc0362acca23da0e8f9da13"
+        }
+      ],
+      "run_coverage_status_hint": "superseded_intermediate_green",
+      "run_id": "w2-20261205T024352Z-75126x164000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w2/evidence/w2-20261205T024352Z-75126x164000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T024352Z-75126x164000",
+          "sha256": "cb85a34b30e33e4a307906708453974161abf466a5058410ea5a14ebfb733882"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 0,
+        "not-applicable": 0,
+        "pass": 64
+      },
+      "summary_result": true
+    },
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T024454Z-79266x699000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-009",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w2",
+      "notes": "Superseded/non-authoritative green or rerun history is represented as an evidentiary coverage limitation, not as a runtime failure and not as independent final proof. Lane A status hint=superseded_intermediate_green; summary_result=True; fail_count=0; missing_count=0.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "17fe7571ee35ab90f60d0124f1dc8c5044af80ee0fc0362acca23da0e8f9da13"
+        }
+      ],
+      "run_coverage_status_hint": "superseded_intermediate_green",
+      "run_id": "w2-20261205T024454Z-79266x699000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w2/evidence/w2-20261205T024454Z-79266x699000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T024454Z-79266x699000",
+          "sha256": "baf3e5ce7d1c54f21f2d6bb0fd45751144583de09ee4e99adff9b5c2ce01162b"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 0,
+        "not-applicable": 0,
+        "pass": 66
+      },
+      "summary_result": true
+    },
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T024605Z-82965x230000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-010",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w2",
+      "notes": "Superseded/non-authoritative green or rerun history is represented as an evidentiary coverage limitation, not as a runtime failure and not as independent final proof. Lane A status hint=superseded_intermediate_green; summary_result=True; fail_count=0; missing_count=0.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "17fe7571ee35ab90f60d0124f1dc8c5044af80ee0fc0362acca23da0e8f9da13"
+        }
+      ],
+      "run_coverage_status_hint": "superseded_intermediate_green",
+      "run_id": "w2-20261205T024605Z-82965x230000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w2/evidence/w2-20261205T024605Z-82965x230000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T024605Z-82965x230000",
+          "sha256": "00fe1a83750863d58f8fdaf77d50a6afc784be9d052cda40cde3799b777abde8"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 0,
+        "not-applicable": 0,
+        "pass": 66
+      },
+      "summary_result": true
+    },
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T025611Z-9811x487000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-011",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w2",
+      "notes": "Superseded/non-authoritative green or rerun history is represented as an evidentiary coverage limitation, not as a runtime failure and not as independent final proof. Lane A status hint=superseded_intermediate_green; summary_result=True; fail_count=0; missing_count=0.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "17fe7571ee35ab90f60d0124f1dc8c5044af80ee0fc0362acca23da0e8f9da13"
+        }
+      ],
+      "run_coverage_status_hint": "superseded_intermediate_green",
+      "run_id": "w2-20261205T025611Z-9811x487000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6530,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w2/evidence/w2-20261205T025611Z-9811x487000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T025611Z-9811x487000",
+          "sha256": "8b6990bc810754c80e2b82bf8b41634d780943c3867bd0bdc1cb4dff898ff032"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 0,
+        "not-applicable": 0,
+        "pass": 66
+      },
+      "summary_result": true
+    },
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T025930Z-20414x120000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-012",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w2",
+      "notes": "Superseded/non-authoritative green or rerun history is represented as an evidentiary coverage limitation, not as a runtime failure and not as independent final proof. Lane A status hint=superseded_intermediate_green; summary_result=True; fail_count=0; missing_count=0.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "17fe7571ee35ab90f60d0124f1dc8c5044af80ee0fc0362acca23da0e8f9da13"
+        }
+      ],
+      "run_coverage_status_hint": "superseded_intermediate_green",
+      "run_id": "w2-20261205T025930Z-20414x120000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w2/evidence/w2-20261205T025930Z-20414x120000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T025930Z-20414x120000",
+          "sha256": "740f01ec5c00c042a1e693130874cce7a01a50ef936189bbd74fb9017c907b50"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 0,
+        "not-applicable": 0,
+        "pass": 66
+      },
+      "summary_result": true
+    },
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T030110Z-24807x536000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-013",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w2",
+      "notes": "Superseded/non-authoritative green or rerun history is represented as an evidentiary coverage limitation, not as a runtime failure and not as independent final proof. Lane A status hint=superseded_intermediate_green; summary_result=True; fail_count=0; missing_count=0.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "17fe7571ee35ab90f60d0124f1dc8c5044af80ee0fc0362acca23da0e8f9da13"
+        }
+      ],
+      "run_coverage_status_hint": "superseded_intermediate_green",
+      "run_id": "w2-20261205T030110Z-24807x536000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w2/evidence/w2-20261205T030110Z-24807x536000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T030110Z-24807x536000",
+          "sha256": "740910c2ea921f9948227e79912179f5e573387a0553ff0f94c033e316c54566"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 0,
+        "not-applicable": 0,
+        "pass": 66
+      },
+      "summary_result": true
+    },
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-014",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "missing_probe",
+      "lane_or_gate": "w2",
+      "notes": "Final W2 is direct but has no separate independent implementation review and proves only zero-import scratch freshness, not production host imports/capabilities/reentry or production artifact policy. Lane A status hint=final_authoritative; summary_result=True; fail_count=0; missing_count=0.",
+      "observed_status": "missing",
+      "repair_or_final_evidence_refs": [],
+      "run_coverage_status_hint": "final_authoritative",
+      "run_id": "w2-20261205T030153Z-27505x711000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "17fe7571ee35ab90f60d0124f1dc8c5044af80ee0fc0362acca23da0e8f9da13"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 0,
+        "not-applicable": 0,
+        "pass": 66
+      },
+      "summary_result": true
+    },
+    {
+      "artifact_path": "v26/w2/evidence/w2-20261205T030734Z-37372x945000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-015",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "missing_probe",
+      "lane_or_gate": "w2",
+      "notes": "Independent W2 rerun corroborates freshness but remains direct unreviewed zero-import spike evidence with production vectors absent. Lane A status hint=independent_rerun; summary_result=True; fail_count=0; missing_count=0.",
+      "observed_status": "missing",
+      "repair_or_final_evidence_refs": [],
+      "run_coverage_status_hint": "independent_rerun",
+      "run_id": "w2-20261205T030734Z-37372x945000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6532,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w2/evidence/w2-20261205T030734Z-37372x945000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w2-20261205T030734Z-37372x945000",
+          "sha256": "a434a8a5aa1af8f322d3e55913124f2316b6eb8160538410135eb8a7a22ade4c"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 0,
+        "not-applicable": 0,
+        "pass": 66
+      },
+      "summary_result": true
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T052514Z-41722x696000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-016",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=113.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T052514Z-41722x696000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 63108,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T052514Z-41722x696000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T052514Z-41722x696000",
+          "sha256": "3a34d177dad9d06630e6fdf51e384477dad6e668fc77343d919b3697ca00a60b"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 113,
+        "not_applicable": 0,
+        "pass": 0
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T052739Z-45848x265000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-017",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=113.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T052739Z-45848x265000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 50159,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T052739Z-45848x265000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T052739Z-45848x265000",
+          "sha256": "fc0caaa366fc2f9bfec3b27d3d8a53b537a20d18c23707855f9917080973cec6"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 113,
+        "not_applicable": 0,
+        "pass": 0
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T053117Z-48525x372000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-018",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=113.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T053117Z-48525x372000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 50159,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T053117Z-48525x372000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T053117Z-48525x372000",
+          "sha256": "a4363cb715b2d5fc5c686b178938fe4782c15946f1265411d662c6e2353f04bd"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 113,
+        "not_applicable": 0,
+        "pass": 0
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T053423Z-53500x939000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-019",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=113.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T053423Z-53500x939000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 51977,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T053423Z-53500x939000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T053423Z-53500x939000",
+          "sha256": "d1ea96ebcc5ae03b508b70bec63464498064d6ba3868011e9cf014bf46f1da1a"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 113,
+        "not_applicable": 0,
+        "pass": 0
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T053925Z-62700x524000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-020",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=113.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T053925Z-62700x524000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 51977,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T053925Z-62700x524000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T053925Z-62700x524000",
+          "sha256": "b1e265da74200fbdc7e797df8a2fba693fdef09bf4c9cb877555b17479276939"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 113,
+        "not_applicable": 0,
+        "pass": 0
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T060513Z-5308x832000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-021",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=113.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T060513Z-5308x832000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 49604,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T060513Z-5308x832000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T060513Z-5308x832000",
+          "sha256": "5d369c8e669f1026667bc952f3a1bade28c138cf2b75d2c42c2b3d0c86e0b18a"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 113,
+        "not_applicable": 0,
+        "pass": 0
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T060539Z-6539x210000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-022",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=113.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T060539Z-6539x210000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 59825,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T060539Z-6539x210000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T060539Z-6539x210000",
+          "sha256": "b8fb593d264fe706c37d0f7cf783182e9240898c056e5108e06502e5ca93d976"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 113,
+        "not_applicable": 0,
+        "pass": 0
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T060613Z-7575x571000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-023",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=113.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T060613Z-7575x571000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 52654,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T060613Z-7575x571000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T060613Z-7575x571000",
+          "sha256": "d54a707b7df1c8b46b70ca110961deecd0a6346aa778ad90aef021e3b4c05c10"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 113,
+        "not_applicable": 0,
+        "pass": 0
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T060622Z-8200x513000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-024",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=101.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T060622Z-8200x513000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 45497,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T060622Z-8200x513000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T060622Z-8200x513000",
+          "sha256": "8867dbcfbcec6c4ce6a70c57e29f19aa488ff15e7f8108a4095c51c6f466a12d"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 101,
+        "not_applicable": 0,
+        "pass": 360
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T060937Z-14004x303000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-025",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=3; missing_count=90.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T060937Z-14004x303000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 43238,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T060937Z-14004x303000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T060937Z-14004x303000",
+          "sha256": "2601b67de9d7c8277654be60588b224ca869b6331ceae43b9f48c98032da4b6e"
+        }
+      ],
+      "summary_counts": {
+        "fail": 3,
+        "missing": 90,
+        "not_applicable": 0,
+        "pass": 368
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T061001Z-15033x621000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-026",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=90.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T061001Z-15033x621000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 43303,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T061001Z-15033x621000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T061001Z-15033x621000",
+          "sha256": "20d85fab9ddfa9aad27eeee8223cc115a37915774e874a8e6e71c2c395592b26"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 90,
+        "not_applicable": 0,
+        "pass": 393
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T061219Z-21290x456000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-027",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=78.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T061219Z-21290x456000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 43224,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T061219Z-21290x456000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T061219Z-21290x456000",
+          "sha256": "1cf0202aa733e812344915fe1afc87974bc39e437317cb39f9776dd585467ec1"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 78,
+        "not_applicable": 0,
+        "pass": 753
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T061525Z-26339x493000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-028",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=66.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T061525Z-26339x493000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 43228,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T061525Z-26339x493000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T061525Z-26339x493000",
+          "sha256": "998d2968f75eb3f55879a425a34dca9c2eafae29cfd54bdf9f5398e61dd27e66"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 66,
+        "not_applicable": 0,
+        "pass": 1083
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T061601Z-28283x060000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-029",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=96.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T061601Z-28283x060000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 43309,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T061601Z-28283x060000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T061601Z-28283x060000",
+          "sha256": "1233dc9b12faa4ca9f6bc81373431e1e4c53f9f36f1ff96b46dddd560ee2065f"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 96,
+        "not_applicable": 0,
+        "pass": 1083
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T062211Z-38831x839000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-030",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=8; missing_count=74.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T062211Z-38831x839000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 37991,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T062211Z-38831x839000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T062211Z-38831x839000",
+          "sha256": "b007c1e6af042e4e96afb0a39c8a2cfe2c5a01d7f4bd829db89f646bcb851a70"
+        }
+      ],
+      "summary_counts": {
+        "fail": 8,
+        "missing": 74,
+        "not_applicable": 0,
+        "pass": 1097
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T062302Z-41883x792000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-031",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=2; missing_count=103.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T062302Z-41883x792000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 40627,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T062302Z-41883x792000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T062302Z-41883x792000",
+          "sha256": "451d47b7788f83483051ed54489279959621432efcdb9b866e69a4ca3bc7308f"
+        }
+      ],
+      "summary_counts": {
+        "fail": 2,
+        "missing": 103,
+        "not_applicable": 0,
+        "pass": 1422
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T063038Z-58445x468000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-032",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=113.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T063038Z-58445x468000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 38851,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T063038Z-58445x468000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T063038Z-58445x468000",
+          "sha256": "785784a9c2bf6aba8eb54ef20e0e27180e44c3739393e56980373cb669e93035"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 113,
+        "not_applicable": 21,
+        "pass": 1959
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T063246Z-65333x326000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-033",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w3",
+      "notes": "Superseded/non-authoritative green or rerun history is represented as an evidentiary coverage limitation, not as a runtime failure and not as independent final proof. Lane A status hint=superseded_intermediate_green; summary_result='pass'; fail_count=0; missing_count=107.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "superseded_intermediate_green",
+      "run_id": "w3-20261205T063246Z-65333x326000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 36504,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w3/evidence/w3-20261205T063246Z-65333x326000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T063246Z-65333x326000",
+          "sha256": "b4b9931d656439f1cee6aa28fcec784ca26c3228e9b19484e4941c0b8934ae42"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 107,
+        "not_applicable": 21,
+        "pass": 1965
+      },
+      "summary_result": "pass"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T063445Z-69920x641000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-034",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w3",
+      "notes": "Superseded/non-authoritative green or rerun history is represented as an evidentiary coverage limitation, not as a runtime failure and not as independent final proof. Lane A status hint=superseded_intermediate_green; summary_result='pass'; fail_count=0; missing_count=113.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "superseded_intermediate_green",
+      "run_id": "w3-20261205T063445Z-69920x641000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w3/evidence/w3-20261205T063445Z-69920x641000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T063445Z-69920x641000",
+          "sha256": "86ce2bf3c296b5dabe9a68e4a20cb95a784ee41d0647ae5eceb60f911f208e5f"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 113,
+        "not_applicable": 0,
+        "pass": 1980
+      },
+      "summary_result": "pass"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T063718Z-74203x181000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-035",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w3",
+      "notes": "Superseded/non-authoritative green or rerun history is represented as an evidentiary coverage limitation, not as a runtime failure and not as independent final proof. Lane A status hint=superseded_intermediate_green; summary_result='pass'; fail_count=0; missing_count=113.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "superseded_intermediate_green",
+      "run_id": "w3-20261205T063718Z-74203x181000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w3/evidence/w3-20261205T063718Z-74203x181000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T063718Z-74203x181000",
+          "sha256": "71229c640baeb8265e295ac7a455dfba5d04eeb7134d5b4373f8d27033fd4fcf"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 113,
+        "not_applicable": 0,
+        "pass": 1980
+      },
+      "summary_result": "pass"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T064428Z-87899x076000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-036",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w3",
+      "notes": "Superseded/non-authoritative green or rerun history is represented as an evidentiary coverage limitation, not as a runtime failure and not as independent final proof. Lane A status hint=superseded_intermediate_green; summary_result='pass'; fail_count=0; missing_count=113.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "superseded_intermediate_green",
+      "run_id": "w3-20261205T064428Z-87899x076000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w3/evidence/w3-20261205T064428Z-87899x076000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T064428Z-87899x076000",
+          "sha256": "6ae758c4c489156046b8f6c56cd66aa3f83ca991de05dcc6c188449547256175"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 113,
+        "not_applicable": 0,
+        "pass": 1980
+      },
+      "summary_result": "pass"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T065006Z-94182x702000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-037",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w3",
+      "notes": "Superseded red/incomplete W3 history remains open as contradiction-weighted counterevidence because the later green is C_contested by unrepaired R01-R05; it is not recorded as confidently repaired. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=5; missing_count=113.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w3-20261205T065006Z-94182x702000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 34653,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w3/evidence/w3-20261205T065006Z-94182x702000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T065006Z-94182x702000",
+          "sha256": "da1bc7bd27cfec8008ce3d1d7abcd6453875c86c0b8e2d67bb37d636abe6b14f"
+        }
+      ],
+      "summary_counts": {
+        "fail": 5,
+        "missing": 113,
+        "not_applicable": 0,
+        "pass": 1822
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-038",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w3",
+      "notes": "Final W3 green remains contested because comparator defects R01-R05 are unrepaired; handoff provenance mismatch also remains visible. Lane A status hint=final_authoritative; summary_result='pass'; fail_count=0; missing_count=113.",
+      "observed_status": "contested",
+      "repair_or_final_evidence_refs": [],
+      "run_coverage_status_hint": "final_authoritative",
+      "run_id": "w3-20261205T065150Z-96589x299000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 36503,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 113,
+        "not_applicable": 0,
+        "pass": 2100
+      },
+      "summary_result": "pass"
+    },
+    {
+      "artifact_path": "v26/w3/evidence/w3-20261205T065602Z-7313x989000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-039",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w3",
+      "notes": "Handoff-pointed W3 rerun is provenance-mismatched relative to the final-run README/matrix/ledger citation and cannot repair comparator defects. Lane A status hint=handoff_pointed_rerun; summary_result='pass'; fail_count=0; missing_count=113.",
+      "observed_status": "contested",
+      "repair_or_final_evidence_refs": [],
+      "run_coverage_status_hint": "handoff_pointed_rerun",
+      "run_id": "w3-20261205T065602Z-7313x989000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 36499,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/evidence/w3-20261205T065602Z-7313x989000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w3-20261205T065602Z-7313x989000",
+          "sha256": "7d8b424d28ac360042998046a941685fe88c2b57c530364aeab8e5707e19ea6e"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 113,
+        "not_applicable": 0,
+        "pass": 2100
+      },
+      "summary_result": "pass"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T094330Z-13643x353000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-040",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=4; missing_count=45.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T094330Z-13643x353000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 55687,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T094330Z-13643x353000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T094330Z-13643x353000",
+          "sha256": "c2407ca918701cbb3f6a2f3266a593e8fa64a1ae41360283226ddf05d448f41f"
+        }
+      ],
+      "summary_counts": {
+        "fail": 4,
+        "missing": 45,
+        "not_applicable": 0,
+        "pass": 10
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T094448Z-23803x178000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-041",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=4; missing_count=45.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T094448Z-23803x178000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 49468,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T094448Z-23803x178000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T094448Z-23803x178000",
+          "sha256": "4cc9adf160fe4c1316e5a97a719df792815ccc1d99681407345a5f6be471f5f7"
+        }
+      ],
+      "summary_counts": {
+        "fail": 4,
+        "missing": 45,
+        "not_applicable": 0,
+        "pass": 10
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T094525Z-25720x558000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-042",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=36.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T094525Z-25720x558000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 51938,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T094525Z-25720x558000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T094525Z-25720x558000",
+          "sha256": "e2cdb385b623e496c5c25f4542a72eabf253419baf108d774035c61cb4bbf2a5"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 36,
+        "not_applicable": 0,
+        "pass": 23
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T094630Z-33217x461000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-043",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=35.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T094630Z-33217x461000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 58631,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T094630Z-33217x461000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T094630Z-33217x461000",
+          "sha256": "55b6baf00edd0488d700f6a1b90878735e30a3971cc335d98c789bb718fe4f51"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 35,
+        "not_applicable": 0,
+        "pass": 24
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T095123Z-67790x531000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-044",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=3; missing_count=47.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T095123Z-67790x531000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 43625,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T095123Z-67790x531000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T095123Z-67790x531000",
+          "sha256": "295c627bae6ee7f1f9711d833af34a6e1c3ba35849b978bac1988d185402b06c"
+        }
+      ],
+      "summary_counts": {
+        "fail": 3,
+        "missing": 47,
+        "not_applicable": 0,
+        "pass": 9
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T095158Z-70208x459000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-045",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=20.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T095158Z-70208x459000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 57132,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T095158Z-70208x459000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T095158Z-70208x459000",
+          "sha256": "4c71a884c9155f86bfa0ee2b1590bd2ef0d44f2540983ceb5a3a1b601a97b5bd"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 20,
+        "not_applicable": 0,
+        "pass": 39
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T095244Z-74240x381000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-046",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=16.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T095244Z-74240x381000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 56515,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T095244Z-74240x381000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T095244Z-74240x381000",
+          "sha256": "687018f554833cd975f57e6a906b91957511c2a4ac183f69642fb0b474af9f54"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 16,
+        "not_applicable": 0,
+        "pass": 43
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T101359Z-2952x325000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-047",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=16.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T101359Z-2952x325000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 56625,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T101359Z-2952x325000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T101359Z-2952x325000",
+          "sha256": "00d1ff955e564423920b060138f62aa718d20e1ab3ea1d3e63ec2e24901fa619"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 16,
+        "not_applicable": 0,
+        "pass": 43
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T104323Z-12605x014000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-048",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=100; missing_count=91.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T104323Z-12605x014000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 775028,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T104323Z-12605x014000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T104323Z-12605x014000",
+          "sha256": "a4bfb07bc98edc63f09cb0e9e4aca99fe7c7766aea0ffb84c48cad46f3cb29ca"
+        }
+      ],
+      "summary_counts": {
+        "fail": 100,
+        "missing": 91,
+        "not_applicable": 0,
+        "pass": 594
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T105048Z-33534x273000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-049",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=50; missing_count=11.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T105048Z-33534x273000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 762344,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T105048Z-33534x273000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T105048Z-33534x273000",
+          "sha256": "38cc9bb4f29c197a21c0c9e05a22a912d6d297df83a3c462f14655f971b328a8"
+        }
+      ],
+      "summary_counts": {
+        "fail": 50,
+        "missing": 11,
+        "not_applicable": 0,
+        "pass": 724
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T125151Z-81757x152000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-050",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=182; missing_count=89.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T125151Z-81757x152000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 1199202,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T125151Z-81757x152000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T125151Z-81757x152000",
+          "sha256": "193e0cba9bdf58052c59bb64149b3b9ce320b81c8846644065efd3f6b305b291"
+        }
+      ],
+      "summary_counts": {
+        "fail": 182,
+        "missing": 89,
+        "not_applicable": 0,
+        "pass": 768
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T125932Z-2603x136000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-051",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=122; missing_count=7.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T125932Z-2603x136000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 1169505,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T125932Z-2603x136000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T125932Z-2603x136000",
+          "sha256": "072a19041a4eeb9af7e98b86a59fafcb2d641e6a105c3b889669342bc3e1de2e"
+        }
+      ],
+      "summary_counts": {
+        "fail": 122,
+        "missing": 7,
+        "not_applicable": 0,
+        "pass": 910
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T135323Z-41196x239000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-052",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=101; missing_count=12.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T135323Z-41196x239000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 1485435,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T135323Z-41196x239000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T135323Z-41196x239000",
+          "sha256": "45bac556032b9a31d312c857f0062509678cf93b3f6fddf50066b0296d112019"
+        }
+      ],
+      "summary_counts": {
+        "fail": 101,
+        "missing": 12,
+        "not_applicable": 0,
+        "pass": 974
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T140531Z-72855x495000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-053",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=40; missing_count=12.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T140531Z-72855x495000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 1511537,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T140531Z-72855x495000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T140531Z-72855x495000",
+          "sha256": "fd44c63e675d08734518b343d1676c4e52ef14ebab5699f1ca0ed5f01e151f11"
+        }
+      ],
+      "summary_counts": {
+        "fail": 40,
+        "missing": 12,
+        "not_applicable": 0,
+        "pass": 1035
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T141521Z-82917x493000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-054",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=42; missing_count=9.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T141521Z-82917x493000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 1523486,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T141521Z-82917x493000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T141521Z-82917x493000",
+          "sha256": "a7459b49b205322719243bc1abab6b18cabacf151a23811e8d59d8dedf2a3eae"
+        }
+      ],
+      "summary_counts": {
+        "fail": 42,
+        "missing": 9,
+        "not_applicable": 0,
+        "pass": 1051
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T165849Z-78643x235000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-055",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w4",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='fail'; fail_count=0; missing_count=12.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w4-20261205T165849Z-78643x235000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 1506087,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w4/evidence/w4-20261205T165849Z-78643x235000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T165849Z-78643x235000",
+          "sha256": "76067dfc667294961406c7a970fd0cc511dabc59dcda943f2c6ecfb439b64e6d"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 12,
+        "not_applicable": 0,
+        "pass": 1060
+      },
+      "summary_result": "fail"
+    },
+    {
+      "artifact_path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_limitation",
+      "id": "FR-056",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "missing_probe",
+      "lane_or_gate": "w4",
+      "notes": "Final W4 green is repaired direct evidence, but literal holder×seal overlap W4-MISS-17/18 was never directly closed and remains open beneath adjudicated drain-chain substitution. Lane A status hint=final_authoritative; summary_result='pass'; fail_count=0; missing_count=9.",
+      "observed_status": "missing",
+      "repair_or_final_evidence_refs": [],
+      "run_coverage_status_hint": "final_authoritative",
+      "run_id": "w4-20261205T203321Z-59514x324000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 1534511,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 9,
+        "not_applicable": 0,
+        "pass": 1093
+      },
+      "summary_result": "pass"
+    },
+    {
+      "artifact_path": "v26/w5/evidence/w5-20261206T055651Z-62778x419000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-057",
+      "impact_on_P1_P5": [
+        "P3",
+        "P5"
+      ],
+      "kind": "missing_probe",
+      "lane_or_gate": "w5",
+      "notes": "Final W5 uses fake external settlement/scratch PostgreSQL and has no independent implementation-review artifact; production provider/network/compensation semantics remain outside scope. Lane A status hint=final_authoritative; summary_result='pass'; fail_count=0; missing_count=0.",
+      "observed_status": "missing",
+      "repair_or_final_evidence_refs": [],
+      "run_coverage_status_hint": "final_authoritative",
+      "run_id": "w5-20261206T055651Z-62778x419000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 258109,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w5/evidence/w5-20261206T055651Z-62778x419000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w5-20261206T055651Z-62778x419000",
+          "sha256": "9d9d52d5b9313ae8d566e16851f1052be7c7265bd38a0603e0c9a926326893d6"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 0,
+        "not_applicable": 1,
+        "pass": 33
+      },
+      "summary_result": "pass"
+    },
+    {
+      "artifact_path": "v26/w6/evidence/w6-20261206T100756Z-73726x988023000/coordinator-phase0-validation.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-058",
+      "impact_on_P1_P5": [
+        "P4"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w6",
+      "notes": "Local coordinator validation/spot-check artifact is explicitly not a gate, not a lane narrow test, and not authoritative evidence; represented so Lane A's discovered run directory is not silently dropped. Lane A status hint=additional_local_evidence_unclassified; summary_result=None; fail_count=0; missing_count=0.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 10407,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w6/evidence/w6-20261206T183938Z-20241x904000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w6-20261206T183938Z-20241x904000",
+          "sha256": "c17b1ab2da5f88090cffdf3b06f1ac8c2c6cc6e54e7384503a24b21cba1d523d"
+        }
+      ],
+      "run_coverage_status_hint": "additional_local_evidence_unclassified",
+      "run_id": "w6-20261206T100756Z-73726x988023000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 3199,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w6/evidence/w6-20261206T100756Z-73726x988023000/coordinator-phase0-validation.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_artifact_source",
+          "run_id": "w6-20261206T100756Z-73726x988023000",
+          "sha256": "91c9fd70664cb9a395bb13549fea060b41e6814cac77a365fbdaa1e88985a00f"
+        }
+      ],
+      "summary_counts": {},
+      "summary_result": null
+    },
+    {
+      "artifact_path": "v26/w6/evidence/w6-20261206T103807Z-1432x063401000/coordinator-lane-a-verification.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-059",
+      "impact_on_P1_P5": [
+        "P4"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w6",
+      "notes": "Local coordinator validation/spot-check artifact is explicitly not a gate, not a lane narrow test, and not authoritative evidence; represented so Lane A's discovered run directory is not silently dropped. Lane A status hint=additional_local_evidence_unclassified; summary_result=None; fail_count=0; missing_count=0.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 10407,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w6/evidence/w6-20261206T183938Z-20241x904000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w6-20261206T183938Z-20241x904000",
+          "sha256": "c17b1ab2da5f88090cffdf3b06f1ac8c2c6cc6e54e7384503a24b21cba1d523d"
+        }
+      ],
+      "run_coverage_status_hint": "additional_local_evidence_unclassified",
+      "run_id": "w6-20261206T103807Z-1432x063401000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 2296,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w6/evidence/w6-20261206T103807Z-1432x063401000/coordinator-lane-a-verification.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_artifact_source",
+          "run_id": "w6-20261206T103807Z-1432x063401000",
+          "sha256": "5c56d33d6f291aa11277305a645a122a5c7ece1dfe935c8a85029d15b0cd962f"
+        }
+      ],
+      "summary_counts": {},
+      "summary_result": null
+    },
+    {
+      "artifact_path": "v26/w6/evidence/w6-20261206T152452Z-6251x342000/W6-ABI-V01-GH.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-060",
+      "impact_on_P1_P5": [
+        "P4"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w6",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=incomplete_superseded; summary_result=None; fail_count=0; missing_count=0.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 10407,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w6/evidence/w6-20261206T183938Z-20241x904000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w6-20261206T183938Z-20241x904000",
+          "sha256": "c17b1ab2da5f88090cffdf3b06f1ac8c2c6cc6e54e7384503a24b21cba1d523d"
+        }
+      ],
+      "run_coverage_status_hint": "incomplete_superseded",
+      "run_id": "w6-20261206T152452Z-6251x342000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 4721,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w6/evidence/w6-20261206T152452Z-6251x342000/W6-ABI-V01-GH.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_artifact_source",
+          "run_id": "w6-20261206T152452Z-6251x342000",
+          "sha256": "c5f93e89633556e7c19fe1d707d03709777d081efb3feab71ffd5e7a196f2098"
+        }
+      ],
+      "summary_counts": {},
+      "summary_result": null
+    },
+    {
+      "artifact_path": "v26/w6/evidence/w6-20261206T183938Z-20241x904000/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_limitation",
+      "id": "FR-061",
+      "impact_on_P1_P5": [
+        "P4"
+      ],
+      "kind": "missing_probe",
+      "lane_or_gate": "w6",
+      "notes": "Final W6 supports two language surfaces but W6-MISS-09 independent compiler/toolchain ecosystem diversity remains open. Lane A status hint=final_authoritative; summary_result='pass_green_spike_only'; fail_count=0; missing_count=0.",
+      "observed_status": "missing",
+      "repair_or_final_evidence_refs": [],
+      "run_coverage_status_hint": "final_authoritative",
+      "run_id": "w6-20261206T183938Z-20241x904000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 10407,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "path": "v26/w6/evidence/w6-20261206T183938Z-20241x904000/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w6-20261206T183938Z-20241x904000",
+          "sha256": "c17b1ab2da5f88090cffdf3b06f1ac8c2c6cc6e54e7384503a24b21cba1d523d"
+        }
+      ],
+      "summary_counts": {
+        "fail": 0,
+        "missing": 0,
+        "not-applicable": 3,
+        "pass": 58
+      },
+      "summary_result": "pass_green_spike_only"
+    },
+    {
+      "artifact_path": "v26/integration/evidence/integration-20261207T124521Z-12980x423223/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-062",
+      "impact_on_P1_P5": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "integration",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=incomplete_superseded; summary_result='INCOMPLETE'; fail_count=32; missing_count=0.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6941,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/integration/evidence/integration-20261207T152704Z-34454x617822/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "integration-20261207T152704Z-34454x617822",
+          "sha256": "5607e0a401376473b475251bd0961a32a623fbedcdfb33a77e2814d8e28f278d"
+        }
+      ],
+      "run_coverage_status_hint": "incomplete_superseded",
+      "run_id": "integration-20261207T124521Z-12980x423223",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6926,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/integration/evidence/integration-20261207T124521Z-12980x423223/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "integration-20261207T124521Z-12980x423223",
+          "sha256": "4a3af73a88ae0e77426a1ecb08cdd0440a9321b3e4393d9592d91bce38687662"
+        }
+      ],
+      "summary_counts": {
+        "by_scope": {
+          "cargo_unit_control": 6,
+          "cli_control": 8,
+          "derived_audit": 2,
+          "primary_batch": 112,
+          "source_control": 1,
+          "unit_control": 1,
+          "writer_control": 15
+        },
+        "expanded_total": 145,
+        "failed": 32,
+        "missing": 0,
+        "not_applicable": 1,
+        "outside_primary_batch": 33,
+        "passed": 112,
+        "primary_batch": 112
+      },
+      "summary_result": "INCOMPLETE"
+    },
+    {
+      "artifact_path": "v26/integration/evidence/integration-20261207T134656Z-99523x792372/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-063",
+      "impact_on_P1_P5": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "kind": "fail_review",
+      "lane_or_gate": "integration",
+      "notes": "Superseded run remains visible as fail-reviewed counterevidence even where superficial raw result fields looked green; final reviewed remediation does not rewrite this history. Lane A status hint=fail_reviewed_superseded; summary_result='PASS'; fail_count=0; missing_count=0.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6941,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/integration/evidence/integration-20261207T152704Z-34454x617822/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "integration-20261207T152704Z-34454x617822",
+          "sha256": "5607e0a401376473b475251bd0961a32a623fbedcdfb33a77e2814d8e28f278d"
+        }
+      ],
+      "run_coverage_status_hint": "fail_reviewed_superseded",
+      "run_id": "integration-20261207T134656Z-99523x792372",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6941,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/integration/evidence/integration-20261207T134656Z-99523x792372/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "integration-20261207T134656Z-99523x792372",
+          "sha256": "a609de9a1be2751184af8af956ac44c6affe62cfa165ffe2753a171c175bd018"
+        }
+      ],
+      "summary_counts": {
+        "by_scope": {
+          "cargo_unit_control": 3,
+          "cli_control": 8,
+          "derived_audit": 2,
+          "primary_batch": 112,
+          "source_control": 1,
+          "unit_control": 1,
+          "writer_control": 15
+        },
+        "expanded_total": 142,
+        "failed": 0,
+        "missing": 0,
+        "not_applicable": 1,
+        "outside_primary_batch": 30,
+        "passed": 141,
+        "primary_batch": 112
+      },
+      "summary_result": "PASS"
+    },
+    {
+      "artifact_path": "v26/integration/evidence/integration-20261207T152704Z-34454x617822/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-064",
+      "impact_on_P1_P5": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "kind": "missing_probe",
+      "lane_or_gate": "integration",
+      "notes": "Final integration is a reviewed offline adapter observation spike only; it cannot prove PostgreSQL executor/catalog/trust-chain integration or close its carried gaps. Lane A status hint=final_authoritative; summary_result='PASS'; fail_count=0; missing_count=0.",
+      "observed_status": "missing",
+      "repair_or_final_evidence_refs": [],
+      "run_coverage_status_hint": "final_authoritative",
+      "run_id": "integration-20261207T152704Z-34454x617822",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6941,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/integration/evidence/integration-20261207T152704Z-34454x617822/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "integration-20261207T152704Z-34454x617822",
+          "sha256": "5607e0a401376473b475251bd0961a32a623fbedcdfb33a77e2814d8e28f278d"
+        }
+      ],
+      "summary_counts": {
+        "by_scope": {
+          "cargo_unit_control": 3,
+          "cli_control": 8,
+          "derived_audit": 2,
+          "primary_batch": 112,
+          "source_control": 1,
+          "unit_control": 1,
+          "writer_control": 15
+        },
+        "expanded_total": 142,
+        "failed": 0,
+        "missing": 0,
+        "not_applicable": 1,
+        "outside_primary_batch": 30,
+        "passed": 141,
+        "primary_batch": 112
+      },
+      "summary_result": "PASS"
+    },
+    {
+      "artifact_path": "v26/w7/evidence/w7-20261207T184459Z-63364x27fa79/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-065",
+      "impact_on_P1_P5": [
+        "P1",
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w7",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='PASS'; fail_count=0; missing_count=0.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6604,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w7-20261207T190913Z-92515x722662",
+          "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w7-20261207T184459Z-63364x27fa79",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 4625,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w7/evidence/w7-20261207T184459Z-63364x27fa79/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w7-20261207T184459Z-63364x27fa79",
+          "sha256": "b8b7c3acb9ff707f30a51f3f0fc373ce61974829c5ba677ef65f09c7266d37b3"
+        }
+      ],
+      "summary_counts": {
+        "expanded_total": 44,
+        "pass": 44
+      },
+      "summary_result": "PASS"
+    },
+    {
+      "artifact_path": "v26/w7/evidence/w7-20261207T190326Z-86580xf44c17/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-066",
+      "impact_on_P1_P5": [
+        "P1",
+        "P2"
+      ],
+      "kind": "red_run",
+      "lane_or_gate": "w7",
+      "notes": "Superseded red/incomplete run history preserved as counterevidence. Closure here means superseded by later final evidence only; it is not a positive inference about broader production scope. Lane A status hint=red_or_incomplete_superseded; summary_result='PASS'; fail_count=0; missing_count=0.",
+      "observed_status": "incomplete",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 6604,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w7-20261207T190913Z-92515x722662",
+          "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+        }
+      ],
+      "run_coverage_status_hint": "red_or_incomplete_superseded",
+      "run_id": "w7-20261207T190326Z-86580xf44c17",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6333,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w7/evidence/w7-20261207T190326Z-86580xf44c17/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w7-20261207T190326Z-86580xf44c17",
+          "sha256": "be9f7d14a4551132633800723df8a7f6b2032b2f86f28c77a4e372ff64a4f5ad"
+        }
+      ],
+      "summary_counts": {
+        "expanded_total": 44,
+        "pass": 44
+      },
+      "summary_result": "PASS"
+    },
+    {
+      "artifact_path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-067",
+      "impact_on_P1_P5": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "kind": "missing_probe",
+      "lane_or_gate": "w7",
+      "notes": "Final W7 is reviewed host-mediated composition only; real host imports, capabilities, callbacks, reentry, nonzero nesting, and host SQL budgets remain outside scope. Lane A status hint=final_authoritative; summary_result='PASS'; fail_count=0; missing_count=0.",
+      "observed_status": "missing",
+      "repair_or_final_evidence_refs": [],
+      "run_coverage_status_hint": "final_authoritative",
+      "run_id": "w7-20261207T190913Z-92515x722662",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 6604,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w7-20261207T190913Z-92515x722662",
+          "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+        }
+      ],
+      "summary_counts": {
+        "expanded_total": 44,
+        "pass": 44
+      },
+      "summary_result": "PASS"
+    },
+    {
+      "artifact_path": "v26/w8/evidence/w8-20261208T043927Z-4553xb68411/matrix-summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "closed_by_repair",
+      "id": "FR-068",
+      "impact_on_P1_P5": [
+        "P5"
+      ],
+      "kind": "fail_review",
+      "lane_or_gate": "w8",
+      "notes": "Superseded run remains visible as fail-reviewed counterevidence even where superficial raw result fields looked green; final reviewed remediation does not rewrite this history. Lane A status hint=fail_reviewed_superseded; summary_result={'gate_green': True}; fail_count=0; missing_count=0.",
+      "observed_status": "fail",
+      "repair_or_final_evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 2232756,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/matrix-summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_evidence_reference",
+          "run_id": "w8-20261208T052014Z-1478xfa7357",
+          "sha256": "e9afb8e9b0889f299e37f7cd8d6d312c92570933091815c4e7076aeccbc29f25"
+        }
+      ],
+      "run_coverage_status_hint": "fail_reviewed_superseded",
+      "run_id": "w8-20261208T043927Z-4553xb68411",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 2231600,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "v26/w8/evidence/w8-20261208T043927Z-4553xb68411/matrix-summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w8-20261208T043927Z-4553xb68411",
+          "sha256": "5778f041d0c15f4d1357dcbbb1b8a9d2ec2985a35c83707b70e5a8a50d7a9fc2"
+        }
+      ],
+      "summary_counts": {
+        "case_count_expected": 32,
+        "case_count_observed": 32,
+        "miss_counters": {
+          "export_incomplete": 0,
+          "field_incomplete": 0,
+          "kill_unverified": 0,
+          "window_miss": 0
+        },
+        "missing_cases": 0
+      },
+      "summary_result": {
+        "gate_green": true
+      }
+    },
+    {
+      "artifact_path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/matrix-summary.json",
+      "case_or_matrix_cell": null,
+      "disposition": "open_limitation",
+      "id": "FR-069",
+      "impact_on_P1_P5": [
+        "P5"
+      ],
+      "kind": "missing_probe",
+      "lane_or_gate": "w8",
+      "notes": "Final W8 observed only rolled-back/zero-row COMMIT-in-flight behavior; committed in-flight branch was not hit/controlled and no in-backend wasm executor exists. Lane A status hint=final_authoritative; summary_result={'gate_green': True}; fail_count=0; missing_count=0.",
+      "observed_status": "missing",
+      "repair_or_final_evidence_refs": [],
+      "run_coverage_status_hint": "final_authoritative",
+      "run_id": "w8-20261208T052014Z-1478xfa7357",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 2232756,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/matrix-summary.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "run_summary_source",
+          "run_id": "w8-20261208T052014Z-1478xfa7357",
+          "sha256": "e9afb8e9b0889f299e37f7cd8d6d312c92570933091815c4e7076aeccbc29f25"
+        }
+      ],
+      "summary_counts": {
+        "case_count_expected": 32,
+        "case_count_observed": 32,
+        "miss_counters": {
+          "export_incomplete": 0,
+          "field_incomplete": 0,
+          "kill_unverified": 0,
+          "window_miss": 0
+        },
+        "missing_cases": 0
+      },
+      "summary_result": {
+        "gate_green": true
+      }
+    },
+    {
+      "artifact_path": "v26/w2/handoff",
+      "case_or_matrix_cell": null,
+      "disposition": "open_limitation",
+      "id": "FR-070",
+      "impact_on_P1_P5": [
+        "P1"
+      ],
+      "kind": "missing_probe",
+      "lane_or_gate": "w2",
+      "notes": "Lane A inventory records v26/w2/handoff as a missing protected lane-handoff root; W2/W3 process-history documentation remains incomplete even where local evidence directories exist.",
+      "observed_status": "missing",
+      "repair_or_final_evidence_refs": [],
+      "run_id": null,
+      "source_refs": [
+        {
+          "availability": "missing",
+          "bytes": null,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w2/handoff",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "missing_lane_handoff_root",
+          "sha256": null
+        }
+      ]
+    },
+    {
+      "artifact_path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-071",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w3",
+      "notes": "Unrepaired W3 comparator defect R01: any !result.ok counted as admission fail-closed. Final green is contested and cannot be laundered into a clean pass.",
+      "observed_status": "contested",
+      "repair_or_final_evidence_refs": [],
+      "run_id": "w3-20261205T065150Z-96589x299000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 19627,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "unrepaired_comparator_defects",
+          "sha256": "af789e80728d159bb69322f1618a9b3d941f4bad245357d8d98da19a67a61b7b"
+        }
+      ]
+    },
+    {
+      "artifact_path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-072",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w3",
+      "notes": "Unrepaired W3 comparator defect R02: install cache verifies only source_digest, not artifact sha256/bytes. Final green is contested and cannot be laundered into a clean pass.",
+      "observed_status": "contested",
+      "repair_or_final_evidence_refs": [],
+      "run_id": "w3-20261205T065150Z-96589x299000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 19627,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "unrepaired_comparator_defects",
+          "sha256": "af789e80728d159bb69322f1618a9b3d941f4bad245357d8d98da19a67a61b7b"
+        }
+      ]
+    },
+    {
+      "artifact_path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-073",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w3",
+      "notes": "Unrepaired W3 comparator defect R03: scratch PostgreSQL stop/close failures do not make gate red. Final green is contested and cannot be laundered into a clean pass.",
+      "observed_status": "contested",
+      "repair_or_final_evidence_refs": [],
+      "run_id": "w3-20261205T065150Z-96589x299000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 19627,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "unrepaired_comparator_defects",
+          "sha256": "af789e80728d159bb69322f1618a9b3d941f4bad245357d8d98da19a67a61b7b"
+        }
+      ]
+    },
+    {
+      "artifact_path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-074",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w3",
+      "notes": "Unrepaired W3 comparator defect R04: invalid-timing documents skipped and attempt ceiling off by one. Final green is contested and cannot be laundered into a clean pass.",
+      "observed_status": "contested",
+      "repair_or_final_evidence_refs": [],
+      "run_id": "w3-20261205T065150Z-96589x299000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 19627,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "unrepaired_comparator_defects",
+          "sha256": "af789e80728d159bb69322f1618a9b3d941f4bad245357d8d98da19a67a61b7b"
+        }
+      ]
+    },
+    {
+      "artifact_path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-075",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "known_defect",
+      "lane_or_gate": "w3",
+      "notes": "Unrepaired W3 comparator defect R05: SQL surface does not validate/qualify schema. Final green is contested and cannot be laundered into a clean pass.",
+      "observed_status": "contested",
+      "repair_or_final_evidence_refs": [],
+      "run_id": "w3-20261205T065150Z-96589x299000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 19627,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "unrepaired_comparator_defects",
+          "sha256": "af789e80728d159bb69322f1618a9b3d941f4bad245357d8d98da19a67a61b7b"
+        }
+      ]
+    },
+    {
+      "artifact_path": "docs/reviews/v26-w3-conformance-matrix-2026-12-05.md",
+      "case_or_matrix_cell": null,
+      "disposition": "open_contradiction",
+      "id": "FR-076",
+      "impact_on_P1_P5": [
+        "P2"
+      ],
+      "kind": "unresolved_contradiction",
+      "lane_or_gate": "w3",
+      "notes": "README/matrix/ledger cite final run 065150 while w3-to-w7 handoff points at 065602; provenance mismatch remains unresolved.",
+      "observed_status": "contested",
+      "repair_or_final_evidence_refs": [],
+      "run_id": "w3-20261205T065602Z-7313x989000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 5255,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w3-conformance-matrix-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "final_run_citation",
+          "sha256": "d164d704ccfd47788a67c7208675cb3bc33b0fe7cbed3f090bbcc32e85ec8d58"
+        },
+        {
+          "availability": "present",
+          "bytes": 3490,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/handoff/w3-to-w7.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "handoff_run_citation",
+          "sha256": "7db7e3f37f74904cc3b3171c4da5e9ad54e2e5266e940ebb3c4167f9290a7925"
+        }
+      ]
+    },
+    {
+      "artifact_path": "docs/reviews/v26-w4-deviation-ledger-2026-12-05.md",
+      "case_or_matrix_cell": "W4-MISS-17/18",
+      "disposition": "open_limitation",
+      "id": "FR-077",
+      "impact_on_P1_P5": [
+        "P3"
+      ],
+      "kind": "missing_probe",
+      "lane_or_gate": "w4",
+      "notes": "Literal successful holder×seal overlap W4-MISS-17/18 remains open; adjudicated drain-chain substitution is not direct closure.",
+      "observed_status": "missing",
+      "repair_or_final_evidence_refs": [],
+      "run_id": "w4-20261205T203321Z-59514x324000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 20024,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w4-deviation-ledger-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "literal_overlap_gap",
+          "sha256": "581832825b72f6d1dc02749a6240f77c43220c02a1b8670259600290ed97c260"
+        }
+      ]
+    },
+    {
+      "artifact_path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+      "case_or_matrix_cell": "W6-MISS-09",
+      "disposition": "open_limitation",
+      "id": "FR-078",
+      "impact_on_P1_P5": [
+        "P4"
+      ],
+      "kind": "missing_probe",
+      "lane_or_gate": "w6",
+      "notes": "Independent compiler/toolchain ecosystem evidence is absent; C17/C++20 share LLVM/Clang family.",
+      "observed_status": "missing",
+      "repair_or_final_evidence_refs": [],
+      "run_id": "w6-20261206T183938Z-20241x904000",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "toolchain_gap",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ]
+    },
+    {
+      "artifact_path": "docs/reviews/v26-integration-deviation-ledger-2026-12-07.md",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-079",
+      "impact_on_P1_P5": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "kind": "missing_probe",
+      "lane_or_gate": "integration",
+      "notes": "Offline integration cannot prove PostgreSQL executor/catalog/trust-chain integration; it corroborates adapter shape only.",
+      "observed_status": "missing",
+      "repair_or_final_evidence_refs": [],
+      "run_id": "integration-20261207T152704Z-34454x617822",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 5519,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-integration-deviation-ledger-2026-12-07.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "offline_boundary",
+          "sha256": "2fdbff5cfea064f4d47eabe30d8c22e76068313ce6a8a26b9e911b00da234138"
+        }
+      ]
+    },
+    {
+      "artifact_path": "v26/w7/README.md",
+      "case_or_matrix_cell": null,
+      "disposition": "accepted_scope_limit",
+      "id": "FR-080",
+      "impact_on_P1_P5": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "kind": "missing_probe",
+      "lane_or_gate": "w7",
+      "notes": "W7 composition is host-mediated only; it is not evidence for real host imports, capabilities, callbacks, or reentry.",
+      "observed_status": "missing",
+      "repair_or_final_evidence_refs": [],
+      "run_id": "w7-20261207T190913Z-92515x722662",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 4814,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w7/README.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "host_mediated_boundary",
+          "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+        }
+      ]
+    },
+    {
+      "artifact_path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-02.json",
+      "case_or_matrix_cell": "W8W-02",
+      "disposition": "open_limitation",
+      "id": "FR-081",
+      "impact_on_P1_P5": [
+        "P5"
+      ],
+      "kind": "missing_probe",
+      "lane_or_gate": "w8",
+      "notes": "Final W8 COMMIT-in-flight probe observed only rolled-back/zero-row branch followed by explicit retry; committed branch was not hit/controlled.",
+      "observed_status": "missing",
+      "repair_or_final_evidence_refs": [],
+      "run_id": "w8-20261208T052014Z-1478xfa7357",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 58763,
+          "case_id": "W8W-02",
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-02.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "commit_branch_missing_probe",
+          "run_id": "w8-20261208T052014Z-1478xfa7357",
+          "sha256": "94218126da2ed8ecbb692fa7de69887f79c167a09792afc5823fcc14d9714a62"
+        },
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "gap_ledger",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        }
+      ]
+    }
+  ],
+  "generated_utc": "2026-12-08T08:06:32Z",
+  "lane": "v26-w9-lane-b",
+  "register_semantics": "All 69 Lane A run directories are represented. Entries for green/non-authoritative runs are evidentiary limitations/coverage markers, not allegations of runtime failure. Red/fail-reviewed history remains visible even when raw result fields looked green.",
+  "schema_version": "v26-w9-lane-b-failure-register-v1"
+}

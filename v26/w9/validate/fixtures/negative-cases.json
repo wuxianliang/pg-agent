@@ -1,0 +1,100 @@
+{
+  "schema_version": "v26-w9-lane-e-negative-fixture-manifest-v1",
+  "fixtures": [
+    {
+      "id": "NEG-MALFORMED-VERDICT",
+      "operation": "malformed_verdict",
+      "expect_error_fragment": "verdict: unreadable or malformed JSON"
+    },
+    {
+      "id": "NEG-MISSING-LANE-D-INPUT",
+      "operation": "missing_lane_d_input",
+      "expect_error_fragment": "Lane D verdict input missing; prerequisite coverage cannot be proven"
+    },
+    {
+      "id": "NEG-MISSING-DECISIONS",
+      "operation": "missing_decisions",
+      "expect_error_fragment": "decisions.json missing/malformed"
+    },
+    {
+      "id": "NEG-MISSING-NEXT-STEPS",
+      "operation": "missing_next_steps",
+      "expect_error_fragment": "next-steps.json missing/malformed"
+    },
+    {
+      "id": "NEG-UNSUPPORTED-RECOMMENDATION",
+      "operation": "unsupported_recommendation",
+      "expect_error_fragment": "source_refs missing/empty"
+    },
+    {
+      "id": "NEG-AUTHORIZATION-BEARING-RECOMMENDATION",
+      "operation": "authorization_bearing_recommendation",
+      "expect_error_fragment": "implementation/authorization bearing"
+    },
+    {
+      "id": "NEG-MISSING-B1-HUMAN-SECTIONS",
+      "operation": "missing_b1_sections",
+      "expect_error_fragment": "missing exact ## W9 Decision Log section"
+    },
+    {
+      "id": "NEG-LINK-ONLY-B1-SECTION",
+      "operation": "link_only_b1_sections",
+      "expect_error_fragment": "machine/human parity missing"
+    },
+    {
+      "id": "NEG-DRY-RUN-PATH-ESCAPE",
+      "operation": "dry_run_path_escape",
+      "expect_error_fragment": "dry-run diagnostic path escape"
+    },
+    {
+      "id": "NEG-DRY-AUTHORITATIVE-REFERENCE",
+      "operation": "dry_authoritative_reference",
+      "expect_error_fragment": "authoritative artifact references dry-run diagnostic subtree"
+    },
+    {
+      "id": "NEG-CARRIED-GAP-CLOSED",
+      "operation": "carried_gap_closed",
+      "expect_error_fragment": "prohibited closed status"
+    },
+    {
+      "id": "NEG-W8-COMMIT-INFERRED-TRUE",
+      "operation": "w8_true_inferred",
+      "expect_error_fragment": "lacks exact executed case-level evidence"
+    },
+    {
+      "id": "NEG-PROTECTED-UPSTREAM-HASH-MUTATION",
+      "operation": "protected_upstream_hash_mutation",
+      "expect_error_fragment": "protected input current bytes differ from final pin"
+    },
+    {
+      "id": "NEG-PROTECTED-DIRECTORY-TO-FILE",
+      "operation": "protected_directory_to_file",
+      "expect_error_fragment": "non_file entry is not an existing directory"
+    },
+    {
+      "id": "NEG-PROTECTED-MISSING-DIRECTORY-PRESENT",
+      "operation": "protected_missing_directory_present",
+      "expect_error_fragment": "missing entry path exists"
+    },
+    {
+      "id": "NEG-GENERATED-CATALOG-HASH-MUTATION",
+      "operation": "generated_catalog_hash_mutation",
+      "expect_error_fragment": "file hash/bytes do not match pin"
+    },
+    {
+      "id": "NEG-NON-FILE-PIN-FABRICATED-HASH",
+      "operation": "non_file_pin_fabricated_hash",
+      "expect_error_fragment": "non_file entry must have null hash/bytes"
+    },
+    {
+      "id": "NEG-PRODUCTION-READINESS-CLAIM",
+      "operation": "production_readiness_claim",
+      "expect_error_fragment": "forbidden affirmative production/approval/release claim"
+    },
+    {
+      "id": "NEG-MISSING-FORMAL-PREREQUISITE-COVERAGE",
+      "operation": "missing_formal_prerequisite_coverage",
+      "expect_error_fragment": "uncovered prerequisite"
+    }
+  ]
+}

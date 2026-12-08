@@ -1,0 +1,613 @@
+{
+  "authorization_boundary": "offline_document_evidence_adjudication_only_not_production",
+  "gaps": [
+    {
+      "affected_propositions": [
+        "P4"
+      ],
+      "canonical_quote": "| `W6-MISS-02` | clang `producers` custom section 是否区分 C17/C++20（只作 corroborating signal） | EMITTED_OPEN: present in summary and handoff; remains an open bounded gap, not a pass |",
+      "carried_from": "W6",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W6-MISS-02",
+      "meaning": "clang producers metadata does not distinguish C17/C++20 and is only a corroborating signal",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "canonical_quote": "| `W6-MISS-03` | PostgreSQL catalog/executor integration | EMITTED_OPEN: present in summary and handoff; remains an open bounded gap, not a pass |",
+      "carried_from": "W6",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W6-MISS-03",
+      "meaning": "PostgreSQL catalog/executor integration absent",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P1"
+      ],
+      "canonical_quote": "| `W6-MISS-04` | host imports / handwritten glue with host imports | EMITTED_OPEN: present in summary and handoff; remains an open bounded gap, not a pass |",
+      "carried_from": "W6",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W6-MISS-04",
+      "meaning": "host imports / handwritten host-import glue absent",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P4"
+      ],
+      "canonical_quote": "| `W6-MISS-05` | other frontends / independent compiler ecosystems | EMITTED_OPEN: present in summary and handoff; remains an open bounded gap, not a pass |",
+      "carried_from": "W6",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W6-MISS-05",
+      "meaning": "other frontends and independent compiler ecosystems absent",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P2",
+        "P4"
+      ],
+      "canonical_quote": "| `W6-MISS-06` | performance/latency | EMITTED_OPEN: present in summary and handoff; remains an open bounded gap, not a pass |",
+      "carried_from": "W6",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W6-MISS-06",
+      "meaning": "performance/latency evidence absent",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P4"
+      ],
+      "canonical_quote": "| `W6-MISS-07` | C++ runtime features（exceptions/RTTI/libc++/threads/static constructors） | EMITTED_OPEN: present in summary and handoff; remains an open bounded gap, not a pass |",
+      "carried_from": "W6",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W6-MISS-07",
+      "meaning": "full C++ runtime features absent",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P4"
+      ],
+      "canonical_quote": "| `W6-MISS-08` | production canonical engine fingerprint inputs | EMITTED_OPEN: present in summary and handoff; remains an open bounded gap, not a pass |",
+      "carried_from": "W6",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W6-MISS-08",
+      "meaning": "production canonical engine fingerprint inputs absent",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P4"
+      ],
+      "canonical_quote": "| `W6-MISS-09` | P4 toolchain independence（C/C++ 同属 LLVM/Clang family） | EMITTED_OPEN: present in summary and handoff; remains an open bounded gap, not a pass |",
+      "carried_from": "W6",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W6-MISS-09",
+      "meaning": "P4 toolchain independence absent because C/C++ share LLVM/Clang family",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2"
+      ],
+      "canonical_quote": "| `V26-INT-MISS-01` | OPEN | WebAssembly-global and table-content semantic non-inheritance probes are absent; linear-memory evidence does not close them. |",
+      "carried_from": "offline integration",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "V26-INT-MISS-01",
+      "meaning": "global/table-content semantic non-inheritance probes absent",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 5519,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-integration-deviation-ledger-2026-12-07.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "2fdbff5cfea064f4d47eabe30d8c22e76068313ce6a8a26b9e911b00da234138"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2"
+      ],
+      "canonical_quote": "| `V26-INT-MISS-02` | OPEN | Independent instance-deallocation/RSS evidence is absent. |",
+      "carried_from": "offline integration",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "V26-INT-MISS-02",
+      "meaning": "independent instance-deallocation/RSS evidence absent",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 5519,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-integration-deviation-ledger-2026-12-07.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "2fdbff5cfea064f4d47eabe30d8c22e76068313ce6a8a26b9e911b00da234138"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2"
+      ],
+      "canonical_quote": "| `V26-INT-MISS-03` | OPEN | Diagnostic-envelope serialization accounting remains incomplete; the local exemption is recorded rather than hidden. |",
+      "carried_from": "offline integration",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "V26-INT-MISS-03",
+      "meaning": "diagnostic-envelope serialization accounting incomplete",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 5519,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-integration-deviation-ledger-2026-12-07.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "2fdbff5cfea064f4d47eabe30d8c22e76068313ce6a8a26b9e911b00da234138"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2"
+      ],
+      "canonical_quote": "| `V26-INT-MISS-04` | OPEN | Crash-time complete-summary/transactional multi-file evidence hardening is not claimed; partial/crashed runs are INCOMPLETE/non-PASS. |",
+      "carried_from": "offline integration",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "V26-INT-MISS-04",
+      "meaning": "crash-time complete-summary/transactional multi-file evidence hardening not closed",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 5519,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-integration-deviation-ledger-2026-12-07.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "2fdbff5cfea064f4d47eabe30d8c22e76068313ce6a8a26b9e911b00da234138"
+        }
+      ],
+      "status": "partially_advanced_not_closed"
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2"
+      ],
+      "canonical_quote": "| `V26-INT-MISS-05` | OPEN DEVIATION | Owner-authorized wasmtime 44.0.0 post-trap re-entry semantics: KR03 proves re-entry refusal, impossible raw reuse controls KR04-KR06 are removed, and adapter-level branch evidence is carried by P14/P15. |",
+      "carried_from": "offline integration",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "V26-INT-MISS-05",
+      "meaning": "wasmtime post-trap re-entry semantic deviation remains open",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 5519,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-integration-deviation-ledger-2026-12-07.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "2fdbff5cfea064f4d47eabe30d8c22e76068313ce6a8a26b9e911b00da234138"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P5"
+      ],
+      "canonical_quote": "| `W8-MISS-01` | OPEN | no in-backend wasm executor exists; W8 proves PostgreSQL transaction-boundary crash recovery only |",
+      "carried_from": "W8",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W8-MISS-01",
+      "meaning": "no in-backend wasm executor; transaction-boundary recovery only",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P5"
+      ],
+      "canonical_quote": "| `W8-MISS-02` | OPEN | COMMIT-in-flight committed-vs-rolled-back branch is not controllable; this run observed rolled-back/zero-row branch followed by explicit retry |",
+      "carried_from": "W8",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W8-MISS-02",
+      "inspection_result": {
+        "branch_observed": "rolled_back_zero_row_followed_by_explicit_retry",
+        "certainty": "source-reviewed_fact_for_lane_b; Lane D/E must preserve as missing probe rather than inferring branch coverage",
+        "commit_in_flight_committed_branch_hit": false,
+        "evidence_refs": [
+          {
+            "availability": "present",
+            "bytes": 58763,
+            "case_id": "W8W-02",
+            "evidence_class": "E_counterevidence",
+            "lane_a_evidence_class_hint": "A_direct_reviewed",
+            "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-02.json",
+            "protected_input": true,
+            "ref_type": "artifact",
+            "role": "final_w8w02_case",
+            "run_id": "w8-20261208T052014Z-1478xfa7357",
+            "sha256": "94218126da2ed8ecbb692fa7de69887f79c167a09792afc5823fcc14d9714a62"
+          }
+        ],
+        "final_run_id": "w8-20261208T052014Z-1478xfa7357"
+      },
+      "meaning": "COMMIT-in-flight committed branch not controlled; final run observed rolled-back/zero-row branch only",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        }
+      ],
+      "status": "missing_probe_confirmed"
+    },
+    {
+      "affected_propositions": [
+        "P3",
+        "P5"
+      ],
+      "canonical_quote": "| `W8-MISS-03` | OPEN | inverse/settlement/intent/fake-send semantics are fixture-constructed, not production compensation execution |",
+      "carried_from": "W8",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W8-MISS-03",
+      "meaning": "inverse/settlement/intent/fake-send semantics are fixture-constructed",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P5"
+      ],
+      "canonical_quote": "| `W8-MISS-04` | OPEN | single backend/single postmaster scratch matrix, not concurrent multi-connection crash matrix |",
+      "carried_from": "W8",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W8-MISS-04",
+      "meaning": "single backend/postmaster scratch matrix only",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        }
+      ],
+      "status": "open_carried"
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "canonical_quote": "- `W9-MISS-01`: W9 is document/evidence adjudication only; it does not execute upstream runtime vectors.",
+      "carried_from": "W9 plan",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W9-MISS-01",
+      "meaning": "W9 is document/evidence adjudication only; it does not execute upstream runtime vectors.",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        }
+      ],
+      "status": "open_w9_limitation"
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2"
+      ],
+      "canonical_quote": "- `W9-MISS-02`: some W2/W3 process history is incompletely documented in closeout artifacts even where local evidence directories exist.",
+      "carried_from": "W9 plan",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W9-MISS-02",
+      "lane_a_inventory_fact": "v26/w2/handoff is the one missing protected lane-handoff root in the Lane A baseline inventory",
+      "meaning": "some W2/W3 process history is incompletely documented in closeout artifacts even where local evidence directories exist.",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "missing",
+          "bytes": null,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w2/handoff",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "missing_lane_handoff_root",
+          "sha256": null
+        }
+      ],
+      "status": "open_w9_limitation"
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "canonical_quote": "- `W9-MISS-03`: W2–W6 do not all have separate final implementation-review artifacts comparable to integration/W7/W8; W2 has no separate review artifact, W5 has no independent implementation-review artifact identified, and W6 plan/semantic reviews are not final implementation reviews. Evidentiary weight is therefore uneven even where final gates are green.",
+      "carried_from": "W9 plan",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W9-MISS-03",
+      "meaning": "W2–W6 do not all have separate final implementation-review artifacts comparable to integration/W7/W8; evidentiary weight is uneven.",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        }
+      ],
+      "status": "open_w9_limitation"
+    },
+    {
+      "affected_propositions": [
+        "P2"
+      ],
+      "canonical_quote": "- `W9-MISS-04`: W3 comparator green remains contested; W9 can weigh it but cannot repair it.",
+      "carried_from": "W9 plan",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W9-MISS-04",
+      "meaning": "W3 comparator green remains contested; W9 can weigh it but cannot repair it.",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        }
+      ],
+      "status": "open_w9_limitation"
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "canonical_quote": "- `W9-MISS-05`: verdict confidence is limited by offline/scratch/fake-executor boundaries and cannot be converted into production assurance.",
+      "carried_from": "W9 plan",
+      "closure_rule": "must not be treated as closed or converted into a pass in W9; formal-version/owner action required where noted",
+      "id": "W9-MISS-05",
+      "meaning": "verdict confidence is limited by offline/scratch/fake-executor boundaries and cannot be converted into production assurance.",
+      "non_closed": true,
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        }
+      ],
+      "status": "open_w9_limitation"
+    }
+  ],
+  "generated_utc": "2026-12-08T08:06:32Z",
+  "lane": "v26-w9-lane-b",
+  "non_closure_rule": "Every gap in this registry is non-closed. partial advancement is not closure.",
+  "schema_version": "v26-w9-lane-b-open-gap-registry-v1"
+}

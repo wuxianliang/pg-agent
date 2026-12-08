@@ -1,0 +1,15 @@
+{
+  "addendum_occurrences_after": 1,
+  "after_bytes": 29666,
+  "after_sha256": "a1ca24f51fcd8de582921e4db0974290cabe4b2e628c3769f4b787313f6a4612",
+  "appended_bytes": 21766,
+  "before_bytes": 7900,
+  "before_sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf",
+  "existing_bytes_preserved_byte_identical": true,
+  "idempotence_marker": "## 2026-12-08 W9 finalization addendum",
+  "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+  "operation": "append_only_w9_finalization_addendum",
+  "path": "v26/integration-debt.md",
+  "schema_version": "v26-w9-integration-debt-append-result-v1",
+  "status": "already_present"
+}

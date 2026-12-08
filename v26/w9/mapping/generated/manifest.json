@@ -1,0 +1,39 @@
+{
+  "artifacts": {
+    "contradiction-annotations.json": {
+      "bytes": 16201,
+      "path": "v26/w9/mapping/generated/contradiction-annotations.json",
+      "sha256": "940d3d1f01ebaed4770b548a0958d9e2e1e3e0552099172895a21819dd1eaf55"
+    },
+    "decision-record-support.json": {
+      "bytes": 61114,
+      "path": "v26/w9/mapping/generated/decision-record-support.json",
+      "sha256": "04261e493d8d3229d5569d6c010bb61450df4a230f9caa8c659d90fc1798e52e"
+    },
+    "evidence-map.json": {
+      "bytes": 117272,
+      "path": "v26/w9/mapping/generated/evidence-map.json",
+      "sha256": "fc479344b50b9ab5190e387eaecca387c9cdea1236c86f297976dc551a35fdbb"
+    },
+    "failure-register.json": {
+      "bytes": 152490,
+      "path": "v26/w9/mapping/generated/failure-register.json",
+      "sha256": "358599a74f67166075a9e5de58b099e05b4b46e39e1d069651c42e6357aedc13"
+    },
+    "open-gap-registry.json": {
+      "bytes": 26130,
+      "path": "v26/w9/mapping/generated/open-gap-registry.json",
+      "sha256": "3f77785cbcbb98399309b4f8552dd67deac9d67b2ccc855ffa9484a778c346b6"
+    }
+  },
+  "counts": {
+    "contradiction_annotations": 11,
+    "decision_records_or_scaffolds": 40,
+    "evidence_map_references": 139,
+    "evidence_map_rows": 5,
+    "failure_entries": 81,
+    "gap_entries": 22
+  },
+  "generated_utc": "2026-12-08T08:06:32Z",
+  "schema_version": "v26-w9-lane-b-manifest-v1"
+}

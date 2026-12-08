@@ -1,0 +1,2393 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "created_utc": "2026-12-08T10:15:39Z",
+  "decisions": [
+    {
+      "affected_propositions": [
+        "P1"
+      ],
+      "category": "feasible_spike_only",
+      "debt_refs": [],
+      "decision": "P1 is adjudicated feasible_spike_only: guest runtime isolation/freshness only in zero-import offline spike environments; no production host imports, capabilities, callbacks, reentry, PostgreSQL executor, or production readiness conversion",
+      "gap_refs": [],
+      "id": "W9-DEC-001",
+      "kind": "verdict_adjudication",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Which controlled spike-only verdict category should adjudicate P1?",
+      "rationale": "Lane B supplies the evidence map, counterevidence, gap and contradiction inputs only. Lane D/E must finalize exactly one controlled category from the machine verdict; no category is assigned here. Lane D machine verdict supplies the actual controlled category and final rationale: Lane B records two executed positive W2 freshness runs and twelve executed adversarial zero-import/tamper/reuse controls, all directly traceable. The claim is therefore feasible only for the explicitly scoped zero-import offline spike; host imports, capabilities, reentry, global/table non-inheritance, RSS, and production executor semantics remain formal-version work.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "governing_plan",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "artifact_review_class": "B_direct_unreviewed",
+          "availability": "present",
+          "bytes": 53242,
+          "case_id": "W2-POS-01",
+          "evidence_class": "B_direct_unreviewed",
+          "executed": true,
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "matrix_cell": "W2-POS-01",
+          "notes": "Positive fresh Store/Instance zero-import execution evidence.",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/W2-POS-01.json",
+          "protected_input": true,
+          "ref_id": "P1-POS-001",
+          "ref_type": "artifact",
+          "role": "positive_runtime",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "a94f4613275eff6adce3ff17375bdd8068c49b34a8f2e3013e24228299aa0457"
+        },
+        {
+          "artifact_review_class": "B_direct_unreviewed",
+          "availability": "present",
+          "bytes": 29869,
+          "case_id": "W2-ZI-01",
+          "evidence_class": "B_direct_unreviewed",
+          "executed": true,
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "matrix_cell": "W2-ZI-01",
+          "notes": "Nonzero-import guest artifact rejection control.",
+          "path": "v26/w2/evidence/w2-20261205T030153Z-27505x711000/W2-ZI-01.json",
+          "protected_input": true,
+          "ref_id": "P1-ADV-001",
+          "ref_type": "artifact",
+          "role": "adversarial_runtime",
+          "run_id": "w2-20261205T030153Z-27505x711000",
+          "sha256": "1f19baffa07696dafd32b1b30f51cb2c3701e03234434c2c097f0d3d72001ce6"
+        },
+        {
+          "availability": "present",
+          "bytes": 6825,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "notes": "Preserved negative/superseded run history; detailed disposition is in failure-register.json.",
+          "path": "v26/w2/evidence/w2-20261205T023710Z-52142x458000/summary.json",
+          "protected_input": true,
+          "ref_id": "P1-CTR-W2R01",
+          "ref_type": "artifact",
+          "role": "red_or_incomplete_superseded_run",
+          "run_id": "w2-20261205T023710Z-52142x458000",
+          "sha256": "29499c0e0eec68f039390b50e5c9682d7ca8e49713b90b52fa0580f3064e7645"
+        },
+        {
+          "availability": "present",
+          "bytes": 6817,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "notes": "Preserved negative/superseded run history; detailed disposition is in failure-register.json.",
+          "path": "v26/w2/evidence/w2-20261205T023819Z-58731x833000/summary.json",
+          "protected_input": true,
+          "ref_id": "P1-CTR-W2R02",
+          "ref_type": "artifact",
+          "role": "red_or_incomplete_superseded_run",
+          "run_id": "w2-20261205T023819Z-58731x833000",
+          "sha256": "f733f6314f19e92e2c1d9b03b52f8b4e56b14e3a0f3192835f6b524c9c056f06"
+        },
+        {
+          "artifact_review_class": "A_direct_reviewed",
+          "availability": "present",
+          "bytes": 6346,
+          "case_id": "V26-INT-P11-01",
+          "evidence_class": "D_corroborating",
+          "executed": true,
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "matrix_cell": "V26-INT-P11-01",
+          "notes": "Offline adapter linear-memory freshness evidence.",
+          "path": "v26/integration/evidence/integration-20261207T152704Z-34454x617822/cases/V26-INT-P11-01.json",
+          "protected_input": true,
+          "ref_id": "P1-COR-001",
+          "ref_type": "artifact",
+          "role": "corroborating_runtime",
+          "run_id": "integration-20261207T152704Z-34454x617822",
+          "sha256": "0775db39e7ae7a585fc801cf702dd720f744f35b9a4cfebb4e68f76e36f75c91"
+        },
+        {
+          "artifact_review_class": "A_direct_reviewed",
+          "availability": "present",
+          "bytes": 6346,
+          "case_id": "V26-INT-P12-01",
+          "evidence_class": "D_corroborating",
+          "executed": true,
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "matrix_cell": "V26-INT-P12-01",
+          "notes": "Offline adapter reuse/freshness sequence evidence.",
+          "path": "v26/integration/evidence/integration-20261207T152704Z-34454x617822/cases/V26-INT-P12-01.json",
+          "protected_input": true,
+          "ref_id": "P1-COR-002",
+          "ref_type": "artifact",
+          "role": "corroborating_runtime",
+          "run_id": "integration-20261207T152704Z-34454x617822",
+          "sha256": "6a94957140f6bcac2505d64fef3671e197b740cfd44b16e2c22b7aba8540c6e3"
+        }
+      ],
+      "status": "decided",
+      "subject": "P1 guest isolation/freshness",
+      "verdict_refs": [
+        "verdict.json#/P1"
+      ]
+    },
+    {
+      "affected_propositions": [
+        "P2"
+      ],
+      "category": "conditionally_feasible_spike_only",
+      "debt_refs": [],
+      "decision": "P2 is adjudicated conditionally_feasible_spike_only: bounded execution/admission/fail-closed behavior in scratch PostgreSQL plus exact narrow offline re-proofs; W3 comparator green remains contested by unrepaired R01-R05",
+      "gap_refs": [],
+      "id": "W9-DEC-002",
+      "kind": "verdict_adjudication",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Which controlled spike-only verdict category should adjudicate P2?",
+      "rationale": "Lane B supplies the evidence map, counterevidence, gap and contradiction inputs only. Lane D/E must finalize exactly one controlled category from the machine verdict; no category is assigned here. Lane D machine verdict supplies the actual controlled category and final rationale: W3 positive/adversarial rows exist but are class C_contested because R01-R05 comparator defects and the 065150/065602 provenance mismatch remain unrepaired. W7 gives narrow corroboration only for named behaviors, so P2 is feasible only under the reduced-weight, narrow scratch/admission/budget conditions explicitly recorded.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "governing_plan",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "artifact_review_class": "C_contested",
+          "availability": "present",
+          "bytes": 36503,
+          "case_id": "W3-01",
+          "evidence_class": "C_contested",
+          "executed": true,
+          "lane_a_evidence_class_hint": "C_contested",
+          "matrix_cell": "W3-01",
+          "notes": "Guest trap N=30 loop typed guest_trap, no output, causal event order, fresh Store/Instance, and backend survival; comparator remains contested.",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_id": "P2-POS-001",
+          "ref_type": "artifact",
+          "role": "positive_runtime",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        },
+        {
+          "artifact_review_class": "C_contested",
+          "availability": "present",
+          "bytes": 36503,
+          "case_id": "W3-04A",
+          "evidence_class": "C_contested",
+          "executed": true,
+          "lane_a_evidence_class_hint": "C_contested",
+          "matrix_cell": "W3-04A",
+          "notes": "Missing/nonfinite fuel admission fail-closed before guest entry; R01 directly contests admission classification.",
+          "path": "v26/w3/evidence/w3-20261205T065150Z-96589x299000/summary.json",
+          "protected_input": true,
+          "ref_id": "P2-ADV-001",
+          "ref_type": "artifact",
+          "role": "adversarial_runtime",
+          "run_id": "w3-20261205T065150Z-96589x299000",
+          "sha256": "6e6235b04a025ad352bde32063e2aefab80072d6dc797ea5219f15a8ac9943a9"
+        },
+        {
+          "availability": "present",
+          "bytes": 19627,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "notes": "R01-R05 are unrepaired comparator defects; W3 final green is C_contested, not clean direct proof.",
+          "path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+          "protected_input": true,
+          "ref_id": "P2-CTR-DEFECTS",
+          "ref_type": "artifact",
+          "role": "unrepaired_comparator_defect_register",
+          "sha256": "af789e80728d159bb69322f1618a9b3d941f4bad245357d8d98da19a67a61b7b"
+        },
+        {
+          "availability": "present",
+          "bytes": 3490,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "C_contested",
+          "notes": "Handoff points at 065602 while README/conformance matrix cite 065150 as final; mismatch remains visible.",
+          "path": "v26/w3/handoff/w3-to-w7.json",
+          "protected_input": true,
+          "ref_id": "P2-CTR-HANDOFF",
+          "ref_type": "artifact",
+          "role": "handoff_provenance_mismatch",
+          "sha256": "7db7e3f37f74904cc3b3171c4da5e9ad54e2e5266e940ebb3c4167f9290a7925"
+        },
+        {
+          "artifact_review_class": "A_direct_reviewed",
+          "availability": "present",
+          "bytes": 19700,
+          "case_id": "W7-P01",
+          "evidence_class": "D_corroborating",
+          "executed": true,
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "matrix_cell": "W7-P01",
+          "notes": "Exact mapped W7 zero-import success re-proof.",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-P01.json",
+          "protected_input": true,
+          "ref_id": "P2-COR-001",
+          "ref_type": "artifact",
+          "role": "corroborating_runtime",
+          "run_id": "w7-20261207T190913Z-92515x722662",
+          "sha256": "c2e5d817af479597bdc4f51985453bc42dda48c42f106b22b759026b041c7770"
+        },
+        {
+          "artifact_review_class": "A_direct_reviewed",
+          "availability": "present",
+          "bytes": 19618,
+          "case_id": "W7-P02",
+          "evidence_class": "D_corroborating",
+          "executed": true,
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "matrix_cell": "W7-P02",
+          "notes": "Exact mapped W7 zero-import success re-proof.",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-P02.json",
+          "protected_input": true,
+          "ref_id": "P2-COR-002",
+          "ref_type": "artifact",
+          "role": "corroborating_runtime",
+          "run_id": "w7-20261207T190913Z-92515x722662",
+          "sha256": "6043611af51af9a50fdf2f12e06e625487b3a62c98d0c191820acccd740c56c7"
+        }
+      ],
+      "status": "decided",
+      "subject": "P2 bounded execution/admission",
+      "verdict_refs": [
+        "verdict.json#/P2"
+      ]
+    },
+    {
+      "affected_propositions": [
+        "P3"
+      ],
+      "category": "conditionally_feasible_spike_only",
+      "debt_refs": [],
+      "decision": "P3 is adjudicated conditionally_feasible_spike_only: spike-level retirement/write-surface/authority-lock/inverse-drain behavior in scratch PostgreSQL and fake-external settlement fixtures; literal overlap remains a documented substitution/missing vector",
+      "gap_refs": [],
+      "id": "W9-DEC-003",
+      "kind": "verdict_adjudication",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Which controlled spike-only verdict category should adjudicate P3?",
+      "rationale": "Lane B supplies the evidence map, counterevidence, gap and contradiction inputs only. Lane D/E must finalize exactly one controlled category from the machine verdict; no category is assigned here. Lane D machine verdict supplies the actual controlled category and final rationale: W4/W5 provide material executed positive and adversarial spike evidence, but literal successful-holder x seal-scanner overlap W4-MISS-17/18 was never directly proven and is substituted only by the adjudicated drain chain; fake external settlement and production compensation/roles/schema limits keep the result conditional.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "governing_plan",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "artifact_review_class": "B_direct_unreviewed",
+          "availability": "present",
+          "bytes": 1534511,
+          "case_id": "W4-01",
+          "evidence_class": "B_direct_unreviewed",
+          "executed": true,
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "matrix_cell": "W4-01",
+          "notes": "Write-surface closure/no bypass writes passed in final repaired W4 run.",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_id": "P3-POS-001",
+          "ref_type": "artifact",
+          "role": "positive_runtime",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        },
+        {
+          "artifact_review_class": "B_direct_unreviewed",
+          "availability": "present",
+          "bytes": 1534511,
+          "case_id": "W4-01",
+          "evidence_class": "B_direct_unreviewed",
+          "executed": true,
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "matrix_cell": "W4-01",
+          "notes": "Unauthorized write-surface bypass probes executed in final repaired W4 run.",
+          "path": "v26/w4/evidence/w4-20261205T203321Z-59514x324000/summary.json",
+          "protected_input": true,
+          "ref_id": "P3-ADV-001",
+          "ref_type": "artifact",
+          "role": "adversarial_runtime",
+          "run_id": "w4-20261205T203321Z-59514x324000",
+          "sha256": "db0664aefd4224915489a5ba633f103940da19987566fd134204bc21dfef586f"
+        },
+        {
+          "availability": "present",
+          "bytes": 55687,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "notes": "Preserved negative/superseded run history; detailed disposition is in failure-register.json.",
+          "path": "v26/w4/evidence/w4-20261205T094330Z-13643x353000/summary.json",
+          "protected_input": true,
+          "ref_id": "P3-CTR-W4R01",
+          "ref_type": "artifact",
+          "role": "red_or_incomplete_superseded_run",
+          "run_id": "w4-20261205T094330Z-13643x353000",
+          "sha256": "c2407ca918701cbb3f6a2f3266a593e8fa64a1ae41360283226ddf05d448f41f"
+        },
+        {
+          "availability": "present",
+          "bytes": 49468,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "notes": "Preserved negative/superseded run history; detailed disposition is in failure-register.json.",
+          "path": "v26/w4/evidence/w4-20261205T094448Z-23803x178000/summary.json",
+          "protected_input": true,
+          "ref_id": "P3-CTR-W4R02",
+          "ref_type": "artifact",
+          "role": "red_or_incomplete_superseded_run",
+          "run_id": "w4-20261205T094448Z-23803x178000",
+          "sha256": "4cc9adf160fe4c1316e5a97a719df792815ccc1d99681407345a5f6be471f5f7"
+        },
+        {
+          "artifact_review_class": "A_direct_reviewed",
+          "availability": "present",
+          "bytes": 59518,
+          "case_id": "W8W-06-k0",
+          "evidence_class": "D_corroborating",
+          "executed": true,
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "matrix_cell": "W8W-06-k0",
+          "notes": "Transaction-boundary idempotency/recovery corroboration for retirement-chain shape.",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-06-k0.json",
+          "protected_input": true,
+          "ref_id": "P3-COR-001",
+          "ref_type": "artifact",
+          "role": "corroborating_runtime",
+          "run_id": "w8-20261208T052014Z-1478xfa7357",
+          "sha256": "aa4ef281e74b814d0ccdf60df8414ea5c9a637a8c2d7d04ee69955003bba7996"
+        },
+        {
+          "artifact_review_class": "A_direct_reviewed",
+          "availability": "present",
+          "bytes": 45380,
+          "case_id": "W8W-07-k3",
+          "evidence_class": "D_corroborating",
+          "executed": true,
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "matrix_cell": "W8W-07-k3",
+          "notes": "Post-crash retry/adopt recovery corroboration.",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-07-k3.json",
+          "protected_input": true,
+          "ref_id": "P3-COR-002",
+          "ref_type": "artifact",
+          "role": "corroborating_runtime",
+          "run_id": "w8-20261208T052014Z-1478xfa7357",
+          "sha256": "932a70a88cb1fb110ce37d50baacad22f8a53ab4f0fa208bbc8e3c497cbb1691"
+        }
+      ],
+      "status": "decided",
+      "subject": "P3 retirement/write-surface/inverse behavior",
+      "verdict_refs": [
+        "verdict.json#/P3"
+      ]
+    },
+    {
+      "affected_propositions": [
+        "P4"
+      ],
+      "category": "conditionally_feasible_spike_only",
+      "debt_refs": [],
+      "decision": "P4 is adjudicated conditionally_feasible_spike_only: C17 and C++20 language surfaces sharing a zero-import step ABI in one wasmtime Engine instance only; independent compiler/toolchain ecosystem diversity is not closed",
+      "gap_refs": [],
+      "id": "W9-DEC-004",
+      "kind": "verdict_adjudication",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Which controlled spike-only verdict category should adjudicate P4?",
+      "rationale": "Lane B supplies the evidence map, counterevidence, gap and contradiction inputs only. Lane D/E must finalize exactly one controlled category from the machine verdict; no category is assigned here. Lane D machine verdict supplies the actual controlled category and final rationale: W6 directly evidences C17 and C++20 sharing the frozen zero-import step ABI in one wasmtime Engine with adversarial ABI/semantic controls. Because both are LLVM/Clang-family and W6-MISS-09 remains open, this supports the narrow two-language spike claim only, not independent toolchain/ecosystem feasibility.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "governing_plan",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "artifact_review_class": "B_direct_unreviewed",
+          "availability": "present",
+          "bytes": 6911,
+          "case_id": "W6-CORPUS-C01",
+          "evidence_class": "B_direct_unreviewed",
+          "executed": true,
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "matrix_cell": "W6-CORPUS-C01",
+          "notes": "C17 artifact variant of exact corpus case W6-CORPUS-C01 passed.",
+          "path": "v26/w6/evidence/w6-20261206T183938Z-20241x904000/W6-CORPUS-C01-c17.json",
+          "protected_input": true,
+          "ref_id": "P4-POS-001",
+          "ref_type": "artifact",
+          "role": "positive_runtime",
+          "run_id": "w6-20261206T183938Z-20241x904000",
+          "sha256": "835a639de2dd8c051dc4ff6b553b7ad3589bbfb24c9097af27bdf3f5741224fa"
+        },
+        {
+          "artifact_review_class": "B_direct_unreviewed",
+          "availability": "present",
+          "bytes": 4724,
+          "case_id": "W6-ABI-V01-GH",
+          "evidence_class": "B_direct_unreviewed",
+          "executed": true,
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "matrix_cell": "W6-ABI-V01-GH",
+          "notes": "ABI negative/variant control executed.",
+          "path": "v26/w6/evidence/w6-20261206T183938Z-20241x904000/W6-ABI-V01-GH.json",
+          "protected_input": true,
+          "ref_id": "P4-ADV-001",
+          "ref_type": "artifact",
+          "role": "adversarial_runtime",
+          "run_id": "w6-20261206T183938Z-20241x904000",
+          "sha256": "3cc1c5566c4fe13c3993683d3ec559b25e72e9b9fbfdd226254824dee7cdb013"
+        },
+        {
+          "availability": "present",
+          "bytes": 4721,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "notes": "Serialization/crash-incomplete superseded W6 run; final green does not erase the negative process history.",
+          "path": "v26/w6/evidence/w6-20261206T152452Z-6251x342000/W6-ABI-V01-GH.json",
+          "protected_input": true,
+          "ref_id": "P4-CTR-W6-INCOMPLETE",
+          "ref_type": "artifact",
+          "role": "incomplete_superseded_run",
+          "run_id": "w6-20261206T152452Z-6251x342000",
+          "sha256": "c5f93e89633556e7c19fe1d707d03709777d081efb3feab71ffd5e7a196f2098"
+        },
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "notes": "W6-MISS-09 remains open: C/C++ are same LLVM/Clang family and cannot close P4 independence.",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_id": "P4-CTR-W6-MISS09",
+          "ref_type": "artifact",
+          "role": "toolchain_independence_open_gap",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        },
+        {
+          "artifact_review_class": "A_direct_reviewed",
+          "availability": "present",
+          "bytes": 6386,
+          "case_id": "V26-INT-P01",
+          "evidence_class": "D_corroborating",
+          "executed": true,
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "matrix_cell": "V26-INT-P01",
+          "notes": "Offline adapter accepted execution using W6 artifacts/ABI ordering.",
+          "path": "v26/integration/evidence/integration-20261207T152704Z-34454x617822/cases/V26-INT-P01.json",
+          "protected_input": true,
+          "ref_id": "P4-COR-001",
+          "ref_type": "artifact",
+          "role": "corroborating_runtime",
+          "run_id": "integration-20261207T152704Z-34454x617822",
+          "sha256": "82f46238c86d40335a8a7448a0854ce4a2ed453f67baa701321894e77fa7380d"
+        },
+        {
+          "artifact_review_class": "A_direct_reviewed",
+          "availability": "present",
+          "bytes": 6552,
+          "case_id": "V26-INT-L04",
+          "evidence_class": "D_corroborating",
+          "executed": true,
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "matrix_cell": "V26-INT-L04",
+          "notes": "Stage-specific ABI/load control corroborates W6 byte/ABI/cwasm ordering.",
+          "path": "v26/integration/evidence/integration-20261207T152704Z-34454x617822/cases/V26-INT-L04.json",
+          "protected_input": true,
+          "ref_id": "P4-COR-002",
+          "ref_type": "artifact",
+          "role": "corroborating_control",
+          "run_id": "integration-20261207T152704Z-34454x617822",
+          "sha256": "382cb3f03312d97cc36deece3b91863c3e0cdf699daf45e7a15d0a4b663d1650"
+        }
+      ],
+      "status": "decided",
+      "subject": "P4 multi-language body feasibility",
+      "verdict_refs": [
+        "verdict.json#/P4"
+      ]
+    },
+    {
+      "affected_propositions": [
+        "P5"
+      ],
+      "category": "conditionally_feasible_spike_only",
+      "debt_refs": [],
+      "decision": "P5 is adjudicated conditionally_feasible_spike_only: PostgreSQL transaction-boundary crash recovery only in single-backend/single-postmaster scratch matrix; no in-backend wasm executor or production compensation execution",
+      "gap_refs": [],
+      "id": "W9-DEC-005",
+      "kind": "verdict_adjudication",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Which controlled spike-only verdict category should adjudicate P5?",
+      "rationale": "Lane B supplies the evidence map, counterevidence, gap and contradiction inputs only. Lane D/E must finalize exactly one controlled category from the machine verdict; no category is assigned here. Lane D machine verdict supplies the actual controlled category and final rationale: W8 final evidence is independently reviewed and exercises transaction-boundary crash recovery, but the COMMIT-in-flight committed branch was confirmed not hit and in-backend executor, production compensation, and concurrent whole-cluster matrices remain missing. P5 is conditional on the exact transaction-boundary scratch scope.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "governing_plan",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "artifact_review_class": "A_direct_reviewed",
+          "availability": "present",
+          "bytes": 41092,
+          "case_id": "W8W-03",
+          "evidence_class": "A_direct_reviewed",
+          "executed": true,
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "matrix_cell": "W8W-03",
+          "notes": "Deterministic no-backend-kill positive boundary/recovery case in final W8 matrix.",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-03.json",
+          "protected_input": true,
+          "ref_id": "P5-POS-001",
+          "ref_type": "artifact",
+          "role": "positive_runtime",
+          "run_id": "w8-20261208T052014Z-1478xfa7357",
+          "sha256": "9aa20578dcafeebc76343425ad5ad7912cbdabdbc7899ae5ff3d7183103307fe"
+        },
+        {
+          "artifact_review_class": "A_direct_reviewed",
+          "availability": "present",
+          "bytes": 54799,
+          "case_id": "W8W-00",
+          "evidence_class": "A_direct_reviewed",
+          "executed": true,
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "matrix_cell": "W8W-00",
+          "notes": "Backend-kill crash/recovery adversarial case.",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-00.json",
+          "protected_input": true,
+          "ref_id": "P5-ADV-001",
+          "ref_type": "artifact",
+          "role": "adversarial_runtime",
+          "run_id": "w8-20261208T052014Z-1478xfa7357",
+          "sha256": "94c02b96e2e03b3a34b7f75ae523c608dbb32f9d10c6ab94107fcbe27cda7d22"
+        },
+        {
+          "availability": "present",
+          "bytes": 2231600,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "notes": "Prior gate-green-looking run was FAIL-reviewed because W8W-02 crash pod was missing and W1 multiset/target_delta semantics were malformed.",
+          "path": "v26/w8/evidence/w8-20261208T043927Z-4553xb68411/matrix-summary.json",
+          "protected_input": true,
+          "ref_id": "P5-CTR-W8-PRIOR",
+          "ref_type": "artifact",
+          "role": "fail_reviewed_superseded_run",
+          "run_id": "w8-20261208T043927Z-4553xb68411",
+          "sha256": "5778f041d0c15f4d1357dcbbb1b8a9d2ec2985a35c83707b70e5a8a50d7a9fc2"
+        },
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "notes": "COMMIT-in-flight committed branch was not controlled or observed in the final run; rolled-back/zero-row branch only.",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "protected_input": true,
+          "ref_id": "P5-CTR-W8-COMMIT",
+          "ref_type": "artifact",
+          "role": "commit_branch_missing_probe",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        },
+        {
+          "artifact_review_class": "B_direct_unreviewed",
+          "availability": "present",
+          "bytes": 258109,
+          "case_id": "W5-CS-07-unknown-reconcile-original",
+          "evidence_class": "D_corroborating",
+          "executed": true,
+          "lane_a_evidence_class_hint": "B_direct_unreviewed",
+          "matrix_cell": "W5-CS-07-unknown-reconcile-original",
+          "notes": "W5 unknown-after-crash reconcile corroboration.",
+          "path": "v26/w5/evidence/w5-20261206T055651Z-62778x419000/summary.json",
+          "protected_input": true,
+          "ref_id": "P5-COR-001",
+          "ref_type": "artifact",
+          "role": "corroborating_runtime",
+          "run_id": "w5-20261206T055651Z-62778x419000",
+          "sha256": "9d9d52d5b9313ae8d566e16851f1052be7c7265bd38a0603e0c9a926326893d6"
+        }
+      ],
+      "status": "decided",
+      "subject": "P5 transaction-boundary crash recovery",
+      "verdict_refs": [
+        "verdict.json#/P5"
+      ]
+    },
+    {
+      "affected_propositions": [
+        "P2"
+      ],
+      "debt_refs": [],
+      "decision": "decided_contested_weight",
+      "gap_refs": [
+        "W9-MISS-04"
+      ],
+      "id": "W9-DEC-006",
+      "kind": "evidence_weight",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "How should W3 final green be weighed?",
+      "rationale": "R01-R05 are unrepaired, so W3 direct green is C_contested and cannot be a clean positive pass.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 19627,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "E_counterevidence",
+          "path": "docs/reviews/v26-w3-gate-defects-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "unrepaired_comparator_defects",
+          "sha256": "af789e80728d159bb69322f1618a9b3d941f4bad245357d8d98da19a67a61b7b"
+        }
+      ],
+      "status": "decided",
+      "subject": "W3 comparator weight",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P2"
+      ],
+      "debt_refs": [],
+      "decision": "decided_no_preserve_mismatch",
+      "gap_refs": [
+        "W9-MISS-02"
+      ],
+      "id": "W9-DEC-007",
+      "kind": "evidence_weight",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Can W3/W7 provenance be harmonized silently?",
+      "rationale": "Final cited run and handoff-pointed run differ; provenance must remain explicit.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 3490,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "C_contested",
+          "path": "v26/w3/handoff/w3-to-w7.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "handoff",
+          "run_id": "w3-20261205T065602Z-7313x989000",
+          "sha256": "7db7e3f37f74904cc3b3171c4da5e9ad54e2e5266e940ebb3c4167f9290a7925"
+        }
+      ],
+      "status": "decided",
+      "subject": "W3 handoff provenance",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P3"
+      ],
+      "debt_refs": [],
+      "decision": "decided_substitution_only",
+      "gap_refs": [],
+      "id": "W9-DEC-008",
+      "kind": "evidence_weight",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Can W4 drain-chain evidence close literal overlap?",
+      "rationale": "The drain chain is adjudicated spike substitution only; W4-MISS-17/18 remain open.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 20024,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w4-deviation-ledger-2026-12-05.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "w4_ledger",
+          "sha256": "581832825b72f6d1dc02749a6240f77c43220c02a1b8670259600290ed97c260"
+        }
+      ],
+      "status": "decided",
+      "subject": "W4 substitution weight",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P4"
+      ],
+      "debt_refs": [],
+      "decision": "decided_no_toolchain_independence_open",
+      "gap_refs": [
+        "W6-MISS-09"
+      ],
+      "id": "W9-DEC-009",
+      "kind": "evidence_weight",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Does C17/C++20 evidence close independent toolchain diversity?",
+      "rationale": "Both bodies are in the LLVM/Clang family; only narrow language-surface wording is supported.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "w6_ledger",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "decided",
+      "subject": "W6 toolchain weight",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "debt_refs": [],
+      "decision": "decided_host_mediated_only",
+      "gap_refs": [
+        "W9-MISS-05"
+      ],
+      "id": "W9-DEC-010",
+      "kind": "evidence_weight",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Does W7 prove host imports/capabilities/callbacks?",
+      "rationale": "W7 is explicitly host-mediated and zero-import; it cannot evidence real host-import semantics.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 4814,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w7/README.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "w7_boundary",
+          "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+        }
+      ],
+      "status": "decided",
+      "subject": "W7 composition weight",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "debt_refs": [],
+      "decision": "decided_corroborating_only",
+      "gap_refs": [
+        "W9-MISS-05"
+      ],
+      "id": "W9-DEC-011",
+      "kind": "evidence_weight",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Does offline integration prove PostgreSQL executor integration?",
+      "rationale": "The reviewed PASS is exact offline adapter evidence only and cannot prove PostgreSQL executor/catalog/trust-chain integration.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 25414,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-integration-observation-spike-remediation-review-2026-12-07.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "integration_review",
+          "sha256": "571170ba99b748765841a95a0ce797d4e8a9a59e9a2af17f825b33f5adcacc86"
+        }
+      ],
+      "status": "decided",
+      "subject": "offline integration weight",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P5"
+      ],
+      "debt_refs": [],
+      "decision": "decided_not_observed_missing_probe",
+      "gap_refs": [
+        "W8-MISS-02"
+      ],
+      "id": "W9-DEC-012",
+      "kind": "evidence_weight",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Was the COMMIT-in-flight committed branch observed in final W8?",
+      "rationale": "Final W8 observed only the rolled-back/zero-row branch followed by explicit retry; committed in-flight branch hit is false/indeterminate, never inferred true.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 58763,
+          "case_id": "W8W-02",
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-02.json",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "w8w02_final",
+          "run_id": "w8-20261208T052014Z-1478xfa7357",
+          "sha256": "94218126da2ed8ecbb692fa7de69887f79c167a09792afc5823fcc14d9714a62"
+        }
+      ],
+      "status": "decided",
+      "subject": "W8 COMMIT branch inspection",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "debt_refs": [],
+      "decision": "decided_no_production_conversion",
+      "gap_refs": [
+        "W9-MISS-05"
+      ],
+      "id": "W9-DEC-013",
+      "kind": "scope_boundary",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Can any P1-P5 spike evidence be converted into production readiness?",
+      "rationale": "All evidence remains scratch/offline/fake-executor/spike bounded; production readiness is expressly outside W9 adjudication.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "governing_plan",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        }
+      ],
+      "status": "decided",
+      "subject": "production conversion boundary",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P4"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W6-MISS-02"
+      ],
+      "id": "W9-DEC-014",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W6-MISS-02 closed by W9?",
+      "rationale": "W6-MISS-02 remains non-closed with status open_carried: clang producers metadata does not distinguish C17/C++20 and is only a corroborating signal",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "decided",
+      "subject": "W6-MISS-02",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W6-MISS-03"
+      ],
+      "id": "W9-DEC-015",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W6-MISS-03 closed by W9?",
+      "rationale": "W6-MISS-03 remains non-closed with status open_carried: PostgreSQL catalog/executor integration absent",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "decided",
+      "subject": "W6-MISS-03",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P1"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W6-MISS-04"
+      ],
+      "id": "W9-DEC-016",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W6-MISS-04 closed by W9?",
+      "rationale": "W6-MISS-04 remains non-closed with status open_carried: host imports / handwritten host-import glue absent",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "decided",
+      "subject": "W6-MISS-04",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P4"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W6-MISS-05"
+      ],
+      "id": "W9-DEC-017",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W6-MISS-05 closed by W9?",
+      "rationale": "W6-MISS-05 remains non-closed with status open_carried: other frontends and independent compiler ecosystems absent",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "decided",
+      "subject": "W6-MISS-05",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P2",
+        "P4"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W6-MISS-06"
+      ],
+      "id": "W9-DEC-018",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W6-MISS-06 closed by W9?",
+      "rationale": "W6-MISS-06 remains non-closed with status open_carried: performance/latency evidence absent",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "decided",
+      "subject": "W6-MISS-06",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P4"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W6-MISS-07"
+      ],
+      "id": "W9-DEC-019",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W6-MISS-07 closed by W9?",
+      "rationale": "W6-MISS-07 remains non-closed with status open_carried: full C++ runtime features absent",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "decided",
+      "subject": "W6-MISS-07",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P4"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W6-MISS-08"
+      ],
+      "id": "W9-DEC-020",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W6-MISS-08 closed by W9?",
+      "rationale": "W6-MISS-08 remains non-closed with status open_carried: production canonical engine fingerprint inputs absent",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "decided",
+      "subject": "W6-MISS-08",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P4"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W6-MISS-09"
+      ],
+      "id": "W9-DEC-021",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W6-MISS-09 closed by W9?",
+      "rationale": "W6-MISS-09 remains non-closed with status open_carried: P4 toolchain independence absent because C/C++ share LLVM/Clang family",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ],
+      "status": "decided",
+      "subject": "W6-MISS-09",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/V26-INT-MISS-01"
+      ],
+      "id": "W9-DEC-022",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is V26-INT-MISS-01 closed by W9?",
+      "rationale": "V26-INT-MISS-01 remains non-closed with status open_carried: global/table-content semantic non-inheritance probes absent",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 5519,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-integration-deviation-ledger-2026-12-07.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "2fdbff5cfea064f4d47eabe30d8c22e76068313ce6a8a26b9e911b00da234138"
+        }
+      ],
+      "status": "decided",
+      "subject": "V26-INT-MISS-01",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/V26-INT-MISS-02"
+      ],
+      "id": "W9-DEC-023",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is V26-INT-MISS-02 closed by W9?",
+      "rationale": "V26-INT-MISS-02 remains non-closed with status open_carried: independent instance-deallocation/RSS evidence absent",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 5519,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-integration-deviation-ledger-2026-12-07.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "2fdbff5cfea064f4d47eabe30d8c22e76068313ce6a8a26b9e911b00da234138"
+        }
+      ],
+      "status": "decided",
+      "subject": "V26-INT-MISS-02",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/V26-INT-MISS-03"
+      ],
+      "id": "W9-DEC-024",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is V26-INT-MISS-03 closed by W9?",
+      "rationale": "V26-INT-MISS-03 remains non-closed with status open_carried: diagnostic-envelope serialization accounting incomplete",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 5519,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-integration-deviation-ledger-2026-12-07.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "2fdbff5cfea064f4d47eabe30d8c22e76068313ce6a8a26b9e911b00da234138"
+        }
+      ],
+      "status": "decided",
+      "subject": "V26-INT-MISS-03",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/V26-INT-MISS-04"
+      ],
+      "id": "W9-DEC-025",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is V26-INT-MISS-04 closed by W9?",
+      "rationale": "V26-INT-MISS-04 remains non-closed with status partially_advanced_not_closed: crash-time complete-summary/transactional multi-file evidence hardening not closed",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 5519,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-integration-deviation-ledger-2026-12-07.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "2fdbff5cfea064f4d47eabe30d8c22e76068313ce6a8a26b9e911b00da234138"
+        }
+      ],
+      "status": "decided",
+      "subject": "V26-INT-MISS-04",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/V26-INT-MISS-05"
+      ],
+      "id": "W9-DEC-026",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is V26-INT-MISS-05 closed by W9?",
+      "rationale": "V26-INT-MISS-05 remains non-closed with status open_carried: wasmtime post-trap re-entry semantic deviation remains open",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 5519,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-integration-deviation-ledger-2026-12-07.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "2fdbff5cfea064f4d47eabe30d8c22e76068313ce6a8a26b9e911b00da234138"
+        }
+      ],
+      "status": "decided",
+      "subject": "V26-INT-MISS-05",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P5"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W8-MISS-01"
+      ],
+      "id": "W9-DEC-027",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W8-MISS-01 closed by W9?",
+      "rationale": "W8-MISS-01 remains non-closed with status open_carried: no in-backend wasm executor; transaction-boundary recovery only",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        }
+      ],
+      "status": "decided",
+      "subject": "W8-MISS-01",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P5"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W8-MISS-02"
+      ],
+      "id": "W9-DEC-028",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W8-MISS-02 closed by W9?",
+      "rationale": "W8-MISS-02 remains non-closed with status missing_probe_confirmed: COMMIT-in-flight committed branch not controlled; final run observed rolled-back/zero-row branch only",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        }
+      ],
+      "status": "decided",
+      "subject": "W8-MISS-02",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P3",
+        "P5"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W8-MISS-03"
+      ],
+      "id": "W9-DEC-029",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W8-MISS-03 closed by W9?",
+      "rationale": "W8-MISS-03 remains non-closed with status open_carried: inverse/settlement/intent/fake-send semantics are fixture-constructed",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        }
+      ],
+      "status": "decided",
+      "subject": "W8-MISS-03",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P5"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W8-MISS-04"
+      ],
+      "id": "W9-DEC-030",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W8-MISS-04 closed by W9?",
+      "rationale": "W8-MISS-04 remains non-closed with status open_carried: single backend/postmaster scratch matrix only",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        }
+      ],
+      "status": "decided",
+      "subject": "W8-MISS-04",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W9-MISS-01"
+      ],
+      "id": "W9-DEC-031",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W9-MISS-01 closed by W9?",
+      "rationale": "W9-MISS-01 remains non-closed with status open_w9_limitation: W9 is document/evidence adjudication only; it does not execute upstream runtime vectors.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        }
+      ],
+      "status": "decided",
+      "subject": "W9-MISS-01",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W9-MISS-02"
+      ],
+      "id": "W9-DEC-032",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W9-MISS-02 closed by W9?",
+      "rationale": "W9-MISS-02 remains non-closed with status open_w9_limitation: some W2/W3 process history is incompletely documented in closeout artifacts even where local evidence directories exist.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "missing",
+          "bytes": null,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w2/handoff",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "missing_lane_handoff_root",
+          "sha256": null
+        }
+      ],
+      "status": "decided",
+      "subject": "W9-MISS-02",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W9-MISS-03"
+      ],
+      "id": "W9-DEC-033",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W9-MISS-03 closed by W9?",
+      "rationale": "W9-MISS-03 remains non-closed with status open_w9_limitation: W2\u2013W6 do not all have separate final implementation-review artifacts comparable to integration/W7/W8; evidentiary weight is uneven.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        }
+      ],
+      "status": "decided",
+      "subject": "W9-MISS-03",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P2"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W9-MISS-04"
+      ],
+      "id": "W9-DEC-034",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W9-MISS-04 closed by W9?",
+      "rationale": "W9-MISS-04 remains non-closed with status open_w9_limitation: W3 comparator green remains contested; W9 can weigh it but cannot repair it.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        }
+      ],
+      "status": "decided",
+      "subject": "W9-MISS-04",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "debt_refs": [],
+      "decision": "decided_non_closed",
+      "gap_refs": [
+        "open-gap-registry.json#/gaps/W9-MISS-05"
+      ],
+      "id": "W9-DEC-035",
+      "kind": "gap_disposition",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "Is W9-MISS-05 closed by W9?",
+      "rationale": "W9-MISS-05 remains non-closed with status open_w9_limitation: verdict confidence is limited by offline/scratch/fake-executor boundaries and cannot be converted into production assurance.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "canonical_gap_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        }
+      ],
+      "status": "decided",
+      "subject": "W9-MISS-05",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [],
+      "debt_refs": [
+        "integration-debt-delta.json#/debt_items/D1"
+      ],
+      "decision": "W9 finalizes only the debt boundary for D1: the formal-version decision remains deferred_to_formal_version and is not answered in v26.",
+      "gap_refs": [],
+      "id": "W9-DEC-036",
+      "kind": "debt_finalization",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "What are the W7/W8-informed but undecided formal-version implications for canonical chain/step/attempt identity, singleton versus run-scoped evidence registries, and the single writer/authority model?",
+      "rationale": "Lane C machine debt delta records W7/W8 implications and 3 formal-version decisions required for D1, while explicitly listing what remains not decided in v26. The deferral is therefore deliberate and source-backed, not an unstated omission.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "current_debt_baseline",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "governing_plan_debt_requirements",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 84215,
+          "evidence_class": "F_context",
+          "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/integration-debt-delta.json",
+          "protected_input": false,
+          "ref_type": "artifact",
+          "role": "run_scoped_integration_debt_delta_input",
+          "sha256": "46fc4da743d3dc6ea6dce81adee7081be244a5f995c70d4ff0ac203714818a4b"
+        },
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "plan",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "debt",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 11571,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w7-final-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "1c3cb455a4cdf3e4468dcd8651f4f29fafa6cdc84cf6d98a519dc1dbf04179ba"
+        },
+        {
+          "availability": "present",
+          "bytes": 18352,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w8-implementation-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "b0be67e700ce5d9025c43cc343058ecb0d1d9c38456962205fa663b0b050612a"
+        },
+        {
+          "availability": "present",
+          "bytes": 4814,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w7/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_readme",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+        },
+        {
+          "availability": "present",
+          "bytes": 6604,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_summary",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+        },
+        {
+          "availability": "present",
+          "bytes": 19700,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-P01.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_p01",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "c2e5d817af479597bdc4f51985453bc42dda48c42f106b22b759026b041c7770"
+        },
+        {
+          "availability": "present",
+          "bytes": 19618,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-P02.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_p02",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "6043611af51af9a50fdf2f12e06e625487b3a62c98d0c191820acccd740c56c7"
+        }
+      ],
+      "status": "deferred_to_formal_version",
+      "subject": "D1 ledger/composition identity and single write authority",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [],
+      "debt_refs": [
+        "integration-debt-delta.json#/debt_items/D2"
+      ],
+      "decision": "W9 finalizes only the debt boundary for D2: the formal-version decision remains deferred_to_formal_version and is not answered in v26.",
+      "gap_refs": [],
+      "id": "W9-DEC-037",
+      "kind": "debt_finalization",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "What are the W7/W8-informed but undecided formal-version implications for durable receipt schema, observer projections, self-contained identity fields, idempotency-key ownership, and exact receipt/effect cardinality?",
+      "rationale": "Lane C machine debt delta records W7/W8 implications and 5 formal-version decisions required for D2, while explicitly listing what remains not decided in v26. The deferral is therefore deliberate and source-backed, not an unstated omission.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "current_debt_baseline",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "governing_plan_debt_requirements",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 84215,
+          "evidence_class": "F_context",
+          "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/integration-debt-delta.json",
+          "protected_input": false,
+          "ref_type": "artifact",
+          "role": "run_scoped_integration_debt_delta_input",
+          "sha256": "46fc4da743d3dc6ea6dce81adee7081be244a5f995c70d4ff0ac203714818a4b"
+        },
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "plan",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "debt",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 11571,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w7-final-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "1c3cb455a4cdf3e4468dcd8651f4f29fafa6cdc84cf6d98a519dc1dbf04179ba"
+        },
+        {
+          "availability": "present",
+          "bytes": 18352,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w8-implementation-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "b0be67e700ce5d9025c43cc343058ecb0d1d9c38456962205fa663b0b050612a"
+        },
+        {
+          "availability": "present",
+          "bytes": 4814,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w7/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_readme",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+        },
+        {
+          "availability": "present",
+          "bytes": 6604,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_summary",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+        },
+        {
+          "availability": "present",
+          "bytes": 19504,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-L01.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_l01",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "85c724a21c9d6a2e26ada13a384f989fc7ca96f7ed8739409e6f1b259773c997"
+        },
+        {
+          "availability": "present",
+          "bytes": 19597,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-L02.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_l02",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "e5f9bbe5214dee96d47f8cdc3686e0c21cd800362ffbd6aa57c7bc5bdc592a31"
+        }
+      ],
+      "status": "deferred_to_formal_version",
+      "subject": "D2 receipt/effect-journal mapping",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [],
+      "debt_refs": [
+        "integration-debt-delta.json#/debt_items/D3"
+      ],
+      "decision": "W9 finalizes only the debt boundary for D3: the formal-version decision remains deferred_to_formal_version and is not answered in v26.",
+      "gap_refs": [],
+      "id": "W9-DEC-038",
+      "kind": "debt_finalization",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "What formal-version decision is required about whether host-mediated composition is sufficient or real imports/callbacks are required, including registration, context, capabilities, budget accounting, and reentry/firewall semantics?",
+      "rationale": "Lane C machine debt delta records W7/W8 implications and 6 formal-version decisions required for D3, while explicitly listing what remains not decided in v26. The deferral is therefore deliberate and source-backed, not an unstated omission.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "current_debt_baseline",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "governing_plan_debt_requirements",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 84215,
+          "evidence_class": "F_context",
+          "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/integration-debt-delta.json",
+          "protected_input": false,
+          "ref_type": "artifact",
+          "role": "run_scoped_integration_debt_delta_input",
+          "sha256": "46fc4da743d3dc6ea6dce81adee7081be244a5f995c70d4ff0ac203714818a4b"
+        },
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "plan",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "debt",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 11571,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w7-final-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "1c3cb455a4cdf3e4468dcd8651f4f29fafa6cdc84cf6d98a519dc1dbf04179ba"
+        },
+        {
+          "availability": "present",
+          "bytes": 18352,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w8-implementation-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "b0be67e700ce5d9025c43cc343058ecb0d1d9c38456962205fa663b0b050612a"
+        },
+        {
+          "availability": "present",
+          "bytes": 4814,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w7/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_readme",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+        },
+        {
+          "availability": "present",
+          "bytes": 6604,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_summary",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+        },
+        {
+          "availability": "present",
+          "bytes": 19700,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-P01.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_p01",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "c2e5d817af479597bdc4f51985453bc42dda48c42f106b22b759026b041c7770"
+        },
+        {
+          "availability": "present",
+          "bytes": 19618,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-P02.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_p02",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "6043611af51af9a50fdf2f12e06e625487b3a62c98d0c191820acccd740c56c7"
+        }
+      ],
+      "status": "deferred_to_formal_version",
+      "subject": "D3 host-import callback registration/context/capability/budget boundary",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [],
+      "debt_refs": [
+        "integration-debt-delta.json#/debt_items/D4"
+      ],
+      "decision": "W9 finalizes only the debt boundary for D4: the formal-version decision remains deferred_to_formal_version and is not answered in v26.",
+      "gap_refs": [],
+      "id": "W9-DEC-039",
+      "kind": "debt_finalization",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "What formal-version decision is required about ownership of admission, catalog, executor lifecycle, recovery, evidence retention, artifact trust, migration boundaries, and reuse of v25 host/runtime components?",
+      "rationale": "Lane C machine debt delta records W7/W8 implications and 8 formal-version decisions required for D4, while explicitly listing what remains not decided in v26. The deferral is therefore deliberate and source-backed, not an unstated omission.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "current_debt_baseline",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "governing_plan_debt_requirements",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 84215,
+          "evidence_class": "F_context",
+          "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/integration-debt-delta.json",
+          "protected_input": false,
+          "ref_type": "artifact",
+          "role": "run_scoped_integration_debt_delta_input",
+          "sha256": "46fc4da743d3dc6ea6dce81adee7081be244a5f995c70d4ff0ac203714818a4b"
+        },
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "plan",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "debt",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 11571,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w7-final-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "1c3cb455a4cdf3e4468dcd8651f4f29fafa6cdc84cf6d98a519dc1dbf04179ba"
+        },
+        {
+          "availability": "present",
+          "bytes": 18352,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w8-implementation-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "b0be67e700ce5d9025c43cc343058ecb0d1d9c38456962205fa663b0b050612a"
+        },
+        {
+          "availability": "present",
+          "bytes": 4814,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w7/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_readme",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+        },
+        {
+          "availability": "present",
+          "bytes": 6604,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_summary",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+        },
+        {
+          "availability": "present",
+          "bytes": 534,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/handoff/w7-20261207T190913Z-92515x722662.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_handoff",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "fe9602a020725d5ca6a1802247308d1e65efbcaff9ce05e702b22f73f9d740bb"
+        },
+        {
+          "availability": "present",
+          "bytes": 8129,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w8/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_readme",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+        }
+      ],
+      "status": "deferred_to_formal_version",
+      "subject": "D4 L3 host responsibilities and v25 reuse boundary",
+      "verdict_refs": []
+    },
+    {
+      "affected_propositions": [],
+      "debt_refs": [
+        "integration-debt-delta.json#/debt_items/D5"
+      ],
+      "decision": "W9 finalizes only the debt boundary for D5: the formal-version decision remains deferred_to_formal_version and is not answered in v26.",
+      "gap_refs": [],
+      "id": "W9-DEC-040",
+      "kind": "debt_finalization",
+      "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+      "question": "What formal-version decision is required about coexistence, schema migration, artifact migration, evidence compatibility, rollback, and operational cutover?",
+      "rationale": "Lane C machine debt delta records W7/W8 implications and 6 formal-version decisions required for D5, while explicitly listing what remains not decided in v26. The deferral is therefore deliberate and source-backed, not an unstated omission.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "current_debt_baseline",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "governing_plan_debt_requirements",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 84215,
+          "evidence_class": "F_context",
+          "path": "v26/w9/evidence/w9-20261208T101528Z-repair3/integration-debt-delta.json",
+          "protected_input": false,
+          "ref_type": "artifact",
+          "role": "run_scoped_integration_debt_delta_input",
+          "sha256": "46fc4da743d3dc6ea6dce81adee7081be244a5f995c70d4ff0ac203714818a4b"
+        },
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "plan",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "debt",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 11571,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w7-final-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "1c3cb455a4cdf3e4468dcd8651f4f29fafa6cdc84cf6d98a519dc1dbf04179ba"
+        },
+        {
+          "availability": "present",
+          "bytes": 18352,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w8-implementation-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "b0be67e700ce5d9025c43cc343058ecb0d1d9c38456962205fa663b0b050612a"
+        },
+        {
+          "availability": "present",
+          "bytes": 4814,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w7/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_readme",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+        },
+        {
+          "availability": "present",
+          "bytes": 6604,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_summary",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+        },
+        {
+          "availability": "present",
+          "bytes": 534,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/handoff/w7-20261207T190913Z-92515x722662.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_handoff",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "fe9602a020725d5ca6a1802247308d1e65efbcaff9ce05e702b22f73f9d740bb"
+        },
+        {
+          "availability": "present",
+          "bytes": 8129,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w8/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_readme",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+        }
+      ],
+      "status": "deferred_to_formal_version",
+      "subject": "D5 migration/coexistence path from v24/v25 to formal version",
+      "verdict_refs": []
+    }
+  ],
+  "materialization_semantics": "Lane B stable records/scaffolds materialized after Lane D supplied actual verdict categories; Lane C did not choose categories",
+  "run_id": "w9-20261208T101528Z-repair3",
+  "schema_version": "v26-w9-decisions-v1"
+}

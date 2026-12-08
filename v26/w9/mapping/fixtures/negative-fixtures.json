@@ -1,0 +1,29 @@
+{
+  "schema_version": "v26-w9-lane-b-negative-fixtures-v1",
+  "purpose": "Small offline mutation fixtures proving the Lane B validator rejects loss of required run coverage, gap non-closure, missing evidence-side accounting, and premature verdict assignment.",
+  "fixtures": [
+    {
+      "id": "missing-section-6_2-run",
+      "operation": "remove_failure_run",
+      "run_id": "w8-20261208T043927Z-4553xb68411",
+      "expect_error_fragment": "missing section-6.2 run ids"
+    },
+    {
+      "id": "close-carried-gap",
+      "operation": "close_gap",
+      "gap_id": "W6-MISS-09",
+      "expect_error_fragment": "closed or has uncontrolled status"
+    },
+    {
+      "id": "drop-p1-evidence-sides",
+      "operation": "empty_p1_evidence_sides",
+      "expect_error_fragment": "lacks explicit positive/adversarial/counterevidence"
+    },
+    {
+      "id": "premature-verdict-category",
+      "operation": "assign_premature_verdict",
+      "proposition": "P2",
+      "expect_error_fragment": "prematurely carries a verdict/category"
+    }
+  ]
+}

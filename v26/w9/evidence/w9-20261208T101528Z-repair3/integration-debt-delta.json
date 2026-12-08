@@ -1,0 +1,1803 @@
+{
+  "artifact_semantics": "machine-readable question/decision register delta only; it is not a production design answer and not run-scoped authoritative W9 evidence",
+  "authorization_boundary": "spike_only_not_production",
+  "debt_items": [
+    {
+      "debt_id": "D1",
+      "evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "plan",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "debt",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 11571,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w7-final-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "1c3cb455a4cdf3e4468dcd8651f4f29fafa6cdc84cf6d98a519dc1dbf04179ba"
+        },
+        {
+          "availability": "present",
+          "bytes": 18352,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w8-implementation-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "b0be67e700ce5d9025c43cc343058ecb0d1d9c38456962205fa663b0b050612a"
+        },
+        {
+          "availability": "present",
+          "bytes": 4814,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w7/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_readme",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+        },
+        {
+          "availability": "present",
+          "bytes": 6604,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_summary",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+        },
+        {
+          "availability": "present",
+          "bytes": 19700,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-P01.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_p01",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "c2e5d817af479597bdc4f51985453bc42dda48c42f106b22b759026b041c7770"
+        },
+        {
+          "availability": "present",
+          "bytes": 19618,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-P02.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_p02",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "6043611af51af9a50fdf2f12e06e625487b3a62c98d0c191820acccd740c56c7"
+        },
+        {
+          "availability": "present",
+          "bytes": 19443,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-PIN01.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_pin01",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "210a235d60356df01784733fa71da6aa3f04a314b9c57fb744354b29fd78d8af"
+        },
+        {
+          "availability": "present",
+          "bytes": 8129,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w8/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_readme",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+        },
+        {
+          "availability": "present",
+          "bytes": 2232756,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/matrix-summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_summary",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "e9afb8e9b0889f299e37f7cd8d6d312c92570933091815c4e7076aeccbc29f25"
+        },
+        {
+          "availability": "present",
+          "bytes": 59518,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-06-k0.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_w06k0",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "aa4ef281e74b814d0ccdf60df8414ea5c9a637a8c2d7d04ee69955003bba7996"
+        },
+        {
+          "availability": "present",
+          "bytes": 45380,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-07-k3.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_w07k3",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "932a70a88cb1fb110ce37d50baacad22f8a53ab4f0fa208bbc8e3c497cbb1691"
+        }
+      ],
+      "explicitly_not_decided_in_v26": [
+        "Whether pg_cordis fiber/episode identity and v24.runs identity are unified or separate.",
+        "Which component is the first writer of an effect and how conflicts are ordered.",
+        "Whether advance remains the only write port or a replacement single-authority write port exists.",
+        "Whether composition and ledger writes share one PostgreSQL transaction or use nested/separate transaction structure.",
+        "Any production schema, role, permission, artifact-policy, or registry implementation shape."
+      ],
+      "formal_version_decisions_required": [
+        {
+          "answered_in_v26": false,
+          "decision_question": "canonical chain/step/attempt identity",
+          "id": "D1-FVD-01",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "singleton versus run-scoped immutable or append-only evidence registries",
+          "id": "D1-FVD-02",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "the single writer/authority model and its machine-checkable bypass prevention boundary",
+          "id": "D1-FVD-03",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        }
+      ],
+      "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+      "original_questions": [
+        {
+          "index": 1,
+          "question": "`pg_cordis` 的 fiber/episode 与 `v24.runs` 是同一身份还是两张表？"
+        },
+        {
+          "index": 2,
+          "question": "effect 的第一写入者是 `advance`，还是 `pg_cordis` 的逆账本写入函数？两者冲突时谁先？"
+        },
+        {
+          "index": 3,
+          "question": "`advance` 是否仍是唯一写口？若不是，新的单权威写入点如何机检（防止旁路）？"
+        },
+        {
+          "index": 4,
+          "question": "组合事务与账本事务是同一个 PG 事务，还是嵌套？"
+        }
+      ],
+      "original_questions_preserved": true,
+      "question_register_not_design_answer": true,
+      "title": "ledger/composition identity and single write authority",
+      "w7_implications": [
+        {
+          "evidence_refs": [
+            {
+              "availability": "present",
+              "bytes": 4814,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "F_context",
+              "path": "v26/w7/README.md",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_readme",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+            },
+            {
+              "availability": "present",
+              "bytes": 6604,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "D_corroborating",
+              "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_summary",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+            },
+            {
+              "availability": "present",
+              "bytes": 19700,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "D_corroborating",
+              "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-P01.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_p01",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "c2e5d817af479597bdc4f51985453bc42dda48c42f106b22b759026b041c7770"
+            },
+            {
+              "availability": "present",
+              "bytes": 19618,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "D_corroborating",
+              "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-P02.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_p02",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "6043611af51af9a50fdf2f12e06e625487b3a62c98d0c191820acccd740c56c7"
+            },
+            {
+              "availability": "present",
+              "bytes": 19443,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "D_corroborating",
+              "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-PIN01.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_pin01",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "210a235d60356df01784733fa71da6aa3f04a314b9c57fb744354b29fd78d8af"
+            }
+          ],
+          "statement": "W7 shows host-mediated composition can use pinned body-chain inputs/outputs under scratch authority; this informs, but does not decide, canonical chain/step/attempt identity or write authority."
+        }
+      ],
+      "w8_implications": [
+        {
+          "evidence_refs": [
+            {
+              "availability": "present",
+              "bytes": 8129,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "F_context",
+              "path": "v26/w8/README.md",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_readme",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+            },
+            {
+              "availability": "present",
+              "bytes": 2232756,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "A_direct_reviewed",
+              "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/matrix-summary.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_summary",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "e9afb8e9b0889f299e37f7cd8d6d312c92570933091815c4e7076aeccbc29f25"
+            },
+            {
+              "availability": "present",
+              "bytes": 59518,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "A_direct_reviewed",
+              "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-06-k0.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_w06k0",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "aa4ef281e74b814d0ccdf60df8414ea5c9a637a8c2d7d04ee69955003bba7996"
+            },
+            {
+              "availability": "present",
+              "bytes": 45380,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "A_direct_reviewed",
+              "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-07-k3.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_w07k3",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "932a70a88cb1fb110ce37d50baacad22f8a53ab4f0fa208bbc8e3c497cbb1691"
+            }
+          ],
+          "statement": "W8 shows transaction-boundary authority-first locking, post-lock reread, recovery journaling, and idempotency conflict behavior in scratch PostgreSQL; these are implications for the authority model question, not an answer."
+        }
+      ]
+    },
+    {
+      "debt_id": "D2",
+      "evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "plan",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "debt",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 11571,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w7-final-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "1c3cb455a4cdf3e4468dcd8651f4f29fafa6cdc84cf6d98a519dc1dbf04179ba"
+        },
+        {
+          "availability": "present",
+          "bytes": 18352,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w8-implementation-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "b0be67e700ce5d9025c43cc343058ecb0d1d9c38456962205fa663b0b050612a"
+        },
+        {
+          "availability": "present",
+          "bytes": 4814,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w7/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_readme",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+        },
+        {
+          "availability": "present",
+          "bytes": 6604,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_summary",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+        },
+        {
+          "availability": "present",
+          "bytes": 19504,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-L01.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_l01",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "85c724a21c9d6a2e26ada13a384f989fc7ca96f7ed8739409e6f1b259773c997"
+        },
+        {
+          "availability": "present",
+          "bytes": 19597,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-L02.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_l02",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "e5f9bbe5214dee96d47f8cdc3686e0c21cd800362ffbd6aa57c7bc5bdc592a31"
+        },
+        {
+          "availability": "present",
+          "bytes": 8129,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w8/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_readme",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+        },
+        {
+          "availability": "present",
+          "bytes": 2232756,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/matrix-summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_summary",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "e9afb8e9b0889f299e37f7cd8d6d312c92570933091815c4e7076aeccbc29f25"
+        },
+        {
+          "availability": "present",
+          "bytes": 59000,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-10-m1.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_w10m1",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "8fb1ff22d1e3dd6acc7c6e7c83e45f79f576d630c7a09646ce939321e76ab77b"
+        },
+        {
+          "availability": "present",
+          "bytes": 59518,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-06-k0.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_w06k0",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "aa4ef281e74b814d0ccdf60df8414ea5c9a637a8c2d7d04ee69955003bba7996"
+        },
+        {
+          "availability": "present",
+          "bytes": 45380,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-07-k3.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_w07k3",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "932a70a88cb1fb110ce37d50baacad22f8a53ab4f0fa208bbc8e3c497cbb1691"
+        }
+      ],
+      "explicitly_not_decided_in_v26": [
+        "Whether step_receipt and v24 effect receipt are two views of one record or independent records.",
+        "How receipts are marked when a wasm step succeeds transactionally but the outer effect becomes unknown or aborts.",
+        "Which receipt source is authoritative for audit and whether the other is derived or parallel.",
+        "How output_hash/output_commitment_contract align with v24 journal fields.",
+        "Durable production receipt schema, observer projection schema, idempotency ownership, or exact cardinality."
+      ],
+      "formal_version_decisions_required": [
+        {
+          "answered_in_v26": false,
+          "decision_question": "durable receipt schema",
+          "id": "D2-FVD-01",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "observer projection ownership and derivation rules",
+          "id": "D2-FVD-02",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "self-contained identity fields in observer projections",
+          "id": "D2-FVD-03",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "idempotency-key ownership",
+          "id": "D2-FVD-04",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "exact receipt/effect cardinality",
+          "id": "D2-FVD-05",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        }
+      ],
+      "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+      "original_questions": [
+        {
+          "index": 1,
+          "question": "`step_receipt` 与 v24 effect receipt 是同一记录的两个视图，还是两条独立记录？"
+        },
+        {
+          "index": 2,
+          "question": "wasm 步在事务内成功、但外层 effect 最终 unknown/abort 时，receipt 如何标记？"
+        },
+        {
+          "index": 3,
+          "question": "审计时以哪一套为准？另一套是派生还是并列？"
+        },
+        {
+          "index": 4,
+          "question": "`output_hash` / `output_commitment_contract`（Z2 裁决）如何与 v24 journal 的既有字段对齐？"
+        }
+      ],
+      "original_questions_preserved": true,
+      "question_register_not_design_answer": true,
+      "title": "receipt/effect-journal mapping",
+      "w7_implications": [
+        {
+          "evidence_refs": [
+            {
+              "availability": "present",
+              "bytes": 4814,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "F_context",
+              "path": "v26/w7/README.md",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_readme",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+            },
+            {
+              "availability": "present",
+              "bytes": 6604,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "D_corroborating",
+              "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_summary",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+            },
+            {
+              "availability": "present",
+              "bytes": 19504,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "D_corroborating",
+              "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-L01.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_l01",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "85c724a21c9d6a2e26ada13a384f989fc7ca96f7ed8739409e6f1b259773c997"
+            },
+            {
+              "availability": "present",
+              "bytes": 19597,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "D_corroborating",
+              "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-L02.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_l02",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "e5f9bbe5214dee96d47f8cdc3686e0c21cd800362ffbd6aa57c7bc5bdc592a31"
+            }
+          ],
+          "statement": "W7 proves scratch effect/receipt atomicity for host-mediated chain steps, including exactly-one effect/receipt helper behavior and receipt/envelope replay inside the W7 boundary."
+        }
+      ],
+      "w8_implications": [
+        {
+          "evidence_refs": [
+            {
+              "availability": "present",
+              "bytes": 8129,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "F_context",
+              "path": "v26/w8/README.md",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_readme",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+            },
+            {
+              "availability": "present",
+              "bytes": 2232756,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "A_direct_reviewed",
+              "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/matrix-summary.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_summary",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "e9afb8e9b0889f299e37f7cd8d6d312c92570933091815c4e7076aeccbc29f25"
+            },
+            {
+              "availability": "present",
+              "bytes": 59000,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "A_direct_reviewed",
+              "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-10-m1.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_w10m1",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "8fb1ff22d1e3dd6acc7c6e7c83e45f79f576d630c7a09646ce939321e76ab77b"
+            },
+            {
+              "availability": "present",
+              "bytes": 59518,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "A_direct_reviewed",
+              "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-06-k0.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_w06k0",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "aa4ef281e74b814d0ccdf60df8414ea5c9a637a8c2d7d04ee69955003bba7996"
+            },
+            {
+              "availability": "present",
+              "bytes": 45380,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "A_direct_reviewed",
+              "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/cases/W8W-07-k3.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_w07k3",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "932a70a88cb1fb110ce37d50baacad22f8a53ab4f0fa208bbc8e3c497cbb1691"
+            }
+          ],
+          "statement": "W8 proves atomic effect/receipt/inverse transaction-boundary behavior, unknown retention, reconcile journals, duplicate/out-of-order replay handling, and no automatic retry of unknown inside the scratch spike model."
+        }
+      ]
+    },
+    {
+      "debt_id": "D3",
+      "evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "plan",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "debt",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 11571,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w7-final-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "1c3cb455a4cdf3e4468dcd8651f4f29fafa6cdc84cf6d98a519dc1dbf04179ba"
+        },
+        {
+          "availability": "present",
+          "bytes": 18352,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w8-implementation-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "b0be67e700ce5d9025c43cc343058ecb0d1d9c38456962205fa663b0b050612a"
+        },
+        {
+          "availability": "present",
+          "bytes": 4814,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w7/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_readme",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+        },
+        {
+          "availability": "present",
+          "bytes": 6604,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_summary",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+        },
+        {
+          "availability": "present",
+          "bytes": 19700,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-P01.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_p01",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "c2e5d817af479597bdc4f51985453bc42dda48c42f106b22b759026b041c7770"
+        },
+        {
+          "availability": "present",
+          "bytes": 19618,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-P02.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_p02",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "6043611af51af9a50fdf2f12e06e625487b3a62c98d0c191820acccd740c56c7"
+        },
+        {
+          "availability": "present",
+          "bytes": 8129,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w8/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_readme",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+        },
+        {
+          "availability": "present",
+          "bytes": 2232756,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/matrix-summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_summary",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "e9afb8e9b0889f299e37f7cd8d6d312c92570933091815c4e7076aeccbc29f25"
+        }
+      ],
+      "explicitly_not_decided_in_v26": [
+        "Whether host-mediated composition is sufficient for the formal version.",
+        "Whether real guest-visible host imports or callbacks are required.",
+        "Any registration channel, context token format, capability rule, budget rule, reentry rule, or firewall semantics.",
+        "Any production host-import implementation or enablement."
+      ],
+      "formal_version_decisions_required": [
+        {
+          "answered_in_v26": false,
+          "decision_question": "whether host-mediated composition is sufficient or real guest-visible host imports/callbacks are required",
+          "id": "D3-FVD-01",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "callback registration privilege/channel if real imports or callbacks are required",
+          "id": "D3-FVD-02",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "unforgeable callback context propagation if real imports or callbacks are required",
+          "id": "D3-FVD-03",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "capability propagation and narrowing if real imports or callbacks are required",
+          "id": "D3-FVD-04",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "budget accounting and narrowing if real imports or callbacks are required",
+          "id": "D3-FVD-05",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "reentry and firewall semantics if real imports or callbacks are required",
+          "id": "D3-FVD-06",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        }
+      ],
+      "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+      "original_questions": [
+        {
+          "index": 1,
+          "question": "回调注册的特权通道是什么（`SECURITY DEFINER`？独立扩展？安装期脚本？）；"
+        },
+        {
+          "index": 2,
+          "question": "不可伪造上下文令牌（backend-local）如何传递，SQL 函数名为何不能作为授权凭据；"
+        },
+        {
+          "index": 3,
+          "question": "嵌套调用的 capability 传播与预算收窄，在哪一层强制；"
+        },
+        {
+          "index": 4,
+          "question": "回调失败/超时与 `pgwasm` 防火墙的交互（C3 的错误分类如何穿透回调边界）。"
+        }
+      ],
+      "original_questions_preserved": true,
+      "question_register_not_design_answer": true,
+      "title": "host-import callback registration/context/capability/budget boundary",
+      "w7_implications": [
+        {
+          "evidence_refs": [
+            {
+              "availability": "present",
+              "bytes": 4814,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "F_context",
+              "path": "v26/w7/README.md",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_readme",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+            },
+            {
+              "availability": "present",
+              "bytes": 6604,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "D_corroborating",
+              "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_summary",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+            },
+            {
+              "availability": "present",
+              "bytes": 19700,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "D_corroborating",
+              "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-P01.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_p01",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "c2e5d817af479597bdc4f51985453bc42dda48c42f106b22b759026b041c7770"
+            },
+            {
+              "availability": "present",
+              "bytes": 19618,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "D_corroborating",
+              "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/cases/W7-P02.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_p02",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "6043611af51af9a50fdf2f12e06e625487b3a62c98d0c191820acccd740c56c7"
+            }
+          ],
+          "statement": "W7 explicitly uses host-mediated invoke with an empty guest import table; it does not implement guest-visible host imports, callbacks, capability propagation, or guest-host-guest nesting."
+        }
+      ],
+      "w8_implications": [
+        {
+          "evidence_refs": [
+            {
+              "availability": "present",
+              "bytes": 8129,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "F_context",
+              "path": "v26/w8/README.md",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_readme",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+            },
+            {
+              "availability": "present",
+              "bytes": 2232756,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "A_direct_reviewed",
+              "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/matrix-summary.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_summary",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "e9afb8e9b0889f299e37f7cd8d6d312c92570933091815c4e7076aeccbc29f25"
+            }
+          ],
+          "statement": "W8 does not advance host-import semantics: it is not an in-backend wasm executor test and does not define guest-visible imports, callbacks, capabilities, or reentry/firewall behavior."
+        }
+      ]
+    },
+    {
+      "debt_id": "D4",
+      "evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "plan",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "debt",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 11571,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w7-final-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "1c3cb455a4cdf3e4468dcd8651f4f29fafa6cdc84cf6d98a519dc1dbf04179ba"
+        },
+        {
+          "availability": "present",
+          "bytes": 18352,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w8-implementation-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "b0be67e700ce5d9025c43cc343058ecb0d1d9c38456962205fa663b0b050612a"
+        },
+        {
+          "availability": "present",
+          "bytes": 4814,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w7/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_readme",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+        },
+        {
+          "availability": "present",
+          "bytes": 6604,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_summary",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+        },
+        {
+          "availability": "present",
+          "bytes": 534,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/handoff/w7-20261207T190913Z-92515x722662.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_handoff",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "fe9602a020725d5ca6a1802247308d1e65efbcaff9ce05e702b22f73f9d740bb"
+        },
+        {
+          "availability": "present",
+          "bytes": 8129,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w8/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_readme",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+        },
+        {
+          "availability": "present",
+          "bytes": 2232756,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/matrix-summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_summary",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "e9afb8e9b0889f299e37f7cd8d6d312c92570933091815c4e7076aeccbc29f25"
+        },
+        {
+          "availability": "present",
+          "bytes": 526,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/handoff/w8-20261208T052014Z-1478xfa7357.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_handoff",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "c58fba7844b0e6a9352d6da712ede645465baef6d4c54bf28f375c6ce4471af8"
+        }
+      ],
+      "explicitly_not_decided_in_v26": [
+        "Whether L3 is a thin driver or retains the v25 hard-core recovery/fencing model.",
+        "Which layer owns owner_epoch, fencing, deadlines, admission, catalog, executor lifecycle, recovery, evidence retention, artifact trust, or migration boundaries.",
+        "Which v25 host/runtime components, if any, are reused in a formal version.",
+        "How historical m1-* branches and bundles are dispositioned."
+      ],
+      "formal_version_decisions_required": [
+        {
+          "answered_in_v26": false,
+          "decision_question": "ownership of admission",
+          "id": "D4-FVD-01",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "ownership of catalog behavior",
+          "id": "D4-FVD-02",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "ownership of executor lifecycle",
+          "id": "D4-FVD-03",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "ownership of recovery",
+          "id": "D4-FVD-04",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "ownership of evidence retention",
+          "id": "D4-FVD-05",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "ownership of artifact trust",
+          "id": "D4-FVD-06",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "ownership of migration boundaries",
+          "id": "D4-FVD-07",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "the reuse boundary for v25 host/runtime components",
+          "id": "D4-FVD-08",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        }
+      ],
+      "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+      "original_questions": [
+        {
+          "index": 1,
+          "question": "L3 是**薄驱动**（model loop + process body 派发 + scheduler）还是**保留硬核**（v25 的三态/fencing/恢复全套）？"
+        },
+        {
+          "index": 2,
+          "question": "若是薄驱动，`owner_epoch` / `fencing` / `deadline` 归 L2 还是 L3？一个 fiber 同时有 wasm 步与 process 步时，谁持有 `owner_epoch`？"
+        },
+        {
+          "index": 3,
+          "question": "`v25/rust` 的复用边界：wire/launcher/registry 可复用，parity 机器不可复用——正式版是否还有 parity 需求？"
+        },
+        {
+          "index": 4,
+          "question": "被 GitHub 大小限制卡住的 `m1-*` 分支与 bundle，正式版如何处置（历史保留 or 只留代码快照）？"
+        }
+      ],
+      "original_questions_preserved": true,
+      "question_register_not_design_answer": true,
+      "title": "L3 host responsibilities and v25 reuse boundary",
+      "w7_implications": [
+        {
+          "evidence_refs": [
+            {
+              "availability": "present",
+              "bytes": 4814,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "F_context",
+              "path": "v26/w7/README.md",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_readme",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+            },
+            {
+              "availability": "present",
+              "bytes": 6604,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "D_corroborating",
+              "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_summary",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+            },
+            {
+              "availability": "present",
+              "bytes": 534,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "D_corroborating",
+              "path": "v26/w7/handoff/w7-20261207T190913Z-92515x722662.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_handoff",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "fe9602a020725d5ca6a1802247308d1e65efbcaff9ce05e702b22f73f9d740bb"
+            }
+          ],
+          "statement": "W7 clarifies that scratch host orchestration can mediate chain execution, pin validation, ledger writes, replay, freshness controls, and run-scoped evidence without settling production L3 ownership."
+        }
+      ],
+      "w8_implications": [
+        {
+          "evidence_refs": [
+            {
+              "availability": "present",
+              "bytes": 8129,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "F_context",
+              "path": "v26/w8/README.md",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_readme",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+            },
+            {
+              "availability": "present",
+              "bytes": 2232756,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "A_direct_reviewed",
+              "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/matrix-summary.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_summary",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "e9afb8e9b0889f299e37f7cd8d6d312c92570933091815c4e7076aeccbc29f25"
+            },
+            {
+              "availability": "present",
+              "bytes": 526,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "A_direct_reviewed",
+              "path": "v26/w8/handoff/w8-20261208T052014Z-1478xfa7357.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_handoff",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "c58fba7844b0e6a9352d6da712ede645465baef6d4c54bf28f375c6ce4471af8"
+            }
+          ],
+          "statement": "W8 clarifies scratch host/harness responsibilities for crash injection, read-only export, reconcile, evidence retention, and recovery observation, while leaving production L3 ownership and v25 reuse unresolved."
+        }
+      ]
+    },
+    {
+      "debt_id": "D5",
+      "evidence_refs": [
+        {
+          "availability": "present",
+          "bytes": 62633,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/plans/v26-w9-feasibility-verdict-plan-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "plan",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "32634962d913a80afc88cefbaed3ce0d1cea5effeebebff8b17c2aa42e1ad0f2"
+        },
+        {
+          "availability": "present",
+          "bytes": 7900,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/integration-debt.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "debt",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "614524673e93b17cfad76748dd8f43f365ef187daa7557c02e4d945e9323babf"
+        },
+        {
+          "availability": "present",
+          "bytes": 11571,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w7-final-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "1c3cb455a4cdf3e4468dcd8651f4f29fafa6cdc84cf6d98a519dc1dbf04179ba"
+        },
+        {
+          "availability": "present",
+          "bytes": 18352,
+          "evidence_class": "F_context",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "docs/reviews/v26-w8-implementation-review-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_review",
+          "ref_type": "artifact",
+          "role": "question_or_boundary_source",
+          "sha256": "b0be67e700ce5d9025c43cc343058ecb0d1d9c38456962205fa663b0b050612a"
+        },
+        {
+          "availability": "present",
+          "bytes": 4814,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w7/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_readme",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+        },
+        {
+          "availability": "present",
+          "bytes": 6604,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_summary",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+        },
+        {
+          "availability": "present",
+          "bytes": 534,
+          "evidence_class": "D_corroborating",
+          "lane_a_evidence_class_hint": "D_corroborating",
+          "path": "v26/w7/handoff/w7-20261207T190913Z-92515x722662.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w7_handoff",
+          "ref_type": "artifact",
+          "role": "w7_implication_evidence",
+          "sha256": "fe9602a020725d5ca6a1802247308d1e65efbcaff9ce05e702b22f73f9d740bb"
+        },
+        {
+          "availability": "present",
+          "bytes": 8129,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w8/README.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_readme",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+        },
+        {
+          "availability": "present",
+          "bytes": 2232756,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/matrix-summary.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_summary",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "e9afb8e9b0889f299e37f7cd8d6d312c92570933091815c4e7076aeccbc29f25"
+        },
+        {
+          "availability": "present",
+          "bytes": 526,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "A_direct_reviewed",
+          "path": "v26/w8/handoff/w8-20261208T052014Z-1478xfa7357.json",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_handoff",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "c58fba7844b0e6a9352d6da712ede645465baef6d4c54bf28f375c6ce4471af8"
+        },
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "A_direct_reviewed",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+          "protected_input": true,
+          "ref_id": "w8_ledger",
+          "ref_type": "artifact",
+          "role": "w8_implication_evidence",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        }
+      ],
+      "explicitly_not_decided_in_v26": [
+        "Whether v24 continues serving during rewrite and how dual authority is prevented.",
+        "Whether v24 frozen tables are retained or redesigned and what schema migration strategy applies.",
+        "What evidence would prove the formal version is not weaker than v24 plus the bounded v26 feasibility conclusions.",
+        "How migration-period journal/effect history remains auditable.",
+        "Coexistence, artifact migration, evidence compatibility, rollback, or operational cutover mechanics."
+      ],
+      "formal_version_decisions_required": [
+        {
+          "answered_in_v26": false,
+          "decision_question": "coexistence of v24/v25 and the formal version",
+          "id": "D5-FVD-01",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "schema migration",
+          "id": "D5-FVD-02",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "artifact migration",
+          "id": "D5-FVD-03",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "evidence compatibility",
+          "id": "D5-FVD-04",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "rollback",
+          "id": "D5-FVD-05",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        },
+        {
+          "answered_in_v26": false,
+          "decision_question": "operational cutover",
+          "id": "D5-FVD-06",
+          "informed_but_not_answered_by_w7_w8": true,
+          "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+          "question_register_not_design_answer": true,
+          "status": "deferred_to_formal_version"
+        }
+      ],
+      "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+      "original_questions": [
+        {
+          "index": 1,
+          "question": "重写期间 v24 是否继续服务？双写/双读如何避免两套权威？"
+        },
+        {
+          "index": 2,
+          "question": "v24 的 10 张冻结表是沿用还是重设计？沿用时 schema 迁移策略是什么？"
+        },
+        {
+          "index": 3,
+          "question": "验收标准：什么证据能证明正式版「不弱于 v24 + 不弱于 v26 的可行性结论」？"
+        },
+        {
+          "index": 4,
+          "question": "迁移期数据（journal/历史 effect）如何保留可审计性？"
+        }
+      ],
+      "original_questions_preserved": true,
+      "question_register_not_design_answer": true,
+      "title": "migration/coexistence path from v24/v25 to formal version",
+      "w7_implications": [
+        {
+          "evidence_refs": [
+            {
+              "availability": "present",
+              "bytes": 4814,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "F_context",
+              "path": "v26/w7/README.md",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_readme",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "5d7f281e6b2f515f66f5d546ed5e736945ed640bf3c3cfb5d355392d578a3fe9"
+            },
+            {
+              "availability": "present",
+              "bytes": 6604,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "D_corroborating",
+              "path": "v26/w7/evidence/w7-20261207T190913Z-92515x722662/summary.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_summary",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "094440ed5c4cad5f59cd69c98531569194b45ce84dec8fe0faa5a0a5c9204249"
+            },
+            {
+              "availability": "present",
+              "bytes": 534,
+              "evidence_class": "D_corroborating",
+              "lane_a_evidence_class_hint": "D_corroborating",
+              "path": "v26/w7/handoff/w7-20261207T190913Z-92515x722662.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w7_handoff",
+              "ref_type": "artifact",
+              "role": "w7_implication_evidence",
+              "sha256": "fe9602a020725d5ca6a1802247308d1e65efbcaff9ce05e702b22f73f9d740bb"
+            }
+          ],
+          "statement": "W7 provides risk evidence about host-mediated composition and evidence packaging only; it provides no migration implementation or operational cutover path."
+        }
+      ],
+      "w8_implications": [
+        {
+          "evidence_refs": [
+            {
+              "availability": "present",
+              "bytes": 8129,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "F_context",
+              "path": "v26/w8/README.md",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_readme",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+            },
+            {
+              "availability": "present",
+              "bytes": 2232756,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "A_direct_reviewed",
+              "path": "v26/w8/evidence/w8-20261208T052014Z-1478xfa7357/matrix-summary.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_summary",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "e9afb8e9b0889f299e37f7cd8d6d312c92570933091815c4e7076aeccbc29f25"
+            },
+            {
+              "availability": "present",
+              "bytes": 526,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "A_direct_reviewed",
+              "path": "v26/w8/handoff/w8-20261208T052014Z-1478xfa7357.json",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_handoff",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "c58fba7844b0e6a9352d6da712ede645465baef6d4c54bf28f375c6ce4471af8"
+            },
+            {
+              "availability": "present",
+              "bytes": 10179,
+              "evidence_class": "A_direct_reviewed",
+              "lane_a_evidence_class_hint": "F_context",
+              "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+              "pin_semantics": "lane_a_pre_lane_c_baseline_pin",
+              "protected_input": true,
+              "ref_id": "w8_ledger",
+              "ref_type": "artifact",
+              "role": "w8_implication_evidence",
+              "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+            }
+          ],
+          "statement": "W8 provides crash-recovery risk evidence and boundary knowledge but no schema migration, artifact migration, coexistence design, rollback procedure, or operational cutover implementation."
+        }
+      ]
+    }
+  ],
+  "does_not_answer_formal_version_questions": true,
+  "generated_utc": "2026-12-08T10:15:24Z",
+  "lane": "v26-w9-lane-c",
+  "lane_a_baselines": [
+    {
+      "bytes": 6136354,
+      "path": "v26/w9/inventory/generated/baseline-inventory.json",
+      "role": "lane_a_inventory_baseline",
+      "sha256": "f23ccb850c3f75d8fb894d32ebef3d7c55cfe5c3017b10a9cd7f499f49a0ccc7"
+    },
+    {
+      "bytes": 5336437,
+      "path": "v26/w9/inventory/generated/baseline-source-pins.json",
+      "role": "lane_a_source_pin_baseline",
+      "sha256": "37760ece445f6978be86ca5ae85086e2a5f0c6993beffcbe11ecec5a83310b27"
+    }
+  ],
+  "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+  "reference_semantics": "artifact refs use Lane A pre-Lane-C source pins; run-scoped Lane E materialization must recompute and repin exact bytes after the authorized append",
+  "schema_version": "v26-w9-integration-debt-delta-v1",
+  "w5_addendum_questions_preserved": [
+    {
+      "id": "W5-ADD-Q1",
+      "informed_but_not_answered_in_v26": true,
+      "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+      "preserved": true,
+      "question_register_not_design_answer": true,
+      "related_debt_ids": [
+        "D1",
+        "D4"
+      ],
+      "statement_normalized": "run-scoped immutable versus singleton handoff/evidence registries",
+      "statement_original": "handoff/evidence registry 是否 run-scoped immutable 或 append-only；"
+    },
+    {
+      "id": "W5-ADD-Q2",
+      "informed_but_not_answered_in_v26": true,
+      "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+      "preserved": true,
+      "question_register_not_design_answer": true,
+      "related_debt_ids": [
+        "D1",
+        "D2",
+        "D4"
+      ],
+      "statement_normalized": "fixture-injected versus runtime-produced evidence typing",
+      "statement_original": "W4 这种 runtime-produced roster 与 fixture-based corruption variants 在 schema 中如何显式分型；"
+    },
+    {
+      "id": "W5-ADD-Q3",
+      "informed_but_not_answered_in_v26": true,
+      "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+      "preserved": true,
+      "question_register_not_design_answer": true,
+      "related_debt_ids": [
+        "D2"
+      ],
+      "statement_normalized": "self-contained identity fields in observer projections",
+      "statement_original": "`effect_version` 等 identity fields 是否必须在 post-commit observer projection 中自包含；"
+    },
+    {
+      "id": "W5-ADD-Q4",
+      "informed_but_not_answered_in_v26": true,
+      "non_authorization": "This entry is a question/decision register only. It grants no implementation, production, owner-gate, release, dependency-installation, or upstream-rerun authority.",
+      "preserved": true,
+      "question_register_not_design_answer": true,
+      "related_debt_ids": [
+        "D1",
+        "D2",
+        "D4"
+      ],
+      "statement_normalized": "strict lock-tier evidence status/evidence_ref machine schemas",
+      "statement_original": "lock-tier evidence status/evidence_ref 的严格 machine schema 是什么。"
+    }
+  ]
+}
