@@ -37,6 +37,8 @@ V24 缩成干净的**持久账本与驱动内核**：持久准入、请求/effec
 | Stage 8：绑定事务路径缺失 | 新增白名单 `session_start/session_steer` 函数，在单事务内锁 binding、调用 advance/start、更新 binding 与回执 |
 | Stage 8：解析授权缺失 | `resolve_session(principal, session_id)`；SQL 从登录身份重推 principal，非 owner 不泄露存在性 |
 | Stage 8：M1/M2 依赖倒置 | M1 CommandPort 仅 run 级四写；session-aware 命令与 binding 解析全部推迟 M2 |
+| Stage 9 round 2：首次绑定并发 | 先获取 principal/session 的 transaction-scoped advisory lock，再锁/读/插 binding；失败全回滚 |
+| Stage 9 round 2：M1 签名歧义 | §4.1 分列 M1 run 级与 M2 session-aware 签名，M2 不得改写 M1 合同 |
 
 ## 2. 现状基线与兼容合同
 
@@ -92,20 +94,31 @@ V24 新增/调整模块：
 
 ### 4.1 CommandPort
 
+M1 仅实现以下 run 级合同（保持现有 wrapper 可用）：
+
 ```text
-submit_start(principal, session_id, scope, input, budget, request_key)
-submit_cancel(principal, session_id, expected_generation, request_key)
-submit_steer(principal, session_id, instruction, expected_generation, request_key)
-submit_respond(principal, session_id, interaction_id, response, expected_generation, request_key)
+submit_start(principal, scope_id, owner_fiber_id, input, budget, request_key)
+submit_cancel(principal, run_id, expected_generation, request_key)
+submit_steer(principal, run_id, instruction, expected_generation, request_key)
+submit_respond(principal, run_id, interaction_id, response, expected_generation, request_key)
+```
+
+M2 才增加 session-aware 扩展，不改变 M1 方法签名：
+
+```text
+session_start(principal, session_id, scope_id, owner_fiber_id, input, budget, request_key)
+session_cancel(principal, session_id, expected_generation, request_key)
+session_steer(principal, session_id, instruction, expected_generation, request_key)
+session_respond(principal, session_id, interaction_id, response, expected_generation, request_key)
 resolve_session(principal, session_id) -> BindingSnapshot
 ```
 
-- 前四个方法保持现有 run 级 wrapper 可用；session-aware 命令在 V24 内部解析 binding，并执行 CAS。
+- session-aware 命令在 V24 内部解析 binding，并执行 CAS。
 - 终态 `steer`：在**同一权威事务**内复核旧 run 终态与 expected generation、创建 successor run、更新 session current binding、写入命令回执。不得由 V27 先读后写两次 RPC 拼接。
 - 同 `(principal_id, request_key)` 同 canonical payload 返回原 receipt；异 payload 返回 conflict。
 - 返回枚举：`committed / replay / conflict / stale / invalid / unknown`。`unknown` 表示调用结果不可判定，不表示未提交；重试必须沿用原 request key。
 - 所有领域变更仍唯一经 `v24.advance`；binding 更新与 advance 同事务，失败全回滚。
-- 具体事务路径：新增受 HostDB 白名单管理的 `v24.session_start` / `v24.session_steer` SECURITY DEFINER 函数。函数先按 `(principal_id, session_id)` 锁定/读取 binding 行，再在同一数据库事务内调用既有 `v24.start` 或 `v24.advance`，随后插入/更新 binding 并返回命令回执；任一语句失败整个事务回滚。`session_steer` 的终态判断、expected_generation 校验、successor start、binding_generation 递增和 current_run 切换共享同一锁与线性化点。无需重写 `advance`，但新增函数属于 M2 的显式 schema/RPC 扩展。
+- 具体事务路径：新增受 HostDB 白名单管理的 `v24.session_start` / `v24.session_steer` SECURITY DEFINER 函数。函数先以 `hashtextextended(principal_id || ':' || session_id, seed)` 获取 **transaction-scoped advisory lock**，再按 `(principal_id, session_id)` 锁定/读取 binding 行；首次启动时行不存在也由同一 advisory lock 串行化。拿到锁后，在同一数据库事务内调用既有 `v24.start` 或 `v24.advance`，随后插入/更新 binding 并返回命令回执；任一语句失败整个事务回滚，因此首次创建失败不会留下孤立 run。`session_steer` 的终态判断、expected_generation 校验、successor start、binding_generation 递增和 current_run 切换共享同一锁与线性化点。advisory lock 碰撞只会造成额外串行化，不会破坏正确性。无需重写 `advance`，但新增函数属于 M2 的显式 schema/RPC 扩展。
 - `principal` 来自已验证的登录身份，由 SQL `session_user`/`v24.principal_id` 在函数内重新推导；调用方传参不能自提权。`resolve_session` 必须带 principal，非 owner 返回 `not_found_or_denied`。
 
 ### 4.2 QueryPort
@@ -215,7 +228,7 @@ V27 wait 必须先确认/建立 V24 registration 与 cursor，再登记通知，
 |---|---|---|
 | M0 基线冻结 | 六动词 golden、SQL/host 哈希、现有 gates | 全绿；不得改 expected 造绿 |
 | M1 端口提取（run 级） | CommandPort 仅四写 run 级 RPC；QueryPort 封闭读；Driver executor 注入；分页/债务 fixtures。session-aware 命令与 resolve_session 推迟到 M2 | 旧六入口行为等价；纯读零写；双 owner 拒绝 |
-| M2 持久绑定 | session_bindings 迁移、session-aware CommandPort 扩展、原子 start/终态 steer、legacy 导入 | 并发 successor 只有一个；同键 replay/conflict；崩溃回滚 |
+| M2 持久绑定 | session_bindings 迁移、session-aware CommandPort 扩展、原子 start/终态 steer、legacy 导入 | 并发首次 start 与并发 successor 各只产生一个 current run/成功 successor；同键 replay/conflict；崩溃回滚无孤立 run |
 | M3 协调迁出 | SessionService/AgentRuntime 产品职责迁往 V27，V24 留 adapter | UI/CLI 同一 API；冷恢复；waiting respond；terminal drain |
 | M4 收窄收口 | journal 最小投影、compatibility 标记、文档/矩阵/台账 | 无第二权威、无影子派发；全部相关 gate 实跑 |
 
