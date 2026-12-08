@@ -68,7 +68,7 @@ M0 historical execution remains: full M4 runner exit 0, 35/35 commands, receipt 
 - Outer receipts are written only for durable inner verb receipts and terminal-path stable stale/run-incarnation rejection. Exact replay is branch-stable; payload mismatch is `request_conflict`; precheck/non-owner/unknown failures are not fossilized.
 - Migration evidence: exact M1 wide-catalog pre-fingerprint `3379e2bc3fe6e4e3fff2ce9b59b72fc2e2f246afbed94c1f455f2fb177e757d3`; post-M2 fresh/migrated wide-catalog fingerprint `9fb0772ab1467b0a2cb1a32c61ba6b4ed5b9b8ea5acac639cf4f5afb6111fdda`, byte-equal across functions, columns, constraints/FKs, indexes, triggers, function/table/schema ACL. Non-baseline catalogs are refused before any write.
 - Permission matrix: session commands and `resolve_session` are admin+operator only; `session_import_binding` is admin only; service has no session product EXECUTE. Run-level wrapper grants are unchanged.
-- M2 authoritative receipt: complete: 43/43 exit 0, no errors/source drift, receipt SHA256 `ab77418ea731c5b1103ce16fbedbd71eae0f4ce5d7ac843e8b8f0da6c6d5c50f`.
+- M2 authoritative receipt: complete: 43/43 exit 0, no errors/source drift, receipt SHA256 `b0f5b2dd38a9e3dc932fe905c38f1d1df37f7aea09118cb96a70da4b9690ac98`.
 
 ## Maintenance rule
 

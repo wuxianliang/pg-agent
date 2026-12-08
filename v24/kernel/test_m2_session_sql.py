@@ -137,6 +137,15 @@ def replay_matrix(db, admin, owner):
     check(resolved_after["session"]["binding_generation"] == resolved_before["session"]["binding_generation"], resolved_after)
     check(resolved_after["run"]["status"] == "cancelled", resolved_after)
     commit(admin)
+    effect_count = count(owner, "effects")
+    cancel_replay = one(admin, "SELECT v24.session_cancel(%s,%s,%s,%s,%s)",
+                        (principal(admin), sid, run, 1, "cancel-success"))
+    check(cancel_replay == cancel, "cancel success did not exact-replay")
+    cancel_conflict = one(admin, "SELECT v24.session_cancel(%s,%s,%s,%s,%s)",
+                          (principal(admin), sid, run, 0, "cancel-success"))
+    check(cancel_conflict["error"]["code"] == "request_conflict", cancel_conflict)
+    commit(admin)
+    check(count(owner, "effects") == effect_count, "cancel replay/conflict created effects")
 
     # Terminal-path stable generation rejection gets an outer receipt but no effect.
     effect_count = count(owner, "effects")
@@ -148,6 +157,23 @@ def replay_matrix(db, admin, owner):
     rejection_replay = one(admin, "SELECT v24.session_steer(%s,%s,'next',%s,%s,%s,%s,%s)",
                            (principal(admin), sid, Json({"prompt": "next"}), Json(BUDGET), run, 1, "terminal-stale"))
     check(rejection_replay == rejection, "terminal rejection replay drifted")
+    admin.rollback()
+
+    # Terminal-path run-incarnation rejection is also a stable outer receipt.
+    effect_count = count(owner, "effects")
+    wrong_run = uuid4()
+    incarnation = one(admin, "SELECT v24.session_steer(%s,%s,'next',%s,%s,%s,%s,%s)",
+                      (principal(admin), sid, Json({"prompt": "next"}), Json(BUDGET), wrong_run, 1, "terminal-incarnation"))
+    check(incarnation["error"]["code"] == "stale_generation", incarnation)
+    check(incarnation["error"]["detail"].get("reason") == "run_incarnation", incarnation)
+    commit(admin)
+    check(count(owner, "effects") == effect_count, "terminal incarnation rejection wrote effect")
+    stored_rejection = one(owner, "SELECT response FROM v24.session_commands WHERE request_key='terminal-incarnation'")
+    owner.rollback()
+    check(stored_rejection == incarnation, (stored_rejection, incarnation))
+    incarnation_replay = one(admin, "SELECT v24.session_steer(%s,%s,'next',%s,%s,%s,%s,%s)",
+                             (principal(admin), sid, Json({"prompt": "next"}), Json(BUDGET), wrong_run, 1, "terminal-incarnation"))
+    check(incarnation_replay == incarnation, "terminal incarnation replay drifted")
     admin.rollback()
 
     # Correct terminal fence creates exactly one successor and switches binding.
@@ -170,6 +196,83 @@ def replay_matrix(db, admin, owner):
     check(replayed == successor, "terminal successor replay was not branch-stable")
     admin.rollback()
     print("[passed] replay_matrix")
+
+def active_success_matrix(admin, owner, scope_id):
+    pa = principal(admin)
+
+    # Active steer success is durable, exact-replays, and does not mutate binding.
+    steer_sid = uuid4()
+    started = start_session(admin, scope_id, steer_sid, "active-steer-start")
+    check(started["disposition"] == "committed", started)
+    active_run = started["emitted"][0]
+    commit(admin)
+    generation = one(admin, "SELECT v24.resolve_session(%s,%s)", (pa, steer_sid))["run"]["driving_generation"]
+    steering = one(admin, "SELECT v24.session_steer(%s,%s,'active instruction',%s,%s,%s,%s,%s)",
+                   (pa, steer_sid, Json({}), Json(BUDGET), active_run, generation, "active-steer"))
+    check(steering["disposition"] == "committed", steering)
+    commit(admin)
+    session_after = one(admin, "SELECT v24.resolve_session(%s,%s)", (pa, steer_sid))["session"]
+    check(session_after["current_run_id"] == active_run and session_after["binding_generation"] == 1, session_after)
+    effect_count = count(owner, "effects")
+    steering_replay = one(admin, "SELECT v24.session_steer(%s,%s,'active instruction',%s,%s,%s,%s,%s)",
+                          (pa, steer_sid, Json({}), Json(BUDGET), active_run, generation, "active-steer"))
+    check(steering_replay == steering, "active steer success did not exact-replay")
+    steering_conflict = one(admin, "SELECT v24.session_steer(%s,%s,'changed instruction',%s,%s,%s,%s,%s)",
+                            (pa, steer_sid, Json({}), Json(BUDGET), active_run, generation, "active-steer"))
+    check(steering_conflict["error"]["code"] == "request_conflict", steering_conflict)
+    commit(admin)
+    check(count(owner, "effects") == effect_count, "active steer replay/conflict created effects")
+
+    # Respond success is durable, exact-replays, and does not mutate binding.
+    respond_sid = uuid4()
+    started = start_session(admin, scope_id, respond_sid, "active-respond-start")
+    check(started["disposition"] == "committed", started)
+    respond_run = started["emitted"][0]
+    commit(admin)
+    respond_generation = one(admin, "SELECT v24.resolve_session(%s,%s)", (pa, respond_sid))["run"]["driving_generation"]
+    origin_model = one(owner, "SELECT effect_id FROM v24.effects WHERE run_id=%s AND kind='model_call' ORDER BY created_at LIMIT 1", (respond_run,))
+    interaction = {"interaction_id": str(origin_model), "origin_effect_id": str(origin_model),
+                   "generation": respond_generation}
+    with owner.cursor() as cur:
+        cur.execute("UPDATE v24.effects SET status='succeeded',outcome='{}',settled_at=now() WHERE effect_id=%s", (origin_model,))
+        check(cur.rowcount == 1, "respond fixture did not settle origin model")
+        cur.execute("UPDATE v24.runs SET status='waiting',interaction=%s WHERE run_id=%s", (Json(interaction), respond_run))
+        check(cur.rowcount == 1, "respond fixture did not make run waiting")
+    owner.commit()
+    response = one(admin, "SELECT v24.session_respond(%s,%s,%s,%s,%s,%s,%s)",
+                   (pa, respond_sid, origin_model, Json({"answer": "yes"}), respond_run, respond_generation, "active-respond"))
+    check(response["disposition"] == "committed", response)
+    commit(admin)
+    session_after = one(admin, "SELECT v24.resolve_session(%s,%s)", (pa, respond_sid))["session"]
+    check(session_after["current_run_id"] == respond_run and session_after["binding_generation"] == 1, session_after)
+    run_after = one(admin, "SELECT v24.resolve_session(%s,%s)", (pa, respond_sid))["run"]
+    check(run_after["interaction"] is None and run_after["driving_generation"] == respond_generation + 1, run_after)
+    effect_count = count(owner, "effects")
+    response_replay = one(admin, "SELECT v24.session_respond(%s,%s,%s,%s,%s,%s,%s)",
+                          (pa, respond_sid, origin_model, Json({"answer": "yes"}), respond_run, respond_generation, "active-respond"))
+    check(response_replay == response, "respond success did not exact-replay")
+    response_conflict = one(admin, "SELECT v24.session_respond(%s,%s,%s,%s,%s,%s,%s)",
+                            (pa, respond_sid, origin_model, Json({"answer": "no"}), respond_run, respond_generation, "active-respond"))
+    check(response_conflict["error"]["code"] == "request_conflict", response_conflict)
+    commit(admin)
+    check(count(owner, "effects") == effect_count, "respond replay/conflict created effects")
+    print("[passed] active_success_matrix")
+
+def precheck_not_fossilized(admin, owner, scope_id):
+    # Ordinary validation failure is not an outer receipt: the same key may be
+    # reused after the caller fixes the payload.
+    sid = uuid4(); key = "start-precheck"
+    invalid = one(admin, "SELECT v24.session_start(%s,%s,%s,NULL,%s,%s,%s)",
+                  (principal(admin), sid, scope_id, Json(["bad"]), Json(BUDGET), key))
+    check(invalid["error"]["code"] == "invalid_args", invalid)
+    valid = one(admin, "SELECT v24.session_start(%s,%s,%s,NULL,%s,%s,%s)",
+                (principal(admin), sid, scope_id, Json({}), Json(BUDGET), key))
+    check(valid["disposition"] == "committed", valid)
+    commit(admin)
+    receipt_count = one(owner, "SELECT count(*) FROM v24.session_commands WHERE request_key=%s", (key,))
+    owner.rollback()
+    check(receipt_count == 1, receipt_count)
+    print("[passed] precheck_not_fossilized")
 
 def trigger_guards(db, owner):
     probe = uuid4()
@@ -255,6 +358,9 @@ def main():
         admin, owner = db.connect("admin"), db.connect()
         catalog_shape(owner)
         replay_matrix(db, admin, owner)
+        active_scope = scope(admin, "m2-active-root")
+        active_success_matrix(admin, owner, active_scope)
+        precheck_not_fossilized(admin, owner, active_scope)
         trigger_guards(db, owner)
         recovery_cursor(db, admin, owner)
         admin.close(); owner.close()
