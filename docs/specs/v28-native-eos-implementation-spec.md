@@ -135,6 +135,26 @@ The Deep Plan must create `docs/plans/v28-native-eos-deep-plan-2026-12-08.md` an
 
 The implementation file list and M1/M2/M3 split are defined in the approved architecture. The Deep Plan may refine file names but must not broaden scope or change authority boundaries.
 
+## Negative Vectors and Required Assertions
+
+| Vector | Required assertion |
+|---|---|
+| Concurrent Card claim | Exactly one active Development Claim; loser receives `card_claimed`; one event/receipt pair. |
+| Cross-Epic PathClaim conflict | Second claim receives `path_conflict`; only one PathClaim exists. |
+| Release/block with active dispatch | `quiescence_required`; PathClaim remains; no new owner can claim. |
+| Same request key/payload | `replay`; no second event or external effect. |
+| Same request key/different payload | `conflict`; zero writes. |
+| Different keys/concurrent dispatch | One non-terminal DispatchIntent; one quota hold; one V27 start call. |
+| Crash after `submitting` | Session id unchanged; quota held; recovery produces no second send. |
+| Paused Epic | `paused`; no reservation, dispatch, event, or spend. |
+| Timeout/connection loss | Intent `unknown`; quota held; send count remains one. |
+| Duplicate usage settlement | Second call replays; exactly one QuotaEvent. |
+| Gate failure | Card not done; known consumption still spent. |
+| Waiver | Valid current waiver satisfies Gate; unauthorized/stale waiver returns `waiver_invalid`. |
+| Spec/base/head/Evidence change | Prior GateResult becomes stale. |
+| V24 bypass | Static inventory finds no HostDB import, V24 DML, or arbitrary SQL. |
+| Export isolation | Generated `_eos/` exists only in temporary test repo and never appears in final diff. |
+
 ## Verification Plan
 
 The authoritative validation commands are:
@@ -154,7 +174,7 @@ The Deep Plan must also preserve the exact negative-vector assertions and scratc
 This section is the machine-extracted contract for the EGM handoff. The clerk must copy these values without reinterpretation.
 
 - Objective: Implement V28 Native EOS according to the approved architecture, starting with a RepoPrompt Deep Plan and proceeding to Orchestrate only after independent plan approval.
-- Write Scope: `v28/**`, `docs/plans/v28-*.md`, `docs/reviews/v28-conformance-matrix-2026-12-08.md`, `docs/reviews/v28-deviation-ledger-2026-12-08.md`, `docs/reviews/v28-deep-plan-review-2026-12-08.md`, `docs/reviews/v28-egm-review-2026-12-08.md`, `tests/test_v28_deep_plan_contract.py`
+- Write Scope: `v28/**`, `docs/plans/v28-*.md`, `docs/reviews/v28-conformance-matrix-2026-12-08.md`, `docs/reviews/v28-deviation-ledger-2026-12-08.md`, `tests/test_v28_deep_plan_contract.py`
 - Validation Commands:
   - `uv run --frozen --no-sync python v28/tests/test_inventory.py`
   - `uv run --frozen --no-sync python v28/tests/test_contracts.py`
@@ -170,11 +190,11 @@ Acceptance criteria:
 - A2: V28 does not write V24 tables directly or create a second worker, queue, scheduler, or execution claim.
 - A3: Development Claim and PathClaim concurrency fail closed with CAS/fencing and quiescence.
 - A4: DispatchIntent has durable `submitting`, deterministic V27 session identity, single-active constraint, request blob, journal reference, and recovery command.
-- A5: V27 N1 start/poll/wait/cancel/recover_session is used without redefining the six verbs or modifying V27.
+- A5: V27 N1's six-verb contract is not redefined; V28 uses only `start/poll/wait/cancel` plus `recover_session(drive=True)` and does not modify V27.
 - A6: Usage settlement is separate from acceptance settlement; unknown is never auto-retried or silently released.
 - A7: Gate completion requires passed or valid waived results for the current canonical GateInput.
 - A8: All claim-release paths enforce the same quiescence gate.
-- A9: All five validation commands exit 0 and all negative vectors pass.
+- A9: All five validation commands exit 0 and every assertion in Negative Vectors and Required Assertions passes.
 - A10: The final diff stays within scope, updates required closeout artifacts, and does not modify V24/V27 production files.
 
 Non-goals for the implementation:

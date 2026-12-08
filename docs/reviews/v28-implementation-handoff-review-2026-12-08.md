@@ -1,7 +1,7 @@
 # Review report — V28 Native EOS implementation handoff specification
 
 - Verdict: accept
-- Target spec sha256: 489817a2dba666d29d5f50fa9f06e3befb0cbac9d914b477beeb9aa5a081c1db
+- Target spec sha256: 74f3eba3e78c7100cb8fa468f13c20ecd65987799d38005ee2f9402d2a23caf0
 - Reviewer: lead (independent pre-handoff review)
 - Date: 2026-12-08
 - Scope: handoff specification only; the approved architecture and EGM review remain authoritative.
@@ -17,7 +17,8 @@ The specification hands off the full V28 implementation while requiring a RepoPr
 - Concurrency: Development Claim, PathClaim, quiescence, and dispatch invariants are explicit.
 - Recovery: deterministic V27 identity, request blob, journal reference, and unknown debt are explicit.
 - Settlement: usage and acceptance settlement are separated.
-- Validation: five offline commands and the architecture's negative vectors are required.
+- Scope safety: the authoritative EGM review and independent Deep Plan review are excluded from the implementer write scope; the Deep Plan reviewer owns that artifact outside the implementation lane.
+- Validation: five offline commands and the exact negative-vector assertion table are required.
 - Closeout: README, conformance matrix, deviation ledger, commit, and push are required per milestone.
 
 ## Residual notes
