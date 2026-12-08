@@ -38,6 +38,9 @@ class V28DeepPlanContractTest(unittest.TestCase):
         self.assertIn("python3 -m unittest discover -s tests", text)
         self.assertIn("No `v28/**` implementation files.", text)
 
+    def test_no_v28_implementation_directory(self) -> None:
+        self.assertFalse((ROOT / "v28").exists())
+
     def test_write_scope_is_narrow(self) -> None:
         text = SPEC.read_text(encoding="utf-8")
         self.assertIn(

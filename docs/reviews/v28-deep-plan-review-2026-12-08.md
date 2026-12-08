@@ -1,7 +1,7 @@
 # Review report — V28 Native EOS Deep Plan task specification
 
 - Verdict: accept
-- Target spec sha256: 276e23115611d6bd707369817012a4259236b5517b8da2d9636dfdf276950d71
+- Target spec sha256: 99ebe22ecdce03a53ed65613dc069f814614177ec16cb275229d8b4a3e34905a
 - Reviewer: lead (independent pre-handoff review)
 - Date: 2026-12-08
 - Scope: `docs/specs/v28-deep-plan-spec.md` only; no V28 implementation exists yet.
@@ -14,7 +14,7 @@ The specification is a plan-only task with a narrow write scope, an allowlisted 
 
 - Phase clarity: the objective, non-goals, write scope, and acceptance criteria all prohibit `v28/**` implementation.
 - Scope safety: only `docs/plans/v28-*.md`, one named review, and one contract test are writable.
-- Validation realism: `python3 -m unittest discover -s tests` is offline, standard-library-only, and currently passes 3 tests.
+- Validation realism: `python3 -m unittest discover -s tests` is offline, standard-library-only, and currently passes 4 tests.
 - Network safety: the task prohibits network, dependency installation, commit, push, and PR.
 - Architecture traceability: the plan must cite actual V24/V27 files and stop on contradictions.
 - Reclaim/export coverage: the plan must define the durable `quiescing` fence and isolate export tests to temporary targets.
@@ -25,9 +25,10 @@ Command: `python3 -m unittest discover -s tests -v`
 
 ```text
 test_handoff_is_plan_only ... ok
+test_no_v28_implementation_directory ... ok
 test_spec_has_required_sections ... ok
 test_write_scope_is_narrow ... ok
-Ran 3 tests in 0.000s
+Ran 4 tests in 0.000s
 OK
 ```
 

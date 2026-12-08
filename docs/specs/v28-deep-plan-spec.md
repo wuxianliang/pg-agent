@@ -194,7 +194,7 @@ Acceptance criteria:
 - DP5: manual review of the durable `quiescing` fence and epoch semantics.
 - DP6: test via `python3 -m unittest discover -s tests`.
 - DP7: manual review-record check for target plan hash, accepting verdict, satisfied conditions, and zero open blocker/critical findings.
-- DP8: manual `git diff --name-only` scope check.
+- DP8: manual `git status --porcelain` plus staged/unstaged diff inspection confirms that exactly the three allowlisted paths changed, no untracked or staged `v28/**` path exists, and the contract test confirms no `v28/` implementation directory was created.
 
 Non-goals for the implementation:
 
