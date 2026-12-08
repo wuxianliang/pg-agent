@@ -1,7 +1,7 @@
 # Review report — V28 Native EOS Deep Plan task specification
 
 - Verdict: accept
-- Target spec sha256: 0d4c6261d0a83887d601fcbb4f1210e3a21efb423147e40c871ae56ab143190a
+- Target spec sha256: 276e23115611d6bd707369817012a4259236b5517b8da2d9636dfdf276950d71
 - Reviewer: lead (independent pre-handoff review)
 - Date: 2026-12-08
 - Scope: `docs/specs/v28-deep-plan-spec.md` only; no V28 implementation exists yet.

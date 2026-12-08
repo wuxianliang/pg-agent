@@ -169,7 +169,7 @@ The contract test must pass before handoff; the independent review decides wheth
 This section is the machine-extracted contract for the EGM handoff. The clerk must copy these values without reinterpretation.
 
 - Objective: Produce an implementation-ready RepoPrompt Deep Plan for V28 Native EOS without writing implementation code.
-- Write Scope: `docs/plans/v28-*.md`, `docs/reviews/v28-deep-plan-review-2026-12-08.md`, `tests/test_v28_deep_plan_contract.py`
+- Write Scope: `docs/plans/v28-native-eos-deep-plan-2026-12-08.md`, `docs/reviews/v28-deep-plan-review-2026-12-08.md`, `tests/test_v28_deep_plan_contract.py`
 - Validation Commands: `python3 -m unittest discover -s tests`
 - Risk Tier: low
 - Suggested First Action: Read the approved V28 design and actual V27/V24 seams, then write the Deep Plan and contract test.
@@ -183,7 +183,7 @@ Acceptance criteria:
 - DP5: The plan defines a durable `quiescing` reclaim fence and exact epoch semantics.
 - DP6: The contract test passes with `python3 -m unittest discover -s tests`.
 - DP7: An independent review is bound to the target plan SHA-256, has verdict accept or accept-with-conditions with every condition satisfied, and has no unresolved blocker or critical findings.
-- DP8: No `v28/**` implementation file is created or modified during this todo.
+- DP8: No `v28/**` implementation file is created or modified during this todo, and the final diff contains only the three exact write-scope paths.
 
 ## Acceptance to Check Mapping
 

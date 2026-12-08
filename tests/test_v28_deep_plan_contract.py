@@ -41,7 +41,8 @@ class V28DeepPlanContractTest(unittest.TestCase):
     def test_write_scope_is_narrow(self) -> None:
         text = SPEC.read_text(encoding="utf-8")
         self.assertIn(
-            "`docs/plans/v28-*.md`, `docs/reviews/v28-deep-plan-review-2026-12-08.md`, "
+            "`docs/plans/v28-native-eos-deep-plan-2026-12-08.md`, "
+            "`docs/reviews/v28-deep-plan-review-2026-12-08.md`, "
             "`tests/test_v28_deep_plan_contract.py`",
             text,
         )
