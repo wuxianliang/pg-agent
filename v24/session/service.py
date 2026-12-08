@@ -19,6 +19,7 @@ _SAFE_ERRORS = frozenset({
     "session_closed", "owner_fenced", "invalid_run", "receipt_missing",
     "already_terminal", "interaction_pending", "interaction_mismatch",
     "not_waiting", "stale_generation", "waiting_unsupported", "blocked_unknown",
+    "legacy_control_frozen",
 })
 
 
@@ -35,12 +36,14 @@ class _RecoveryCommitError(RuntimeError):
 
 
 class SessionService:
-    def __init__(self, store, backend, *, principal_id="local", driver=None, lock_fd=None):
+    def __init__(self, store, backend, *, principal_id="local", driver=None, lock_fd=None,
+                 allow_legacy_start=True):
         self.store = store
         self.backend = backend
         self.principal_id = principal_id
         self.driver = driver
         self.lock_fd = lock_fd  # borrowed from a hosted composition root
+        self.allow_legacy_start = allow_legacy_start
         self.domain = SessionSerialDomain(store)
         self._wait_rotation = 0
         self._wait_read_cache = None
@@ -48,7 +51,8 @@ class SessionService:
         self.store.on_session_change = self._changed
 
     @classmethod
-    def open(cls, data_dir, backend_factory, *, principal_id="local", lock_fd=None):
+    def open(cls, data_dir, backend_factory, *, principal_id="local", lock_fd=None,
+             allow_legacy_start=True):
         """Construct everything on a fresh owner, lock before store/backend.
 
         backend_factory() opens its resources on this thread. A supplied fd is
@@ -66,7 +70,8 @@ class SessionService:
                 store = SessionStore(directory)  # constructor performs load()
                 backend = backend_factory()
                 store.read_run = lambda run_id: backend.poll(run_id).get("run")
-                service = cls(store, backend, principal_id=principal_id, driver=driver)
+                service = cls(store, backend, principal_id=principal_id, driver=driver,
+                              allow_legacy_start=allow_legacy_start)
                 # Give initialize ownership before recovery, which can fail.
                 driver._lock_fd = fd
                 driver._owns_lock = lock_fd is None
@@ -107,11 +112,35 @@ class SessionService:
                 self.driver._fail()
             raise
 
-    def _control_frozen(self, session_id):
-        if self.driver is None:
+    def _sql_controlled(self, session_id, *, mark_store=False):
+        """True when SQL/V24 session binding authority exists for this row.
+
+        Compatibility backends without a binding lookup are unimported legacy-only.
+        Lookup failure fails closed; absence of a binding is never cached so an
+        offline import becomes visible to a long-lived process.
+        """
+        lookup = getattr(self.backend, "_sql_session_binding_exists", None)
+        if not callable(lookup):
             return False
-        self.driver._resolve_bindings()
-        return session_id in self.driver._frozen_sessions
+        try:
+            controlled = bool(lookup(session_id))
+        except Exception:
+            controlled = True
+        if controlled and mark_store:
+            self.store.freeze_control(session_id)
+        return controlled
+
+    def _control_freeze_code(self, session_id):
+        if self.driver is not None:
+            self.driver._resolve_bindings()
+            if session_id in self.driver._frozen_sessions:
+                return "session_busy"
+        if self._sql_controlled(session_id, mark_store=True):
+            return "legacy_control_frozen"
+        return None
+
+    def _control_frozen(self, session_id):
+        return self._control_freeze_code(session_id) is not None
 
     def _current_binding(self, session):
         if self.driver is not None and not session.get("active_run_id"):
@@ -205,6 +234,9 @@ class SessionService:
             row = self.store.get(session_id)
             if not row or row.get("owner_principal_id") != self.principal_id:
                 return {"ok": False, "error": {"code": "not_found_or_denied"}}
+            frozen_code = self._control_freeze_code(session_id)
+            if frozen_code:
+                return {"ok": False, "error": {"code": frozen_code}}
             run_id = self._current_run_id(row)
             if run_id and self._projection(run_id).get("run", {}).get("status") not in (
                     "completed", "cancelled", "failed", "blocked_unknown"):
@@ -324,6 +356,8 @@ class SessionService:
                 norm = wire.normalize_start(request)
             except wire.WireError as exc:
                 return wire.error_envelope("start", exc.code, message=exc.message)
+            if not self.allow_legacy_start:
+                return wire.error_envelope("start", "legacy_control_frozen")
             hit = self.store.get_start(self.principal_id, norm["key_hash"])
             if hit is not None:
                 return self._replay_start(hit, norm)
@@ -391,6 +425,9 @@ class SessionService:
         session = self.store.get(session_id)
         if session is None:
             return wire.error_envelope("start", "not_found_or_denied")
+        frozen_code = self._control_freeze_code(session_id)
+        if frozen_code:
+            return wire.error_envelope("start", frozen_code, session_id=session_id)
         if hit.get("digest") not in (None, norm["digest"]):
             return wire.error_envelope("start", "request_conflict", session_id=session_id)
         receipt = self.store.get_receipt(session_id, "start", norm["key_hash"])
@@ -457,6 +494,12 @@ class SessionService:
         with self.domain.enter():
             for session in list(self.store.sessions):
                 counts["sessions"] += 1
+                sid = session["session_id"]
+                if self._sql_controlled(sid, mark_store=True):
+                    # Imported/SQL-bound rows are recovered exclusively by the V24/V27
+                    # typed authority. Legacy recovery must not consume or repair their
+                    # command-intent shadow state.
+                    continue
                 if session.get("state") == "closed":
                     counts["terminal"] += 1
                     continue
@@ -595,8 +638,9 @@ class SessionService:
             if session is None:
                 return wire.error_envelope("steer", "not_found_or_denied")
             sid = norm["session_id"]
-            if self._control_frozen(sid):
-                return wire.error_envelope("steer", "session_busy", session_id=sid)
+            frozen_code = self._control_freeze_code(sid)
+            if frozen_code:
+                return wire.error_envelope("steer", frozen_code, session_id=sid)
             if session.get("state") == "closed":
                 return wire.error_envelope("steer", "session_closed", session_id=sid)
             receipt = self.store.get_receipt(sid, "steer", norm["key_hash"])
@@ -801,8 +845,9 @@ class SessionService:
             if session is None:
                 return wire.error_envelope("respond", "not_found_or_denied")
             sid = norm["session_id"]
-            if self._control_frozen(sid):
-                return wire.error_envelope("respond", "session_busy", session_id=sid)
+            frozen_code = self._control_freeze_code(sid)
+            if frozen_code:
+                return wire.error_envelope("respond", frozen_code, session_id=sid)
             if session.get("state") == "closed":
                 return wire.error_envelope("respond", "session_closed", session_id=sid)
             receipt = self.store.get_receipt(sid, "respond", norm["key_hash"])
@@ -1202,8 +1247,9 @@ class SessionService:
             if session is None:
                 return wire.error_envelope("cancel", "not_found_or_denied")
             sid = norm["session_id"]
-            if self._control_frozen(sid):
-                return wire.error_envelope("cancel", "session_busy", session_id=sid)
+            frozen_code = self._control_freeze_code(sid)
+            if frozen_code:
+                return wire.error_envelope("cancel", frozen_code, session_id=sid)
             if session.get("state") == "closed":
                 return wire.error_envelope("cancel", "session_closed", session_id=sid)
             receipt = self.store.get_receipt(sid, "cancel", norm["key_hash"])

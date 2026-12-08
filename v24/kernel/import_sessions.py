@@ -28,8 +28,16 @@ def _uuid(value):
 def _rows(raw):
     if isinstance(raw, list):
         return raw
-    if isinstance(raw, dict) and isinstance(raw.get("sessions"), list):
-        return raw["sessions"]
+    if isinstance(raw, dict):
+        # Actual sessions.json v2 uses ``conversations``; canonical offline
+        # fixtures may use ``sessions``. Exactly one well-formed spelling may
+        # be present; mixed or malformed containers are ambiguous evidence.
+        has_sessions = "sessions" in raw
+        has_conversations = "conversations" in raw
+        if has_sessions != has_conversations:
+            rows = raw.get("sessions") if has_sessions else raw.get("conversations")
+            if isinstance(rows, list):
+                return rows
     raise ValueError("sessions_json_shape")
 
 
@@ -65,7 +73,10 @@ def inspect_rows(raw):
             if generation is None:
                 result.update(status="quarantined", reason="ambiguous_bindings")
             elif row.get("counter_origin") == "legacy_approx" and len(bindings) > 1 and (
-                    "at" not in row or "receipts" not in row or "start_index" not in row):
+                    not isinstance(row.get("receipts"), list)
+                    or not isinstance(row.get("start_index"), dict)
+                    or any(not isinstance(binding, dict) or not binding.get("at")
+                           for binding in bindings)):
                 result.update(status="quarantined", reason="legacy_approx_incomplete")
             else:
                 result["binding_generation"] = generation
@@ -73,9 +84,18 @@ def inspect_rows(raw):
     return rows
 
 
-def _write_report(path, report):
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+def _reserve_report(path):
+    """Reserve the evidence path before any SQL mutation can be attempted."""
+    return os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+
+
+def _write_report(fd, path, report):
+    try:
+        stream = os.fdopen(fd, "w", encoding="utf-8")
+    except Exception:
+        os.close(fd)
+        raise
+    with stream:
         json.dump(report, stream, indent=2, sort_keys=True)
         stream.write("\n")
         stream.flush()
@@ -84,9 +104,14 @@ def _write_report(path, report):
 
 
 def _provenance(row, source_digest):
+    bindings = row.get("bindings") if isinstance(row.get("bindings"), list) else []
+    derivation = ("legacy_active_binding_ordinal" if bindings
+                  else "legacy_active_binding_only")
     return {"source": "sessions.json", "source_sha256": source_digest,
             "legacy_owner_principal_id": row.get("owner_principal_id", "local"),
             "counter_origin": row.get("counter_origin"),
+            "binding_generation_derivation": derivation,
+            "approximate": row.get("counter_origin") == "legacy_approx",
             "derived": True}
 
 
@@ -102,6 +127,7 @@ def apply_rows(dsn, raw):
     original = {index: row for index, row in enumerate(_rows(raw)) if isinstance(row, dict)}
     conn = psycopg2.connect(dsn)
     try:
+        principal = _call(conn, "SELECT v24.principal_id(session_user)")
         for item in candidates:
             if item["status"] != "candidate":
                 continue
@@ -113,7 +139,15 @@ def apply_rows(dsn, raw):
             if response.get("disposition") == "imported":
                 item["status"] = "imported"
             elif response.get("error", {}).get("code") == "request_conflict":
-                item["status"] = "already_imported"
+                resolved = _call(conn, "SELECT v24.resolve_session(%s,%s)",
+                                 (principal, item["session_id"]))
+                session = resolved.get("session") if isinstance(resolved, dict) else None
+                if session and session.get("current_run_id") == item["run_id"] and (
+                        session.get("binding_generation") == item["binding_generation"]):
+                    item["status"] = "already_imported"
+                else:
+                    item["status"] = "conflict"
+                    item["reason"] = "binding_conflict"
             else:
                 item["status"] = "quarantined"
                 item["reason"] = response.get("error", {}).get("code", "import_rejected")
@@ -158,19 +192,35 @@ def main(argv=None):
         mode.add_argument("--" + name, action="store_true")
     args = parser.parse_args(argv)
     input_path = Path(args.input)
-    before = input_path.read_bytes()
-    raw = json.loads(before)
+    report_path = Path(args.report)
+    report_fd = None
+    report_reserved = False
     try:
+        before = input_path.read_bytes()
+        raw = json.loads(before)
+        if not args.inspect and not args.dsn:
+            print("dsn_required", file=sys.stderr)
+            return 2
+        report_fd = _reserve_report(report_path)
+        report_reserved = True
         if args.inspect:
             rows = inspect_rows(raw)
         else:
-            if not args.dsn:
-                print("dsn_required", file=sys.stderr)
-                return 2
             rows = apply_rows(args.dsn, raw) if args.apply else verify_rows(args.dsn, raw)
-        report = {"format": "v24-session-import-report-v1", "mode": "inspect" if args.inspect else "apply" if args.apply else "verify", "rows": rows}
-        _write_report(args.report, report)
+        report = {"format": "v24-session-import-report-v1",
+                  "mode": "inspect" if args.inspect else "apply" if args.apply else "verify",
+                  "rows": rows}
+        write_fd = report_fd
+        report_fd = None
+        _write_report(write_fd, report_path, report)
     except (ValueError, KeyError, psycopg2.Error, OSError):
+        if report_fd is not None:
+            try:
+                os.close(report_fd)
+            except OSError:
+                pass
+        if report_reserved:
+            report_path.unlink(missing_ok=True)
         print("import_error", file=sys.stderr)
         return 2
     if input_path.read_bytes() != before:

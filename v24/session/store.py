@@ -126,6 +126,7 @@ class SessionStore:
         self.active_session_id = None
         self.owner_epoch = 0
         self.failed = None
+        self._control_frozen_sessions = set()
         self.load()
 
     # ---- v1 UI compatibility -------------------------------------------------
@@ -156,6 +157,22 @@ class SessionStore:
         self.failed = reason
         if reason not in self.warnings:
             self.warnings.append(reason)
+
+    # ---- M3 control-authority freeze -----------------------------------------
+    # Presentation/history mirroring may still be written by the V27 facade.
+    # These guards cover only legacy control-authority mutations (receipts and
+    # binding creation/switch/detach), never ordinary read-only inspection.
+    def freeze_control(self, session_id):
+        self._check()
+        self._control_frozen_sessions.add(str(session_id))
+
+    def control_frozen(self, session_id):
+        self._check()
+        return str(session_id) in self._control_frozen_sessions
+
+    def _assert_control_mutable(self, session_id):
+        if self.control_frozen(session_id):
+            raise StoreError("legacy_control_frozen")
 
     def load(self):
         self._check()
@@ -350,6 +367,7 @@ class SessionStore:
                       pending_intent=None):
         """Persist a control intent before the backend is called."""
         self._check()
+        self._assert_control_mutable(session_id)
         row = self.get(session_id)
         if row is None:
             raise StoreError("not_found_or_denied")
@@ -387,6 +405,7 @@ class SessionStore:
     def complete_command(self, session_id, command_id, envelope, *, outcome="committed",
                          target_run_id=None, state=None):
         self._check()
+        self._assert_control_mutable(session_id)
         row = self.get(session_id)
         if row is None:
             raise StoreError("not_found_or_denied")
@@ -414,6 +433,7 @@ class SessionStore:
     def freeze_command(self, session_id, command_id, envelope, *, outcome="deferred",
                        state=None):
         self._check()
+        self._assert_control_mutable(session_id)
         row = self.get(session_id)
         if row is None:
             raise StoreError("not_found_or_denied")
@@ -441,6 +461,7 @@ class SessionStore:
     def complete_steer_active(self, session_id, command_id, run_id, message,
                               envelope_factory):
         self._check()
+        self._assert_control_mutable(session_id)
         row = self.get(session_id)
         if row is None:
             raise StoreError("not_found_or_denied")
@@ -466,6 +487,7 @@ class SessionStore:
     def complete_steer_run(self, session_id, command_id, run_id, binding, message,
                            envelope_factory):
         self._check()
+        self._assert_control_mutable(session_id)
         row = self.get(session_id)
         if row is None:
             raise StoreError("not_found_or_denied")
@@ -597,6 +619,7 @@ class SessionStore:
 
     def freeze_deferred(self, session_id, command_id, envelope):
         self._check()
+        self._assert_control_mutable(session_id)
         row = self.get(session_id)
         if row is None:
             raise StoreError("not_found_or_denied")
@@ -628,6 +651,7 @@ class SessionStore:
         snapshot while the file is still replaced only once.
         """
         self._check()
+        self._assert_control_mutable(session_id)
         row = self.get(session_id)
         if row is None:
             raise StoreError("not_found_or_denied")
@@ -674,6 +698,7 @@ class SessionStore:
     def bind(self, conversation_id, scope_id, run_id, *, realm, workspace_root, toolset, catalog_digest,
              mode=None, limits_digest=None):
         self._check()
+        self._assert_control_mutable(conversation_id)
         row = self.get(conversation_id)
         if row is None:
             raise RuntimeError("not_found_or_denied")
@@ -700,6 +725,7 @@ class SessionStore:
 
     def detach(self, conversation_id):
         self._check()
+        self._assert_control_mutable(conversation_id)
         row = self.get(conversation_id)
         if row:
             row["active_binding"] = None

@@ -549,6 +549,13 @@ class SessionDriver:
             for retained in (session.get("bindings") or [])[-200:]:
                 if retained.get("run_id"):
                     owners.setdefault(retained["run_id"], set()).add(sid)
+            sql_controlled = getattr(self.service, "_sql_controlled", None)
+            if callable(sql_controlled) and sql_controlled(sid):
+                self._frozen_sessions[sid] = "sql_binding_authority"
+                binding = session.get("active_binding") or {}
+                if binding.get("scope_id"):
+                    self._unsafe_scopes.add(binding["scope_id"])
+                continue
             if session.get("state") != "active":
                 continue
             binding = session.get("active_binding") or {}

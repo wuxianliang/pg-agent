@@ -222,12 +222,14 @@ class Backend:
                 from v27.ui_adapter import V27UiKernelBackend, compose_ui_service
                 self.store = SessionStore(data_dir, read_run=self.rt.run)
                 backend = AgentRuntimeBackend(self.rt, self.env, mode=self.mode,
-                                              toolset=self.toolset)
+                                              toolset=self.toolset,
+                                              allow_legacy_control=False)
                 # Construct and recover the legacy metadata service for migration
                 # compatibility, then leave it inert. Public mutations below use
                 # only the V27 facade and V24 typed session ports.
                 legacy_service = SessionService(self.store, backend, driver=None,
-                                                lock_fd=self.lock_fd)
+                                                lock_fd=self.lock_fd,
+                                                allow_legacy_start=False)
                 legacy_service.recover()
                 self._legacy_session_service = legacy_service
                 kernel_backend = V27UiKernelBackend(self.rt, backend)

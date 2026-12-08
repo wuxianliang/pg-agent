@@ -18,6 +18,7 @@ from v24.host.canonical import pg_jsonb_text
 from v24.host.db import HostContractError, HostDBError, is_error
 from v24.kernel.driver import KERNEL_OFFLOAD, KernelDriverAdapter
 from v24.session.models import StartResult
+from v24.ui.control import principal_from_dsn
 
 OFFLOAD = KERNEL_OFFLOAD
 from v24.ui import catalog
@@ -32,7 +33,7 @@ class AgentRuntimeBackend:
     """
 
     def __init__(self, runtime, env, *, mode, toolset, limits=None,
-                 max_pages=1, max_refresh=16):
+                 max_pages=1, max_refresh=16, allow_legacy_control=True):
         self.runtime = runtime
         self.env = env
         self.mode = mode
@@ -43,6 +44,7 @@ class AgentRuntimeBackend:
                 raise ValueError("invalid_discovery_cap")
         self.max_pages = max_pages
         self.max_refresh = max_refresh
+        self.allow_legacy_control = allow_legacy_control
         self._kernel_driver = KernelDriverAdapter(
             runtime, workspace_root=str(env.workspace_root),
             max_pages=max_pages, max_refresh=max_refresh, offload_kinds=OFFLOAD)
@@ -116,8 +118,27 @@ class AgentRuntimeBackend:
         })
         return value
 
+    def _assert_legacy_control(self):
+        if not self.allow_legacy_control:
+            raise RuntimeError("legacy_control_frozen")
+
+    def _sql_session_binding_exists(self, session_id):
+        """Read-only authority probe used by the M3 legacy freeze.
+
+        SQL is authoritative. A not-found answer is false; any other failure is
+        propagated so callers fail closed instead of reopening a shadow writer.
+        """
+        principal = principal_from_dsn(self.env.admin_dsn)
+        value = self.runtime.db.resolve_session(principal, session_id)
+        if is_error(value):
+            if value.get("error", {}).get("code") == "not_found_or_denied":
+                return False
+            raise HostDBError(value)
+        return isinstance(value, dict) and isinstance(value.get("session"), dict)
+
     def start(self, *, session_id, message, toolset, budget, run_key,
               workspace_root, model, seed=None, binding=None):
+        self._assert_legacy_control()
         binding = dict(binding or {})
         scope = binding.get("scope_id")
         realm = binding.get("realm")
@@ -159,6 +180,7 @@ class AgentRuntimeBackend:
         return value
 
     def cancel(self, run_id, request_key, *, generation):
+        self._assert_legacy_control()
         value = self.runtime.cancel(run_id, request_key, expected_generation=generation)
         if isinstance(value, dict) and value.get("disposition") in (
                 "committed", "replay", "deferred"):
@@ -169,6 +191,7 @@ class AgentRuntimeBackend:
         return value
 
     def steer(self, run_id, message, generation, request_key):
+        self._assert_legacy_control()
         value = self.runtime.steer(run_id, message, request_key,
                                    expected_generation=generation)
         if isinstance(value, dict) and value.get("disposition") in (
@@ -182,6 +205,7 @@ class AgentRuntimeBackend:
         return value
 
     def respond(self, run_id, interaction_id, response, generation, request_key):
+        self._assert_legacy_control()
         # S0 real mode has no durable interaction outcome in the provider
         # adapter.  Never claim a respond that did not happen.
         if self.mode == "real":

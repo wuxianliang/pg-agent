@@ -1,6 +1,6 @@
-# v24 kernel boundary — M2 session binding authority
+# v24 kernel boundary — M3 session control migration
 
-Status: **M2 SQL authority plus narrow Python session port implemented (2026-12-08); acceptance evidence is the current 44-command M4 receipt recorded in the conformance matrix.** This package is the migration-control plane for the V24 kernel boundary refactor. It is not a new runtime and it does not implement V27.
+Status: **M3 legacy import/freeze/cutover and V27 joint validation implemented (2026-12-08); acceptance evidence is the current 47-command M4 receipt recorded in the conformance matrix.** This package is the migration-control plane for the V24 kernel boundary refactor. It is not a new runtime and it does not implement V27.
 
 ## Current files
 
@@ -20,6 +20,9 @@ Status: **M2 SQL authority plus narrow Python session port implemented (2026-12-
 - `import_sessions.py` — offline-capable inspect/apply/verify legacy binding import tool; it never rewrites input and writes O_EXCL/0600 reports.
 - `test_m2_session_sql.py`, `test_m2_permissions.py`, `test_m2_concurrency.py`, `test_m2_migration.py`, `test_m2_import.py` — the five SQL/migration M2 gates.
 - `test_m2_session_port.py` — DB-free typed shape/deep-copy/no-exposure checks plus a real private-database Python-port contract for start/resolve/cancel/active-steer/respond/terminal-successor, exact replay/conflict/stale behavior, control/service connection placement, operator hiding, and service denial.
+- `test_m3_import.py` — real v2 `conversations` shape import gate: ordinal generation derivation, single-evidence import, terminal/nonlocal/ambiguous/incomplete/invalid quarantine, reapply no-overwrite, O_EXCL/0600 reports, immutable input, and no run/effect/request creation.
+- `test_m3_cutover.py` — legacy control freeze/no-shadow gate: store control guards, service/driver freeze on SQL binding authority, fail-closed probe errors, production start/control refusal, actual imported-row mutation refusal with session-aware mutation still available, and static product-composition audit.
+- `test_m3_v27_contract.py` — V27 joint hard gate: SQL-backed cold reattach/projection, N2 facade waiting steer refusal plus exact-once respond/replay, terminal barrier order/stable publication, crash-before/after-commit successor behavior, cross-window replay, fake-only provider use, and external-IO transaction-boundary static pins.
 - `README.md` — this maintained milestone record.
 
 ## M1 behavior-preserving seam
@@ -45,12 +48,15 @@ uv run python v24/kernel/test_m2_concurrency.py
 uv run python v24/kernel/test_m2_migration.py
 uv run python v24/kernel/test_m2_import.py
 uv run python v24/kernel/test_m2_session_port.py
+uv run python v24/kernel/test_m3_import.py
+uv run python v24/kernel/test_m3_cutover.py
+uv run python v24/kernel/test_m3_v27_contract.py
 ```
 
 Authoritative gate (must be run complete; `--only` is never acceptance evidence):
 
 ```bash
-uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-kernel-m2-checks
+uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-kernel-m3-checks
 ```
 
 M0 historical execution remains: full M4 runner exit 0, 35/35 commands, receipt SHA256 `412e2fb8f093fb15f72dca8fffd651680b5e21c79c331cb99dad3ce205101b07`. M1 execution: full M4 runner exit 0, 38/38 commands, no `[SKIP]`, no source drift; receipt SHA256 `58926225c336f4f868aa2f9b16760c1c5aa95406c63dbed8bb73b74d72c3d510`. The three M1 independent gates each exit 0.
@@ -72,6 +78,16 @@ M0 historical execution remains: full M4 runner exit 0, 35/35 commands, receipt 
 - Permission matrix: session commands and `resolve_session` are admin+operator only; `session_import_binding` is admin only; service has no session product EXECUTE. Run-level wrapper grants are unchanged.
 - Prior SQL-only M2 authoritative receipt: complete: 43/43 exit 0, no errors/source drift, receipt SHA256 `b0f5b2dd38a9e3dc932fe905c38f1d1df37f7aea09118cb96a70da4b9690ac98`.
 - Current Python session-port authoritative receipt: `/private/tmp/v24-kernel-session-port-checks-20261208/acceptance-receipt.json`, `status=complete`, 44/44 exit 0, `milestone_acceptance=true`, no errors, no `[SKIP]`, source hashes unchanged; receipt SHA256 `060ddc714bad044f6918ead88fe0db8333f2d48ab8922ad74529265be9cc9142`.
+
+## M3 migration, freeze, and joint validation
+
+- **Chosen pre-import policy:** plan §6.4 option 2. Unimported legacy rows may remain legacy-only in the explicit compatibility test surface; as soon as a SQL binding exists, the same session is frozen immediately for legacy control. Production UI/CLI composition is stricter: `AgentRuntimeBackend(..., allow_legacy_control=False)` and `SessionService(..., allow_legacy_start=False)`, so product construction cannot use the legacy service/backend as a new-session write entry.
+- SQL remains the sole binding/control authority. `AgentRuntimeBackend` has only a read-only `_sql_session_binding_exists` probe. Probe errors fail closed as frozen; a false answer is not cached, so an offline import becomes visible to a long-lived process.
+- `SessionStore` freeze guards cover control-authority writes (command receipts/intents and binding create/switch/detach). Read-only inspection and UI-local presentation/history mirroring remain available. `SessionService` skips legacy recovery for SQL-controlled rows, and `SessionDriver` excludes them from the legacy driving roster as `sql_binding_authority`.
+- The importer remains offline/fail-closed. M3 extension accepts exactly one actual v2 `conversations` or canonical `sessions` spelling, requires real-shaped multi-binding `legacy_approx` evidence (`receipts` list, `start_index` dict, and per-binding `at`), reserves the O_EXCL report path before SQL mutation, distinguishes exact reapply from binding/run conflict, and records truthful approximate/derived generation provenance. It does not create or mutate runs/effects/requests and does not rewrite input.
+- Final correction acceptance: `/private/tmp/v24-kernel-m3-checks-reviewed/acceptance-receipt.json`, `status=complete`, 47/47 exit 0, `milestone_acceptance=true`, no errors, no source drift, no `[SKIP]`; receipt SHA256 `0966dbba73ace2588bb7463afd2d04f1b84dac2428597ac68189b7b6a2024444`.
+- Waiting semantics are pinned at the V27 N2 public compatibility facade: explicit steer while waiting is refused as `interaction_pending`, performs no provider IO, and leaves the original interaction available for exactly one respond plus exact replay. Terminal barrier failure is behavioral evidence: a publication failure during terminal steer returns `teardown_uncertain`, creates no SQL successor/binding mutation, and retries into exactly one successor. This does not reinterpret or redefine the frozen lower-level V24 run-level steer contract.
+- M3 does not implement M4 closeout, V27 N2, cross-process dispatch, schema/loader changes, or real-provider gates. No `v24/sql/**`, `v24/load.py`, `v24/s1/setup_db.py`, V27 source, or V26/W9 file was edited.
 
 ## Maintenance rule
 

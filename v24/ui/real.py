@@ -207,7 +207,8 @@ def _compose_cli_service(rt, env, *, toolset):
     from v27.providers.v24_model import V24ModelGateway
     from v27.ui_adapter import V27UiKernelBackend, compose_ui_service
 
-    legacy_backend = AgentRuntimeBackend(rt, env, mode="real", toolset=toolset)
+    legacy_backend = AgentRuntimeBackend(rt, env, mode="real", toolset=toolset,
+                                         allow_legacy_control=False)
     backend = V27UiKernelBackend(rt, legacy_backend)
     composition = build_v27_ui_composition(
         rt, driver=legacy_backend, mode="real", toolset=toolset,
