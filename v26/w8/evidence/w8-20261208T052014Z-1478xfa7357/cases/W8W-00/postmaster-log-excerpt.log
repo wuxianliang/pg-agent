@@ -1,0 +1,16 @@
+2026-12-08 13:20:14.483 CST [2428] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-08 13:20:14.483 CST [2428] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w8-pg-9xgennx6/sock/.s.PGSQL.46380"
+2026-12-08 13:20:14.486 CST [2434] LOG:  database system was shut down at 2026-12-08 13:20:14 CST
+2026-12-08 13:20:14.487 CST [2428] LOG:  database system is ready to accept connections
+2026-12-08 13:20:14.651 CST [2428] LOG:  client backend (PID 2445) was terminated by signal 9: Killed: 9
+2026-12-08 13:20:14.651 CST [2428] DETAIL:  Failed process was running: SELECT pg_sleep(2.0)
+2026-12-08 13:20:14.652 CST [2428] LOG:  terminating any other active server processes
+2026-12-08 13:20:14.652 CST [2428] LOG:  all server processes terminated; reinitializing
+2026-12-08 13:20:14.655 CST [2456] LOG:  database system was interrupted; last known up at 2026-12-08 13:20:14 CST
+2026-12-08 13:20:14.672 CST [2456] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-08 13:20:14.673 CST [2456] LOG:  redo starts at 0/170FC68
+2026-12-08 13:20:14.675 CST [2456] LOG:  invalid record length at 0/17AA228: expected at least 24, got 0
+2026-12-08 13:20:14.675 CST [2456] LOG:  redo done at 0/17AA200 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-08 13:20:14.675 CST [2457] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-08 13:20:14.680 CST [2457] LOG:  checkpoint complete: wrote 146 buffers (0.9%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.003 s, total=0.005 s; sync files=99, longest=0.001 s, average=0.001 s; distance=617 kB, estimate=617 kB; lsn=0/17AA228, redo lsn=0/17AA228
+2026-12-08 13:20:14.680 CST [2428] LOG:  database system is ready to accept connections

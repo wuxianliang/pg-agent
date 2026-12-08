@@ -1,0 +1,1 @@
+{"backend_pid":2695,"client_pacing_proxy":{"per_statement_delay_s":0.08,"sql_or_row_content_modified":false,"used":true},"error":null,"export_status":"unknown","kind":"real_sigkill_of_observer_backend_during_export","sigkill_sent":true}

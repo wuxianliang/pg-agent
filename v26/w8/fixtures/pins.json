@@ -1,0 +1,1982 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "cases": {
+    "W8W-00": {
+      "case_id": "W8W-00",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-00",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-00",
+        "case_id": "W8W-00",
+        "episode_id": "ep-W8W-00",
+        "execution_id": "exec-W8W-00",
+        "fiber_id": "fiber-W8W-00",
+        "pin_id": "pin-W8W-00",
+        "step_key": "step-W8W-00"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-00",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-00",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-00",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-00"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-00",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-00",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-00",
+              "pin_id": "pin-W8W-00",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-00B": {
+      "case_id": "W8W-00B",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-00B",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-00B",
+        "case_id": "W8W-00B",
+        "episode_id": "ep-W8W-00B",
+        "execution_id": "exec-W8W-00B",
+        "fiber_id": "fiber-W8W-00B",
+        "pin_id": "pin-W8W-00B",
+        "step_key": "step-W8W-00B"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-00B",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-00B",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-00B",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-00B"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-00B",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-00B",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-00B",
+              "pin_id": "pin-W8W-00B",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-01": {
+      "case_id": "W8W-01",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-01",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-01",
+        "case_id": "W8W-01",
+        "episode_id": "ep-W8W-01",
+        "execution_id": "exec-W8W-01",
+        "fiber_id": "fiber-W8W-01",
+        "pin_id": "pin-W8W-01",
+        "step_key": "step-W8W-01"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-01",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-01",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-01",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-01"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-01",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-01",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-01",
+              "pin_id": "pin-W8W-01",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-02": {
+      "case_id": "W8W-02",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-02",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-02",
+        "case_id": "W8W-02",
+        "episode_id": "ep-W8W-02",
+        "execution_id": "exec-W8W-02",
+        "fiber_id": "fiber-W8W-02",
+        "pin_id": "pin-W8W-02",
+        "step_key": "step-W8W-02"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-02",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-02",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-02",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-02"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-02",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-02",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-02",
+              "pin_id": "pin-W8W-02",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-02C": {
+      "case_id": "W8W-02C",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-02C",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-02C",
+        "case_id": "W8W-02C",
+        "episode_id": "ep-W8W-02C",
+        "execution_id": "exec-W8W-02C",
+        "fiber_id": "fiber-W8W-02C",
+        "pin_id": "pin-W8W-02C",
+        "step_key": "step-W8W-02C"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-02C",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-02C",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-02C",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-02C"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-02C",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-02C",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-02C",
+              "pin_id": "pin-W8W-02C",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-03": {
+      "case_id": "W8W-03",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-03",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-03",
+        "case_id": "W8W-03",
+        "episode_id": "ep-W8W-03",
+        "execution_id": "exec-W8W-03",
+        "fiber_id": "fiber-W8W-03",
+        "pin_id": "pin-W8W-03",
+        "step_key": "step-W8W-03"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-03",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-03",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-03",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-03"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-03",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-03",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-03",
+              "pin_id": "pin-W8W-03",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-04": {
+      "case_id": "W8W-04",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-04",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-04",
+        "case_id": "W8W-04",
+        "episode_id": "ep-W8W-04",
+        "execution_id": "exec-W8W-04",
+        "fiber_id": "fiber-W8W-04",
+        "pin_id": "pin-W8W-04",
+        "step_key": "step-W8W-04"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-04",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-04",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-04",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-04"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-04",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-04",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-04",
+              "pin_id": "pin-W8W-04",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-05": {
+      "case_id": "W8W-05",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-05",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-05",
+        "case_id": "W8W-05",
+        "episode_id": "ep-W8W-05",
+        "execution_id": "exec-W8W-05",
+        "fiber_id": "fiber-W8W-05",
+        "pin_id": "pin-W8W-05",
+        "step_key": "step-W8W-05"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-05",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-05",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-05",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-05"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-05",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-05",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-05",
+              "pin_id": "pin-W8W-05",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-06-k0": {
+      "case_id": "W8W-06-k0",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-06-k0",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-06-k0",
+        "case_id": "W8W-06-k0",
+        "episode_id": "ep-W8W-06-k0",
+        "execution_id": "exec-W8W-06-k0",
+        "fiber_id": "fiber-W8W-06-k0",
+        "pin_id": "pin-W8W-06-k0",
+        "step_key": "step-W8W-06-k0"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-06-k0",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-06-k0",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-06-k0",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-06-k0"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-06-k0",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-06-k0",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-06-k0",
+              "pin_id": "pin-W8W-06-k0",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-06-k0-out-of-order-probe": {
+      "case_id": "W8W-06-k0-out-of-order-probe",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-06-k0-out-of-order-probe",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-06-k0-out-of-order-probe",
+        "case_id": "W8W-06-k0-out-of-order-probe",
+        "episode_id": "ep-W8W-06-k0-out-of-order-probe",
+        "execution_id": "exec-W8W-06-k0-out-of-order-probe",
+        "fiber_id": "fiber-W8W-06-k0-out-of-order-probe",
+        "pin_id": "pin-W8W-06-k0-out-of-order-probe",
+        "step_key": "step-W8W-06-k0-out-of-order-probe"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-06-k0-out-of-order-probe",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-06-k0-out-of-order-probe",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-06-k0-out-of-order-probe",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-06-k0-out-of-order-probe"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-06-k0-out-of-order-probe",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-06-k0-out-of-order-probe",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-06-k0-out-of-order-probe",
+              "pin_id": "pin-W8W-06-k0-out-of-order-probe",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-06-k1": {
+      "case_id": "W8W-06-k1",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-06-k1",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-06-k1",
+        "case_id": "W8W-06-k1",
+        "episode_id": "ep-W8W-06-k1",
+        "execution_id": "exec-W8W-06-k1",
+        "fiber_id": "fiber-W8W-06-k1",
+        "pin_id": "pin-W8W-06-k1",
+        "step_key": "step-W8W-06-k1"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-06-k1",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-06-k1",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-06-k1",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-06-k1"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-06-k1",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-06-k1",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-06-k1",
+              "pin_id": "pin-W8W-06-k1",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-06-k1-duplicate-probe": {
+      "case_id": "W8W-06-k1-duplicate-probe",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-06-k1-duplicate-probe",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-06-k1-duplicate-probe",
+        "case_id": "W8W-06-k1-duplicate-probe",
+        "episode_id": "ep-W8W-06-k1-duplicate-probe",
+        "execution_id": "exec-W8W-06-k1-duplicate-probe",
+        "fiber_id": "fiber-W8W-06-k1-duplicate-probe",
+        "pin_id": "pin-W8W-06-k1-duplicate-probe",
+        "step_key": "step-W8W-06-k1-duplicate-probe"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-06-k1-duplicate-probe",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-06-k1-duplicate-probe",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-06-k1-duplicate-probe",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-06-k1-duplicate-probe"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-06-k1-duplicate-probe",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-06-k1-duplicate-probe",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-06-k1-duplicate-probe",
+              "pin_id": "pin-W8W-06-k1-duplicate-probe",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-06-k1-out-of-order-probe": {
+      "case_id": "W8W-06-k1-out-of-order-probe",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-06-k1-out-of-order-probe",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-06-k1-out-of-order-probe",
+        "case_id": "W8W-06-k1-out-of-order-probe",
+        "episode_id": "ep-W8W-06-k1-out-of-order-probe",
+        "execution_id": "exec-W8W-06-k1-out-of-order-probe",
+        "fiber_id": "fiber-W8W-06-k1-out-of-order-probe",
+        "pin_id": "pin-W8W-06-k1-out-of-order-probe",
+        "step_key": "step-W8W-06-k1-out-of-order-probe"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-06-k1-out-of-order-probe",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-06-k1-out-of-order-probe",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-06-k1-out-of-order-probe",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-06-k1-out-of-order-probe"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-06-k1-out-of-order-probe",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-06-k1-out-of-order-probe",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-06-k1-out-of-order-probe",
+              "pin_id": "pin-W8W-06-k1-out-of-order-probe",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-06-k2": {
+      "case_id": "W8W-06-k2",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-06-k2",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-06-k2",
+        "case_id": "W8W-06-k2",
+        "episode_id": "ep-W8W-06-k2",
+        "execution_id": "exec-W8W-06-k2",
+        "fiber_id": "fiber-W8W-06-k2",
+        "pin_id": "pin-W8W-06-k2",
+        "step_key": "step-W8W-06-k2"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-06-k2",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-06-k2",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-06-k2",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-06-k2"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-06-k2",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-06-k2",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-06-k2",
+              "pin_id": "pin-W8W-06-k2",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-06-k2-duplicate-probe": {
+      "case_id": "W8W-06-k2-duplicate-probe",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-06-k2-duplicate-probe",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-06-k2-duplicate-probe",
+        "case_id": "W8W-06-k2-duplicate-probe",
+        "episode_id": "ep-W8W-06-k2-duplicate-probe",
+        "execution_id": "exec-W8W-06-k2-duplicate-probe",
+        "fiber_id": "fiber-W8W-06-k2-duplicate-probe",
+        "pin_id": "pin-W8W-06-k2-duplicate-probe",
+        "step_key": "step-W8W-06-k2-duplicate-probe"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-06-k2-duplicate-probe",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-06-k2-duplicate-probe",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-06-k2-duplicate-probe",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-06-k2-duplicate-probe"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-06-k2-duplicate-probe",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-06-k2-duplicate-probe",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-06-k2-duplicate-probe",
+              "pin_id": "pin-W8W-06-k2-duplicate-probe",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-07-k3": {
+      "case_id": "W8W-07-k3",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-07-k3",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-07-k3",
+        "case_id": "W8W-07-k3",
+        "episode_id": "ep-W8W-07-k3",
+        "execution_id": "exec-W8W-07-k3",
+        "fiber_id": "fiber-W8W-07-k3",
+        "pin_id": "pin-W8W-07-k3",
+        "step_key": "step-W8W-07-k3"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-07-k3",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-07-k3",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-07-k3",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-07-k3"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-07-k3",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-07-k3",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-07-k3",
+              "pin_id": "pin-W8W-07-k3",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-07-positive": {
+      "case_id": "W8W-07-positive",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-07-positive",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-07-positive",
+        "case_id": "W8W-07-positive",
+        "episode_id": "ep-W8W-07-positive",
+        "execution_id": "exec-W8W-07-positive",
+        "fiber_id": "fiber-W8W-07-positive",
+        "pin_id": "pin-W8W-07-positive",
+        "step_key": "step-W8W-07-positive"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-07-positive",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-07-positive",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-07-positive",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-07-positive"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-07-positive",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-07-positive",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-07-positive",
+              "pin_id": "pin-W8W-07-positive",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-08": {
+      "case_id": "W8W-08",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-08",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-08",
+        "case_id": "W8W-08",
+        "episode_id": "ep-W8W-08",
+        "execution_id": "exec-W8W-08",
+        "fiber_id": "fiber-W8W-08",
+        "pin_id": "pin-W8W-08",
+        "step_key": "step-W8W-08"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-08",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-08",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-08",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-08"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-08",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-08",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-08",
+              "pin_id": "pin-W8W-08",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-09a": {
+      "case_id": "W8W-09a",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-09a",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-09a",
+        "case_id": "W8W-09a",
+        "episode_id": "ep-W8W-09a",
+        "execution_id": "exec-W8W-09a",
+        "fiber_id": "fiber-W8W-09a",
+        "pin_id": "pin-W8W-09a",
+        "step_key": "step-W8W-09a"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-09a",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-09a",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-09a",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-09a"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-09a",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-09a",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-09a",
+              "pin_id": "pin-W8W-09a",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-09b": {
+      "case_id": "W8W-09b",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-09b",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-09b",
+        "case_id": "W8W-09b",
+        "episode_id": "ep-W8W-09b",
+        "execution_id": "exec-W8W-09b",
+        "fiber_id": "fiber-W8W-09b",
+        "pin_id": "pin-W8W-09b",
+        "step_key": "step-W8W-09b"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-09b",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-09b",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-09b",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-09b"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-09b",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-09b",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-09b",
+              "pin_id": "pin-W8W-09b",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-10-m1": {
+      "case_id": "W8W-10-m1",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-10-m1",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-10-m1",
+        "case_id": "W8W-10-m1",
+        "episode_id": "ep-W8W-10-m1",
+        "execution_id": "exec-W8W-10-m1",
+        "fiber_id": "fiber-W8W-10-m1",
+        "pin_id": "pin-W8W-10-m1",
+        "step_key": "step-W8W-10-m1"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-10-m1",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-10-m1",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-10-m1",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-10-m1"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-10-m1",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-10-m1",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-10-m1",
+              "pin_id": "pin-W8W-10-m1",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-10-m2": {
+      "case_id": "W8W-10-m2",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-10-m2",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-10-m2",
+        "case_id": "W8W-10-m2",
+        "episode_id": "ep-W8W-10-m2",
+        "execution_id": "exec-W8W-10-m2",
+        "fiber_id": "fiber-W8W-10-m2",
+        "pin_id": "pin-W8W-10-m2",
+        "step_key": "step-W8W-10-m2"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-10-m2",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-10-m2",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-10-m2",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-10-m2"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-10-m2",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-10-m2",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-10-m2",
+              "pin_id": "pin-W8W-10-m2",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-10-m3": {
+      "case_id": "W8W-10-m3",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-10-m3",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-10-m3",
+        "case_id": "W8W-10-m3",
+        "episode_id": "ep-W8W-10-m3",
+        "execution_id": "exec-W8W-10-m3",
+        "fiber_id": "fiber-W8W-10-m3",
+        "pin_id": "pin-W8W-10-m3",
+        "step_key": "step-W8W-10-m3"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-10-m3",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-10-m3",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-10-m3",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-10-m3"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-10-m3",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-10-m3",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-10-m3",
+              "pin_id": "pin-W8W-10-m3",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    "W8W-11": {
+      "case_id": "W8W-11",
+      "fixture_pointer": "fixtures/pins.json#/cases/W8W-11",
+      "identities": {
+        "authority_digest": "auth-digest-W8W-11",
+        "case_id": "W8W-11",
+        "episode_id": "ep-W8W-11",
+        "execution_id": "exec-W8W-11",
+        "fiber_id": "fiber-W8W-11",
+        "pin_id": "pin-W8W-11",
+        "step_key": "step-W8W-11"
+      },
+      "provenance_partition": {
+        "fixture_constructed": [
+          "authority serialization row",
+          "pin authority row",
+          "contract/artifact-set identity inputs"
+        ],
+        "runtime_produced_required": [
+          "post-lock reread observations and fencing-token mutations where a case requires them"
+        ]
+      },
+      "role": "authority_pin_fragment",
+      "row_insert_order": [
+        "w8_authority",
+        "w8_fiber_pin"
+      ],
+      "rows": {
+        "w8_authority": [
+          {
+            "provenance": {
+              "case_id": "W8W-11",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "per-fiber serialization row required by B4",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_authority"
+            },
+            "row": {
+              "authority_digest": "auth-digest-W8W-11",
+              "current_fencing_token": 1,
+              "detail_json": {
+                "case_id": "W8W-11",
+                "fixture_role": "authority_first_lock",
+                "serialization_scope": "fiber",
+                "spike_only_not_production": true
+              },
+              "fiber_id": "fiber-W8W-11"
+            }
+          }
+        ],
+        "w8_fiber_pin": [
+          {
+            "provenance": {
+              "case_id": "W8W-11",
+              "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+              "detail": "active epoch-1 pin authority input",
+              "not_runtime_fact": true,
+              "origin": "fixture_constructed_input",
+              "represents_committed_runtime_history": false,
+              "runtime_fact_claim": false,
+              "runtime_use_boundary": "seed/input only; runtime transitions and evidence must be produced by committed W8 harness transactions",
+              "table": "w8_fiber_pin"
+            },
+            "row": {
+              "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+              "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+              "episode_id": "ep-W8W-11",
+              "epoch": 1,
+              "fiber_id": "fiber-W8W-11",
+              "pin_id": "pin-W8W-11",
+              "status": "active"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "contract_fixture": {
+    "artifact_set": [
+      {
+        "artifact_digest": "5e8eb8d83f3978c89f3550629ef7bd86fa81f28c54f3ddc350035f376182b1ba",
+        "artifact_id": "w8-fake-executor-artifact",
+        "role": "deterministic_fake_executor_only"
+      }
+    ],
+    "artifact_set_digest": "e913ba84b4084e36d0755a66d6e2b20ecea16bb1f9766f0fc99525f2a6d87e23",
+    "contract_digest": "52c810360c502387c15f8a7523926db099bbbcb4cf10345885b8a3f88956c931",
+    "provenance": {
+      "not_runtime_fact": true,
+      "origin": "fixture_constructed_input",
+      "runtime_fact_claim": false
+    }
+  },
+  "fact_provenance_rules": {
+    "fixture_constructed_committed_baseline": "A physically seeded precondition having the shape of committed history. It is row-level isolation/input only and must not be cited as runtime-produced execution, retirement, dispatch, settlement, reconciliation, or evidence history.",
+    "fixture_constructed_input": "A deterministic input/specification or precondition owned by Lane B. It is never, by itself, evidence that the W8 runtime produced a fact.",
+    "runtime_produced": "A fact created only by the W8 harness/runtime during the case. Lane B fixtures do not contain such facts as seeded evidence.",
+    "runtime_produced_required_template": "A deterministic identity/template for a fact that the harness must produce through an actual committed W8 transaction and observe through PostgreSQL rows. The fixture file does not assert that this fact already exists."
+  },
+  "file_role": "authority serialization rows and pin authority fixtures",
+  "fixture_format": "w8-lane-b-case-oriented-v1",
+  "governing_plan": "docs/plans/v26-w8-crash-matrix-plan-2026-12-08.md",
+  "lane_owner": "Lane B",
+  "qualified_table_order": [
+    "w8spike.w8_authority",
+    "w8spike.w8_fiber_pin",
+    "w8spike.w8_episode",
+    "w8spike.w8_effect",
+    "w8spike.w8_receipt",
+    "w8spike.w8_inverse",
+    "w8spike.w8_retire_journal",
+    "w8spike.w8_compensation_intent",
+    "w8spike.w8_control_journal",
+    "w8spike.w8_compensation_debt",
+    "w8spike.w8_reconcile_journal"
+  ],
+  "runtime_fact_warning": "Rows or templates in these files never by themselves prove runtime behavior. runtime_produced facts must be generated by harness transactions and independently observed in PostgreSQL.",
+  "schema_name": "w8spike",
+  "schema_version": "w8-pin-fixtures-v1",
+  "seed_rows_key_format": "seed_rows keys are unqualified table names; schema_name/qualified_table_order specify the physical insert target",
+  "single_cluster_isolation_note": "Every case uses distinct fiber/episode/execution/pin/row identities so fixtures can coexist in one scratch cluster without primary-key collisions.",
+  "table_order": [
+    "w8_authority",
+    "w8_fiber_pin",
+    "w8_episode",
+    "w8_effect",
+    "w8_receipt",
+    "w8_inverse",
+    "w8_retire_journal",
+    "w8_compensation_intent",
+    "w8_control_journal",
+    "w8_compensation_debt",
+    "w8_reconcile_journal"
+  ]
+}

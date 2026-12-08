@@ -1,0 +1,64 @@
+2026-12-08 13:20:14.483 CST [2428] LOG:  starting PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-12-08 13:20:14.483 CST [2428] LOG:  listening on Unix socket "/var/folders/s7/nqsvqzc17pz9bh_71pfc2nv40000gn/T/v26-w8-pg-9xgennx6/sock/.s.PGSQL.46380"
+2026-12-08 13:20:14.486 CST [2434] LOG:  database system was shut down at 2026-12-08 13:20:14 CST
+2026-12-08 13:20:14.487 CST [2428] LOG:  database system is ready to accept connections
+2026-12-08 13:20:14.651 CST [2428] LOG:  client backend (PID 2445) was terminated by signal 9: Killed: 9
+2026-12-08 13:20:14.651 CST [2428] DETAIL:  Failed process was running: SELECT pg_sleep(2.0)
+2026-12-08 13:20:14.652 CST [2428] LOG:  terminating any other active server processes
+2026-12-08 13:20:14.652 CST [2428] LOG:  all server processes terminated; reinitializing
+2026-12-08 13:20:14.655 CST [2456] LOG:  database system was interrupted; last known up at 2026-12-08 13:20:14 CST
+2026-12-08 13:20:14.672 CST [2456] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-08 13:20:14.673 CST [2456] LOG:  redo starts at 0/170FC68
+2026-12-08 13:20:14.675 CST [2456] LOG:  invalid record length at 0/17AA228: expected at least 24, got 0
+2026-12-08 13:20:14.675 CST [2456] LOG:  redo done at 0/17AA200 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-08 13:20:14.675 CST [2457] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-08 13:20:14.680 CST [2457] LOG:  checkpoint complete: wrote 146 buffers (0.9%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.003 s, total=0.005 s; sync files=99, longest=0.001 s, average=0.001 s; distance=617 kB, estimate=617 kB; lsn=0/17AA228, redo lsn=0/17AA228
+2026-12-08 13:20:14.680 CST [2428] LOG:  database system is ready to accept connections
+2026-12-08 13:20:14.894 CST [2428] LOG:  client backend (PID 2473) was terminated by signal 9: Killed: 9
+2026-12-08 13:20:14.894 CST [2428] DETAIL:  Failed process was running: SELECT pg_sleep(2.0)
+2026-12-08 13:20:14.894 CST [2428] LOG:  terminating any other active server processes
+2026-12-08 13:20:14.895 CST [2428] LOG:  all server processes terminated; reinitializing
+2026-12-08 13:20:14.898 CST [2484] LOG:  database system was interrupted; last known up at 2026-12-08 13:20:14 CST
+2026-12-08 13:20:14.916 CST [2484] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-08 13:20:14.916 CST [2484] LOG:  redo starts at 0/17AA2A0
+2026-12-08 13:20:14.917 CST [2484] LOG:  invalid record length at 0/17D6B68: expected at least 24, got 0
+2026-12-08 13:20:14.917 CST [2484] LOG:  redo done at 0/17D6B40 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-08 13:20:14.918 CST [2485] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-08 13:20:14.919 CST [2485] LOG:  checkpoint complete: wrote 47 buffers (0.3%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=32, longest=0.001 s, average=0.001 s; distance=178 kB, estimate=178 kB; lsn=0/17D6B68, redo lsn=0/17D6B68
+2026-12-08 13:20:14.920 CST [2428] LOG:  database system is ready to accept connections
+2026-12-08 13:20:15.115 CST [2428] LOG:  client backend (PID 2497) was terminated by signal 9: Killed: 9
+2026-12-08 13:20:15.115 CST [2428] DETAIL:  Failed process was running: SELECT pg_sleep(2.0)
+2026-12-08 13:20:15.115 CST [2428] LOG:  terminating any other active server processes
+2026-12-08 13:20:15.116 CST [2428] LOG:  all server processes terminated; reinitializing
+2026-12-08 13:20:15.119 CST [2509] LOG:  database system was interrupted; last known up at 2026-12-08 13:20:14 CST
+2026-12-08 13:20:15.137 CST [2509] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-08 13:20:15.138 CST [2509] LOG:  redo starts at 0/17D6BE0
+2026-12-08 13:20:15.138 CST [2509] LOG:  invalid record length at 0/17FF278: expected at least 24, got 0
+2026-12-08 13:20:15.138 CST [2509] LOG:  redo done at 0/17FF250 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-08 13:20:15.139 CST [2510] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-08 13:20:15.141 CST [2510] LOG:  checkpoint complete: wrote 36 buffers (0.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=23, longest=0.001 s, average=0.001 s; distance=161 kB, estimate=161 kB; lsn=0/17FF278, redo lsn=0/17FF278
+2026-12-08 13:20:15.141 CST [2428] LOG:  database system is ready to accept connections
+2026-12-08 13:20:15.341 CST [2428] LOG:  client backend (PID 2529) was terminated by signal 9: Killed: 9
+2026-12-08 13:20:15.341 CST [2428] DETAIL:  Failed process was running: COMMIT
+2026-12-08 13:20:15.341 CST [2428] LOG:  terminating any other active server processes
+2026-12-08 13:20:15.341 CST [2428] LOG:  all server processes terminated; reinitializing
+2026-12-08 13:20:15.345 CST [2540] LOG:  database system was interrupted; last known up at 2026-12-08 13:20:15 CST
+2026-12-08 13:20:15.363 CST [2540] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-08 13:20:15.364 CST [2540] LOG:  redo starts at 0/17FF2F0
+2026-12-08 13:20:15.364 CST [2540] LOG:  invalid record length at 0/1823EB8: expected at least 24, got 0
+2026-12-08 13:20:15.364 CST [2540] LOG:  redo done at 0/1823E90 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-08 13:20:15.365 CST [2541] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-08 13:20:15.367 CST [2541] LOG:  checkpoint complete: wrote 40 buffers (0.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=28, longest=0.001 s, average=0.001 s; distance=147 kB, estimate=147 kB; lsn=0/1823EB8, redo lsn=0/1823EB8
+2026-12-08 13:20:15.368 CST [2428] LOG:  database system is ready to accept connections
+2026-12-08 13:20:15.568 CST [2428] LOG:  client backend (PID 2557) was terminated by signal 9: Killed: 9
+2026-12-08 13:20:15.568 CST [2428] DETAIL:  Failed process was running: SELECT pg_sleep(20)
+2026-12-08 13:20:15.568 CST [2428] LOG:  terminating any other active server processes
+2026-12-08 13:20:15.569 CST [2428] LOG:  all server processes terminated; reinitializing
+2026-12-08 13:20:15.572 CST [2568] LOG:  database system was interrupted; last known up at 2026-12-08 13:20:15 CST
+2026-12-08 13:20:15.591 CST [2568] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-08 13:20:15.592 CST [2568] LOG:  redo starts at 0/1823F30
+2026-12-08 13:20:15.593 CST [2568] LOG:  invalid record length at 0/184DC90: expected at least 24, got 0
+2026-12-08 13:20:15.593 CST [2568] LOG:  redo done at 0/184DC68 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-08 13:20:15.593 CST [2569] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-08 13:20:15.595 CST [2569] LOG:  checkpoint complete: wrote 43 buffers (0.3%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=31, longest=0.001 s, average=0.001 s; distance=167 kB, estimate=167 kB; lsn=0/184DC90, redo lsn=0/184DC90
+2026-12-08 13:20:15.596 CST [2428] LOG:  database system is ready to accept connections

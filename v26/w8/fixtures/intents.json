@@ -1,0 +1,2244 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "cases": {
+    "W8W-00": {
+      "case_id": "W8W-00",
+      "continuation_contract": {
+        "authority_first_lock_then_episode_inverse_intent": true,
+        "final_send_counter_expected": 1,
+        "no_new_attempt": true,
+        "no_new_intent_row": true,
+        "post_lock_reread_required": true,
+        "same_attempt": 1,
+        "same_execution_id": "exec-W8W-00",
+        "same_intent_id": "intent-W8W-00-s3-a1",
+        "send_counter_delta_crash_window_expected": 0
+      },
+      "fixture_pointer": "fixtures/intents.json#/cases/W8W-00",
+      "intent_behavior_specs": [
+        {
+          "attempt": 1,
+          "episode_id": "ep-W8W-00",
+          "execution_id": "exec-W8W-00",
+          "fiber_id": "fiber-W8W-00",
+          "intent_id": "intent-W8W-00-s3-a1",
+          "inverse_id": "inv-W8W-00-s3",
+          "provenance": {
+            "case_id": "W8W-00",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "send_semantics": "fake executor counter only; never network/provider; send allowed only after committed DISPATCHED with outbound_digest",
+          "seq": 3,
+          "spec_digest": "b72940c737e43a3526243fd37516b16cd63921fa432d4119726803315685f5f0",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-00",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-00-a1",
+              "target_key": "w8/W8W-00/target/s3"
+            },
+            "inverse_spec_digest": "7303bea9166a91ff132e24734b91ab9040e1d0e6e379f7629ed969aa380e7443",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 3
+          }
+        }
+      ],
+      "provenance_partition": {
+        "fixture_constructed": [
+          "intent spec",
+          "send semantics",
+          "window parameters"
+        ],
+        "runtime_produced_required": [
+          "planned/claimed/dispatched row lifecycle",
+          "control chain rows",
+          "kill/recovery",
+          "send counter observations",
+          "continuation lock/reread evidence"
+        ]
+      },
+      "purpose": "pre-dispatch compensation intent lifecycle and same-attempt continuation specification",
+      "required_fixture_refs": [
+        "fixtures/pins.json#/cases/W8W-00",
+        "fixtures/executions.json#/cases/W8W-00"
+      ],
+      "runtime_row_templates": {
+        "after_tx_b_claimed": {
+          "fact_class": "runtime_produced_required",
+          "not_fixture_seed": true,
+          "rows": {
+            "w8_compensation_intent": [
+              {
+                "provenance": {
+                  "case_id": "W8W-00",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "intent row identity template; lifecycle transaction must produce/mutate it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_compensation_intent"
+                },
+                "row": {
+                  "attempt": 1,
+                  "episode_id": "ep-W8W-00",
+                  "execution_id": "exec-W8W-00",
+                  "fiber_id": "fiber-W8W-00",
+                  "intent_id": "intent-W8W-00-s3-a1",
+                  "inverse_id": "inv-W8W-00-s3",
+                  "outbound_digest": null,
+                  "seq": 3,
+                  "spec_digest": "b72940c737e43a3526243fd37516b16cd63921fa432d4119726803315685f5f0",
+                  "spec_json": {
+                    "authorization_boundary": "spike_only_not_production",
+                    "case_id": "W8W-00",
+                    "condition": {
+                      "expected_owner_effect_id": "eff-W8W-00-a1",
+                      "target_key": "w8/W8W-00/target/s3"
+                    },
+                    "inverse_spec_digest": "7303bea9166a91ff132e24734b91ab9040e1d0e6e379f7629ed969aa380e7443",
+                    "operation": "fake_external_compensation_send",
+                    "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+                    "schema_version": "w8-compensation-intent-spec-v1",
+                    "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+                    "seq": 3
+                  },
+                  "status": "claimed"
+                }
+              }
+            ],
+            "w8_control_journal": [
+              {
+                "provenance": {
+                  "case_id": "W8W-00",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-00",
+                    "chain_index": 1,
+                    "event_label": "planned",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-00-s3-a1",
+                    "prev_event_digest": "w8-control-genesis",
+                    "seq": 3
+                  },
+                  "event_digest": "024eca5bf333d56338b908428035be8369bbc0b0c5ad1753a83fd66b586d5a5f",
+                  "event_id": "ev-W8W-00-s3-planned",
+                  "event_kind": "intent_planned",
+                  "intent_id": "intent-W8W-00-s3-a1",
+                  "pg_xid": null
+                }
+              },
+              {
+                "provenance": {
+                  "case_id": "W8W-00",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-00",
+                    "chain_index": 2,
+                    "event_label": "claimed",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-00-s3-a1",
+                    "prev_event_digest": "024eca5bf333d56338b908428035be8369bbc0b0c5ad1753a83fd66b586d5a5f",
+                    "seq": 3
+                  },
+                  "event_digest": "c2d74f3832ebf775b82e3416f59a064b7e0c097a4c17af31f797144aedeb8e7e",
+                  "event_id": "ev-W8W-00-s3-claimed",
+                  "event_kind": "control_claimed",
+                  "intent_id": "intent-W8W-00-s3-a1",
+                  "pg_xid": null
+                }
+              }
+            ]
+          },
+          "template_semantics": "state_snapshot_or_delta_identity_template_only_not_a_committed_fact"
+        },
+        "after_tx_c_dispatched_if_committed": {
+          "fact_class": "runtime_produced_required",
+          "not_fixture_seed": true,
+          "rows": {
+            "w8_compensation_intent": [
+              {
+                "provenance": {
+                  "case_id": "W8W-00",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "intent row identity template; lifecycle transaction must produce/mutate it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_compensation_intent"
+                },
+                "row": {
+                  "attempt": 1,
+                  "episode_id": "ep-W8W-00",
+                  "execution_id": "exec-W8W-00",
+                  "fiber_id": "fiber-W8W-00",
+                  "intent_id": "intent-W8W-00-s3-a1",
+                  "inverse_id": "inv-W8W-00-s3",
+                  "outbound_digest": "02cbb6b2add02b0b3b3f534f9120387990fe8ac3150c2adc639aa06ffff7515b",
+                  "seq": 3,
+                  "spec_digest": "b72940c737e43a3526243fd37516b16cd63921fa432d4119726803315685f5f0",
+                  "spec_json": {
+                    "authorization_boundary": "spike_only_not_production",
+                    "case_id": "W8W-00",
+                    "condition": {
+                      "expected_owner_effect_id": "eff-W8W-00-a1",
+                      "target_key": "w8/W8W-00/target/s3"
+                    },
+                    "inverse_spec_digest": "7303bea9166a91ff132e24734b91ab9040e1d0e6e379f7629ed969aa380e7443",
+                    "operation": "fake_external_compensation_send",
+                    "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+                    "schema_version": "w8-compensation-intent-spec-v1",
+                    "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+                    "seq": 3
+                  },
+                  "status": "dispatched"
+                }
+              }
+            ],
+            "w8_control_journal": [
+              {
+                "provenance": {
+                  "case_id": "W8W-00",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-00",
+                    "chain_index": 1,
+                    "event_label": "planned",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-00-s3-a1",
+                    "prev_event_digest": "w8-control-genesis",
+                    "seq": 3
+                  },
+                  "event_digest": "024eca5bf333d56338b908428035be8369bbc0b0c5ad1753a83fd66b586d5a5f",
+                  "event_id": "ev-W8W-00-s3-planned",
+                  "event_kind": "intent_planned",
+                  "intent_id": "intent-W8W-00-s3-a1",
+                  "pg_xid": null
+                }
+              },
+              {
+                "provenance": {
+                  "case_id": "W8W-00",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-00",
+                    "chain_index": 2,
+                    "event_label": "claimed",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-00-s3-a1",
+                    "prev_event_digest": "024eca5bf333d56338b908428035be8369bbc0b0c5ad1753a83fd66b586d5a5f",
+                    "seq": 3
+                  },
+                  "event_digest": "c2d74f3832ebf775b82e3416f59a064b7e0c097a4c17af31f797144aedeb8e7e",
+                  "event_id": "ev-W8W-00-s3-claimed",
+                  "event_kind": "control_claimed",
+                  "intent_id": "intent-W8W-00-s3-a1",
+                  "pg_xid": null
+                }
+              },
+              {
+                "provenance": {
+                  "case_id": "W8W-00",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-00",
+                    "chain_index": 3,
+                    "event_label": "dispatched",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-00-s3-a1",
+                    "prev_event_digest": "c2d74f3832ebf775b82e3416f59a064b7e0c097a4c17af31f797144aedeb8e7e",
+                    "seq": 3
+                  },
+                  "event_digest": "f2d2d8160ca88e1a757db68cceab089041f9ee4d52da023b2b34002326d515e4",
+                  "event_id": "ev-W8W-00-s3-dispatched",
+                  "event_kind": "control_dispatched",
+                  "intent_id": "intent-W8W-00-s3-a1",
+                  "pg_xid": null
+                }
+              }
+            ]
+          },
+          "template_semantics": "state_snapshot_or_delta_identity_template_only_not_a_committed_fact"
+        }
+      },
+      "runtime_setup_program": [
+        {
+          "fact_class": "runtime_produced_required",
+          "independent_commit": true,
+          "step": "tx-a-planned",
+          "writes": [
+            "insert intent status=planned",
+            "insert control_journal intent_planned"
+          ]
+        },
+        {
+          "fact_class": "runtime_produced_required",
+          "independent_commit": true,
+          "step": "tx-b-claimed",
+          "writes": [
+            "update intent status=claimed",
+            "insert control_journal control_claimed"
+          ]
+        }
+      ]
+    },
+    "W8W-00B": {
+      "case_id": "W8W-00B",
+      "continuation_contract": {
+        "authority_first_lock_then_episode_inverse_intent": true,
+        "final_send_counter_expected": 1,
+        "no_new_attempt": true,
+        "no_new_intent_row": true,
+        "post_lock_reread_required": true,
+        "same_attempt": 1,
+        "same_execution_id": "exec-W8W-00B",
+        "same_intent_id": "intent-W8W-00B-s3-a1",
+        "send_counter_delta_crash_window_expected": 0
+      },
+      "fixture_pointer": "fixtures/intents.json#/cases/W8W-00B",
+      "intent_behavior_specs": [
+        {
+          "attempt": 1,
+          "episode_id": "ep-W8W-00B",
+          "execution_id": "exec-W8W-00B",
+          "fiber_id": "fiber-W8W-00B",
+          "intent_id": "intent-W8W-00B-s3-a1",
+          "inverse_id": "inv-W8W-00B-s3",
+          "provenance": {
+            "case_id": "W8W-00B",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "send_semantics": "fake executor counter only; never network/provider; send allowed only after committed DISPATCHED with outbound_digest",
+          "seq": 3,
+          "spec_digest": "536883cfda7b63200debb968debab089c1a682006b481bc8ba934417d06b37b1",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-00B",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-00B-a1",
+              "target_key": "w8/W8W-00B/target/s3"
+            },
+            "inverse_spec_digest": "3176c768bf81703bccf70102d9535391c95b70f00da515e8865698397b8fd3c5",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 3
+          }
+        }
+      ],
+      "provenance_partition": {
+        "fixture_constructed": [
+          "intent spec",
+          "send semantics",
+          "window parameters"
+        ],
+        "runtime_produced_required": [
+          "planned/claimed/dispatched row lifecycle",
+          "control chain rows",
+          "kill/recovery",
+          "send counter observations",
+          "continuation lock/reread evidence"
+        ]
+      },
+      "purpose": "pre-dispatch compensation intent lifecycle and same-attempt continuation specification",
+      "required_fixture_refs": [
+        "fixtures/pins.json#/cases/W8W-00B",
+        "fixtures/executions.json#/cases/W8W-00B"
+      ],
+      "revalidation_invalidation": {
+        "do_not_seed_mutated_token": true,
+        "expected_result": "post-lock reread mismatch => control_blocked exactly once; zero send; zero state mutation besides audit control_blocked row",
+        "fixture_controlled_action": "advance w8_authority.current_fencing_token from 1 to 2 in an independent transaction before continuation",
+        "provenance": {
+          "case_id": "W8W-00B",
+          "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+          "not_runtime_fact": true,
+          "origin": "fixture_constructed_input",
+          "role": "adversarial revalidation invalidation input",
+          "runtime_fact_claim": false,
+          "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+        },
+        "runtime_application_required": true
+      },
+      "runtime_row_templates": {
+        "after_tx_b_claimed": {
+          "fact_class": "runtime_produced_required",
+          "not_fixture_seed": true,
+          "rows": {
+            "w8_compensation_intent": [
+              {
+                "provenance": {
+                  "case_id": "W8W-00B",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "intent row identity template; lifecycle transaction must produce/mutate it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_compensation_intent"
+                },
+                "row": {
+                  "attempt": 1,
+                  "episode_id": "ep-W8W-00B",
+                  "execution_id": "exec-W8W-00B",
+                  "fiber_id": "fiber-W8W-00B",
+                  "intent_id": "intent-W8W-00B-s3-a1",
+                  "inverse_id": "inv-W8W-00B-s3",
+                  "outbound_digest": null,
+                  "seq": 3,
+                  "spec_digest": "536883cfda7b63200debb968debab089c1a682006b481bc8ba934417d06b37b1",
+                  "spec_json": {
+                    "authorization_boundary": "spike_only_not_production",
+                    "case_id": "W8W-00B",
+                    "condition": {
+                      "expected_owner_effect_id": "eff-W8W-00B-a1",
+                      "target_key": "w8/W8W-00B/target/s3"
+                    },
+                    "inverse_spec_digest": "3176c768bf81703bccf70102d9535391c95b70f00da515e8865698397b8fd3c5",
+                    "operation": "fake_external_compensation_send",
+                    "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+                    "schema_version": "w8-compensation-intent-spec-v1",
+                    "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+                    "seq": 3
+                  },
+                  "status": "claimed"
+                }
+              }
+            ],
+            "w8_control_journal": [
+              {
+                "provenance": {
+                  "case_id": "W8W-00B",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-00B",
+                    "chain_index": 1,
+                    "event_label": "planned",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-00B-s3-a1",
+                    "prev_event_digest": "w8-control-genesis",
+                    "seq": 3
+                  },
+                  "event_digest": "e776ef522f449f74c4c2d8edfe250f2e2ee108267fcda6f4c8406c88e37fbe0f",
+                  "event_id": "ev-W8W-00B-s3-planned",
+                  "event_kind": "intent_planned",
+                  "intent_id": "intent-W8W-00B-s3-a1",
+                  "pg_xid": null
+                }
+              },
+              {
+                "provenance": {
+                  "case_id": "W8W-00B",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-00B",
+                    "chain_index": 2,
+                    "event_label": "claimed",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-00B-s3-a1",
+                    "prev_event_digest": "e776ef522f449f74c4c2d8edfe250f2e2ee108267fcda6f4c8406c88e37fbe0f",
+                    "seq": 3
+                  },
+                  "event_digest": "ff71b5d0bb5b9084c8681282fc903dc3199f37c49d48248b8229a1831be0e411",
+                  "event_id": "ev-W8W-00B-s3-claimed",
+                  "event_kind": "control_claimed",
+                  "intent_id": "intent-W8W-00B-s3-a1",
+                  "pg_xid": null
+                }
+              }
+            ]
+          },
+          "template_semantics": "state_snapshot_or_delta_identity_template_only_not_a_committed_fact"
+        },
+        "after_tx_c_dispatched_if_committed": {
+          "fact_class": "runtime_produced_required",
+          "not_fixture_seed": true,
+          "rows": {
+            "w8_compensation_intent": [
+              {
+                "provenance": {
+                  "case_id": "W8W-00B",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "intent row identity template; lifecycle transaction must produce/mutate it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_compensation_intent"
+                },
+                "row": {
+                  "attempt": 1,
+                  "episode_id": "ep-W8W-00B",
+                  "execution_id": "exec-W8W-00B",
+                  "fiber_id": "fiber-W8W-00B",
+                  "intent_id": "intent-W8W-00B-s3-a1",
+                  "inverse_id": "inv-W8W-00B-s3",
+                  "outbound_digest": "edb2cd9518fdf3180d3ef0c15e49454ef9003ff7b2b7e0c8713d421f8fd8109b",
+                  "seq": 3,
+                  "spec_digest": "536883cfda7b63200debb968debab089c1a682006b481bc8ba934417d06b37b1",
+                  "spec_json": {
+                    "authorization_boundary": "spike_only_not_production",
+                    "case_id": "W8W-00B",
+                    "condition": {
+                      "expected_owner_effect_id": "eff-W8W-00B-a1",
+                      "target_key": "w8/W8W-00B/target/s3"
+                    },
+                    "inverse_spec_digest": "3176c768bf81703bccf70102d9535391c95b70f00da515e8865698397b8fd3c5",
+                    "operation": "fake_external_compensation_send",
+                    "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+                    "schema_version": "w8-compensation-intent-spec-v1",
+                    "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+                    "seq": 3
+                  },
+                  "status": "dispatched"
+                }
+              }
+            ],
+            "w8_control_journal": [
+              {
+                "provenance": {
+                  "case_id": "W8W-00B",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-00B",
+                    "chain_index": 1,
+                    "event_label": "planned",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-00B-s3-a1",
+                    "prev_event_digest": "w8-control-genesis",
+                    "seq": 3
+                  },
+                  "event_digest": "e776ef522f449f74c4c2d8edfe250f2e2ee108267fcda6f4c8406c88e37fbe0f",
+                  "event_id": "ev-W8W-00B-s3-planned",
+                  "event_kind": "intent_planned",
+                  "intent_id": "intent-W8W-00B-s3-a1",
+                  "pg_xid": null
+                }
+              },
+              {
+                "provenance": {
+                  "case_id": "W8W-00B",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-00B",
+                    "chain_index": 2,
+                    "event_label": "claimed",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-00B-s3-a1",
+                    "prev_event_digest": "e776ef522f449f74c4c2d8edfe250f2e2ee108267fcda6f4c8406c88e37fbe0f",
+                    "seq": 3
+                  },
+                  "event_digest": "ff71b5d0bb5b9084c8681282fc903dc3199f37c49d48248b8229a1831be0e411",
+                  "event_id": "ev-W8W-00B-s3-claimed",
+                  "event_kind": "control_claimed",
+                  "intent_id": "intent-W8W-00B-s3-a1",
+                  "pg_xid": null
+                }
+              },
+              {
+                "provenance": {
+                  "case_id": "W8W-00B",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-00B",
+                    "chain_index": 3,
+                    "event_label": "dispatched",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-00B-s3-a1",
+                    "prev_event_digest": "ff71b5d0bb5b9084c8681282fc903dc3199f37c49d48248b8229a1831be0e411",
+                    "seq": 3
+                  },
+                  "event_digest": "7088717ea219005e4d0fab92dac4a88868e5e0ce1beb25855d1f68f39fa11d09",
+                  "event_id": "ev-W8W-00B-s3-dispatched",
+                  "event_kind": "control_dispatched",
+                  "intent_id": "intent-W8W-00B-s3-a1",
+                  "pg_xid": null
+                }
+              }
+            ]
+          },
+          "template_semantics": "state_snapshot_or_delta_identity_template_only_not_a_committed_fact"
+        },
+        "blocked_after_failed_revalidation": {
+          "fact_class": "runtime_produced_required",
+          "not_fixture_seed": true,
+          "rows": {
+            "w8_compensation_intent": [],
+            "w8_control_journal": [
+              {
+                "provenance": {
+                  "case_id": "W8W-00B",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control_blocked audit identity template; continuation transaction must produce exactly one such row",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "blocked_reason": "post_lock_reread_mismatch_revalidation_failed",
+                    "case_id": "W8W-00B",
+                    "chain_index": 3,
+                    "event_label": "blocked",
+                    "intent_id": "intent-W8W-00B-s3-a1",
+                    "prev_event_digest": "ff71b5d0bb5b9084c8681282fc903dc3199f37c49d48248b8229a1831be0e411",
+                    "seq": 3,
+                    "zero_state_mutation_except_this_audit_event": true
+                  },
+                  "event_digest": "0a42578810004005a2c785179e902138c35b6fd6fd37d4d28f1a5383227f36e0",
+                  "event_id": "ev-W8W-00B-s3-blocked",
+                  "event_kind": "control_blocked",
+                  "intent_id": "intent-W8W-00B-s3-a1",
+                  "pg_xid": null
+                }
+              }
+            ]
+          },
+          "template_semantics": "single_audit_event_delta_identity_template_only_not_a_committed_fact"
+        }
+      },
+      "runtime_setup_program": [
+        {
+          "fact_class": "runtime_produced_required",
+          "independent_commit": true,
+          "step": "tx-a-planned",
+          "writes": [
+            "insert intent status=planned",
+            "insert control_journal intent_planned"
+          ]
+        },
+        {
+          "fact_class": "runtime_produced_required",
+          "independent_commit": true,
+          "step": "tx-b-claimed",
+          "writes": [
+            "update intent status=claimed",
+            "insert control_journal control_claimed"
+          ]
+        }
+      ]
+    },
+    "W8W-05": {
+      "case_id": "W8W-05",
+      "fixture_pointer": "fixtures/intents.json#/cases/W8W-05",
+      "intent_behavior_specs": [
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-05",
+          "intent_id": "intent-W8W-05-s3-a1",
+          "inverse_id": "inv-W8W-05-s3",
+          "provenance": {
+            "case_id": "W8W-05",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "x1 compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 3,
+          "spec_digest": "4c7b23095fd11a6a0148272d660c13897130c14bf227550be789b36ff33f1728",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-05",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-05-a1",
+              "target_key": "w8/W8W-05/target/s3"
+            },
+            "inverse_spec_digest": "9dd5e4748c0519e478682c9f22aa111d24dde30daf0580dadfe099a45192d80f",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 3
+          }
+        }
+      ],
+      "post_recovery_program": [
+        {
+          "fact_class": "runtime_produced_required",
+          "step": "plan_claim_dispatch_x1"
+        },
+        {
+          "fact_class": "runtime_produced_required",
+          "step": "settle_consume_x1"
+        }
+      ],
+      "provenance_partition": {
+        "fixture_constructed": [
+          "intent spec and lifecycle ordering input"
+        ],
+        "runtime_produced_required": [
+          "all intent/control/retirement rows after recovery"
+        ]
+      },
+      "purpose": "post-crash normal x1 retirement continuation intent specification",
+      "required_fixture_refs": [
+        "fixtures/pins.json#/cases/W8W-05",
+        "fixtures/executions.json#/cases/W8W-05"
+      ],
+      "runtime_row_templates": {
+        "x1_dispatched_template": {
+          "fact_class": "runtime_produced_required",
+          "not_fixture_seed": true,
+          "rows": {
+            "w8_compensation_intent": [
+              {
+                "provenance": {
+                  "case_id": "W8W-05",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "intent row identity template; lifecycle transaction must produce/mutate it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_compensation_intent"
+                },
+                "row": {
+                  "attempt": 1,
+                  "episode_id": "ep-W8W-05",
+                  "execution_id": "exec-W8W-05",
+                  "fiber_id": "fiber-W8W-05",
+                  "intent_id": "intent-W8W-05-s3-a1",
+                  "inverse_id": "inv-W8W-05-s3",
+                  "outbound_digest": "12ddb656da682d70ac63eee7ebfbbdc80670dbf228b841729e5f7f6d6978343f",
+                  "seq": 3,
+                  "spec_digest": "4c7b23095fd11a6a0148272d660c13897130c14bf227550be789b36ff33f1728",
+                  "spec_json": {
+                    "authorization_boundary": "spike_only_not_production",
+                    "case_id": "W8W-05",
+                    "condition": {
+                      "expected_owner_effect_id": "eff-W8W-05-a1",
+                      "target_key": "w8/W8W-05/target/s3"
+                    },
+                    "inverse_spec_digest": "9dd5e4748c0519e478682c9f22aa111d24dde30daf0580dadfe099a45192d80f",
+                    "operation": "fake_external_compensation_send",
+                    "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+                    "schema_version": "w8-compensation-intent-spec-v1",
+                    "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+                    "seq": 3
+                  },
+                  "status": "dispatched"
+                }
+              }
+            ],
+            "w8_control_journal": [
+              {
+                "provenance": {
+                  "case_id": "W8W-05",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-05",
+                    "chain_index": 1,
+                    "event_label": "planned",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-05-s3-a1",
+                    "prev_event_digest": "w8-control-genesis",
+                    "seq": 3
+                  },
+                  "event_digest": "e2e68e100645be2520f93931a3e7390021f3b36e1e57fed7972807867fcb44ac",
+                  "event_id": "ev-W8W-05-s3-planned",
+                  "event_kind": "intent_planned",
+                  "intent_id": "intent-W8W-05-s3-a1",
+                  "pg_xid": null
+                }
+              },
+              {
+                "provenance": {
+                  "case_id": "W8W-05",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-05",
+                    "chain_index": 2,
+                    "event_label": "claimed",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-05-s3-a1",
+                    "prev_event_digest": "e2e68e100645be2520f93931a3e7390021f3b36e1e57fed7972807867fcb44ac",
+                    "seq": 3
+                  },
+                  "event_digest": "797c05198c5fc71071ce67a5b988e9449578d2727016cbe3b2e157d2e04fb61e",
+                  "event_id": "ev-W8W-05-s3-claimed",
+                  "event_kind": "control_claimed",
+                  "intent_id": "intent-W8W-05-s3-a1",
+                  "pg_xid": null
+                }
+              },
+              {
+                "provenance": {
+                  "case_id": "W8W-05",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-05",
+                    "chain_index": 3,
+                    "event_label": "dispatched",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-05-s3-a1",
+                    "prev_event_digest": "797c05198c5fc71071ce67a5b988e9449578d2727016cbe3b2e157d2e04fb61e",
+                    "seq": 3
+                  },
+                  "event_digest": "bf1316d1f4e77767fa82803f47e23e5c4c79b28e1677804608cb63b8f36efae2",
+                  "event_id": "ev-W8W-05-s3-dispatched",
+                  "event_kind": "control_dispatched",
+                  "intent_id": "intent-W8W-05-s3-a1",
+                  "pg_xid": null
+                }
+              }
+            ]
+          },
+          "template_semantics": "state_snapshot_or_delta_identity_template_only_not_a_committed_fact"
+        }
+      },
+      "runtime_setup_program": []
+    },
+    "W8W-06-k0": {
+      "case_id": "W8W-06-k0",
+      "continuation_contract": {
+        "expected_transition": "dispatched→settled exactly once during authorized recovery",
+        "next_intent_id": "intent-W8W-06-k0-s3-a1",
+        "seeded_baseline_ref": "fixtures/inverses.json#/cases/W8W-06-k0",
+        "send_semantics": "fake executor counter only; no network/provider"
+      },
+      "fixture_pointer": "fixtures/intents.json#/cases/W8W-06-k0",
+      "intent_behavior_specs": [
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-06-k0",
+          "intent_id": "intent-W8W-06-k0-s3-a1",
+          "inverse_id": "inv-W8W-06-k0-s3",
+          "provenance": {
+            "case_id": "W8W-06-k0",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 3,
+          "spec_digest": "0c2cf1d177b4ffdf0c1bd213fc66b9b85e8ff92bdc357d122f4235152431bfb3",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-06-k0",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-06-k0-a1",
+              "target_key": "w8/W8W-06-k0/target/s3"
+            },
+            "inverse_spec_digest": "53e10b853c013170c6543f4b7cee1d606f3284d54bbd09d163cb46c61e7508f2",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 3
+          }
+        }
+      ],
+      "provenance_partition": {
+        "fixture_constructed": [
+          "intent specs",
+          "seeded lifecycle-history shapes in inverses.json",
+          "probe/window parameters"
+        ],
+        "runtime_produced_required": [
+          "actual recovery/close/rejection behavior and any new runtime journal rows"
+        ]
+      },
+      "purpose": "inverse-family intent specification and continuation/probe contract",
+      "required_fixture_refs": [
+        "fixtures/pins.json#/cases/W8W-06-k0",
+        "fixtures/inverses.json#/cases/W8W-06-k0"
+      ],
+      "runtime_setup_program": []
+    },
+    "W8W-06-k0-out-of-order-probe": {
+      "case_id": "W8W-06-k0-out-of-order-probe",
+      "continuation_contract": {
+        "probe_expected": "typed rejection or blocked_out_of_order with zero table writes",
+        "seeded_baseline_ref": "fixtures/inverses.json#/cases/W8W-06-k0-out-of-order-probe"
+      },
+      "fixture_pointer": "fixtures/intents.json#/cases/W8W-06-k0-out-of-order-probe",
+      "intent_behavior_specs": [
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-06-k0-out-of-order-probe",
+          "intent_id": "intent-W8W-06-k0-out-of-order-probe-s3-a1",
+          "inverse_id": "inv-W8W-06-k0-out-of-order-probe-s3",
+          "provenance": {
+            "case_id": "W8W-06-k0-out-of-order-probe",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 3,
+          "spec_digest": "905bfffaeb17f4a2db4c9faff691ad49577c0b1c62b6f612e018b7421032bd5f",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-06-k0-out-of-order-probe",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-06-k0-out-of-order-probe-a1",
+              "target_key": "w8/W8W-06-k0-out-of-order-probe/target/s3"
+            },
+            "inverse_spec_digest": "d41021e4c15cfa30ac983b3b9b706e0fb296b4679a3fad06a8e5fcb2c87277cc",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 3
+          }
+        }
+      ],
+      "provenance_partition": {
+        "fixture_constructed": [
+          "intent specs",
+          "seeded lifecycle-history shapes in inverses.json",
+          "probe/window parameters"
+        ],
+        "runtime_produced_required": [
+          "actual recovery/close/rejection behavior and any new runtime journal rows"
+        ]
+      },
+      "purpose": "inverse-family intent specification and continuation/probe contract",
+      "required_fixture_refs": [
+        "fixtures/pins.json#/cases/W8W-06-k0-out-of-order-probe",
+        "fixtures/inverses.json#/cases/W8W-06-k0-out-of-order-probe"
+      ],
+      "runtime_setup_program": []
+    },
+    "W8W-06-k1": {
+      "case_id": "W8W-06-k1",
+      "continuation_contract": {
+        "expected_transition": "dispatched→settled exactly once during authorized recovery",
+        "next_intent_id": "intent-W8W-06-k1-s2-a1",
+        "seeded_baseline_ref": "fixtures/inverses.json#/cases/W8W-06-k1",
+        "send_semantics": "fake executor counter only; no network/provider"
+      },
+      "fixture_pointer": "fixtures/intents.json#/cases/W8W-06-k1",
+      "intent_behavior_specs": [
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-06-k1",
+          "intent_id": "intent-W8W-06-k1-s3-a1",
+          "inverse_id": "inv-W8W-06-k1-s3",
+          "provenance": {
+            "case_id": "W8W-06-k1",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 3,
+          "spec_digest": "f7142bc2aaec06ef2cbaae1a42aced0f3a39cf4586fe32852171c6088c2baae9",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-06-k1",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-06-k1-a1",
+              "target_key": "w8/W8W-06-k1/target/s3"
+            },
+            "inverse_spec_digest": "12d134b01b312e79d6f6c5db3974b407b791dd099bae13c8a8c349cea8d4a29e",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 3
+          }
+        },
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-06-k1",
+          "intent_id": "intent-W8W-06-k1-s2-a1",
+          "inverse_id": "inv-W8W-06-k1-s2",
+          "provenance": {
+            "case_id": "W8W-06-k1",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 2,
+          "spec_digest": "5247e7b00e93d821bc3222f479c25fe37c9ab5074e8b7aacbfa4c0f67bb81c3d",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-06-k1",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-06-k1-a1",
+              "target_key": "w8/W8W-06-k1/target/s2"
+            },
+            "inverse_spec_digest": "2a95b91544b7f7c1201450fab365414e5c6798184f8153a09ece3c77233bae59",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 2
+          }
+        }
+      ],
+      "provenance_partition": {
+        "fixture_constructed": [
+          "intent specs",
+          "seeded lifecycle-history shapes in inverses.json",
+          "probe/window parameters"
+        ],
+        "runtime_produced_required": [
+          "actual recovery/close/rejection behavior and any new runtime journal rows"
+        ]
+      },
+      "purpose": "inverse-family intent specification and continuation/probe contract",
+      "required_fixture_refs": [
+        "fixtures/pins.json#/cases/W8W-06-k1",
+        "fixtures/inverses.json#/cases/W8W-06-k1"
+      ],
+      "runtime_setup_program": []
+    },
+    "W8W-06-k1-duplicate-probe": {
+      "case_id": "W8W-06-k1-duplicate-probe",
+      "continuation_contract": {
+        "probe_expected": "typed rejection or blocked_out_of_order with zero table writes",
+        "seeded_baseline_ref": "fixtures/inverses.json#/cases/W8W-06-k1-duplicate-probe"
+      },
+      "fixture_pointer": "fixtures/intents.json#/cases/W8W-06-k1-duplicate-probe",
+      "intent_behavior_specs": [
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-06-k1-duplicate-probe",
+          "intent_id": "intent-W8W-06-k1-duplicate-probe-s3-a1",
+          "inverse_id": "inv-W8W-06-k1-duplicate-probe-s3",
+          "provenance": {
+            "case_id": "W8W-06-k1-duplicate-probe",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 3,
+          "spec_digest": "be85afc487e57068323d59b7e34e323cea2cf4fd8ee2217f8e979bdc0f8bf0ff",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-06-k1-duplicate-probe",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-06-k1-duplicate-probe-a1",
+              "target_key": "w8/W8W-06-k1-duplicate-probe/target/s3"
+            },
+            "inverse_spec_digest": "159c8f01fb85864df6478282b9c979787ad9f22baf8d5ed99f512530b6e5db90",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 3
+          }
+        },
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-06-k1-duplicate-probe",
+          "intent_id": "intent-W8W-06-k1-duplicate-probe-s2-a1",
+          "inverse_id": "inv-W8W-06-k1-duplicate-probe-s2",
+          "provenance": {
+            "case_id": "W8W-06-k1-duplicate-probe",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 2,
+          "spec_digest": "7b9a9b18422060968a9ff2d4343b249733f02dbccd44ed62ca39e6105af99172",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-06-k1-duplicate-probe",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-06-k1-duplicate-probe-a1",
+              "target_key": "w8/W8W-06-k1-duplicate-probe/target/s2"
+            },
+            "inverse_spec_digest": "453d44a37b595bd232e2bd48b7c3300e82360e4c09c7fe7241e2fa560734469e",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 2
+          }
+        }
+      ],
+      "provenance_partition": {
+        "fixture_constructed": [
+          "intent specs",
+          "seeded lifecycle-history shapes in inverses.json",
+          "probe/window parameters"
+        ],
+        "runtime_produced_required": [
+          "actual recovery/close/rejection behavior and any new runtime journal rows"
+        ]
+      },
+      "purpose": "inverse-family intent specification and continuation/probe contract",
+      "required_fixture_refs": [
+        "fixtures/pins.json#/cases/W8W-06-k1-duplicate-probe",
+        "fixtures/inverses.json#/cases/W8W-06-k1-duplicate-probe"
+      ],
+      "runtime_setup_program": []
+    },
+    "W8W-06-k1-out-of-order-probe": {
+      "case_id": "W8W-06-k1-out-of-order-probe",
+      "continuation_contract": {
+        "probe_expected": "typed rejection or blocked_out_of_order with zero table writes",
+        "seeded_baseline_ref": "fixtures/inverses.json#/cases/W8W-06-k1-out-of-order-probe"
+      },
+      "fixture_pointer": "fixtures/intents.json#/cases/W8W-06-k1-out-of-order-probe",
+      "intent_behavior_specs": [
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-06-k1-out-of-order-probe",
+          "intent_id": "intent-W8W-06-k1-out-of-order-probe-s3-a1",
+          "inverse_id": "inv-W8W-06-k1-out-of-order-probe-s3",
+          "provenance": {
+            "case_id": "W8W-06-k1-out-of-order-probe",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 3,
+          "spec_digest": "9c4f0b87ae06ac98d24e51b45306fa899ed3fec7a01abd25347b18e3eda0508c",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-06-k1-out-of-order-probe",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-06-k1-out-of-order-probe-a1",
+              "target_key": "w8/W8W-06-k1-out-of-order-probe/target/s3"
+            },
+            "inverse_spec_digest": "18b7980cd5ec12ccc47b59b74767bebacb62274475edae49690a9a99396cb840",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 3
+          }
+        },
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-06-k1-out-of-order-probe",
+          "intent_id": "intent-W8W-06-k1-out-of-order-probe-s2-a1",
+          "inverse_id": "inv-W8W-06-k1-out-of-order-probe-s2",
+          "provenance": {
+            "case_id": "W8W-06-k1-out-of-order-probe",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 2,
+          "spec_digest": "f137a4a2d84ced2886fae60a62181bbd0e29d0f2637b6f842f9aa34536805cc8",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-06-k1-out-of-order-probe",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-06-k1-out-of-order-probe-a1",
+              "target_key": "w8/W8W-06-k1-out-of-order-probe/target/s2"
+            },
+            "inverse_spec_digest": "e83d8020d9bf9dc8f5202f62678be414b7fa8b0d6c01760640b81dfae0450cf4",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 2
+          }
+        }
+      ],
+      "provenance_partition": {
+        "fixture_constructed": [
+          "intent specs",
+          "seeded lifecycle-history shapes in inverses.json",
+          "probe/window parameters"
+        ],
+        "runtime_produced_required": [
+          "actual recovery/close/rejection behavior and any new runtime journal rows"
+        ]
+      },
+      "purpose": "inverse-family intent specification and continuation/probe contract",
+      "required_fixture_refs": [
+        "fixtures/pins.json#/cases/W8W-06-k1-out-of-order-probe",
+        "fixtures/inverses.json#/cases/W8W-06-k1-out-of-order-probe"
+      ],
+      "runtime_setup_program": []
+    },
+    "W8W-06-k2": {
+      "case_id": "W8W-06-k2",
+      "continuation_contract": {
+        "expected_transition": "dispatched→settled exactly once during authorized recovery",
+        "next_intent_id": "intent-W8W-06-k2-s1-a1",
+        "seeded_baseline_ref": "fixtures/inverses.json#/cases/W8W-06-k2",
+        "send_semantics": "fake executor counter only; no network/provider"
+      },
+      "fixture_pointer": "fixtures/intents.json#/cases/W8W-06-k2",
+      "intent_behavior_specs": [
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-06-k2",
+          "intent_id": "intent-W8W-06-k2-s3-a1",
+          "inverse_id": "inv-W8W-06-k2-s3",
+          "provenance": {
+            "case_id": "W8W-06-k2",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 3,
+          "spec_digest": "fbab270939bf5d19c9bc9a2a8c3786c5929ea7e5896da80e2d50bba54d7e7b9f",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-06-k2",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-06-k2-a1",
+              "target_key": "w8/W8W-06-k2/target/s3"
+            },
+            "inverse_spec_digest": "1a1d9d10c78bfb02ee5dabdd19f85cf6fa612ed8ef95c3d2d73e07b5e9419ff0",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 3
+          }
+        },
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-06-k2",
+          "intent_id": "intent-W8W-06-k2-s2-a1",
+          "inverse_id": "inv-W8W-06-k2-s2",
+          "provenance": {
+            "case_id": "W8W-06-k2",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 2,
+          "spec_digest": "aa653a2328b2b1c672a4434a96b725ae947e78d41657ab944054d3a9aad962ef",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-06-k2",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-06-k2-a1",
+              "target_key": "w8/W8W-06-k2/target/s2"
+            },
+            "inverse_spec_digest": "e9cda7f24e36ff16500a6b8cef264af93d327aba33a3245a0d54a030560651be",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 2
+          }
+        },
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-06-k2",
+          "intent_id": "intent-W8W-06-k2-s1-a1",
+          "inverse_id": "inv-W8W-06-k2-s1",
+          "provenance": {
+            "case_id": "W8W-06-k2",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 1,
+          "spec_digest": "34d0e9e86bfbe76b63908e2d94dae5d036ede429f4f47c41056724b817820cdf",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-06-k2",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-06-k2-a1",
+              "target_key": "w8/W8W-06-k2/target/s1"
+            },
+            "inverse_spec_digest": "a80c47650eba4b21a54fd446503d8a9ad19e2e7c730be7c3341ca08d5908c7d5",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 1
+          }
+        }
+      ],
+      "provenance_partition": {
+        "fixture_constructed": [
+          "intent specs",
+          "seeded lifecycle-history shapes in inverses.json",
+          "probe/window parameters"
+        ],
+        "runtime_produced_required": [
+          "actual recovery/close/rejection behavior and any new runtime journal rows"
+        ]
+      },
+      "purpose": "inverse-family intent specification and continuation/probe contract",
+      "required_fixture_refs": [
+        "fixtures/pins.json#/cases/W8W-06-k2",
+        "fixtures/inverses.json#/cases/W8W-06-k2"
+      ],
+      "runtime_setup_program": []
+    },
+    "W8W-06-k2-duplicate-probe": {
+      "case_id": "W8W-06-k2-duplicate-probe",
+      "continuation_contract": {
+        "probe_expected": "typed rejection or blocked_out_of_order with zero table writes",
+        "seeded_baseline_ref": "fixtures/inverses.json#/cases/W8W-06-k2-duplicate-probe"
+      },
+      "fixture_pointer": "fixtures/intents.json#/cases/W8W-06-k2-duplicate-probe",
+      "intent_behavior_specs": [
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-06-k2-duplicate-probe",
+          "intent_id": "intent-W8W-06-k2-duplicate-probe-s3-a1",
+          "inverse_id": "inv-W8W-06-k2-duplicate-probe-s3",
+          "provenance": {
+            "case_id": "W8W-06-k2-duplicate-probe",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 3,
+          "spec_digest": "f68c7addaee1f83db223c9750c9103aab0e6d61ed3dd6e3a45d71a27a8976f74",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-06-k2-duplicate-probe",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-06-k2-duplicate-probe-a1",
+              "target_key": "w8/W8W-06-k2-duplicate-probe/target/s3"
+            },
+            "inverse_spec_digest": "d35beb552e3fdf6f1d7989e83f66ddf636bc75e4b66b766becc4ef6abfdddbbd",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 3
+          }
+        },
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-06-k2-duplicate-probe",
+          "intent_id": "intent-W8W-06-k2-duplicate-probe-s2-a1",
+          "inverse_id": "inv-W8W-06-k2-duplicate-probe-s2",
+          "provenance": {
+            "case_id": "W8W-06-k2-duplicate-probe",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 2,
+          "spec_digest": "bbf0ddd0ed1db82ba2460c502d5bfbf6e5052316fdb774abc301ce0e5faa8f34",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-06-k2-duplicate-probe",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-06-k2-duplicate-probe-a1",
+              "target_key": "w8/W8W-06-k2-duplicate-probe/target/s2"
+            },
+            "inverse_spec_digest": "b916ae22b23ebc65f469a4db9b4253034f5e72cdd9af7863c1113843b7cae690",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 2
+          }
+        },
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-06-k2-duplicate-probe",
+          "intent_id": "intent-W8W-06-k2-duplicate-probe-s1-a1",
+          "inverse_id": "inv-W8W-06-k2-duplicate-probe-s1",
+          "provenance": {
+            "case_id": "W8W-06-k2-duplicate-probe",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 1,
+          "spec_digest": "ebdd42b272e8254d451e1b812ff4b1278bea0de6993787752f1c60a2ba63c63a",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-06-k2-duplicate-probe",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-06-k2-duplicate-probe-a1",
+              "target_key": "w8/W8W-06-k2-duplicate-probe/target/s1"
+            },
+            "inverse_spec_digest": "33137b9bc155f04e0eb26f1c2b1216eb63cdd7352f78f1d8ba2d025d3d2b5b8c",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 1
+          }
+        }
+      ],
+      "provenance_partition": {
+        "fixture_constructed": [
+          "intent specs",
+          "seeded lifecycle-history shapes in inverses.json",
+          "probe/window parameters"
+        ],
+        "runtime_produced_required": [
+          "actual recovery/close/rejection behavior and any new runtime journal rows"
+        ]
+      },
+      "purpose": "inverse-family intent specification and continuation/probe contract",
+      "required_fixture_refs": [
+        "fixtures/pins.json#/cases/W8W-06-k2-duplicate-probe",
+        "fixtures/inverses.json#/cases/W8W-06-k2-duplicate-probe"
+      ],
+      "runtime_setup_program": []
+    },
+    "W8W-07-k3": {
+      "case_id": "W8W-07-k3",
+      "continuation_contract": {
+        "close_receipt_id_fixture": "close-W8W-07-k3",
+        "no_further_consumption": true,
+        "seeded_baseline_ref": "fixtures/inverses.json#/cases/W8W-07-k3",
+        "terminal_selector_output": "CLOSE_OR_CONFIRM_L_UNLOAD"
+      },
+      "fixture_pointer": "fixtures/intents.json#/cases/W8W-07-k3",
+      "intent_behavior_specs": [
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-07-k3",
+          "intent_id": "intent-W8W-07-k3-s3-a1",
+          "inverse_id": "inv-W8W-07-k3-s3",
+          "provenance": {
+            "case_id": "W8W-07-k3",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 3,
+          "spec_digest": "c81994f1344f2b148e8c66439bb4f9d0327f6583c113464e756f43761df6281c",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-07-k3",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-07-k3-a1",
+              "target_key": "w8/W8W-07-k3/target/s3"
+            },
+            "inverse_spec_digest": "b787dec8d3ab343df5d14d7f2d414067965658ed0cbf322dfc44e81856098711",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 3
+          }
+        },
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-07-k3",
+          "intent_id": "intent-W8W-07-k3-s2-a1",
+          "inverse_id": "inv-W8W-07-k3-s2",
+          "provenance": {
+            "case_id": "W8W-07-k3",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 2,
+          "spec_digest": "36aefcf2fa7aa5441401d68d38a64dfb058d29eb8a3c28ecf13a2a8b145e76f6",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-07-k3",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-07-k3-a1",
+              "target_key": "w8/W8W-07-k3/target/s2"
+            },
+            "inverse_spec_digest": "79681d325e76ba56592f78d57769e90e4d97a710c88abf578b853e3217a8e903",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 2
+          }
+        },
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-07-k3",
+          "intent_id": "intent-W8W-07-k3-s1-a1",
+          "inverse_id": "inv-W8W-07-k3-s1",
+          "provenance": {
+            "case_id": "W8W-07-k3",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 1,
+          "spec_digest": "f12639e67d3c8a74de818e0353ee5269ac0ee21bb7daf67b937f2827ca710a2a",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-07-k3",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-07-k3-a1",
+              "target_key": "w8/W8W-07-k3/target/s1"
+            },
+            "inverse_spec_digest": "8b10365fbad9220e0872e7f5d618b382b2b363970afecaf17b438e15288e361d",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 1
+          }
+        }
+      ],
+      "provenance_partition": {
+        "fixture_constructed": [
+          "intent specs",
+          "seeded lifecycle-history shapes in inverses.json",
+          "probe/window parameters"
+        ],
+        "runtime_produced_required": [
+          "actual recovery/close/rejection behavior and any new runtime journal rows"
+        ]
+      },
+      "purpose": "inverse-family intent specification and continuation/probe contract",
+      "required_fixture_refs": [
+        "fixtures/pins.json#/cases/W8W-07-k3",
+        "fixtures/inverses.json#/cases/W8W-07-k3"
+      ],
+      "runtime_setup_program": []
+    },
+    "W8W-07-positive": {
+      "case_id": "W8W-07-positive",
+      "continuation_contract": {
+        "close_receipt_id_fixture": "close-W8W-07-positive",
+        "no_further_consumption": true,
+        "no_kill": true,
+        "seeded_baseline_ref": "fixtures/inverses.json#/cases/W8W-07-positive"
+      },
+      "fixture_pointer": "fixtures/intents.json#/cases/W8W-07-positive",
+      "intent_behavior_specs": [
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-07-positive",
+          "intent_id": "intent-W8W-07-positive-s3-a1",
+          "inverse_id": "inv-W8W-07-positive-s3",
+          "provenance": {
+            "case_id": "W8W-07-positive",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 3,
+          "spec_digest": "f4bf231c83876c9825c857db3d0b73e0b2075d50e1dcb982615882b4581c7cf1",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-07-positive",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-07-positive-a1",
+              "target_key": "w8/W8W-07-positive/target/s3"
+            },
+            "inverse_spec_digest": "14c0f4af9171c3e57f05e663f8c51985db33c89dcc670d3a972ee2e8b0634b16",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 3
+          }
+        },
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-07-positive",
+          "intent_id": "intent-W8W-07-positive-s2-a1",
+          "inverse_id": "inv-W8W-07-positive-s2",
+          "provenance": {
+            "case_id": "W8W-07-positive",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 2,
+          "spec_digest": "3ab2c1ffeeb1a71cd96e403567a0ef4848aea816a5d21bd3fa3f04f5bc65e774",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-07-positive",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-07-positive-a1",
+              "target_key": "w8/W8W-07-positive/target/s2"
+            },
+            "inverse_spec_digest": "41f2069da2d00732ae9dd2bdd2d6ae5d995fbfc872e6a7f2f0dca0ba1287690e",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 2
+          }
+        },
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-07-positive",
+          "intent_id": "intent-W8W-07-positive-s1-a1",
+          "inverse_id": "inv-W8W-07-positive-s1",
+          "provenance": {
+            "case_id": "W8W-07-positive",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 1,
+          "spec_digest": "a47e0134f627e8be24ef33ea0aa55e5bb6b53505acf3600e402d8f8e986d47e6",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-07-positive",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-07-positive-a1",
+              "target_key": "w8/W8W-07-positive/target/s1"
+            },
+            "inverse_spec_digest": "54d93462d772e4ed33f338bdd32e7bdf7fcc6ee2541b8472588e055213c3d378",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 1
+          }
+        }
+      ],
+      "provenance_partition": {
+        "fixture_constructed": [
+          "intent specs",
+          "seeded lifecycle-history shapes in inverses.json",
+          "probe/window parameters"
+        ],
+        "runtime_produced_required": [
+          "actual recovery/close/rejection behavior and any new runtime journal rows"
+        ]
+      },
+      "purpose": "inverse-family intent specification and continuation/probe contract",
+      "required_fixture_refs": [
+        "fixtures/pins.json#/cases/W8W-07-positive",
+        "fixtures/inverses.json#/cases/W8W-07-positive"
+      ],
+      "runtime_setup_program": []
+    },
+    "W8W-08": {
+      "case_id": "W8W-08",
+      "fixture_pointer": "fixtures/intents.json#/cases/W8W-08",
+      "intent_behavior_specs": [
+        {
+          "attempt": 1,
+          "execution_id": "exec-W8W-08",
+          "intent_id": "intent-W8W-08-s3-a1",
+          "inverse_id": "inv-W8W-08-s3",
+          "provenance": {
+            "case_id": "W8W-08",
+            "constructor": "v26/w8/fixtures Lane B deterministic fixture",
+            "not_runtime_fact": true,
+            "origin": "fixture_constructed_input",
+            "role": "x1 compensation intent behavior specification",
+            "runtime_fact_claim": false,
+            "runtime_use_boundary": "specification only; lifecycle/state facts must be runtime-produced unless explicitly seeded as a frozen fixture baseline"
+          },
+          "seq": 3,
+          "spec_digest": "94ccb4213b2ff51a1be241655894a0494a5b0f9db1b4620718340f0edcd5c5ab",
+          "spec_json": {
+            "authorization_boundary": "spike_only_not_production",
+            "case_id": "W8W-08",
+            "condition": {
+              "expected_owner_effect_id": "eff-W8W-08-a1",
+              "target_key": "w8/W8W-08/target/s3"
+            },
+            "inverse_spec_digest": "31e628eb2a571877c393430a62344183d204aff0cfafcdb38034b845e597b12b",
+            "operation": "fake_external_compensation_send",
+            "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+            "schema_version": "w8-compensation-intent-spec-v1",
+            "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+            "seq": 3
+          }
+        }
+      ],
+      "provenance_partition": {
+        "fixture_constructed": [
+          "intent spec",
+          "drop-response action specification"
+        ],
+        "runtime_produced_required": [
+          "dispatch and settle commit facts",
+          "control/retire journal rows",
+          "PG-only reconcile evidence"
+        ]
+      },
+      "purpose": "settle-COMMIT response-loss lifecycle specification",
+      "reconcile_contract": {
+        "attempts_started_after_unknown": 0,
+        "expected_decision": "adopt_committed",
+        "expected_retire_delta_after_reconcile": "zero",
+        "same_identity_reconcile_before_any_redispatch": true
+      },
+      "required_fixture_refs": [
+        "fixtures/pins.json#/cases/W8W-08",
+        "fixtures/executions.json#/cases/W8W-08"
+      ],
+      "runtime_row_templates": {
+        "x1_dispatched_before_settle": {
+          "fact_class": "runtime_produced_required",
+          "not_fixture_seed": true,
+          "rows": {
+            "w8_compensation_intent": [
+              {
+                "provenance": {
+                  "case_id": "W8W-08",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "intent row identity template; lifecycle transaction must produce/mutate it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_compensation_intent"
+                },
+                "row": {
+                  "attempt": 1,
+                  "episode_id": "ep-W8W-08",
+                  "execution_id": "exec-W8W-08",
+                  "fiber_id": "fiber-W8W-08",
+                  "intent_id": "intent-W8W-08-s3-a1",
+                  "inverse_id": "inv-W8W-08-s3",
+                  "outbound_digest": "f7179471ac7b49fe8661247f4eeacc5af65f9ba806a68df8ef83dc797652d190",
+                  "seq": 3,
+                  "spec_digest": "94ccb4213b2ff51a1be241655894a0494a5b0f9db1b4620718340f0edcd5c5ab",
+                  "spec_json": {
+                    "authorization_boundary": "spike_only_not_production",
+                    "case_id": "W8W-08",
+                    "condition": {
+                      "expected_owner_effect_id": "eff-W8W-08-a1",
+                      "target_key": "w8/W8W-08/target/s3"
+                    },
+                    "inverse_spec_digest": "31e628eb2a571877c393430a62344183d204aff0cfafcdb38034b845e597b12b",
+                    "operation": "fake_external_compensation_send",
+                    "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+                    "schema_version": "w8-compensation-intent-spec-v1",
+                    "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+                    "seq": 3
+                  },
+                  "status": "dispatched"
+                }
+              }
+            ],
+            "w8_control_journal": [
+              {
+                "provenance": {
+                  "case_id": "W8W-08",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-08",
+                    "chain_index": 1,
+                    "event_label": "planned",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-08-s3-a1",
+                    "prev_event_digest": "w8-control-genesis",
+                    "seq": 3
+                  },
+                  "event_digest": "aa307e2c05e4e3f126ed01f46b9fefcf49895a279df72eb65cc6c42346744823",
+                  "event_id": "ev-W8W-08-s3-planned",
+                  "event_kind": "intent_planned",
+                  "intent_id": "intent-W8W-08-s3-a1",
+                  "pg_xid": null
+                }
+              },
+              {
+                "provenance": {
+                  "case_id": "W8W-08",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-08",
+                    "chain_index": 2,
+                    "event_label": "claimed",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-08-s3-a1",
+                    "prev_event_digest": "aa307e2c05e4e3f126ed01f46b9fefcf49895a279df72eb65cc6c42346744823",
+                    "seq": 3
+                  },
+                  "event_digest": "1f98a94ad694e28088c7faedc5c4da0927492b522f4b49313af4929f7fb7bcbf",
+                  "event_id": "ev-W8W-08-s3-claimed",
+                  "event_kind": "control_claimed",
+                  "intent_id": "intent-W8W-08-s3-a1",
+                  "pg_xid": null
+                }
+              },
+              {
+                "provenance": {
+                  "case_id": "W8W-08",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-08",
+                    "chain_index": 3,
+                    "event_label": "dispatched",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-08-s3-a1",
+                    "prev_event_digest": "1f98a94ad694e28088c7faedc5c4da0927492b522f4b49313af4929f7fb7bcbf",
+                    "seq": 3
+                  },
+                  "event_digest": "3d4b80cfe5187595190137e52c1221f5c241f311628c4723c7c14be5257df7d0",
+                  "event_id": "ev-W8W-08-s3-dispatched",
+                  "event_kind": "control_dispatched",
+                  "intent_id": "intent-W8W-08-s3-a1",
+                  "pg_xid": null
+                }
+              }
+            ]
+          },
+          "template_semantics": "state_snapshot_or_delta_identity_template_only_not_a_committed_fact"
+        },
+        "x1_settled_after_commit": {
+          "fact_class": "runtime_produced_required",
+          "not_fixture_seed": true,
+          "rows": {
+            "w8_compensation_intent": [
+              {
+                "provenance": {
+                  "case_id": "W8W-08",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "intent row identity template; lifecycle transaction must produce/mutate it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_compensation_intent"
+                },
+                "row": {
+                  "attempt": 1,
+                  "episode_id": "ep-W8W-08",
+                  "execution_id": "exec-W8W-08",
+                  "fiber_id": "fiber-W8W-08",
+                  "intent_id": "intent-W8W-08-s3-a1",
+                  "inverse_id": "inv-W8W-08-s3",
+                  "outbound_digest": "f7179471ac7b49fe8661247f4eeacc5af65f9ba806a68df8ef83dc797652d190",
+                  "seq": 3,
+                  "spec_digest": "94ccb4213b2ff51a1be241655894a0494a5b0f9db1b4620718340f0edcd5c5ab",
+                  "spec_json": {
+                    "authorization_boundary": "spike_only_not_production",
+                    "case_id": "W8W-08",
+                    "condition": {
+                      "expected_owner_effect_id": "eff-W8W-08-a1",
+                      "target_key": "w8/W8W-08/target/s3"
+                    },
+                    "inverse_spec_digest": "31e628eb2a571877c393430a62344183d204aff0cfafcdb38034b845e597b12b",
+                    "operation": "fake_external_compensation_send",
+                    "provenance_note": "fixture-constructed intent specification; database lifecycle rows are runtime-produced unless explicitly seeded as a labeled frozen baseline",
+                    "schema_version": "w8-compensation-intent-spec-v1",
+                    "send_semantics": "counter_only_after_committed_dispatched_no_network_no_provider",
+                    "seq": 3
+                  },
+                  "status": "settled"
+                }
+              }
+            ],
+            "w8_control_journal": [
+              {
+                "provenance": {
+                  "case_id": "W8W-08",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-08",
+                    "chain_index": 1,
+                    "event_label": "planned",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-08-s3-a1",
+                    "prev_event_digest": "w8-control-genesis",
+                    "seq": 3
+                  },
+                  "event_digest": "aa307e2c05e4e3f126ed01f46b9fefcf49895a279df72eb65cc6c42346744823",
+                  "event_id": "ev-W8W-08-s3-planned",
+                  "event_kind": "intent_planned",
+                  "intent_id": "intent-W8W-08-s3-a1",
+                  "pg_xid": null
+                }
+              },
+              {
+                "provenance": {
+                  "case_id": "W8W-08",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-08",
+                    "chain_index": 2,
+                    "event_label": "claimed",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-08-s3-a1",
+                    "prev_event_digest": "aa307e2c05e4e3f126ed01f46b9fefcf49895a279df72eb65cc6c42346744823",
+                    "seq": 3
+                  },
+                  "event_digest": "1f98a94ad694e28088c7faedc5c4da0927492b522f4b49313af4929f7fb7bcbf",
+                  "event_id": "ev-W8W-08-s3-claimed",
+                  "event_kind": "control_claimed",
+                  "intent_id": "intent-W8W-08-s3-a1",
+                  "pg_xid": null
+                }
+              },
+              {
+                "provenance": {
+                  "case_id": "W8W-08",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-08",
+                    "chain_index": 3,
+                    "event_label": "dispatched",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-08-s3-a1",
+                    "prev_event_digest": "1f98a94ad694e28088c7faedc5c4da0927492b522f4b49313af4929f7fb7bcbf",
+                    "seq": 3
+                  },
+                  "event_digest": "3d4b80cfe5187595190137e52c1221f5c241f311628c4723c7c14be5257df7d0",
+                  "event_id": "ev-W8W-08-s3-dispatched",
+                  "event_kind": "control_dispatched",
+                  "intent_id": "intent-W8W-08-s3-a1",
+                  "pg_xid": null
+                }
+              },
+              {
+                "provenance": {
+                  "case_id": "W8W-08",
+                  "constructor": "v26/w8/fixtures Lane B deterministic identity template",
+                  "detail": "control event identity template; lifecycle transaction must produce it",
+                  "not_fixture_seed": true,
+                  "origin": "runtime_produced_required_template",
+                  "required_fact_class": "runtime_produced",
+                  "runtime_fact_claim": false,
+                  "runtime_use_boundary": "template only; the harness must produce and observe this fact through an actual W8 transaction",
+                  "table": "w8_control_journal"
+                },
+                "row": {
+                  "detail_json": {
+                    "case_id": "W8W-08",
+                    "chain_index": 4,
+                    "event_label": "settled",
+                    "fixture_chain_note": "digest chain deterministic; row still requires explicit provenance classification",
+                    "intent_id": "intent-W8W-08-s3-a1",
+                    "prev_event_digest": "3d4b80cfe5187595190137e52c1221f5c241f311628c4723c7c14be5257df7d0",
+                    "seq": 3
+                  },
+                  "event_digest": "d2b5e440194c0eabf563a6d827cbdd809b962cbff7990e6564c147a54a529a91",
+                  "event_id": "ev-W8W-08-s3-settled",
+                  "event_kind": "control_settled",
+                  "intent_id": "intent-W8W-08-s3-a1",
+                  "pg_xid": null
+                }
+              }
+            ]
+          },
+          "template_semantics": "state_snapshot_or_delta_identity_template_only_not_a_committed_fact"
+        }
+      },
+      "runtime_setup_program": [
+        {
+          "fact_class": "runtime_produced_required",
+          "independent_commit": true,
+          "step": "tx-a-planned"
+        },
+        {
+          "fact_class": "runtime_produced_required",
+          "independent_commit": true,
+          "step": "tx-b-claimed"
+        },
+        {
+          "fact_class": "runtime_produced_required",
+          "independent_commit": true,
+          "required_before_send": true,
+          "step": "tx-c-dispatched"
+        },
+        {
+          "commit_response_then_drop": true,
+          "fact_class": "runtime_produced_required",
+          "step": "retirement-settle-consume-x1-commit"
+        }
+      ]
+    }
+  },
+  "control_chain_contract": {
+    "blocked_event_kind": "control_blocked",
+    "event_digest_formula": "sha256(prev_event_digest + LF + event_kind + LF + intent_id + LF + canonical_json(detail_json))",
+    "event_kind_order": [
+      "intent_planned",
+      "control_claimed",
+      "control_dispatched",
+      "control_settled"
+    ],
+    "genesis_digest": "w8-control-genesis"
+  },
+  "fact_provenance_rules": {
+    "fixture_constructed_committed_baseline": "A physically seeded precondition having the shape of committed history. It is row-level isolation/input only and must not be cited as runtime-produced execution, retirement, dispatch, settlement, reconciliation, or evidence history.",
+    "fixture_constructed_input": "A deterministic input/specification or precondition owned by Lane B. It is never, by itself, evidence that the W8 runtime produced a fact.",
+    "runtime_produced": "A fact created only by the W8 harness/runtime during the case. Lane B fixtures do not contain such facts as seeded evidence.",
+    "runtime_produced_required_template": "A deterministic identity/template for a fact that the harness must produce through an actual committed W8 transaction and observe through PostgreSQL rows. The fixture file does not assert that this fact already exists."
+  },
+  "file_role": "compensation intent behavior specifications, lifecycle provenance, and continuation contracts",
+  "fixture_format": "w8-lane-b-case-oriented-v1",
+  "governing_plan": "docs/plans/v26-w8-crash-matrix-plan-2026-12-08.md",
+  "lane_owner": "Lane B",
+  "qualified_table_order": [
+    "w8spike.w8_authority",
+    "w8spike.w8_fiber_pin",
+    "w8spike.w8_episode",
+    "w8spike.w8_effect",
+    "w8spike.w8_receipt",
+    "w8spike.w8_inverse",
+    "w8spike.w8_retire_journal",
+    "w8spike.w8_compensation_intent",
+    "w8spike.w8_control_journal",
+    "w8spike.w8_compensation_debt",
+    "w8spike.w8_reconcile_journal"
+  ],
+  "runtime_fact_warning": "Rows or templates in these files never by themselves prove runtime behavior. runtime_produced facts must be generated by harness transactions and independently observed in PostgreSQL.",
+  "schema_name": "w8spike",
+  "schema_version": "w8-intent-fixtures-v1",
+  "seed_rows_key_format": "seed_rows keys are unqualified table names; schema_name/qualified_table_order specify the physical insert target",
+  "send_boundary_contract": {
+    "committed_dispatched_required": true,
+    "network_or_provider_send": "forbidden",
+    "outbound_digest_required": true,
+    "send_counter_origin": "runtime_produced",
+    "send_semantics_origin": "fixture_constructed_input"
+  },
+  "single_cluster_isolation_note": "Every case uses distinct fiber/episode/execution/pin/row identities so fixtures can coexist in one scratch cluster without primary-key collisions.",
+  "table_order": [
+    "w8_authority",
+    "w8_fiber_pin",
+    "w8_episode",
+    "w8_effect",
+    "w8_receipt",
+    "w8_inverse",
+    "w8_retire_journal",
+    "w8_compensation_intent",
+    "w8_control_journal",
+    "w8_compensation_debt",
+    "w8_reconcile_journal"
+  ]
+}
