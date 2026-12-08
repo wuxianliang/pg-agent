@@ -57,7 +57,8 @@ _ALLOWED_SQL_FUNCTIONS = frozenset({
     "v24.advance", "v24.command_recover", "v24.recoverable_effects",
     "v24.poll", "v24.wait_check", "v24.start", "v24.cancel", "v24.steer",
     "v24.respond", "v24.scope_control", "v24.install", "v24.fiber_control",
-    "v24.dispose",
+    "v24.dispose", "v24.resolve_session", "v24.session_start",
+    "v24.session_cancel", "v24.session_steer", "v24.session_respond",
 })
 _FUNCTION_REFERENCE = re.compile(r"\bv24\.[a-z0-9_]+\b", re.IGNORECASE)
 
@@ -222,6 +223,53 @@ class HostDB:
                            (run_id, interaction_id, self._json_parameter(response),
                             expected_generation, request_key))
         self.rpc_log.append("respond")
+        return value
+
+    def resolve_session(self, principal_id, session_id) -> dict:
+        value = self._call(self.control, "SELECT v24.resolve_session(%s,%s)",
+                           (principal_id, session_id))
+        self.rpc_log.append("resolve_session")
+        return value
+
+    def session_start(self, principal_id, session_id, scope_id, owner_fiber_id,
+                      input_payload, budget, request_key) -> dict:
+        value = self._call(
+            self.control, "SELECT v24.session_start(%s,%s,%s,%s,%s,%s,%s)",
+            (principal_id, session_id, scope_id, owner_fiber_id,
+             self._json_parameter(input_payload), self._json_parameter(budget),
+             request_key))
+        self.rpc_log.append("session_start")
+        return value
+
+    def session_cancel(self, principal_id, session_id, expected_run_id,
+                       expected_generation, request_key) -> dict:
+        value = self._call(
+            self.control, "SELECT v24.session_cancel(%s,%s,%s,%s,%s)",
+            (principal_id, session_id, expected_run_id, expected_generation,
+             request_key))
+        self.rpc_log.append("session_cancel")
+        return value
+
+    def session_steer(self, principal_id, session_id, instruction,
+                      successor_input, successor_budget, expected_run_id,
+                      expected_generation, request_key) -> dict:
+        value = self._call(
+            self.control, "SELECT v24.session_steer(%s,%s,%s,%s,%s,%s,%s,%s)",
+            (principal_id, session_id, instruction,
+             self._json_parameter(successor_input),
+             self._json_parameter(successor_budget), expected_run_id,
+             expected_generation, request_key))
+        self.rpc_log.append("session_steer")
+        return value
+
+    def session_respond(self, principal_id, session_id, interaction_id, response,
+                        expected_run_id, expected_generation, request_key) -> dict:
+        value = self._call(
+            self.control, "SELECT v24.session_respond(%s,%s,%s,%s,%s,%s,%s)",
+            (principal_id, session_id, interaction_id,
+             self._json_parameter(response), expected_run_id,
+             expected_generation, request_key))
+        self.rpc_log.append("session_respond")
         return value
 
     def scope_control(self, action, parent_scope_id, realm_routes, default_realm, request_key) -> dict:

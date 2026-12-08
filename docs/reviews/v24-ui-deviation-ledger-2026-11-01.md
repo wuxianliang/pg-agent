@@ -503,3 +503,15 @@ Append-only record for Milestone M2. These are explicit residuals, not completio
 | KB-M2-D2 | Legacy production `sessions.json` is inspected/importable only as an explicit offline tool operation; no production control plane is migrated. | `import_sessions.py` never rewrites input, writes only `session_bindings`, refuses overwrite/ambiguity, and emits evidence reports. Drop/rebuild remains the escape path for non-exact catalogs. |
 | KB-M2-D3 | The D-UI-6 one-shot ACL repair helper is retired rather than rebound to M2. | It now fails closed with `retired_use_m2_migration`; it must not pin or mutate pre-M1 permission digests under the M2 schema. Exact M1→M2 migration is owned by `migrate_schema_m2.py`/`env.py`. |
 | KB-M2-D4 | Direct run-level commands remain available to admin/operator and can bypass session ordering by design. | M2 does not remove the run-level seam. Session commands fence successor switching with `(run_id,binding_generation)` and lock ordering; service cannot create bindings through run-level verbs. Product migration to session-first ownership remains later milestone work. |
+
+## Kernel boundary M2 Python session-port deviations and residual limits (2026-12-08)
+
+Append-only record for the narrow Python session-port reinforcement. These rows are explicit residuals, not completion waivers.
+
+| ID | Deviation / limit | Disposition / evidence |
+|---|---|---|
+| KB-M2P-D1 | `session_import_binding` remains outside the Python port. | It is an admin-only legacy-migration surface. `HostSessionBindingPort.import_binding` fails closed; `HostDB` neither allowlists nor exposes it. Offline `import_sessions.py` remains the only migration path. |
+| KB-M2P-D2 | Python `HostRecoveryAdapter` still uses the legacy bounded `recoverable_effects(scope, limit)` surface even though the SQL keyset overload exists. | Deliberate non-scope. This milestone does not widen recovery pagination; consumers must not infer exhaustion from the legacy full-page shape. |
+| KB-M2P-D3 | Direct run-level commands remain available to admin/operator and can bypass session ordering. | Pre-existing KB-M2-D4 remains in force. The new typed session seam is additive; production migration to session-first ownership and UI cutover are later milestones. |
+| KB-M2P-D4 | There is no session enumeration/list API. | `resolve_session` is the only closed read. Non-owner/missing input returns one hidden envelope; Python converts it to `None` without probing another source. |
+| KB-M2P-D5 | Python validation is deliberately shallow shape validation, not authorization or replay authority. | SQL remains sole authority for canonical bytes, replay, permissions, fencing, effect mutation, and receipts. Unknown/malformed envelopes still fail closed instead of being self-authorized. |

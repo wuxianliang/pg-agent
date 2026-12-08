@@ -222,7 +222,8 @@ def _hostdb_inventory(root: Path) -> dict[str, Any]:
         write_methods[name] = sql_statements
     control_names = (
         "poll", "wait_check", "start", "cancel", "steer", "respond",
-        "scope_control", "install", "fiber_control", "dispose",
+        "resolve_session", "session_start", "session_cancel", "session_steer",
+        "session_respond", "scope_control", "install", "fiber_control", "dispose",
         "recoverable_effects",
     )
     control_methods = {}

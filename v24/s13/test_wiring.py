@@ -783,11 +783,11 @@ def end_to_end_segment(fixture, work):
 # Scope audit (enabled after the W4-6 design repin)
 # ---------------------------------------------------------------------------
 BASE = "c8c4bd0"
-# M1 deliberately repins HostDB after extracting its typed control surface.
-# The exact bytes are frozen here; removing the old path from the baseline diff
-# is not a blanket unfreeze.
-HOSTDB_M1_SHA256 = "0169d48f22022609a76a0a8bca787281d54883f16ab9365d412baa1906a7820c"
-S10_G9_M1_SHA256 = "604e790a4025b5d021ec4c1a7b869337156feafc23abc923c82129636a4683d3"
+# M1 deliberately repinned HostDB after extracting its typed control surface;
+# the narrow M2 Python session-port milestone repins the same exact bytes here.
+# Removing the old path from the baseline diff is not a blanket unfreeze.
+HOSTDB_M1_SHA256 = "debba26e462574617d52640c6dd38375bf79a83cf7c2a0b66ec3487c267e27f8"
+S10_G9_M1_SHA256 = "26f7fa5774776c21f010c99684ffc5aa10658e42fdb3292adc022a76d79e9887"
 LOADER_M2_SHA256 = "a370c2377673eb6f3b30518031454a8af4e10e7800502e7ffad91d632074fd35"
 
 

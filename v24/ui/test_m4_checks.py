@@ -52,6 +52,7 @@ def authoritative_manifest():
         ('kernel', 'v24/kernel/test_m2_concurrency.py'),
         ('kernel', 'v24/kernel/test_m2_migration.py'),
         ('kernel', 'v24/kernel/test_m2_import.py'),
+        ('kernel', 'v24/kernel/test_m2_session_port.py'),
         ('ui', 'v24/ui/test_ui_gate.py'),
         *[('s13', f'v24/s13/test_{name}.py') for name in
           ('contracts', 'descriptor', 'pages', 'registry', 'renderers', 'results',
@@ -73,7 +74,7 @@ def authoritative_manifest():
         ('frozen', 'v24/cordis/dp6/test_boundaries.py'),
         ('manifest', 'v24/load.py'), ('manifest', 'v24/s1/setup_db.py'),
     ]
-    assert len(runner.CHECKS) == 43
+    assert len(runner.CHECKS) == 44
     assert [(g, argv[0]) for g, argv, _, _ in runner.CHECKS] == expected
     assert all((ROOT / path).is_file() for _, path in expected)
     assert all(code == 0 and last is None for _, _, code, last in runner.CHECKS)

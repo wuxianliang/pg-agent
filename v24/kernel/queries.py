@@ -2,12 +2,28 @@
 from __future__ import annotations
 
 import copy
+from uuid import UUID
 
 from v24.host.db import HostDBError, is_error
 
-from .contracts import DebtState
+from .contracts import DebtState, PrincipalContext
 
 _EXTERNAL = {"host_prepare", "host_release", "inspect_resource", "model_call", "tool_call"}
+
+
+def _uuid(name, value):
+    try:
+        return str(UUID(str(value)))
+    except (TypeError, ValueError, AttributeError) as exc:
+        raise ValueError(f"{name} must be a UUID") from exc
+
+
+def _session_principal(value):
+    if isinstance(value, PrincipalContext):
+        value = value.principal_id
+    if not isinstance(value, str) or not value:
+        raise ValueError("principal context required")
+    return _uuid("principal", value)
 
 
 class HostQueryAdapter:
@@ -59,6 +75,11 @@ class HostQueryAdapter:
 
     def host_request(self, request_key):
         return self._copy(self._db.host_request(request_key))
+
+    def resolve_session(self, principal, session_id):
+        principal = _session_principal(principal)
+        session_id = _uuid("session_id", session_id)
+        return self._copy(self._db.resolve_session(principal, session_id))
 
     def debt_state(self, scope_id) -> DebtState:
         """Bounded kernel-work scan; exceptions become unknown, never False."""

@@ -257,7 +257,9 @@ def assert_baseline(inv):
                         | {"v24.advance", "v24.command_recover", "v24.recoverable_effects",
                            "v24.poll", "v24.wait_check", "v24.start", "v24.cancel",
                            "v24.steer", "v24.respond", "v24.scope_control", "v24.install",
-                           "v24.fiber_control", "v24.dispose"})
+                           "v24.fiber_control", "v24.dispose", "v24.resolve_session",
+                           "v24.session_start", "v24.session_cancel", "v24.session_steer",
+                           "v24.session_respond"})
     check(set(host["allowed_sql_functions"]) == expected_allowed,
           "HostDB allowed SQL functions")
     check(host["write_methods"] == {
@@ -276,6 +278,11 @@ def assert_baseline(inv):
         "install": ["SELECT v24.install(%s,%s,%s,%s,%s)"],
         "fiber_control": ["SELECT v24.fiber_control(%s,%s,%s,%s)"],
         "dispose": ["SELECT v24.dispose(%s,%s)"],
+        "resolve_session": ["SELECT v24.resolve_session(%s,%s)"],
+        "session_start": ["SELECT v24.session_start(%s,%s,%s,%s,%s,%s,%s)"],
+        "session_cancel": ["SELECT v24.session_cancel(%s,%s,%s,%s,%s)"],
+        "session_steer": ["SELECT v24.session_steer(%s,%s,%s,%s,%s,%s,%s,%s)"],
+        "session_respond": ["SELECT v24.session_respond(%s,%s,%s,%s,%s,%s,%s)"],
         "recoverable_effects": ["SELECT to_jsonb(t) FROM v24.recoverable_effects(%s,%s) AS t"],
     }, "HostDB typed control RPC surface")
 

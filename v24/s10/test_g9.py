@@ -140,7 +140,9 @@ def assert_static_guards():
         "host_effect", "host_scope_installs", "host_install_fibers",
         "host_run_pins", "host_request", "advance", "command_recover",
         "recoverable_effects", "poll", "wait_check", "start", "cancel", "steer",
-        "respond", "scope_control", "install", "fiber_control", "dispose",
+        "respond", "resolve_session", "session_start", "session_cancel",
+        "session_steer", "session_respond", "scope_control", "install",
+        "fiber_control", "dispose",
     }
     calls = {name for name in re.findall(r"v24\.([a-z_]+)",
                                          (host / "db.py").read_text())

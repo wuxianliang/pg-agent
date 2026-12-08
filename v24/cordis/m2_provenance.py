@@ -21,6 +21,7 @@ APPROVED_POST_M2 = {
     'v24/s9/README.md': ('M', '93065c8615adc95d5ddfa7d41e5766ce0984ce12ceace099b8341802d7954471'),
     'v24/s9/h_support.py': ('M', '9aedc10cfd49b5e45bb02cbe1d30c94a1eed0eed75a15db3f32aae845dfda354'),
     'v24/s9/test_g8.py': ('M', '1a1bbf8e62d5b3288c148f8c7a00d6df0bd73b94f3436f0403a76a196334b762'),
+    'v24/s10/test_g9.py': ('M', '26f7fa5774776c21f010c99684ffc5aa10658e42fdb3292adc022a76d79e9887'),
     'v24/sql/10_schema.sql': ('M', '41fff8f0763d0b4f66e60e83d1a5d4d4ab5e3ec8f8984fc51a5c691af51a6bab'),
     'v24/sql/20_triggers.sql': ('M', 'aa92f29812336afb2bdcf5248423fa16a445146a8a378cfbbf8ece9b9ab4dd8d'),
     'v24/sql/48_session.sql': ('A', 'd77d747e4fd465bb799022ab7b61ff81fbe09f1c04deb552295e0ce0f1e37517'),

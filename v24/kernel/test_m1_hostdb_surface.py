@@ -60,6 +60,12 @@ def test_typed_methods_choose_roles(host):
         host.cancel(run, 1, "k-cancel")
         host.steer(run, "x", 1, "k-steer")
         host.respond(run, str(uuid4()), {}, 1, "k-respond")
+        principal, session = str(uuid4()), str(uuid4())
+        host.resolve_session(principal, session)
+        host.session_start(principal, session, str(uuid4()), None, {}, {}, "k-session-start")
+        host.session_cancel(principal, session, run, 1, "k-session-cancel")
+        host.session_steer(principal, session, "x", {}, {}, run, 1, "k-session-steer")
+        host.session_respond(principal, session, str(uuid4()), {}, run, 1, "k-session-respond")
         host.scope_control("create_root", None, {}, "r", "k-scope")
         host.install(str(uuid4()), None, b"{}", b"0" * 32, "k-install")
         host.fiber_control(str(uuid4()), "on", 0, "k-fiber")
@@ -70,13 +76,13 @@ def test_typed_methods_choose_roles(host):
         host.settle(str(uuid4()), "success", {"attempt": 1, "fence": 1, "owner": "w"}, "x", {})
     finally:
         host._call = original
-    product = calls[:11]
+    product = calls[:16]
     check(all(is_control for _sql, is_control, _is_service in product),
           "product command/query was sent on the service connection")
     check(not any(is_service for _sql, _is_control, is_service in product),
           "product command used service role")
-    check(calls[11][1] and not calls[11][2], "recovery left control role")
-    check(all(is_service and not is_control for _sql, is_control, is_service in calls[12:]),
+    check(calls[16][1] and not calls[16][2], "recovery left control role")
+    check(all(is_service and not is_control for _sql, is_control, is_service in calls[17:]),
           "claim/settle left service role")
     print("[passed] typed_methods_choose_roles")
 
@@ -96,7 +102,9 @@ def test_execute_and_catalog_matrix(fixture, host):
                    ('poll','wait_check','host_scopes','host_runs','host_effects',
                     'host_run_effects','host_effect','host_scope_installs',
                     'host_install_fibers','host_run_pins','host_request',
-                    'recoverable_effects','start','cancel','steer','respond','advance')
+                    'recoverable_effects','start','cancel','steer','respond','advance',
+                    'resolve_session','session_start','session_cancel','session_steer',
+                    'session_respond')
              ORDER BY p.proname
         """)
         # psycopg fetchone only handled first row above if any; use a cursor for all rows.
@@ -113,11 +121,13 @@ def test_execute_and_catalog_matrix(fixture, host):
                        ('poll','wait_check','host_scopes','host_runs','host_effects',
                         'host_run_effects','host_effect','host_scope_installs',
                         'host_install_fibers','host_run_pins','host_request',
-                        'recoverable_effects','start','cancel','steer','respond','advance')
+                        'recoverable_effects','start','cancel','steer','respond','advance',
+                        'resolve_session','session_start','session_cancel','session_steer',
+                        'session_respond')
                  ORDER BY p.proname
             """)
             rows = cur.fetchall()
-        check(len(rows) == 18, f"catalog matrix rows={len(rows)}")
+        check(len(rows) == 23, f"catalog matrix rows={len(rows)}")
         by_name = {row[0]: row for row in rows}
         for name in ("poll", "wait_check", "recoverable_effects") + tuple(
                 n for n in by_name if n.startswith("host_")):
@@ -125,10 +135,19 @@ def test_execute_and_catalog_matrix(fixture, host):
             check(row[1] and row[2] == "s" and not row[6],
                   f"{name} is not a read-only stable definer without writes/advisory")
             check(row[3] and row[4] and row[5], f"{name} EXECUTE matrix drift")
+        resolve = by_name["resolve_session"]
+        check(resolve[1] and resolve[2] == "s" and not resolve[6],
+              "resolve_session is not a read-only stable definer")
+        check(resolve[3] and not resolve[4] and resolve[5],
+              "resolve_session EXECUTE matrix drift")
         for name in ("start", "cancel", "steer", "respond"):
             row = by_name[name]
             check(not row[1] and row[2] == "v" and row[3] and row[4] and row[5],
                   f"{name} entrypoint contract drift")
+        for name in ("session_start", "session_cancel", "session_steer", "session_respond"):
+            row = by_name[name]
+            check(row[1] and row[2] == "v" and row[3] and not row[4] and row[5],
+                  f"{name} session entrypoint contract drift")
         check(by_name["advance"][1] and by_name["advance"][2] == "v", "advance contract drift")
         admin.commit()
     finally:
