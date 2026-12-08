@@ -215,21 +215,34 @@ class Backend:
                                    adapter=adapter if self.mode == "real" else FakeAppAdapter(), limits=limits)
             if session_api:
                 from v24.session.service import SessionService
-                from v24.session.driver import SessionDriver
+                from v24.ui.control import build_v27_ui_composition
                 from v24.ui.session_backend import AgentRuntimeBackend
                 from v24.ui.session_app import SessionUiBackend
+                from v27.providers.v24_model import V24ModelGateway
+                from v27.ui_adapter import V27UiKernelBackend, compose_ui_service
                 self.store = SessionStore(data_dir, read_run=self.rt.run)
                 backend = AgentRuntimeBackend(self.rt, self.env, mode=self.mode,
                                               toolset=self.toolset)
-                self._session_backend = backend
-                self.service = SessionService(self.store, backend, driver=None,
-                                              lock_fd=self.lock_fd)
+                # Construct and recover the legacy metadata service for migration
+                # compatibility, then leave it inert. Public mutations below use
+                # only the V27 facade and V24 typed session ports.
+                legacy_service = SessionService(self.store, backend, driver=None,
+                                                lock_fd=self.lock_fd)
+                legacy_service.recover()
+                self._legacy_session_service = legacy_service
+                kernel_backend = V27UiKernelBackend(self.rt, backend)
+                self._session_backend = kernel_backend
+                composition = build_v27_ui_composition(
+                    self.rt, driver=backend, mode=self.mode, toolset=self.toolset,
+                    workspace_root=str(workspace), limits=limits)
                 target = []
-                self.driver = SessionDriver.hosted(
-                    self.service, lock_fd=self.lock_fd,
+                self.service = compose_ui_service(
+                    store=self.store, backend=kernel_backend, composition=composition,
+                    gateway=V24ModelGateway(), lock_fd=self.lock_fd, mode=self.mode,
+                    toolset=self.toolset, skills_block=self.skills_block,
                     on_state=lambda sid, run: target[0].on_state(sid, run) if target else None,
                     on_effect=lambda sid, effect: target[0].on_effect(sid, effect) if target else None)
-                # hosted() performs recover() and journal seeding before admission.
+                self.driver = self.service.driver
                 self.session_ui = SessionUiBackend(
                     self.service, emit, mode=self.mode, toolset=self.toolset,
                     workspace_root=str(workspace), skills_block=self.skills_block,

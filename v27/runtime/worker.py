@@ -43,6 +43,23 @@ class ReadWindow:
     wake: Wake | None = None
 
 
+
+
+@dataclass(frozen=True)
+class PreparedGatewayDispatch:
+    """Owner-thread prepared handoff; only ``owner/captured`` crosses to IO."""
+
+    binding: object
+    scope_id: str
+    step: object
+    captured: object
+    identity: object
+    fence: object
+    owner: ProviderOwner
+    tracker: AttemptLifecycleTracker
+    generation: int
+
+
 class RuntimeWorker:
     """Transient coordinator around V24 DriverPort and an injected gateway."""
 
@@ -67,6 +84,7 @@ class RuntimeWorker:
         self._reconcile_debt: dict[str, dict[str, Any]] = {}
         self._config_debt: dict[tuple[str, str, int], str] = {}
         self._notifications: list = []
+        self._last_step = None
         self.publisher = None
 
     def attach(self, binding, endpoint: str = "core") -> IncarnationRegistration:
@@ -99,66 +117,92 @@ class RuntimeWorker:
     def add_notification_listener(self, callback) -> None:
         self._notifications.append(callback)
 
-    def pump(self, binding, registration: IncarnationRegistration, catalog: Mapping[str, Any] | None) -> int:
+    def prepare_dispatch(self, binding, registration: IncarnationRegistration,
+                         catalog: Mapping[str, Any] | None) -> PreparedGatewayDispatch | None:
+        """Prepare at most one captured dispatch on the owner thread.
+
+        The returned object separates DB/journal ownership from external IO:
+        callers may execute ``gateway.send(owner, captured)`` on an IO worker,
+        but must call ``finish_dispatch`` on the original owner thread.
+        """
         self.validate(registration)
         key = (str(binding.session_id), str(binding.current_run_id), int(binding.binding_generation))
         if catalog is None:
             self._config_debt[key] = "config_unknown"
-            return 0
+            self._last_step = None
+            return None
         self._config_debt.pop(key, None)
         scope_id = str((binding.run or {})["scope_id"])
         tracker = self._tracker(binding)
+        step = self.driver.step(scope_id)
+        if step.pending_work is None or step.recovery_has_more is None:
+            self._reconcile_debt.setdefault(str(scope_id), {"reason": "debt_unknown", "queries": 0})
+        if step.dispatch is None:
+            self._last_step = step
+            return None
+        captured = self.driver.captured_dispatch(step)
+        identity = captured.identity
+        generation = int((binding.run or {}).get("driving_generation") or identity.run_id and 1)
+        fence = self.fences.capture(
+            str(binding.session_id), str(binding.current_run_id), int(binding.binding_generation),
+            generation, identity.driver_epoch,
+        )
+        tracker.capture(identity)
+        self.delivery.captured(str(binding.session_id), str(binding.current_run_id))
+        owner = self._owner(binding, fence, catalog)
+        tracker.mark_dispatching()
+        self.fences.validate(
+            fence, session_id=str(binding.session_id), run_id=str(binding.current_run_id),
+            binding_generation=int(binding.binding_generation), expected_generation=generation,
+        )
+        self._last_step = step
+        return PreparedGatewayDispatch(
+            binding, scope_id, step, captured, identity, fence, owner, tracker, generation,
+        )
+
+    def finish_dispatch(self, prepared: PreparedGatewayDispatch, result) -> None:
+        """Settle one prepared dispatch on the owner thread after gateway IO."""
+        binding = prepared.binding
+        fence = prepared.fence
+        tracker = prepared.tracker
+        identity = prepared.identity
+        tracker.mark_execution(result.disposition)
+        if result.disposition == "send_uncertain" or result.cleanup != "complete":
+            self.delivery.uncertain(str(binding.session_id), str(binding.current_run_id))
+        outcome = self.driver.outcome_from_execution(result)
+        self.fences.validate(
+            fence, session_id=str(binding.session_id), run_id=str(binding.current_run_id),
+            binding_generation=int(binding.binding_generation), expected_generation=prepared.generation,
+        )
+        try:
+            self.driver.complete(prepared.scope_id, prepared.step.token, outcome)
+        except Exception:
+            tracker.mark_settle_pending()
+            self._reconcile_debt[identity.attempt_id] = {
+                "identity": identity.to_mapping(), "reason": "settle_pending", "queries": 0,
+            }
+            raise
+        tracker.mark_settled()
+        self._notify()
+        if result.disposition == "send_uncertain":
+            self._reconcile_uncertain(prepared.owner, identity, result)
+        if result.cleanup != "complete":
+            try:
+                tracker.mark_debt()
+            except RuntimeError:
+                pass
+
+    def pump(self, binding, registration: IncarnationRegistration, catalog: Mapping[str, Any] | None) -> int:
         completed = 0
         for _ in range(self.max_steps):
-            step = self.driver.step(scope_id)
-            if step.pending_work is None or step.recovery_has_more is None:
-                self._reconcile_debt.setdefault(str(scope_id), {"reason": "debt_unknown", "queries": 0})
-            if step.dispatch is None:
-                if not step.progress:
+            prepared = self.prepare_dispatch(binding, registration, catalog)
+            if prepared is None:
+                if not getattr(self._last_step, "progress", False):
                     break
                 continue
-            captured = self.driver.captured_dispatch(step)
-            identity = captured.identity
-            generation = int((binding.run or {}).get("driving_generation") or identity.run_id and 1)
-            fence = self.fences.capture(
-                str(binding.session_id), str(binding.current_run_id), int(binding.binding_generation),
-                generation, identity.driver_epoch,
-            )
-            tracker.capture(identity)
-            self.delivery.captured(str(binding.session_id), str(binding.current_run_id))
-            owner = self._owner(binding, fence, catalog)
-            tracker.mark_dispatching()
-            self.fences.validate(
-                fence, session_id=str(binding.session_id), run_id=str(binding.current_run_id),
-                binding_generation=int(binding.binding_generation), expected_generation=generation,
-            )
-            result = self.gateway.send(owner, captured)
-            tracker.mark_execution(result.disposition)
-            if result.disposition == "send_uncertain" or result.cleanup != "complete":
-                self.delivery.uncertain(str(binding.session_id), str(binding.current_run_id))
-            outcome = self.driver.outcome_from_execution(result)
-            self.fences.validate(
-                fence, session_id=str(binding.session_id), run_id=str(binding.current_run_id),
-                binding_generation=int(binding.binding_generation), expected_generation=generation,
-            )
-            try:
-                self.driver.complete(scope_id, step.token, outcome)
-            except Exception:
-                tracker.mark_settle_pending()
-                self._reconcile_debt[identity.attempt_id] = {
-                    "identity": identity.to_mapping(), "reason": "settle_pending", "queries": 0,
-                }
-                raise
-            tracker.mark_settled()
+            result = self.gateway.send(prepared.owner, prepared.captured)
+            self.finish_dispatch(prepared, result)
             completed += 1
-            self._notify()
-            if result.disposition == "send_uncertain":
-                self._reconcile_uncertain(owner, identity, result)
-            if result.cleanup != "complete":
-                try:
-                    tracker.mark_debt()
-                except RuntimeError:
-                    pass
         return completed
 
     def _reconcile_uncertain(self, owner: ProviderOwner, identity, result) -> None:

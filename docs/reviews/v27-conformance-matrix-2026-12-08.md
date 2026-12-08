@@ -1,6 +1,6 @@
 # V27 Conformance Matrix — 2026-12-08
 
-Scope: **N0+N1**. This matrix records executable contract coverage for `v27/` through milestone N1. It does not claim N2+ UI/provider cutover, cross-process runtime, production integration, or V24-owned SQL/lease semantics.
+Scope: **N0+N1+N2**. This matrix records executable contract coverage for `v27/` through milestone N1. It does not claim N2+ UI/provider cutover, cross-process runtime, production integration, or V24-owned SQL/lease semantics.
 
 ## Acceptance run
 
@@ -87,6 +87,50 @@ Results: **both exit 0**. Final output lines:
 | no SQL/psycopg in V27 production seam | PASS | static scan over runtime/provider/adapter files |
 | missing catalog/config fails closed | PASS (contract surface) | `ScopeResolutionError(config_unknown)`; no provisioning or guessing in resolver |
 | N1 commit boundary | PASS | no V24 file modified; new files confined to V27 runtime/provider fake/narrow adapters/tests plus V27 docs |
+
+
+## N2 acceptance runs
+
+Exact commands:
+
+```bash
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_contracts.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_vertical_slice.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_v24_model_provider.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_ui_adapter.py
+```
+
+Results: **all exit 0** (`cases=246`, `cases=109`, `cases=23`, `cases=37`). Impacted V24 gates `test_ui_gate.py`, `test_session_api.py`, `test_session_backend.py`, and `test_real_entry.py` also exited 0.
+
+## N2 requirement coverage
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| truthful `v24_model` capabilities | PASS | model send/cleanup only; interrupt/status/reconcile/subscribe false or unknown-only in `test_v24_model_provider.py` |
+| provider uncertainty becomes unknown/debt, no retry | PASS | `send_uncertain` outcome and direct `OSError` preserve unknown cleanup/residual debt; no automatic resend |
+| UI/CLI adapter exposes same six verbs | PASS | `start/poll/wait/cancel/steer/respond` callable surface and golden vector inventory |
+| adapters do not directly access SQL/HostDB/network | PASS | static inventory scans `v27/ui_adapter.py` and `v27/providers/v24_model.py` for SQL, psycopg, HostDB, network imports, and secret surfaces |
+| deterministic endpoint/catalog resolver/provisioning seam | PASS | endpoint prefix/catalog golden vector; missing catalog, catalog mismatch, and malformed endpoint fail as `config_unknown` |
+| no second mutating authority for a V27 session | PASS | facade backend has no legacy `start/cancel/steer/respond`; writes go through V24 session-aware typed commands |
+| waiting respond exact once/replay | PASS | controlled interaction fixture; mismatch rejected; same-key exact retry is replay and provider send count unchanged |
+| terminal steer successor | PASS | completed terminal steer advances binding generation to 2 and drives successor exactly once |
+| cold start lazy reattach | PASS | explicit known-session `recover_session`; no scan; un-dispatched authoritative effect resumes once in a new runtime composition |
+| CLI public control path cutover | PASS | offline real-entry CLI stop/length and measurement workflows pass through V27 facade with zero sockets in tests |
+| Chainlit session UI compatibility | PASS | `test_session_api.py` full lifecycle, detached running, legacy resume, close-during-inflight, construction cleanup all pass |
+| no real provider acceptance/smoke added | PASS | tests use fake/local scripted transports and block sockets; no V27 real-network smoke exists |
+
+## N2 implementation notes
+
+| Item | Disposition |
+|---|---|
+| Additive runtime seam | `RuntimeWorker.prepare_dispatch/finish_dispatch` separates owner-thread V24 prepare/settlement from captured external IO. This is required for nonblocking same-process UI operation and does not move authority into V27. |
+| Command-generation compatibility mirror | The facade persists the admitted generation per request key in disposable UI metadata so exact UI retries reconstruct the same V24 canonical payload after driving generations advance. V24 remains the receipt/idempotency authority. |
+| Legacy migration service | `v24/ui/app.py` still constructs/recovers the legacy metadata service for migration compatibility, then leaves it inert for V27 sessions. Its random-UUID legacy sessions cannot be the same deterministic V27 session identity, so it is not a second authority for a V27 session. |
+| `v24/ui/session_app.py` | Unchanged: it already consumed only the service-shaped public interface now satisfied by the V27 facade. |
 
 
 ## Section 0.3 correction coverage

@@ -199,11 +199,38 @@ def _effects(rt, run_id):
     return [rt.db.host_effect(row["effect_id"])["effect"] for row in page.get("items", [])]
 
 
-def _drive_measurement(rt, scope, run_id, scenario, expected, observer):
+def _compose_cli_service(rt, env, *, toolset):
+    """Compose the CLI measurement control path through the V27 facade."""
+    from v24.ui.session_backend import AgentRuntimeBackend
+    from v24.ui.sessions import SessionStore
+    from v24.ui.control import build_v27_ui_composition
+    from v27.providers.v24_model import V24ModelGateway
+    from v27.ui_adapter import V27UiKernelBackend, compose_ui_service
+
+    legacy_backend = AgentRuntimeBackend(rt, env, mode="real", toolset=toolset)
+    backend = V27UiKernelBackend(rt, legacy_backend)
+    composition = build_v27_ui_composition(
+        rt, driver=legacy_backend, mode="real", toolset=toolset,
+        workspace_root=str(env.workspace_root), limits=rt.limits,
+    )
+    store = SessionStore(env.data_dir, read_run=rt.run)
+    return compose_ui_service(
+        store=store, backend=backend, composition=composition,
+        gateway=V24ModelGateway(), mode="real", toolset=toolset, skills_block="",
+    )
+
+
+def _drive_measurement(rt, service, session_id, scope, run_id, scenario, expected, observer):
     """One-effect rounds. Never send a probe continuation or retry unknown work."""
     from v24.ui.control import DriveReport
     reason = None
-    for round_no in range(1, 65):
+    round_no = 0
+    while round_no < 64:
+        if service.current_flight() is not None:
+            service.tick()
+            time.sleep(0.02)
+            continue
+        round_no += 1
         run = rt.run_state(run_id).get("run") or {}
         status = run.get("status")
         effects = _effects(rt, run_id)
@@ -212,7 +239,7 @@ def _drive_measurement(rt, scope, run_id, scenario, expected, observer):
         rejected = [e for e in effects if e["kind"] == "tool_call" and e["status"] == "failed"]
         if rejected:
             reason = "tool_failure"
-            rt.cancel(run_id, "measurement-tool-failure-" + uuid4().hex)
+            service.cancel({"session_id": session_id, "request_key": "measurement-tool-failure-" + uuid4().hex})
             run = rt.run_state(run_id).get("run") or {}
             status = run.get("status")
             break
@@ -226,7 +253,7 @@ def _drive_measurement(rt, scope, run_id, scenario, expected, observer):
                 elif tools[0]["status"] in ("succeeded", "failed", "cancelled", "unknown"):
                     reason = "measurement_complete" if tools[0]["status"] == "succeeded" else "tool_failure"
                 if reason:
-                    rt.cancel(run_id, "measurement-cancel-" + uuid4().hex)
+                    service.cancel({"session_id": session_id, "request_key": "measurement-cancel-" + uuid4().hex})
                     # Do not drive again: cancel settles pending continuations locally.
                     run = rt.run_state(run_id).get("run") or {}
                     status = run.get("status")
@@ -234,14 +261,21 @@ def _drive_measurement(rt, scope, run_id, scenario, expected, observer):
         if len(observer.rows) >= (1 if scenario == "probe" else 8) and any(
                 e["kind"] == "model_call" and e["status"] == "ready" for e in effects):
             reason = "measurement_call_limit"
-            rt.cancel(run_id, "measurement-limit-" + uuid4().hex)
+            service.cancel({"session_id": session_id, "request_key": "measurement-limit-" + uuid4().hex})
             run = rt.run_state(run_id).get("run") or {}
             status = run.get("status")
             break
-        stats = rt.worker.run_once(scope)
-        if stats.progress == 0:
+        before_drive = (int(run.get("revision", 0)), len(effects), len(observer.rows))
+        service.tick()
+        if service.current_flight() is not None:
+            time.sleep(0.02)
+            continue
+        run_after = rt.run_state(run_id).get("run") or {}
+        after_drive = (int(run_after.get("revision", 0)), len(_effects(rt, run_id)), len(observer.rows))
+        if service.current_flight() is None and after_drive == before_drive:
             reason, status = "stalled", "stalled"
             break
+        time.sleep(0.02)
     else:
         reason, status = "measurement_round_limit", "stalled"
     rt.db.assert_all_idle()
@@ -527,16 +561,13 @@ def _run_live(args, adapter, limits) -> int:
                 os.environ["V24_SPILL_ROOT"] = str(env.spill_root)
                 os.environ["V24_SKILLS_ROOT"] = str(env.skills_root)
                 rt = None
+                service = None
                 try:
                     rt = AgentRuntime(env, mode="real", adapter=adapter, limits=limits)
                     observer.runtime = rt
-                    realm = "real-" + uuid4().hex[:8]
-                    scope = rt.create_scope(realm)
                     scenario = args.scenario
                     toolset = "read" if scenario == "short" else ("write" if scenario in ("write10", "probe") else "exec")
-                    families = catalog.families(realm, toolset)
-                    rt.install_tools(scope, families)
-                    owner = rt.fiber_for(scope, "v24.ui.pi_tools")
+                    service = _compose_cli_service(rt, env, toolset=toolset)
                     skills = catalog.available_skills()
                     system = catalog.build_system_prompt(skills, "", limits.completion_cap,
                                                          limits.body_byte_ceiling)
@@ -596,11 +627,26 @@ def _run_live(args, adapter, limits) -> int:
                             delegated_writes.add(key)
                         return original_tool(effect)
                     rt.worker.tool_handler = guarded_tool
-                    run_id, _ = rt.start_run(scope, owner, [
-                        {"role": "system", "content": system},
-                        {"role": "user", "content": prompts[scenario]},
-                    ], toolset=toolset, key="v24-real-start-" + uuid4().hex)
-                    report, reason = _drive_measurement(rt, scope, run_id, scenario, expected, observer)
+                    started = service.start({
+                        "message": prompts[scenario],
+                        "request_key": "v24-real-start-" + uuid4().hex,
+                        "workspace_root": str(env.workspace_root),
+                        "toolset": toolset,
+                        "input": {"messages": [
+                            {"role": "system", "content": system},
+                            {"role": "user", "content": prompts[scenario]},
+                        ]},
+                    })
+                    if not started.get("ok"):
+                        raise RuntimeError(str((started.get("error") or {}).get("code") or "start_failed"))
+                    session_id, run_id = started["session_id"], started["run_id"]
+                    binding = (service.store.get(session_id) or {}).get("active_binding") or {}
+                    scope = binding.get("scope_id")
+                    if not scope:
+                        raise RuntimeError("scope_resolution_failed")
+                    report, reason = _drive_measurement(
+                        rt, service, session_id, scope, run_id, scenario, expected, observer,
+                    )
                     status = report.status if report.status in {
                         "completed", "failed", "cancelled", "blocked_unknown", "waiting", "stalled"
                     } else "entry_failed"
@@ -618,14 +664,19 @@ def _run_live(args, adapter, limits) -> int:
                     if status in {"completed", "failed", "cancelled"}:
                         rt.close_scope(scope)
                 finally:
-                    if rt is not None:
+                    if service is not None:
+                        service.close()
+                    elif rt is not None:
                         rt.close()
     except Exception as exc:
         # Exception text can contain provider content or credentials.
         status, code = "entry_failed", 1
         if evidence is not None:
-            _private_json(evidence / "entry-error.json", {"exception_type": type(exc).__name__, "builds": build_rows,
-                          "source_sha256": before, "http": observer.rows})
+            error_payload = {"exception_type": type(exc).__name__, "builds": build_rows,
+                             "source_sha256": before, "http": observer.rows}
+            if type(exc).__name__ == "HostContractError":
+                error_payload["exception_reason"] = str(exc)
+            _private_json(evidence / "entry-error.json", error_payload)
     finally:
         adapter.build = original_build
         adapter.transport = observer.delegate

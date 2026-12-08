@@ -3,11 +3,11 @@
 ## Status
 
 - Date: 2026-12-08
-- Milestone: **N1 — same-process vertical slice: attempt/fence/delivery/terminal**
+- Milestone: **N2 — V24 model provider and UI/CLI compatibility entry**
 - Status: **PASS**
-- Scope: N0 contracts plus a same-process runtime coordinator consuming V24 typed Command/Query/Binding/Driver ports, a programmable socket-free fake executor gateway, cursorized poll/wait, terminal barrier ordering, and lazy crash-recovery reattach fixtures.
+- Scope: N0/N1 plus the truthful `v24_model` gateway and the existing V24 UI/CLI public control path routed through the V27 six-verb compatibility facade.
 
-N1 is still not a production runtime cutover. It does **not** implement N2 UI/CLI migration, a real provider adapter, cross-process drivers, complete liveness/recovery publication, compaction, delegation, decision, V25/V26 adapters, or any V24-owned SQL/schema behavior.
+N2 is still not a production cross-process runtime. It does **not** implement V24 M3 legacy import/freeze, complete liveness/recovery publication, compaction, delegation, decision, V25/V26 adapters, schema changes, or any V24-owned SQL behavior. It adds no real-provider network gate.
 
 ## Authority boundaries
 
@@ -75,6 +75,68 @@ The vertical gate uses the V24 ephemeral pgembed/OID-verified fixture and typed 
 - The prepared-crash fixture proves no external IO occurred and cold reattach resumes the original claimed effect once. The finished-crash fixture proves the saved outcome is settled with zero additional sends. The started-crash fixture proves live uncertainty is isolated without resend and retains journal debt; lease-expiry transition to `blocked_unknown` remains V24-owned behavior already covered by V24 gates because V27 must not manipulate leases through SQL.
 - V24 exact replay returns the original committed response byte-for-byte. N1 labels a write envelope `replay` only when the authoritative binding/run fingerprint is unchanged by a committed call; this is presentation over V24 evidence, not a second idempotency authority.
 
+## N2 files
+
+- `v27/providers/v24_model.py` — truthful V24 model executor gateway. It reports model execution and no-handle cleanup only; interrupt/status/reconcile/subscribe are false or unknown-only. Exceptions and transport uncertainty are preserved as `send_uncertain` plus residual debt, never retried.
+- `v27/ui_adapter.py` — UI/CLI compatibility facade over the six verbs. The facade owns only local composition, deterministic successor templates, UI-local metadata mirrors, and same-process async handoff. V24 typed ports remain authoritative for commands, bindings, run transitions, journal recovery, and settlement.
+- `v27/tests/test_v24_model_provider.py` — standalone provider truthfulness/uncertainty/static gate.
+- `v27/tests/test_ui_adapter.py` and `v27/tests/vectors/ui_adapter_golden.json` — lifecycle, waiting-respond, terminal-successor, six-verb read/write surface, deterministic resolver/config failure, cold reattach, and no-shadow inventory gate.
+- `v24/ui/control.py` — narrow product composition seam (`UiScopeProvisioner`/typed-port bundle). Scope/install/fiber mutations remain inside the existing V24 product runtime; V27 never calls those SQL verbs.
+- `v24/ui/app.py` and `v24/ui/real.py` — public UI/CLI composition cutover. `v24/ui/session_app.py` needed no edit because it already consumes only the service-shaped facade interface.
+- `v27/runtime/worker.py` and `v27/adapters/v24_driver.py` — additive owner-thread prepare/finish and read-only observation seams needed by the same-process async UI handoff; no authority moved into V27.
+
+## N2 acceptance commands and results
+
+Exact commands run from repository root:
+
+```bash
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_contracts.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_vertical_slice.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_v24_model_provider.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_ui_adapter.py
+```
+
+Results: all exit 0. Final output lines:
+
+```text
+[passed] v27 N0 session control contracts; cases=246
+[passed] v27 N1 same-process vertical slice; cases=109
+[passed] v27 N2 v24 model provider gateway; cases=23
+[passed] v27 N2 UI/CLI compatibility adapter; cases=37
+```
+
+Impacted V24 UI regression gates were also run with the same env sanitation:
+
+```bash
+uv run python v24/ui/test_ui_gate.py
+uv run python v24/ui/test_session_api.py
+uv run python v24/ui/test_session_backend.py
+uv run python v24/ui/test_real_entry.py
+```
+
+Results: all exit 0. Notable final lines:
+
+```text
+[passed] v24 UI gate; steps=10; effects=5; artifacts=2; families=2
+[passed] v24 session UI API gate
+[passed] v24 session backend adapter
+[passed] M5 real entry offline contracts; WI2=workflows/probes/receipts; sockets=0; capacity=measured:128
+```
+
+## N2 boundary notes
+
+- The UI facade exposes service-shaped `start/poll/wait/cancel/steer/respond`; it does not expose legacy run-level mutating backend methods.
+- Endpoint plus catalog deterministically resolve through the V24 product seam to an already provisioned scope/owner. Missing, mismatched, or malformed catalog/endpoint input fails closed as `config_unknown`; V27 does not guess and does not call scope/install/fiber SQL.
+- UI-local `sessions.json` rows are disposable presentation/reattach metadata. They are not binding, idempotency, receipt, run-state, or settlement authority.
+- The facade records the admitted command generation for a request key so exact user retries can reproduce the same V24 canonical payload after driving generations advance. This is compatibility input reconstruction, not a second receipt ledger.
+- External model IO is the captured V24 dispatch only. Owner-thread preparation/completion and external send are separated; while IO is in flight the facade performs no owner-thread database work for that session. Completion does not cascade into another dispatch in the same owner activation, preserving the caller's opportunity to observe/cancel legal states.
+- `v24_model` does not claim interrupt/status/reconcile/subscribe. `send_uncertain` becomes unknown/residual debt and is never automatically resent.
+- No V24 SQL/schema/load file, `v24/host/db.py`, kernel port implementation, `v24/session/service.py`, `v24/session/driver.py`, `v24/session/store.py`, or V26/W9 file was edited.
+
 ## N0 acceptance command and result
 
 Exact command run from repository root:
@@ -104,4 +166,4 @@ The gate includes socket/urllib tripwires, database-import tripwires, static no-
 
 ## Explicit non-claims
 
-N1 does not claim production UI/CLI cutover, real provider operation, cross-process dispatch, complete recovery publication/liveness, compaction, delegation, decision, V25/V26 production binding, or ownership of V24 lease expiry/recovery semantics. Those are later milestones or V24-owned behavior.
+N2 does not claim V24 M3 legacy import/freeze, real-provider acceptance, cross-process dispatch, complete recovery publication/liveness, compaction, delegation, decision, V25/V26 production binding, or ownership of V24 lease expiry/recovery semantics. Those are later milestones or V24-owned behavior.

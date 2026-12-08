@@ -52,6 +52,15 @@ class V24DriverPortAdapter:
     def recover(self, binding):
         return self._driver.recover(binding)
 
+    def observe(self, run_id):
+        return self._driver.observe(run_id)
+
+    def replay_page(self, run_id, cursor=None):
+        return self._driver.replay_page(run_id, cursor)
+
+    def has_history(self, run_id):
+        return self._driver.has_history(run_id)
+
     def journal_debt_scopes(self):
         return self._driver.journal_debt_scopes()
 

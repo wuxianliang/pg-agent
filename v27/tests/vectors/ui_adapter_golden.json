@@ -1,0 +1,35 @@
+{
+  "format": "v27-ui-adapter-n2-vectors-1",
+  "endpoint_prefix": "v24-ui-session:",
+  "catalog_kind": "v24-ui-catalog",
+  "required_catalog_keys": [
+    "catalog_digest",
+    "completion_cap",
+    "kind",
+    "limits_digest",
+    "mode",
+    "realm",
+    "tool_keys",
+    "toolset",
+    "workspace_root"
+  ],
+  "six_verbs": ["start", "poll", "wait", "cancel", "steer", "respond"],
+  "legacy_mutating_methods_absent_from_facade_backend": ["start", "cancel", "steer", "respond"],
+  "resolver_errors": {
+    "missing_catalog": "config_unknown",
+    "catalog_mismatch": "config_unknown",
+    "bad_endpoint": "config_unknown"
+  },
+  "no_shadow_inventory": {
+    "forbidden_source_patterns": [
+      "psycopg",
+      "SELECT ",
+      "INSERT ",
+      "UPDATE ",
+      "DELETE ",
+      ".execute(",
+      "HostDB(",
+      "session_import_binding"
+    ]
+  }
+}

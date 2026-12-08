@@ -1,6 +1,6 @@
 # V27 Deviation Ledger — 2026-12-08
 
-Scope: **N0+N1**. This ledger records the plan-level corrections required by `docs/plans/v27-session-control-runtime-2026-12-08.md` section 0.3, plus implementation deviations/boundaries found while executing N0 and N1.
+Scope: **N0+N1+N2**. This ledger records the plan-level corrections required by `docs/plans/v27-session-control-runtime-2026-12-08.md` section 0.3, plus implementation deviations/boundaries found while executing N0 and N1.
 
 ## Acceptance result
 
@@ -48,6 +48,26 @@ None. N0 required no SQL/schema change, no V24 verb semantic change, no persiste
 | Replay/cache state | Delivery/incarnation/fence/attempt state is transient coordination evidence only. A process restart discards it; V24 bindings, receipts, events, journal debt, and DriverPort recovery remain authoritative. |
 
 No V24 file was modified. No SQL/schema/migration, real provider adapter, UI cutover, V25/V26 adapter, or cross-process driver was added.
+
+## N2 implementation deviations and boundaries
+
+| Item | Disposition |
+|---|---|
+| Additive owner-thread async seam | N2 adds `prepare_dispatch`/`finish_dispatch` to `v27/runtime/worker.py` and read-only observation forwarding to `v27/adapters/v24_driver.py`, although the plan's key-file sketch emphasized only the provider/UI files. This was necessary to keep V24 DB/journal ownership on the owner thread while executing the captured model call without blocking UI close/steer admission. It does not implement N3 liveness/recovery/publication and does not move authority into V27. |
+| Exact-replay input reconstruction | V24 session command canonical payloads include expected generation, which may advance after the first commit. The UI facade stores the admitted generation per request key in disposable UI-local metadata so an exact user retry reconstructs the identical typed request. It does not decide replay/conflict; V24 `session_commands` remains the only receipt/idempotency authority. |
+| UI-local metadata | `sessions.json` remains a presentation/reattach mirror for deterministic V27 session ids. It is not a binding/run/receipt/settlement authority. The facade updates rows directly rather than calling the legacy `SessionStore.bind` mutating conversation verb. |
+| Legacy migration service | The app still constructs and invokes `SessionService.recover()` for pre-existing legacy metadata because the existing regression gate requires that migration hook. It is then inert for V27 sessions. Legacy random-UUID sessions and deterministic V27 UUIDv5 sessions cannot collide as the same public session identity; no V27 session has two mutating authorities. Full freeze/removal remains V24 M3. |
+| CLI evidence store | The manual real CLI composes the same facade and uses the private evidence directory for disposable UI metadata. Public evidence remains redacted; the real CLI is not a new provider acceptance gate and tests use local transports only. |
+| Terminal/IO pacing | The facade finishes at most one captured dispatch per owner activation and does not cascade into the next step immediately. This preserves a legal observation/cancel window and prevents owner-thread DB use while external IO may be starting; it is a UI scheduling choice, not a V24 semantic change. |
+| `v24/ui/session_app.py` | No edit was needed. The file already depended only on the service-shaped interface; the implementation behind that interface was cut over in `app.py`/`real.py`. |
+| Resolver/provisioning | `UiScopeProvisioner` is intentionally narrow and deterministic. It compares the exact catalog object, reuses a persisted scope hint when present, and otherwise performs product provisioning through `AgentRuntime`. V27 never calls scope/install/fiber SQL. Missing/mismatched configuration is `config_unknown`. |
+
+N2 did not edit V24 SQL/schema/load files, `v24/host/db.py`, kernel port implementations, `v24/session/service.py`, `v24/session/driver.py`, `v24/session/store.py`, or V26/W9. No real-provider network gate or V27 smoke was added.
+
+## N2 acceptance result
+
+All four exact V27 acceptance commands exited 0 (`test_contracts.py` cases=246, `test_vertical_slice.py` cases=109, `test_v24_model_provider.py` cases=23, `test_ui_adapter.py` cases=37). Impacted V24 UI gates `test_ui_gate.py`, `test_session_api.py`, `test_session_backend.py`, and `test_real_entry.py` also exited 0.
+
 
 ## Boundary notes
 

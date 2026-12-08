@@ -16,6 +16,7 @@ from v24.host.canonical import compact_json
 from v24.host.canonical import pg_jsonb_text, descriptor_digest
 from v24.host.registry import AdapterNotFound
 from psycopg2 import connect
+from psycopg2.extensions import parse_dsn
 from psycopg2.extras import Json
 from . import catalog
 from .env import open_env, init_env, acquire_lock, release_lock
@@ -393,6 +394,133 @@ class AgentRuntime:
     def close(self):
         try:self.journal.close()
         finally:self.db.close()
+
+def principal_from_dsn(source) -> str:
+    """Derive the SQL principal UUID for the control login without querying it."""
+    if isinstance(source, str):
+        user = parse_dsn(source).get("user")
+    else:
+        user = getattr(getattr(source, "info", None), "user", None)
+    if not user:
+        raise RuntimeError("principal_unknown")
+    return str(uuid.UUID(hashlib.md5(str(user).encode("utf-8")).hexdigest()))
+
+
+class UiScopeProvisioner:
+    """Narrow V24 product provisioning seam consumed by the V27 UI facade.
+
+    V27 supplies only endpoint/catalog plus an optional already-persisted scope
+    hint.  This seam owns all scope/install/fiber mutations through the legacy
+    product runtime; V27 never calls those SQL verbs directly.
+    """
+
+    ENDPOINT_PREFIX = "v24-ui-session:"
+    TOOL_IDENTITY = "v24.ui.pi_tools"
+
+    def __init__(self, runtime: AgentRuntime, *, mode: str, toolset: str,
+                 workspace_root: str, limits):
+        self.runtime = runtime
+        self.mode = mode
+        self.toolset = toolset
+        self.workspace_root = str(Path(workspace_root).resolve())
+        self.limits = limits
+        self._scopes = {}
+
+    @staticmethod
+    def session_for_endpoint(endpoint: str) -> str:
+        if not isinstance(endpoint, str) or not endpoint.startswith(UiScopeProvisioner.ENDPOINT_PREFIX):
+            raise RuntimeError("config_unknown")
+        value = endpoint[len(UiScopeProvisioner.ENDPOINT_PREFIX):]
+        try:
+            return str(uuid.UUID(value))
+        except (TypeError, ValueError) as exc:
+            raise RuntimeError("config_unknown") from exc
+
+    def endpoint_for(self, session_id: str) -> str:
+        return self.ENDPOINT_PREFIX + str(uuid.UUID(str(session_id)))
+
+    def realm_for(self, session_id: str) -> str:
+        return "ui-" + str(uuid.UUID(str(session_id)))
+
+    def catalog_for(self, session_id: str) -> dict:
+        realm = self.realm_for(session_id)
+        families = catalog.families(realm, self.toolset)
+        keys = catalog.toolset_keys(self.toolset, families)
+        values = dataclasses.asdict(self.limits)
+        values["budget_items"] = sorted(self.limits.budget_items)
+        limits_digest = hashlib.sha256(json.dumps(values, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        return {
+            "kind": "v24-ui-catalog",
+            "mode": self.mode,
+            "realm": realm,
+            "toolset": self.toolset,
+            "workspace_root": self.workspace_root,
+            "catalog_digest": catalog.catalog_digest(families),
+            "limits_digest": limits_digest,
+            "completion_cap": self.limits.completion_cap,
+            "tool_keys": list(keys),
+        }
+
+    def provision(self, endpoint: str, catalog_value: dict, *, scope_hint: str | None = None) -> dict:
+        session_id = self.session_for_endpoint(endpoint)
+        expected = self.catalog_for(session_id)
+        if catalog_value != expected:
+            raise RuntimeError("config_unknown")
+        realm = expected["realm"]
+        scope = self._scopes.get(endpoint) or scope_hint
+        if scope is None:
+            for candidate, existing_realm in self.runtime.scopes.items():
+                if existing_realm == realm:
+                    scope = candidate
+                    break
+        if scope is None:
+            scope = self.runtime.create_scope(realm)
+            self.runtime.install_tools(scope, catalog.families(realm, self.toolset))
+        elif str(scope) not in self.runtime.caches:
+            self.runtime.rehydrate(str(scope), realm, self.workspace_root, self.toolset)
+        self._scopes[endpoint] = str(scope)
+        return {
+            "session_id": session_id,
+            "scope_id": str(scope),
+            "owner_fiber_id": self.runtime.fiber_for(scope, self.TOOL_IDENTITY),
+            "realm": realm,
+            "catalog": expected,
+            "catalog_digest": expected["catalog_digest"],
+        }
+
+
+@dataclass(frozen=True)
+class UiV27Composition:
+    """Typed ports and provisioning seam handed to V27 composition."""
+
+    principal: str
+    provisioner: UiScopeProvisioner
+    commands: object
+    queries: object
+    bindings: object
+    driver: object
+
+
+def build_v27_ui_composition(runtime: AgentRuntime, *, driver, mode: str,
+                             toolset: str, workspace_root: str, limits) -> UiV27Composition:
+    """Compose V24 typed ports for the V27 facade without exposing raw DB use."""
+    from v24.kernel.bindings import HostSessionBindingPort
+    from v24.kernel.commands import HostCommandAdapter
+    from v24.kernel.queries import HostQueryAdapter
+
+    host_queries = HostQueryAdapter(runtime.db)
+    return UiV27Composition(
+        principal=principal_from_dsn(runtime.env.admin_dsn),
+        provisioner=UiScopeProvisioner(
+            runtime, mode=mode, toolset=toolset,
+            workspace_root=workspace_root, limits=limits,
+        ),
+        commands=HostCommandAdapter(runtime.db),
+        queries=host_queries,
+        bindings=HostSessionBindingPort(host_queries),
+        driver=driver,
+    )
+
 
 def selftest():
     env=open_env(); fd=acquire_lock(env.data_dir); rt=None; fixture=None
