@@ -14,6 +14,7 @@ before any external I/O.
 from __future__ import annotations
 
 import math
+import re
 from datetime import datetime, timezone
 
 import psycopg2
@@ -53,8 +54,18 @@ _ALLOWED_SQL_FUNCTIONS = frozenset({
     "v24.host_scopes", "v24.host_runs", "v24.host_effects",
     "v24.host_run_effects", "v24.host_effect", "v24.host_scope_installs",
     "v24.host_install_fibers", "v24.host_run_pins", "v24.host_request",
-    "v24.advance", "v24.command_recover",
+    "v24.advance", "v24.command_recover", "v24.recoverable_effects",
+    "v24.poll", "v24.wait_check", "v24.start", "v24.cancel", "v24.steer",
+    "v24.respond", "v24.scope_control", "v24.install", "v24.fiber_control",
+    "v24.dispose",
 })
+_FUNCTION_REFERENCE = re.compile(r"\bv24\.[a-z0-9_]+\b", re.IGNORECASE)
+
+
+def _validate_statement(sql: str) -> None:
+    references = {match.group(0).lower() for match in _FUNCTION_REFERENCE.finditer(sql)}
+    if not references or not references <= _ALLOWED_SQL_FUNCTIONS:
+        raise HostContractError("sql_function_not_allowed")
 
 
 class HostDBError(RuntimeError):
@@ -170,6 +181,82 @@ class HostDB:
     def host_request(self, request_key) -> dict:
         return self.read("host_request", p_request_key=request_key)
 
+    # -- typed control/query surface (control LOGIN only) ----------------
+    @staticmethod
+    def _json_parameter(value):
+        return value if isinstance(value, Json) else Json(value)
+
+    def poll(self, run_id, after_revision=0) -> dict:
+        value = self._call(self.control, "SELECT v24.poll(%s,%s)",
+                           (run_id, after_revision))
+        self.rpc_log.append("poll")
+        return value
+
+    def wait_check(self, run_id, registration_generation, epoch_no, after_event_seq) -> dict:
+        value = self._call(self.control, "SELECT v24.wait_check(%s,%s,%s,%s)",
+                           (run_id, registration_generation, epoch_no, after_event_seq))
+        self.rpc_log.append("wait_check")
+        return value
+
+    def start(self, scope_id, owner_fiber_id, input_payload, budget, request_key) -> dict:
+        value = self._call(self.control, "SELECT v24.start(%s,%s,%s,%s,%s)",
+                           (scope_id, owner_fiber_id, self._json_parameter(input_payload),
+                            self._json_parameter(budget), request_key))
+        self.rpc_log.append("start")
+        return value
+
+    def cancel(self, run_id, expected_generation, request_key) -> dict:
+        value = self._call(self.control, "SELECT v24.cancel(%s,%s,%s)",
+                           (run_id, expected_generation, request_key))
+        self.rpc_log.append("cancel")
+        return value
+
+    def steer(self, run_id, instruction, expected_generation, request_key) -> dict:
+        value = self._call(self.control, "SELECT v24.steer(%s,%s,%s,%s)",
+                           (run_id, expected_generation, instruction, request_key))
+        self.rpc_log.append("steer")
+        return value
+
+    def respond(self, run_id, interaction_id, response, expected_generation, request_key) -> dict:
+        value = self._call(self.control, "SELECT v24.respond(%s,%s,%s,%s,%s)",
+                           (run_id, interaction_id, self._json_parameter(response),
+                            expected_generation, request_key))
+        self.rpc_log.append("respond")
+        return value
+
+    def scope_control(self, action, parent_scope_id, realm_routes, default_realm, request_key) -> dict:
+        routes = None if realm_routes is None else self._json_parameter(realm_routes)
+        value = self._call(self.control, "SELECT v24.scope_control(%s,%s,%s,%s,%s)",
+                           (action, parent_scope_id, routes, default_realm, request_key))
+        self.rpc_log.append("scope_control")
+        return value
+
+    def install(self, scope_id, owner_fiber_id, manifest_bytes, artifact_digest, request_key) -> dict:
+        value = self._call(self.control, "SELECT v24.install(%s,%s,%s,%s,%s)",
+                           (scope_id, owner_fiber_id, manifest_bytes, artifact_digest, request_key))
+        self.rpc_log.append("install")
+        return value
+
+    def fiber_control(self, fiber_id, action, expected_control_seq, request_key) -> dict:
+        value = self._call(self.control, "SELECT v24.fiber_control(%s,%s,%s,%s)",
+                           (fiber_id, action, expected_control_seq, request_key))
+        self.rpc_log.append("fiber_control")
+        return value
+
+    def dispose(self, install_id, request_key) -> dict:
+        value = self._call(self.control, "SELECT v24.dispose(%s,%s)",
+                           (install_id, request_key))
+        self.rpc_log.append("dispose")
+        return value
+
+    def recoverable_effects(self, scope_id, limit=16) -> list[dict]:
+        value = self._call(
+            self.control,
+            "SELECT to_jsonb(t) FROM v24.recoverable_effects(%s,%s) AS t",
+            (scope_id, limit), many=True)
+        self.rpc_log.append("recoverable_effects")
+        return value
+
     # -- write surface (service LOGIN only) ------------------------------
     def claim(self, effect_id, lease_ms: int) -> dict:
         if isinstance(lease_ms, bool) or not isinstance(lease_ms, int):
@@ -216,6 +303,7 @@ class HostDB:
 
     # -- internals -------------------------------------------------------
     def _call(self, conn, sql, params, *, many: bool = False, scalar: bool = False):
+        _validate_statement(sql)
         try:
             with conn.cursor() as cur:
                 cur.execute(sql, params)

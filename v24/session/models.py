@@ -1,37 +1,15 @@
 """Shared session-service value types and backend protocol."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Any, Callable, Protocol
+from dataclasses import dataclass
+from typing import Any, Protocol
 
+from v24.kernel.contracts import Observation, StartResult, StepResult
 
-@dataclass(frozen=True)
-class StartResult:
-    run_id: str
-    scope_id: str | None = None
-    realm: str | None = None
-    binding: dict[str, Any] = field(default_factory=dict)
-    run: dict[str, Any] | None = None
-
-
-@dataclass(frozen=True)
-class StepResult:
-    progress: bool = False
-    dispatch: Callable[[], Any] | None = None
-    token: Any = None
-    idle: bool = True
-    # None means unknown, never "debt cleared". Both False are an explicit
-    # backend assertion that its authoritative journal indexes are empty.
-    pending_work: bool | None = None
-    recovery_has_more: bool | None = None
-
-
-@dataclass(frozen=True)
-class Observation:
-    run: dict[str, Any]
-    effects: tuple[dict[str, Any], ...] = ()
-    # Continue bounded discovery/refresh after the run leaves the step roster.
-    pending: bool = False
+__all__ = [
+    "StartResult", "StepResult", "Observation", "DispatchOutcome",
+    "DriverBackend", "SessionBackend",
+]
 
 
 @dataclass(frozen=True)

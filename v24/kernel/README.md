@@ -1,55 +1,58 @@
-# v24 kernel boundary — M0 baseline inventory
+# v24 kernel boundary — M1 runtime ports
 
-Status: **M0 complete (2026-12-08)**. This package is the baseline and migration-control plane for the V24 kernel boundary refactor. It is not a new runtime and it does not implement V27.
+Status: **M1 implemented (2026-12-08); acceptance evidence is the current 38-command M4 receipt recorded in the conformance matrix.** This package is the migration-control plane for the V24 kernel boundary refactor. It is not a new runtime and it does not implement V27.
 
 ## Current files
 
-- `contracts.py` — transport-neutral type declarations only. It contains no database connection/cursor import, no raw SQL execution, no adapter behavior, and no runtime ownership transfer.
+- `contracts.py` — transport-neutral type declarations only. It contains no database connection/cursor import, no raw SQL execution, no adapter behavior, and no runtime ownership transfer. M1 adds the shared value types re-exported by `v24.session.models`; the kernel still has no reverse dependency on `v24.session`.
+- `commands.py` — `HostCommandAdapter`, the typed run-level command port for `start`, `cancel`, `steer`, and `respond`. Session-aware commands remain M2.
+- `queries.py` — `HostQueryAdapter`, the closed read-only port over poll/wait and the nine host readers. Debt exceptions are unknown (`None`), never a false “debt cleared”.
+- `recovery.py` — `HostRecoveryAdapter` over the existing bounded recovery surface. `recoverable_effects(scope, limit)` intentionally has no keyset cursor in M1.
+- `driver.py` — `KernelDriverAdapter`, preserving the owner-thread phase fence, in-flight model-dispatch ledger, exact replay/stale/contradictory completion behavior, journal-debt retention, bounded observation, and same-process-only dispatch capability.
+- `settlement.py` — the closed completion sub-contract: original same-process identity, current worker fence/epoch, exact outcome fingerprint, receipt replay, and consumed-before-finish semantics.
+- `bindings.py` — typed M2 session-binding contract placeholder only. It has no SQL implementation and fails closed if used before the M2 schema exists.
 - `inventory.py` — read-only static inventory builder. It parses Python AST/SQL text, hashes files, and reads Git metadata; it opens no database, network socket, provider connection, or runtime resource.
-- `test_m0_inventory.py` — standalone authoritative M0 gate. It prints the complete machine-readable inventory as JSON and exits nonzero on baseline or coverage drift.
+- `test_m0_inventory.py` — authoritative baseline inventory gate, now including the intentional M1 HostDB typed-control surface while keeping SQL frozen/hash/no-M2-schema assertions intact.
+- `test_m1_contracts.py` — immutable/deep-copy/closed-vocabulary/same-process-capability gate.
+- `test_m1_driver.py` — owner-fence, completion replay, stale/contradictory completion, crash-debt, unknown-debt, maintenance-only step, and external-I/O isolation gate.
+- `test_m1_hostdb_surface.py` — private-database HostDB role/EXECUTE/validator gate.
 - `README.md` — this maintained milestone record.
 
-## M0 machine-readable inventory coverage
+## M1 behavior-preserving seam
 
-The gate asserts the current baseline, including:
+M1 is a Python-only extraction. SQL remains the sole authority for canonicalization, permissions, replay, run/effect semantics, and receipts. No `v24/sql/*.sql` file, `v24/load.py`, loader order, catalog fingerprint, SQL hash/provenance baseline, or session schema changed; `48_session.sql`, `session_bindings`, and `session_commands` remain absent.
 
-1. current Git HEAD, dirty-state boolean/status count, SHA256 for all 12 ordered SQL files, `v24/load.py`, and `v24/ui/run_m4_checks.py`;
-2. all 27 public SQL entrypoints, with grant signatures/roles plus definition security and volatility;
-3. the closed `HostDB` surface: nine `host_*` readers plus `v24.advance` and `v24.command_recover`, and the exact claim/settle/recover RPC statements;
-4. the 18-method `AgentRuntimeBackend` matrix across `DriverBackend`, `SessionBackend`, and duck-typed methods;
-5. every current `v24/session` backend call site (25 rows) plus legacy UI backend close/dynamic dispatch rows (27 total) and legacy runtime write-control call inventory;
-6. all `sessions.json` active-binding field events, the 14 `SessionStore` methods that flush, all 40 current write call sites, and the three physical live-file mutation/deletion operations;
-7. all current frozen SQL hash/provenance/count positions in DP4/DP5/DP6, loader/setup/env, the M4 runner contract, and the source manifest.
+`HostDB` now exposes explicit audited methods for the existing fixed RPC surface (`start`, `cancel`, `steer`, `respond`, `poll`, `wait_check`, scope/install/fiber/dispose control, and bounded `recoverable_effects`). Its `_ALLOWED_SQL_FUNCTIONS` validator is live in the transport executor: arbitrary SQL and raw table access fail before execution. Product commands are issued only on the control connection; claim/settle remain the only worker write operations on the service connection. The legacy private `_rpc` spellings in `v24/ui/control.py` are a closed compatibility shim: with a production `HostDB` they dispatch to typed methods, and arbitrary SQL or service-role product commands are rejected.
 
-The inventory is a migration oracle for M1+ consumer replacement. It is not documentation decoration and must not be weakened into a partial hand-written list.
+`AgentRuntimeBackend` is now a compatibility shell over `KernelDriverAdapter` while retaining all public S0/session methods. Completion is fenced before any journal write; exact duplicate outcomes replay without side effects, contradictory completions raise `HostContractError`, stale owner/epoch tokens are rejected, and once consumed even a fatal finish/crash path cannot retry finish. Unknown journal/debt reads remain `None`, never `False`.
 
 ## Gates
 
-M0 independent gate:
+Independent kernel gates:
 
 ```bash
 uv run python v24/kernel/test_m0_inventory.py
+uv run python v24/kernel/test_m1_contracts.py
+uv run python v24/kernel/test_m1_driver.py
+uv run python v24/kernel/test_m1_hostdb_surface.py
 ```
 
 Authoritative gate (must be run complete; `--only` is never acceptance evidence):
 
 ```bash
-uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-kernel-m0-checks
+uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-kernel-m1-checks
 ```
 
-2026-12-08 execution:
-
-- independent M0 gate: exit 0; assertions `sql_files=12`, `sql_entrypoints=27`, `backend_call_sites=27`, `session_backend_call_sites=25`, `sessions_json_write_call_sites=40`, `frozen_positions=23`;
-- full M4 runner: exit 0, 35/35 commands, no `[SKIP]`, no source drift; receipt `/private/tmp/v24-kernel-m0-checks/acceptance-receipt.json`, SHA256 `412e2fb8f093fb15f72dca8fffd651680b5e21c79c331cb99dad3ce205101b07`.
+M0 historical execution remains: full M4 runner exit 0, 35/35 commands, receipt SHA256 `412e2fb8f093fb15f72dca8fffd651680b5e21c79c331cb99dad3ce205101b07`. M1 execution: full M4 runner exit 0, 38/38 commands, no `[SKIP]`, no source drift; receipt SHA256 `58926225c336f4f868aa2f9b16760c1c5aa95406c63dbed8bb73b74d72c3d510`. The three M1 independent gates each exit 0.
 
 ## Boundaries and non-claims
 
-- M0 did not change SQL schema, SQL bytes/hash baselines, catalog fingerprints, product behavior, `HostDB`, `AgentRuntimeBackend`, `SessionService`, legacy UI behavior, or any `v26`/W9 material.
-- `session_bindings`/`session_commands` and `48_session.sql` remain absent; those are M2 schema work, not M0.
+- M1 did not add a cross-process dispatch protocol. Dispatch tokens remain same-process capabilities containing live callables; pickle/JSON serialization is not a supported or portable representation.
+- `recoverable_effects` still uses `(scope, limit)`. Because SQL has no M2 keyset cursor, a full bounded page reports `has_more=None`; cursor pagination and candidate/fence replay are M2 work. This timing deviation is recorded in the deviation ledger, not silently claimed complete.
+- `bindings.py` is a type contract and fail-closed placeholder only. It does not use `sessions.json`, SQL, or network resources and does not implement M2 session resolution/import.
+- Legacy UI composition and direct runtime calls are still the M0 inventoried coupling; M1 does not migrate consumers beyond the HostDB/backend seam.
 - The worktree may contain unrelated dirty files. The inventory reports dirty state but does not fail solely because unrelated user work exists.
-- Dispatch capability types are same-process-only type declarations. M0 introduces no socket, server, multiprocess protocol, wire token, migration path, or portable serialized capability.
-- `contracts.py` is intentionally types-only. Behavioral ports/adapters belong to M1 and must preserve SQL as the authority for canonicalization, permissions, replay, and run/effect semantics.
 
 ## Maintenance rule
 
-Every later kernel milestone must keep this inventory current and green. Any added production backend call path, `sessions.json` write path, SQL public surface change, frozen provenance/count location, or kernel source file must be reflected deliberately; silent omission is a failed gate, not a documentation issue.
+Every later kernel milestone must keep this inventory current and green. Any added production backend call path, `sessions.json` write path, SQL public surface change, frozen provenance/count location, HostDB RPC method, or kernel source file must be reflected deliberately; silent omission is a failed gate, not a documentation issue.

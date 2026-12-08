@@ -8,7 +8,7 @@ import dataclasses
 import hashlib
 from dataclasses import dataclass, field
 from typing import Callable
-from v24.host.db import HostDB, HostDBError, is_error
+from v24.host.db import HostContractError, HostDB, HostDBError, is_error
 from v24.host.journal import HostJournal
 from v24.host.plugins import PluginDispatcher
 from v24.host.worker import HostWorker
@@ -23,6 +23,21 @@ from .fake import ScriptedUiAdapter
 
 DEFAULT_BUDGET = catalog.LEGACY_UI_LIMITS.run_budget()
 _TERMINAL = frozenset(("completed", "failed", "cancelled", "blocked_unknown"))
+
+_LEGACY_CONTROL_STATEMENTS = frozenset({
+    "SELECT v24.scope_control('create_root',NULL,'{}',%s,%s)",
+    "SELECT v24.scope_control('close',%s,NULL,NULL,%s)",
+    "SELECT v24.install(%s,%s,%s,%s,%s)",
+    "SELECT v24.fiber_control(%s,'on',%s,%s)",
+    "SELECT v24.fiber_control(%s,'off',%s,%s)",
+    "SELECT v24.dispose(%s,%s)",
+    "SELECT v24.start(%s,%s,%s,%s,%s)",
+    "SELECT v24.poll(%s,%s)",
+    "SELECT v24.wait_check(%s,%s,%s,%s)",
+    "SELECT v24.cancel(%s,%s,%s)",
+    "SELECT v24.steer(%s,%s,%s,%s)",
+    "SELECT v24.respond(%s,%s,%s,%s,%s)",
+})
 
 @dataclass(frozen=True)
 class DriveReport:
@@ -68,8 +83,59 @@ class AgentRuntime:
             raise
         self.caches={}; self.scopes={}; self.plugins={}; self.discoveries={}; self._active_run=None; self.seq=0
 
+    @staticmethod
+    def _legacy_typed_rpc(statement, params):
+        """Map the frozen legacy spellings onto typed HostDB methods."""
+        if statement == "SELECT v24.scope_control('create_root',NULL,'{}',%s,%s)":
+            return "scope_control", ("create_root", None, {}, params[0], params[1])
+        if statement == "SELECT v24.scope_control('close',%s,NULL,NULL,%s)":
+            return "scope_control", ("close", params[0], None, None, params[1])
+        if statement == "SELECT v24.install(%s,%s,%s,%s,%s)":
+            return "install", params
+        if statement == "SELECT v24.fiber_control(%s,'on',%s,%s)":
+            return "fiber_control", (params[0], "on", params[1], params[2])
+        if statement == "SELECT v24.fiber_control(%s,'off',%s,%s)":
+            return "fiber_control", (params[0], "off", params[1], params[2])
+        if statement == "SELECT v24.dispose(%s,%s)":
+            return "dispose", params
+        if statement == "SELECT v24.start(%s,%s,%s,%s,%s)":
+            return "start", params
+        if statement == "SELECT v24.poll(%s,%s)":
+            return "poll", params
+        if statement == "SELECT v24.wait_check(%s,%s,%s,%s)":
+            return "wait_check", params
+        if statement == "SELECT v24.cancel(%s,%s,%s)":
+            return "cancel", params
+        if statement == "SELECT v24.steer(%s,%s,%s,%s)":
+            return "steer", (params[0], params[2], params[1], params[3])
+        if statement == "SELECT v24.respond(%s,%s,%s,%s,%s)":
+            return "respond", params
+        return None
+
+    def _typed_control(self, method, legacy_statement, legacy_params, *args):
+        typed = getattr(self.db, method, None)
+        if callable(typed):
+            return typed(*args)
+        return self._rpc(legacy_statement, legacy_params)
+
     def _rpc(self, statement, params=(), *, service=False):
-        conn = self.db.service if service else self.db.control
+        """Closed compatibility shim for legacy fixed spellings.
+
+        Production HostDB instances are dispatched to typed methods above.  The
+        raw branch exists only for DB-free test doubles and accepts no arbitrary
+        SQL; the service role never accepts product commands here.
+        """
+        if service:
+            raise HostContractError("service connection is claim/settle only")
+        if statement not in _LEGACY_CONTROL_STATEMENTS:
+            raise HostContractError("raw_sql_not_allowed")
+        resolved = self._legacy_typed_rpc(statement, params)
+        if resolved is not None:
+            method, args = resolved
+            typed = getattr(self.db, method, None)
+            if callable(typed):
+                return typed(*args)
+        conn = self.db.control
         try:
             with conn.cursor() as cur:
                 cur.execute(statement, params)
@@ -388,14 +454,13 @@ def selftest():
         print('[catalog] DB install/fiber/digest assertions and rebuilt artifact/realm negatives passed')
         for service in (False,True):
             conn=rt.db.service if service else rt.db.control
-            for statement, exception in [('SELECT 1/0', Exception),('SELECT 1 WHERE false', TypeError)]:
+            for statement in ('SELECT 1/0','SELECT 1 WHERE false',
+                              "SELECT jsonb_build_object('disposition','rejected')"):
                 try: rt._rpc(statement,service=service)
-                except exception: pass
-                else: raise AssertionError('RPC exception missing')
+                except HostContractError as exc: assert str(exc) in ('raw_sql_not_allowed','service connection is claim/settle only')
+                else: raise AssertionError('raw RPC escape accepted')
                 assert rt.db.idle(conn)
-            rejected=rt._rpc("SELECT jsonb_build_object('disposition','rejected')",service=service)
-            assert rejected['disposition']=='rejected' and rt.db.idle(conn)
-        print('[rpc] Python/SQL errors rolled back; returned rejected envelopes committed; both connections IDLE')
+        print('[rpc] arbitrary SQL and service-role product commands fail closed; both connections IDLE')
         try:
             second=rt.start_run(scope,rt.fiber_for(scope,"v24.ui.pi_tools"),[{"role":"user","content":"second"}],toolset="exec",key=f"ui-second-{uuid.uuid4().hex}")
             rt._active_run=second[0]

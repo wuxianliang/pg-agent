@@ -218,6 +218,18 @@ def _hostdb_inventory(root: Path) -> dict[str, Any]:
             and node.value.startswith("SELECT v24.")
         })
         write_methods[name] = sql_statements
+    control_names = (
+        "poll", "wait_check", "start", "cancel", "steer", "respond",
+        "scope_control", "install", "fiber_control", "dispose",
+        "recoverable_effects",
+    )
+    control_methods = {}
+    for name in control_names:
+        control_methods[name] = sorted({
+            node.value for node in ast.walk(methods[name])
+            if isinstance(node, ast.Constant) and isinstance(node.value, str)
+            and "v24." in node.value
+        })
     read_methods = sorted(
         name for name, node in methods.items()
         if not name.startswith("_") and any(
@@ -234,6 +246,7 @@ def _hostdb_inventory(root: Path) -> dict[str, Any]:
         "read_args": read_args,
         "read_methods": read_methods,
         "write_methods": write_methods,
+        "control_methods": control_methods,
     }
 
 

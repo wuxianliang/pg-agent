@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Authoritative 35-command M4 gate; private PGDATA, fake providers, no skips.
+"""Authoritative 38-command M4 gate; private PGDATA, fake providers, no skips.
 
 Use --log-dir with a fresh directory. --only produces an incomplete receipt.
 The historical M5 checkpoint_m4 (16 commands) is never read or rebuilt here.
@@ -25,6 +25,9 @@ S13 = ('contracts', 'descriptor', 'pages', 'registry', 'renderers', 'results',
 # The two module-entry assertions run inside test_real_entry.py (section 7.2).
 CHECKS = (
     ('kernel', ['v24/kernel/test_m0_inventory.py'], 0, None),
+    ('kernel', ['v24/kernel/test_m1_contracts.py'], 0, None),
+    ('kernel', ['v24/kernel/test_m1_driver.py'], 0, None),
+    ('kernel', ['v24/kernel/test_m1_hostdb_surface.py'], 0, None),
     ('ui', ['v24/ui/test_ui_gate.py'], 0, None),
     *(('s13', [f'v24/s13/test_{name}.py', *(['--node'] if name == 'node' else [])], 0, None)
       for name in S13),
@@ -178,7 +181,7 @@ def run_checks(checks, log_dir, *, only=None, root=ROOT):
     if before != after and 'source_drift' not in failures:
         failures.append('source_drift')
     complete = (only is None and checks == CHECKS and len(results) == len(CHECKS)
-                and not failures and len(CHECKS) == 35)
+                and not failures and len(CHECKS) == 38)
     receipt = dict(format=RECEIPT_FORMAT, status='complete' if complete else 'incomplete',
                    milestone_acceptance=complete, only=only, expected_checks=len(selected),
                    executed_checks=len(results), checks_passed=not failures and bool(results),

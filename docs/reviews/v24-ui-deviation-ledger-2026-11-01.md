@@ -480,3 +480,16 @@ Append-only record for Milestone M0 of the kernel-boundary refactor. These rows 
 | KB-M0-D5 | Dispatch capability types are declarations only and are same-process-only/non-serializable. | Accepted boundary. M0 adds no socket/server/multiprocess protocol, portable token, migration mechanism, or runtime dispatch behavior. |
 | KB-M0-D6 | `HostDB._ALLOWED_SQL_FUNCTIONS` remains an inventory fact but is not yet activated as the M1 enforcement seam. | Accepted as current frozen behavior. M0 records the exact allowed set and RPC statements; M1 must make enforcement explicit and audited without raw-SQL callers. |
 | KB-M0-D7 | The independent inventory stdout ends with the JSON closing brace rather than a human `[passed]` line. | Accepted because the required artifact is machine-readable JSON. Exit 0 plus JSON `status=passed` is the gate signal; the authoritative M4 receipt binds log hash `fa6dc715e77d659da2142bdac83bf36f32268b4847b46cd10827ef8d7036325b`. |
+
+## Kernel boundary M1 deviations and residual limits (2026-12-08)
+
+Append-only record for Milestone M1 of the kernel-boundary refactor. Earlier M0 rows remain in force where their scope is later than M1; these rows are not completion waivers.
+
+| ID | Deviation / limit | Disposition / evidence |
+|---|---|---|
+| KB-M1-D1 | `recoverable_effects` remains the existing `(scope, limit)` bounded surface. It has no keyset cursor in M1, so a full page yields `has_more=None` rather than proving exhaustion. | Deliberate timing deviation. Cursor pagination is additive M2 schema/contract work; M1 does not modify SQL and does not claim cursor completion. `HostRecoveryAdapter` exposes the honest tri-state page and `test_m1_contracts.py` pins it. |
+| KB-M1-D2 | Session bindings are represented only by the typed fail-closed `bindings.py` placeholder. | M2 schema (`session_bindings`, `session_commands`, `48_session.sql`) remains absent by design. The placeholder stores no state, opens no resource, and raises `SessionBindingUnavailable` for resolve/import/status. |
+| KB-M1-D3 | Legacy UI runtime composition/call coupling is unchanged. | Accepted residual from M0. M1 constrains the private `_rpc` compatibility shim and production HostDB access but does not migrate legacy consumers or session-binding ownership. |
+| KB-M1-D4 | `HostCommandAdapter` receipt classification is a typed transport envelope, not a new receipt authority. | SQL `v24.advance` remains the sole authority for canonicalization/replay/permissions. Python never self-authorizes and does not reimplement SQL semantics; malformed or unknown envelopes map to `unknown`, never success/failure certainty. |
+
+| KB-M1-D5 | The historical W4 wiring gate pinned `v24/host/db.py` byte-for-byte to pre-M1 baseline `c8c4bd0`. | M1 intentionally repins the exact post-M1 HostDB bytes in that gate rather than removing the file from the freeze. This is a deliberate freeze migration, not a behavioral waiver; any further HostDB byte drift remains red until a later milestone deliberately repins it. |

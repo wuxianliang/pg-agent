@@ -44,6 +44,9 @@ def execute(root, logs, checks, *, only=None):
 def authoritative_manifest():
     expected = [
         ('kernel', 'v24/kernel/test_m0_inventory.py'),
+        ('kernel', 'v24/kernel/test_m1_contracts.py'),
+        ('kernel', 'v24/kernel/test_m1_driver.py'),
+        ('kernel', 'v24/kernel/test_m1_hostdb_surface.py'),
         ('ui', 'v24/ui/test_ui_gate.py'),
         *[('s13', f'v24/s13/test_{name}.py') for name in
           ('contracts', 'descriptor', 'pages', 'registry', 'renderers', 'results',
@@ -65,7 +68,7 @@ def authoritative_manifest():
         ('frozen', 'v24/cordis/dp6/test_boundaries.py'),
         ('manifest', 'v24/load.py'), ('manifest', 'v24/s1/setup_db.py'),
     ]
-    assert len(runner.CHECKS) == 35
+    assert len(runner.CHECKS) == 38
     assert [(g, argv[0]) for g, argv, _, _ in runner.CHECKS] == expected
     assert all((ROOT / path).is_file() for _, path in expected)
     assert all(code == 0 and last is None for _, _, code, last in runner.CHECKS)
@@ -77,7 +80,7 @@ def authoritative_manifest():
                                   'host', 'frozen', 'entry', 'contracts', 'manifest'}
     manifest = json.loads((ROOT / runner.SOURCE_MANIFEST).read_text())
     assert manifest['include'] == [
-        'v24/kernel/*.py', 'v24/session/*.py', 'v24/host/worker.py', 'v24/host/plugins.py',
+        'v24/kernel/*.py', 'v24/session/*.py', 'v24/host/db.py', 'v24/host/worker.py', 'v24/host/plugins.py',
         'v24/ui/control.py', 'v24/ui/session_backend.py', 'v24/ui/session_app.py',
         'v24/ui/app.py', 'v24/ui/run_m4_checks.py', 'v24/sql/**', 'v24/load.py',
         'v24/s1/setup_db.py', runner.SOURCE_MANIFEST]

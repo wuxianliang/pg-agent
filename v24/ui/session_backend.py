@@ -10,17 +10,16 @@ from __future__ import annotations
 import base64
 import copy
 import dataclasses
-from functools import partial
 import hashlib
 import json
 from pathlib import Path
 
 from v24.host.canonical import pg_jsonb_text
 from v24.host.db import HostContractError, HostDBError, is_error
-from v24.host.worker import RoundStats, execute_dispatch
-from v24.session.models import Observation, StartResult, StepResult
+from v24.kernel.driver import KERNEL_OFFLOAD, KernelDriverAdapter
+from v24.session.models import StartResult
 
-OFFLOAD = ("model_call",)
+OFFLOAD = KERNEL_OFFLOAD
 from v24.ui import catalog
 
 
@@ -44,155 +43,31 @@ class AgentRuntimeBackend:
                 raise ValueError("invalid_discovery_cap")
         self.max_pages = max_pages
         self.max_refresh = max_refresh
-        self._prepared = None
-        self._tasks = {}
-        self._record_offsets = {}
-        self._closed = False
+        self._kernel_driver = KernelDriverAdapter(
+            runtime, workspace_root=str(env.workspace_root),
+            max_pages=max_pages, max_refresh=max_refresh, offload_kinds=OFFLOAD)
 
-    @staticmethod
-    def _task_arguments(scope_id, token):
-        # Exclude owner-only context/adapter objects. Finish always uses the
-        # original PreparedRound, never state supplied by a completion caller.
-        return copy.deepcopy((str(scope_id), token.scope_id, token.effect_id,
-                              token.run_id, token.driver_epoch, token.kind,
-                              token.digest, token.token))
-
-    @staticmethod
-    def _outcome_arguments(outcome):
-        error = outcome.error
-        return (outcome.disposition, copy.deepcopy(outcome.value), outcome.wall_ms,
-                None if error is None else (type(error), repr(error.args)))
-
-    def _step_result(self, scope_id, stats, *, dispatch=None, token=None):
-        # RoundStats alone does not certify that recovery indexes are empty.
-        if dispatch is not None:
-            # No fallible DB bookkeeping after dispatch_started and before
-            # handing the task to the driver. The dispatch itself proves debt.
-            debt = True
-        else:
-            try:
-                debt = str(scope_id) in self.journal_debt_scopes()
-            except Exception as exc:
-                if {c.__name__ for c in type(exc).__mro__} & {
-                        "HostCrash", "JournalCorrupt", "HostContractError"}:
-                    raise
-                debt = None  # unknown retains debt; never retry a finished task
-        return StepResult(progress=bool(stats.progress), dispatch=dispatch,
-                          token=token, idle=stats.idle,
-                          pending_work=None if debt is None else bool(stats.pending_work or debt),
-                          recovery_has_more=None if debt is None else bool(stats.recovery_has_more))
-
+    # -- DriverPort compatibility delegates ------------------------------
     def step(self, scope_id, *, allow_dispatch=True):
-        worker = self.runtime.worker
-        if not allow_dispatch:
-            # W3's allow_dispatch=False means synchronous execution preparation,
-            # NOT maintenance-only. Never prepare fresh/recovered IO here.
-            worker.db.assert_all_idle()
-            stats = RoundStats(reconciled=worker._reconcile(scope_id))
-            live, expired = worker._orphan_state(scope_id)
-            if live:
-                stats.skipped += 1
-                stats.idle = False
-            elif expired or worker._expired_claims(scope_id):
-                stats.recovered = worker._recover(scope_id)
-                stats.settled += stats.recovered
-                stats.idle = not bool(stats.recovered)
-            worker.db.assert_all_idle()
-            return self._step_result(scope_id, stats)
-        if self._prepared is not None:
-            raise HostContractError("dispatch_in_flight")
-        prepared = worker.prepare(scope_id, offload_kinds=OFFLOAD)
-        pending = prepared.dispatch
-        if pending is None:
-            return self._step_result(scope_id, prepared.stats)
-        if pending.kind not in OFFLOAD:
-            raise HostContractError("unexpected_offload_kind")
-        self._prepared = prepared
-        arguments = self._task_arguments(scope_id, pending)
-        if pending.task_id in self._tasks:
-            raise HostContractError("duplicate_dispatch_task")
-        self._tasks[pending.task_id] = (arguments, False, None)
-        return self._step_result(scope_id, prepared.stats,
-                                 dispatch=partial(execute_dispatch, pending),
-                                 token=pending)
+        return self._kernel_driver.step(scope_id, allow_dispatch=allow_dispatch)
 
     def complete(self, scope_id, token, outcome):
-        # Fence before worker.finish (and therefore before ALL journal writes).
-        arguments = self._task_arguments(scope_id, token)
-        outcome_arguments = self._outcome_arguments(outcome)
-        prior = self._tasks.get(token.task_id)
-        if prior is not None:
-            expected, consumed, previous_outcome = prior
-            if arguments != expected or (consumed and outcome_arguments != previous_outcome):
-                raise HostContractError("contradictory_completion")
-            if consumed:
-                return StepResult()
-        prepared = self._prepared
-        current = prepared.dispatch if prepared is not None else None
-        if (current is None or token.task_id != current.task_id
-                or token.driver_epoch != current.driver_epoch
-                or token.driver_epoch != self.runtime.worker.driver_epoch):
-            self._tasks[token.task_id] = (arguments, True, outcome_arguments)
-            return StepResult()
-        if arguments != self._task_arguments(current.scope_id, current):
-            raise HostContractError("contradictory_completion")
-        # Consume even if a fatal finish/crash hook raises. Recovery owns the
-        # durable journal from that point; a callback must never retry finish.
-        self._tasks[token.task_id] = (arguments, True, outcome_arguments)
-        self._prepared = None
-        stats = self.runtime.worker.finish(prepared, outcome)
-        return self._step_result(scope_id, stats)
+        return self._kernel_driver.complete(scope_id, token, outcome)
 
     def observe(self, run_id):
-        discovery = self.runtime.discovery(run_id)
-        self.runtime.advance(discovery, max_pages=self.max_pages,
-                             max_refresh=self.max_refresh)
-        projection = self.runtime.run_state(run_id)
-        if not isinstance(projection.get("run"), dict):
-            raise RuntimeError("not_found_or_denied")
-        offset = self._record_offsets.get(str(run_id), 0)
-        end = min(len(discovery.records), offset + self.max_refresh)
-        observation = Observation(copy.deepcopy(projection["run"]),
-                                  tuple(copy.deepcopy(discovery.records[offset:end])),
-                                  pending=bool(discovery.has_more or discovery.active
-                                               or end < len(discovery.records)))
-        # Advance only after successful projection/copy: a failed poll must not
-        # swallow finalized deltas discovered by advance on this same tick.
-        # Delivery is capped too: repeated failed polls may accumulate a tail.
-        self._record_offsets[str(run_id)] = end
-        return observation
+        return self._kernel_driver.observe(run_id)
 
     def journal_debt_scopes(self):
-        journal = self.runtime.journal
-        effect_ids = set(journal.prepared_without_dispatch())
-        effect_ids.update(journal.pending_settlements())
-        effect_ids.update(journal.unfinished_dispatches())
-        scopes = set()
-        for effect_id in effect_ids:
-            response = self.runtime.db.host_effect(effect_id)
-            if is_error(response):
-                raise HostDBError(response)
-            effect = response.get("effect")
-            if not isinstance(effect, dict) or not effect.get("scope_id"):
-                raise HostDBError({"error": {"code": "debt_scope_unknown"}})
-            scopes.add(str(effect["scope_id"]))
-        return scopes
+        return self._kernel_driver.journal_debt_scopes()
 
     def rehydrate(self, scope_id, realm, toolset):
-        self.runtime.rehydrate(scope_id, realm, str(self.env.workspace_root), toolset)
+        return self._kernel_driver.rehydrate(scope_id, realm, toolset)
 
     def has_history(self, run_id):
-        return bool(self.runtime.worker._history(run_id))
+        return self._kernel_driver.has_history(run_id)
 
     def replay_page(self, run_id, cursor=None):
-        # A fresh reader never consumes the driver's finalized-delta offsets.
-        from v24.ui.control import Discovery
-        discovery, offset = cursor if cursor is not None else (Discovery(run_id=run_id), 0)
-        self.runtime.advance(discovery, max_pages=self.max_pages, max_refresh=self.max_refresh)
-        end = min(len(discovery.records), offset + self.max_refresh)
-        effects = tuple(copy.deepcopy(discovery.records[offset:end]))
-        pending = bool(discovery.has_more or discovery.active or end < len(discovery.records))
-        return effects, (discovery, end), pending
+        return self._kernel_driver.replay_page(run_id, cursor)
 
     def interaction_payload(self, run):
         interaction = run.get("interaction") or {}
@@ -220,9 +95,7 @@ class AgentRuntimeBackend:
             self.runtime.close_scope(scope)
 
     def close(self):
-        if not self._closed:
-            self._closed = True
-            self.runtime.close()
+        self._kernel_driver.close()
 
     def _limits_digest(self):
         values = dataclasses.asdict(self.limits)

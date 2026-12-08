@@ -228,13 +228,31 @@ def assert_baseline(inv):
     host = inv["hostdb"]
     check(set(host["reads"]) == HOST_READS and len(host["reads"]) == 9, "HostDB read surface")
     check(set(host["read_methods"]) == HOST_READS, "HostDB read wrapper surface")
-    check(set(host["allowed_sql_functions"]) == {"v24." + name for name in HOST_READS} | {"v24.advance", "v24.command_recover"},
+    expected_allowed = ({"v24." + name for name in HOST_READS}
+                        | {"v24.advance", "v24.command_recover", "v24.recoverable_effects",
+                           "v24.poll", "v24.wait_check", "v24.start", "v24.cancel",
+                           "v24.steer", "v24.respond", "v24.scope_control", "v24.install",
+                           "v24.fiber_control", "v24.dispose"})
+    check(set(host["allowed_sql_functions"]) == expected_allowed,
           "HostDB allowed SQL functions")
     check(host["write_methods"] == {
         "claim": ["SELECT v24.advance(%s,%s)"],
         "settle": ["SELECT v24.advance(%s,%s)"],
         "recover": ["SELECT v24.command_recover(%s,%s,%s)"],
     }, "HostDB write RPC surface")
+    check(host["control_methods"] == {
+        "poll": ["SELECT v24.poll(%s,%s)"],
+        "wait_check": ["SELECT v24.wait_check(%s,%s,%s,%s)"],
+        "start": ["SELECT v24.start(%s,%s,%s,%s,%s)"],
+        "cancel": ["SELECT v24.cancel(%s,%s,%s)"],
+        "steer": ["SELECT v24.steer(%s,%s,%s,%s)"],
+        "respond": ["SELECT v24.respond(%s,%s,%s,%s,%s)"],
+        "scope_control": ["SELECT v24.scope_control(%s,%s,%s,%s,%s)"],
+        "install": ["SELECT v24.install(%s,%s,%s,%s,%s)"],
+        "fiber_control": ["SELECT v24.fiber_control(%s,%s,%s,%s)"],
+        "dispose": ["SELECT v24.dispose(%s,%s)"],
+        "recoverable_effects": ["SELECT to_jsonb(t) FROM v24.recoverable_effects(%s,%s) AS t"],
+    }, "HostDB typed control RPC surface")
 
     matrix = inv["backend_method_matrix"]
     check([row["method"] for row in matrix] == MATRIX_METHODS, "backend method matrix")

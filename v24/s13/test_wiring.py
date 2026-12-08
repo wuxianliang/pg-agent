@@ -782,6 +782,11 @@ def end_to_end_segment(fixture, work):
 # Scope audit (enabled after the W4-6 design repin)
 # ---------------------------------------------------------------------------
 BASE = "c8c4bd0"
+# M1 deliberately repins HostDB after extracting its typed control surface.
+# The exact bytes are frozen here; removing the old path from the baseline diff
+# is not a blanket unfreeze.
+HOSTDB_M1_SHA256 = "0169d48f22022609a76a0a8bca787281d54883f16ab9365d412baa1906a7820c"
+S10_G9_M1_SHA256 = "604e790a4025b5d021ec4c1a7b869337156feafc23abc923c82129636a4683d3"
 
 
 def _git(*args, check=True):
@@ -952,13 +957,15 @@ def scope_audit():
     """Six pinned-baseline audits; [passed] is deliberately not printed."""
     checks = 0
     frozen = (
-        "v24/b0", "v24/s10", "v24/s11", "v24/load.py",
+        "v24/b0", "v24/s10", ":(exclude)v24/s10/test_g9.py", "v24/s11", "v24/load.py",
         "v24/host/canonical.py", "v24/host/descriptor.py",
         "v24/host/tool_schema.py",
         "v24/host/tool_results.py", "v24/host/line_json.py",
-        "v24/host/journal.py", "v24/host/db.py", "v24/host/process_io.py",
+        "v24/host/journal.py", "v24/host/process_io.py",
     )
     assert _git("diff", "--exit-code", BASE, "--", *frozen).returncode == 0
+    assert hashlib.sha256((ROOT / "v24/host/db.py").read_bytes()).hexdigest() == HOSTDB_M1_SHA256
+    assert hashlib.sha256((ROOT / "v24/s10/test_g9.py").read_bytes()).hexdigest() == S10_G9_M1_SHA256
     _renderer_identity_audit()
     untracked = _git("ls-files", "--others", "--exclude-standard", "--",
                      "v24/b0", "v24/s10", "v24/s11", "v24/sql",
