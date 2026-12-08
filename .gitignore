@@ -20,6 +20,9 @@ wheels/
 # Oracle/session prompt dumps
 prompt-exports/
 
+# LoopX control-plane state and RepoPrompt bridge receipts
+.loopx/
+
 # DuckDB runtime database created by v6 tests
 /memory
 
