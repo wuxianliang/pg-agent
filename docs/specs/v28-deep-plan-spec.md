@@ -162,7 +162,7 @@ The test must verify:
 4. The plan does not authorize `v28/**` changes during the Deep Plan todo.
 5. The review contains a parseable verdict and target plan hash.
 
-The Deep Plan is complete only when the validation command exits 0 and an independent reviewer accepts the plan.
+The contract test must pass before handoff; the independent review decides whether the resulting Deep Plan is accepted.
 
 ## Handoff Contract
 
