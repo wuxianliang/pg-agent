@@ -494,12 +494,22 @@ def record_result(verb, request, r, invocation=None):
     return quota.dispatch_record(r, r.dispatch_snapshot(request.dispatch_id)), events
 
 
+def internal_handler_with_executor(executor, verb, request, repository, invocation=None):
+    if verb == "dispatch_record_observation":
+        return record_observation(verb, request, repository)
+    if verb in {"dispatch_start_result", "dispatch_drive_result", "dispatch_cancel_result"}:
+        return record_result(verb, request, repository, invocation)
+    from v28.control.internal import m3_internal_handler
+    return m3_internal_handler(executor, verb, request, repository, invocation)
+
+
 def internal_handler(verb, request, repository, invocation=None):
     if verb == "dispatch_record_observation":
         return record_observation(verb, request, repository)
     if verb in {"dispatch_start_result", "dispatch_drive_result", "dispatch_cancel_result"}:
         return record_result(verb, request, repository, invocation)
-    raise DomainViolation("milestone_unavailable")
+    from v28.control.internal import m3_internal_handler
+    return m3_internal_handler(None, verb, request, repository, invocation)
 
 
 @dataclass
@@ -522,7 +532,8 @@ class DispatchService:
         executor.dispatch_service = self
         executor.dispatch_reader = self.read
         executor.internal_authority = self
-        executor.internal_handler = internal_handler
+        executor.internal_handler = lambda verb, request, repository, invocation=None: internal_handler_with_executor(
+            executor, verb, request, repository, invocation)
 
     def close(self) -> None:
         self.adapter.close()

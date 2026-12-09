@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Callable, Mapping
 
 from v28.contracts import (
     ApplicationRole, CardState, ClaimState, Disposition, EpicState, ErrorCode,
     GateDefinitionCreateRequest, INTERNAL_PRINCIPAL, MAX_BLOB_BYTES,
+    EvidenceKind, Workspace,
     MINIMUM_ROLES, PUBLIC_REQUEST_TYPES, READ_VERBS, WireEnvelope,
     ArtifactVerifyRequest, EvaluateDispatchRequest, INTERNAL_REQUEST_TYPES,
     canonical_json_bytes, canonical_write_bytes, canonical_write_digest, decode_bytes,
@@ -69,6 +71,10 @@ class CommandExecutor:
         self.dispatch_writer = None
         self.internal_authority = None
         self.internal_handler = None
+        self.gate_evaluator_digest = BUILTIN_GATE_EVALUATOR_DIGEST
+        self.export_publisher = None
+        self._proof_authority = None
+        self._workspace_preflight = ContextVar(f"v28-workspace-{id(self)}", default=None)
 
     def execute(self, verb: str, value: Mapping, context: AuthenticatedContext) -> ExecutionResult:
         if verb not in PUBLIC_REQUEST_TYPES:
@@ -87,7 +93,26 @@ class CommandExecutor:
                                   "rejected" if exc.code != "invalid_args" else "invalid", exc.code), False)
         if verb in READ_VERBS:
             return self._read(verb, request, context)
-        return self._write(verb, request, context)
+        token = None
+        workspace = None
+        if verb in {"gate_evaluate", "gate_waive", "card_accept"}:
+            workspace = request.workspace
+        elif verb == "evidence_attach" and request.evidence.kind in {EvidenceKind.COMMAND, EvidenceKind.TEST}:
+            evidence = request.evidence
+            workspace = Workspace(evidence.worktree_ref, evidence.worktree_ref,
+                                  evidence.base_commit, evidence.head_commit)
+        if workspace is not None:
+            principal = authenticate(self._registry, context, MINIMUM_ROLES[verb]).principal
+            if not self._has_visible_receipt(principal, self._key(value)):
+                if not self._verify_workspace(workspace):
+                    return ExecutionResult(self._envelope(verb, self._key(value), False,
+                                                          "stale", "evidence_stale"), False)
+                token = self._workspace_preflight.set(workspace)
+        try:
+            return self._write(verb, request, context)
+        finally:
+            if token is not None:
+                self._workspace_preflight.reset(token)
 
     def execute_internal(self, verb: str, value: Mapping, capability: object) -> ExecutionResult:
         # No JSON field, role, or receipt UUID can manufacture this capability.
@@ -168,6 +193,31 @@ class CommandExecutor:
     def _key(value: Mapping) -> str | None:
         key = value.get("request_key")
         return key if isinstance(key, str) else None
+
+    def _has_visible_receipt(self, principal: str, request_key: str) -> bool:
+        """Read before external IO; `_write` still locks and rechecks the receipt."""
+        connection = self._connection_factory()
+        try:
+            repository = self._repository_factory(connection)
+            with repository.transaction():
+                return repository.command_receipt(principal, request_key) is not None
+        finally:
+            connection.close()
+
+    def _verify_workspace(self, workspace) -> bool:
+        attestation = getattr(self, "eligibility_attestation", None)
+        verifier = getattr(attestation, "workspace_verifier", None)
+        if verifier is None:
+            return False
+        try:
+            return bool(verifier(workspace.repo_id, workspace.worktree_ref,
+                                 workspace.base_commit, workspace.head_commit))
+        except Exception:
+            return False
+
+    def workspace_preflight(self, workspace) -> bool:
+        """Consume the ContextVar fact established before opening the transaction."""
+        return self._workspace_preflight.get() == workspace
 
     def _admit(self, verb, request, context):
         minimum = MINIMUM_ROLES[verb]
@@ -703,7 +753,6 @@ def _card_resume(ex, r, q, identity, actor, agent):
 
 
 def _milestone_unavailable(ex, r, q, identity, actor, agent):
-    """M3 positive lifecycle phase; M1 records only a fail-closed receipt."""
     raise DomainViolation("milestone_unavailable")
 
 
@@ -816,6 +865,39 @@ def _quota_override(ex, r, q, identity, actor, agent):
     return result, [_event(q.verb, "epic", q.epic_id, decision_id=q.decision_id, **result)]
 
 
+from v28.control import lifecycle as _lifecycle_control  # noqa: E402
+from v28.control import gates as _gates_control  # noqa: E402
+from v28.control import evidence as _evidence_control  # noqa: E402
+from v28.control import settlement as _settlement_control  # noqa: E402
+
+
+def _export_eos(ex, r, q, identity, actor, agent):
+    epic = _epic(r, q.epic_id, identity)
+    _check_epic_revision(epic, q.expected_epic_revision)
+    if ex.export_publisher is None:
+        raise DomainViolation("config_unknown", "rejected", True)
+    ex.export_publisher.target(q.target_repo, q.target_worktree)
+    projection = r.epic_projection_with_watermark(q.epic_id)
+    if projection is None:
+        raise DomainViolation("not_found_or_denied")
+    watermark = int(projection["event_watermark"])
+    latest = r.latest_export(q.epic_id)
+    export_revision = 1 if latest is None else int(latest["export_revision"]) + 1
+    from v28.control.exporting import deterministic_export_id, render_markdown
+    digest = canonical_write_digest(q.verb, q)
+    export_id = deterministic_export_id(actor, q.request_key, q.epic_id, digest)
+    _body, content_hash = render_markdown(projection, watermark, export_revision, q.epic_id)
+    result = {"export_id": export_id, "epic_id": q.epic_id,
+              "epic_revision": q.expected_epic_revision,
+              "export_revision": export_revision, "event_watermark": watermark,
+              "content_hash": content_hash,
+              "target_ref": f"_eos/epic-{q.epic_id}.md"}
+    r.insert_export_receipt(export_id, q.epic_id, q.expected_epic_revision,
+                            export_revision, watermark, bytes.fromhex(content_hash),
+                            q.target_repo, q.target_worktree, projection, result)
+    return result, [_event("export_eos", "epic", q.epic_id, export_id=export_id,
+                           export_revision=export_revision, content_hash=content_hash)]
+
 _HANDLERS = {
     "epic_open": _epic_open,
     "epic_pause": _epic_change, "epic_resume": _epic_change, "epic_close": _epic_change,
@@ -823,19 +905,29 @@ _HANDLERS = {
     "artifact_import": _artifact_import, "decision_append": _decision_append,
     "card_create": _card_create, "card_ready": _card_ready,
     "card_claim": _card_claim, "card_renew": _card_renew,
-    "card_submit": _milestone_unavailable, "card_reject": _milestone_unavailable,
-    "card_block": _card_block,
+    "card_submit": _lifecycle_control.submit, "card_reject": _lifecycle_control.reject,
+    "card_block": _lifecycle_control.block,
     "card_defer": _card_defer, "card_resume": _card_resume,
-    "card_reclaim_begin": _milestone_unavailable,
-    "card_reclaim_finish": _reclaim_finish,
-    "card_release": _unavailable_release, "card_accept": _unavailable_release,
-    "card_drop": _drop_move, "card_move": _drop_move,
+    "card_reclaim_begin": _lifecycle_control.reclaim_begin,
+    "card_reclaim_finish": _lifecycle_control.reclaim_finish,
+    "card_release": _lifecycle_control.release_or_accept,
+    "card_accept": _lifecycle_control.release_or_accept,
+    "card_drop": _lifecycle_control.drop_or_move, "card_move": _lifecycle_control.drop_or_move,
     "gate_definition_create": _gate_definition_create,
+    "gate_evaluate": _gates_control.evaluate_or_waive,
+    "gate_waive": _gates_control.evaluate_or_waive,
+    "evidence_attach": _evidence_control.evidence_attach,
+    "dispatch_settle": _settlement_control.settle,
+    "export_eos": _export_eos,
 }
 # M2 handlers are imported only when the command registry is populated.  They
 # depend solely on the repository port and the injected public V27 adapter.
 from v28.control import dispatch as _dispatch_control  # noqa: E402
 from v28.control import quota as _quota_control  # noqa: E402
+from v28.control import lifecycle as _lifecycle_control  # noqa: E402
+from v28.control import gates as _gates_control  # noqa: E402
+from v28.control import evidence as _evidence_control  # noqa: E402
+from v28.control import settlement as _settlement_control  # noqa: E402
 
 _HANDLERS.update({
     "quota_set_policy": _quota_set_policy,

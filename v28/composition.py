@@ -24,6 +24,7 @@ class ProductionComposition:
     principal_registry: object
     session_api: object | None = None
     dispatch_service: object | None = None
+    export_service: object | None = None
 
     def with_eligibility_attestation(self, attestation: EligibilityAttestation):
         self.executor.eligibility_attestation = attestation
@@ -41,7 +42,7 @@ def compose_production(connection_factory: Callable[[], object], principal_regis
                        session_api=None,
                        eligibility_attestation: EligibilityAttestation | None = None,
                        endpoint_configs=None, principal_map=None, runtime_owner_registry=None,
-                       owner_stop_attestation=None,
+                       owner_stop_attestation=None, export_targets=None,
                        before_commit: Callable[[], None] | None = None,
                        after_commit: Callable[[], None] | None = None) -> ProductionComposition:
     """Verify storage, then inject persistence/authentication; never build host state."""
@@ -54,6 +55,7 @@ def compose_production(connection_factory: Callable[[], object], principal_regis
     finally:
         connection.close()
     dispatch_service = None
+    export_service = None
     if session_api is not None:
         if endpoint_configs is None:
             raise ValueError("session_api requires trusted endpoint_configs")
@@ -70,5 +72,10 @@ def compose_production(connection_factory: Callable[[], object], principal_regis
                                            connection_factory, repository_factory)
     if eligibility_attestation is not None:
         executor.eligibility_attestation = eligibility_attestation
+    if export_targets is not None:
+        from v28.control.export_service import EosExportService
+        from v28.control.exporting import EosExporter
+        export_service = EosExportService(executor, EosExporter(export_targets),
+                                          connection_factory, repository_factory)
     return ProductionComposition(executor, repository_factory, principal_registry,
-                                 session_api, dispatch_service)
+                                 session_api, dispatch_service, export_service)

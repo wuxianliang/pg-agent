@@ -472,6 +472,8 @@ CREATE TABLE v28.export_receipts (
   content_hash bytea NOT NULL CHECK (octet_length(content_hash) = 32),
   target_repo text NOT NULL,
   target_worktree text NOT NULL,
+  projection jsonb NOT NULL CHECK (jsonb_typeof(projection) = 'object'),
+  result jsonb NOT NULL CHECK (jsonb_typeof(result) = 'object'),
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (epic_id, export_revision)
 );

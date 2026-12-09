@@ -1,7 +1,8 @@
 # V28 Deviation Ledger
 
-Status: **M1/M2 implementation complete; M2 review corrections applied (2026-12-09),
-pending re-review; no commit/push performed.**
+Status: **M1/M2/M3 implementation complete on the scratch conformance slice
+(2026-12-09); no commit/push performed.** Production executed-dispatch proof
+remains unavailable by design.
 
 ## Blocker-derived correction
 
@@ -24,6 +25,9 @@ pending re-review; no commit/push performed.**
   four gates exit 0.
 
 ## Deliberate M1 fail-closed deviations from later milestones
+
+D-002–D-003 describe the historical M1 phase boundary. M3 implements the positive
+scratch paths; the production proof-source limitation in D-002 remains.
 
 ### D-002 — no production quiescence proof source
 
@@ -95,6 +99,9 @@ M2/M3 production authority.
 
 ## M2 scope and deliberate remaining debt
 
+The unavailable items listed in D-008 were the planned M2 boundary and are
+implemented by M3 except for the production executed-dispatch proof source.
+
 ### D-008 — M2 implements dispatch/quota/N1, not M3 settlement or proof
 
 M2 adds `v28/control/dispatch.py`, `recovery.py`, `quota.py`,
@@ -156,24 +163,102 @@ The M2 review required fail-closed corrections within the same milestone:
 
 These are M2 safety corrections, not M3 proof or settlement authority.
 
+## M3 scope, proof boundary, and review corrections
+
+### D-012 — scratch-only executed-dispatch proof source
+
+`v28/tests/harness.py` is the only `m3_fixture` issuer. Its capability is bound to
+the attested scratch database and fake N1 carrier, reads the original PG
+DispatchIntent/ExecutionReceipt, polls the original session/run/binding, requires a
+terminal snapshot, and confirms fake cleanup before constructing the closed
+`TrustedDebtRecord`. A caller-forged record, public proof route, or unprivileged
+internal capability creates no trusted fact. Production composition has no fixture
+producer, flag, or environment switch; an absent proof and the same fixture-source
+row both return `quiescence_required` and preserve Claim, paths, and revision.
+This is the plan's explicit M3 boundary, not a waived production invariant.
+
+### D-013 — M3 review corrections within scope
+
+The M3 implementation pass corrected the following scaffold issues without
+changing V24/V27, the schema, designs, or Deep Plan:
+
+- added a fixed literal golden proof-preimage byte/digest assertion alongside
+  independent hashing and closed-DTO negative vectors;
+- normalized PostgreSQL `uuid[]` capture values before exact dispatch-set checks;
+- converted database timestamps to UTC before proof/Evidence freshness comparison;
+- released the old Claim before inserting the replacement under the one-live-Claim
+  index, within the same reclaim-finish transaction;
+- incremented captured Dispatch owner fences at reclaim begin and revalidated the
+  target principal mapping at finish;
+- required exact Decision operation names and approved target Specs for drop/move;
+- made duplicate settlement a no-op, rejected contradictory/unknown usage, and
+  used the Card's Epic ID for quota effects;
+- distinguished missing required Evidence (`pending`) from verified nonzero
+  command exit (`failed`), retained nonzero Evidence for Gate evaluation, and
+  required the latest GateResult/evaluator digest plus exact waiver scope/version;
+- moved Gate/acceptance workspace verification to a ContextVar preflight before
+  the PostgreSQL transaction; acceptance re-preverifies the current head. The
+  preflight is receipt-aware: a visible same-principal/request-key receipt skips
+  external verification and reaches the existing post-lock replay/conflict check;
+- persisted export projection/watermark in one SQL statement, used the specified
+  UUIDv5 name preimage and relative `target_ref`, verified completion bytes,
+  wrote exactly one content-hash trailer, and added trusted-host `fcntl.flock`
+  serialization with a cross-process older-revision competition test;
+- handled FrozenMap export results and kept the export internal capability aligned
+  with the composed dispatch authority;
+- enforced Evidence Epic visibility/null-claim role admission and immutable
+  dispatch/run/receipt/effect provenance; authenticated before verifier IO and moved
+  command/test Evidence verification to receipt-aware preflight;
+- made settlement quota effect IDs deterministic, rejected backdated fixture proof,
+  rejected no-claim drop/move with residual intents/attempts/held quota, and returned
+  full closed WireEnvelope shapes for CLI malformed input.
+
+### D-014 — validation side effects and closeout
+
+`uv run` rewrote `uv.lock` during validation. It is restored to the exact HEAD
+bytes before the final diff audit. No dependency installation, V24/V27 change,
+`.loopx` change, generated repository `_eos/` output, commit, or push is included.
+Export tests write only under `TemporaryDirectory`.
+
+### D-015 — M3 export module placement
+
+Deep Plan §7.3 lists `v28/adapters/git_export.py`, while the implementation keeps
+one-way rendering/publication in `v28/control/exporting.py`, PostgreSQL
+authorization/publication orchestration in `v28/control/export_service.py`, and
+trusted completion receipts in `v28/control/internal.py`. This preserves the
+approved boundary that adapters consume injected execution ports while control
+modules own fixed Repository calls and domain transactions; no V24/V27 adapter or
+second runtime is introduced. `v28/api/__init__.py` and `v28/api/cli.py` are the
+plan-listed CLI surface. `test_inventory.py` now uses explicit `M3_PATHS` rather
+than mixing these files into `M2_PATHS`.
+
+### D-016 — persisted export receipt snapshot
+
+Final review required exact export replay and crash recovery to survive process
+restart, projection changes, deletion, or newer replacement. `export_receipts`
+now stores the original `projection` and closed `result` JSON objects with the
+planned revision/watermark/hash, and the reviewed schema digest is updated. The
+service rebuilds from that immutable receipt snapshot; it no longer relies on an
+in-memory cache. A replay never regresses a newer publication.
+
 ## Scope and environment notes
 
-- Modified implementation in this final correction: `v28/control/eligibility.py`,
-  additive `v28/storage/repository.py`, `v28/tests/test_storage.py`, and closeout
-  docs. Earlier M1 review work also modified `v28/control/commands.py`,
-  `ownership.py`, `v28/composition.py`, and the D-001 `contracts.py` invariant.
-- The reviewed M1 baseline additionally contains authorized review changes to
-  `contracts.py`, `state_machine.py`, `harness.py`, `test_inventory.py`, and
-  `test_migrations.py`; those files were not modified in this final correction.
-- Added tests/docs: `v28/tests/test_storage.py`, `v28/README.md`, this ledger, and
-  the conformance matrix.
+- M3 modified implementation: `v28/control/commands.py`, `evidence.py`,
+  `export_service.py`, `exporting.py`, `gates.py`, `internal.py`, `lifecycle.py`,
+  `quiescence.py`, `settlement.py`, `v28/api/cli.py`, additive
+  `v28/storage/repository.py`, `v28/storage/schema.sql`, `v28/storage/migrations.py`,
+  and `v28/tests/harness.py`. M3 tests cover `test_inventory.py`, `test_storage.py`,
+  `test_vertical_slice.py`, `test_cli.py`, and `test_git_export.py`.
+- Added tests/docs: `v28/tests/test_storage.py`, `v28/tests/test_cli.py`,
+  `v28/tests/test_git_export.py`, `v28/README.md`, this ledger, the conformance
+  matrix, and the M3 EGM review addendum.
 - Phase-transition closeout outside the M1 implementation list: the root
   `tests/test_v28_deep_plan_contract.py` authorization guard and the accepted
   review's normalized-hash/implementation-authorization addendum (D-006).
-- No changes to V24/V27, `schema.sql`, runtime `migrations.py`, `uv.lock`, or
-  `.loopx`.
-- No real network/provider, dependency installation, or generated `_eos/`
-  output. Commit and push are performed only after this validated closeout.
+- No changes to V24/V27, `uv.lock`, or `.loopx`. The only schema/migration changes
+  are the D-016 export receipt snapshot columns and their reviewed fingerprints.
+- No real network/provider, dependency installation, or generated repository `_eos/`
+  output. No commit or push is performed.
 
 ## Validation
 
@@ -187,10 +272,10 @@ These are M2 safety corrections, not M3 proof or settlement authority.
 | `uv run python v27/tests/test_vertical_slice.py` | 0 |
 | `python3 -m unittest discover -s tests` | 0 |
 
-Final M2 evidence: inventory 6582 cases; contracts 582; state machine 483; storage
-175 migration/drift/ACL/rollback cases plus 263 M1 command/storage cases; vertical
-485 M2 cases; pinned V27 N1 baseline 109 cases; root unittest 8 tests with 1
-skipped. All exited 0.
+Final M3 evidence: inventory 8602 cases; contracts 582; state machine 483;
+storage 175 migration/drift/ACL/rollback cases plus 263 M1 command/storage cases;
+vertical 940 M2+M3 cases including CLI/export; pinned V27 N1 baseline 109 cases;
+root unittest 8 tests with 1 skipped. All exited 0.
 
-No unresolved blocker remains for M2. M3 proof, full settlement, and positive
-lifecycle work remains explicitly deferred.
+No unresolved M3 implementation blocker remains. Production executed-dispatch
+proof remains explicitly unavailable and requires separate authorization/contract.

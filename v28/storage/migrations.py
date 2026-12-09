@@ -18,13 +18,13 @@ SCHEMA_MIGRATION_NAME = "v28-native-eos-schema-v1"
 MIGRATION_LOCK_KEY = (1446139954, 1)
 BOOTSTRAP_LOCK_KEY = (1446139954, 0)
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
-DDL_SHA256 = "16d7db31d9fb14b5af8b7df41af86f9da5f95cddec97b5870542f3002ddb6ce3"
+DDL_SHA256 = "6107abff2c238ff6ef5fb54f2893d67a80533c571f679032e697fabc143fcd7a"
 
 # Catalog hashes are keyed by the PostgreSQL major of the validated scratch
 # baseline.  Unsupported majors fail closed rather than projecting a subtly
 # different catalog shape.
 CATALOG_SHA256_BY_PG_MAJOR: dict[int, str] = {
-    18: "ce18e6e78d61d991978a9adf5b69ea463025fa76fa2fe8e73e2b58a391ff2051",
+    18: "ad2eb843318bd0aeab6ec62d89bb877d25dc0e1b53ee014227bd4071098e58c8",
 }
 
 GROUP_ROLES = (

@@ -156,6 +156,8 @@ def command_vectors(scratch):
 
     composition = production()
     executor = composition.executor
+    executor.eligibility_attestation = EligibilityAttestation(
+        frozenset(), True, lambda *args: True)
     check(composition.session_api is None, "M1 composition invents no runtime")
     try:
         compose_production(factory, registry, expected_major=scratch.major + 1,
@@ -445,28 +447,28 @@ def command_vectors(scratch):
         quiescence_evidence_id=None), "agent-a"), "block retain")
     check(blocked["status"] == "blocked" and blocked["claim_retained"] is True, "blocked projection")
 
-    # M3 positive lifecycle phases are unavailable in M1 and leave state intact.
+    # M3 positive lifecycle is live; malformed/out-of-order calls remain fenced.
     _, _, phase_card, _ = setup_card(executor, path="phase/" + uid(), title="phase")
     phase_claim, _ = claim(executor, phase_card)
     error(execute(executor, "card_submit", request(CardSubmitRequest,
         request_key=uid(), card_id=phase_card, expected_card_revision=3,
         claim_id=phase_claim["claim_id"], expected_claim_epoch=1,
-        evidence_ids=[]), "agent-a"), "milestone_unavailable", "M1 submit phase")
+        evidence_ids=[]), "agent-a"), "evidence_stale", "M3 submit requires evidence")
     error(execute(executor, "card_reject", request(CardRejectRequest, request_key=uid(),
         card_id=phase_card, expected_card_revision=3, claim_id=phase_claim["claim_id"],
         expected_claim_epoch=1, reason="changes requested"), "coordinator"),
-        "milestone_unavailable", "M1 reject phase")
+        "invalid_state", "M3 reject requires review")
     transfer_id = uid()
-    error(execute(executor, "card_reclaim_begin", request(CardReclaimBeginRequest,
+    ok(execute(executor, "card_reclaim_begin", request(CardReclaimBeginRequest,
         request_key=uid(), card_id=phase_card, expected_card_revision=3, transfer_id=transfer_id,
         old_claim_id=phase_claim["claim_id"], expected_claim_epoch=1, new_claim_id=uid(),
-        new_owner_agent="agent-b", lease_ms=60000)), "milestone_unavailable", "M1 reclaim begin phase")
+        new_owner_agent="agent-b", lease_ms=60000)), "M3 reclaim begin starts quiescence")
     conn = factory()
     try:
-        check(scalar(conn, "SELECT status||':'||revision FROM v28.cards WHERE card_id=%s", (phase_card,)) == "claimed:3",
-              "unavailable phase mutated Card")
-        check(scalar(conn, "SELECT state FROM v28.development_claims WHERE claim_id=%s", (phase_claim["claim_id"],)) == "active",
-              "unavailable reclaim fenced Claim")
+        check(scalar(conn, "SELECT status||':'||revision FROM v28.cards WHERE card_id=%s", (phase_card,)) == "blocked:4",
+              "reclaim begin projects blocked Card")
+        check(scalar(conn, "SELECT state FROM v28.development_claims WHERE claim_id=%s", (phase_claim["claim_id"],)) == "quiescing",
+              "reclaim begin fences old Claim")
         check(scalar(conn, "SELECT count(*) FROM v28.path_claims WHERE card_id=%s", (phase_card,)) == 1,
               "unavailable phase dropped paths")
         # Storage-only review fixture for the M1 acceptance guard; no public M3
@@ -479,7 +481,7 @@ def command_vectors(scratch):
     error(execute(executor, "card_accept", request(CardAcceptRequest, request_key=uid(),
         card_id=phase_card, expected_card_revision=4, claim_id=phase_claim["claim_id"],
         expected_claim_epoch=1, workspace=Workspace(TEST_REPO_ID, "wt", "a"*40, "b"*40),
-        gate_result_ids=[], quiescence_evidence_id=uid())), "quiescence_required", "accept proof unavailable")
+        gate_result_ids=[], quiescence_evidence_id=uid())), "stale_epoch", "accept transfer epoch is fenced")
 
     # Release/accept/reclaim-finish are closed without production proof.
     error(execute(executor, "card_release", request(CardReleaseRequest, request_key=uid(), card_id=card_id,
@@ -490,7 +492,7 @@ def command_vectors(scratch):
         quiescence_evidence_id=uid())), "not_found_or_denied", "finish absent transfer")
     error(execute(executor, "card_drop", request(CardDropRequest, request_key=uid(), card_id=card_id,
         expected_card_revision=3, reason="drop", decision_id=uid(), claim_id=claimed["claim_id"],
-        expected_claim_epoch=1, quiescence_evidence_id=uid())), "quiescence_required", "drop retained claim")
+        expected_claim_epoch=1, quiescence_evidence_id=uid())), "invalid_state", "drop active claimed Card")
 
     # Paused pure eligibility touches no tables and returns epic_paused.
     _, _, paused_card, _ = setup_card(executor, title="paused")
