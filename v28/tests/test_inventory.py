@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Static M1 production-boundary and exact-file inventory gate.
+"""Static M1+M2 production-boundary and exact-file inventory gate.
 
-No database or network is opened.  The allowlist is the exact §7.1 M1 file set;
-adding an M2/M3 module or an unlisted V28 source file fails closed.
+No database or network is opened.  The allowlist is the exact §7.1 M1 file set
+plus the five §7.2 M2 additions; adding an unlisted V28 source file fails closed.
 """
 from __future__ import annotations
 
@@ -36,6 +36,11 @@ M1_PATHS = frozenset({
     "docs/reviews/v28-conformance-matrix-2026-12-08.md",
     "docs/reviews/v28-deviation-ledger-2026-12-08.md",
 })
+M2_PATHS = frozenset({
+    "v28/control/dispatch.py", "v28/control/recovery.py", "v28/control/quota.py",
+    "v28/adapters/v27.py", "v28/tests/test_vertical_slice.py",
+})
+M1_PATHS = M1_PATHS | M2_PATHS
 M1_V28_PATHS = frozenset(path for path in M1_PATHS if path.startswith("v28/"))
 M1_REVIEW_PATHS = frozenset(path for path in M1_PATHS if path.startswith("docs/"))
 PRODUCTION = tuple(sorted(
@@ -147,7 +152,7 @@ def check_repository_sql(path: Path, tree: ast.AST) -> None:
 def main() -> int:
     actual_v28 = _v28_files()
     check(actual_v28 == M1_V28_PATHS,
-          "exact M1 V28 file inventory mismatch: "
+          "exact M1+M2 V28 file inventory mismatch: "
           f"missing={sorted(M1_V28_PATHS - actual_v28)} "
           f"unexpected={sorted(actual_v28 - M1_V28_PATHS)}")
     for relative in sorted(M1_REVIEW_PATHS):
@@ -158,7 +163,7 @@ def main() -> int:
         ROOT / relative for relative in M1_V28_PATHS
         if relative.endswith(".py") and not relative.startswith("v28/tests/")
     }
-    check(set(PRODUCTION) == expected_production, "exact M1 production Python inventory mismatch")
+    check(set(PRODUCTION) == expected_production, "exact M1+M2 production Python inventory mismatch")
     check(STORAGE <= set(PRODUCTION), "narrow storage modules are absent")
     for path in PRODUCTION:
         text = path.read_text(encoding="utf-8")
@@ -192,7 +197,15 @@ def main() -> int:
         if path not in STORAGE:
             for node in ast.walk(tree):
                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-                    check(node.func.attr not in {"execute", "executemany", "executescript"},
+                    executor_call = (node.func.attr in {"execute", "execute_internal"}
+                                     and isinstance(node.func.value, ast.Attribute)
+                                     and node.func.value.attr == "executor"
+                                     and isinstance(node.func.value.value, ast.Name)
+                                     and node.func.value.value.id == "self")
+                    service_call = (node.func.attr == "execute"
+                                    and isinstance(node.func.value, ast.Name)
+                                    and node.func.value.id == "service")
+                    check(executor_call or service_call or node.func.attr not in {"execute", "executemany", "executescript"},
                           f"{path.name}:{node.lineno} SQL outside storage boundary")
         else:
             check_repository_sql(path, tree)
@@ -212,7 +225,7 @@ def main() -> int:
     for table in ("dispatch_intents", "dispatch_attempts", "quota_reservations", "quota_events",
                   "evidence_refs", "gate_results", "gate_result_evidence", "debt_proof_records"):
         check(f"CREATE TABLE v28.{table}" in schema, f"required storage table missing: {table}")
-    print(f"[passed] V28 M1 exact inventory and production boundary; "
+    print(f"[passed] V28 M1+M2 exact inventory and production boundary; "
           f"files={len(M1_V28_PATHS)} production={len(PRODUCTION)} cases={CASES}")
     return 0
 

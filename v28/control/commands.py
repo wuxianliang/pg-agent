@@ -15,7 +15,7 @@ from v28.contracts import (
     ApplicationRole, CardState, ClaimState, Disposition, EpicState, ErrorCode,
     GateDefinitionCreateRequest, INTERNAL_PRINCIPAL, MAX_BLOB_BYTES,
     MINIMUM_ROLES, PUBLIC_REQUEST_TYPES, READ_VERBS, WireEnvelope,
-    ArtifactVerifyRequest, EvaluateDispatchRequest,
+    ArtifactVerifyRequest, EvaluateDispatchRequest, INTERNAL_REQUEST_TYPES,
     canonical_json_bytes, canonical_write_bytes, canonical_write_digest, decode_bytes,
     decode_public_request, sha256_bytes, thaw_json, validate_result,
 )
@@ -39,6 +39,18 @@ _RETRYABLE = {
 class ExecutionResult:
     envelope: WireEnvelope
     committed: bool
+    capability: object | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class InvocationCapability:
+    """Same-process authority created only by an acknowledged first commit."""
+    dispatch_id: str
+    attempt_id: str
+    kind: str
+    owner_fence: int
+    incarnation_id: str
+    actor_principal: str = ""
 
 
 class CommandExecutor:
@@ -53,6 +65,10 @@ class CommandExecutor:
         self._repository_factory = repository_factory
         self._before_commit = before_commit
         self._after_commit = after_commit
+        self.dispatch_reader = None
+        self.dispatch_writer = None
+        self.internal_authority = None
+        self.internal_handler = None
 
     def execute(self, verb: str, value: Mapping, context: AuthenticatedContext) -> ExecutionResult:
         if verb not in PUBLIC_REQUEST_TYPES:
@@ -75,7 +91,78 @@ class CommandExecutor:
 
     def execute_internal(self, verb: str, value: Mapping, capability: object) -> ExecutionResult:
         # No JSON field, role, or receipt UUID can manufacture this capability.
-        raise AuthorizationError("permission_denied")
+        invocation = None
+        if capability is not self.internal_authority or self.internal_authority is None:
+            if not isinstance(capability, InvocationCapability):
+                raise AuthorizationError("permission_denied")
+            invocation = capability
+        if verb not in INTERNAL_REQUEST_TYPES:
+            return ExecutionResult(self._envelope(verb, None, False, "invalid", "invalid_args"), False)
+        try:
+            request = INTERNAL_REQUEST_TYPES[verb].from_mapping(value)
+        except (ValueError, TypeError):
+            return ExecutionResult(self._envelope(verb, self._key(value), False, "invalid", "invalid_args"), False)
+        if invocation is not None and (
+                invocation.dispatch_id != request.dispatch_id
+                or invocation.attempt_id != getattr(request, "attempt_id", None)
+                or invocation.owner_fence != getattr(request, "expected_dispatch_owner_fence", None)):
+            raise AuthorizationError("permission_denied")
+        return self._write_internal(verb, request, invocation)
+
+    def _write_internal(self, verb, request, invocation=None):
+        canonical = canonical_json_bytes({"v": 1, "verb": verb, "request": {
+            key: value for key, value in request.to_mapping().items() if key != "request_key"}})
+        digest = hashlib.sha256(canonical).digest()
+        key = request.request_key
+        connection = self._connection_factory()
+        try:
+            repository = self._repository_factory(connection)
+            with repository.transaction():
+                repository.lock_receipt(INTERNAL_PRINCIPAL, key)
+                saved = repository.command_receipt(INTERNAL_PRINCIPAL, key)
+                if saved is not None:
+                    if bytes(saved["canonical_bytes"]) != canonical:
+                        return ExecutionResult(self._envelope(verb, key, False, "conflict",
+                                                               "request_key_conflict"), True)
+                    return ExecutionResult(self._replay(verb, key, saved), True)
+                repository.savepoint()
+                try:
+                    if self.internal_handler is None:
+                        raise DomainViolation("milestone_unavailable")
+                    result, events = self.internal_handler(verb, request, repository, invocation)
+                except (DomainViolation, OwnershipViolation) as exc:
+                    repository.rollback_to_savepoint()
+                    response = self._response(False, None, exc.code, exc.disposition, exc.retryable)
+                    repository.insert_command_receipt(INTERNAL_PRINCIPAL, key, verb, canonical,
+                                                       digest, exc.disposition, response)
+                    return ExecutionResult(WireEnvelope(1, verb, key, False, exc.disposition, None,
+                                                         self._error(exc.code, exc.retryable)), True)
+                validate_result(verb, result)
+                for aggregate_type, aggregate_id, event_kind, extra in events:
+                    repository.lock_event_aggregate(aggregate_type, aggregate_id)
+                    payload = {"actor_principal": INTERNAL_PRINCIPAL, "verb": verb,
+                               "request_digest": digest.hex(), **extra}
+                    if invocation is not None:
+                        payload["originating_actor"] = invocation.actor_principal
+                    repository.append_event(aggregate_type, aggregate_id,
+                                            repository.next_event_seq(aggregate_type, aggregate_id),
+                                            event_kind, payload,
+                                            hashlib.sha256(canonical_json_bytes(payload)).digest())
+                response = self._response(True, result, None, "committed")
+                if not repository.insert_command_receipt(INTERNAL_PRINCIPAL, key, verb, canonical,
+                                                         digest, "committed", response):
+                    raise RuntimeError("internal receipt conflict")
+                if self._before_commit is not None:
+                    self._before_commit()
+            return ExecutionResult(WireEnvelope(1, verb, key, True, "committed", result, None), True)
+        except (DomainViolation, OwnershipViolation) as exc:
+            connection.rollback()
+            return ExecutionResult(self._envelope(verb, key, False, exc.disposition, exc.code), False)
+        except Exception:
+            connection.rollback()
+            return ExecutionResult(self._envelope(verb, key, False, "unknown", "unknown"), False)
+        finally:
+            connection.close()
 
     @staticmethod
     def _key(value: Mapping) -> str | None:
@@ -95,6 +182,18 @@ class CommandExecutor:
 
     def _read(self, verb, request, context):
         from v28.control.eligibility import evaluate_from_repository
+        if verb in {"dispatch_observe", "dispatch_scan"}:
+            if self.dispatch_reader is None:
+                return ExecutionResult(self._envelope(verb, None, False, "rejected", "milestone_unavailable"), False)
+            try:
+                result = self.dispatch_reader(verb, request, context)
+                validate_result(verb, result)
+                return ExecutionResult(WireEnvelope(1, verb, None, True, "committed", result, None), True)
+            except AuthorizationError as exc:
+                return ExecutionResult(self._envelope(verb, None, False, "rejected", exc.code), False)
+            except Exception as exc:
+                return ExecutionResult(self._envelope(verb, None, False, "rejected",
+                                                       getattr(exc, "code", "unknown")), False)
         connection = self._connection_factory()
         try:
             repository = self._repository_factory(connection)
@@ -188,6 +287,15 @@ class CommandExecutor:
                                             event_kind, payload,
                                             hashlib.sha256(canonical_json_bytes(payload)).digest())
                 response = self._response(True, result, None, "committed")
+                capability = None
+                if verb in {"dispatch_start", "dispatch_drive"} or (
+                        verb == "dispatch_cancel" and result.get("v27_authorized")):
+                    attempt = repository.attempt(result["attempt_id"])
+                    if attempt is None or str(attempt["dispatch_id"]) != result["dispatch_id"]:
+                        raise RuntimeError("missing invocation attempt")
+                    capability = InvocationCapability(result["dispatch_id"], result["attempt_id"],
+                                                      attempt["kind"], int(attempt["owner_fence"]),
+                                                      str(attempt["incarnation_id"]), principal)
                 inserted = repository.insert_command_receipt(principal, key, verb, canonical,
                                                              digest, "committed", response)
                 if not inserted:
@@ -205,7 +313,8 @@ class CommandExecutor:
                     self._before_commit()
             if self._after_commit is not None:
                 self._after_commit()
-            return ExecutionResult(WireEnvelope(1, verb, key, True, "committed", result, None), True)
+            return ExecutionResult(WireEnvelope(1, verb, key, True, "committed", result, None), True,
+                                   capability)
         except AuthorizationError as exc:
             connection.rollback()
             return ExecutionResult(self._envelope(verb, key, False, "rejected", exc.code), False)
@@ -661,6 +770,52 @@ def _gate_definition_create(ex, r, q, identity, actor, agent):
                     version=q.version, predicate_digest=predicate_digest)])
 
 
+def _dispatch_observe_write(ex, r, q, identity, actor, agent):
+    from v28.control.dispatch import _locked_dispatch, _fence, _record_observation
+    row, card, epic, claim = _locked_dispatch(r, q.dispatch_id, identity)
+    _fence(row, q.expected_dispatch_owner_fence)
+    pending = ex.dispatch_service.take_observation(q)
+    attempts = r.attempts(q.dispatch_id)
+    if row["state"] == "created" and not attempts:
+        raise DomainViolation("invalid_state")
+    unresolved = r.unresolved_attempt(q.dispatch_id)
+    if unresolved is not None:
+        if (not pending.reconcile_attempt or pending.operator_evidence_id is None
+                or not r.operator_evidence_exists(pending.operator_evidence_id, str(row["card_id"]))
+                or not ex.dispatch_service.adapter.prior_owner_stopped(
+                    ex.dispatch_service.adapter.load_start(row, r.stored_start(q.dispatch_id)))):
+            raise DomainViolation("evidence_stale", "stale", True)
+    result, events = _record_observation(
+        r, row, pending.observed, source=q.verb.removeprefix("dispatch_"),
+        attempt_id=None if unresolved is None else str(unresolved["attempt_id"]),
+        evidence_id=pending.operator_evidence_id,
+        allow_establish=pending.allow_establish,
+        allow_incarnation_change=True,
+        reconcile_attempt=pending.reconcile_attempt)
+    if not events:
+        events = [_event(q.verb, "dispatch", q.dispatch_id, unchanged_observation=True)]
+    return result, events
+
+
+def _quota_set_policy(ex, r, q, identity, actor, agent):
+    from v28.control.quota import set_policy
+    epic = _epic(r, q.epic_id, identity)
+    result = set_policy(r, epic, q.expected_epic_revision, q.expected_quota_version,
+                        q.limit_units)
+    return result, [_event(q.verb, "epic", q.epic_id, **result)]
+
+
+def _quota_override(ex, r, q, identity, actor, agent):
+    from v28.control.quota import set_policy
+    epic = _epic(r, q.epic_id, identity)
+    decision = r.decision(q.decision_id)
+    if decision is None:
+        raise DomainViolation("not_found_or_denied")
+    result = set_policy(r, epic, q.expected_epic_revision, q.expected_quota_version,
+                        q.limit_units, decision=decision)
+    return result, [_event(q.verb, "epic", q.epic_id, decision_id=q.decision_id, **result)]
+
+
 _HANDLERS = {
     "epic_open": _epic_open,
     "epic_pause": _epic_change, "epic_resume": _epic_change, "epic_close": _epic_change,
@@ -677,6 +832,22 @@ _HANDLERS = {
     "card_drop": _drop_move, "card_move": _drop_move,
     "gate_definition_create": _gate_definition_create,
 }
+# M2 handlers are imported only when the command registry is populated.  They
+# depend solely on the repository port and the injected public V27 adapter.
+from v28.control import dispatch as _dispatch_control  # noqa: E402
+from v28.control import quota as _quota_control  # noqa: E402
+
+_HANDLERS.update({
+    "quota_set_policy": _quota_set_policy,
+    "quota_override": _quota_override,
+    "dispatch_create": _dispatch_control.create,
+    "dispatch_submit": _dispatch_control.submit,
+    "dispatch_start": _dispatch_control.permit_start,
+    "dispatch_drive": _dispatch_control.permit_drive,
+    "dispatch_cancel": _dispatch_control.cancel,
+    "dispatch_reconcile": _dispatch_observe_write,
+    "dispatch_resume": _dispatch_observe_write,
+})
 
 
 def compose_command_executor(connection_factory, registry, **options):

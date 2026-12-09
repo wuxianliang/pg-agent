@@ -331,6 +331,10 @@ def dispatch_transition(current: IntentState | str, target: IntentState | str, *
         if current is IntentState.CREATED:
             if not known_not_sent:
                 return _decision(ErrorCode.DISPATCH_UNKNOWN, retryable=True)
+        elif current is IntentState.SUBMITTING and known_not_sent:
+            # Definitive post-permit start no-send is the sole submitting exit
+            # that does not require an execution/debt-clearance observation.
+            pass
         elif not debt_clear:
             return _decision(ErrorCode.DISPATCH_UNKNOWN, retryable=True)
     if target is IntentState.UNKNOWN and unknown_kind is None:

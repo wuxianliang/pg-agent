@@ -227,6 +227,98 @@ class ScratchPG:
             raise RuntimeError("V28 scratch cleanup failed") from errors[0]
 
 
+@dataclass
+class N1Harness:
+    """Plan §6 V27 N1 fixture carrier; production code never imports this."""
+    fixture: object
+    root: Path
+    label: str
+    script: list
+    gateway: object | None = None
+    max_steps: int = 16
+    existing_scope: str | None = None
+    journal_path: Path | None = None
+    principal: str | None = None
+    endpoint: str = "fixture-endpoint"
+    catalog: dict = field(default_factory=lambda: {"tools": []})
+
+    def __post_init__(self):
+        import hashlib
+        import uuid
+        from v24.host.db import HostDB
+        from v24.host.journal import HostJournal
+        from v24.host.worker import HostWorker
+        from v24.kernel.bindings import HostSessionBindingPort
+        from v24.kernel.commands import HostCommandAdapter
+        from v24.kernel.driver import KernelDriverAdapter
+        from v24.kernel.queries import HostQueryAdapter
+        from v27.adapters.v24_commands import StaticScopeResolver, V24SessionCommandAdapter, fixed_resolution
+        from v27.adapters.v24_driver import V24DriverPortAdapter
+        from v27.adapters.v24_queries import V24SessionQueryAdapter
+        from v27.providers.fake import FakeExecutorGateway, FakeModelAdapter
+        from v27.runtime.worker import RuntimeWorker, SessionControlAPI
+
+        class KernelRuntime:
+            def __init__(self, db, journal, worker):
+                self.db, self.journal, self.worker = db, journal, worker
+            def close(self):
+                errors = []
+                for obj in (self.journal, self.db):
+                    try:
+                        obj.close()
+                    except Exception as exc:
+                        errors.append(exc)
+                if errors:
+                    raise RuntimeError(str(errors[0]))
+
+        self.host = HostDB(self.fixture.role_dsn("admin"), self.fixture.role_dsn("service"))
+        try:
+            if self.existing_scope is None:
+                scope = self.host.scope_control("create_root", None, {}, None, "v28-" + self.label)
+                assert scope.get("disposition") == "committed", scope
+                self.scope_id = scope["emitted"][0]
+            else:
+                self.scope_id = str(self.existing_scope)
+            self.principal = self.principal or str(uuid.UUID(hashlib.md5(
+                self.fixture.roles["admin"].encode("utf-8")).hexdigest()))
+            if self.journal_path is None:
+                directory = self.root / self.label
+                directory.mkdir(mode=0o700)
+                self.journal_path = directory / "host.jsonl"
+            self.journal_path = Path(self.journal_path)
+            self.journal = HostJournal.open(self.journal_path)
+            self.model = FakeModelAdapter(self.script)
+            self.worker24 = HostWorker(self.host, self.journal, adapter=self.model,
+                                       default_lease_ms=1000)
+            self.kernel_runtime = KernelRuntime(self.host, self.journal, self.worker24)
+            self.driver = V24DriverPortAdapter(KernelDriverAdapter(self.kernel_runtime))
+            self.gateway = self.gateway or FakeExecutorGateway()
+            resolver = StaticScopeResolver({self.endpoint: fixed_resolution(
+                self.scope_id, None, self.catalog)})
+            commands = V24SessionCommandAdapter(HostCommandAdapter(self.host), resolver)
+            queries = HostQueryAdapter(self.host)
+            self.runtime = RuntimeWorker(self.driver, self.gateway, max_steps=self.max_steps,
+                                         reconcile_limit=2)
+            self.api = SessionControlAPI(commands, V24SessionQueryAdapter(
+                HostSessionBindingPort(queries), queries), self.runtime,
+                endpoint=self.endpoint)
+        except BaseException:
+            self.host.close()
+            raise
+
+    def close(self):
+        self.runtime.close()
+
+
+@contextlib.contextmanager
+def n1_harness(scratch, label, script, **options):
+    harness = N1Harness(scratch.fixture, scratch.root, label, script, **options)
+    try:
+        yield harness
+    finally:
+        harness.close()
+
+
 @contextlib.contextmanager
 def scratch_pg(*, expected_major: int | None = None, install: bool = True):
     """One isolated V24+V28 database and one V28 service login (M1 only)."""

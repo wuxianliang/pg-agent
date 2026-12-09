@@ -98,6 +98,10 @@ class Repository:
         with self._connection.cursor() as cur:
             cur.execute("RELEASE SAVEPOINT v28_domain")
 
+    def defer_constraints(self) -> None:
+        with self._connection.cursor() as cur:
+            cur.execute("SET CONSTRAINTS ALL DEFERRED")
+
     def insert_artifact(self, artifact_hash: bytes, media_type: str, content: bytes) -> bool:
         with self._connection.cursor() as cur:
             cur.execute("""INSERT INTO v28.artifact_blobs
@@ -327,7 +331,7 @@ class Repository:
             return _many(cur)
 
     def conflicting_path_claim(self, repo_id: str, normalized_path: str,
-                               path_kind: str) -> dict[str, Any] | None:
+                               path_kind: str, exclude_claim_id: str | None = None) -> dict[str, Any] | None:
         # The caller holds the repo authority lock.  A PathClaim is ownership,
         # not a lease filter: expiry fences the owner but never releases paths.
         # strpos(..., owned || '/') = 1 is an exact segment-boundary prefix test;
@@ -336,12 +340,12 @@ class Repository:
             cur.execute("""SELECT p.* FROM v28.path_claims p
                 JOIN v28.card_owned_paths o ON o.card_id=p.card_id
                   AND o.repo_id=p.repo_id AND o.normalized_path=p.normalized_path
-                WHERE p.repo_id=%s AND (
+                WHERE p.repo_id=%s AND (%s::uuid IS NULL OR p.claim_id<>%s) AND (
                   p.normalized_path=%s OR
                   (o.path_kind='prefix' AND strpos(%s, o.normalized_path || '/')=1) OR
                   (%s='prefix' AND strpos(o.normalized_path, %s || '/')=1))
-                LIMIT 1""", (repo_id, normalized_path, normalized_path,
-                              path_kind, normalized_path))
+                LIMIT 1""", (repo_id, exclude_claim_id, exclude_claim_id, normalized_path,
+                              normalized_path, path_kind, normalized_path))
             return _one(cur)
 
     def append_event(self, aggregate_type: str, aggregate_id: str, seq: int,
@@ -487,6 +491,12 @@ class Repository:
                 JOIN v28.cards c ON c.epic_id=e.epic_id WHERE c.card_id=%s""", (card_id,))
             return _one(cur)
 
+    def operator_evidence_exists(self, evidence_id: str, card_id: str) -> bool:
+        with self._connection.cursor() as cur:
+            cur.execute("""SELECT EXISTS(SELECT 1 FROM v28.evidence_refs
+                WHERE evidence_id=%s AND card_id=%s)""", (evidence_id, card_id))
+            return bool(cur.fetchone()[0])
+
     def evidence_exists(self, evidence_ids: list[str]) -> bool:
         if not evidence_ids:
             return False
@@ -552,6 +562,191 @@ class Repository:
                 OR EXISTS(SELECT 1 FROM v28.decisions WHERE artifact_hash=%s)""",
                 (artifact_hash, artifact_hash))
             return bool(cur.fetchone()[0])
+
+    def quota_policy(self, epic_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.quota_policies WHERE epic_id=%s FOR UPDATE", (epic_id,))
+            return _one(cur)
+
+    def insert_quota_policy(self, epic_id: str, limit_units: int) -> None:
+        with self._connection.cursor() as cur:
+            cur.execute("INSERT INTO v28.quota_policies(epic_id,limit_units) VALUES (%s,%s)",
+                        (epic_id, limit_units))
+
+    def update_quota_policy(self, epic_id: str, expected_version: int,
+                            limit_units: int) -> bool:
+        with self._connection.cursor() as cur:
+            cur.execute("""UPDATE v28.quota_policies SET limit_units=%s,
+                version=version+1, updated_at=now() WHERE epic_id=%s AND version=%s
+                RETURNING epic_id""", (limit_units, epic_id, expected_version))
+            return cur.fetchone() is not None
+
+    def insert_reservation(self, reservation_id: str, epic_id: str, card_id: str,
+                           dispatch_id: str) -> None:
+        with self._connection.cursor() as cur:
+            cur.execute("""INSERT INTO v28.quota_reservations
+                (reservation_id,epic_id,card_id,dispatch_id,state) VALUES (%s,%s,%s,%s,'held')""",
+                        (reservation_id, epic_id, card_id, dispatch_id))
+
+    def reservation(self, reservation_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.quota_reservations WHERE reservation_id=%s FOR UPDATE",
+                        (reservation_id,))
+            return _one(cur)
+
+    def reservation_snapshot(self, reservation_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.quota_reservations WHERE reservation_id=%s",
+                        (reservation_id,))
+            return _one(cur)
+
+    def insert_quota_event(self, event_id: str, epic_id: str, reservation_id: str,
+                           kind: str, effect_id: str) -> None:
+        with self._connection.cursor() as cur:
+            cur.execute("""INSERT INTO v28.quota_events
+                (quota_event_id,epic_id,reservation_id,kind,amount,effect_id)
+                VALUES (%s,%s,%s,%s,1,%s)""", (event_id, epic_id, reservation_id, kind, effect_id))
+
+    def release_reservation(self, reservation_id: str) -> bool:
+        with self._connection.cursor() as cur:
+            cur.execute("""UPDATE v28.quota_reservations SET state='released',settled_at=now()
+                WHERE reservation_id=%s AND state='held' RETURNING reservation_id""", (reservation_id,))
+            return cur.fetchone() is not None
+
+    def insert_dispatch(self, dispatch_id: str, card_id: str, card_revision: int,
+                        claim_id: str, claim_epoch: int, request_key: str,
+                        cancel_request_key: str, client_session_key: str, session_id: str,
+                        request_blob_hash: bytes, input_hash: bytes, reservation_id: str,
+                        owner_principal: str) -> None:
+        with self._connection.cursor() as cur:
+            cur.execute("""INSERT INTO v28.dispatch_intents
+                (dispatch_id,card_id,card_revision,claim_id,claim_epoch,kind,request_key,
+                 cancel_request_key,client_session_key,session_id,request_blob_hash,input_hash,
+                 reservation_id,owner_principal,state) VALUES (%s,%s,%s,%s,%s,'implementation',
+                 %s,%s,%s,%s,%s,%s,%s,%s,'created')""",
+                (dispatch_id, card_id, card_revision, claim_id, claim_epoch, request_key,
+                 cancel_request_key, client_session_key, session_id, request_blob_hash,
+                 input_hash, reservation_id, owner_principal))
+
+    def dispatch(self, dispatch_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.dispatch_intents WHERE dispatch_id=%s FOR UPDATE",
+                        (dispatch_id,))
+            return _one(cur)
+
+    def dispatch_snapshot(self, dispatch_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.dispatch_intents WHERE dispatch_id=%s", (dispatch_id,))
+            return _one(cur)
+
+    def stored_start(self, dispatch_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("""SELECT a.content FROM v28.artifact_blobs a
+                JOIN v28.dispatch_intents d ON d.request_blob_hash=a.artifact_hash
+                WHERE d.dispatch_id=%s""", (dispatch_id,))
+            return _one(cur)
+
+    def update_dispatch_fields(self, dispatch_id: str, expected_fence: int,
+                               fields: dict[str, Any]) -> bool:
+        allowed = {"state", "unknown_kind", "run_id", "binding_generation",
+                   "driving_generation", "snapshot_status", "last_cursor", "fence"}
+        if not fields or not set(fields) <= allowed:
+            raise ValueError("closed dispatch update fields")
+        columns = frozenset(fields)
+        import json as _json
+        params = []
+        for column in ("state", "unknown_kind", "run_id", "binding_generation",
+                       "driving_generation", "snapshot_status", "last_cursor", "fence"):
+            if column in fields:
+                value = fields[column]
+                params.append(_json.dumps(value) if column == "last_cursor" and value is not None else value)
+        params.extend((dispatch_id, expected_fence))
+        params = tuple(params)
+        with self._connection.cursor() as cur:
+            if columns == frozenset({"fence"}):
+                cur.execute("UPDATE v28.dispatch_intents SET owner_fence=%s,updated_at=now() WHERE dispatch_id=%s AND owner_fence=%s RETURNING dispatch_id", params)
+            elif columns == frozenset({"state", "unknown_kind", "fence"}):
+                cur.execute("UPDATE v28.dispatch_intents SET state=%s,unknown_kind=%s,owner_fence=%s,updated_at=now() WHERE dispatch_id=%s AND owner_fence=%s RETURNING dispatch_id", params)
+            elif columns == frozenset({"state", "unknown_kind", "run_id", "binding_generation", "driving_generation", "snapshot_status", "last_cursor"}):
+                cur.execute("UPDATE v28.dispatch_intents SET state=%s,unknown_kind=%s,run_id=%s,binding_generation=%s,driving_generation=%s,snapshot_status=%s,last_cursor=%s::jsonb,updated_at=now() WHERE dispatch_id=%s AND owner_fence=%s RETURNING dispatch_id", params)
+            elif columns == frozenset({"state", "run_id", "binding_generation", "driving_generation", "snapshot_status", "last_cursor"}):
+                cur.execute("UPDATE v28.dispatch_intents SET state=%s,run_id=%s,binding_generation=%s,driving_generation=%s,snapshot_status=%s,last_cursor=%s::jsonb,updated_at=now() WHERE dispatch_id=%s AND owner_fence=%s RETURNING dispatch_id", params)
+            else:
+                raise ValueError("unsupported dispatch update shape")
+            return cur.fetchone() is not None
+
+    def insert_attempt(self, attempt_id: str, dispatch_id: str, kind: str, fence: int,
+                       incarnation_id: str, session_id: str, run_id: str | None = None,
+                       binding_generation: int | None = None, driving_generation: int | None = None,
+                       v27_request_key: str | None = None) -> None:
+        with self._connection.cursor() as cur:
+            cur.execute("""INSERT INTO v28.dispatch_attempts
+                (attempt_id,dispatch_id,kind,owner_fence,incarnation_id,state,session_id,
+                 run_id,binding_generation,driving_generation,v27_request_key)
+                VALUES (%s,%s,%s,%s,%s,'permitted',%s,%s,%s,%s,%s)""",
+                (attempt_id, dispatch_id, kind, fence, incarnation_id, session_id,
+                 run_id, binding_generation, driving_generation, v27_request_key))
+
+    def attempt(self, attempt_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.dispatch_attempts WHERE attempt_id=%s FOR UPDATE",
+                        (attempt_id,))
+            return _one(cur)
+
+    def attempts(self, dispatch_id: str) -> list[dict[str, Any]]:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.dispatch_attempts WHERE dispatch_id=%s ORDER BY created_at,attempt_id",
+                        (dispatch_id,))
+            return _many(cur)
+
+    def unresolved_attempt(self, dispatch_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("""SELECT * FROM v28.dispatch_attempts WHERE dispatch_id=%s
+                AND state IN ('permitted','unknown') FOR UPDATE""", (dispatch_id,))
+            return _one(cur)
+
+    def resolve_attempt(self, attempt_id: str, expected_fence: int, state: str,
+                        result_code: str, result_digest: bytes) -> bool:
+        with self._connection.cursor() as cur:
+            cur.execute("""UPDATE v28.dispatch_attempts SET state=%s,result_code=%s,
+                result_digest=%s,resolved_at=CASE WHEN %s IN ('recorded','reconciled')
+                THEN now() ELSE NULL END WHERE attempt_id=%s AND owner_fence=%s
+                RETURNING attempt_id""", (state, result_code, result_digest, state,
+                                          attempt_id, expected_fence))
+            return cur.fetchone() is not None
+
+    def insert_execution_receipt(self, receipt_id: str, dispatch_id: str, request_key: str,
+                                 session_id: str, run_id: str | None, binding_generation: int | None,
+                                 original_identity_digest: bytes | None, outcome_digest: bytes,
+                                 disposition: str) -> None:
+        with self._connection.cursor() as cur:
+            cur.execute("""INSERT INTO v28.execution_receipts
+                (receipt_id,dispatch_id,request_key,session_id,run_id,binding_generation,
+                 original_identity_digest,outcome_digest,disposition)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (dispatch_id) DO NOTHING""",
+                (receipt_id, dispatch_id, request_key, session_id, run_id,
+                 binding_generation, original_identity_digest, outcome_digest, disposition))
+
+    def execution_receipt(self, dispatch_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.execution_receipts WHERE dispatch_id=%s", (dispatch_id,))
+            return _one(cur)
+
+    def scan_dispatches(self, after_updated_at: Any = None, after_dispatch_id: str | None = None,
+                        limit: int = 128, epic_ids: list[str] | None = None) -> list[dict[str, Any]]:
+        if type(limit) is not int or not 1 <= limit <= 128:
+            raise ValueError("scan limit")
+        with self._connection.cursor() as cur:
+            cur.execute("""SELECT d.*, q.state AS reservation_state, c.epic_id
+                FROM v28.dispatch_intents d
+                JOIN v28.quota_reservations q ON q.dispatch_id=d.dispatch_id
+                JOIN v28.cards c ON c.card_id=d.card_id
+                WHERE d.state NOT IN ('closed','cancelled')
+                  AND (%s::uuid[] IS NULL OR c.epic_id=ANY(%s::uuid[]))
+                  AND (%s::timestamptz IS NULL OR (d.updated_at,d.dispatch_id) > (%s,d.dispatch_id))
+                ORDER BY d.updated_at,d.dispatch_id LIMIT %s""",
+                        (epic_ids, epic_ids, after_updated_at, after_updated_at, limit))
+            return _many(cur)
 
     def quota_used_units(self, epic_id: str) -> int:
         with self._connection.cursor() as cur:

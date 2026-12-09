@@ -1,6 +1,7 @@
 # V28 Deviation Ledger
 
-Status: **M1 complete (2026-12-09); validation passed; ready for milestone commit.**
+Status: **M1/M2 implementation complete; M2 review corrections applied (2026-12-09),
+pending re-review; no commit/push performed.**
 
 ## Blocker-derived correction
 
@@ -92,6 +93,69 @@ milestone scope:
 These corrections are implemented and covered by `test_storage.py`; none grants
 M2/M3 production authority.
 
+## M2 scope and deliberate remaining debt
+
+### D-008 — M2 implements dispatch/quota/N1, not M3 settlement or proof
+
+M2 adds `v28/control/dispatch.py`, `recovery.py`, `quota.py`,
+`v28/adapters/v27.py`, and the vertical gate, with additive M1 repository,
+command/internal-receipt, state-machine, composition, inventory, and N1 harness
+changes. It implements the durable phases, permits, trusted results, pure
+observation, explicit reattach/reconcile, fixed cancel fencing, Epic-serialized
+reservation, and the two atomic definitive no-send release paths.
+
+The following remain intentionally unavailable and are not waived:
+
+- `dispatch_settle` returns `milestone_unavailable`; full spent/released usage
+  settlement and no-send close belong to M3;
+- production execution-domain quiescence proof is unavailable, so release,
+  acceptance, reclaim finish, and retained-claim drop/move keep paths held with
+  `quiescence_required`;
+- terminal poll, stale cancel, elapsed lease/time, and `recover_session` output do
+  not establish cleanup or release quota;
+- public Evidence/Gate evaluation and export remain M3.
+
+### D-009 — same-process owner and scratch-only execution fixture
+
+V28 production injects an already-constructed public `SessionControlAPI`; it does
+not construct HostDB, HostJournal, HostWorker, a provider, or a second runtime.
+The scratch harness alone builds the plan §6 V27 N1 chain and reopens the original
+journal for cold recovery. A transient owner admission lock spans preflight,
+permit, invocation, fresh read, and internal result recording; no V28 transaction
+or PostgreSQL lock spans V27 I/O. Cold compositions share an injected runtime-owner
+registry, and `composition.close()` closes the public V27 worker before recording
+the owner as stopped. Reattach fails closed while any prior same-scope owner is
+active. A fresh process with no transient owner record additionally requires a
+trusted host stop attestation. Unresolved reconciliation additionally requires an
+existing operator
+EvidenceRef; resume alone cannot resolve an attempt. `max_steps == 16` is checked
+at composition and before drive admission, and is never passed to
+`recover_session`.
+
+### D-010 — lockfile restoration after validation
+
+The validation runner rewrote `uv.lock` as a tool side effect. It was restored to
+the exact HEAD bytes after detection; no lockfile change is included. Subsequent
+validation used `uv run --frozen` where applicable. No dependency installation was
+performed.
+
+### D-011 — M2 review corrections
+
+The M2 review required fail-closed corrections within the same milestone:
+
+- observation recording rejects cursor revision/event/registration/epoch/
+  incarnation/driving-generation regressions and preserves terminal receipt facts;
+- remote cancel rejects terminal or `blocked_unknown` snapshots and existing
+  terminal receipts before permit or V27 invocation;
+- `created` with zero attempts cannot reconcile or establish a run;
+- unresolved reconciliation requires an existing operator EvidenceRef and proof
+  that the prior runtime owner is closed/stopped; resume alone is insufficient;
+- added submit post-commit crash, redirected reset, wrong identity/generation,
+  corrected start preflight, terminal cancel, observation regression, created
+  reconcile, and active-owner reattach negative vectors.
+
+These are M2 safety corrections, not M3 proof or settlement authority.
+
 ## Scope and environment notes
 
 - Modified implementation in this final correction: `v28/control/eligibility.py`,
@@ -119,11 +183,14 @@ M2/M3 production authority.
 | `uv run python v28/tests/test_contracts.py` | 0 |
 | `uv run python v28/tests/test_state_machine.py` | 0 |
 | `uv run python v28/tests/test_storage.py` | 0 |
+| `uv run python v28/tests/test_vertical_slice.py` | 0 |
+| `uv run python v27/tests/test_vertical_slice.py` | 0 |
 | `python3 -m unittest discover -s tests` | 0 |
 
-Final evidence: inventory 4670 cases; contracts 582; state machine 483; storage
-175 migration/drift/ACL/rollback cases plus 263 M1 command/storage cases; root
-unittest 8 tests with 1 skipped. All exited 0.
+Final M2 evidence: inventory 6582 cases; contracts 582; state machine 483; storage
+175 migration/drift/ACL/rollback cases plus 263 M1 command/storage cases; vertical
+485 M2 cases; pinned V27 N1 baseline 109 cases; root unittest 8 tests with 1
+skipped. All exited 0.
 
-No unresolved blocker remains for M1. M2/M3 proof and positive lifecycle work
-remains explicitly deferred.
+No unresolved blocker remains for M2. M3 proof, full settlement, and positive
+lifecycle work remains explicitly deferred.
