@@ -1,6 +1,6 @@
 # V27 Deviation Ledger — 2026-12-08
 
-Scope: **N0+N1+N2+N3**. This ledger records the plan-level corrections required by `docs/plans/v27-session-control-runtime-2026-12-08.md` section 0.3, plus implementation deviations/boundaries found while executing N0 through N3.
+Scope: **N0+N1+N2+N3+N4**. This ledger records the plan-level corrections required by `docs/plans/v27-session-control-runtime-2026-12-08.md` section 0.3, plus implementation deviations/boundaries found while executing N0 through N4.
 
 ## Acceptance result
 
@@ -126,6 +126,76 @@ Impacted V24 regression gates run with the same env sanitation also exited 0:
 [passed] v24 session backend adapter
 [passed] M5 real entry offline contracts; WI2=workflows/probes/receipts; sockets=0; capacity=measured:128
 ```
+
+
+## N4 implementation deviations and boundaries
+
+| Item | Disposition |
+|---|---|
+| Compaction is scheduling-only | The plan requires bounded post-terminal scheduling and excludes automatic provider-backed compaction. N4 therefore implements a coordination contract that emits deadline/attempt-bounded intents only. It does not compact context, create a V24 effect, mutate projection/events, or choose/call a provider. Execution requires a separate design. |
+| Compaction evidence minimality | Active-tool evidence is accepted only through AttemptLifecycleTracker snapshots, minimal DriverPort.observe effect projections, and the existing tri-state debt assessment. Unknown debt or unknown observation pending state blocks scheduling. No V24 grant/tool/readiness query port is assumed. |
+| Decision generation authority | Readiness generation is a process/composition-local monotonic counter. It is not durable V24 authority, persistent grant state, or cross-incarnation readiness. Callers cannot set/restore generations. A configuration advance creates a new decision scope even when the payload digest is unchanged. |
+| Wrong-generation decision results | A result whose generation differs from the request generation is rejected as stale and is not stored as the canonical result, preventing old evidence from poisoning a new configuration. A result valid for its own older request may be retained only as stale evidence for that old request. |
+| Capability typing | `ProviderCapabilities.conformance_only` was added as additive typing with default `false`. It does not alter the public six-verb API/cursor contract or existing adapter behavior. |
+| V25 fixture permit | Production LedgerPort wiring is excluded, so permits are fixture-issued transient objects. They remain same-process, non-serializable, single-owner, single-use, boundary-bound, and unrecoverable from serialized data. Permit/fence/identity/boundary mismatch or reuse fails closed before fixture execution. |
+| V25 outcome translation | `responded_ok/responded_error` are interpretable outcomes (`responded` does not mean business success) only with valid original-identity receipts. `known_not_sent` requires explicit negative evidence plus a valid negative receipt; otherwise the outcome is `send_uncertain` plus debt. Cleanup pending/unknown remains residual debt. |
+| V26 contract scope | The adapter is an offline five-outcome contract/negative-fixture translator only. It does not wire production V26, write receipts, spawn process/wasm executors, import V26 production modules, or act as a cross-process DriverPort. |
+| V26 outcome translation | Valid original-identity `succeeded/attempt_failed` receipts are interpretable results. `not_sent` requires both valid receipt and trusted negative evidence. `aborted/unknown` do not prove the external action was not sent and remain uncertainty/debt; unknown is never converted into attempt failure. |
+| Public API freeze | N4 did not change six-verb request/response/cursor types. The gate pins the existing `api_cursor_golden.json` SHA-256 and closed disposition/delivery/wake sets. |
+
+No SQL/schema/migration, V24 production file, V27 N0-N3 contract file, W9 production file, V26 production file, durable projection/grant/outbox state, cross-process driver, real-provider gate, or automatic side-effect replay was added in N4.
+
+## N4 acceptance result
+
+Exact commands run from repository root:
+
+```bash
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_contracts.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_vertical_slice.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_v24_model_provider.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_ui_adapter.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_runtime_recovery.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_event_publisher.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_delegation.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_advanced_contracts.py
+```
+
+Results: all exit 0. Final output lines:
+
+```text
+[passed] v27 N0 session control contracts; cases=246
+[passed] v27 N1 same-process vertical slice; cases=109
+[passed] v27 N2 v24 model provider gateway; cases=23
+[passed] v27 N2 UI/CLI compatibility adapter; cases=37
+[passed] v27 N3 runtime liveness and recovery; cases=121
+[passed] v27 N3 event publisher; cases=44
+[passed] v27 N3 delegation authority; cases=33
+[passed] v27 N4 advanced coordination contracts; cases=156
+```
+
+## V24 M4 48-command regression
+
+Exact command run from repository root:
+
+```bash
+uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-kernel-m4-checks-v27n4-rerun-20261209T031531Z
+```
+
+Result: exit 0.
+
+```text
+[passed] M4 complete; commands=48; receipt=/private/tmp/v24-kernel-m4-checks-v27n4-rerun-20261209T031531Z/acceptance-receipt.json
+```
+
+Receipt facts: `status=complete`, `milestone_acceptance=true`, `expected_checks=48`, `executed_checks=48`, `checks_passed=true`, `source_unchanged=true`, `errors=[]`; receipt SHA-256 `6a7f2f797526157285e8b99fff96ffbe33ddb5a0f0098a2b19c7462c5f1eae28`.
 
 ## Boundary notes
 

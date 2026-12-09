@@ -26,6 +26,7 @@ class ProviderCapabilities:
     subscribe: bool = False
     status: bool = False
     reconcile: bool = False
+    conformance_only: bool = False
 
 
 @dataclass(frozen=True)

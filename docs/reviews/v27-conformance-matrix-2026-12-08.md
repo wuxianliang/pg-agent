@@ -1,6 +1,6 @@
 # V27 Conformance Matrix — 2026-12-08
 
-Scope: **N0+N1+N2+N3**. This matrix records executable contract coverage for `v27/` through milestone N3. It does not claim cross-process runtime, production integration, durable/authoritative projection or grant storage, compaction/decision/V25-V26 adapters, or V24-owned SQL/lease semantics.
+Scope: **N0+N1+N2+N3+N4**. This matrix records executable contract coverage for `v27/` through milestone N4. It does not claim cross-process runtime, production integration, durable/authoritative projection or grant storage, production V25/V26 wiring, automatic provider-backed compaction/decision, or V24-owned SQL/lease semantics.
 
 ## Acceptance run
 
@@ -216,6 +216,80 @@ Impacted V24 regression gates `v24/ui/test_ui_gate.py`, `v24/ui/test_session_api
 | Delegation principal input | The authority indexes already-authenticated principal labels supplied by composition. It does not authenticate users or persist grants; both are outside N3 scope. |
 | Oracle review | Initial Oracle invocation hit an upstream stream error; a retry succeeded. Its findings were corrected before acceptance: authorization time overrides removed, post-attempt publication deltas frozen, teardown exceptions treated as uncertain rather than complete, and malformed recognized journal records rejected. Direct review additionally corrected partial-tail fail-closed handling and caller-selected delegation identities. |
 
+
+## N4 acceptance runs
+
+Exact commands: the seven N0-N3 commands above plus
+
+```bash
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_advanced_contracts.py
+```
+
+All eight V27 commands were rerun after the N4 change and exited 0. Final output lines:
+
+```text
+[passed] v27 N0 session control contracts; cases=246
+[passed] v27 N1 same-process vertical slice; cases=109
+[passed] v27 N2 v24 model provider gateway; cases=23
+[passed] v27 N2 UI/CLI compatibility adapter; cases=37
+[passed] v27 N3 runtime liveness and recovery; cases=121
+[passed] v27 N3 event publisher; cases=44
+[passed] v27 N3 delegation authority; cases=33
+[passed] v27 N4 advanced coordination contracts; cases=156
+```
+
+## V24 M4 48-command regression
+
+Exact command run from repository root:
+
+```bash
+uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-kernel-m4-checks-v27n4-rerun-20261209T031531Z
+```
+
+Result: exit 0.
+
+```text
+[passed] M4 complete; commands=48; receipt=/private/tmp/v24-kernel-m4-checks-v27n4-rerun-20261209T031531Z/acceptance-receipt.json
+```
+
+Receipt facts: `status=complete`, `milestone_acceptance=true`, `expected_checks=48`, `executed_checks=48`, `checks_passed=true`, `source_unchanged=true`, `errors=[]`; receipt SHA-256 `6a7f2f797526157285e8b99fff96ffbe33ddb5a0f0098a2b19c7462c5f1eae28`.
+
+## N4 requirement coverage
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| active tool prevents compaction start | PASS | tracker-captured `tool_call` and DriverPort-observed `ready/claimed` tool rows both yield `deferred_active_tool`; no task is created |
+| active-tool evidence limited to tracker/DriverPort.observe/journal-debt tri-state | PASS | `CompactionEvidence.from_driver_observation` minimally projects effect identity/kind/status/run/ordinal; no grant/tool/readiness query port is required |
+| unknown debt/unknown drain never collapses false | PASS | `(None,False)`, `(False,None)`, explicit debt, `pending=true`, and `pending=None` all defer scheduling |
+| terminal + barrier + successor arbitration ordering | PASS | nonterminal, publication-pending, teardown-uncertain, and non-arbitrated cases defer in `test_advanced_contracts.py` |
+| bounded compaction scheduling/no inline provider | PASS | successful schedule has deterministic fence/window id, `attempt_budget=1`, deadline, schedule cap, duplicate suppression, and no provider/executor constructor input |
+| decision request/replay/conflict/cancel | PASS | exact same-generation request replay, different payload conflict, cancel exactly once/replay, completed cancellation conflict in `test_advanced_contracts.py` |
+| decision readiness generation is composition-local monotonic | PASS | internal counter advances 1→2; no setter/restore/caller-selected generation; wrong-generation results are not canonical for a new request |
+| old decision result not usable for new configuration | PASS | generation-1 result becomes `stale_generation` after advance; renewed generation-2 request remains pending after old evidence and completes only with generation-2 evidence |
+| V25 capability truthfulness and conformance-only typing | PASS | `process/cleanup/status/reconcile` contract surface plus `conformance_only=true`; interrupt/subscribe false; no production daemon/ledger/cross-process claim |
+| V25 permit identity/fence/single-use boundaries | PASS | permit is non-serializable/same-process; serialized recovery always raises; owner fence mismatch, cross-owner migration, identity mismatch, missing committed boundary, boundary mismatch, and permit reuse fail closed without fixture execution |
+| V25 outcome/cleanup/debt translation | PASS | `responded_ok/responded_error` require valid original-identity receipts before `responded`; explicit negative evidence plus valid negative receipt→`known_not_sent`; absent evidence/receipt or uncertain→`send_uncertain`; cleanup pending/unknown preserves residual debt |
+| V25 status/reconcile negative vectors | PASS | valid receipt yields `found`; explicit negative evidence yields `known_not_sent`; in-flight record yields `pending`; uncertain/tampered/mismatched receipt/evidence yields unknown/debt; adapter emits no receipt-shaped result |
+| V26 capability truthfulness and conformance-only typing | PASS | process/wasm contract translation marked `conformance_only=true`; interrupt/subscribe false; no production wiring/receipt-writer/cross-process DriverPort claim |
+| V26 five-outcome translation | PASS | valid `succeeded/attempt_failed` receipts→interpretable `responded`; valid negative-evidence `not_sent`→`known_not_sent`; missing negative evidence, `aborted`, and `unknown`→`send_uncertain` debt without retry |
+| V26 identity/fence/receipt validation | PASS | owner fence run/epoch mismatch blocks before operation; receipt digest/input hash/attempt/effect/run must match exactly; forged or tampered receipts remain unknown/debt |
+| V26 status/reconcile negative vectors | PASS | valid terminal receipt `found`, valid negative evidence `known_not_sent`, intent-without-outcome `pending`, explicit unknown/tamper/mismatch `unknown`; exact original evidence reconciles without resend |
+| public six-verb/cursor golden unchanged | PASS | N4 gate pins `api_cursor_golden.json` SHA-256 `739f1b0f...d2c3d8` and existing disposition/delivery/wake closed sets |
+| no production V25/V26/SQL/network/real provider added | PASS | static scans reject production `v25`/`v26` imports, socket/DB imports, SQL execution, sleep/log/print, and provider secret surfaces; runtime socket/urllib tripwire active |
+
+## N4 implementation notes
+
+| Item | Disposition |
+|---|---|
+| Capability typing | `ProviderCapabilities.conformance_only` is additive with default `false`. It marks offline contract translators and does not alter six-verb public API shape or existing adapter behavior. |
+| Compaction scope | N4 implements only scheduling intent coordination. It does not implement context compaction, create V24 effects, mutate projection/events, or choose a provider. A separate design is required before execution. |
+| Decision scope | N4 implements readiness coordination only. Configuration generation is process-local monotonic composition state, not durable V24 authority or grant/readiness state. |
+| Wrong-generation decision evidence | Evidence whose generation does not match the request generation is rejected as stale and is not stored as the canonical result, so it cannot poison or satisfy a new configuration. Evidence valid for an older request may be retained as stale immutable evidence for that old request. |
+| V25 permit model | Because production LedgerPort wiring is excluded, permits are fixture-issued transient objects. They are still single-owner/single-use, boundary-bound, non-serializable, and unrecoverable after restart. |
+| Outcome wording | `ExecutionResult.responded` means an interpretable executor outcome, not business success. V25 `responded_error` and V26 `attempt_failed` therefore map to `responded` with their original outcome preserved in the value. |
+| V26 abort/unknown | Transaction abort or explicit unknown does not prove the external action was not sent; both remain uncertainty/debt and never become `attempt_failed` or `not_sent` by inference. |
+
 ## Section 0.3 correction coverage
 
 | # | Correction | N0 status |
@@ -236,4 +310,4 @@ The authoritative detailed wording of all eleven corrections is preserved in `do
 
 ## Explicit non-conformance / not yet implemented
 
-The following remain **not claimed** after N3: V24 M3 legacy import/freeze, cross-process driver/runtime, production provider/network acceptance, durable or authoritative projection/event storage, persistent cross-restart delegation grants, compaction, decision, V25/V26 adapters, SQL/schema behavior, or ownership of V24 lease-expiry/recovery semantics. Process-local liveness, lazy recovery sanitization, transient publication, and in-memory delegation are implemented only within the bounded N3 semantics evidenced above.
+The following remain **not claimed** after N4: V24 M3 legacy import/freeze, cross-process driver/runtime, production provider/network acceptance, durable or authoritative projection/event storage, persistent cross-restart delegation grants, production V25/V26 wiring, executable/provider-backed compaction or decision, SQL/schema behavior, or ownership of V24 lease-expiry/recovery semantics. Process-local liveness, lazy recovery sanitization, transient publication, in-memory delegation, bounded compaction scheduling, composition-local decision readiness, and offline V25/V26 translation are implemented only within the bounded semantics evidenced above.

@@ -1,0 +1,98 @@
+{
+  "schema_version": "v27-n4-provider-gateway-golden-v1",
+  "public_api_freeze": {
+    "api_cursor_golden_sha256": "739f1b0fd940c386d56c870d99040355c447580bb01efb1848e3acb690d2c3d8",
+    "dispositions": ["committed", "replay", "conflict", "stale", "invalid", "unknown"],
+    "delivery_states": ["accepted", "not_dispatched", "delivery_uncertain"],
+    "wake_reasons": ["terminal", "interaction", "epoch", "event", "none"]
+  },
+  "compaction": {
+    "actions": [
+      "deferred_active_tool",
+      "deferred_debt",
+      "deferred_observation_pending",
+      "deferred_not_terminal",
+      "deferred_terminal_barrier",
+      "deferred_successor_arbitration",
+      "scheduled",
+      "already_scheduled",
+      "exhausted"
+    ],
+    "active_tool_statuses": ["ready", "claimed"],
+    "terminal_statuses": ["completed", "failed", "cancelled", "blocked_unknown"],
+    "schedule": {
+      "attempt_budget": 1,
+      "inline_provider": false,
+      "max_scheduled": 3,
+      "budget_ms": 30000
+    }
+  },
+  "decision": {
+    "initial_generation": 1,
+    "advanced_generation": 2,
+    "old_result_after_advance": "stale_generation",
+    "same_key_new_generation": "accepted",
+    "same_key_same_generation_different_payload": "conflict",
+    "cancel_exact_replay": "replay",
+    "readiness_states": ["ready", "pending", "cancelled", "missing", "stale_generation"]
+  },
+  "v25": {
+    "capability_shape": {
+      "process": true,
+      "cleanup": true,
+      "status": true,
+      "reconcile": true,
+      "interrupt": false,
+      "subscribe": false,
+      "conformance_only": true
+    },
+    "outcome_map": {
+      "responded_ok": "responded",
+      "responded_error": "responded",
+      "uncertain": "send_uncertain",
+      "known_not_sent_with_negative_evidence": "known_not_sent",
+      "known_not_sent_without_negative_evidence": "send_uncertain"
+    },
+    "negative_cases": [
+      "permit_not_recoverable",
+      "permit_identity_mismatch",
+      "fence_identity_mismatch",
+      "permit_owner_mismatch",
+      "permit_consumed",
+      "committed_boundary_missing",
+      "boundary_identity_mismatch",
+      "receipt_invalid",
+      "late_evidence_identity_mismatch"
+    ],
+    "production_claims_forbidden": ["session_daemon", "cross_process_driver", "postgres_ledger_port"]
+  },
+  "v26": {
+    "capability_shape": {
+      "process": true,
+      "wasm": true,
+      "cleanup": true,
+      "status": true,
+      "reconcile": true,
+      "interrupt": false,
+      "subscribe": false,
+      "conformance_only": true
+    },
+    "outcome_map": {
+      "succeeded": "responded",
+      "attempt_failed": "responded",
+      "not_sent_with_negative_evidence": "known_not_sent",
+      "not_sent_without_negative_evidence": "send_uncertain",
+      "aborted": "send_uncertain",
+      "unknown": "send_uncertain"
+    },
+    "negative_cases": [
+      "fence_identity_mismatch",
+      "receipt_invalid",
+      "late_evidence_identity_mismatch",
+      "input_hash_mismatch",
+      "abort_not_not_sent",
+      "unknown_not_attempt_failed"
+    ],
+    "production_claims_forbidden": ["production_wiring", "receipt_writer", "cross_process_driver_port"]
+  }
+}
