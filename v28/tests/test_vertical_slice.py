@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V28 M2 dispatch/quota/V27 N1 vertical slice on scratch PG only."""
+"""V28 M2+M3 dispatch, proof, Gate, settlement, lifecycle, CLI and export slice."""
 from __future__ import annotations
 
 import base64
@@ -21,17 +21,20 @@ from v28.adapters.v27 import EndpointConfig
 from v28.composition import compose_production
 from v28.contracts import (
     AcceptanceCommand, AcceptancePolicy, ApprovalRef, Budget, CardClaimRequest,
-    CardCreateRequest, CardReadyRequest, CardReleaseRequest, Cursor, DispatchCancelRequest,
+    CardAcceptRequest, CardCreateRequest, CardReadyRequest, CardReleaseRequest, CardRejectRequest, CardSubmitRequest,
+    Cursor, DispatchCancelRequest,
     DispatchCreateRequest, DispatchDriveRequest, DispatchFenceRequest, DispatchInput,
-    DispatchObserveRequest, DispatchStartRequest, DispatchSubmitRequest, EpicOpenRequest,
-    EpicPauseRequest, EvaluateDispatchRequest, GateDefinitionCreateRequest, GateRef,
+    DispatchObserveRequest, DispatchSettleRequest, DispatchStartRequest, DispatchSubmitRequest,
+    EpicOpenRequest,
+    EpicPauseRequest, EvaluateDispatchRequest, EvidenceInput, EvidenceAttachRequest,
+    GateDefinitionCreateRequest, GateEvaluateRequest, GateRef,
     PathSpec, PredicateSpec, QuotaSetPolicyRequest, Observation, Snapshot, SpecApproveRequest, SpecRevisionCreateRequest, StartConfig,
     StartMessage, Workspace,
 )
 from v28.control.commands import BUILTIN_GATE_EVALUATOR_DIGEST
 from v28.control.eligibility import EligibilityAttestation
 from v28.control.ownership import AuthenticatedContext, ApplicationIdentity, StaticPrincipalRegistry
-from v28.tests.harness import n1_harness, scratch_pg
+from v28.tests.harness import enable_scratch_proof_authority, n1_harness, scratch_pg
 
 CASES = 0
 REPO = str(uuid.uuid4())
@@ -88,6 +91,138 @@ def seed_operator_evidence(s, card):
     finally:
         connection.close()
     return evidence_id
+
+
+def revision_of(s, card_id):
+    return int(scalar(s.scratch, "SELECT revision FROM v28.cards WHERE card_id=%s", (card_id,)))
+
+
+def review_evidence(s, card, revision=None, claim_id=None, epoch=1):
+    from v28.contracts import EvidenceInput
+    claim_id = card["claim"]["claim_id"] if claim_id is None else claim_id
+    revision = revision_of(s, card["card"]) if revision is None else revision
+    evidence_id = uid()
+    result = s.execute("evidence_attach", req(EvidenceAttachRequest, request_key=uid(),
+        evidence=EvidenceInput(evidence_id, card["card"], "review", hashlib.sha256(b"review").hexdigest(),
+        None, "trusted://review/" + evidence_id, None, None, None, None, None, None, None, None,
+        None, None, None), expected_card_revision=revision,
+        claim_id=claim_id, expected_claim_epoch=epoch if claim_id is not None else None))
+    ok(result, "review evidence")
+    return evidence_id
+
+
+def command_evidence(s, card, revision, exit_code):
+    from v28.contracts import AcceptanceCommand, EvidenceAttachRequest, EvidenceInput
+    from v28.control.gates import command_digest
+    evidence_id = uid()
+    output = f"exit={exit_code}".encode()
+    value = EvidenceInput(
+        evidence_id=evidence_id, card_id=card["card"], kind="command",
+        artifact_hash=hashlib.sha256(output).hexdigest(), artifact_blob_hash=None,
+        external_uri="trusted://command/" + evidence_id, producer_dispatch_id=None,
+        producer_run_id=None, producer_effect_id=None,
+        command_digest=command_digest(AcceptanceCommand(("python", "-m", "unittest"))),
+        worktree_ref=REPO, base_commit=WORKSPACE.base_commit, head_commit=WORKSPACE.head_commit,
+        exit_code=exit_code, output_hash=hashlib.sha256(output).hexdigest(),
+        git_head=WORKSPACE.head_commit, quiescence_payload=None)
+    result = s.execute("evidence_attach", req(EvidenceAttachRequest, request_key=uid(),
+        evidence=value, expected_card_revision=revision,
+        claim_id=card["claim"]["claim_id"], expected_claim_epoch=1))
+    ok(result, "command evidence")
+    return evidence_id
+
+
+def submit_review(s, card, revision=None):
+    from v28.contracts import CardSubmitRequest
+    revision = revision_of(s, card["card"]) if revision is None else revision
+    evidence_id = review_evidence(s, card, revision)
+    result = s.execute("card_submit", req(CardSubmitRequest, request_key=uid(),
+        card_id=card["card"], expected_card_revision=revision,
+        claim_id=card["claim"]["claim_id"], expected_claim_epoch=1,
+        evidence_ids=[evidence_id]))
+    ok(result, "card submit")
+    return revision + 1, evidence_id
+
+
+def quiescence_evidence(s, card, revision, records, *, claim_id=None, epoch=1,
+                        transfer_id=None, producer_agent="coordinator"):
+    from v28.contracts import EvidenceAttachRequest, EvidenceInput
+    from v28.control.quiescence import payload_for_records
+    claim_id = card["claim"]["claim_id"] if claim_id is None else claim_id
+    issued = scalar(s.scratch, "SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')")
+    payload = payload_for_records(card_id=card["card"], card_revision=revision,
+        claim_id=claim_id, claim_epoch=epoch, transfer_id=transfer_id, records=records,
+        producer_principal=s.identities["subject-" + producer_agent].principal,
+        producer_agent=producer_agent, issued_at=issued)
+    evidence_id = uid()
+    result = s.execute("evidence_attach", req(EvidenceAttachRequest, request_key=uid(),
+        evidence=EvidenceInput(evidence_id, card["card"], "quiescence", payload.content_hash,
+        payload.content_hash, None, None, None, None, None, None, None, None, None, None,
+        None, payload), expected_card_revision=revision, claim_id=None, expected_claim_epoch=None),
+        producer_agent)
+    ok(result, "quiescence evidence")
+    return evidence_id, payload
+
+
+def gate_result(s, card, revision, evidence_ids=(), workspace=None):
+    from v28.contracts import GateEvaluateRequest
+    result_id = uid()
+    result = s.execute("gate_evaluate", req(GateEvaluateRequest, request_key=uid(),
+        card_id=card["card"], expected_card_revision=revision,
+        gate=GateRef(card["gate"], 1), workspace=workspace or WORKSPACE,
+        gate_result_id=result_id, ordered_evidence_ids=list(evidence_ids)), "coordinator")
+    ok(result, "gate evaluate")
+    return result_id, result.envelope.result
+
+
+def recomposed_slice(s, label, **options):
+    fresh = Slice(s.scratch, s.n1, label)
+    fresh.identities = s.identities
+    fresh.registry = s.registry
+    def factory():
+        connection = s.scratch.connect(service=True)
+        fresh.connections.append(connection)
+        return connection
+    fresh.composition = fresh.compose(factory, **options)
+    fresh.service = fresh.composition.dispatch_service
+    fresh.executor = fresh.composition.executor
+    if fresh.composition.export_service is not None:
+        fresh.composition.export_service.internal_capability = fresh.executor.internal_authority
+    return fresh
+
+
+def acceptance_candidate(s, card=None):
+    card = s.card() if card is None else card
+    created, row = executed_dispatch(s, card)
+    settle_dispatch(s, created, row)
+    revision, _review = submit_review(s, card)
+    authority = enable_scratch_proof_authority(s.executor, s.scratch, s.n1)
+    record = authority.issue(s.executor, dispatch_id=created["dispatch_id"],
+        card_revision=revision, claim_id=card["claim"]["claim_id"], claim_epoch=1)
+    evidence_id, _payload = quiescence_evidence(s, card, revision, [record])
+    gate_id, _gate = gate_result(s, card, revision)
+    return {"card": card, "created": created, "row": row, "revision": revision,
+            "record": record, "evidence": evidence_id, "gate": gate_id,
+            "authority": authority}
+
+
+def executed_dispatch(s, card):
+    created = ok(s.create(card), "executed dispatch create")
+    submitted = ok(s.submit(created), "executed dispatch submit")
+    s.n1.model.script.append({"kind": "final", "text": "done"})
+    ok(s.start(submitted), "executed dispatch start")
+    row = s.row(created["dispatch_id"])
+    check(row["state"] == "observed", "executed fixture observed")
+    return created, row
+
+
+def settle_dispatch(s, created, row, usage="spent", fence=None, epoch=1):
+    result = s.execute("dispatch_settle", req(DispatchSettleRequest, request_key=uid(),
+        dispatch_id=created["dispatch_id"],
+        expected_dispatch_owner_fence=s.fence(created["dispatch_id"]) if fence is None else fence,
+        expected_claim_epoch=epoch, terminal_evidence_id=None, usage=usage), "coordinator")
+    ok(result, "dispatch settle")
+    return result.envelope.result
 
 
 def code(result):
@@ -209,7 +344,8 @@ class Slice:
             login_allowlist={self.scratch.login: ("v28_service",)},
             service_login=self.scratch.login, session_api=self.api,
             endpoint_configs={ENDPOINT: EndpointConfig(ENDPOINT, self.n1.scope_id, None, CATALOG)},
-            principal_map={self.identities["subject-agent-a"].principal: self.n1.principal},
+            principal_map={self.identities["subject-agent-a"].principal: self.n1.principal,
+                           self.identities["subject-agent-b"].principal: self.n1.principal},
             runtime_owner_registry=self.owner_registry,
             eligibility_attestation=EligibilityAttestation(frozenset(), True, lambda *args: True),
             **options)
@@ -217,7 +353,7 @@ class Slice:
     def execute(self, verb, value, agent="agent-a"):
         return self.service.execute(verb, value, ctx(agent))
 
-    def card(self, path=None):
+    def card(self, path=None, predicate=None):
         path = path or "m2/" + uid()
         epic, spec, card, gate = uid(), uid(), uid(), uid()
         ok(self.execute("epic_open", req(EpicOpenRequest, request_key=uid(), epic_id=epic,
@@ -234,7 +370,7 @@ class Slice:
             review_evidence_ids=[]), "admin"), "approve")
         ok(self.execute("gate_definition_create", req(GateDefinitionCreateRequest, request_key=uid(),
             gate_definition_id=gate, version=1, expected_previous_version=None,
-            predicate_spec=PredicateSpec((), False), evaluator_digest=BUILTIN_GATE_EVALUATOR_DIGEST),
+            predicate_spec=predicate or PredicateSpec((), False), evaluator_digest=BUILTIN_GATE_EVALUATOR_DIGEST),
             "coordinator"), "gate")
         ok(self.execute("card_create", req(CardCreateRequest, request_key=uid(), card_id=card,
             epic_id=epic, expected_epic_revision=3, spec_revision_id=spec, title="Card",
@@ -257,7 +393,7 @@ class Slice:
             request_key=uid(), epic_id=card["epic"], expected_epic_revision=3,
             expected_quota_version=None, limit_units=20), "admin"), "quota")
 
-    def create(self, card, key=None, **patch):
+    def create(self, card, key=None, agent="agent-a", **patch):
         self.quota(card)
         values = dict(request_key=key or uid(), dispatch_id=uid(), card_id=card["card"],
             claim_id=card["claim"]["claim_id"], expected_card_revision=card["revision"],
@@ -265,7 +401,7 @@ class Slice:
             required_capabilities=[], start=StartConfig(ENDPOINT, INPUT, BUDGET, CATALOG),
             request_key_v27="v27-start-" + uid())
         values.update(patch)
-        return self.execute("dispatch_create", req(DispatchCreateRequest, **values))
+        return self.execute("dispatch_create", req(DispatchCreateRequest, **values), agent)
 
     def submit(self, created):
         return self.execute("dispatch_submit", req(DispatchSubmitRequest, request_key=uid(),
@@ -563,6 +699,95 @@ def test_definitive_no_send(s):
     print("[passed] definitive_start_no_send")
 
 
+def test_pg_no_send_proof_release(s):
+    from v28.contracts import DebtProofRecordRequest
+    from v28.control.quiescence import decode_debt_record, payload_for_records
+    card = s.card()
+    created = ok(s.create(card), "proof create")
+    submitted = ok(s.submit(created), "proof submit")
+    s.api.start_fault = "no_send"
+    ok(s.start(submitted), "proof no-send")
+    s.api.start_fault = None
+    row = s.row(created["dispatch_id"])
+    revision = int(scalar(s.scratch, "SELECT revision FROM v28.cards WHERE card_id=%s", (card["card"],)))
+    review_id = uid()
+    review_hash = hashlib.sha256(b"review").hexdigest()
+    review_attached = s.execute("evidence_attach", req(EvidenceAttachRequest, request_key=uid(),
+        evidence=EvidenceInput(review_id, card["card"], "review", review_hash,
+        None, "trusted://review/" + review_id, None, None, None, None, None, None, None, None,
+        None, None, None), expected_card_revision=revision,
+        claim_id=card["claim"]["claim_id"], expected_claim_epoch=1))
+    check(review_attached.envelope.ok, f"review evidence attach: {review_attached.envelope}")
+    submitted_card = s.execute("card_submit", req(CardSubmitRequest, request_key=uid(),
+        card_id=card["card"], expected_card_revision=revision, claim_id=card["claim"]["claim_id"],
+        expected_claim_epoch=1, evidence_ids=[review_id]))
+    check(submitted_card.envelope.ok, f"proof-backed submit: {submitted_card.envelope}")
+    revision += 1
+    internal = s.executor.execute_internal("debt_proof_record", req(DebtProofRecordRequest,
+        request_key=uid(), input={"kind": "pg_no_send", "card_id": card["card"],
+        "expected_card_revision": revision, "claim_id": card["claim"]["claim_id"],
+        "expected_claim_epoch": 1, "transfer_id": None, "dispatch_id": created["dispatch_id"],
+        "expected_dispatch_owner_fence": int(row["owner_fence"]), "record": None}),
+        s.executor.internal_authority)
+    proof = ok(type("R", (), {"envelope": internal.envelope})(), "pg no-send proof") if False else internal.envelope
+    check(proof.ok, f"pg no-send proof ingestion: {proof}")
+    digest = proof.result["proof_digest"]
+    blob = scalar(s.scratch, "SELECT canonical_bytes FROM v28.debt_proof_records WHERE proof_digest=decode(%s,'hex')", (digest,))
+    record = decode_debt_record(bytes(blob))
+    fixture_record = dataclasses.replace(record, source="m3_fixture")
+    replay = s.executor.execute_internal("debt_proof_record", req(DebtProofRecordRequest,
+        request_key=uid(), input={"kind": "fixture", "card_id": None, "expected_card_revision": None,
+        "claim_id": None, "expected_claim_epoch": None, "transfer_id": None,
+        "dispatch_id": None, "expected_dispatch_owner_fence": None,
+        "record": fixture_record.to_mapping()}),
+        s.executor.internal_authority)
+    check(replay.envelope.error is not None and replay.envelope.error.to_mapping()["code"] == "permission_denied",
+          "production rejects fixture proof")
+    enable_scratch_proof_authority(s.executor, s.scratch, s.n1)
+    replay = s.executor.execute_internal("debt_proof_record", req(DebtProofRecordRequest,
+        request_key=uid(), input={"kind": "fixture", "card_id": None, "expected_card_revision": None,
+        "claim_id": None, "expected_claim_epoch": None, "transfer_id": None,
+        "dispatch_id": None, "expected_dispatch_owner_fence": None,
+        "record": fixture_record.to_mapping()}),
+        s.executor.internal_authority)
+    check(code(replay) == "permission_denied",
+          f"scratch capability rejects a caller-forged fixture record: {replay.envelope}")
+    issued = scalar(s.scratch, "SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\')")
+    payload = payload_for_records(card_id=card["card"], card_revision=revision,
+        claim_id=card["claim"]["claim_id"], claim_epoch=1, transfer_id=None,
+        records=[record], producer_principal=s.identities["subject-agent-a"].principal,
+        producer_agent="agent-a", issued_at=issued)
+    evidence_id = uid()
+    attached = s.execute("evidence_attach", req(EvidenceAttachRequest, request_key=uid(),
+        evidence=EvidenceInput(evidence_id, card["card"], "quiescence", payload.content_hash,
+        payload.content_hash, None, None, None, None, None, None, None, None, None, None,
+        None, payload), expected_card_revision=revision,
+        claim_id=card["claim"]["claim_id"], expected_claim_epoch=1))
+    check(attached.envelope.ok, f"quiescence evidence attach: {attached.envelope}")
+    gate_result = uid()
+    gated = s.execute("gate_evaluate", req(GateEvaluateRequest, request_key=uid(), card_id=card["card"],
+        expected_card_revision=revision, gate=GateRef(card["gate"], 1), workspace=WORKSPACE,
+        gate_result_id=gate_result, ordered_evidence_ids=[evidence_id]), "coordinator")
+    check(gated.envelope.ok and gated.envelope.result["status"] == "passed",
+          f"current gate passed: {gated.envelope}")
+    settled = s.execute("dispatch_settle", req(DispatchSettleRequest, request_key=uid(),
+        dispatch_id=created["dispatch_id"], expected_dispatch_owner_fence=int(row["owner_fence"]),
+        expected_claim_epoch=1, terminal_evidence_id=None, usage="released"), "coordinator")
+    check(settled.envelope.ok and settled.envelope.result["state"] == "closed",
+          f"released usage settlement closes: {settled.envelope}")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.quota_events WHERE reservation_id=%s AND kind='release'",
+                 (row["reservation_id"],)) == 1, "settlement does not release twice")
+    accepted = s.execute("card_accept", req(CardAcceptRequest, request_key=uid(), card_id=card["card"],
+        expected_card_revision=revision, claim_id=card["claim"]["claim_id"], expected_claim_epoch=1,
+        workspace=WORKSPACE, gate_result_ids=[gate_result], quiescence_evidence_id=evidence_id), "coordinator")
+    check(accepted.envelope.ok, f"proof-backed acceptance: {accepted.envelope}")
+    check(scalar(s.scratch, "SELECT state FROM v28.development_claims WHERE claim_id=%s",
+                 (card["claim"]["claim_id"],)) == "released", "claim released exactly")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.path_claims WHERE card_id=%s", (card["card"],)) == 0,
+          "acceptance removes path claims")
+    print("[passed] pg_no_send_proof_release")
+
+
 def test_drive_single_flight(s):
     card = s.card()
     created = ok(s.create(card), "create")
@@ -852,6 +1077,8 @@ def test_stale_remote_cancel(s, modes=("running", "poll_fail", "binding_change")
             check(s.row(created["dispatch_id"])["state"] == "observed", f"later original terminal observed: {s.row(created['dispatch_id'])}")
             check(scalar(s.scratch, "SELECT count(*) FROM v28.execution_receipts WHERE dispatch_id=%s",
                          (created["dispatch_id"],)) == 1, "later original terminal receipt")
+            settle_dispatch(s, created, s.row(created["dispatch_id"]))
+            check(s.api.cancel_calls == calls, "terminal settlement after stale cancel sends no cancel")
     print("[passed] definitive_stale_remote_cancel")
 
 
@@ -1054,6 +1281,846 @@ def test_cold_reattach_reconcile(s):
     print("[passed] cold_reattach_reconcile")
 
 
+def test_card_reject_and_empty_proof_accept(s):
+    card = s.card()
+    revision, _review = submit_review(s, card)
+    gate_id, _ = gate_result(s, card, revision)
+    rejected = s.execute("card_reject", req(CardRejectRequest, request_key=uid(),
+        card_id=card["card"], expected_card_revision=revision,
+        claim_id=card["claim"]["claim_id"], expected_claim_epoch=1, reason="changes requested"), "coordinator")
+    result = ok(rejected, "card reject")
+    check(result["status"] == "in_progress" and result["revision"] == revision + 1,
+          "reject returns in-progress at next revision")
+    check(scalar(s.scratch, "SELECT state FROM v28.development_claims WHERE claim_id=%s",
+                 (card["claim"]["claim_id"],)) == "active", "reject retains claim")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.path_claims WHERE card_id=%s",
+                 (card["card"],)) == 1, "reject retains paths")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.gate_results WHERE gate_result_id=%s",
+                 (gate_id,)) == 1, "reject keeps old gate result stored")
+    stale_accept = s.execute("card_accept", req(CardAcceptRequest, request_key=uid(),
+        card_id=card["card"], expected_card_revision=revision + 1,
+        claim_id=card["claim"]["claim_id"], expected_claim_epoch=1, workspace=WORKSPACE,
+        gate_result_ids=[gate_id], quiescence_evidence_id=uid()), "coordinator")
+    check(code(stale_accept) == "invalid_state", "rejected card is not accept-able")
+    revision, _ = submit_review(s, card)
+    evidence_id, _ = quiescence_evidence(s, card, revision, [])
+    fresh_gate, _ = gate_result(s, card, revision)
+    accept_value = req(CardAcceptRequest, request_key=uid(), card_id=card["card"],
+        expected_card_revision=revision, claim_id=card["claim"]["claim_id"],
+        expected_claim_epoch=1, workspace=WORKSPACE, gate_result_ids=[fresh_gate],
+        quiescence_evidence_id=evidence_id)
+    accepted = s.execute("card_accept", accept_value, "coordinator")
+    check(ok(accepted, "empty proof accept")["status"] == "done", "empty PG dispatch set accepts")
+    counts = tuple(scalar(s.scratch, statement) for statement in (
+        "SELECT count(*) FROM v28.events", "SELECT count(*) FROM v28.command_receipts",
+        "SELECT count(*) FROM v28.path_claims"))
+    replay = s.execute("card_accept", accept_value, "coordinator")
+    check(replay.envelope.ok and replay.envelope.disposition == "replay", "accept replay")
+    check(counts == tuple(scalar(s.scratch, statement) for statement in (
+        "SELECT count(*) FROM v28.events", "SELECT count(*) FROM v28.command_receipts",
+        "SELECT count(*) FROM v28.path_claims")), "accept replay has no side effects")
+    print("[passed] card_reject_and_empty_proof_accept")
+
+
+def _unissued_fixture_record(s, created, row, revision, authority):
+    from v28.contracts import (CleanupState, DebtFacts, ProofOutcome, ProofSource,
+                               TrustedDebtRecord)
+    receipt = scalar(s.scratch, "SELECT receipt_id FROM v28.execution_receipts WHERE dispatch_id=%s",
+                     (created["dispatch_id"],))
+    digest = scalar(s.scratch, "SELECT encode(outcome_digest,'hex') FROM v28.execution_receipts WHERE dispatch_id=%s",
+                    (created["dispatch_id"],))
+    return TrustedDebtRecord(1, ProofSource.M3_FIXTURE, row["card_id"], revision,
+        row["claim_id"], int(row["claim_epoch"]), None, created["dispatch_id"],
+        int(row["owner_fence"]), str(row["session_id"]), ProofOutcome.EXECUTED,
+        str(row["run_id"]), int(row["binding_generation"]), receipt, digest,
+        CleanupState.COMPLETE, DebtFacts(False, False, (), ()),
+        authority.producer_principal, authority.producer_agent,
+        scalar(s.scratch, "SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')"))
+
+
+def _held_snapshot(s, card):
+    return (scalar(s.scratch, "SELECT status||':'||revision||':'||coalesce(current_claim_id::text,'') FROM v28.cards WHERE card_id=%s",
+                   (card["card"],)),
+            scalar(s.scratch, "SELECT count(*) FROM v28.path_claims WHERE card_id=%s", (card["card"],)))
+
+
+def test_fixture_and_production_boundary(s):
+    from v28.contracts import EvidenceAttachRequest, EvidenceInput
+    from v28.control.quiescence import payload_for_records
+    card = s.card()
+    created, row = executed_dispatch(s, card)
+    settle_dispatch(s, created, row)
+    authority = enable_scratch_proof_authority(s.executor, s.scratch, s.n1)
+    production = recomposed_slice(s, "production-boundary")
+    check(production.executor._proof_authority is None, "production has no fixture producer")
+    revision = revision_of(s, card["card"])
+    absent_record = _unissued_fixture_record(s, created, row, revision, authority)
+    payload = payload_for_records(card_id=card["card"], card_revision=revision,
+        claim_id=card["claim"]["claim_id"], claim_epoch=1, transfer_id=None,
+        records=[absent_record], producer_principal=s.identities["subject-coordinator"].principal,
+        producer_agent="coordinator",
+        issued_at=scalar(s.scratch, "SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')"))
+    absent_id = uid()
+    attached = production.execute("evidence_attach", req(EvidenceAttachRequest, request_key=uid(),
+        evidence=EvidenceInput(absent_id, card["card"], "quiescence", payload.content_hash,
+        payload.content_hash, None, None, None, None, None, None, None, None, None, None,
+        None, payload), expected_card_revision=revision, claim_id=None, expected_claim_epoch=None),
+        "coordinator")
+    check(code(attached) == "quiescence_required", "production rejects absent proof at attachment")
+    before = _held_snapshot(s, card)
+    released = production.execute("card_release", req(CardReleaseRequest, request_key=uid(),
+        card_id=card["card"], expected_card_revision=revision,
+        claim_id=card["claim"]["claim_id"], expected_claim_epoch=1,
+        quiescence_evidence_id=absent_id))
+    check(code(released) == "quiescence_required", "production absent proof blocks release")
+    check(_held_snapshot(s, card) == before, "absent release preserves claim paths revision")
+    revision, _ = submit_review(s, card)
+    absent_record = _unissued_fixture_record(s, created, row, revision, authority)
+    payload = payload_for_records(card_id=card["card"], card_revision=revision,
+        claim_id=card["claim"]["claim_id"], claim_epoch=1, transfer_id=None,
+        records=[absent_record], producer_principal=s.identities["subject-coordinator"].principal,
+        producer_agent="coordinator",
+        issued_at=scalar(s.scratch, "SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')"))
+    absent_id = uid()
+    attached = production.execute("evidence_attach", req(EvidenceAttachRequest, request_key=uid(),
+        evidence=EvidenceInput(absent_id, card["card"], "quiescence", payload.content_hash,
+        payload.content_hash, None, None, None, None, None, None, None, None, None, None,
+        None, payload), expected_card_revision=revision, claim_id=None, expected_claim_epoch=None),
+        "coordinator")
+    check(code(attached) == "quiescence_required", "production absent proof blocks acceptance evidence")
+    gate_id, _ = gate_result(production, card, revision)
+    before = _held_snapshot(s, card)
+    accepted = production.execute("card_accept", req(CardAcceptRequest, request_key=uid(),
+        card_id=card["card"], expected_card_revision=revision,
+        claim_id=card["claim"]["claim_id"], expected_claim_epoch=1, workspace=WORKSPACE,
+        gate_result_ids=[gate_id], quiescence_evidence_id=absent_id), "coordinator")
+    check(code(accepted) == "quiescence_required", "production absent proof blocks acceptance")
+    check(_held_snapshot(s, card) == before, "absent acceptance preserves claim paths revision")
+    record = authority.issue(s.executor, dispatch_id=created["dispatch_id"],
+        card_revision=revision, claim_id=card["claim"]["claim_id"], claim_epoch=1)
+    evidence_id, _ = quiescence_evidence(s, card, revision, [record])
+    before = _held_snapshot(s, card)
+    accepted = production.execute("card_accept", req(CardAcceptRequest, request_key=uid(),
+        card_id=card["card"], expected_card_revision=revision,
+        claim_id=card["claim"]["claim_id"], expected_claim_epoch=1, workspace=WORKSPACE,
+        gate_result_ids=[gate_id], quiescence_evidence_id=evidence_id), "coordinator")
+    check(code(accepted) == "quiescence_required", "same fixture-source row is not production proof")
+    check(_held_snapshot(s, card) == before, "fixture-row rejection preserves claim paths revision")
+    release_card = s.card()
+    release_created, release_row = executed_dispatch(s, release_card)
+    settle_dispatch(s, release_created, release_row)
+    release_revision = revision_of(s, release_card["card"])
+    release_record = authority.issue(s.executor, dispatch_id=release_created["dispatch_id"],
+        card_revision=release_revision, claim_id=release_card["claim"]["claim_id"], claim_epoch=1)
+    release_evidence, _ = quiescence_evidence(s, release_card, release_revision, [release_record])
+    before = _held_snapshot(s, release_card)
+    released = production.execute("card_release", req(CardReleaseRequest, request_key=uid(),
+        card_id=release_card["card"], expected_card_revision=release_revision,
+        claim_id=release_card["claim"]["claim_id"], expected_claim_epoch=1,
+        quiescence_evidence_id=release_evidence))
+    check(code(released) == "quiescence_required", "same fixture-source row is not production release proof")
+    check(_held_snapshot(s, release_card) == before, "fixture-row release rejection preserves state")
+    print("[passed] fixture_and_production_boundary")
+
+
+def test_proof_canonicalization_and_authority(s):
+    from v28.contracts import (DebtFacts, DebtProofRecordRequest, ProofSource,
+        QuiescencePayload, TrustedDebtRecord, debt_proof_digest, debt_proof_preimage)
+    from v28.control.ownership import AuthorizationError
+    golden = TrustedDebtRecord(1, "m3_fixture",
+        "00000000-0000-0000-0000-000000000001", 7,
+        "00000000-0000-0000-0000-000000000002", 3, None,
+        "00000000-0000-0000-0000-000000000003", 9,
+        "00000000-0000-0000-0000-000000000004", "executed",
+        "00000000-0000-0000-0000-000000000005", 2,
+        "00000000-0000-0000-0000-000000000006", "a" * 64, "complete",
+        DebtFacts(False, False, (), ()), "00000000-0000-0000-0000-000000000007",
+        "fixture", "2026-01-02T03:04:05.000006Z")
+    golden_bytes = b'{"kind":"v28.debt_proof","record":{"binding_generation":2,"card_id":"00000000-0000-0000-0000-000000000001","card_revision":7,"claim_epoch":3,"claim_id":"00000000-0000-0000-0000-000000000002","cleanup":"complete","debt":{"open_effect_ids":[],"pending_work":false,"recovery_has_more":false,"residual_debt_ids":[]},"dispatch_id":"00000000-0000-0000-0000-000000000003","execution_receipt_id":"00000000-0000-0000-0000-000000000006","observed_at":"2026-01-02T03:04:05.000006Z","outcome":"executed","owner_fence":9,"producer_agent":"fixture","producer_principal":"00000000-0000-0000-0000-000000000007","run_id":"00000000-0000-0000-0000-000000000005","session_id":"00000000-0000-0000-0000-000000000004","source":"m3_fixture","terminal_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","transfer_id":null,"v":1},"v":1}'
+    check(debt_proof_preimage(golden) == golden_bytes, "fixed literal golden proof preimage")
+    check(hashlib.sha256(golden_bytes).hexdigest() ==
+          "df391efdf0f170fcd211282128f41d74bb6a47423677d384cb22765ca6953d6a",
+          "fixed literal golden proof digest")
+    candidate = acceptance_candidate(s)
+    record = candidate["record"]
+    preimage = debt_proof_preimage(record)
+    check(hashlib.sha256(preimage).hexdigest() == debt_proof_digest(record), "independent proof hash")
+    reordered = TrustedDebtRecord.from_mapping(dict(reversed(list(record.to_mapping().items()))))
+    check(debt_proof_digest(reordered) == debt_proof_digest(record), "object key order preserves digest")
+    payload_mapping = scalar(s.scratch, "SELECT quiescence_payload FROM v28.evidence_refs WHERE evidence_id=%s",
+                             (candidate["evidence"],))
+    payload = QuiescencePayload.from_mapping(payload_mapping)
+    first = dict(payload.dispatches[0].to_mapping(), dispatch_id="00000000-0000-0000-0000-000000000001")
+    second = dict(first, dispatch_id="00000000-0000-0000-0000-000000000002")
+    for dispatches in ([first, first], [second, first]):
+        try:
+            QuiescencePayload.from_mapping(dict(payload_mapping, dispatches=dispatches))
+        except (TypeError, ValueError):
+            check(True, "duplicate or reordered dispatch proof rejected")
+        else:
+            raise AssertionError("duplicate/reordered dispatch proof accepted")
+    changes = [
+        dataclasses.replace(record, source=ProofSource.V28_PG_NO_SEND),
+        dataclasses.replace(record, producer_principal=uid()),
+        dataclasses.replace(record, observed_at="2000-01-01T00:00:00.000000Z"),
+        dataclasses.replace(record, session_id=uid()),
+        dataclasses.replace(record, card_revision=record.card_revision + 1),
+        dataclasses.replace(record, owner_fence=record.owner_fence + 1),
+        dataclasses.replace(record, debt=DebtFacts(True, False, (), ())),
+    ]
+    check(all(debt_proof_digest(item) != debt_proof_digest(record) for item in changes),
+          "proof identity revision fence and debt changes alter digest")
+    count = scalar(s.scratch, "SELECT count(*) FROM v28.debt_proof_records")
+    backdated = dataclasses.replace(record, observed_at="2000-01-01T00:00:00.000000Z")
+    candidate["authority"]._issued.add(debt_proof_digest(backdated))
+    rejected_backdated = s.executor.execute_internal("debt_proof_record", req(DebtProofRecordRequest,
+        request_key=uid(), input={"kind": "fixture", "card_id": None,
+        "expected_card_revision": None, "claim_id": None, "expected_claim_epoch": None,
+        "transfer_id": None, "dispatch_id": None, "expected_dispatch_owner_fence": None,
+        "record": backdated.to_mapping()}), s.executor.internal_authority)
+    check(code(rejected_backdated) == "evidence_stale", "backdated fixture proof is rejected")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.debt_proof_records") == count,
+          "backdated proof creates no row")
+    mapping = record.to_mapping()
+    for mutate in (
+        lambda value: value.pop("debt"),
+        lambda value: value["debt"].pop("pending_work"),
+        lambda value: value["debt"].__setitem__("pending_work", None),
+        lambda value: value["debt"].__setitem__("unknown", False),
+        lambda value: value.__setitem__("unknown", "field"),
+    ):
+        invalid = dict(mapping)
+        invalid["debt"] = dict(mapping["debt"])
+        mutate(invalid)
+        try:
+            TrustedDebtRecord.from_mapping(invalid)
+        except (TypeError, ValueError):
+            check(True, "closed proof DTO rejects invalid facts")
+        else:
+            raise AssertionError("invalid proof DTO accepted")
+    count = scalar(s.scratch, "SELECT count(*) FROM v28.debt_proof_records")
+    forged = dataclasses.replace(record, debt=DebtFacts(False, False, (str(uuid.uuid4()),), ()))
+    result = s.executor.execute_internal("debt_proof_record", req(DebtProofRecordRequest,
+        request_key=uid(), input={"kind": "fixture", "card_id": None,
+        "expected_card_revision": None, "claim_id": None, "expected_claim_epoch": None,
+        "transfer_id": None, "dispatch_id": None, "expected_dispatch_owner_fence": None,
+        "record": forged.to_mapping()}), s.executor.internal_authority)
+    check(code(result) == "permission_denied", "nonempty debt fixture record is not issuer-authorized")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.debt_proof_records") == count,
+          "forged proof creates no trusted fact")
+    for changed in (
+            dataclasses.replace(record, transfer_id=uid()),
+            dataclasses.replace(record, execution_receipt_id=uid()),
+            dataclasses.replace(record, run_id=uid()),
+            dataclasses.replace(record, producer_principal=uid())):
+        rejected = s.executor.execute_internal("debt_proof_record", req(DebtProofRecordRequest,
+            request_key=uid(), input={"kind": "fixture", "card_id": None,
+            "expected_card_revision": None, "claim_id": None, "expected_claim_epoch": None,
+            "transfer_id": None, "dispatch_id": None, "expected_dispatch_owner_fence": None,
+            "record": changed.to_mapping()}), s.executor.internal_authority)
+        check(code(rejected) == "permission_denied", "wrong issuer/transfer/receipt/run is not issued")
+    try:
+        s.executor.execute_internal("debt_proof_record", req(DebtProofRecordRequest,
+            request_key=uid(), input={"kind": "fixture", "card_id": None,
+            "expected_card_revision": None, "claim_id": None, "expected_claim_epoch": None,
+            "transfer_id": None, "dispatch_id": None, "expected_dispatch_owner_fence": None,
+            "record": record.to_mapping()}), object())
+    except AuthorizationError:
+        check(True, "unprivileged proof capability rejected")
+    else:
+        raise AssertionError("unprivileged proof capability accepted")
+    chosen = s.executor.execute_internal("debt_proof_record", {
+        "request_key": uid(), "input": {"kind": "fixture", "card_id": None,
+        "expected_card_revision": None, "claim_id": None, "expected_claim_epoch": None,
+        "transfer_id": None, "dispatch_id": None, "expected_dispatch_owner_fence": None,
+        "proof_digest": debt_proof_digest(record), "record": record.to_mapping()}},
+        s.executor.internal_authority)
+    check(code(chosen) == "invalid_args", "caller-chosen proof digest is closed out")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.debt_proof_records") == count,
+          "all rejected proof requests create no trusted fact")
+    public = s.execute("debt_proof_record", {"request_key": uid(), "input": {}})
+    check(code(public) == "invalid_args", "public proof route absent")
+    connection = s.scratch.connect(service=False)
+    try:
+        with connection.cursor() as cur:
+            cur.execute("SET ROLE v28_owner")
+            try:
+                cur.execute("UPDATE v28.debt_proof_records SET producer_agent='owner' WHERE proof_digest=decode(%s,'hex')",
+                            (debt_proof_digest(record),))
+                connection.commit()
+            except Exception as exc:
+                check(getattr(exc, "pgcode", None) == "23514", "owner proof row mutation fails 23514")
+                connection.rollback()
+            else:
+                raise AssertionError("owner mutated proof row")
+    finally:
+        connection.close()
+    print("[passed] proof_canonicalization_and_authority")
+
+
+def test_reclaim_atomic_owner_epoch_paths(s):
+    from v28.contracts import (CardReclaimBeginRequest, CardReclaimFinishRequest,
+        CardSubmitRequest, DispatchStartRequest, EvidenceAttachRequest, EvidenceInput)
+    card = s.card()
+    created, row = executed_dispatch(s, card)
+    revision = revision_of(s, card["card"])
+    old_review = review_evidence(s, card, revision, card["claim"]["claim_id"], 1)
+    transfer_id, new_claim_id = uid(), uid()
+    begin_value = dict(request_key=uid(), card_id=card["card"],
+        expected_card_revision=revision, transfer_id=transfer_id,
+        old_claim_id=card["claim"]["claim_id"], expected_claim_epoch=1,
+        new_claim_id=new_claim_id, new_owner_agent="agent-b", lease_ms=60000)
+    extra = dict(begin_value, actor_principal=uid())
+    check(code(s.execute("card_reclaim_begin", extra)) == "invalid_args",
+          "caller actor field is closed")
+    check(code(s.execute("card_reclaim_begin", dict(begin_value, new_owner_agent="missing"), "coordinator"))
+          == "permission_denied", "missing target mapping fails")
+    coordinator = s.identities["subject-coordinator"]
+    s.registry._bindings["subject-coordinator"] = dataclasses.replace(coordinator, may_assign_agents=False)
+    try:
+        unauthorized = s.execute("card_reclaim_begin", begin_value, "coordinator")
+        check(code(unauthorized) == "permission_denied",
+              f"unauthorized assignment fails: {unauthorized.envelope}")
+    finally:
+        s.registry._bindings["subject-coordinator"] = coordinator
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.claim_transfers WHERE transfer_id=%s",
+                 (transfer_id,)) == 0, "failed begins mutate nothing")
+    begin_value["request_key"] = uid()
+    begun = ok(s.execute("card_reclaim_begin", req(CardReclaimBeginRequest, **begin_value), "coordinator"),
+               "reclaim begin")
+    check(begun["state"] == "quiescing" and list(begun["captured_dispatch_ids"]) == [created["dispatch_id"]],
+          "begin captures exact dispatch set")
+    check(scalar(s.scratch, "SELECT state FROM v28.development_claims WHERE claim_id=%s",
+                 (card["claim"]["claim_id"],)) == "quiescing", "old claim quiescing")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.path_claims WHERE card_id=%s AND claim_id=%s",
+                 (card["card"], card["claim"]["claim_id"])) == 1, "begin keeps paths held")
+    from v28.contracts import CardDropRequest
+    drop_decision, _ = append_decision(s, card, "card_drop")
+    before = _held_snapshot(s, card)
+    blocked_drop = s.execute("card_drop", req(CardDropRequest, request_key=uid(),
+        card_id=card["card"], expected_card_revision=begun["card_revision"], reason="open transfer",
+        decision_id=drop_decision, claim_id=card["claim"]["claim_id"], expected_claim_epoch=1,
+        quiescence_evidence_id=uid()), "coordinator")
+    check(code(blocked_drop) == "invalid_state" and _held_snapshot(s, card) == before,
+          "open transfer blocks drop without mutation")
+    old_fence = int(row["owner_fence"])
+    check(s.fence(created["dispatch_id"]) == old_fence + 1, "begin fences old dispatch owner")
+    old_submit = s.execute("card_submit", req(CardSubmitRequest, request_key=uid(),
+        card_id=card["card"], expected_card_revision=begun["card_revision"],
+        claim_id=card["claim"]["claim_id"], expected_claim_epoch=1, evidence_ids=[old_review]))
+    check(not old_submit.envelope.ok, "old owner submit fenced")
+    old_start = s.execute("dispatch_start", req(DispatchStartRequest, request_key=uid(),
+        dispatch_id=created["dispatch_id"], expected_dispatch_owner_fence=old_fence))
+    check(code(old_start) == "stale_owner_fence", "old owner dispatch fenced")
+    old_evidence = s.execute("evidence_attach", req(EvidenceAttachRequest, request_key=uid(),
+        evidence=EvidenceInput(uid(), card["card"], "review", hashlib.sha256(b"old").hexdigest(),
+        None, "trusted://old", None, None, None, None, None, None, None, None, None, None, None),
+        expected_card_revision=begun["card_revision"], claim_id=card["claim"]["claim_id"],
+        expected_claim_epoch=1))
+    check(code(old_evidence) == "stale_epoch", "old owner evidence fenced")
+    old_settle = s.execute("dispatch_settle", req(DispatchSettleRequest, request_key=uid(),
+        dispatch_id=created["dispatch_id"], expected_dispatch_owner_fence=old_fence,
+        expected_claim_epoch=1, terminal_evidence_id=None, usage="spent"), "coordinator")
+    check(code(old_settle) == "stale_owner_fence", "old owner settlement fenced")
+    settle_dispatch(s, created, row, fence=old_fence + 1)
+    authority = enable_scratch_proof_authority(s.executor, s.scratch, s.n1)
+    record = authority.issue(s.executor, dispatch_id=created["dispatch_id"],
+        card_revision=begun["card_revision"], claim_id=card["claim"]["claim_id"],
+        claim_epoch=1, transfer_id=transfer_id)
+    evidence_id, _ = quiescence_evidence(s, card, begun["card_revision"], [record],
+        claim_id=card["claim"]["claim_id"], epoch=1, transfer_id=transfer_id)
+    finish_value = dict(request_key=uid(), card_id=card["card"],
+        expected_card_revision=begun["card_revision"], transfer_id=transfer_id,
+        expected_claim_epoch=1, quiescence_evidence_id=evidence_id)
+    stale = s.execute("card_reclaim_finish", req(CardReclaimFinishRequest,
+        **dict(finish_value, request_key=uid(), expected_claim_epoch=2)), "coordinator")
+    check(code(stale) == "stale_epoch", "stale finish epoch fails")
+    mismatched = s.execute("card_reclaim_finish", req(CardReclaimFinishRequest,
+        **dict(finish_value, request_key=uid(), quiescence_evidence_id=uid())), "coordinator")
+    check(code(mismatched) == "quiescence_required", "mismatched finish proof fails")
+    target = s.identities["subject-agent-b"]
+    s.registry._bindings["subject-agent-b"] = dataclasses.replace(target, principal=uid())
+    try:
+        changed = s.execute("card_reclaim_finish", req(CardReclaimFinishRequest,
+            **dict(finish_value, request_key=uid())), "coordinator")
+        check(code(changed) == "permission_denied", "changed target mapping fails finish")
+    finally:
+        s.registry._bindings["subject-agent-b"] = target
+    check(scalar(s.scratch, "SELECT state FROM v28.claim_transfers WHERE transfer_id=%s",
+                 (transfer_id,)) == "quiescing", "failed finishes keep transfer open")
+    finished = ok(s.execute("card_reclaim_finish", req(CardReclaimFinishRequest,
+        **dict(finish_value, request_key=uid())), "coordinator"),
+                  "reclaim finish")
+    check(finished["claim_id"] == new_claim_id and finished["claim_epoch"] == 2,
+          "finish creates old_epoch+1 claim")
+    check(scalar(s.scratch, "SELECT state FROM v28.development_claims WHERE claim_id=%s",
+                 (card["claim"]["claim_id"],)) == "released", "old claim released atomically")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.path_claims WHERE card_id=%s AND claim_id=%s AND claim_epoch=2",
+                 (card["card"], new_claim_id)) == 1, "paths rebound to new owner epoch")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.path_claims WHERE card_id=%s AND claim_id=%s",
+                 (card["card"], card["claim"]["claim_id"])) == 0, "no old path ownership remains")
+    new_dispatch = s.create(dict(card, revision=finished["card_revision"]), agent="agent-b",
+        claim_id=new_claim_id, expected_claim_epoch=2,
+        expected_epic_revision=int(scalar(s.scratch, "SELECT revision FROM v28.epics WHERE epic_id=%s",
+                                          (card["epic"],))))
+    ok(new_dispatch, "new owner dispatch admitted")
+    print("[passed] reclaim_atomic_owner_epoch_paths")
+
+
+def make_target_epic(s):
+    epic, spec = uid(), uid()
+    ok(s.execute("epic_open", req(EpicOpenRequest, request_key=uid(), epic_id=epic,
+        title="Target", scope={}, non_goals=[], acceptance_policy=AcceptancePolicy(False)), "coordinator"), "target epic")
+    brief = b"target spec"
+    ok(s.execute("spec_revision_create", req(SpecRevisionCreateRequest, request_key=uid(),
+        epic_id=epic, expected_epic_revision=1, spec_revision_id=spec,
+        parent_revision_id=None, brief_bytes_base64=base64.b64encode(brief).decode(),
+        media_type="text/plain", git_uri=None, git_commit=None), "coordinator"), "target spec")
+    ok(s.execute("spec_approve", req(SpecApproveRequest, request_key=uid(), epic_id=epic,
+        expected_epic_revision=2, spec_revision_id=spec,
+        approval_ref=ApprovalRef("trusted://target", hashlib.sha256(brief).hexdigest(), None),
+        review_evidence_ids=[]), "admin"), "target approval")
+    return epic, spec, 3
+
+
+def append_decision(s, card, operation, **scope):
+    from v28.contracts import DecisionAppendRequest
+    decision_id = uid()
+    revision = int(scalar(s.scratch, "SELECT revision FROM v28.epics WHERE epic_id=%s", (card["epic"],)))
+    value = {"operation": operation, "card_id": card["card"], **scope}
+    ok(s.execute("decision_append", req(DecisionAppendRequest, request_key=uid(),
+        decision_id=decision_id, epic_id=card["epic"], expected_epic_revision=revision,
+        supersedes_id=None, reason=operation, scope=value,
+        content_bytes_base64=base64.b64encode(operation.encode()).decode(),
+        media_type="text/plain"), "coordinator"), "decision")
+    return decision_id, revision + 1
+
+
+def ready_unclaimed(s):
+    card = s.card()
+    evidence_id, _ = quiescence_evidence(s, card, 3, [])
+    ok(s.execute("card_release", req(CardReleaseRequest, request_key=uid(), card_id=card["card"],
+        expected_card_revision=3, claim_id=card["claim"]["claim_id"], expected_claim_epoch=1,
+        quiescence_evidence_id=evidence_id)), "empty release")
+    return card
+
+
+def test_drop_and_move_positive_and_failures(s):
+    from v28.contracts import CardBlockRequest, CardDropRequest, CardMoveRequest
+    card = ready_unclaimed(s)
+    decision_id, epic_revision = append_decision(s, card, "card_drop")
+    dropped = ok(s.execute("card_drop", req(CardDropRequest, request_key=uid(),
+        card_id=card["card"], expected_card_revision=4, reason="drop", decision_id=decision_id,
+        claim_id=None, expected_claim_epoch=None, quiescence_evidence_id=None), "coordinator"), "drop")
+    check(dropped["status"] == "dropped" and dropped["revision"] == 5, "drop advances once")
+    bad = ready_unclaimed(s)
+    before = _held_snapshot(s, bad)
+    wrong = s.execute("card_drop", req(CardDropRequest, request_key=uid(), card_id=bad["card"],
+        expected_card_revision=4, reason="bad", decision_id=decision_id,
+        claim_id=None, expected_claim_epoch=None, quiescence_evidence_id=None), "coordinator")
+    check(code(wrong) == "permission_denied" and _held_snapshot(s, bad) == before,
+          "bad drop decision leaves prior state")
+    stale = s.execute("card_drop", req(CardDropRequest, request_key=uid(), card_id=bad["card"],
+        expected_card_revision=3, reason="stale", decision_id=uid(),
+        claim_id=None, expected_claim_epoch=None, quiescence_evidence_id=None), "coordinator")
+    check(code(stale) == "stale_revision", "bad drop CAS rejected")
+    source = ready_unclaimed(s)
+    target_epic, target_spec, target_revision = make_target_epic(s)
+    move_decision, source_epic_revision = append_decision(s, source, "card_move")
+    move_id, target_card = uid(), uid()
+    move_value = dict(request_key=uid(), move_id=move_id, card_id=source["card"],
+        expected_card_revision=4, expected_source_epic_revision=source_epic_revision,
+        target_epic_id=target_epic, expected_target_epic_revision=target_revision,
+        target_card_id=target_card, target_spec_revision_id=target_spec, reason="move",
+        decision_id=move_decision, claim_id=None, expected_claim_epoch=None,
+        quiescence_evidence_id=None)
+    bad_move = s.execute("card_move", req(CardMoveRequest, **dict(move_value, expected_card_revision=3)), "coordinator")
+    check(code(bad_move) == "stale_revision", "bad move CAS rejected")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.cards WHERE card_id=%s", (target_card,)) == 0,
+          "bad move creates no target")
+    move_value["request_key"] = uid()
+    moved = ok(s.execute("card_move", req(CardMoveRequest, **move_value), "coordinator"), "move")
+    check(moved["source_revision"] == 5 and moved["target_revision"] == 1, "move revisions")
+    check(scalar(s.scratch, "SELECT epic_id FROM v28.cards WHERE card_id=%s", (source["card"],))
+          == source["epic"], "move preserves source Epic identity")
+    check(scalar(s.scratch, "SELECT status||':'||revision FROM v28.cards WHERE card_id=%s", (target_card,))
+          == "proposed:1", "target starts proposed revision one")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.events WHERE aggregate_id=%s", (target_card,)) == 1,
+          "target has only move event and no prior history")
+    for table in ("development_claims", "dispatch_intents", "evidence_refs", "gate_results"):
+        column = "card_id"
+        check(scalar(s.scratch, f"SELECT count(*) FROM v28.{table} WHERE {column}=%s", (target_card,)) == 0,
+              f"target has no {table} history")
+    row = scalar(s.scratch, "SELECT source_epic_id::text||':'||target_epic_id::text||':'||target_spec_revision_id::text FROM v28.card_moves WHERE move_id=%s", (move_id,))
+    check(row == f"{source['epic']}:{target_epic}:{target_spec}", "card_moves records identities")
+    retained = s.card()
+    created, dispatch_row = executed_dispatch(s, retained)
+    settle_dispatch(s, created, dispatch_row)
+    blocked = ok(s.execute("card_block", req(CardBlockRequest, request_key=uid(),
+        card_id=retained["card"], expected_card_revision=revision_of(s, retained["card"]),
+        claim_id=retained["claim"]["claim_id"], expected_claim_epoch=1, reason="hold",
+        release_claim=False, quiescence_evidence_id=None)), "retained block")
+    authority = enable_scratch_proof_authority(s.executor, s.scratch, s.n1)
+    record = authority.issue(s.executor, dispatch_id=created["dispatch_id"],
+        card_revision=blocked["revision"], claim_id=retained["claim"]["claim_id"], claim_epoch=1)
+    evidence_id, _ = quiescence_evidence(s, retained, blocked["revision"], [record])
+    drop_decision, _ = append_decision(s, retained, "card_drop")
+    before = _held_snapshot(s, retained)
+    bad_proof = s.execute("card_drop", req(CardDropRequest, request_key=uid(),
+        card_id=retained["card"], expected_card_revision=blocked["revision"], reason="bad proof",
+        decision_id=drop_decision, claim_id=retained["claim"]["claim_id"], expected_claim_epoch=1,
+        quiescence_evidence_id=uid()), "coordinator")
+    check(code(bad_proof) == "quiescence_required" and _held_snapshot(s, retained) == before,
+          "bad retained-drop proof leaves prior state")
+    dropped_retained = ok(s.execute("card_drop", req(CardDropRequest, request_key=uid(),
+        card_id=retained["card"], expected_card_revision=blocked["revision"], reason="drop held",
+        decision_id=drop_decision, claim_id=retained["claim"]["claim_id"], expected_claim_epoch=1,
+        quiescence_evidence_id=evidence_id), "coordinator"), "drop retained claim")
+    check(dropped_retained["status"] == "dropped", "retained drop uses shared proof")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.path_claims WHERE card_id=%s",
+                 (retained["card"],)) == 0, "retained drop releases paths")
+    residual = s.card()
+    ok(s.create(residual), "residual intent seed")
+    connection = s.scratch.connect(service=True)
+    try:
+        with connection.cursor() as cur:
+            cur.execute("UPDATE v28.development_claims SET state='released' WHERE claim_id=%s",
+                        (residual["claim"]["claim_id"],))
+            cur.execute("DELETE FROM v28.path_claims WHERE card_id=%s", (residual["card"],))
+            cur.execute("UPDATE v28.cards SET status='ready', revision=5, current_claim_id=NULL WHERE card_id=%s",
+                        (residual["card"],))
+        connection.commit()
+    finally:
+        connection.close()
+    residual_decision, _ = append_decision(s, residual, "card_drop")
+    before = _held_snapshot(s, residual)
+    residual_drop = s.execute("card_drop", req(CardDropRequest, request_key=uid(),
+        card_id=residual["card"], expected_card_revision=5, reason="residual",
+        decision_id=residual_decision, claim_id=None, expected_claim_epoch=None,
+        quiescence_evidence_id=None), "coordinator")
+    check(code(residual_drop) == "quiescence_required" and _held_snapshot(s, residual) == before,
+          "no-claim drop still rejects residual intent and held quota")
+    print("[passed] drop_and_move_positive_and_failures")
+
+
+def test_gate_freshness_and_waiver(s):
+    from v28.contracts import (AcceptanceCommand, CardAcceptRequest, GateWaiveRequest,
+        Workspace, dto_digest)
+    from v28.control.gates import build_gate_input
+    candidate = acceptance_candidate(s)
+    card = candidate["card"]
+    connection = s.scratch.connect(service=True)
+    try:
+        from v28.storage.repository import Repository
+        repository = Repository(connection)
+        with repository.transaction():
+            card_row = repository.card_snapshot(card["card"])
+            spec_row = repository.spec_revision(card["spec"])
+            definition = repository.gate_definition(card["gate"], 1)
+            required = repository.required_gates(card["card"])[0]
+            evidence_rows = [{"evidence_id": uid(), "artifact_hash": hashlib.sha256(b"a").digest()},
+                             {"evidence_id": uid(), "artifact_hash": hashlib.sha256(b"b").digest()}]
+            class FakeRepository:
+                def __init__(self, spec, definition):
+                    self.spec, self.definition = spec, definition
+                def spec_revision(self, _spec_id):
+                    return self.spec
+                def gate_definition(self, _gate_id, _version):
+                    return self.definition
+            base = build_gate_input(FakeRepository(spec_row, definition), card_row,
+                                    required, WORKSPACE, evidence_rows)
+            variants = []
+            variants.append(build_gate_input(FakeRepository(dict(spec_row, content_hash=b"x" * 32), definition),
+                card_row, required, WORKSPACE, evidence_rows))
+            variants.append(build_gate_input(FakeRepository(spec_row, definition),
+                dict(card_row, revision=card_row["revision"] + 1), required, WORKSPACE, evidence_rows))
+            variants.append(build_gate_input(FakeRepository(spec_row, definition), card_row, required,
+                Workspace(REPO, "other", "c" * 40, WORKSPACE.head_commit), evidence_rows))
+            variants.append(build_gate_input(FakeRepository(spec_row, definition), card_row, required,
+                Workspace(REPO, "fixture-worktree", WORKSPACE.base_commit, "d" * 40), evidence_rows))
+            variants.append(build_gate_input(FakeRepository(spec_row, definition),
+                dict(card_row, acceptance_commands=[{"argv": ["different"]}]), required,
+                WORKSPACE, evidence_rows))
+            variants.append(build_gate_input(FakeRepository(spec_row, definition), card_row, required,
+                WORKSPACE, list(reversed(evidence_rows))))
+            variants.append(build_gate_input(FakeRepository(spec_row, dict(definition,
+                gate_definition_id=uid())), card_row, dict(required, gate_definition_id=uid()),
+                WORKSPACE, evidence_rows))
+            variants.append(build_gate_input(FakeRepository(spec_row, dict(definition, version=2)),
+                card_row, dict(required, gate_version=2), WORKSPACE, evidence_rows))
+            variants.append(build_gate_input(FakeRepository(spec_row, dict(definition,
+                predicate_digest=b"y" * 32)), card_row, required, WORKSPACE, evidence_rows))
+            check(all(dto_digest(item) != dto_digest(base) for item in variants),
+                  "every GateInput dimension changes digest")
+    finally:
+        connection.rollback(); connection.close()
+    changed_workspace = Workspace(REPO, "fixture-worktree", "c" * 40, WORKSPACE.head_commit)
+    stale = s.execute("card_accept", req(CardAcceptRequest, request_key=uid(), card_id=card["card"],
+        expected_card_revision=candidate["revision"], claim_id=card["claim"]["claim_id"],
+        expected_claim_epoch=1, workspace=changed_workspace,
+        gate_result_ids=[candidate["gate"]], quiescence_evidence_id=candidate["evidence"]), "coordinator")
+    check(code(stale) == "evidence_stale", "workspace change stales stored gate at acceptance")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.gate_results WHERE gate_result_id=%s",
+                 (candidate["gate"],)) == 1, "stale gate remains stored")
+    original_write = s.executor._write
+    original_attestation = s.executor.eligibility_attestation
+    in_write = [False]
+    allowed_head = [WORKSPACE.head_commit]
+    def tracked_write(*args, **kwargs):
+        in_write[0] = True
+        try:
+            return original_write(*args, **kwargs)
+        finally:
+            in_write[0] = False
+    def verifying_head(repo_id, worktree_ref, base_commit, head_commit):
+        check(not in_write[0], "workspace verifier runs outside DB transaction")
+        return head_commit == allowed_head[0]
+    s.executor._write = tracked_write
+    s.executor.eligibility_attestation = EligibilityAttestation(frozenset(), True, verifying_head)
+    try:
+        gate_result(s, card, candidate["revision"])
+        allowed_head[0] = "f" * 40
+        before = _held_snapshot(s, card)
+        changed_head = s.execute("card_accept", req(CardAcceptRequest, request_key=uid(),
+            card_id=card["card"], expected_card_revision=candidate["revision"],
+            claim_id=card["claim"]["claim_id"], expected_claim_epoch=1, workspace=WORKSPACE,
+            gate_result_ids=[candidate["gate"]], quiescence_evidence_id=candidate["evidence"]),
+            "coordinator")
+        check(code(changed_head) == "evidence_stale", "acceptance re-preverifies current head")
+        check(_held_snapshot(s, card) == before, "stale workspace acceptance preserves state")
+    finally:
+        s.executor._write = original_write
+        s.executor.eligibility_attestation = original_attestation
+    waiver_decision, _ = append_decision(s, card, "gate_waive",
+        gate_definition_id=card["gate"], gate_version=1,
+        input_digest=scalar(s.scratch, "SELECT encode(input_digest,'hex') FROM v28.gate_results WHERE gate_result_id=%s",
+                            (candidate["gate"],)))
+    waived_id = uid()
+    waived = s.execute("gate_waive", req(GateWaiveRequest, request_key=uid(), card_id=card["card"],
+        expected_card_revision=candidate["revision"], gate=GateRef(card["gate"], 1), workspace=WORKSPACE,
+        gate_result_id=waived_id, ordered_evidence_ids=[], waiver_decision_id=waiver_decision), "admin")
+    check(ok(waived, "waiver")["status"] == "waived", "authorized current waiver")
+    denied = s.execute("gate_waive", req(GateWaiveRequest, request_key=uid(), card_id=card["card"],
+        expected_card_revision=candidate["revision"], gate=GateRef(card["gate"], 1), workspace=WORKSPACE,
+        gate_result_id=uid(), ordered_evidence_ids=[], waiver_decision_id=waiver_decision), "coordinator")
+    check(code(denied) == "permission_denied", "coordinator cannot waive")
+    stale_decision, _ = append_decision(s, card, "gate_waive", gate_definition_id=card["gate"],
+        gate_version=1, input_digest="0" * 64)
+    stale_waiver = s.execute("gate_waive", req(GateWaiveRequest, request_key=uid(), card_id=card["card"],
+        expected_card_revision=candidate["revision"], gate=GateRef(card["gate"], 1), workspace=WORKSPACE,
+        gate_result_id=uid(), ordered_evidence_ids=[], waiver_decision_id=stale_decision), "admin")
+    check(code(stale_waiver) == "waiver_invalid", "stale waiver digest rejected")
+    accept_value = req(CardAcceptRequest, request_key=uid(), card_id=card["card"],
+        expected_card_revision=candidate["revision"], claim_id=card["claim"]["claim_id"],
+        expected_claim_epoch=1, workspace=WORKSPACE, gate_result_ids=[waived_id],
+        quiescence_evidence_id=candidate["evidence"])
+    accepted = s.execute("card_accept", accept_value, "coordinator")
+    check(ok(accepted, "waived acceptance")["status"] == "done", "current waiver satisfies exact GateInput")
+    accept_attestation = s.executor.eligibility_attestation
+    s.executor.eligibility_attestation = EligibilityAttestation(
+        frozenset(), True, lambda *args: False)
+    try:
+        replay = s.execute("card_accept", accept_value, "coordinator")
+    finally:
+        s.executor.eligibility_attestation = accept_attestation
+    check(replay.envelope.ok and replay.envelope.disposition == "replay",
+          "committed accept replay skips external workspace preflight")
+    check(replay.envelope.result["status"] == "done", "accept replay returns original success")
+    print("[passed] gate_freshness_and_waiver")
+
+
+def test_accept_reject_race_replay_and_rollback(s):
+    candidate = acceptance_candidate(s)
+    card = candidate["card"]
+    accept_value = req(CardAcceptRequest, request_key=uid(), card_id=card["card"],
+        expected_card_revision=candidate["revision"], claim_id=card["claim"]["claim_id"],
+        expected_claim_epoch=1, workspace=WORKSPACE, gate_result_ids=[candidate["gate"]],
+        quiescence_evidence_id=candidate["evidence"])
+    reject_value = req(CardRejectRequest, request_key=uid(), card_id=card["card"],
+        expected_card_revision=candidate["revision"], claim_id=card["claim"]["claim_id"],
+        expected_claim_epoch=1, reason="race")
+    barrier = threading.Barrier(2)
+    results = []
+    def racer(verb, value):
+        barrier.wait()
+        results.append((verb, value, s.execute(verb, value, "coordinator")))
+    threads = [threading.Thread(target=racer, args=("card_accept", accept_value)),
+               threading.Thread(target=racer, args=("card_reject", reject_value))]
+    for thread in threads: thread.start()
+    for thread in threads: thread.join()
+    check(sum(item[2].envelope.ok for item in results) == 1, "accept/reject race one winner")
+    check(sum(code(item[2]) == "stale_revision" for item in results) == 1,
+          "accept/reject race one stale_revision")
+    winner = next(item for item in results if item[2].envelope.ok)
+    before = (scalar(s.scratch, "SELECT count(*) FROM v28.events"),
+              scalar(s.scratch, "SELECT count(*) FROM v28.command_receipts"))
+    replay = s.execute(winner[0], winner[1], "coordinator")
+    check(replay.envelope.ok and replay.envelope.disposition == "replay", "race winner replay")
+    check(before == (scalar(s.scratch, "SELECT count(*) FROM v28.events"),
+                     scalar(s.scratch, "SELECT count(*) FROM v28.command_receipts")),
+          "race replay adds no effects")
+    candidate = acceptance_candidate(s)
+    card = candidate["card"]
+    accept_value = req(CardAcceptRequest, request_key=uid(), card_id=card["card"],
+        expected_card_revision=candidate["revision"], claim_id=card["claim"]["claim_id"],
+        expected_claim_epoch=1, workspace=WORKSPACE, gate_result_ids=[candidate["gate"]],
+        quiescence_evidence_id=candidate["evidence"])
+    before = _held_snapshot(s, card)
+    events_before = scalar(s.scratch, "SELECT count(*) FROM v28.events WHERE aggregate_id=%s", (card["card"],))
+    original = s.executor._before_commit
+    s.executor._before_commit = lambda: (_ for _ in ()).throw(RuntimeError("rollback before receipt"))
+    try:
+        rolled_back = s.execute("card_accept", accept_value, "coordinator")
+    finally:
+        s.executor._before_commit = original
+    check(code(rolled_back) == "unknown", "pre-receipt rollback is unknown")
+    check(_held_snapshot(s, card) == before, "rollback leaves card claim paths revision unchanged")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.events WHERE aggregate_id=%s", (card["card"],))
+          == events_before, "rollback leaves no partial event")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.path_claims WHERE card_id=%s", (card["card"],)) == 1,
+          "rollback keeps path claim")
+    print("[passed] accept_reject_race_replay_and_rollback")
+
+
+def test_usage_settlement_edges(s):
+    candidate = acceptance_candidate(s)
+    created, row = candidate["created"], candidate["row"]
+    reservation = scalar(s.scratch, "SELECT reservation_id FROM v28.dispatch_intents WHERE dispatch_id=%s",
+                         (created["dispatch_id"],))
+    effects = scalar(s.scratch, "SELECT count(*) FROM v28.quota_events WHERE reservation_id=%s", (reservation,))
+    spend_effect = scalar(s.scratch, "SELECT effect_id::text FROM v28.quota_events WHERE reservation_id=%s AND kind='spend'", (reservation,))
+    check(spend_effect == str(uuid.uuid5(uuid.NAMESPACE_URL, f"v28/quota/{reservation}/spend")),
+          "settlement spend effect id is deterministic")
+    events = scalar(s.scratch, "SELECT count(*) FROM v28.events WHERE aggregate_id=%s", (created["dispatch_id"],))
+    duplicate = settle_dispatch(s, created, row)
+    check(duplicate["reservation_state"] == "spent", "duplicate spend remains spent")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.quota_events WHERE reservation_id=%s", (reservation,))
+          == effects, "duplicate spend has one quota effect")
+    check(scalar(s.scratch, "SELECT count(*) FROM v28.events WHERE aggregate_id=%s", (created["dispatch_id"],))
+          == events, "duplicate settlement adds no event")
+    contradictory = s.execute("dispatch_settle", req(DispatchSettleRequest, request_key=uid(),
+        dispatch_id=created["dispatch_id"], expected_dispatch_owner_fence=s.fence(created["dispatch_id"]),
+        expected_claim_epoch=1, terminal_evidence_id=None, usage="released"), "coordinator")
+    check(code(contradictory) == "settlement_conflict", "contradictory settlement rejects")
+    unknown_card = s.card()
+    unknown_created = ok(s.create(unknown_card), "unknown create")
+    unknown_submitted = ok(s.submit(unknown_created), "unknown submit")
+    s.api.start_fault = "timeout"
+    ok(s.start(unknown_submitted), "ambiguous start")
+    s.api.start_fault = None
+    unknown = s.execute("dispatch_settle", req(DispatchSettleRequest, request_key=uid(),
+        dispatch_id=unknown_created["dispatch_id"],
+        expected_dispatch_owner_fence=s.fence(unknown_created["dispatch_id"]),
+        expected_claim_epoch=1, terminal_evidence_id=None, usage="spent"), "coordinator")
+    check(code(unknown) == "dispatch_unknown", "unknown usage cannot settle")
+    check(scalar(s.scratch, "SELECT state FROM v28.quota_reservations WHERE dispatch_id=%s",
+                 (unknown_created["dispatch_id"],)) == "held", "unknown usage remains held")
+    pending_card = s.card(predicate=PredicateSpec(("test",), False))
+    pending_revision, _ = submit_review(s, pending_card)
+    _pending_gate, pending_result = gate_result(s, pending_card, pending_revision)
+    check(pending_result["status"] == "pending", "missing required evidence kind is pending")
+    failed_card = s.card(predicate=PredicateSpec((), True))
+    failed_created, failed_row = executed_dispatch(s, failed_card)
+    settle_dispatch(s, failed_created, failed_row)
+    failed_revision, _ = submit_review(s, failed_card)
+    command_id = command_evidence(s, failed_card, failed_revision, 1)
+    failed_gate, failed_result = gate_result(s, failed_card, failed_revision, [command_id])
+    check(failed_result["status"] == "failed", "verified nonzero command exit fails gate")
+    accepted = s.execute("card_accept", req(CardAcceptRequest, request_key=uid(),
+        card_id=failed_card["card"], expected_card_revision=failed_revision,
+        claim_id=failed_card["claim"]["claim_id"], expected_claim_epoch=1, workspace=WORKSPACE,
+        gate_result_ids=[failed_gate], quiescence_evidence_id=uid()), "coordinator")
+    check(code(accepted) == "gate_unsatisfied", f"gate failure prevents done after spend: {accepted.envelope}")
+    check(scalar(s.scratch, "SELECT status FROM v28.cards WHERE card_id=%s", (failed_card["card"],))
+          == "review", "failed acceptance keeps review")
+    check(scalar(s.scratch, "SELECT state FROM v28.quota_reservations WHERE dispatch_id=%s",
+                 (failed_created["dispatch_id"],)) == "spent", "known usage stays spent")
+    print("[passed] usage_settlement_edges")
+
+
+def test_evidence_authority_and_preflight(s):
+    from v28.contracts import CardAcceptRequest, EvidenceAttachRequest, EvidenceInput
+    owner = s.card()
+    owner_created, owner_row = executed_dispatch(s, owner)
+    settle_dispatch(s, owner_created, owner_row)
+    foreign = s.card()
+    foreign_created, foreign_row = executed_dispatch(s, foreign)
+    settle_dispatch(s, foreign_created, foreign_row)
+    revision = revision_of(s, owner["card"])
+    def review_value(card, dispatch_id=None, run_id=None, effect_id=None):
+        evidence_id = uid()
+        return EvidenceInput(evidence_id=evidence_id, card_id=card["card"], kind="review",
+            artifact_hash=hashlib.sha256(b"authority").hexdigest(), artifact_blob_hash=None,
+            external_uri="trusted://review/" + evidence_id, producer_dispatch_id=dispatch_id,
+            producer_run_id=run_id, producer_effect_id=effect_id, command_digest=None,
+            worktree_ref=None, base_commit=None, head_commit=None, exit_code=None,
+            output_hash=None, git_head=None, quiescence_payload=None)
+    denied = s.execute("evidence_attach", req(EvidenceAttachRequest, request_key=uid(),
+        evidence=review_value(owner), expected_card_revision=revision, claim_id=None,
+        expected_claim_epoch=None), "agent-b")
+    check(code(denied) == "permission_denied", "null-claim agent Evidence is not a visibility bypass")
+    coordinator = s.identities["subject-coordinator"]
+    s.registry._bindings["subject-coordinator"] = dataclasses.replace(
+        coordinator, epic_ids=frozenset({foreign["epic"]}))
+    try:
+        hidden = s.execute("evidence_attach", req(EvidenceAttachRequest, request_key=uid(),
+            evidence=review_value(owner), expected_card_revision=revision, claim_id=None,
+            expected_claim_epoch=None), "coordinator")
+        check(code(hidden) == "not_found_or_denied", "Evidence enforces Epic visibility")
+    finally:
+        s.registry._bindings["subject-coordinator"] = coordinator
+    for label, dispatch_id, run_id, effect_id in (
+            ("foreign dispatch", foreign_created["dispatch_id"], str(foreign_row["run_id"]), None),
+            ("forged run", owner_created["dispatch_id"], uid(), None),
+            ("forged effect", owner_created["dispatch_id"], str(owner_row["run_id"]), uid())):
+        forged = s.execute("evidence_attach", req(EvidenceAttachRequest, request_key=uid(),
+            evidence=review_value(owner, dispatch_id, run_id, effect_id),
+            expected_card_revision=revision, claim_id=owner["claim"]["claim_id"],
+            expected_claim_epoch=1))
+        check(code(forged) == "evidence_stale", f"Evidence rejects {label}")
+    reservation = scalar(s.scratch, "SELECT reservation_id FROM v28.dispatch_intents WHERE dispatch_id=%s",
+                         (owner_created["dispatch_id"],))
+    effect_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"v28/quota/{reservation}/spend"))
+    valid = s.execute("evidence_attach", req(EvidenceAttachRequest, request_key=uid(),
+        evidence=review_value(owner, owner_created["dispatch_id"], str(owner_row["run_id"]), effect_id),
+        expected_card_revision=revision, claim_id=owner["claim"]["claim_id"],
+        expected_claim_epoch=1))
+    ok(valid, "matching dispatch run receipt effect provenance")
+    calls = [0]
+    original_attestation = s.executor.eligibility_attestation
+    s.executor.eligibility_attestation = EligibilityAttestation(
+        frozenset(), True, lambda *args: calls.__setitem__(0, calls[0] + 1) or True)
+    try:
+        unauthenticated = s.executor.execute("card_accept", req(CardAcceptRequest,
+            request_key=uid(), card_id=owner["card"], expected_card_revision=revision,
+            claim_id=owner["claim"]["claim_id"], expected_claim_epoch=1, workspace=WORKSPACE,
+            gate_result_ids=[], quiescence_evidence_id=uid()), ctx("missing"))
+        check(code(unauthenticated) == "permission_denied" and calls[0] == 0,
+              "unauthenticated preflight performs no verifier IO")
+    finally:
+        s.executor.eligibility_attestation = original_attestation
+    original_write = s.executor._write
+    in_write = [False]
+    def tracked_write(*args, **kwargs):
+        in_write[0] = True
+        try:
+            return original_write(*args, **kwargs)
+        finally:
+            in_write[0] = False
+    def verifying_workspace(*args):
+        check(not in_write[0], "Evidence workspace verifier runs outside DB transaction")
+        return True
+    s.executor._write = tracked_write
+    s.executor.eligibility_attestation = EligibilityAttestation(
+        frozenset(), True, verifying_workspace)
+    try:
+        command_evidence(s, owner, revision, 0)
+    finally:
+        s.executor._write = original_write
+        s.executor.eligibility_attestation = original_attestation
+    print("[passed] evidence_authority_and_preflight")
+
+
 def main():
     with server_helper_scope(), scratch_pg() as scratch:
         with n1_harness(scratch, "m2", [{"kind": "final", "text": "done"}]) as n1:
@@ -1064,6 +2131,7 @@ def main():
             test_definitive_no_send(s)
             test_paused_unknown(s)
             test_pg_only_recovery(s)
+            test_pg_no_send_proof_release(s)
             test_start_preflight_and_terminal_cancel(s)
             test_redirected_cursor_reset(s)
             test_cold_reattach_reconcile(s)
@@ -1079,7 +2147,21 @@ def main():
                 {"kind": "interaction", "payload": {"prompt": "continue"}},
                 {"kind": "final", "text": "answered"}]) as n1:
             test_waiting_configuration(Slice(scratch, n1, "waiting"))
-    print(f"[passed] v28 M2 vertical slice; cases={CASES}")
+        with n1_harness(scratch, "m3", [{"kind": "final", "text": "done"}]) as n1:
+            s = Slice(scratch, n1, "m3")
+            test_card_reject_and_empty_proof_accept(s)
+            test_evidence_authority_and_preflight(s)
+            test_fixture_and_production_boundary(s)
+            test_proof_canonicalization_and_authority(s)
+            test_reclaim_atomic_owner_epoch_paths(s)
+            test_drop_and_move_positive_and_failures(s)
+            test_gate_freshness_and_waiver(s)
+            test_accept_reject_race_replay_and_rollback(s)
+            test_usage_settlement_edges(s)
+            from v28.tests import test_cli, test_git_export
+            test_cli.run(s)
+            test_git_export.run(s)
+    print(f"[passed] v28 M2+M3 vertical slice; cases={CASES}")
     return 0
 
 

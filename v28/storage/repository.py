@@ -40,6 +40,14 @@ def _mapping(cur: Cursor, row: Any) -> dict[str, Any] | None:
     return {column.name: value for column, value in zip(cur.description, row)}
 
 
+def _uuid_array(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        value = value[1:-1].split(",") if value.startswith("{") and value.endswith("}") else [value]
+    return [str(item) for item in value if str(item)]
+
+
 def _one(cur: Cursor) -> dict[str, Any] | None:
     return _mapping(cur, cur.fetchone())
 
@@ -187,6 +195,12 @@ class Repository:
         with self._connection.cursor() as cur:
             cur.execute("SELECT * FROM v28.decisions WHERE decision_id=%s", (decision_id,))
             return _one(cur)
+
+    def decision_superseded(self, decision_id: str) -> bool:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT EXISTS(SELECT 1 FROM v28.decisions WHERE supersedes_id=%s)",
+                        (decision_id,))
+            return bool(cur.fetchone()[0])
 
     def insert_gate_definition(self, gate_definition_id: str, version: int,
                                predicate_spec: dict, predicate_digest: bytes,
@@ -467,6 +481,19 @@ class Repository:
                  card_id, claim_id, claim_epoch))
             return bool(cur.fetchone()[0])
 
+    def card_has_blocking_debt(self, card_id: str) -> bool:
+        with self._connection.cursor() as cur:
+            cur.execute("""SELECT
+                EXISTS (SELECT 1 FROM v28.dispatch_intents d
+                    WHERE d.card_id=%s AND d.state NOT IN ('closed','cancelled'))
+                OR EXISTS (SELECT 1 FROM v28.dispatch_attempts a
+                    JOIN v28.dispatch_intents d ON d.dispatch_id=a.dispatch_id
+                    WHERE d.card_id=%s AND a.state IN ('permitted','unknown'))
+                OR EXISTS (SELECT 1 FROM v28.quota_reservations q
+                    JOIN v28.dispatch_intents d ON d.dispatch_id=q.dispatch_id
+                    WHERE d.card_id=%s AND q.state='held')""", (card_id, card_id, card_id))
+            return bool(cur.fetchone()[0])
+
     def active_intent(self, card_id: str) -> dict[str, Any] | None:
         with self._connection.cursor() as cur:
             cur.execute("""SELECT * FROM v28.dispatch_intents WHERE card_id=%s
@@ -539,7 +566,10 @@ class Repository:
         with self._connection.cursor() as cur:
             cur.execute("""SELECT * FROM v28.claim_transfers
                 WHERE card_id=%s AND state='quiescing' FOR UPDATE""", (card_id,))
-            return _one(cur)
+            row = _one(cur)
+        if row is not None:
+            row["captured_dispatch_ids"] = _uuid_array(row["captured_dispatch_ids"])
+        return row
 
     def insert_transfer(self, transfer_id: str, card_id: str, old_claim_id: str,
                         old_claim_epoch: int, new_claim_id: str,
@@ -783,6 +813,261 @@ class Repository:
         with self._connection.cursor() as cur:
             cur.execute("SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')")
             return str(cur.fetchone()[0])
+
+
+    # M3 evidence/proof/gate/settlement/export primitives.  Each statement is
+    # fixed SQL; domain modules remain responsible for locks and authorization.
+    def insert_evidence(self, evidence_id: str, epic_id: str, card_id: str,
+                        card_revision: int, spec_revision_id: str, kind: str,
+                        artifact_hash: bytes, artifact_blob_hash: bytes | None,
+                        external_uri: str | None, producer_principal: str,
+                        producer_agent: str, producer_dispatch_id: str | None,
+                        producer_run_id: str | None, producer_effect_id: str | None,
+                        command_digest: bytes | None, worktree_ref: str | None,
+                        base_commit: str | None, head_commit: str | None,
+                        exit_code: int | None, output_hash: bytes | None,
+                        quiescence_payload: dict | None, git_head: str | None) -> None:
+        with self._connection.cursor() as cur:
+            cur.execute("""INSERT INTO v28.evidence_refs
+                (evidence_id,epic_id,card_id,card_revision,spec_revision_id,kind,
+                 artifact_hash,artifact_blob_hash,external_uri,producer_principal,
+                 producer_agent,producer_dispatch_id,producer_run_id,producer_effect_id,
+                 command_digest,worktree_ref,base_commit,head_commit,exit_code,output_hash,
+                 quiescence_payload,git_head)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s)""",
+                (evidence_id,epic_id,card_id,card_revision,spec_revision_id,kind,
+                 artifact_hash,artifact_blob_hash,external_uri,producer_principal,
+                 producer_agent,producer_dispatch_id,producer_run_id,producer_effect_id,
+                 command_digest,worktree_ref,base_commit,head_commit,exit_code,output_hash,
+                 None if quiescence_payload is None else json.dumps(quiescence_payload),git_head))
+
+    def evidence(self, evidence_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.evidence_refs WHERE evidence_id=%s", (evidence_id,))
+            return _one(cur)
+
+    def evidence_many(self, evidence_ids: list[str]) -> list[dict[str, Any]]:
+        if not evidence_ids:
+            return []
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.evidence_refs WHERE evidence_id=ANY(%s::uuid[]) ORDER BY evidence_id", (evidence_ids,))
+            return _many(cur)
+
+    def insert_debt_proof(self, proof_digest: bytes, dispatch_id: str,
+                          execution_receipt_id: str, producer_principal: str,
+                          producer_agent: str, source: str, canonical_bytes: bytes) -> bool:
+        with self._connection.cursor() as cur:
+            cur.execute("""INSERT INTO v28.debt_proof_records
+                (proof_digest,dispatch_id,execution_receipt_id,producer_principal,
+                 producer_agent,source,canonical_bytes)
+                VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (proof_digest) DO NOTHING
+                RETURNING proof_digest""",
+                (proof_digest,dispatch_id,execution_receipt_id,producer_principal,
+                 producer_agent,source,canonical_bytes))
+            return cur.fetchone() is not None
+
+    def debt_proof(self, proof_digest: bytes) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.debt_proof_records WHERE proof_digest=%s", (proof_digest,))
+            return _one(cur)
+
+    def insert_gate_result(self, gate_result_id: str, card_id: str, card_revision: int,
+                           gate_definition_id: str, gate_version: int, gate_input: dict,
+                           input_digest: bytes, status: str, waiver_decision_id: str | None,
+                           evaluator_digest: bytes, evidence_ids: list[str]) -> None:
+        with self._connection.cursor() as cur:
+            cur.execute("""INSERT INTO v28.gate_results
+                (gate_result_id,card_id,card_revision,gate_definition_id,gate_version,
+                 gate_input,input_digest,status,waiver_decision_id,evaluator_digest)
+                VALUES (%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s)""",
+                (gate_result_id,card_id,card_revision,gate_definition_id,gate_version,
+                 json.dumps(gate_input),input_digest,status,waiver_decision_id,evaluator_digest))
+            for ordinal, evidence_id in enumerate(evidence_ids):
+                cur.execute("""INSERT INTO v28.gate_result_evidence
+                    (gate_result_id,evidence_id,evidence_ordinal) VALUES (%s,%s,%s)""",
+                    (gate_result_id,evidence_id,ordinal))
+
+    def gate_result(self, gate_result_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.gate_results WHERE gate_result_id=%s", (gate_result_id,))
+            return _one(cur)
+
+    def gate_result_evidence(self, gate_result_id: str) -> list[dict[str, Any]]:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.gate_result_evidence WHERE gate_result_id=%s ORDER BY evidence_ordinal", (gate_result_id,))
+            return _many(cur)
+
+    def latest_gate_result(self, card_id: str, gate_definition_id: str,
+                           gate_version: int, card_revision: int) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("""SELECT * FROM v28.gate_results
+                WHERE card_id=%s AND gate_definition_id=%s AND gate_version=%s
+                  AND card_revision=%s
+                ORDER BY evaluated_at DESC, gate_result_id DESC LIMIT 1""",
+                (card_id,gate_definition_id,gate_version,card_revision))
+            return _one(cur)
+
+    def update_claim_state(self, claim_id: str, claim_epoch: int, state: str) -> bool:
+        with self._connection.cursor() as cur:
+            cur.execute("""UPDATE v28.development_claims SET state=%s,updated_at=now()
+                WHERE claim_id=%s AND claim_epoch=%s RETURNING claim_id""",
+                (state,claim_id,claim_epoch))
+            return cur.fetchone() is not None
+
+    def rebind_path_claims(self, card_id: str, old_claim_id: str, old_epoch: int,
+                           new_claim_id: str, new_epoch: int, expires_at) -> None:
+        with self._connection.cursor() as cur:
+            cur.execute("""UPDATE v28.path_claims SET claim_id=%s,claim_epoch=%s,expires_at=%s
+                WHERE card_id=%s AND claim_id=%s AND claim_epoch=%s""",
+                (new_claim_id,new_epoch,expires_at,card_id,old_claim_id,old_epoch))
+
+    def complete_transfer(self, transfer_id: str, evidence_id: str) -> bool:
+        with self._connection.cursor() as cur:
+            cur.execute("""UPDATE v28.claim_transfers SET state='completed',completed_at=now(),
+                quiescence_evidence_id=%s WHERE transfer_id=%s AND state='quiescing'
+                RETURNING transfer_id""", (evidence_id,transfer_id))
+            return cur.fetchone() is not None
+
+    def fence_claim_dispatches(self, card_id: str, claim_id: str, claim_epoch: int) -> None:
+        """Invalidate every old-owner dispatch fence at reclaim begin."""
+        with self._connection.cursor() as cur:
+            cur.execute("""UPDATE v28.dispatch_intents SET owner_fence=owner_fence+1,updated_at=now()
+                WHERE card_id=%s AND claim_id=%s AND claim_epoch=%s""",
+                (card_id,claim_id,claim_epoch))
+
+    def transfer(self, transfer_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.claim_transfers WHERE transfer_id=%s FOR UPDATE", (transfer_id,))
+            return _one(cur)
+
+    def insert_card_move(self, move_id: str, source_card_id: str, target_card_id: str,
+                         source_epic_id: str, target_epic_id: str,
+                         target_spec_revision_id: str, decision_id: str,
+                         reason: str, actor_principal: str) -> None:
+        with self._connection.cursor() as cur:
+            cur.execute("""INSERT INTO v28.card_moves
+                (move_id,source_card_id,target_card_id,source_epic_id,target_epic_id,
+                 target_spec_revision_id,decision_id,reason,actor_principal)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (move_id,source_card_id,target_card_id,source_epic_id,target_epic_id,
+                 target_spec_revision_id,decision_id,reason,actor_principal))
+
+    def reservation_for_dispatch(self, dispatch_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.quota_reservations WHERE dispatch_id=%s FOR UPDATE", (dispatch_id,))
+            return _one(cur)
+
+    def spend_reservation(self, reservation_id: str) -> bool:
+        with self._connection.cursor() as cur:
+            cur.execute("""UPDATE v28.quota_reservations SET state='spent',settled_at=now()
+                WHERE reservation_id=%s AND state='held' RETURNING reservation_id""", (reservation_id,))
+            return cur.fetchone() is not None
+
+    def close_dispatch(self, dispatch_id: str, expected_fence: int) -> bool:
+        with self._connection.cursor() as cur:
+            cur.execute("""UPDATE v28.dispatch_intents SET state='closed',unknown_kind=NULL,updated_at=now()
+                WHERE dispatch_id=%s AND owner_fence=%s AND state='observed' RETURNING dispatch_id""",
+                (dispatch_id,expected_fence))
+            return cur.fetchone() is not None
+
+    def close_cancelled_dispatch(self, dispatch_id: str, expected_fence: int) -> bool:
+        with self._connection.cursor() as cur:
+            cur.execute("""UPDATE v28.dispatch_intents SET state='closed',unknown_kind=NULL,updated_at=now()
+                WHERE dispatch_id=%s AND owner_fence=%s AND state='cancelled' RETURNING dispatch_id""",
+                (dispatch_id,expected_fence))
+            return cur.fetchone() is not None
+
+    def quota_effect_exists(self, reservation_id: str, effect_id: str) -> bool:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT EXISTS(SELECT 1 FROM v28.quota_events WHERE reservation_id=%s AND effect_id=%s)",
+                        (reservation_id, effect_id))
+            return bool(cur.fetchone()[0])
+
+    def quota_event_count(self, reservation_id: str, kind: str) -> int:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT count(*) FROM v28.quota_events WHERE reservation_id=%s AND kind=%s", (reservation_id,kind))
+            return int(cur.fetchone()[0])
+
+    def dispatches_for_claim(self, card_id: str, claim_id: str, claim_epoch: int) -> list[dict[str, Any]]:
+        with self._connection.cursor() as cur:
+            cur.execute("""SELECT * FROM v28.dispatch_intents
+                WHERE card_id=%s AND claim_id=%s AND claim_epoch=%s ORDER BY dispatch_id FOR UPDATE""",
+                (card_id,claim_id,claim_epoch))
+            return _many(cur)
+
+    def execution_receipt_by_id(self, receipt_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.execution_receipts WHERE receipt_id=%s", (receipt_id,))
+            return _one(cur)
+
+    def insert_export_receipt(self, export_id: str, epic_id: str, epic_revision: int,
+                              export_revision: int, event_watermark: int,
+                              content_hash: bytes, target_repo: str, target_worktree: str,
+                              projection: dict, result: dict) -> None:
+        with self._connection.cursor() as cur:
+            cur.execute("""INSERT INTO v28.export_receipts
+                (export_id,epic_id,epic_revision,export_revision,event_watermark,
+                 content_hash,target_repo,target_worktree,projection,result)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb)""",
+                (export_id,epic_id,epic_revision,export_revision,event_watermark,
+                 content_hash,target_repo,target_worktree,json.dumps(projection),json.dumps(result)))
+
+    def export_receipt(self, export_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.export_receipts WHERE export_id=%s", (export_id,))
+            return _one(cur)
+
+    def latest_export(self, epic_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("""SELECT * FROM v28.export_receipts WHERE epic_id=%s
+                ORDER BY export_revision DESC LIMIT 1""", (epic_id,))
+            return _one(cur)
+
+    def epic_event_watermark(self, epic_id: str) -> int:
+        with self._connection.cursor() as cur:
+            cur.execute("""SELECT coalesce(max(e.event_id),0) FROM v28.events e
+                LEFT JOIN v28.cards c ON e.aggregate_type='card' AND c.card_id=e.aggregate_id
+                WHERE (e.aggregate_type='epic' AND e.aggregate_id=%s) OR c.epic_id=%s""",
+                (epic_id,epic_id))
+            return int(cur.fetchone()[0])
+
+    def epic_projection(self, epic_id: str) -> dict[str, Any] | None:
+        with self._connection.cursor() as cur:
+            cur.execute("SELECT * FROM v28.epics WHERE epic_id=%s", (epic_id,))
+            epic=_one(cur)
+            if epic is None:
+                return None
+            cur.execute("SELECT * FROM v28.cards WHERE epic_id=%s ORDER BY card_id", (epic_id,))
+            epic["cards"]=_many(cur)
+            cur.execute("""SELECT * FROM v28.events e LEFT JOIN v28.cards c
+                ON e.aggregate_type='card' AND c.card_id=e.aggregate_id
+                WHERE (e.aggregate_type='epic' AND e.aggregate_id=%s) OR c.epic_id=%s
+                ORDER BY e.event_id""", (epic_id,epic_id))
+            epic["events"]=_many(cur)
+            return epic
+
+    def epic_projection_with_watermark(self, epic_id: str) -> dict[str, Any] | None:
+        """Materialize the export projection and watermark in one SQL statement."""
+        with self._connection.cursor() as cur:
+            cur.execute("""WITH scoped_cards AS (
+                    SELECT * FROM v28.cards WHERE epic_id=%s
+                ), scoped_events AS (
+                    SELECT e.* FROM v28.events e
+                    LEFT JOIN v28.cards c ON e.aggregate_type='card' AND c.card_id=e.aggregate_id
+                    WHERE (e.aggregate_type='epic' AND e.aggregate_id=%s) OR c.epic_id=%s
+                )
+                SELECT to_jsonb(e) AS epic,
+                    coalesce((SELECT jsonb_agg(to_jsonb(c) ORDER BY c.card_id) FROM scoped_cards c), '[]'::jsonb) AS cards,
+                    coalesce((SELECT jsonb_agg(to_jsonb(v) ORDER BY v.event_id) FROM scoped_events v), '[]'::jsonb) AS events,
+                    (SELECT coalesce(max(v.event_id),0) FROM scoped_events v) AS event_watermark
+                FROM v28.epics e WHERE e.epic_id=%s""",
+                (epic_id,epic_id,epic_id,epic_id))
+            row = cur.fetchone()
+        if row is None:
+            return None
+        epic, cards, events, watermark = row
+        epic.update({"cards": cards, "events": events, "event_watermark": int(watermark)})
+        return epic
 
     def migration_marker(self) -> list[dict[str, Any]]:
         with self._connection.cursor() as cur:

@@ -7,11 +7,11 @@ remains execution authority and V27 N1 remains the session-control seam.
 
 ## Milestone status
 
-**M1 complete: schema, contracts, setup commands, claims, receipts, and pure
-eligibility. M2 implementation complete: durable dispatch, quota reservation,
-and V27 N1; review corrections applied, pending re-review.**
-M3 evidence/gates/proof/settlement/export production modules remain intentionally
-absent.
+**M1/M2/M3 implementation complete on the scratch conformance slice (2026-12-09).**
+M3 adds shared quiescence evidence, Gates and waivers, usage settlement, positive
+Card lifecycle transitions, CLI admission, and one-way `_eos/` export. Production
+still has no executed-dispatch proof producer; only `v28/tests/harness.py` can
+issue the attested `m3_fixture` proof used by the scratch slice.
 
 M1 implements:
 
@@ -35,13 +35,11 @@ M1 implements:
   principal registry, without HostDB, psycopg, V24 private state, V27 private
   runtime state, test support, network, or provider imports.
 
-Production M1 has no execution-domain proof producer. Consequently `card_release`,
-`card_accept`, and `card_reclaim_finish` return `quiescence_required`; a releasing
-`card_block` does the same. Drop/move with a retained Claim fail closed, while
-positive no-claim drop/move remains `milestone_unavailable` until M3. Public
-Evidence/Gate evaluation and all dispatch verbs remain unavailable in M1.
-The M2 additions below preserve that M1 baseline while adding the authorized
-dispatch seam.
+The M1 baseline had no execution-domain proof producer. M2 and M3 preserve that
+production boundary: absent proof and any `m3_fixture`-source row return
+`quiescence_required` with Claim, paths, and revision held. The M2 additions below
+add the authorized dispatch seam; M3 adds the scratch-only proof and positive
+lifecycle paths.
 
 ## M2 dispatch, quota, and N1
 
@@ -66,11 +64,32 @@ dispatch seam.
 - unresolved reconciliation requires an existing operator EvidenceRef and a
   closed/stopped prior runtime owner; resume alone cannot resolve an attempt.
 
-M2 does **not** implement usage settlement, execution-domain quiescence proof,
-Evidence/Gate evaluation, acceptance, or export. `dispatch_settle` remains
-`milestone_unavailable`; production release/accept paths remain
-`quiescence_required` with paths held. Terminal observation, cancel acknowledgment,
-elapsed time, and `recover_session` output never substitute for M3 proof.
+M2 itself did not implement settlement, proof, Gates, acceptance, or export. M3
+adds those paths without treating terminal observation, cancel acknowledgment,
+elapsed time, or `recover_session` output as production proof.
+
+## M3 evidence, Gates, settlement, lifecycle, CLI, and export
+
+- closed `TrustedDebtRecord`/`QuiescencePayload` DTOs, canonical preimage hashes,
+  append-only proof rows, issuer authority, observation/fence freshness, and the
+  shared release/accept/reclaim/drop/move evaluator;
+- scratch-only `m3_fixture` issuance from the original fake N1 terminal receipt,
+  actual session/run/binding poll, and confirmed fake cleanup; production has no
+  fixture producer or environment switch and rejects the same source row;
+- positive submit/reject, two-phase reclaim with old-owner dispatch fence increment
+  and atomic owner/epoch/path rebind, drop/move with Decision and target-Spec checks,
+  and acceptance/rejection CAS race/replay/rollback vectors;
+- GateInput digest freshness across Spec, Card revision, workspace, commands,
+  ordered Evidence, definition/version/predicate digest, latest-result selection,
+  exact same-Epic waiver authorization, `pending` versus `failed` semantics, and
+  ContextVar workspace preflight before DB transactions;
+- idempotent spent/released settlement, contradictory/unknown rejection, no-send
+  close without a second release, stale-cancel terminal spend, and Gate failure
+  after spend;
+- typed CLI role/ownership/visibility admission with internal verbs absent;
+- deterministic one-way `_eos/` rendering, Epic/event watermark, UUIDv5 export ID,
+  atomic replacement with cross-process `fcntl.flock`, crash/rebuild, target
+  rejection, and temporary-repo isolation.
 
 ## Authoritative gates
 
@@ -94,14 +113,10 @@ verifier-outside-transaction, seeded nonterminal-debt release rejection, and
 negative/fail-closed vectors. All database work uses `scratch_pg`; TCP/provider
 tripwires are active.
 
-`test_vertical_slice.py` runs the M2 table in plan §7.2 on `scratch_pg` with the
-real V27 N1 constructor chain and fake executor: concurrent create, create/submit
-and start/drive crash windows, trusted internal provenance, definitive no-send,
-drive single-flight and fresh generations, pure poll/wait/cursor reset, explicit
-reattach/reconcile, waiting/configuration, null fence/fixed cancel key, all three
-stale-cancel branches, paused/unknown, PG-only cold recovery, and N1 wiring. It
-uses no real network/provider and asserts unavailable production proof keeps paths
-held. Current evidence: 485 cases, exit 0.
+`test_vertical_slice.py` runs the M2 and M3 tables in plan §§7.2–7.3 on
+`scratch_pg` with the real V27 N1 constructor chain and fake executor. It invokes
+`test_cli.py` and `test_git_export.py` from the vertical entry point and uses no
+real network/provider. Current evidence: 940 cases, exit 0.
 
 ## Production composition
 
@@ -121,6 +136,7 @@ composition = compose_production(
     # principal_map={application_principal: v24_execution_principal},
     # runtime_owner_registry=shared_owner_registry,  # required across cold owners
     # owner_stop_attestation=trusted_host_stop_check,  # fresh-process cold recovery
+    # export_targets={repo_id: authorized_worktree_root},  # M3 one-way export
 )
 result = composition.executor.execute(verb, closed_request_mapping, context)
 # Dispatch writes use composition.dispatch_service.execute(...) so the first

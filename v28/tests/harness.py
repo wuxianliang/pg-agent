@@ -13,6 +13,7 @@ import socket
 import sys
 import tempfile
 import urllib.request
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -308,6 +309,103 @@ class N1Harness:
 
     def close(self):
         self.runtime.close()
+
+
+class ScratchProofAuthority:
+    """Scratch-only issuer for executed fake N1 fixture proof records."""
+    def __init__(self, scratch, n1):
+        self.scratch = scratch
+        self.n1 = n1
+        self.producer_principal = str(uuid.uuid4())
+        self.producer_agent = "m3-fixture"
+        self._issued = set()
+
+    def permits(self, record) -> bool:
+        from v28.contracts import debt_proof_digest
+        return (getattr(record, "source", None).value == "m3_fixture"
+                and debt_proof_digest(record) in self._issued)
+
+    def source_allowed(self, source: str) -> bool:
+        return source == "m3_fixture"
+
+    def issue(self, executor, *, dispatch_id: str, card_revision: int,
+              claim_id: str, claim_epoch: int, transfer_id: str | None = None):
+        """Build and ingest a record only from attested scratch observations."""
+        from v27.providers.base import ProviderOwner
+        from v27.session.models import PollRequest
+        from v28.contracts import (CleanupState, DebtFacts, DebtProofRecordRequest,
+            ProofOutcome, ProofSource, TrustedDebtRecord, debt_proof_digest)
+        from v28.storage.repository import Repository
+        connection = self.scratch.connect(service=True)
+        try:
+            repository = Repository(connection)
+            with repository.transaction():
+                row = repository.dispatch(dispatch_id)
+                if row is None:
+                    raise AssertionError("fixture dispatch missing")
+                card = repository.card_snapshot(str(row["card_id"]))
+                claim = repository.claim(claim_id)
+                receipt = repository.execution_receipt(dispatch_id)
+                if (card is None or int(card["revision"]) != card_revision or claim is None
+                        or str(claim["card_id"]) != str(row["card_id"])
+                        or int(claim["claim_epoch"]) != claim_epoch
+                        or str(row["claim_id"]) != claim_id or int(row["claim_epoch"]) != claim_epoch
+                        or receipt is None or repository.unresolved_attempt(dispatch_id) is not None
+                        or row["state"] not in {"observed", "closed"}
+                        or receipt["disposition"] not in {"completed", "failed", "cancelled"}):
+                    raise AssertionError("fixture proof requires an observed original execution")
+                if transfer_id is not None:
+                    transfer = repository.transfer(transfer_id)
+                    if (transfer is None or str(transfer["old_claim_id"]) != claim_id
+                            or int(transfer["old_claim_epoch"]) != claim_epoch
+                            or transfer["state"] != "quiescing"):
+                        raise AssertionError("fixture transfer mismatch")
+                observed_at = repository.database_time()
+        finally:
+            connection.close()
+        response = self.n1.api.poll(self.n1.principal, PollRequest(str(row["session_id"])))
+        fact = response.to_mapping()
+        snapshot = fact.get("snapshot") or {}
+        if (not fact.get("ok") or fact.get("session_id") != str(row["session_id"])
+                or fact.get("run_id") != str(row["run_id"])
+                or fact.get("binding_generation") != int(row["binding_generation"])
+                or snapshot.get("status") not in {"completed", "failed", "cancelled"}
+                or snapshot.get("state") != "terminal"):
+            raise AssertionError(f"fixture proof lacks a terminal original N1 observation: fact={fact!r} row={dict(row)!r}")
+        cleanup = self.n1.gateway.cleanup(ProviderOwner(
+            "v28-fixture:" + str(row["session_id"]) + ":" + str(row["run_id"]),
+            {"session_id": str(row["session_id"]), "run_id": str(row["run_id"]),
+             "binding_generation": int(row["binding_generation"])}, {}))
+        if cleanup.state != "complete":
+            raise AssertionError("fixture cleanup is not confirmed")
+        record = TrustedDebtRecord(
+            1, ProofSource.M3_FIXTURE, str(row["card_id"]), card_revision,
+            claim_id, claim_epoch, transfer_id, dispatch_id, int(row["owner_fence"]),
+            str(row["session_id"]), ProofOutcome.EXECUTED, str(row["run_id"]),
+            int(row["binding_generation"]), str(receipt["receipt_id"]),
+            bytes(receipt["outcome_digest"]).hex(), CleanupState.COMPLETE,
+            DebtFacts(False, False, (), ()), self.producer_principal,
+            self.producer_agent, observed_at)
+        digest = debt_proof_digest(record)
+        self._issued.add(digest)
+        result = executor.execute_internal("debt_proof_record", DebtProofRecordRequest(
+            request_key="v28:fixture-proof:" + str(uuid.uuid4()),
+            input={"kind": "fixture", "card_id": None, "expected_card_revision": None,
+                   "claim_id": None, "expected_claim_epoch": None, "transfer_id": None,
+                   "dispatch_id": None, "expected_dispatch_owner_fence": None,
+                   "record": record.to_mapping()}).to_mapping(), executor.internal_authority)
+        if not result.envelope.ok:
+            self._issued.discard(digest)
+            raise AssertionError(f"fixture proof ingestion failed: {result.envelope}")
+        return record
+
+
+def enable_scratch_proof_authority(executor, scratch, n1) -> ScratchProofAuthority:
+    if scratch is None or n1 is None:
+        raise AssertionError("fixture proof authority requires the attested scratch carrier")
+    authority = ScratchProofAuthority(scratch, n1)
+    executor._proof_authority = authority
+    return authority
 
 
 @contextlib.contextmanager
