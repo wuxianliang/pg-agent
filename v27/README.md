@@ -3,11 +3,11 @@
 ## Status
 
 - Date: 2026-12-08
-- Milestone: **N2 — V24 model provider and UI/CLI compatibility entry**
+- Milestone: **N3 — liveness, recovery, publication, and delegation guards**
 - Status: **PASS**
-- Scope: N0/N1 plus the truthful `v24_model` gateway and the existing V24 UI/CLI public control path routed through the V27 six-verb compatibility facade.
+- Scope: N0/N1/N2 plus process-local monotonic liveness, lazy recovery sanitization, single-writer transient event publication, and process-local fail-closed delegation authority.
 
-N2 is still not a production cross-process runtime. It does **not** implement V24 M3 legacy import/freeze, complete liveness/recovery publication, compaction, delegation, decision, V25/V26 adapters, schema changes, or any V24-owned SQL behavior. It adds no real-provider network gate.
+N3 is still not a production cross-process runtime. It does **not** implement V24 M3 legacy import/freeze, durable/authoritative projection or outbox state, cross-process dispatch, persistent delegation grants, compaction, decision, V25/V26 adapters, schema changes, or any V24-owned SQL behavior. It adds no real-provider network gate.
 
 ## Authority boundaries
 
@@ -127,6 +127,79 @@ Results: all exit 0. Notable final lines:
 [passed] M5 real entry offline contracts; WI2=workflows/probes/receipts; sockets=0; capacity=measured:128
 ```
 
+## N3 files
+
+- `v27/runtime/liveness.py` — process-local monotonic liveness monitor. Heartbeats refresh presence only; progress requires evidence and a strictly ordered sequence/clock.
+- `v27/runtime/recovery.py` — lazy cold-recovery sanitizer, tri-state debt assessment, minimal journal crash-window classification, and fail-closed partial/corrupt journal evidence handling.
+- `v27/runtime/event_publisher.py` — process-local single-writer publication coordinator with authoritative-order coalescing, immutable staged retry, exact replay dedupe, and restart rebuild from QueryPort-shaped evidence only.
+- `v27/runtime/delegation.py` — process-local fail-closed grant/revocation authority. Cold recovery is empty; grant identities are generated per incarnation; revocation does not revive permissions.
+- `v27/tests/test_runtime_recovery.py` and `v27/tests/vectors/recovery_golden.json` — standalone N3 liveness/recovery gate and vectors.
+- `v27/tests/test_event_publisher.py` — standalone N3 publication gate.
+- `v27/tests/test_delegation.py` — standalone N3 delegation gate.
+- `v27/runtime/worker.py` and `v27/runtime/terminal_barrier.py` — narrow wiring-only integration points; no authority moved into V27.
+
+## N3 acceptance commands and results
+
+Exact commands run from repository root:
+
+```bash
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_contracts.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_vertical_slice.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_v24_model_provider.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_ui_adapter.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_runtime_recovery.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_event_publisher.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_delegation.py
+```
+
+Results: all exit 0. Final output lines:
+
+```text
+[passed] v27 N0 session control contracts; cases=246
+[passed] v27 N1 same-process vertical slice; cases=109
+[passed] v27 N2 v24 model provider gateway; cases=23
+[passed] v27 N2 UI/CLI compatibility adapter; cases=37
+[passed] v27 N3 runtime liveness and recovery; cases=121
+[passed] v27 N3 event publisher; cases=44
+[passed] v27 N3 delegation authority; cases=33
+```
+
+Impacted V24 UI regression gates were also run with the same env sanitation:
+
+```bash
+uv run python v24/ui/test_ui_gate.py
+uv run python v24/ui/test_session_api.py
+uv run python v24/ui/test_session_backend.py
+uv run python v24/ui/test_real_entry.py
+```
+
+Results: all exit 0. Final output lines:
+
+```text
+[passed] v24 UI gate; steps=10; effects=5; artifacts=2; families=2
+[passed] v24 session UI API gate
+[passed] v24 session backend adapter
+[passed] M5 real entry offline contracts; WI2=workflows/probes/receipts; sockets=0; capacity=measured:128
+```
+
+## N3 boundary notes
+
+- Liveness is transient coordination evidence only. It is not a durable owner fence, does not prove provider progress, and is discarded with the process incarnation.
+- `pending_work=None` or `recovery_has_more=None` remains unknown debt; only explicit `False` values can clear debt. Missing catalog/configuration is `config_unknown` only after tri-state debt is known.
+- Recovery remains lazy reattach for an explicitly known session/scope. N3 performs no session scan, fabricates no active worker, creates no new effect for uncertainty, and never automatically replays side effects.
+- Journal evidence classification uses only minimal effect/event indexes. Explicit partial-tail and corrupt-tail evidence fail closed; inconsistent event indexes fail closed. V24 remains the journal authority.
+- Publication state is discardable process-local projection state. There is no durable outbox or second event authority. Restart rebuild consumes QueryPort-shaped authoritative event windows and cannot manufacture missing history.
+- Terminal publication retries preserve the identical staged delta. Event-only pending batches may coalesce by authoritative sequence, but identical sequence conflicts and regressive/conflicting events fail closed.
+- Delegation grants and revocations exist only in memory for one process incarnation. Cold recovery starts empty and never restores permissions; an authenticated owner must explicitly regrant. Grant identities are generated by the authority and include the incarnation, so caller-selected identities cannot revive a revoked grant.
+- N3 wiring is additive and optional: existing N1/N2 publisher callables and synchronous worker operation remain supported. No V24 file was edited.
+
 ## N2 boundary notes
 
 - The UI facade exposes service-shaped `start/poll/wait/cancel/steer/respond`; it does not expose legacy run-level mutating backend methods.
@@ -166,4 +239,4 @@ The gate includes socket/urllib tripwires, database-import tripwires, static no-
 
 ## Explicit non-claims
 
-N2 does not claim V24 M3 legacy import/freeze, real-provider acceptance, cross-process dispatch, complete recovery publication/liveness, compaction, delegation, decision, V25/V26 production binding, or ownership of V24 lease expiry/recovery semantics. Those are later milestones or V24-owned behavior.
+N3 does not claim V24 M3 legacy import/freeze, real-provider acceptance, cross-process dispatch, durable/authoritative projection or event storage, persistent cross-restart delegation, compaction, decision, V25/V26 production binding, or ownership of V24 lease expiry/recovery semantics. Those are later milestones, separate designs, or V24-owned behavior.

@@ -1,0 +1,102 @@
+{
+  "format": "v27-recovery-n3-vectors-1",
+  "tri_state_cases": [
+    {
+      "id": "both_unknown",
+      "pending_work": null,
+      "recovery_has_more": null,
+      "state": "unknown",
+      "retain_debt": true
+    },
+    {
+      "id": "pending_unknown",
+      "pending_work": null,
+      "recovery_has_more": false,
+      "state": "unknown",
+      "retain_debt": true
+    },
+    {
+      "id": "recovery_unknown",
+      "pending_work": false,
+      "recovery_has_more": null,
+      "state": "unknown",
+      "retain_debt": true
+    },
+    {
+      "id": "explicit_debt",
+      "pending_work": true,
+      "recovery_has_more": false,
+      "state": "debt",
+      "retain_debt": true
+    },
+    {
+      "id": "explicit_clear",
+      "pending_work": false,
+      "recovery_has_more": false,
+      "state": "clear",
+      "retain_debt": false
+    }
+  ],
+  "crash_windows": [
+    {
+      "id": "prepared_before_dispatch",
+      "prepared": ["effect-prepared"],
+      "started": [],
+      "finished": [],
+      "settled": [],
+      "window": "prepared",
+      "action": "resume_original",
+      "reason": "no_external_io_evidence"
+    },
+    {
+      "id": "started_before_finished",
+      "prepared": ["effect-started"],
+      "started": ["effect-started"],
+      "finished": [],
+      "settled": [],
+      "window": "started",
+      "action": "reconcile_original",
+      "reason": "send_uncertain_no_resend"
+    },
+    {
+      "id": "finished_before_settlement",
+      "prepared": ["effect-finished"],
+      "started": ["effect-finished"],
+      "finished": ["effect-finished"],
+      "settled": [],
+      "window": "finished",
+      "action": "settle_saved",
+      "reason": "saved_outcome_no_resend"
+    },
+    {
+      "id": "settled_ack_loss",
+      "prepared": ["effect-settled"],
+      "started": ["effect-settled"],
+      "finished": ["effect-settled"],
+      "settled": ["effect-settled"],
+      "window": "settled",
+      "action": "replay_settlement",
+      "reason": "ack_loss_exact_replay"
+    }
+  ],
+  "uncertain_status_actions": {
+    "found": "reconcile_original",
+    "known_not_sent": "reconcile_original",
+    "pending": "retain_debt",
+    "unknown": "retain_debt"
+  },
+  "journal_tail": {
+    "partial_tail_is_uncommitted": true,
+    "partial_tail_fail_closed": true,
+    "corrupt_tail_fail_closed": true,
+    "inconsistent_indexes_fail_closed": true
+  },
+  "invariants": {
+    "lazy_reattach_only": true,
+    "session_scan": false,
+    "fabricated_active": false,
+    "automatic_resend": false,
+    "new_effect_for_unknown": false,
+    "original_identity_required": true
+  }
+}

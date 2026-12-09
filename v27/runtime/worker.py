@@ -13,6 +13,8 @@ from v27.providers.base import ProviderOwner
 from v27.runtime.attempt import AttemptLifecycleTracker
 from v27.runtime.delivery import DeliveryCoordinator
 from v27.runtime.incarnation import IncarnationRegistration, SessionIncarnationIndex, StaleIncarnation
+from v27.runtime.liveness import LivenessMonitor
+from v27.runtime.recovery import RecoverySanitizer
 from v27.runtime.start_stop_fence import StartStopFenceCoordinator, StaleFence
 from v27.runtime.terminal_barrier import TerminalCommitBarrier, TerminalBarrierResult
 from v27.session.api import CursorEvidence, advance_cursor
@@ -68,7 +70,8 @@ class RuntimeWorker:
                  delivery: DeliveryCoordinator | None = None,
                  max_steps: int = 16, reconcile_limit: int = 8,
                  backoff_ms=lambda attempt: min(100 * (2 ** attempt), 5000),
-                 sleep_ms=lambda ms: None):
+                 sleep_ms=lambda ms: None,
+                 liveness_clock=None, event_publisher=None, recovery_sanitizer=None):
         self.driver = driver
         self.gateway = gateway
         self.incarnations = incarnations or SessionIncarnationIndex()
@@ -86,6 +89,11 @@ class RuntimeWorker:
         self._notifications: list = []
         self._last_step = None
         self.publisher = None
+        self.event_publisher = event_publisher
+        self.recovery = recovery_sanitizer or RecoverySanitizer()
+        self._liveness_clock = liveness_clock
+        self._liveness_lock = threading.Lock()
+        self._liveness: dict[tuple[str, str, int], LivenessMonitor] = {}
 
     def attach(self, binding, endpoint: str = "core") -> IncarnationRegistration:
         return self.incarnations.register(
@@ -98,6 +106,27 @@ class RuntimeWorker:
     def _tracker(self, binding) -> AttemptLifecycleTracker:
         key = (str(binding.session_id), str(binding.current_run_id), int(binding.binding_generation))
         return self._trackers.setdefault(key, AttemptLifecycleTracker())
+
+    def _liveness_key(self, binding) -> tuple[str, str, int]:
+        return (str(binding.session_id), str(binding.current_run_id), int(binding.binding_generation))
+
+    def _liveness_monitor(self, binding) -> LivenessMonitor:
+        key = self._liveness_key(binding)
+        with self._liveness_lock:
+            monitor = self._liveness.get(key)
+            if monitor is None:
+                monitor = LivenessMonitor(clock_ms=self._liveness_clock)
+                self._liveness[key] = monitor
+            return monitor
+
+    def _liveness_progress(self, binding, evidence) -> None:
+        self._liveness_monitor(binding).emit_progress(evidence)
+
+    def record_heartbeat(self, binding):
+        return self._liveness_monitor(binding).emit_heartbeat()
+
+    def liveness_snapshot(self, binding, *, now_ms=None):
+        return self._liveness_monitor(binding).snapshot(now_ms=now_ms)
 
     def _owner(self, binding, fence, catalog) -> ProviderOwner:
         key = (str(binding.session_id), str(binding.current_run_id), int(binding.binding_generation))
@@ -135,8 +164,15 @@ class RuntimeWorker:
         scope_id = str((binding.run or {})["scope_id"])
         tracker = self._tracker(binding)
         step = self.driver.step(scope_id)
-        if step.pending_work is None or step.recovery_has_more is None:
-            self._reconcile_debt.setdefault(str(scope_id), {"reason": "debt_unknown", "queries": 0})
+        debt_view = self.recovery.assess_step(step)
+        if debt_view.state == "unknown":
+            entry = self._reconcile_debt.setdefault(str(scope_id), {"reason": "debt_unknown", "queries": 0})
+            entry.update({
+                "debt_state": "unknown",
+                "pending_work": debt_view.pending_work,
+                "recovery_has_more": debt_view.recovery_has_more,
+                "retain_debt": True,
+            })
         if step.dispatch is None:
             self._last_step = step
             return None
@@ -148,9 +184,11 @@ class RuntimeWorker:
             generation, identity.driver_epoch,
         )
         tracker.capture(identity)
+        self._liveness_progress(binding, {"stage": "prepared", "attempt_id": identity.attempt_id})
         self.delivery.captured(str(binding.session_id), str(binding.current_run_id))
         owner = self._owner(binding, fence, catalog)
         tracker.mark_dispatching()
+        self._liveness_progress(binding, {"stage": "dispatching", "attempt_id": identity.attempt_id})
         self.fences.validate(
             fence, session_id=str(binding.session_id), run_id=str(binding.current_run_id),
             binding_generation=int(binding.binding_generation), expected_generation=generation,
@@ -167,6 +205,7 @@ class RuntimeWorker:
         tracker = prepared.tracker
         identity = prepared.identity
         tracker.mark_execution(result.disposition)
+        self._liveness_progress(binding, {"stage": result.disposition, "attempt_id": identity.attempt_id})
         if result.disposition == "send_uncertain" or result.cleanup != "complete":
             self.delivery.uncertain(str(binding.session_id), str(binding.current_run_id))
         outcome = self.driver.outcome_from_execution(result)
@@ -178,11 +217,13 @@ class RuntimeWorker:
             self.driver.complete(prepared.scope_id, prepared.step.token, outcome)
         except Exception:
             tracker.mark_settle_pending()
+            self._liveness_progress(binding, {"stage": "settle_pending", "attempt_id": identity.attempt_id})
             self._reconcile_debt[identity.attempt_id] = {
                 "identity": identity.to_mapping(), "reason": "settle_pending", "queries": 0,
             }
             raise
         tracker.mark_settled()
+        self._liveness_progress(binding, {"stage": "settled", "attempt_id": identity.attempt_id})
         self._notify()
         if result.disposition == "send_uncertain":
             self._reconcile_uncertain(prepared.owner, identity, result)
@@ -264,8 +305,11 @@ class RuntimeWorker:
             active = bool(tracker is not None and tracker.active)
             maintenance = self.driver.step(scope_id, allow_dispatch=False)
             residual = {}
-            if maintenance.pending_work is None or maintenance.recovery_has_more is None:
+            debt_view = self.recovery.assess_step(maintenance)
+            if debt_view.state == "unknown":
                 residual["debt"] = "unknown"
+            elif debt_view.state == "debt":
+                residual["debt"] = "present"
             return (not active, residual)
 
         def teardown():
@@ -275,7 +319,7 @@ class RuntimeWorker:
 
         # The barrier itself is N1-scoped; the publisher hook is injected by
         # composition and retried with the identical staged delta.
-        self.barrier.publisher = self.publisher
+        self.barrier.publisher = self.event_publisher if self.event_publisher is not None else self.publisher
         return self.barrier.run(
             session_id=str(binding.session_id), run_id=str(binding.current_run_id),
             binding_generation=int(binding.binding_generation),
@@ -633,6 +677,7 @@ class SessionControlAPI:
         return {
             "binding": binding,
             "recovery": plan,
+            "recovery_sanitized": self.worker.recovery.sanitize_plan(plan).to_mapping(),
             "send_before": sent_before,
             "send_after": getattr(self.worker.gateway, "send_count", 0),
             "registration": registration,

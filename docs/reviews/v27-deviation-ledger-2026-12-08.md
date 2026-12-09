@@ -1,6 +1,6 @@
 # V27 Deviation Ledger — 2026-12-08
 
-Scope: **N0+N1+N2**. This ledger records the plan-level corrections required by `docs/plans/v27-session-control-runtime-2026-12-08.md` section 0.3, plus implementation deviations/boundaries found while executing N0 and N1.
+Scope: **N0+N1+N2+N3**. This ledger records the plan-level corrections required by `docs/plans/v27-session-control-runtime-2026-12-08.md` section 0.3, plus implementation deviations/boundaries found while executing N0 through N3.
 
 ## Acceptance result
 
@@ -68,6 +68,64 @@ N2 did not edit V24 SQL/schema/load files, `v24/host/db.py`, kernel port impleme
 
 All four exact V27 acceptance commands exited 0 (`test_contracts.py` cases=246, `test_vertical_slice.py` cases=109, `test_v24_model_provider.py` cases=23, `test_ui_adapter.py` cases=37). Impacted V24 UI gates `test_ui_gate.py`, `test_session_api.py`, `test_session_backend.py`, and `test_real_entry.py` also exited 0.
 
+
+## N3 implementation deviations and boundaries
+
+| Item | Disposition |
+|---|---|
+| Process-local delegation identity | The plan requires process-local fail-closed authority and no durable grant ledger. N3 therefore rejects caller-selected grant ids; `DelegationAuthority` generates incarnation-scoped ids itself. This is stricter than a caller-supplied-id API and prevents a revoked identity from being re-created after restart. Explicit owner regrant is still required and allowed, but it is always a new grant identity. |
+| Principal authentication | `DelegationAuthority` indexes principal labels supplied by trusted same-process composition. It does not authenticate users, because authentication and persistent authorization are outside N3. Composition must not pass unverified caller-controlled owner labels as authenticated principals. |
+| Partial journal append interpretation | During direct review, the first implementation treated explicit partial-tail evidence as uncommitted but recoverable. The frozen wording says corrupt/partial append evidence must fail closed and not silently reset, so this was corrected before acceptance: explicit partial-tail evidence now yields `fail_closed=true` and no recoverable effects. Corrupt tails and inconsistent indexes also fail closed. |
+| Publication durability | N3 implements only discardable process-local publication coordination. It deliberately does not add a durable outbox, projection store, event ledger, SQL table, or file-backed authority. Restart rebuild is possible only from QueryPort-shaped authoritative evidence and cannot manufacture unreadable history. |
+| EventPublisher terminal coalescing | Event-only pending deltas may coalesce by authoritative sequence. A terminal staged delta cannot be rewritten while pending; retry must be the identical staged delta. This is stricter than generic coalescing because terminal projection shape is part of the barrier contract. |
+| Worker/barrier wiring | N3 worker edits are additive optional seams. Existing construction without liveness/publisher/sanitizer arguments keeps prior behavior; plain callable terminal publishers remain supported. The barrier transition is process-serialized, and teardown exceptions/non-complete outcomes become `teardown_uncertain` rather than being inferred complete from an attempt count. No V24 file or SQL surface was edited. |
+| Delegation attenuation ownership | Attenuated grants inherit session/run/binding scope from the parent and cannot widen capabilities or extend expiry. Parent revocation cascades to children. The recorded owner remains the root grant owner for fail-closed administration; broader delegated-admin policy is outside N3. |
+| Liveness semantics | Liveness evidence is process-local coordination state only. It does not prove provider progress, ownership, or durable fencing. Heartbeats update presence fields only; progress requires non-empty evidence and a monotonic sequence/clock. |
+| Oracle review availability | The first Oracle invocation failed with an upstream provider stream error; a retry succeeded. Its findings were fixed before final acceptance: caller-controlled authorization time was removed, post-attempt publication deltas were frozen, teardown exceptions were made fail-closed uncertain, and malformed recognized journal records were rejected. Direct review additionally led to the partial-tail and grant-id corrections above. |
+
+No SQL/schema/migration, durable grant ledger, persistent projection authority, automatic side-effect replay, cross-process driver, compaction/decision implementation, V25/V26 adapter, real-provider gate, or V24-owned file change was added in N3.
+
+## N3 acceptance result
+
+Exact commands run from repository root:
+
+```bash
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_contracts.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_vertical_slice.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_v24_model_provider.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_ui_adapter.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_runtime_recovery.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_event_publisher.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_delegation.py
+```
+
+Results: all exit 0. Final output lines:
+
+```text
+[passed] v27 N0 session control contracts; cases=246
+[passed] v27 N1 same-process vertical slice; cases=109
+[passed] v27 N2 v24 model provider gateway; cases=23
+[passed] v27 N2 UI/CLI compatibility adapter; cases=37
+[passed] v27 N3 runtime liveness and recovery; cases=121
+[passed] v27 N3 event publisher; cases=44
+[passed] v27 N3 delegation authority; cases=33
+```
+
+Impacted V24 regression gates run with the same env sanitation also exited 0:
+
+```text
+[passed] v24 UI gate; steps=10; effects=5; artifacts=2; families=2
+[passed] v24 session UI API gate
+[passed] v24 session backend adapter
+[passed] M5 real entry offline contracts; WI2=workflows/probes/receipts; sockets=0; capacity=measured:128
+```
 
 ## Boundary notes
 

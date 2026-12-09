@@ -1,6 +1,6 @@
 # V27 Conformance Matrix — 2026-12-08
 
-Scope: **N0+N1+N2**. This matrix records executable contract coverage for `v27/` through milestone N1. It does not claim N2+ UI/provider cutover, cross-process runtime, production integration, or V24-owned SQL/lease semantics.
+Scope: **N0+N1+N2+N3**. This matrix records executable contract coverage for `v27/` through milestone N3. It does not claim cross-process runtime, production integration, durable/authoritative projection or grant storage, compaction/decision/V25-V26 adapters, or V24-owned SQL/lease semantics.
 
 ## Acceptance run
 
@@ -133,6 +133,89 @@ Results: **all exit 0** (`cases=246`, `cases=109`, `cases=23`, `cases=37`). Impa
 | `v24/ui/session_app.py` | Unchanged: it already consumed only the service-shaped public interface now satisfied by the V27 facade. |
 
 
+## N3 acceptance runs
+
+Exact commands:
+
+```bash
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_contracts.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_vertical_slice.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_v24_model_provider.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_ui_adapter.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_runtime_recovery.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_event_publisher.py
+env -u DEEPSEEK_API_KEY -u OPENAI_API_KEY -u OPENAI_API_URI -u OPENAI_MODEL \
+  UV_NO_ENV_FILE=1 uv run python v27/tests/test_delegation.py
+```
+
+Results: **all exit 0**. Final output lines:
+
+```text
+[passed] v27 N0 session control contracts; cases=246
+[passed] v27 N1 same-process vertical slice; cases=109
+[passed] v27 N2 v24 model provider gateway; cases=23
+[passed] v27 N2 UI/CLI compatibility adapter; cases=37
+[passed] v27 N3 runtime liveness and recovery; cases=121
+[passed] v27 N3 event publisher; cases=44
+[passed] v27 N3 delegation authority; cases=33
+```
+
+Impacted V24 regression gates `v24/ui/test_ui_gate.py`, `v24/ui/test_session_api.py`, `v24/ui/test_session_backend.py`, and `v24/ui/test_real_entry.py` also exited 0 with final lines:
+
+```text
+[passed] v24 UI gate; steps=10; effects=5; artifacts=2; families=2
+[passed] v24 session UI API gate
+[passed] v24 session backend adapter
+[passed] M5 real entry offline contracts; WI2=workflows/probes/receipts; sockets=0; capacity=measured:128
+```
+
+## N3 requirement coverage
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| liveness sequence monotonic; stale/out-of-order input rejected | PASS | `LivenessMonitor.observe` sequence fence; stale sequence 2 and skipped sequence 4 rejected in `test_runtime_recovery.py` |
+| clock regression cannot fabricate progress/liveness | PASS | regression vector returns `clock_regression`; rejected signals leave monitor state unchanged |
+| heartbeat is not progress | PASS | heartbeat-only snapshots are live but `progressing=false`; heartbeat does not advance `progress_sequence` |
+| worker emits evidence-bearing progress | PASS | prepared/dispatching/execution/settled worker wiring vector reaches progress sequence 4; subsequent heartbeat does not advance it |
+| `pending_work=None` or `recovery_has_more=None` never collapses to false | PASS | all five golden tri-state rows in `recovery_golden.json`; only explicit `(False, False)` is clear |
+| prepared/started/finished/settled crash windows use original identity | PASS | four golden crash-window rows map to `resume_original`, `reconcile_original`, `settle_saved`, and `replay_settlement` with `new_effect_allowed=false` and `automatic_resend_allowed=false` |
+| ACK loss uses exact settlement replay, not resend | PASS | `settled_ack_loss` vector and `uncertain_status_actions` mapping |
+| late/pending/unknown provider status never auto-resends | PASS | `found/known_not_sent` map to original-identity reconcile; `pending/unknown` map to retained debt |
+| partial append and corrupt journal tail fail closed | PASS | partial-tail evidence is explicit and yields no recoverable effects; corrupt tail, inconsistent indexes, and malformed recognized journal records fail closed in `test_runtime_recovery.py` |
+| cold recovery lazy/no-scan/no fabricated active | PASS | `RecoveryAssessment.scan_performed=false`, `active_fabricated=false`; explicit known-scope assessment only |
+| recovery candidates expose minimal projection | PASS | sanitizer keeps only effect identity/kind/replay policy/attempt/fence and drops request/payload-shaped content |
+| publication single writer and stale writer rejection | PASS | conflicting owner is `writer_conflict`; released/foreign-incarnation tokens are `stale_writer` in `test_event_publisher.py` |
+| concurrent publication writers/staging are serialized | PASS | simultaneous conflicting claims yield exactly one writer; same-owner concurrent staging preserves authoritative sequence `[1,2,3]` |
+| publication coalescing preserves authoritative order | PASS | pre-attempt `[1,2]` and overlapping `[2,3]` stages coalesce into one sink batch `[1,2,3]` without loss/reordering |
+| write failure retries identical staged delta | PASS | post-attempt rewrite is `staged_delta_conflict`; scripted sink sees byte-identical canonical mappings on both terminal attempts; terminal barrier integration uses the same staged delta |
+| teardown exception/uncertainty blocks successor | PASS | teardown exception returns `teardown_uncertain`, does not complete, does not retry implicitly, and keeps `successor_allowed=false` |
+| publication restart rebuild uses QueryPort evidence only | PASS | `rebuild_from_query` publishes exact evidence sequence `[1,2,3]`; out-of-order evidence rejected; no local durable outbox exists |
+| publication event order/conflict guards | PASS | descending input, same-sequence payload conflict, regressive fabricated event, and invalid scalar coercions fail closed; exact post-success retry is replay dedupe |
+| delegation cold start empty/fail closed | PASS | new `DelegationAuthority` has no active grants, denies implicit authorization, exposes no restore/import surface, and exposes no caller-controlled `now_ms` expiry bypass |
+| revoked grant does not revive | PASS | revocation tombstone denies authorization; caller-selected grant identities are invalid; post-restart recovery exports no permissions and explicit regrant receives a new incarnation-scoped id |
+| delegation cross-session/run/binding rejection | PASS | exact grant authorization returns `session_mismatch`, `run_mismatch`, and `binding_mismatch` in `test_delegation.py` |
+| attenuated delegation cannot widen scope and cascades revocation | PASS | capability widening and expiry extension are `attenuation_invalid`; parent revocation revokes child/helper grants |
+| no durable grant ledger/recovery permission import | PASS | authority is memory-only; `recovery_description()` always has empty grants and `restored=false`; static scan finds no SQL/network/file-ledger surface |
+| N1/N2 behavior preserved | PASS | N0/N1/N2 V27 gates and four impacted V24 UI gates rerun green after worker/barrier wiring |
+| no SQL/network/real provider/time.sleep added | PASS | static scans in all three N3 gates plus runtime socket/urllib tripwires; fake clocks/local in-memory sinks only |
+
+## N3 implementation notes
+
+| Item | Disposition |
+|---|---|
+| Worker wiring | Optional `liveness_clock`, `event_publisher`, and `recovery_sanitizer` constructor inputs only. Existing synchronous driver behavior and plain callable terminal publishers remain compatible. |
+| Terminal barrier wiring | If the injected publisher exposes `publish_terminal_delta`, the barrier uses that single-writer method; otherwise it preserves the N1/N2 callable publisher shape. Retries still use the identical staged delta. |
+| Publication authority | `EventPublisher` coordinates discardable projection publication only. It is not terminal authority, an event store, or a durable outbox. |
+| Recovery journal scope | V24 journal files remain V24-owned. N3 classifies minimal evidence indexes supplied by typed recovery composition; it does not open or mutate HostDB/SQL state. |
+| Delegation principal input | The authority indexes already-authenticated principal labels supplied by composition. It does not authenticate users or persist grants; both are outside N3 scope. |
+| Oracle review | Initial Oracle invocation hit an upstream stream error; a retry succeeded. Its findings were corrected before acceptance: authorization time overrides removed, post-attempt publication deltas frozen, teardown exceptions treated as uncertain rather than complete, and malformed recognized journal records rejected. Direct review additionally corrected partial-tail fail-closed handling and caller-selected delegation identities. |
+
 ## Section 0.3 correction coverage
 
 | # | Correction | N0 status |
@@ -153,4 +236,4 @@ The authoritative detailed wording of all eleven corrections is preserved in `do
 
 ## Explicit non-conformance / not yet implemented
 
-The following are **not claimed** in N0: V24 CommandPort/QueryPort/DriverPort integration, RuntimeWorker, attempt/fence/delivery/terminal barrier, provider/executor gateway, real UI/CLI cutover, liveness, cold recovery, publication, delegation, compaction, decision, V25/V26 adapters, SQL/schema behavior, or production network/provider operation.
+The following remain **not claimed** after N3: V24 M3 legacy import/freeze, cross-process driver/runtime, production provider/network acceptance, durable or authoritative projection/event storage, persistent cross-restart delegation grants, compaction, decision, V25/V26 adapters, SQL/schema behavior, or ownership of V24 lease-expiry/recovery semantics. Process-local liveness, lazy recovery sanitization, transient publication, and in-memory delegation are implemented only within the bounded N3 semantics evidenced above.
