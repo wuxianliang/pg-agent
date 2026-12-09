@@ -522,6 +522,7 @@ def _frozen_positions(root: Path) -> list[dict[str, Any]]:
         ("canonical_order", re.compile(r"^CANONICAL_ORDER\s*=")),
         ("sql_load_order", re.compile(r"^SQL_LOAD_ORDER\s*=")),
         ("m4_command_count", re.compile(r"len\(CHECKS\)\s*==\s*\d+")),
+        ("journal_m4_hash", re.compile(r"^JOURNAL_M4_SHA256\s*=")),
         ("m4_exact_count", re.compile(r"len\(runner\.CHECKS\)\s*==\s*\d+")),
         ("source_manifest_include", re.compile(r'"include"\s*:')),
         ("env_sql_digests", re.compile(r"^def _sql_digests")),
@@ -546,6 +547,7 @@ def _frozen_positions(root: Path) -> list[dict[str, Any]]:
         "v24/s9/test_g8.py",
         "v24/s9/h_support.py",
         "v24/ui/test_ui_gate.py",
+        "v24/s13/test_wiring.py",
     )
     rows = []
     for rel in paths:

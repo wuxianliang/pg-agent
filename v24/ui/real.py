@@ -302,7 +302,7 @@ def _safe_receipt(args, limits, rt, run_id, report, reason, expected, records, o
         request, start, finish = effect.get("request", {}), starts.get(ident, {}), finishes.get(ident, {})
         if effect["kind"] == "model_call":
             prepared = start.get("prepared") or {}
-            body, mapping = prepared.get("body") or {}, finish.get("mapping") or {}
+            mapping = finish.get("mapping") or {}
             reply = mapping.get("reply") or {}
             args_rows = []
             for call in mapping.get("tool_calls") or []:
@@ -315,16 +315,16 @@ def _safe_receipt(args, limits, rt, run_id, report, reason, expected, records, o
             provider_keys = sorted((prepared.get("tool_map") or {}).get("by_key", {}))
             models.append({"effect_id": ident, "durable_status": effect["status"], "cause": request.get("cause"),
                 "canonical_body_bytes": prepared.get("estimate", FRAMING_MARGIN) - FRAMING_MARGIN if prepared else None,
-                "wire_body_bytes": len(_json_bytes(body)) if body else None,
-                "canonical_body_sha256": _digest(_json_bytes({k:v for k,v in body.items() if k != "max_tokens"})) if body else None,
+                "wire_body_bytes": prepared.get("body_bytes"),
+                "canonical_body_sha256": prepared.get("admission_body_sha256"),
                 "sql_reserve_tokens": request.get("reserve", {}).get("tokens"), "estimate": prepared.get("estimate"),
                 "requested_max_tokens": (request.get("input") or {}).get("max_output_tokens"),
-                "actual_max_tokens": body.get("max_tokens"), "prompt_tokens": reply.get("prompt_tokens"),
+                "actual_max_tokens": prepared.get("max_tokens"), "prompt_tokens": reply.get("prompt_tokens"),
                 "completion_tokens": reply.get("completion_tokens"), "finish_reason": _enum(reply.get("finish_kind"),
                     ("stop", "tool_calls", "length", "content_filter", "aborted", "insufficient_system_resource", "other", "unknown", None)),
                 "interpret_class": mapping.get("class"), "interpret_reason": _reason(mapping.get("reason") or local_reason),
                 "tool_args": args_rows, "provider_tool_keys": provider_keys,
-                "provider_tools_sha256": _digest(_json_bytes(body.get("tools", []))) if body else None,
+                "provider_tools_sha256": prepared.get("tools_sha256"),
                 "dispatch_count": sum(r["event_type"] == "dispatch_started" and str(r["effect_id"]) == ident for r in events),
                 "assistant_message_absent": mapping.get("assistant_message") is None,
                 "complete_args_available": bool(mapping.get("tool_calls")),
@@ -368,10 +368,10 @@ def _safe_receipt(args, limits, rt, run_id, report, reason, expected, records, o
     # write. Missing parent IDs cannot establish that relationship.
     parents = [str(e["parent_effect_id"]) for e in write_effects if e.get("parent_effect_id")]
     def continued_to(model_id):
-        messages = (starts.get(model_id, {}).get("prepared") or {}).get("body", {}).get("messages", [])
+        message_hashes = set((starts.get(model_id, {}).get("prepared") or {}).get("messages_sha256") or [])
         model_start = event_index("dispatch_started", model_id, -1)
         return any(finishes.get(ident, {}).get("tool_message") is not None
-                   and finishes[ident]["tool_message"] in messages
+                   and _digest(_json_bytes(finishes[ident]["tool_message"])) in message_hashes
                    and event_index("dispatch_finished", ident, len(events)) < model_start
                    for ident in skill_complete)
 

@@ -16,7 +16,6 @@ Ordering per round (plan M-R):
 """
 from __future__ import annotations
 
-import base64
 import hashlib
 import time
 from copy import deepcopy
@@ -79,10 +78,6 @@ class RoundStats:
     @property
     def progress(self) -> int:
         return self.claimed + self.executed + self.settled + self.reconciled + self.recovered
-
-
-def _encode_raw(raw: bytes) -> str:
-    return base64.b64encode(raw).decode("ascii")
 
 
 @dataclass(frozen=True)
@@ -1094,8 +1089,8 @@ class HostWorker:
             return DeepSeekAdapter.lease_ms(self.adapter.timeout_s)
         return self.default_lease_ms
 
-    def _base_payload(self, kind, request, token, **extra) -> dict:
-        payload = {"kind": kind, "request": request, "claim": token}
+    def _base_payload(self, kind, token, **extra) -> dict:
+        payload = {"kind": kind, "claim": token}
         payload.update(extra)
         return payload
 
@@ -1142,7 +1137,7 @@ class HostWorker:
         if not already_prepared:
             self.journal.append(
                 "effect_prepared", effect_id, digest,
-                self._base_payload(kind, request, token,
+                self._base_payload(kind, token,
                                    seed_messages=seed_messages,
                                    appended_messages=appended),
                 run_id=run_id, claim=token)
@@ -1158,7 +1153,7 @@ class HostWorker:
 
         self.journal.append(
             "dispatch_started", effect_id, digest,
-            self._base_payload(kind, request, token, prepared=prepared.to_journal()),
+            self._base_payload(kind, token, prepared=prepared.to_journal()),
             run_id=run_id, claim=token)
         self.db.assert_all_idle()
         if self.crash_after == "started":
@@ -1202,9 +1197,8 @@ class HostWorker:
         self.journal.append(
             "dispatch_finished", effect_id, digest,
             self._base_payload(
-                kind, request, token, outcome=outcome,
-                http_status=status, raw_response_base64=_encode_raw(raw),
-                wall_ms=wall_ms, mapping=mapped,
+                kind, token, outcome=outcome,
+                http_status=status, wall_ms=wall_ms, mapping=mapped,
                 assistant_message=mapped.get("assistant_message"),
                 tool_calls=mapped.get("tool_calls"),
                 reason=mapped.get("reason")),
@@ -1235,11 +1229,11 @@ class HostWorker:
         if not self.journal.has("effect_prepared", effect_id):
             self.journal.append(
                 "effect_prepared", effect_id, digest,
-                self._base_payload(kind, request, token),
+                self._base_payload(kind, token),
                 run_id=run_id, claim=token)
         self.journal.append(
             "dispatch_started", effect_id, digest,
-            self._base_payload(kind, request, token,
+            self._base_payload(kind, token,
                                provider_tool_call_id=parent["id"]),
             run_id=run_id, claim=token)
         self.db.assert_all_idle()
@@ -1281,7 +1275,7 @@ class HostWorker:
         }
         self.journal.append(
             "dispatch_finished", effect_id, digest,
-            self._base_payload(kind, request, token, outcome=outcome,
+            self._base_payload(kind, token, outcome=outcome,
                                tool_result=result, tool_message=tool_message,
                                parent_effect_id=effect.get("parent_effect_id"),
                                ordinal=effect.get("ordinal"), reason=reason),
@@ -1303,11 +1297,11 @@ class HostWorker:
         if not self.journal.has("effect_prepared", effect_id):
             self.journal.append(
                 "effect_prepared", effect_id, digest,
-                self._base_payload(kind, request, token),
+                self._base_payload(kind, token),
                 run_id=run_id, claim=token)
         self.journal.append(
             "dispatch_started", effect_id, digest,
-            self._base_payload(kind, request, token),
+            self._base_payload(kind, token),
             run_id=run_id, claim=token)
         self.db.assert_all_idle()
         if self.crash_after == "started":
@@ -1338,7 +1332,7 @@ class HostWorker:
                    "body": {"kind": kind, "result": result}}
         self.journal.append(
             "dispatch_finished", effect_id, digest,
-            self._base_payload(kind, request, token, outcome=outcome,
+            self._base_payload(kind, token, outcome=outcome,
                                resource_result=result, reason=reason),
             run_id=run_id, claim=token)
         if self.crash_after == "finished":
@@ -1464,7 +1458,7 @@ class HostWorker:
         if not journaled:
             self.journal.append(
                 "effect_prepared", effect_id, digest,
-                self._base_payload(kind, request or {}, token, local_failure=reason),
+                self._base_payload(kind, token, local_failure=reason),
                 run_id=run_id, claim=token)
         settled = self._settle(effect_id, run_id, token, digest, kind,
                                "failure", result, outcome)
@@ -1482,7 +1476,7 @@ class HostWorker:
         if not journaled:
             self.journal.append(
                 "effect_prepared", effect_id, digest,
-                self._base_payload(kind, request or {}, token, local_failure=reason),
+                self._base_payload(kind, token, local_failure=reason),
                 run_id=run_id, claim=token)
         settled = self._settle(effect_id, run_id, token, digest, kind,
                                "unknown", result, outcome)

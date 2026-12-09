@@ -1,4 +1,9 @@
-"""Private session store v2.
+"""Private session store v2, now a deprecated compatibility/presentation container.
+
+SQL session bindings/commands are the control authority.  Store control verbs
+are frozen for SQL-controlled rows; surviving writes are legacy compatibility,
+offline import/rollback, or UI-local compatibility/presentation metadata, never a
+second mutating authority.  Compatibility status: deprecated-control-plane.
 
 The store is deliberately headless: it owns no Chainlit, database, provider or
 runtime imports.  The UI keeps its old ``conversation_id`` call shape through

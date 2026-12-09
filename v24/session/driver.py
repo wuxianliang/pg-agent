@@ -1,4 +1,10 @@
-"""Serial owner domain for one session store.
+"""Deprecated legacy session-control driving domain.
+
+SQL session bindings/commands are authoritative.  The legacy driver remains
+only for compatibility/import/freeze tests and must not gain feature surface.
+Compatibility status: deprecated-control-plane.
+
+Serial owner domain for one session store.
 
 The v2 store is single-thread owned.  All control mutations, cursor reads and
 driver finishes go through this context manager; it is not a per-run lock and

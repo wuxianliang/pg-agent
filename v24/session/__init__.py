@@ -1,4 +1,13 @@
-"""Headless session API; keep store compatibility imports driver-free."""
+"""Deprecated v24 legacy session-control compatibility API.
+
+SQL session bindings/commands are the control authority.  This package remains
+only for explicit compatibility tests, read-only inspection, offline import,
+and disposable UI-local presentation metadata; it must not gain feature
+surface or act as a second mutating authority.  Keep store compatibility
+imports driver-free.
+
+Compatibility status: deprecated-control-plane.
+"""
 from importlib import import_module
 
 from .store import SessionStore, StoreError

@@ -101,9 +101,31 @@ class PreparedCall:
     estimate: int
 
     def to_journal(self) -> dict:
+        """Return the minimal durable preparation projection.
+
+        The full provider body is live dispatch input, not recovery state.  The
+        journal retains only hashes/sizes and the reversible provider-tool key
+        mapping needed by existing offline evidence. Duplicated provider-message
+        plaintext and tool descriptor bodies stay out of this projection;
+        recovery-critical transcript plaintext remains in the separate
+        seed/appended/assistant/tool message fields used by ``_history``.
+        """
+        def digest(value) -> str:
+            return hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest()
+
+        body_text = _canonical(self.body)
+        admission = {key: value for key, value in self.body.items() if key != "max_tokens"}
+        messages = self.body.get("messages") if isinstance(self.body.get("messages"), list) else []
         return {
-            "body": self.body,
-            "tool_map": self.tool_map,
+            "body_sha256": hashlib.sha256(body_text.encode("utf-8")).hexdigest(),
+            "body_bytes": len(body_text.encode("utf-8")),
+            "admission_body_sha256": digest(admission),
+            "messages_sha256": [digest(message) for message in messages],
+            "tools_sha256": digest(self.body.get("tools", [])),
+            "tool_map": {
+                "by_provider": dict((self.tool_map or {}).get("by_provider") or {}),
+                "by_key": dict((self.tool_map or {}).get("by_key") or {}),
+            },
             "reserve_tokens": self.reserve_tokens,
             "max_tokens": self.max_tokens,
             "estimate": self.estimate,

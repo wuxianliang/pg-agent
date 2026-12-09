@@ -1673,7 +1673,8 @@ def _teardown_runs(rt):
         check(not effects['has_more'] and effects['items'] == [], ('teardown active host effects remain', effects))
         starts = [row for row in rt.journal.records if row['event_type'] == 'dispatch_started'
                   and row['payload'].get('kind') == 'host_release'
-                  and str(row['payload'].get('request', {}).get('install_id')) in set(installs.values())]
+                  and str(rt.db.host_effect(row['effect_id'])['effect']['request']['install_id'])
+                  in set(installs.values())]
         releases = [rt.db.host_effect(row['effect_id'])['effect'] for row in starts]
         check(len(releases) == 2 and all(effect['kind'] == 'host_release' and effect['status'] == 'succeeded' for effect in releases)
               and {str(effect['request']['install_id']) for effect in releases} == set(installs.values()), 'missing/duplicate host release')

@@ -1,4 +1,10 @@
-"""One data-directory flock shared by UI, headless service and rollback.
+"""Deprecated lock helper for the v24 legacy session-control compatibility store.
+
+SQL session bindings/commands are authoritative; this lock only coordinates the
+legacy/disposable file store and never fences control authority. Compatibility
+status: deprecated-control-plane.
+
+One data-directory flock shared by UI, headless service and rollback.
 
 Ownership rule: the composition root that calls acquire_lock releases that
 same descriptor exactly once, after quiescence. A borrowed descriptor is

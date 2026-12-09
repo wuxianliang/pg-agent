@@ -1,6 +1,6 @@
-# v24 kernel boundary — M3 session control migration
+# v24 kernel boundary — M4 closeout
 
-Status: **M3 legacy import/freeze/cutover and V27 joint validation implemented (2026-12-08); acceptance evidence is the current 47-command M4 receipt recorded in the conformance matrix.** This package is the migration-control plane for the V24 kernel boundary refactor. It is not a new runtime and it does not implement V27.
+Status: **M4 journal minimality, compatibility deprecation/closure, documentation, and final 48-command runner integration implemented (2026-12-09).** This package is the migration-control plane for the V24 kernel boundary refactor. It is not a new runtime and it does not implement V27.
 
 ## Current files
 
@@ -23,6 +23,7 @@ Status: **M3 legacy import/freeze/cutover and V27 joint validation implemented (
 - `test_m3_import.py` — real v2 `conversations` shape import gate: ordinal generation derivation, single-evidence import, terminal/nonlocal/ambiguous/incomplete/invalid quarantine, reapply no-overwrite, O_EXCL/0600 reports, immutable input, and no run/effect/request creation.
 - `test_m3_cutover.py` — legacy control freeze/no-shadow gate: store control guards, service/driver freeze on SQL binding authority, fail-closed probe errors, production start/control refusal, actual imported-row mutation refusal with session-aware mutation still available, and static product-composition audit.
 - `test_m3_v27_contract.py` — V27 joint hard gate: SQL-backed cold reattach/projection, N2 facade waiting steer refusal plus exact-once respond/replay, terminal barrier order/stable publication, crash-before/after-commit successor behavior, cross-window replay, fake-only provider use, and external-IO transaction-boundary static pins.
+- `test_m4_closeout.py` — offline closeout gate for journal minimality, three-source debt/unknown retention, deprecated-control-plane compatibility closure, V27 adapter/runtime static boundary, documentation/manifest/runner coverage, and frozen-governance presence.
 - `README.md` — this maintained milestone record.
 
 ## M1 behavior-preserving seam
@@ -51,12 +52,13 @@ uv run python v24/kernel/test_m2_session_port.py
 uv run python v24/kernel/test_m3_import.py
 uv run python v24/kernel/test_m3_cutover.py
 uv run python v24/kernel/test_m3_v27_contract.py
+uv run python v24/kernel/test_m4_closeout.py
 ```
 
 Authoritative gate (must be run complete; `--only` is never acceptance evidence):
 
 ```bash
-uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-kernel-m3-checks
+uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-kernel-m4-checks
 ```
 
 M0 historical execution remains: full M4 runner exit 0, 35/35 commands, receipt SHA256 `412e2fb8f093fb15f72dca8fffd651680b5e21c79c331cb99dad3ce205101b07`. M1 execution: full M4 runner exit 0, 38/38 commands, no `[SKIP]`, no source drift; receipt SHA256 `58926225c336f4f868aa2f9b16760c1c5aa95406c63dbed8bb73b74d72c3d510`. The three M1 independent gates each exit 0.
@@ -88,6 +90,17 @@ M0 historical execution remains: full M4 runner exit 0, 35/35 commands, receipt 
 - Final correction acceptance: `/private/tmp/v24-kernel-m3-checks-reviewed/acceptance-receipt.json`, `status=complete`, 47/47 exit 0, `milestone_acceptance=true`, no errors, no source drift, no `[SKIP]`; receipt SHA256 `0966dbba73ace2588bb7463afd2d04f1b84dac2428597ac68189b7b6a2024444`.
 - Waiting semantics are pinned at the V27 N2 public compatibility facade: explicit steer while waiting is refused as `interaction_pending`, performs no provider IO, and leaves the original interaction available for exactly one respond plus exact replay. Terminal barrier failure is behavioral evidence: a publication failure during terminal steer returns `teardown_uncertain`, creates no SQL successor/binding mutation, and retries into exactly one successor. This does not reinterpret or redefine the frozen lower-level V24 run-level steer contract.
 - M3 does not implement M4 closeout, V27 N2, cross-process dispatch, schema/loader changes, or real-provider gates. No `v24/sql/**`, `v24/load.py`, `v24/s1/setup_db.py`, V27 source, or V26/W9 file was edited.
+
+## M4 closeout: journal minimality and compatibility closure
+
+- Journal minimality: host journal v1 remains an append-only crash-recovery authority with the same six-event closed vocabulary. M4 removes non-recovery projections that duplicated durable or live state: SQL effect `request` objects are no longer copied into every payload, provider raw response bytes are no longer stored, and `dispatch_started.prepared` is a hash/size/key-mapping projection rather than the full provider request body. `mapping`, `http_status`, `wall_ms`, recovery-critical plaintext seed/appended conversation messages, assistant/tool messages, parent/ordinal links, effect/run ids, request digest, claim token, and dispatch outcome remain because `_history`, crash recovery, or existing offline evidence consumes them.
+- `sessions.json` is explicitly not a second mutating authority. The v24 session compatibility surface is marked `deprecated-control-plane`; legacy control verbs remain guarded. V27 may maintain UI-local mirror metadata only through the audited `_mirror_run` and `_record_command_generation` seams, never legacy control-authority store verbs. The mirror is retained because removing it in M4 would force an unrelated redesign of the existing service-shaped UI/CLI compatibility composition; it supplies `_scope_hint` reprovisioning, resume-token/run resolution, the presentation allowlist, and successor `history_block`. This metadata is not control authority—SQL decides legality, replay, binding, and run transitions—but it is not mere disposable/reconstructible presentation state: loss or corruption can affect presentation availability and durable successor input content. Removing the mirror is post-M4 UI redesign work, not closeout scope.
+- The authoritative runner is now exactly 48 commands, with `v24/kernel/test_m4_closeout.py` immediately after the M3 kernel tests. Frozen governance is updated deliberately: `v24/s13/test_wiring.py` no longer treats `v24/host/journal.py` as byte-frozen at the pre-M4 baseline, but instead pins the exact M4 hardened bytes with `JOURNAL_M4_SHA256`; this is a repin, not a blanket unfreeze. `--only` remains non-acceptance. The runner receipt itself must prove no `[SKIP]` and no source drift; the closeout gate statically pins that receipt logic because a complete receipt cannot exist before the runner finishes.
+- Milestone evidence ancestry: M0 `57fd58b`, M1 `94a9d02`, M2 `bdafcf5` through `91a616a`, M3 `faad828`; V27 N0-N2 supporting commits are `10c0d7b`, `9b7e0ec`, and `4246728`. The M4 self-commit hash is intentionally not pre-written.
+
+Pre-reinforcement executed evidence (historical, not current final acceptance): `uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-kernel-m4-checks-final2` exited 0; receipt `/private/tmp/v24-kernel-m4-checks-final2/acceptance-receipt.json` SHA-256 `d620902dece6f39b92631cb8cd1995b1df5fdce5805a4be6681fe940b157782d` was complete with 48/48 checks, no nonzero exits/errors/skips, and no source drift for the source snapshot then present. Journal hardening, closeout reinforcement, and documentation edits occurred after that run, so this receipt is historical pre-reinforcement evidence only. Before the fresh rerun, the pre-final placeholder stated: "Final acceptance for the current source state awaits the coordinator's fresh complete 48-command runner rerun; no replacement receipt hash is preclaimed here." That placeholder is superseded by the final evidence below.
+
+Final M4 acceptance evidence: `uv run python v24/ui/run_m4_checks.py --log-dir /tmp/v24-kernel-m4-checks-final-093014` exited 0; receipt `/private/tmp/v24-kernel-m4-checks-final-093014/acceptance-receipt.json` SHA-256 `c66536be6ed83e4eb460cea3b772bdcf0ab8d58e4a50bdd11afdc6b330971d5b` (`725753` bytes) is complete with 48/48 checks, `milestone_acceptance=true`, `checks_passed=true`, `only=null`, zero nonzero exits, zero errors, zero `[SKIP]` last lines, `source_unchanged=true`, and source before/after equality across 67 manifest-covered files. This evidence is offline/fake-provider only and does not claim real-provider or cross-process acceptance.
 
 ## Maintenance rule
 

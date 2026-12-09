@@ -10,8 +10,8 @@ Format rules (M-R, plan section "journal 格式"):
 * each append is ``fsync``ed and read back byte-for-byte;
 * a truncated tail line is treated as an unfinished write, while internal
   corruption stops the journal (it never silently resets);
-* canonical JSON is used for requests/results, and API keys, Authorization
-  headers and DSNs are never accepted.
+* canonical JSON is used for requests/results, and credential-shaped keys,
+  bearer/DSN values, API keys and Authorization headers are never accepted.
 """
 from __future__ import annotations
 
@@ -39,8 +39,15 @@ _OPTIONAL_KEYS = frozenset({"run_id"})
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _SECRET_KEYS = frozenset({
     "api_key", "apikey", "authorization", "dsn", "database_url",
-    "deepseek_api_key", "openai_api_key", "access_token", "bearer",
+    "deepseek_api_key", "openai_api_key", "access_token", "refresh_token",
+    "id_token", "resume_token", "token", "bearer", "client_secret", "secret",
+    "secret_key", "password", "private_key", "credential", "credentials",
 })
+_SECRET_KEY_SUFFIXES = (
+    "_api_key", "_token", "_secret", "_secret_key", "_password",
+    "_private_key", "_credential", "_credentials",
+)
+_CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 _DSN_LIKE = re.compile(r"^(?:postgres(?:ql)?|postgresql)://", re.IGNORECASE)
 _BEARER_LIKE = re.compile(r"^bearer\s+", re.IGNORECASE)
 
@@ -84,13 +91,19 @@ def _check_private_dir(path: Path) -> None:
             f"journal directory must be private (0700); got {mode:04o}: {path}")
 
 
+def _secret_shaped_key(key: str) -> bool:
+    normalized = _CAMEL_BOUNDARY.sub("_", key.replace("-", "_").replace(" ", "_"))
+    normalized = re.sub(r"_+", "_", normalized).lower()
+    return normalized in _SECRET_KEYS or normalized.endswith(_SECRET_KEY_SUFFIXES)
+
+
 def _scan_secrets(value, trail="payload") -> None:
     """Reject credential-shaped keys/values before they can reach the file."""
     if isinstance(value, dict):
         for key, item in value.items():
             if not isinstance(key, str):
                 raise JournalError(f"non-string journal key under {trail}")
-            if key.lower() in _SECRET_KEYS:
+            if _secret_shaped_key(key):
                 raise JournalError(
                     f"credentials must never be written to the journal ({trail}.{key})")
             _scan_secrets(item, f"{trail}.{key}")
@@ -227,6 +240,10 @@ class HostJournal:
         if not isinstance(payload, dict):
             raise JournalError("payload must be an object")
         _scan_secrets(payload)
+        if claim is not None:
+            if not isinstance(claim, dict):
+                raise JournalError("claim must be an object")
+            _scan_secrets(claim, "claim")
         record = {
             "v": JOURNAL_VERSION,
             "seq": self._seq + 1,

@@ -83,7 +83,7 @@ LEASE_SENTINEL = "2000-01-01T00:00:00+00:00"
 COUNTER = {"cases": 0}
 DISPATCH_KEYS = {
     "claim", "kind", "ordinal", "outcome", "parent_effect_id", "reason",
-    "request", "tool_message", "tool_result",
+    "tool_message", "tool_result",
 }
 MESSAGE_KEYS = {"role", "tool_call_id", "content"}
 
@@ -789,6 +789,9 @@ BASE = "c8c4bd0"
 HOSTDB_M1_SHA256 = "debba26e462574617d52640c6dd38375bf79a83cf7c2a0b66ec3487c267e27f8"
 S10_G9_M1_SHA256 = "26f7fa5774776c21f010c99684ffc5aa10658e42fdb3292adc022a76d79e9887"
 LOADER_M2_SHA256 = "a370c2377673eb6f3b30518031454a8af4e10e7800502e7ffad91d632074fd35"
+# M4 deliberately repins journal.py for host-only secret/token hardening.
+# This is an exact byte pin, not removal of journal.py from frozen governance.
+JOURNAL_M4_SHA256 = "42f4268a69a0f931a66de378be72c98e1385ccdba413d8b72a5b9d6d8e97d675"
 
 
 def _git(*args, check=True):
@@ -963,9 +966,10 @@ def scope_audit():
         "v24/host/canonical.py", "v24/host/descriptor.py",
         "v24/host/tool_schema.py",
         "v24/host/tool_results.py", "v24/host/line_json.py",
-        "v24/host/journal.py", "v24/host/process_io.py",
+        "v24/host/process_io.py",
     )
     assert _git("diff", "--exit-code", BASE, "--", *frozen).returncode == 0
+    assert hashlib.sha256((ROOT / "v24/host/journal.py").read_bytes()).hexdigest() == JOURNAL_M4_SHA256
     assert hashlib.sha256((ROOT / "v24/load.py").read_bytes()).hexdigest() == LOADER_M2_SHA256
     assert hashlib.sha256((ROOT / "v24/host/db.py").read_bytes()).hexdigest() == HOSTDB_M1_SHA256
     assert hashlib.sha256((ROOT / "v24/s10/test_g9.py").read_bytes()).hexdigest() == S10_G9_M1_SHA256

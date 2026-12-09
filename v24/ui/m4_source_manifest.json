@@ -6,12 +6,17 @@
     "v24/session/*.py",
     "v24/host/db.py",
     "v24/host/worker.py",
+    "v24/host/journal.py",
+    "v24/host/deepseek.py",
     "v24/host/plugins.py",
+    "v24/host/test_worker_phases.py",
+    "v24/s13/test_wiring.py",
     "v24/ui/control.py",
     "v24/ui/session_backend.py",
     "v24/ui/session_app.py",
     "v24/ui/app.py",
     "v24/ui/real.py",
+    "v24/ui/test_ui_gate.py",
     "v24/ui/run_m4_checks.py",
     "v24/ui/test_m4_checks.py",
     "v24/sql/**",
@@ -20,8 +25,15 @@
     "v24/ui/m4_source_manifest.json"
   ],
   "exclude_parts": [
-    "__pycache__", ".pgdata", ".venv", ".uidata", "prompt-exports",
-    "logs", "scratch"
+    "__pycache__",
+    ".pgdata",
+    ".venv",
+    ".uidata",
+    "prompt-exports",
+    "logs",
+    "scratch"
   ],
-  "exclude_names": ["uv.lock"]
+  "exclude_names": [
+    "uv.lock"
+  ]
 }

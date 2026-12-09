@@ -1,4 +1,10 @@
-"""Transport-neutral session service: start and poll (S0-M1)."""
+"""Deprecated legacy session-control compatibility service.
+
+SQL session bindings/commands are the control authority.  This service is kept
+for explicit compatibility/import/freeze tests and read-only inspection; its
+control-authority surface is deprecated, frozen for SQL-controlled rows, and
+must not gain feature surface.  Compatibility status: deprecated-control-plane.
+"""
 from __future__ import annotations
 
 import copy
@@ -36,6 +42,8 @@ class _RecoveryCommitError(RuntimeError):
 
 
 class SessionService:
+    """Deprecated compatibility service; not a session-binding authority."""
+
     def __init__(self, store, backend, *, principal_id="local", driver=None, lock_fd=None,
                  allow_legacy_start=True):
         self.store = store

@@ -1,4 +1,10 @@
-"""Archive v2 state and restore the v1 snapshot written by migration.
+"""Deprecated rollback helper for the v24 legacy session-control compatibility store.
+
+SQL session bindings/commands are authoritative; this is an explicit offline
+data operation only, not a control authority or feature path. Compatibility
+status: deprecated-control-plane.
+
+Archive v2 state and restore the v1 snapshot written by migration.
 
 The v2 store keeps ``sessions.json.v1.bak`` and ``turns.jsonl.v1.bak``.  A
 rollback is a data operation, not a feature switch: archive the v2 files first,

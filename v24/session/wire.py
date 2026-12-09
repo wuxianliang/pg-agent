@@ -1,4 +1,9 @@
-"""Transport-neutral wire shapes, validation and cursor helpers."""
+"""Deprecated wire shapes for the v24 legacy session-control compatibility API.
+
+SQL session bindings/commands are authoritative; these transport-neutral shapes
+remain for compatibility tests/callers and must not gain feature surface.
+Compatibility status: deprecated-control-plane.
+"""
 from __future__ import annotations
 
 import copy

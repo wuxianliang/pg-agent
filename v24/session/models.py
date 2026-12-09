@@ -1,4 +1,11 @@
-"""Shared session-service value types and backend protocol."""
+"""Shared value types for the deprecated v24 session-control compatibility seam.
+
+``DriverBackend`` is the kernel driver protocol seam. ``SessionBackend`` is a
+deprecated legacy-control compatibility protocol: SQL session bindings/commands
+are authoritative and this interface must not gain feature surface.
+
+Compatibility status: deprecated-control-plane.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -56,7 +63,9 @@ class DriverBackend(Protocol):
 
 
 class SessionBackend(Protocol):
-    """The only runtime surface the transport-neutral service needs.
+    """Deprecated legacy-control runtime surface retained only for compatibility.
+
+    The only runtime surface the transport-neutral service needs.
 
     The S0 UI adapter implements this with AgentRuntime.  Tests may use a
     scripted fake.  The service never passes session_id to v24.start; the

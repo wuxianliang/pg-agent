@@ -1,9 +1,12 @@
-"""S0 AgentRuntime adapter for the headless SessionService.
+"""Deprecated compatibility shell over the kernel driver and AgentRuntime.
 
-The service owns the host ledger (``sessions.json`` v2).  This adapter owns the
-PostgreSQL runtime: scope creation, installs, run start/poll and the existing
-run-level control verbs.  It is deliberately not imported by the legacy UI
-unless ``V24_SESSION_API`` selects the service path.
+SQL session bindings/commands are the control authority.  The legacy
+SessionService/``sessions.json`` control plane is deprecated and frozen in
+production composition; this class remains for kernel-driver delegation,
+read/recovery compatibility, and explicit legacy freeze tests.  It must not
+gain feature surface or act as a second session-binding authority.
+
+Compatibility status: deprecated-control-plane.
 """
 from __future__ import annotations
 
@@ -25,7 +28,7 @@ from v24.ui import catalog
 
 
 class AgentRuntimeBackend:
-    """Map a session command onto one AgentRuntime scope.
+    """Map deprecated compatibility calls onto one AgentRuntime scope.
 
     The adapter is owner-thread only, like ``AgentRuntime`` itself.  ``respond``
     is intentionally unsupported in S0 real mode; the durable run and its
