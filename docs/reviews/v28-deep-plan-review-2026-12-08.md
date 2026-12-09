@@ -118,3 +118,11 @@ Verdict: **needs-revision**
 Both reviewers confirmed that all Blocker and Major findings are closed. The plan now freezes principal identity, trusted debt proof, no-send/stale-cancel closure, command contracts, transaction phases, V27 adapter behavior, fixture lifecycle, exact assertions, and milestone dependencies.
 
 Residual Nits are limited to a few source line anchors and do not affect implementation decisions. The final plan remains planning-only; implementation requires separate authorization after this accepted review.
+
+---
+
+## Byte-normalization addendum
+
+The accepted plan was subsequently normalized to remove trailing whitespace and a blank line at EOF before commit. No semantic content changed. The final raw-byte SHA-256 is `af1bfd21daee8f7c5a3c7e8a5f91410c763336a2f09fc1fac8f4b9c5b1803467`; the acceptance verdict applies to these normalized bytes.
+
+Implementation authorization: granted by the user on 2026-12-09 after this accepted review.

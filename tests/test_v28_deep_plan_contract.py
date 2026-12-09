@@ -52,7 +52,20 @@ class V28DeepPlanContractTest(unittest.TestCase):
         self.assertIn("No `v28/**` implementation files.", text)
 
     def test_no_v28_implementation_directory(self) -> None:
+        review = REVIEW.read_text(encoding="utf-8")
+        if "Implementation authorization: granted" in review:
+            self.skipTest("implementation authorized after accepted Deep Plan review")
         self.assertFalse((ROOT / "v28").exists())
+
+    def test_implementation_is_backed_by_accepted_review(self) -> None:
+        review = REVIEW.read_text(encoding="utf-8")
+        if "Implementation authorization: granted" not in review:
+            self.skipTest("implementation not authorized yet")
+        self.assertTrue((ROOT / "v28").is_dir())
+        import hashlib
+        plan_hash = hashlib.sha256(PLAN.read_bytes()).hexdigest()
+        self.assertIn(plan_hash, review)
+        self.assertIn("- Verdict: accept", review)
 
     def test_plan_has_required_chapters(self) -> None:
         text = PLAN.read_text(encoding="utf-8")
