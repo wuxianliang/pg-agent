@@ -1,0 +1,67 @@
+{
+  "artifact": "decisions.json",
+  "authorization_boundary": "spike_only_not_production",
+  "rules": [
+    {
+      "id": "W9-DECISION-SCHEMA-001",
+      "rule": "top-level schema_version must be v26-w9-decisions-v1"
+    },
+    {
+      "id": "W9-DECISION-SCHEMA-002",
+      "rule": "top-level run_id must be the same run-scoped W9 identifier used by the package"
+    },
+    {
+      "id": "W9-DECISION-SCHEMA-003",
+      "rule": "top-level authorization_boundary must be spike_only_not_production"
+    },
+    {
+      "id": "W9-DECISION-SCHEMA-004",
+      "rule": "decision IDs must be stable sequential W9-DEC-001..W9-DEC-NNN with no gaps or duplicates"
+    },
+    {
+      "id": "W9-DECISION-SCHEMA-005",
+      "rule": "kind must be one of verdict_adjudication, evidence_weight, gap_disposition, debt_finalization, scope_boundary"
+    },
+    {
+      "id": "W9-DECISION-SCHEMA-006",
+      "rule": "question, decision, rationale, and non_authorization must be nonempty and contain no placeholder/pending scaffold tokens"
+    },
+    {
+      "id": "W9-DECISION-SCHEMA-007",
+      "rule": "source_refs must be nonempty exact artifact references with resolvable path, availability, and role; present artifacts require sha256/bytes while explicitly missing pinned artifacts may record null sha256/bytes as absence evidence"
+    },
+    {
+      "id": "W9-DECISION-SCHEMA-008",
+      "rule": "verdict_refs, gap_refs, and debt_refs must resolve to the corresponding machine artifacts or exact controlled identifiers"
+    },
+    {
+      "id": "W9-DECISION-SCHEMA-009",
+      "rule": "at least one verdict_adjudication decision must exist for each P1 through P5"
+    },
+    {
+      "id": "W9-DECISION-SCHEMA-010",
+      "rule": "each verdict_adjudication category must match the Lane D machine verdict category exactly"
+    },
+    {
+      "id": "W9-DECISION-SCHEMA-011",
+      "rule": "at least one debt_finalization decision must exist for each D1 through D5"
+    },
+    {
+      "id": "W9-DECISION-SCHEMA-012",
+      "rule": "debt_finalization entries must remain deferred_to_formal_version and must not represent formal questions as answered"
+    },
+    {
+      "id": "W9-DECISION-SCHEMA-013",
+      "rule": "deferred entries must state concretely what is deferred and why the pinned evidence does not answer it"
+    },
+    {
+      "id": "W9-DECISION-SCHEMA-014",
+      "rule": "final decisions must not contain Lane B scaffold statuses or finalization metadata"
+    },
+    {
+      "id": "W9-DECISION-SCHEMA-015",
+      "rule": "every decision must carry explicit recommendation-neutral non-authorization language denying implementation and production authority"
+    }
+  ],
+  "schema_version": "v26-w9-decisions-schema-v1"
+}

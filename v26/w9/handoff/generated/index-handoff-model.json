@@ -1,0 +1,48 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "consumer_workflow": [
+    "start with verdict.json and the human verdict MD",
+    "read decisions.json and the rendered W9 Decision Log before reusing any claim",
+    "inspect open-gap-registry.json before treating evidence as sufficient",
+    "treat every verdict formal_version_conditions item as unresolved work and use next-steps.json classifications",
+    "use source-pins.json exact hashes instead of summaries",
+    "use integration-debt-delta.json as design-question input, never as design answers",
+    "do not import spike code as production code without fresh design, review, and gates"
+  ],
+  "handoff_contract": {
+    "production_authorized": false,
+    "protected_input_before_after_manifest_shape": {
+      "entries": [
+        {
+          "after_sha256": "64 lowercase hex",
+          "before_sha256": "64 lowercase hex",
+          "bytes": 0,
+          "path": "repo-relative protected input path",
+          "status": "match|mismatch"
+        }
+      ],
+      "green_rule": "all entries must be status=match"
+    },
+    "status": "gate_green_pending_independent_review",
+    "w9_release_created": false,
+    "write_precondition": "authoritative gate green only"
+  },
+  "index_contract": {
+    "decision_log_ref": "decisions.json",
+    "hash_rule": "verdict MD and generated JSON hashes must be exact final-run hashes; Lane C templates do not invent them",
+    "recommended_next_steps_ref": "next-steps.json",
+    "required_document_anchors": {
+      "decision_log_md": "#w9-decision-log",
+      "recommended_next_steps_md": "#recommended-next-steps"
+    }
+  },
+  "non_authorizations": [
+    "production_readiness",
+    "C1_C4_P0_P1_approval",
+    "w9_release",
+    "dependency_installation",
+    "recommendations_do_not_authorize_implementation",
+    "decision_log_entries_do_not_authorize_implementation"
+  ],
+  "schema_version": "v26-w9-index-handoff-model-v1"
+}

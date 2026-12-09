@@ -1,0 +1,22 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "boundedness_rule": "actions may recommend future design, probes, toolchain diversity, architecture, or migration planning only as bounded non-authorizing follow-up; they may not instruct implementation",
+  "classification_semantics": {
+    "formal_version_prerequisite": "required to consume W9 verdicts/debt boundaries responsibly in a future formal-version project; generated for every verdict condition and every D1-D5 required decision",
+    "optional_follow_up": "discretionary additional evidence/probe/design work; useful but never sufficient to satisfy formal_version_prerequisite coverage"
+  },
+  "non_authorization": "This is a bounded recommendation only. It grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority and does not settle any deferred formal-version design question.",
+  "optional_follow_up_seed_ids": [
+    "optional-independent-toolchain-probe",
+    "optional-commit-branch-probe",
+    "optional-in-backend-executor-crash-probe",
+    "optional-production-compensation-design-probe",
+    "optional-multi-connection-crash-matrix-probe"
+  ],
+  "prerequisite_generation": [
+    "for every debt_items[].formal_version_decisions_required[] item, emit one formal_version_prerequisite with exact integration-debt-delta.json pointer",
+    "for every verdict propositions[Pn].formal_version_conditions item, emit one formal_version_prerequisite with exact verdict.json pointer",
+    "if a verdict condition names a debt decision ref, depends_on links the verdict prerequisite to the corresponding debt prerequisite"
+  ],
+  "schema_version": "v26-w9-next-steps-source-model-v1"
+}

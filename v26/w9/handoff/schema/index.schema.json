@@ -1,0 +1,51 @@
+{
+  "artifact": "index.json",
+  "authorization_boundary": "spike_only_not_production",
+  "rules": [
+    {
+      "id": "W9-INDEX-SCHEMA-001",
+      "rule": "schema_version must be v26-w9-index-v1"
+    },
+    {
+      "id": "W9-INDEX-SCHEMA-002",
+      "rule": "run_id and created_utc must be nonempty and authorization_boundary must be spike_only_not_production"
+    },
+    {
+      "id": "W9-INDEX-SCHEMA-003",
+      "rule": "source_pins entries must include path, sha256, bytes, and controlled evidence class"
+    },
+    {
+      "id": "W9-INDEX-SCHEMA-004",
+      "rule": "propositions must contain exactly P1 through P5 with verdict_ref, evidence_refs, and gap_refs arrays"
+    },
+    {
+      "id": "W9-INDEX-SCHEMA-005",
+      "rule": "decision_log_ref must reference decisions.json"
+    },
+    {
+      "id": "W9-INDEX-SCHEMA-006",
+      "rule": "recommended_next_steps_ref must reference next-steps.json"
+    },
+    {
+      "id": "W9-INDEX-SCHEMA-007",
+      "rule": "documents.verdict_md must include exact path and sha256"
+    },
+    {
+      "id": "W9-INDEX-SCHEMA-008",
+      "rule": "documents.decision_log_md must include exact path, sha256, and #w9-decision-log anchor"
+    },
+    {
+      "id": "W9-INDEX-SCHEMA-009",
+      "rule": "documents.recommended_next_steps_md must include exact path, sha256, and #recommended-next-steps anchor"
+    },
+    {
+      "id": "W9-INDEX-SCHEMA-010",
+      "rule": "non_authorizations must include production_readiness, C1_C4_P0_P1_approval, w9_release, and dependency_installation"
+    },
+    {
+      "id": "W9-INDEX-SCHEMA-011",
+      "rule": "review.status must be pending, pass, or fail and review.artifacts must be an array"
+    }
+  ],
+  "schema_version": "v26-w9-index-schema-v1"
+}

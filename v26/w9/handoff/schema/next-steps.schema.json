@@ -1,0 +1,63 @@
+{
+  "artifact": "next-steps.json",
+  "authorization_boundary": "spike_only_not_production",
+  "rules": [
+    {
+      "id": "W9-NEXT-SCHEMA-001",
+      "rule": "top-level schema_version must be v26-w9-next-steps-v1"
+    },
+    {
+      "id": "W9-NEXT-SCHEMA-002",
+      "rule": "top-level run_id must be the same run-scoped W9 identifier used by the package"
+    },
+    {
+      "id": "W9-NEXT-SCHEMA-003",
+      "rule": "top-level authorization_boundary must be spike_only_not_production"
+    },
+    {
+      "id": "W9-NEXT-SCHEMA-004",
+      "rule": "recommendation IDs must be stable sequential W9-NEXT-001..W9-NEXT-NNN with no gaps or duplicates"
+    },
+    {
+      "id": "W9-NEXT-SCHEMA-005",
+      "rule": "classification must be exactly formal_version_prerequisite or optional_follow_up"
+    },
+    {
+      "id": "W9-NEXT-SCHEMA-006",
+      "rule": "action and rationale must be nonempty, bounded, source-backed, and contain no placeholder tokens"
+    },
+    {
+      "id": "W9-NEXT-SCHEMA-007",
+      "rule": "actions are recommendations only and must not be implementation instructions or authorization-bearing statements"
+    },
+    {
+      "id": "W9-NEXT-SCHEMA-008",
+      "rule": "source_refs must be nonempty exact artifact references with resolvable path, availability, and role; present artifacts require sha256/bytes while explicitly missing pinned artifacts may record null sha256/bytes as absence evidence"
+    },
+    {
+      "id": "W9-NEXT-SCHEMA-009",
+      "rule": "addresses.proposition_refs, addresses.gap_refs, and addresses.debt_refs must resolve exactly when present"
+    },
+    {
+      "id": "W9-NEXT-SCHEMA-010",
+      "rule": "depends_on entries must resolve to recommendation IDs in the same artifact and must not self-reference or form cycles"
+    },
+    {
+      "id": "W9-NEXT-SCHEMA-011",
+      "rule": "every recommendation must carry explicit recommendation-only/no-implementation-authority language"
+    },
+    {
+      "id": "W9-NEXT-SCHEMA-012",
+      "rule": "every verdict formal_version_conditions item must be covered by at least one formal_version_prerequisite exact proposition ref"
+    },
+    {
+      "id": "W9-NEXT-SCHEMA-013",
+      "rule": "every D1-D5 formal_version_decisions_required item must be covered by at least one formal_version_prerequisite exact debt ref"
+    },
+    {
+      "id": "W9-NEXT-SCHEMA-014",
+      "rule": "optional_follow_up recommendations are distinct and can never satisfy prerequisite coverage"
+    }
+  ],
+  "schema_version": "v26-w9-next-steps-schema-v1"
+}

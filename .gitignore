@@ -62,3 +62,4 @@ v17/lisp/quicklisp/
 # v26-Z1a local host probe binary (Mach-O build cache; evidence is host-probe.json)
 v26/z1a/probes/artifacts/host_probe
 
+.loopx/

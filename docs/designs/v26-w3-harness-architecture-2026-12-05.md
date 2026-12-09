@@ -166,6 +166,8 @@ routine case 同时写 `four_dimensional_survival` 与 `survival_*` cells；budg
 
 ## 11. 易误读事实与已知缺口
 
+> **gate 判据缺陷（2026-12-05 Review，OPEN）**：RepoPrompt Review（2/2 oracle lanes）verdict=`reject`，结论 `gate green invalid, doc facts confirmed`。5 个 must-fix（DEF-W3-R01…R05）已记录在 [`v26-w3-gate-defects-2026-12-05.md`](../reviews/v26-w3-gate-defects-2026-12-05.md)：任何 `!result.ok` 被当作 admission closed、缓存命中不校验工件摘要、scratch stop/close 失败被吞、invalid-timing 跳过 cell 且尝试上限差一、函数签名不校验 schema。在缺陷修复并重跑 gate 之前，`RESULT PASS` 不能作为 W3 证据；下文条目只描述模块事实，不构成对这些判定缺陷的验收。
+
 1. **过时注释**：`run_checks.py` 顶部与 `execution_adapter.py` / `runner.py` / `sql_surface.py` 的部分 docstring 仍写着 “WI1 scaffold / 仅 guest-trap / 未执行”。当前入口实际执行 warmup 与完整 case 循环（`:322`、`:335-413`）。以代码行为为准。
 2. **`IterationRunner` 未接线**：`runner.py:53` 的通用 runner 没有被 `main()` 调用；主循环在 `run_checks.py:335-413` 自行展开。不要把它画进主调用链。
 3. **关闭后写证据**：`EvidenceWriter` 在连接关闭后才创建（`:415-439`、`:516`），事务守卫对 closed 连接直接放行。实际保证是“写盘时没有打开的事务”，不是“运行中持续守卫”。
@@ -177,4 +179,4 @@ routine case 同时写 `four_dimensional_survival` 与 `survival_*` cells；budg
 9. **handoff 的更新时机**：只有成功写到 `summary.json` 才会更新 handoff；中途崩溃不留新 handoff，但上一次的文件仍在。
 10. **RSS 行是观察行**：`sample_count` 统计的是各文档对样本的引用，不是独立采样次数；`final_rss_bytes` 可能回退到最后一次迭代样本。
 
-以上缺口均按 spike 范围如实记录，本文不提出修复方案。
+以上缺口均按 spike 范围如实记录，本文不提出修复方案。gate 判据层面的 5 个 must-fix 另见上列缺陷记录。

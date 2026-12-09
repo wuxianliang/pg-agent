@@ -1,0 +1,61 @@
+{
+  "artifact": "Lane D machine verdict input to Lane C materializers",
+  "authorization_boundary": "spike_only_not_production",
+  "controlled_categories": [
+    "conditionally_feasible_spike_only",
+    "feasible_spike_only",
+    "insufficient_evidence",
+    "not_feasible_observed_in_spike"
+  ],
+  "fixture_or_interface_only_not_a_verdict": true,
+  "formal_version_condition_shape": {
+    "debt_refs": "optional exact debt refs for dependency mapping",
+    "gap_refs": "optional exact gap refs",
+    "id": "stable proposition-scoped identifier",
+    "source_refs": "exact artifact references; inherited proposition source_refs may be used only when explicitly copied by Lane D",
+    "statement": "exact unresolved formal-version condition"
+  },
+  "required_proposition_fields": [
+    "category",
+    "decision_statement",
+    "rationale",
+    "positive_evidence_refs",
+    "adversarial_evidence_refs",
+    "counterevidence_refs",
+    "proves",
+    "does_not_prove",
+    "residual_risks",
+    "formal_version_conditions",
+    "confidence",
+    "source_refs"
+  ],
+  "required_top_level": [
+    "schema_version",
+    "run_id",
+    "authorization_boundary",
+    "propositions"
+  ],
+  "rules": [
+    {
+      "id": "W9-VERDICT-INPUT-001",
+      "rule": "Lane D supplies exactly one controlled category for each P1-P5; Lane C never chooses or infers it"
+    },
+    {
+      "id": "W9-VERDICT-INPUT-002",
+      "rule": "decision_statement and rationale must be final machine-verdict text, not Lane B scaffold text"
+    },
+    {
+      "id": "W9-VERDICT-INPUT-003",
+      "rule": "formal_version_conditions must be machine-enumerable with stable IDs and exact source references"
+    },
+    {
+      "id": "W9-VERDICT-INPUT-004",
+      "rule": "positive/adversarial/counterevidence references must already be resolved by Lane D; Lane C validates presence but does not adjudicate weight"
+    },
+    {
+      "id": "W9-VERDICT-INPUT-005",
+      "rule": "the input is an interface artifact only and does not itself authorize implementation or production readiness"
+    }
+  ],
+  "schema_version": "v26-w9-lane-d-verdict-input-schema-v1"
+}

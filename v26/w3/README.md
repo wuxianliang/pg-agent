@@ -65,6 +65,7 @@ uv run --frozen python v26/w3/run_checks.py
 
 - conformance matrix：`docs/reviews/v26-w3-conformance-matrix-2026-12-05.md`
 - deviation ledger：`docs/reviews/v26-w3-deviation-ledger-2026-12-05.md`
+- gate 缺陷记录与最小复现命令：[docs/reviews/v26-w3-gate-defects-2026-12-05.md](../../docs/reviews/v26-w3-gate-defects-2026-12-05.md)（DEF-W3-R01..R05；§10 为只读复现命令；修复前绿灯仅是比较器输出）
 - gate-generated W7 handoff：`v26/w3/handoff/w3-to-w7.json`
 
 ## 本地纪律

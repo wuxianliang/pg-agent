@@ -1,0 +1,22 @@
+{
+  "authorization_boundary": "spike_only_not_production",
+  "honest_deferral_semantics": "deferred_to_formal_version means W9 deliberately records what is deferred and why; it is invalid if the entry reads as an answered production design question",
+  "lane_b_input": "v26/w9/mapping/generated/decision-record-support.json",
+  "lane_b_record_count": 40,
+  "lane_d_required_input_schema": "v26/w9/handoff/schema/lane-d-verdict-input.schema.json",
+  "materialization_rules": [
+    "W9-DEC-001..005 verdict_adjudication scaffolds become decided only after Lane D supplies actual controlled categories and final decision statements; Lane C never chooses categories",
+    "W9-DEC-006..012 evidence_weight records are copied as decided source-backed evidence-weight decisions after scaffold metadata removal",
+    "W9-DEC-013 scope_boundary is copied as a decided no-production-conversion boundary decision",
+    "W9-DEC-014..035 gap_disposition records are copied as decided dispositions and gap refs are normalized to exact open-gap-registry pointers",
+    "W9-DEC-036..040 debt_finalization scaffolds become deferred_to_formal_version decisions after Lane C debt delta validation; they explicitly do not answer D1-D5",
+    "Lane D/E must pass package_artifact_refs.integration_debt_delta as the exact final run-scoped debt-delta artifact reference so debt decisions and prerequisite recommendations are source-backed by the package artifact itself",
+    "all entries must retain/source exact artifact references and receive final non-authorization language"
+  ],
+  "non_authorization": "This W9 decision record is evidentiary adjudication only and grants no implementation, production, owner-gate, C1/C4/P0/P1, release, dependency-installation, or upstream-rerun authority.",
+  "required_package_artifact_refs": {
+    "integration_debt_delta": "exact artifact reference object for the run-scoped integration-debt-delta.json copy or generated canonical input, including path/sha256/bytes/availability/role"
+  },
+  "schema_version": "v26-w9-decision-materialization-model-v1",
+  "stable_id_policy": "Lane B W9-DEC-001..W9-DEC-040 order is preserved exactly; materialization fills scaffolds in place and never reorders stable records"
+}

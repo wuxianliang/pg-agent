@@ -1,0 +1,55 @@
+{
+  "artifact": "handoff/<run-id>.json",
+  "authorization_boundary": "spike_only_not_production",
+  "rules": [
+    {
+      "id": "W9-HANDOFF-SCHEMA-001",
+      "rule": "schema_version must be v26-w9-handoff-v1"
+    },
+    {
+      "id": "W9-HANDOFF-SCHEMA-002",
+      "rule": "handoff may be written only after the authoritative gate is green"
+    },
+    {
+      "id": "W9-HANDOFF-SCHEMA-003",
+      "rule": "status must be gate_green_pending_independent_review"
+    },
+    {
+      "id": "W9-HANDOFF-SCHEMA-004",
+      "rule": "production_authorized must be false and w9_release_created must be false"
+    },
+    {
+      "id": "W9-HANDOFF-SCHEMA-005",
+      "rule": "summary path and sha256 must be present and exact"
+    },
+    {
+      "id": "W9-HANDOFF-SCHEMA-006",
+      "rule": "decisions.json and next-steps.json paths and hashes must be present and exact"
+    },
+    {
+      "id": "W9-HANDOFF-SCHEMA-007",
+      "rule": "verdict MD anchors #w9-decision-log and #recommended-next-steps must be present"
+    },
+    {
+      "id": "W9-HANDOFF-SCHEMA-008",
+      "rule": "protected-input before/after hash manifest entries must include path, bytes, before_sha256, after_sha256, and match status"
+    },
+    {
+      "id": "W9-HANDOFF-SCHEMA-009",
+      "rule": "all protected-input before/after hashes must match for a green handoff"
+    },
+    {
+      "id": "W9-HANDOFF-SCHEMA-010",
+      "rule": "non-authorizations must explicitly include that neither recommendations nor decision-log entries authorize implementation"
+    },
+    {
+      "id": "W9-HANDOFF-SCHEMA-011",
+      "rule": "consumer workflow must instruct use of machine verdict, decision log, gap registry, next steps, source pins, and debt delta as questions rather than answers"
+    },
+    {
+      "id": "W9-HANDOFF-SCHEMA-012",
+      "rule": "run_id must match the package run ID and must not be empty"
+    }
+  ],
+  "schema_version": "v26-w9-handoff-schema-v1"
+}

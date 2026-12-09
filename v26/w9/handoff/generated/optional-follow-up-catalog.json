@@ -1,0 +1,187 @@
+{
+  "artifact_semantics": "source-backed optional recommendation seeds only; optional entries never satisfy formal_version_prerequisite coverage",
+  "authorization_boundary": "spike_only_not_production",
+  "entries": [
+    {
+      "action": "Optionally recommend that a future project evaluate a bounded independent-toolchain diversity probe before relying on language-surface feasibility beyond the LLVM/Clang-family spike boundary.",
+      "addresses": {
+        "debt_refs": [],
+        "gap_refs": [
+          "open-gap-registry.json#/gaps/W6-MISS-09"
+        ],
+        "proposition_refs": [
+          "P4"
+        ]
+      },
+      "catalog_id": "optional-independent-toolchain-probe",
+      "rationale": "W6-MISS-09/toolchain independence remains open; the existing C17/C++20 evidence does not close independent compiler ecosystem diversity.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 8463,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w6-deviation-ledger-2026-12-06.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "optional_follow_up_gap_source",
+          "sha256": "0a22e060dd8c2c525bcaad8a1bfecafa038e8ee1f52489d8bcf2482554c2068a"
+        }
+      ]
+    },
+    {
+      "action": "Optionally recommend that a future project evaluate a bounded controlled COMMIT-in-flight branch probe before relying on crash-recovery behavior in the committed-branch window.",
+      "addresses": {
+        "debt_refs": [],
+        "gap_refs": [
+          "open-gap-registry.json#/gaps/W8-MISS-02"
+        ],
+        "proposition_refs": [
+          "P5"
+        ]
+      },
+      "catalog_id": "optional-commit-branch-probe",
+      "rationale": "W8-MISS-02 remains open because the final run observed the rolled-back/zero-row branch followed by explicit retry, not a controlled committed in-flight branch hit.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "optional_follow_up_gap_source",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        },
+        {
+          "availability": "present",
+          "bytes": 8129,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w8/README.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "optional_follow_up_gap_source",
+          "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+        }
+      ]
+    },
+    {
+      "action": "Optionally recommend that a future project evaluate a bounded in-backend wasm executor crash-semantics probe after separate formal design, because W8 did not test that layer.",
+      "addresses": {
+        "debt_refs": [],
+        "gap_refs": [
+          "open-gap-registry.json#/gaps/W8-MISS-01"
+        ],
+        "proposition_refs": [
+          "P5"
+        ]
+      },
+      "catalog_id": "optional-in-backend-executor-crash-probe",
+      "rationale": "W8-MISS-01 remains open; W8 covers PostgreSQL transaction-boundary crash recovery only.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "optional_follow_up_gap_source",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        },
+        {
+          "availability": "present",
+          "bytes": 8129,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w8/README.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "optional_follow_up_gap_source",
+          "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+        }
+      ]
+    },
+    {
+      "action": "Optionally recommend that a future project evaluate a bounded production-compensation architecture study before treating fixture settlement/inverse behavior as production compensation evidence.",
+      "addresses": {
+        "debt_refs": [],
+        "gap_refs": [
+          "open-gap-registry.json#/gaps/W8-MISS-03"
+        ],
+        "proposition_refs": [
+          "P3",
+          "P5"
+        ]
+      },
+      "catalog_id": "optional-production-compensation-design-probe",
+      "rationale": "W8-MISS-03 remains open because inverse/settlement/intent/fake executor send behavior is fixture-constructed spike semantics.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "optional_follow_up_gap_source",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        },
+        {
+          "availability": "present",
+          "bytes": 8129,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w8/README.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "optional_follow_up_gap_source",
+          "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+        }
+      ]
+    },
+    {
+      "action": "Optionally recommend that a future project evaluate a bounded multi-connection crash-matrix probe before generalizing the single-backend/single-postmaster W8 result.",
+      "addresses": {
+        "debt_refs": [],
+        "gap_refs": [
+          "open-gap-registry.json#/gaps/W8-MISS-04"
+        ],
+        "proposition_refs": [
+          "P5"
+        ]
+      },
+      "catalog_id": "optional-multi-connection-crash-matrix-probe",
+      "rationale": "W8-MISS-04 remains open; W8 is a single backend/single postmaster scratch matrix.",
+      "source_refs": [
+        {
+          "availability": "present",
+          "bytes": 10179,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "docs/reviews/v26-w8-deviation-ledger-2026-12-08.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "optional_follow_up_gap_source",
+          "sha256": "997bf29c2b2cb11b81d4ca45a976ba83d3dd761a6c69a82c8d83cd4e92e4be08"
+        },
+        {
+          "availability": "present",
+          "bytes": 8129,
+          "evidence_class": "E_counterevidence",
+          "lane_a_evidence_class_hint": "F_context",
+          "path": "v26/w8/README.md",
+          "protected_input": true,
+          "ref_type": "artifact",
+          "role": "optional_follow_up_gap_source",
+          "sha256": "3f2a54caaf9a359fd3b7f2a988e4b3d10811ebcc2672d6b18dae3dd594482e61"
+        }
+      ]
+    }
+  ],
+  "schema_version": "v26-w9-optional-follow-up-catalog-v1"
+}

@@ -1,0 +1,49 @@
+{
+  "artifacts": {
+    "decision-materialization-model": {
+      "path": "v26/w9/handoff/generated/decision-materialization-model.json",
+      "sha256": "0b6923a13d516867ca93e967b28e7695dba67ab416d2ca1bcec8d6f667780a3b"
+    },
+    "decisions.schema": {
+      "path": "v26/w9/handoff/schema/decisions.schema.json",
+      "sha256": "604e01cfca6d74a8a5579d957f598ed834401a0e8c515212a71155b8bf3ca236"
+    },
+    "handoff.schema": {
+      "path": "v26/w9/handoff/schema/handoff.schema.json",
+      "sha256": "45fb4728fe324fa4de12bf5d7da0fbd5e85409ae5e250142dda1bb0b19c9cc85"
+    },
+    "index-handoff-model": {
+      "path": "v26/w9/handoff/generated/index-handoff-model.json",
+      "sha256": "717cd07af4091bc6cace758e7d53b541407d32198cba2afaa45fa5bca08ee0a6"
+    },
+    "index.schema": {
+      "path": "v26/w9/handoff/schema/index.schema.json",
+      "sha256": "81653fcaf2facd6ca45a9051f84c364a897692b8328c80aa21363bbd2080a7e5"
+    },
+    "lane-d-verdict-input.schema": {
+      "path": "v26/w9/handoff/schema/lane-d-verdict-input.schema.json",
+      "sha256": "03e29021b7f523cbe0a76792dfbfca416ea504abf6bd8032168c0b8f6aeb1442"
+    },
+    "next-steps-source-model": {
+      "path": "v26/w9/handoff/generated/next-steps-source-model.json",
+      "sha256": "f4a857fd076f0cd5f22df36a83941bf361e3a3dcff17d3f41145b5f24d783c2d"
+    },
+    "next-steps.schema": {
+      "path": "v26/w9/handoff/schema/next-steps.schema.json",
+      "sha256": "ce4d3b107691789c5e42363979b5487562922e3704e81a536cb57b3c1968af25"
+    },
+    "optional-follow-up-catalog": {
+      "path": "v26/w9/handoff/generated/optional-follow-up-catalog.json",
+      "sha256": "f96b1e813b87b44c00ac7bcaa5c3ebbd6cd2a697e4a6b28e253127047a274b1c"
+    }
+  },
+  "counts": {
+    "decision_schema_rules": 15,
+    "handoff_schema_rules": 12,
+    "index_schema_rules": 11,
+    "lane_d_verdict_input_schema_rules": 5,
+    "next_step_schema_rules": 14,
+    "optional_follow_up_catalog_entries": 5
+  },
+  "schema_version": "v26-w9-lane-c-handoff-model-manifest-v1"
+}

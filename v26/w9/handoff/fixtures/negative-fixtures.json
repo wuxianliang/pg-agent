@@ -1,0 +1,30 @@
+{
+  "schema_version": "v26-w9-lane-c-negative-fixtures-v1",
+  "fixtures": [
+    {
+      "id": "NEG-UNSUPPORTED-RECOMMENDATION",
+      "operation": "unsupported_recommendation",
+      "expect_error_fragment": "source_refs missing/empty"
+    },
+    {
+      "id": "NEG-OPTIONAL-FOLLOW-UP-SATISFIES-PREREQUISITE",
+      "operation": "optional_follow_up_satisfies_prerequisite",
+      "expect_error_fragment": "optional follow-up incorrectly satisfying prerequisite"
+    },
+    {
+      "id": "NEG-UNRESOLVED-REFERENCE",
+      "operation": "unresolved_reference",
+      "expect_error_fragment": "unresolved debt decision ref"
+    },
+    {
+      "id": "NEG-MISSING-NON-AUTHORIZATION",
+      "operation": "missing_non_authorization",
+      "expect_error_fragment": "missing exact recommendation-only non-authorization"
+    },
+    {
+      "id": "NEG-DEBT-QUESTION-REPRESENTED-AS-ANSWERED",
+      "operation": "debt_question_answered",
+      "expect_error_fragment": "debt question represented as answered"
+    }
+  ]
+}
