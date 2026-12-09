@@ -5,6 +5,18 @@ Development Claim, PathClaim, Decision, GateDefinition, Evidence, DispatchIntent
 quota, and execution receipts. PostgreSQL is the control-state authority; V24
 remains execution authority and V27 N1 remains the session-control seam.
 
+## Authority chain
+
+- [Approved design](../docs/designs/v28-native-eos-2026-12-08.md)
+- [Implementation spec](../docs/specs/v28-native-eos-implementation-spec.md)
+- [Deep Plan spec](../docs/specs/v28-deep-plan-spec.md)
+- [Accepted Deep Plan](../docs/plans/v28-native-eos-deep-plan-2026-12-08.md)
+- [Deep Plan review](../docs/reviews/v28-deep-plan-review-2026-12-08.md)
+- [M1 review](../docs/reviews/v28-m1-review-2026-12-09.md)
+- [M2 review](../docs/reviews/v28-m2-review-2026-12-09.md)
+- [M3 review](../docs/reviews/v28-m3-review-2026-12-09.md)
+- [Final acceptance record](../docs/reviews/v28-final-acceptance-2026-12-09.md)
+
 ## Milestone status
 
 **M1/M2/M3 implementation complete on the scratch conformance slice (2026-12-09).**
@@ -126,7 +138,7 @@ from v28.composition import compose_production
 composition = compose_production(
     connection_factory,       # trusted non-autocommit narrow DB protocol
     principal_registry,       # trusted subject -> UUID/role/agent registry
-    expected_major=17,        # exact supported PostgreSQL major
+    expected_major=18,        # exact supported PostgreSQL major
     login_allowlist={service_login: ("v28_service",)},
     service_login=service_login,
     repository_factory=Repository,
