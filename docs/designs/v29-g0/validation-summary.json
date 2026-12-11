@@ -1,0 +1,558 @@
+{
+  "artifact_class": "validation_support_not_freeze_contract",
+  "checks": {
+    "freeze_index_digests": {
+      "details": [
+        {
+          "actual_sha256": "4080541eb9d8e27ca522070d54c08f8dc1290bd797ac603fe2e41251161638e6",
+          "exists": true,
+          "indexed_sha256": "4080541eb9d8e27ca522070d54c08f8dc1290bd797ac603fe2e41251161638e6",
+          "matches": true,
+          "path": "docs/designs/v29-exec-seam-v1.md"
+        },
+        {
+          "actual_sha256": "9421ad748bbba759dd75fa69a18db73f48ebe4b529efb5176c74a703c9f6dd83",
+          "exists": true,
+          "indexed_sha256": "9421ad748bbba759dd75fa69a18db73f48ebe4b529efb5176c74a703c9f6dd83",
+          "matches": true,
+          "path": "docs/designs/v29-obligation-api-v1.md"
+        },
+        {
+          "actual_sha256": "cddc0a19cae86710251ce0515656f3c81ae89cff47482ac13132ed898ef4a48b",
+          "exists": true,
+          "indexed_sha256": "cddc0a19cae86710251ce0515656f3c81ae89cff47482ac13132ed898ef4a48b",
+          "matches": true,
+          "path": "docs/designs/v29-authority-matrix.md"
+        },
+        {
+          "actual_sha256": "56f6bd9ff1b23ccc93f72b52f26cdc67be5e448322351333480863c83e10e228",
+          "exists": true,
+          "indexed_sha256": "56f6bd9ff1b23ccc93f72b52f26cdc67be5e448322351333480863c83e10e228",
+          "matches": true,
+          "path": "docs/designs/v29-threat-model.md"
+        },
+        {
+          "actual_sha256": "ae0fb1def5e93bc7bf63527976c5354f73abc6996726f241137c0483495a51bb",
+          "exists": true,
+          "indexed_sha256": "ae0fb1def5e93bc7bf63527976c5354f73abc6996726f241137c0483495a51bb",
+          "matches": true,
+          "path": "docs/designs/v29-retention-restore.md"
+        },
+        {
+          "actual_sha256": "36299d128129b62699695f440b02f56978ac6343aa10afbe18562e63e979f023",
+          "exists": true,
+          "indexed_sha256": "36299d128129b62699695f440b02f56978ac6343aa10afbe18562e63e979f023",
+          "matches": true,
+          "path": "docs/reviews/v29-reference-asset-map.md"
+        },
+        {
+          "actual_sha256": "703609c264825c29607bdd3439cc6e32e8a296ee3dc026948f403a1a4e0d55c3",
+          "exists": true,
+          "indexed_sha256": "703609c264825c29607bdd3439cc6e32e8a296ee3dc026948f403a1a4e0d55c3",
+          "matches": true,
+          "path": "docs/reviews/v29-g0-conformance.md"
+        },
+        {
+          "actual_sha256": "2b8d3564fa6122be200df0aac2034324132cf37eb9f7783e1bc9ce53554ceabe",
+          "exists": true,
+          "indexed_sha256": "2b8d3564fa6122be200df0aac2034324132cf37eb9f7783e1bc9ce53554ceabe",
+          "matches": true,
+          "path": "docs/reviews/v29-g0-deviation-ledger.md"
+        },
+        {
+          "actual_sha256": "84672c2138ea5045795380cb7731136a02e89e43ed8e94eed1a95cfb170fa2fb",
+          "exists": true,
+          "indexed_sha256": "84672c2138ea5045795380cb7731136a02e89e43ed8e94eed1a95cfb170fa2fb",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/manifest.json"
+        },
+        {
+          "actual_sha256": "b5742e1adce5c8e919d7980ce952cdbe3f34aeccd096333eb9af01f95ff5acdc",
+          "exists": true,
+          "indexed_sha256": "b5742e1adce5c8e919d7980ce952cdbe3f34aeccd096333eb9af01f95ff5acdc",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/README.md"
+        },
+        {
+          "actual_sha256": "00e053278a28bb6b7d2f397e09147326da1f26fa4e95556ce2932bc8e9f0436b",
+          "exists": true,
+          "indexed_sha256": "00e053278a28bb6b7d2f397e09147326da1f26fa4e95556ce2932bc8e9f0436b",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/am.json"
+        },
+        {
+          "actual_sha256": "aa7b723558cbc27e5542d799211d04c8cf69be82972166d4770bfb48dcd66045",
+          "exists": true,
+          "indexed_sha256": "aa7b723558cbc27e5542d799211d04c8cf69be82972166d4770bfb48dcd66045",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/es.json"
+        },
+        {
+          "actual_sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+          "exists": true,
+          "indexed_sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/oa.json"
+        },
+        {
+          "actual_sha256": "09161e63884845e44e77aa99fd3474186c80f8686bc232ee7ca62f654e4ba4f2",
+          "exists": true,
+          "indexed_sha256": "09161e63884845e44e77aa99fd3474186c80f8686bc232ee7ca62f654e4ba4f2",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/rr.json"
+        },
+        {
+          "actual_sha256": "8b3226ce6e1583bc41b8c5daa54da4f1292454bdebabc6ff4773227e600dec48",
+          "exists": true,
+          "indexed_sha256": "8b3226ce6e1583bc41b8c5daa54da4f1292454bdebabc6ff4773227e600dec48",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json"
+        },
+        {
+          "actual_sha256": "935284fa7105d0ca43aae5e7e4f69fab8e2a0018e2043a6635d443fe6def1634",
+          "exists": true,
+          "indexed_sha256": "935284fa7105d0ca43aae5e7e4f69fab8e2a0018e2043a6635d443fe6def1634",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-manifest-v1.schema.json"
+        },
+        {
+          "actual_sha256": "7853a67e561461af4ac7bf5d6a7e381acaacdc4a60df18e547271746b002369e",
+          "exists": true,
+          "indexed_sha256": "7853a67e561461af4ac7bf5d6a7e381acaacdc4a60df18e547271746b002369e",
+          "matches": true,
+          "path": "docs/designs/v29-g0/vectors/tm.json"
+        },
+        {
+          "actual_sha256": "54c87c0a5b747ce1f72451bdeb48a0d1bd2439b80eccefd3dd4f47f2d36d161b",
+          "exists": true,
+          "indexed_sha256": "54c87c0a5b747ce1f72451bdeb48a0d1bd2439b80eccefd3dd4f47f2d36d161b",
+          "matches": true,
+          "path": "docs/designs/v29-g0/sql/README.md"
+        },
+        {
+          "actual_sha256": "21caab1836d303f2986a2cbd73888f026390bbb69610f8b2dfd176fc4cd70209",
+          "exists": true,
+          "indexed_sha256": "21caab1836d303f2986a2cbd73888f026390bbb69610f8b2dfd176fc4cd70209",
+          "matches": true,
+          "path": "docs/designs/v29-g0/sql/0001_cordis_base.sql"
+        },
+        {
+          "actual_sha256": "b7f11f7fc4f0b801cb638b824526cb13530b717643ce172a0ead2d552e93bb7d",
+          "exists": true,
+          "indexed_sha256": "b7f11f7fc4f0b801cb638b824526cb13530b717643ce172a0ead2d552e93bb7d",
+          "matches": true,
+          "path": "docs/designs/v29-g0/sql/0002_cordis_lifecycle.sql"
+        },
+        {
+          "actual_sha256": "babb69a1754826ab5f070a3b45f191ea185ea2a4362a3e3ddf3ecedcb961d699",
+          "exists": true,
+          "indexed_sha256": "babb69a1754826ab5f070a3b45f191ea185ea2a4362a3e3ddf3ecedcb961d699",
+          "matches": true,
+          "path": "docs/designs/v29-g0/sql/0003_exec_base.sql"
+        },
+        {
+          "actual_sha256": "84a98d9c2bf930a8127771dc43f898a626f7d6bf1ee28d688e4fd906559b53ab",
+          "exists": true,
+          "indexed_sha256": "84a98d9c2bf930a8127771dc43f898a626f7d6bf1ee28d688e4fd906559b53ab",
+          "matches": true,
+          "path": "docs/designs/v29-g0/sql/0004_exec_runtime.sql"
+        },
+        {
+          "actual_sha256": "6079a7d538b829ef2f2d3a14fdc5ad8b6e6af649641e5ffedf416045e6bf5d1e",
+          "exists": true,
+          "indexed_sha256": "6079a7d538b829ef2f2d3a14fdc5ad8b6e6af649641e5ffedf416045e6bf5d1e",
+          "matches": true,
+          "path": "docs/designs/v29-g0/sql/0005_runtime_projection.sql"
+        },
+        {
+          "actual_sha256": "62af1d80fe3464459152d519d1154452ae43b7c7930d61a29f6b9cd42196ea7f",
+          "exists": true,
+          "indexed_sha256": "62af1d80fe3464459152d519d1154452ae43b7c7930d61a29f6b9cd42196ea7f",
+          "matches": true,
+          "path": "docs/designs/v29-g0/sql/0006_wasm.sql"
+        },
+        {
+          "actual_sha256": "15a7e866adeabee47595857053d2f97854ad8cd22d3143aa6effcf788f99924b",
+          "exists": true,
+          "indexed_sha256": "15a7e866adeabee47595857053d2f97854ad8cd22d3143aa6effcf788f99924b",
+          "matches": true,
+          "path": "docs/designs/v29-g0/sql/security_definer_api.sql"
+        }
+      ],
+      "missing_from_index": [],
+      "status": "pass",
+      "summary": "25/25 required indexed artifact digests match; freeze index self-indexed=False",
+      "unexpected_in_index": []
+    },
+    "json_validity_and_encoding": {
+      "details": [
+        {
+          "deterministic_encoding": true,
+          "path": "docs/designs/v29-g0/vectors/manifest.json",
+          "valid_json": true
+        },
+        {
+          "deterministic_encoding": true,
+          "path": "docs/designs/v29-g0/vectors/am.json",
+          "valid_json": true
+        },
+        {
+          "deterministic_encoding": true,
+          "path": "docs/designs/v29-g0/vectors/es.json",
+          "valid_json": true
+        },
+        {
+          "deterministic_encoding": true,
+          "path": "docs/designs/v29-g0/vectors/oa.json",
+          "valid_json": true
+        },
+        {
+          "deterministic_encoding": true,
+          "path": "docs/designs/v29-g0/vectors/rr.json",
+          "valid_json": true
+        },
+        {
+          "deterministic_encoding": true,
+          "path": "docs/designs/v29-g0/vectors/tm.json",
+          "valid_json": true
+        },
+        {
+          "deterministic_encoding": true,
+          "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json",
+          "valid_json": true
+        },
+        {
+          "deterministic_encoding": true,
+          "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-manifest-v1.schema.json",
+          "valid_json": true
+        }
+      ],
+      "status": "pass",
+      "summary": "8/8 JSON artifacts parse; deterministic encoding required"
+    },
+    "manifest_file_digests": {
+      "details": [
+        {
+          "exists": true,
+          "matches_manifest": true,
+          "path": "docs/designs/v29-g0/vectors/README.md",
+          "sha256": "b5742e1adce5c8e919d7980ce952cdbe3f34aeccd096333eb9af01f95ff5acdc"
+        },
+        {
+          "exists": true,
+          "matches_manifest": true,
+          "path": "docs/designs/v29-g0/vectors/am.json",
+          "sha256": "00e053278a28bb6b7d2f397e09147326da1f26fa4e95556ce2932bc8e9f0436b"
+        },
+        {
+          "exists": true,
+          "matches_manifest": true,
+          "path": "docs/designs/v29-g0/vectors/es.json",
+          "sha256": "aa7b723558cbc27e5542d799211d04c8cf69be82972166d4770bfb48dcd66045"
+        },
+        {
+          "exists": true,
+          "matches_manifest": true,
+          "path": "docs/designs/v29-g0/vectors/oa.json",
+          "sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f"
+        },
+        {
+          "exists": true,
+          "matches_manifest": true,
+          "path": "docs/designs/v29-g0/vectors/rr.json",
+          "sha256": "09161e63884845e44e77aa99fd3474186c80f8686bc232ee7ca62f654e4ba4f2"
+        },
+        {
+          "exists": true,
+          "matches_manifest": true,
+          "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json",
+          "sha256": "8b3226ce6e1583bc41b8c5daa54da4f1292454bdebabc6ff4773227e600dec48"
+        },
+        {
+          "exists": true,
+          "matches_manifest": true,
+          "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-manifest-v1.schema.json",
+          "sha256": "935284fa7105d0ca43aae5e7e4f69fab8e2a0018e2043a6635d443fe6def1634"
+        },
+        {
+          "exists": true,
+          "matches_manifest": true,
+          "path": "docs/designs/v29-g0/vectors/tm.json",
+          "sha256": "7853a67e561461af4ac7bf5d6a7e381acaacdc4a60df18e547271746b002369e"
+        }
+      ],
+      "status": "pass",
+      "summary": "8/8 manifest-listed file digests match"
+    },
+    "sql_static_artifacts": {
+      "details": {
+        "0001_cordis_base.sql": {
+          "exists": true
+        },
+        "0002_cordis_lifecycle.sql": {
+          "exists": true
+        },
+        "0003_exec_base.sql": {
+          "exists": true
+        },
+        "0004_exec_runtime.sql": {
+          "exists": true
+        },
+        "0005_runtime_projection.sql": {
+          "exists": true
+        },
+        "0006_wasm.sql": {
+          "exists": true
+        },
+        "README.md": {
+          "exists": true
+        },
+        "forbidden_shape_facts": {
+          "create_schema_v29_session": false,
+          "exec_to_cordis_lifecycle_foreign_keys": [],
+          "fakeledger_object_definition": false,
+          "permit_object_definition": false
+        },
+        "migrations": {
+          "0001_cordis_base.sql": {
+            "alter_table_owner_count": 4,
+            "begin_count": 1,
+            "commit_count": 1,
+            "create_function_count": 0,
+            "create_or_replace_count": 0,
+            "create_table_count": 4,
+            "static_shape_ok": true,
+            "table_owner_counts_match": true,
+            "warning_header": true
+          },
+          "0002_cordis_lifecycle.sql": {
+            "alter_table_owner_count": 15,
+            "begin_count": 1,
+            "commit_count": 1,
+            "create_function_count": 0,
+            "create_or_replace_count": 0,
+            "create_table_count": 15,
+            "static_shape_ok": true,
+            "table_owner_counts_match": true,
+            "warning_header": true
+          },
+          "0003_exec_base.sql": {
+            "alter_table_owner_count": 10,
+            "begin_count": 1,
+            "commit_count": 1,
+            "create_function_count": 0,
+            "create_or_replace_count": 0,
+            "create_table_count": 10,
+            "static_shape_ok": true,
+            "table_owner_counts_match": true,
+            "warning_header": true
+          },
+          "0004_exec_runtime.sql": {
+            "alter_table_owner_count": 5,
+            "begin_count": 1,
+            "commit_count": 1,
+            "create_function_count": 0,
+            "create_or_replace_count": 0,
+            "create_table_count": 5,
+            "static_shape_ok": true,
+            "table_owner_counts_match": true,
+            "warning_header": true
+          },
+          "0005_runtime_projection.sql": {
+            "alter_table_owner_count": 4,
+            "begin_count": 1,
+            "commit_count": 1,
+            "create_function_count": 0,
+            "create_or_replace_count": 0,
+            "create_table_count": 4,
+            "static_shape_ok": true,
+            "table_owner_counts_match": true,
+            "warning_header": true
+          },
+          "0006_wasm.sql": {
+            "alter_table_owner_count": 7,
+            "begin_count": 1,
+            "commit_count": 1,
+            "create_function_count": 0,
+            "create_or_replace_count": 0,
+            "create_table_count": 7,
+            "static_shape_ok": true,
+            "table_owner_counts_match": true,
+            "warning_header": true
+          }
+        },
+        "security_definer_api": {
+          "all_functions_bytea_envelope_shape": true,
+          "create_function_total": 34,
+          "function_failures": [],
+          "helper_names_exact": true,
+          "internal_helpers": [
+            "v29_cordis.allocate_event_global_seq",
+            "v29_exec.restore_epoch_record_check"
+          ],
+          "public_api_entrypoints": 32
+        },
+        "security_definer_api.sql": {
+          "exists": true
+        }
+      },
+      "status": "pass",
+      "summary": "security_definer_api.sql has 34 CREATE FUNCTION statements: 32 public API entrypoints plus 2 internal helpers; static migration checks pass"
+    },
+    "vector_coverage": {
+      "duplicate_family_ids": [],
+      "family_details": {
+        "am.json": {
+          "count": 6,
+          "vector_ids": [
+            "AM-CROSSLAYER-001",
+            "AM-MIG-001",
+            "AM-MIG-002",
+            "AM-ROLE-001",
+            "AM-SEARCHPATH-001",
+            "AM-WRITER-001"
+          ]
+        },
+        "es.json": {
+          "count": 12,
+          "vector_ids": [
+            "ES-BOUNDARY-001",
+            "ES-CANON-001",
+            "ES-CLAIM-CAS-001",
+            "ES-CONFLICT-001",
+            "ES-OUTCOME-001",
+            "ES-REPLAY-001",
+            "ES-RETRY-001",
+            "ES-RETRY-002",
+            "ES-RETRY-003",
+            "ES-STALE-001",
+            "ES-UNKNOWN-001",
+            "ES-VERSION-001"
+          ]
+        },
+        "oa.json": {
+          "count": 11,
+          "vector_ids": [
+            "OA-ADMIT-001",
+            "OA-ADMIT-REPLAY-001",
+            "OA-APPROVAL-001",
+            "OA-CANCEL-001",
+            "OA-CLAIM-CAS-001",
+            "OA-CLAIMED-NO-BOUNDARY-001",
+            "OA-COMP-NOTSENT-001",
+            "OA-EXPIRY-001",
+            "OA-EXPIRY-002",
+            "OA-RESTORE-001",
+            "OA-VISIBILITY-001"
+          ]
+        },
+        "rr.json": {
+          "count": 7,
+          "vector_ids": [
+            "RR-001",
+            "RR-002",
+            "RR-003",
+            "RR-004",
+            "RR-005",
+            "RR-006",
+            "RR-007"
+          ]
+        },
+        "tm.json": {
+          "count": 12,
+          "vector_ids": [
+            "TM-CURSOR-001",
+            "TM-GATE-001",
+            "TM-GATE-002",
+            "TM-HOST-001",
+            "TM-HOST-002",
+            "TM-PROC-001",
+            "TM-PROC-002",
+            "TM-PROC-003",
+            "TM-RESTORE-001",
+            "TM-UID-001",
+            "TM-WASM-001",
+            "TM-WASM-002"
+          ]
+        }
+      },
+      "missing_from_family": [],
+      "missing_from_manifest": [],
+      "source_counts": {
+        "docs/designs/v29-authority-matrix.md": 6,
+        "docs/designs/v29-exec-seam-v1.md": 12,
+        "docs/designs/v29-obligation-api-v1.md": 11,
+        "docs/designs/v29-retention-restore.md": 7,
+        "docs/designs/v29-threat-model.md": 12
+      },
+      "status": "pass",
+      "summary": "source contracts 48/48, manifest declared 48/48, family entries 48/48; exclusions 0",
+      "unexpected_in_family": [],
+      "unexpected_in_manifest": []
+    },
+    "vector_digests_and_invariants": {
+      "digest_failures": [],
+      "invariant_failures": [],
+      "status": "pass",
+      "summary": "48/48 vector digests match; 0 candidate-invariant failures"
+    }
+  },
+  "command": "python3 docs/designs/v29-g0/validate_g0_artifacts.py --write-summary",
+  "digests": {
+    "contracts": {
+      "docs/designs/v29-authority-matrix.md": "cddc0a19cae86710251ce0515656f3c81ae89cff47482ac13132ed898ef4a48b",
+      "docs/designs/v29-exec-seam-v1.md": "4080541eb9d8e27ca522070d54c08f8dc1290bd797ac603fe2e41251161638e6",
+      "docs/designs/v29-obligation-api-v1.md": "9421ad748bbba759dd75fa69a18db73f48ebe4b529efb5176c74a703c9f6dd83",
+      "docs/designs/v29-retention-restore.md": "ae0fb1def5e93bc7bf63527976c5354f73abc6996726f241137c0483495a51bb",
+      "docs/designs/v29-threat-model.md": "56f6bd9ff1b23ccc93f72b52f26cdc67be5e448322351333480863c83e10e228"
+    },
+    "freeze_index_excluded_from_freeze_inventory": {
+      "path": "docs/reviews/v29-g0-reference-freeze.md",
+      "sha256": "190879b48d6c95f15711fad34b5dc4ae2d94469b9d0472614994fc86d2fb0f4c"
+    },
+    "reviews": {
+      "docs/reviews/v29-g0-conformance.md": "703609c264825c29607bdd3439cc6e32e8a296ee3dc026948f403a1a4e0d55c3",
+      "docs/reviews/v29-g0-deviation-ledger.md": "2b8d3564fa6122be200df0aac2034324132cf37eb9f7783e1bc9ce53554ceabe",
+      "docs/reviews/v29-reference-asset-map.md": "36299d128129b62699695f440b02f56978ac6343aa10afbe18562e63e979f023"
+    },
+    "sql": {
+      "docs/designs/v29-g0/sql/0001_cordis_base.sql": "21caab1836d303f2986a2cbd73888f026390bbb69610f8b2dfd176fc4cd70209",
+      "docs/designs/v29-g0/sql/0002_cordis_lifecycle.sql": "b7f11f7fc4f0b801cb638b824526cb13530b717643ce172a0ead2d552e93bb7d",
+      "docs/designs/v29-g0/sql/0003_exec_base.sql": "babb69a1754826ab5f070a3b45f191ea185ea2a4362a3e3ddf3ecedcb961d699",
+      "docs/designs/v29-g0/sql/0004_exec_runtime.sql": "84a98d9c2bf930a8127771dc43f898a626f7d6bf1ee28d688e4fd906559b53ab",
+      "docs/designs/v29-g0/sql/0005_runtime_projection.sql": "6079a7d538b829ef2f2d3a14fdc5ad8b6e6af649641e5ffedf416045e6bf5d1e",
+      "docs/designs/v29-g0/sql/0006_wasm.sql": "62af1d80fe3464459152d519d1154452ae43b7c7930d61a29f6b9cd42196ea7f",
+      "docs/designs/v29-g0/sql/README.md": "54c87c0a5b747ce1f72451bdeb48a0d1bd2439b80eccefd3dd4f47f2d36d161b",
+      "docs/designs/v29-g0/sql/security_definer_api.sql": "15a7e866adeabee47595857053d2f97854ad8cd22d3143aa6effcf788f99924b"
+    },
+    "vectors": {
+      "docs/designs/v29-g0/vectors/README.md": "b5742e1adce5c8e919d7980ce952cdbe3f34aeccd096333eb9af01f95ff5acdc",
+      "docs/designs/v29-g0/vectors/am.json": "00e053278a28bb6b7d2f397e09147326da1f26fa4e95556ce2932bc8e9f0436b",
+      "docs/designs/v29-g0/vectors/es.json": "aa7b723558cbc27e5542d799211d04c8cf69be82972166d4770bfb48dcd66045",
+      "docs/designs/v29-g0/vectors/manifest.json": "84672c2138ea5045795380cb7731136a02e89e43ed8e94eed1a95cfb170fa2fb",
+      "docs/designs/v29-g0/vectors/oa.json": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+      "docs/designs/v29-g0/vectors/rr.json": "09161e63884845e44e77aa99fd3474186c80f8686bc232ee7ca62f654e4ba4f2",
+      "docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json": "8b3226ce6e1583bc41b8c5daa54da4f1292454bdebabc6ff4773227e600dec48",
+      "docs/designs/v29-g0/vectors/schema/v29-g0-vector-manifest-v1.schema.json": "935284fa7105d0ca43aae5e7e4f69fab8e2a0018e2043a6635d443fe6def1634",
+      "docs/designs/v29-g0/vectors/tm.json": "7853a67e561461af4ac7bf5d6a7e381acaacdc4a60df18e547271746b002369e"
+    }
+  },
+  "not_validated": [
+    "PostgreSQL parsing or execution of SQL",
+    "migration execution",
+    "runtime vector execution or gate pass",
+    "owner approval",
+    "vendored V25 per-file digest closure"
+  ],
+  "overall_status": "pass",
+  "owner_signed": false,
+  "schema_version": "v29-g0-validation-v1",
+  "scope": [
+    "JSON syntax and deterministic encoding",
+    "manifest-listed file existence and SHA-256 digests",
+    "vector-ID coverage against the five contract documents",
+    "per-vector SHA-256 digests and candidate/non-executable invariants",
+    "freeze-index artifact coverage and SHA-256 digests, with the freeze index excluded from itself",
+    "static SQL file existence, migration-shape, SECURITY DEFINER, privilege, and forbidden-shape checks"
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "$defs": {
+    "vector": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_class": {
+          "const": "contract_candidate"
+        },
+        "contract": {
+          "additionalProperties": false,
+          "properties": {
+            "declared_line": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "normative_sections": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "pass_condition": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "path": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "upstream_refs": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "declared_line",
+            "normative_sections",
+            "pass_condition",
+            "path",
+            "upstream_refs"
+          ],
+          "type": "object"
+        },
+        "executable": {
+          "const": false
+        },
+        "expected": {
+          "additionalProperties": false,
+          "properties": {
+            "assertions": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "disposition": {
+              "enum": [
+                "committed",
+                "replay",
+                "conflict",
+                "stale",
+                "unknown",
+                null
+              ]
+            },
+            "error_code": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                  "type": "string"
+                }
+              ]
+            },
+            "external_io_count": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              ]
+            },
+            "forbidden": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "ok": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "outcome_label": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "retry_count": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              ]
+            },
+            "state": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "writes": {
+              "enum": [
+                "loser_none",
+                "none",
+                "none_additional",
+                "not_pinned",
+                "one_boundary",
+                "one_transaction",
+                "ordered_single_writers"
+              ]
+            }
+          },
+          "required": [
+            "assertions",
+            "disposition",
+            "error_code",
+            "external_io_count",
+            "forbidden",
+            "ok",
+            "outcome_label",
+            "retry_count",
+            "state",
+            "writes"
+          ],
+          "type": "object"
+        },
+        "family": {
+          "enum": [
+            "AM",
+            "ES",
+            "OA",
+            "RR",
+            "TM"
+          ]
+        },
+        "future_gates": {
+          "items": {
+            "pattern": "^G[1-8]$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "harness_input": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes_pinned": {
+              "const": false
+            },
+            "runner": {
+              "type": "null"
+            },
+            "status": {
+              "const": "not_executable"
+            }
+          },
+          "required": [
+            "bytes_pinned",
+            "runner",
+            "status"
+          ],
+          "type": "object"
+        },
+        "kind": {
+          "enum": [
+            "golden",
+            "negative",
+            "crash_window",
+            "authority",
+            "security",
+            "restore_drill"
+          ]
+        },
+        "notes": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "preconditions": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "related_vector_ids": {
+          "items": {
+            "pattern": "^(ES|OA|AM|TM|RR)-[A-Z0-9-]+$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "runner": {
+          "type": "null"
+        },
+        "scenario": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 160,
+          "minLength": 1,
+          "type": "string"
+        },
+        "vector_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "vector_id": {
+          "pattern": "^(ES|OA|AM|TM|RR)-[A-Z0-9-]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_class",
+        "contract",
+        "executable",
+        "expected",
+        "family",
+        "future_gates",
+        "harness_input",
+        "kind",
+        "notes",
+        "preconditions",
+        "related_vector_ids",
+        "runner",
+        "scenario",
+        "title",
+        "vector_digest",
+        "vector_id"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://pg-agent.local/v29/g0/vector-file-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_class": {
+      "const": "contract_candidate"
+    },
+    "family": {
+      "enum": [
+        "AM",
+        "ES",
+        "OA",
+        "RR",
+        "TM"
+      ]
+    },
+    "runner": {
+      "type": "null"
+    },
+    "schema_version": {
+      "const": "v29-g0-vector-file-v1"
+    },
+    "source": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "section": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "const": "g0_freeze_candidate_not_owner_signed"
+        }
+      },
+      "required": [
+        "path",
+        "section",
+        "status"
+      ],
+      "type": "object"
+    },
+    "vectors": {
+      "items": {
+        "$ref": "#/$defs/vector"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "artifact_class",
+    "family",
+    "runner",
+    "schema_version",
+    "source",
+    "vectors"
+  ],
+  "title": "V29G0VectorFileV1",
+  "type": "object"
+}

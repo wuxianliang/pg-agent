@@ -1,0 +1,822 @@
+{
+  "artifact_class": "contract_candidate",
+  "consumption": {
+    "fixture_rule": "harness_input stays not_executable until a later freeze pins bytes. A runner must not invent fixtures and keep these digests.",
+    "intended_gates_are": "advisory routing only",
+    "not_a_runner": true,
+    "receipt_schema_ref": "docs/reviews/v29-g0-reference-freeze.md#5",
+    "receipt_until_runner_exists": "verdict not_run; included IDs are not passes",
+    "steps": [
+      "Parse manifest.json and the family files as JSON.",
+      "Recompute SHA-256 of each files[].path and compare it with files[].sha256. Do not hash the manifest into itself.",
+      "Recompute each vector_digest as SHA-256 of the domain v29.g0.vector.v1, a NUL byte, and canonical JSON of the vector object without vector_digest.",
+      "Require declared_ids to equal the IDs stored in the family files, minus only justified exclusions.",
+      "Refuse any result that sets executable to true, runner to a harness name, or harness_input.status to anything other than not_executable."
+    ]
+  },
+  "counts_by_prefix": {
+    "AM": 6,
+    "ES": 12,
+    "OA": 11,
+    "RR": 7,
+    "TM": 12
+  },
+  "coverage": {
+    "declared": 48,
+    "excluded": 0,
+    "included": 48,
+    "prefixes": [
+      "AM",
+      "ES",
+      "OA",
+      "RR",
+      "TM"
+    ]
+  },
+  "declared_ids": [
+    "AM-CROSSLAYER-001",
+    "AM-MIG-001",
+    "AM-MIG-002",
+    "AM-ROLE-001",
+    "AM-SEARCHPATH-001",
+    "AM-WRITER-001",
+    "ES-BOUNDARY-001",
+    "ES-CANON-001",
+    "ES-CLAIM-CAS-001",
+    "ES-CONFLICT-001",
+    "ES-OUTCOME-001",
+    "ES-REPLAY-001",
+    "ES-RETRY-001",
+    "ES-RETRY-002",
+    "ES-RETRY-003",
+    "ES-STALE-001",
+    "ES-UNKNOWN-001",
+    "ES-VERSION-001",
+    "OA-ADMIT-001",
+    "OA-ADMIT-REPLAY-001",
+    "OA-APPROVAL-001",
+    "OA-CANCEL-001",
+    "OA-CLAIM-CAS-001",
+    "OA-CLAIMED-NO-BOUNDARY-001",
+    "OA-COMP-NOTSENT-001",
+    "OA-EXPIRY-001",
+    "OA-EXPIRY-002",
+    "OA-RESTORE-001",
+    "OA-VISIBILITY-001",
+    "RR-001",
+    "RR-002",
+    "RR-003",
+    "RR-004",
+    "RR-005",
+    "RR-006",
+    "RR-007",
+    "TM-CURSOR-001",
+    "TM-GATE-001",
+    "TM-GATE-002",
+    "TM-HOST-001",
+    "TM-HOST-002",
+    "TM-PROC-001",
+    "TM-PROC-002",
+    "TM-PROC-003",
+    "TM-RESTORE-001",
+    "TM-UID-001",
+    "TM-WASM-001",
+    "TM-WASM-002"
+  ],
+  "exclusion_policy": "Every ES-*, OA-*, AM-*, TM-*, and RR-* ID in the five G0 contract vector tables is included. An exclusion requires a justification in exclusions. None is excluded.",
+  "exclusions": [],
+  "file_digest": {
+    "algorithm": "sha256",
+    "covers": "raw file bytes, including the final LF",
+    "excludes": [
+      "docs/designs/v29-g0/vectors/manifest.json"
+    ]
+  },
+  "files": [
+    {
+      "path": "docs/designs/v29-g0/vectors/README.md",
+      "role": "readme",
+      "sha256": "b5742e1adce5c8e919d7980ce952cdbe3f34aeccd096333eb9af01f95ff5acdc"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/am.json",
+      "role": "vectors",
+      "sha256": "00e053278a28bb6b7d2f397e09147326da1f26fa4e95556ce2932bc8e9f0436b",
+      "vector_ids": [
+        "AM-CROSSLAYER-001",
+        "AM-MIG-001",
+        "AM-MIG-002",
+        "AM-ROLE-001",
+        "AM-SEARCHPATH-001",
+        "AM-WRITER-001"
+      ]
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/es.json",
+      "role": "vectors",
+      "sha256": "aa7b723558cbc27e5542d799211d04c8cf69be82972166d4770bfb48dcd66045",
+      "vector_ids": [
+        "ES-BOUNDARY-001",
+        "ES-CANON-001",
+        "ES-CLAIM-CAS-001",
+        "ES-CONFLICT-001",
+        "ES-OUTCOME-001",
+        "ES-REPLAY-001",
+        "ES-RETRY-001",
+        "ES-RETRY-002",
+        "ES-RETRY-003",
+        "ES-STALE-001",
+        "ES-UNKNOWN-001",
+        "ES-VERSION-001"
+      ]
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/oa.json",
+      "role": "vectors",
+      "sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+      "vector_ids": [
+        "OA-ADMIT-001",
+        "OA-ADMIT-REPLAY-001",
+        "OA-APPROVAL-001",
+        "OA-CANCEL-001",
+        "OA-CLAIM-CAS-001",
+        "OA-CLAIMED-NO-BOUNDARY-001",
+        "OA-COMP-NOTSENT-001",
+        "OA-EXPIRY-001",
+        "OA-EXPIRY-002",
+        "OA-RESTORE-001",
+        "OA-VISIBILITY-001"
+      ]
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/rr.json",
+      "role": "vectors",
+      "sha256": "09161e63884845e44e77aa99fd3474186c80f8686bc232ee7ca62f654e4ba4f2",
+      "vector_ids": [
+        "RR-001",
+        "RR-002",
+        "RR-003",
+        "RR-004",
+        "RR-005",
+        "RR-006",
+        "RR-007"
+      ]
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json",
+      "role": "schema",
+      "sha256": "8b3226ce6e1583bc41b8c5daa54da4f1292454bdebabc6ff4773227e600dec48"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-manifest-v1.schema.json",
+      "role": "schema",
+      "sha256": "935284fa7105d0ca43aae5e7e4f69fab8e2a0018e2043a6635d443fe6def1634"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/tm.json",
+      "role": "vectors",
+      "sha256": "7853a67e561461af4ac7bf5d6a7e381acaacdc4a60df18e547271746b002369e",
+      "vector_ids": [
+        "TM-CURSOR-001",
+        "TM-GATE-001",
+        "TM-GATE-002",
+        "TM-HOST-001",
+        "TM-HOST-002",
+        "TM-PROC-001",
+        "TM-PROC-002",
+        "TM-PROC-003",
+        "TM-RESTORE-001",
+        "TM-UID-001",
+        "TM-WASM-001",
+        "TM-WASM-002"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "affects": [
+        "ES-CANON-001"
+      ],
+      "id": "NO-GOLDEN-BYTES",
+      "summary": "ES-CANON-001 requires stable canonical bytes, digest, key order, and string escaping. Neither the seam contract nor this corpus pins concrete request or response fixtures."
+    },
+    {
+      "affects": [
+        "AM-SEARCHPATH-001"
+      ],
+      "id": "SEARCH-PATH-LITERAL-UNPINNED",
+      "summary": "AM-SEARCHPATH-001 requires a fixed SECURITY DEFINER search_path and rejects caller injection. The authority contract does not pin the search_path string. This corpus does not copy one from the SQL reference artifacts."
+    },
+    {
+      "affects": [
+        "RR-001",
+        "RR-002",
+        "OA-RESTORE-001",
+        "TM-RESTORE-001"
+      ],
+      "id": "W9-NOT-A-THEOREM",
+      "summary": "Retention §3 keeps W9 COMMIT-in-flight as an evidence item rather than a theorem. No declared vector ID was excluded for it."
+    },
+    {
+      "affects": [
+        "*"
+      ],
+      "id": "NO-V29-RUNNER",
+      "summary": "All 48 declared IDs are contract candidates. None is executable. A future gate must not report them as pass until a runner exists and fixtures are frozen."
+    }
+  ],
+  "inconsistencies": [
+    {
+      "affects": [
+        "OA-ADMIT-001"
+      ],
+      "id": "OA-DISPOSITION-INVALID",
+      "kind": "closed_set_conflict",
+      "paths": [
+        "docs/designs/v29-exec-seam-v1.md#2",
+        "docs/designs/v29-obligation-api-v1.md#5"
+      ],
+      "resolution": "unresolved_not_edited",
+      "summary": "Obligation API §5 returns disposition=invalid for invalid_args, policy_mismatch, and invalid_state admission failures. Exec seam §2 closes disposition to committed, replay, conflict, stale, and unknown, and maps an illegal state to disposition=stale with error.code=invalid_state. OA-ADMIT-001 does not depend on disposition=invalid; its approval_invalid receipt is disposition=committed and ok=false."
+    },
+    {
+      "affects": [
+        "OA-CANCEL-001"
+      ],
+      "id": "OA-CANCEL-CITATION",
+      "kind": "citation_gap",
+      "paths": [
+        "docs/designs/v29-obligation-api-v1.md#6",
+        "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#9.4"
+      ],
+      "resolution": "vector_cites_section_9_4_without_editing_contracts",
+      "summary": "OA-CANCEL-001 is declared in the obligation crash-window table. That document does not restate the found and Run.cancel_intent rules, and its upstream list omits main-design §9.4, which contains them. The vector cites §9.4. The one-line pass condition and §9.4 agree that a committed cancel intent does not restore running."
+    },
+    {
+      "affects": [
+        "ES-CANON-001",
+        "ES-VERSION-001"
+      ],
+      "id": "UPSTREAM-ENVELOPE-NAME",
+      "kind": "upstream_naming",
+      "paths": [
+        "docs/designs/v29-obligation-api-v1.md#3",
+        "docs/designs/v29-exec-seam-v1.md#2",
+        "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#8.7"
+      ],
+      "resolution": "not_edited",
+      "summary": "Obligation API §3 says write methods use the v29-exec-seam/v1 envelope. Main-design §8.7 names a v29-obligation-api/v1 canonical envelope. The five G0 contracts do not define a second envelope. This corpus uses the seam envelope named by the obligation contract."
+    }
+  ],
+  "owner_signed": false,
+  "runner": null,
+  "schema_version": "v29-g0-vector-manifest-v1",
+  "sources": [
+    {
+      "family": "AM",
+      "path": "docs/designs/v29-authority-matrix.md",
+      "section": "6",
+      "sha256": "cddc0a19cae86710251ce0515656f3c81ae89cff47482ac13132ed898ef4a48b"
+    },
+    {
+      "family": "ES",
+      "path": "docs/designs/v29-exec-seam-v1.md",
+      "section": "8",
+      "sha256": "4080541eb9d8e27ca522070d54c08f8dc1290bd797ac603fe2e41251161638e6"
+    },
+    {
+      "family": "OA",
+      "path": "docs/designs/v29-obligation-api-v1.md",
+      "section": "6",
+      "sha256": "9421ad748bbba759dd75fa69a18db73f48ebe4b529efb5176c74a703c9f6dd83"
+    },
+    {
+      "family": "RR",
+      "path": "docs/designs/v29-retention-restore.md",
+      "section": "5",
+      "sha256": "ae0fb1def5e93bc7bf63527976c5354f73abc6996726f241137c0483495a51bb"
+    },
+    {
+      "family": "TM",
+      "path": "docs/designs/v29-threat-model.md",
+      "section": "5",
+      "sha256": "56f6bd9ff1b23ccc93f72b52f26cdc67be5e448322351333480863c83e10e228"
+    }
+  ],
+  "status": "candidate",
+  "vector_digest": {
+    "algorithm": "sha256",
+    "canonical_json": "v25 compact UTF-8; keys sorted by Unicode code point; separators comma and colon; no insignificant whitespace",
+    "domain": "v29.g0.vector.v1\\0",
+    "excludes_fields": [
+      "vector_digest"
+    ]
+  },
+  "vectors": [
+    {
+      "family": "AM",
+      "file": "docs/designs/v29-g0/vectors/am.json",
+      "future_gates": [
+        "G1",
+        "G2",
+        "G3"
+      ],
+      "kind": "authority",
+      "vector_digest": "cbd4bb2a88b49f08c9d9c9c93ce99953422548436a5cb4a8a1d709f4a5a0e4ae",
+      "vector_id": "AM-CROSSLAYER-001"
+    },
+    {
+      "family": "AM",
+      "file": "docs/designs/v29-g0/vectors/am.json",
+      "future_gates": [
+        "G1"
+      ],
+      "kind": "authority",
+      "vector_digest": "100b46e6ee66bb45d6dfb8ee669a41d8307bff5d15ab3ec75cef75951b35dd10",
+      "vector_id": "AM-MIG-001"
+    },
+    {
+      "family": "AM",
+      "file": "docs/designs/v29-g0/vectors/am.json",
+      "future_gates": [
+        "G1"
+      ],
+      "kind": "authority",
+      "vector_digest": "dddb3aa6508369fd05dd37ad3e2a5527792813d36a4b136ff0c3eca98ebc883d",
+      "vector_id": "AM-MIG-002"
+    },
+    {
+      "family": "AM",
+      "file": "docs/designs/v29-g0/vectors/am.json",
+      "future_gates": [
+        "G1",
+        "G3"
+      ],
+      "kind": "authority",
+      "vector_digest": "d796b1a0752497eaee9d91882940a89a1eadb49bfa2364ec49a5b9b6fc7399ef",
+      "vector_id": "AM-ROLE-001"
+    },
+    {
+      "family": "AM",
+      "file": "docs/designs/v29-g0/vectors/am.json",
+      "future_gates": [
+        "G1"
+      ],
+      "kind": "authority",
+      "vector_digest": "87b8d2d06b63c8e5efea0bb22bd684b2a3a9311179cd160ff01756619865d0d9",
+      "vector_id": "AM-SEARCHPATH-001"
+    },
+    {
+      "family": "AM",
+      "file": "docs/designs/v29-g0/vectors/am.json",
+      "future_gates": [
+        "G1",
+        "G3"
+      ],
+      "kind": "authority",
+      "vector_digest": "b78a49258acfb56703b948a9688f3be4ed34ac8e43c76b44ee9ec4ba73e9f2f3",
+      "vector_id": "AM-WRITER-001"
+    },
+    {
+      "family": "ES",
+      "file": "docs/designs/v29-g0/vectors/es.json",
+      "future_gates": [
+        "G3"
+      ],
+      "kind": "golden",
+      "vector_digest": "6a3c1ffa3a75ec36e7cb00417e585f0fabe3cc2d09e8a28be2703e9c256f22dd",
+      "vector_id": "ES-BOUNDARY-001"
+    },
+    {
+      "family": "ES",
+      "file": "docs/designs/v29-g0/vectors/es.json",
+      "future_gates": [
+        "G1",
+        "G3"
+      ],
+      "kind": "golden",
+      "vector_digest": "7a8ccb63467ce4de63317035a584fc4b6da8447460c3d130f74e927d64cd17e2",
+      "vector_id": "ES-CANON-001"
+    },
+    {
+      "family": "ES",
+      "file": "docs/designs/v29-g0/vectors/es.json",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "kind": "golden",
+      "vector_digest": "7905d19ed6fc8c4143f8eae6343dc7860bb24eadbf7059a8490631fc304ee883",
+      "vector_id": "ES-CLAIM-CAS-001"
+    },
+    {
+      "family": "ES",
+      "file": "docs/designs/v29-g0/vectors/es.json",
+      "future_gates": [
+        "G1",
+        "G3"
+      ],
+      "kind": "negative",
+      "vector_digest": "ce83a83230f621cbf7e05839b98a580a1226e51e9bcbd55393aec3554edd9ee7",
+      "vector_id": "ES-CONFLICT-001"
+    },
+    {
+      "family": "ES",
+      "file": "docs/designs/v29-g0/vectors/es.json",
+      "future_gates": [
+        "G3"
+      ],
+      "kind": "golden",
+      "vector_digest": "f6a500a2443693b6b43435ffb74f7221b3afeae154b7cc1bd615c72f9afa517d",
+      "vector_id": "ES-OUTCOME-001"
+    },
+    {
+      "family": "ES",
+      "file": "docs/designs/v29-g0/vectors/es.json",
+      "future_gates": [
+        "G1",
+        "G3"
+      ],
+      "kind": "golden",
+      "vector_digest": "35b0f59daa74009ac6b0e70d97bf4423694491361613e610edad436c64a148a8",
+      "vector_id": "ES-REPLAY-001"
+    },
+    {
+      "family": "ES",
+      "file": "docs/designs/v29-g0/vectors/es.json",
+      "future_gates": [
+        "G3"
+      ],
+      "kind": "negative",
+      "vector_digest": "c4d367fcdf241cc04897d7c1581ab7b4e291cf867b1952c62b9f77dc03dae09e",
+      "vector_id": "ES-RETRY-001"
+    },
+    {
+      "family": "ES",
+      "file": "docs/designs/v29-g0/vectors/es.json",
+      "future_gates": [
+        "G3"
+      ],
+      "kind": "negative",
+      "vector_digest": "b3161bde8c052bc903259dab4ad7156b8c1afce343d4ff9c052d5da9384b05eb",
+      "vector_id": "ES-RETRY-002"
+    },
+    {
+      "family": "ES",
+      "file": "docs/designs/v29-g0/vectors/es.json",
+      "future_gates": [
+        "G3"
+      ],
+      "kind": "golden",
+      "vector_digest": "01bb5330bf626cac18e268124f99b7fff0081a38d64408b507bf46072b6e9f1f",
+      "vector_id": "ES-RETRY-003"
+    },
+    {
+      "family": "ES",
+      "file": "docs/designs/v29-g0/vectors/es.json",
+      "future_gates": [
+        "G1",
+        "G3"
+      ],
+      "kind": "negative",
+      "vector_digest": "b2640047b44ae67f58852454f5d3e4106e10cdbd227c58d6fa0eeaa3a9c778db",
+      "vector_id": "ES-STALE-001"
+    },
+    {
+      "family": "ES",
+      "file": "docs/designs/v29-g0/vectors/es.json",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "kind": "negative",
+      "vector_digest": "ca54b36cdadd11fd6786523883df6f094d890c49d7a241bf706e7f1f068f4288",
+      "vector_id": "ES-UNKNOWN-001"
+    },
+    {
+      "family": "ES",
+      "file": "docs/designs/v29-g0/vectors/es.json",
+      "future_gates": [
+        "G1",
+        "G3"
+      ],
+      "kind": "negative",
+      "vector_digest": "a858508a868c87884233c56dd2f70e677c421b48d0dce368a797ea8661b60ff4",
+      "vector_id": "ES-VERSION-001"
+    },
+    {
+      "family": "OA",
+      "file": "docs/designs/v29-g0/vectors/oa.json",
+      "future_gates": [
+        "G3"
+      ],
+      "kind": "crash_window",
+      "vector_digest": "fc18014f27ba608fb702fa3160c54f6ad3f7b58953ae68d1cf20b3c4613b5721",
+      "vector_id": "OA-ADMIT-001"
+    },
+    {
+      "family": "OA",
+      "file": "docs/designs/v29-g0/vectors/oa.json",
+      "future_gates": [
+        "G3",
+        "G4"
+      ],
+      "kind": "crash_window",
+      "vector_digest": "8044060e5329dbbdcc010eb82bc8376c215eb358a06cb429b6a5e459dc03efc3",
+      "vector_id": "OA-ADMIT-REPLAY-001"
+    },
+    {
+      "family": "OA",
+      "file": "docs/designs/v29-g0/vectors/oa.json",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "kind": "crash_window",
+      "vector_digest": "73140fa80534cc2cbc9dbcb5591f1459965028849feb25e6360b56722a9c3bf4",
+      "vector_id": "OA-APPROVAL-001"
+    },
+    {
+      "family": "OA",
+      "file": "docs/designs/v29-g0/vectors/oa.json",
+      "future_gates": [
+        "G4",
+        "G8"
+      ],
+      "kind": "crash_window",
+      "vector_digest": "7928a6eb3c65ce0d3a9279819ddd3569c329a3f32bc713fcbd46c4363b645d6d",
+      "vector_id": "OA-CANCEL-001"
+    },
+    {
+      "family": "OA",
+      "file": "docs/designs/v29-g0/vectors/oa.json",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "kind": "crash_window",
+      "vector_digest": "efd6058c54a0c3eced0762de92b6a9a47acfe7d13b57d8182724b701fe4222e1",
+      "vector_id": "OA-CLAIM-CAS-001"
+    },
+    {
+      "family": "OA",
+      "file": "docs/designs/v29-g0/vectors/oa.json",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "kind": "crash_window",
+      "vector_digest": "b293a555f183b2b3c39da38a16c7367f08acba8ebcca6c23a2bd77e8c9cbdea4",
+      "vector_id": "OA-CLAIMED-NO-BOUNDARY-001"
+    },
+    {
+      "family": "OA",
+      "file": "docs/designs/v29-g0/vectors/oa.json",
+      "future_gates": [
+        "G2",
+        "G3",
+        "G8"
+      ],
+      "kind": "crash_window",
+      "vector_digest": "dcfe593796dec1559dec92133c10a17bd6e8536e9e12f8f5ddc342fa8e0dbbd2",
+      "vector_id": "OA-COMP-NOTSENT-001"
+    },
+    {
+      "family": "OA",
+      "file": "docs/designs/v29-g0/vectors/oa.json",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "kind": "crash_window",
+      "vector_digest": "ea985200e58b5c054171113778559f062edb3e7e85625455812a56c8785c4a28",
+      "vector_id": "OA-EXPIRY-001"
+    },
+    {
+      "family": "OA",
+      "file": "docs/designs/v29-g0/vectors/oa.json",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "kind": "crash_window",
+      "vector_digest": "c8de47538eca1f48df2ed7d71953ff86377d4b996dee7fd23a6af57a5525365d",
+      "vector_id": "OA-EXPIRY-002"
+    },
+    {
+      "family": "OA",
+      "file": "docs/designs/v29-g0/vectors/oa.json",
+      "future_gates": [
+        "G8"
+      ],
+      "kind": "crash_window",
+      "vector_digest": "5077f61e0e6b3259abc53ce1f6cc08a8cf455d6ee796e7bafc077a790871cc68",
+      "vector_id": "OA-RESTORE-001"
+    },
+    {
+      "family": "OA",
+      "file": "docs/designs/v29-g0/vectors/oa.json",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "kind": "crash_window",
+      "vector_digest": "ffdc0a7d77ec3526434a635ba2571cf6e76ef3fb98d28600f0d32158ae170c0a",
+      "vector_id": "OA-VISIBILITY-001"
+    },
+    {
+      "family": "RR",
+      "file": "docs/designs/v29-g0/vectors/rr.json",
+      "future_gates": [
+        "G8"
+      ],
+      "kind": "restore_drill",
+      "vector_digest": "3986735c10812bd12c3316b2f9f3bbf5aacf63d2af194d3b4b0ec948370b359f",
+      "vector_id": "RR-001"
+    },
+    {
+      "family": "RR",
+      "file": "docs/designs/v29-g0/vectors/rr.json",
+      "future_gates": [
+        "G8"
+      ],
+      "kind": "restore_drill",
+      "vector_digest": "2d980dd928459dbae892b8694c3b4ae1f8665227002dfe1855089a47ad4a3dce",
+      "vector_id": "RR-002"
+    },
+    {
+      "family": "RR",
+      "file": "docs/designs/v29-g0/vectors/rr.json",
+      "future_gates": [
+        "G8"
+      ],
+      "kind": "restore_drill",
+      "vector_digest": "7a62cb8510eed592eacf38c79314d23cbd6b5d19ce4baecf57107aa4eac40c27",
+      "vector_id": "RR-003"
+    },
+    {
+      "family": "RR",
+      "file": "docs/designs/v29-g0/vectors/rr.json",
+      "future_gates": [
+        "G8"
+      ],
+      "kind": "restore_drill",
+      "vector_digest": "740aec6d7244b79eb628f9c545fb922643b60d088b16b7113770f693e42919de",
+      "vector_id": "RR-004"
+    },
+    {
+      "family": "RR",
+      "file": "docs/designs/v29-g0/vectors/rr.json",
+      "future_gates": [
+        "G8"
+      ],
+      "kind": "restore_drill",
+      "vector_digest": "eaa166581ba6ff5297650a4c7234ef13241a8f942d55d0749a107af2b2f15ab9",
+      "vector_id": "RR-005"
+    },
+    {
+      "family": "RR",
+      "file": "docs/designs/v29-g0/vectors/rr.json",
+      "future_gates": [
+        "G8"
+      ],
+      "kind": "restore_drill",
+      "vector_digest": "60bdc4ffea51fb932e765932768f88aa3051f4d0731c194a75aa21805d80805d",
+      "vector_id": "RR-006"
+    },
+    {
+      "family": "RR",
+      "file": "docs/designs/v29-g0/vectors/rr.json",
+      "future_gates": [
+        "G8"
+      ],
+      "kind": "restore_drill",
+      "vector_digest": "cc94ee8d000b5b6d10a962538f3cb995a046bf479c51e5ba1477fcea42542ba1",
+      "vector_id": "RR-007"
+    },
+    {
+      "family": "TM",
+      "file": "docs/designs/v29-g0/vectors/tm.json",
+      "future_gates": [
+        "G4"
+      ],
+      "kind": "security",
+      "vector_digest": "5d010208836b5e2d0c2debf259583593a858f3155e376998a904a17f2cf4d90a",
+      "vector_id": "TM-CURSOR-001"
+    },
+    {
+      "family": "TM",
+      "file": "docs/designs/v29-g0/vectors/tm.json",
+      "future_gates": [
+        "G3",
+        "G4"
+      ],
+      "kind": "security",
+      "vector_digest": "2bdab0e7db5fe73dceccefd88e41a142815e273b2e88182142e5522060350eda",
+      "vector_id": "TM-GATE-001"
+    },
+    {
+      "family": "TM",
+      "file": "docs/designs/v29-g0/vectors/tm.json",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "kind": "security",
+      "vector_digest": "5f1832e4aa727164ef5df1b266c86f341bb33e7e1d90b5ad99845561ae3895af",
+      "vector_id": "TM-GATE-002"
+    },
+    {
+      "family": "TM",
+      "file": "docs/designs/v29-g0/vectors/tm.json",
+      "future_gates": [
+        "G7"
+      ],
+      "kind": "security",
+      "vector_digest": "b2b4df19dfda248dcb776908bb7bba85e63ba50c9f1f097d15f76528f783adf9",
+      "vector_id": "TM-HOST-001"
+    },
+    {
+      "family": "TM",
+      "file": "docs/designs/v29-g0/vectors/tm.json",
+      "future_gates": [
+        "G7"
+      ],
+      "kind": "security",
+      "vector_digest": "66ea79b0d8c0163cdabc42841f891e3e67d68337ec763fbb34b98ece5a16c5f5",
+      "vector_id": "TM-HOST-002"
+    },
+    {
+      "family": "TM",
+      "file": "docs/designs/v29-g0/vectors/tm.json",
+      "future_gates": [
+        "G3"
+      ],
+      "kind": "security",
+      "vector_digest": "297d85c994c86ae6805317da2b2e224b6e694a24f35f2b335dc11f2126c97c7f",
+      "vector_id": "TM-PROC-001"
+    },
+    {
+      "family": "TM",
+      "file": "docs/designs/v29-g0/vectors/tm.json",
+      "future_gates": [
+        "G3"
+      ],
+      "kind": "security",
+      "vector_digest": "c2da2e4489428464d7b0c4828b99b418a3b3794d48592639b715604af972971e",
+      "vector_id": "TM-PROC-002"
+    },
+    {
+      "family": "TM",
+      "file": "docs/designs/v29-g0/vectors/tm.json",
+      "future_gates": [
+        "G3"
+      ],
+      "kind": "security",
+      "vector_digest": "3f56831aa8fd29751c0c25112a8a44b7809c6cb1f8ef90e16bca8a8b00baa618",
+      "vector_id": "TM-PROC-003"
+    },
+    {
+      "family": "TM",
+      "file": "docs/designs/v29-g0/vectors/tm.json",
+      "future_gates": [
+        "G8"
+      ],
+      "kind": "security",
+      "vector_digest": "a51df5894ca76a46f0f8b7befaf0fa2af663d2375bc9bfbb1451df6f233bbf91",
+      "vector_id": "TM-RESTORE-001"
+    },
+    {
+      "family": "TM",
+      "file": "docs/designs/v29-g0/vectors/tm.json",
+      "future_gates": [
+        "G5",
+        "G7"
+      ],
+      "kind": "security",
+      "vector_digest": "9c4d6a105e1a7adea755caf866abbec159cbbf5fe8946e417d6b1139daedcc67",
+      "vector_id": "TM-UID-001"
+    },
+    {
+      "family": "TM",
+      "file": "docs/designs/v29-g0/vectors/tm.json",
+      "future_gates": [
+        "G5",
+        "G6"
+      ],
+      "kind": "security",
+      "vector_digest": "41f389c575b76f65e70923cfd7e46cb9cf108d16833ce24f7afd1807483906f3",
+      "vector_id": "TM-WASM-001"
+    },
+    {
+      "family": "TM",
+      "file": "docs/designs/v29-g0/vectors/tm.json",
+      "future_gates": [
+        "G5"
+      ],
+      "kind": "security",
+      "vector_digest": "d9133f386a262a076962063d421d9d21f229524180d7733d487a45bc32cd0ec7",
+      "vector_id": "TM-WASM-002"
+    }
+  ]
+}

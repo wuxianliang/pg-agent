@@ -1,0 +1,377 @@
+{
+  "artifact_class": "contract_candidate",
+  "family": "AM",
+  "runner": null,
+  "schema_version": "v29-g0-vector-file-v1",
+  "source": {
+    "path": "docs/designs/v29-authority-matrix.md",
+    "section": "6",
+    "status": "g0_freeze_candidate_not_owner_signed"
+  },
+  "vectors": [
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 85,
+        "normative_sections": [
+          "3",
+          "6"
+        ],
+        "pass_condition": "compensation attempt、原 obligation、Cordis effect/run/debt 的写者与主设计 §17.2.11 一致",
+        "path": "docs/designs/v29-authority-matrix.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#17.2",
+          "docs/designs/v29-obligation-api-v1.md#4"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The covered facts are the V25 attempt, the original obligation, the compensation attempt, Cordis effect run and debt, and pre-boundary known_not_sent.",
+          "LedgerPort writes V25 intent, claim, boundary, and settle. OwnerLedgerPort writes the outcome receipt.",
+          "ExternalObligationService is the only writer of original obligation state.",
+          "ExternalObligationService writes compensation admission. Compensation boundary is LedgerPort plus the service, on the approval row lock.",
+          "The Cordis command executor writes Cordis effect, run, debt, readiness, and successor state inside the run lock.",
+          "settled to compensating stays a legal transition.",
+          "send_uncertain is not automatically resent.",
+          "Pre-boundary known_not_sent uses the first-claim CAS. A late claim does not pass resolved_not_sent."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "delete settled to compensating",
+          "automatic resend of send_uncertain",
+          "second writer for the named facts"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "ordered_single_writers"
+      },
+      "family": "AM",
+      "future_gates": [
+        "G1",
+        "G2",
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "authority",
+      "notes": [
+        "Main-design §17.2.11 says the main design does not itself add the writer table. Authority matrix §3 is the G0 candidate table this vector checks. There is no separate excluded ID for that handoff."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "AM-WRITER-001",
+        "ES-UNKNOWN-001",
+        "OA-CLAIM-CAS-001",
+        "OA-COMP-NOTSENT-001"
+      ],
+      "runner": null,
+      "scenario": "Check the authority matrix against the writer set and the two prohibitions named by main-design §17.2.11.",
+      "title": "cross-layer writers match the G0 handoff constraints",
+      "vector_digest": "cbd4bb2a88b49f08c9d9c9c93ce99953422548436a5cb4a8a1d709f4a5a0e4ae",
+      "vector_id": "AM-CROSSLAYER-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 82,
+        "normative_sections": [
+          "4",
+          "6"
+        ],
+        "pass_condition": "digest 错/partial marker/未知高版本 fail-closed",
+        "path": "docs/designs/v29-authority-matrix.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "v29_migrations.schema_migrations(version, name, digest, applied_at) is the only version ledger.",
+          "DDL and the ledger marker commit in the same transaction.",
+          "A digest mismatch fails closed.",
+          "A partial marker fails closed.",
+          "An unknown higher version fails closed."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "continue after digest mismatch",
+          "continue after a partial marker",
+          "accept an unknown higher version"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "none"
+      },
+      "family": "AM",
+      "future_gates": [
+        "G1"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "authority",
+      "notes": [
+        "The same section also fail-closes a missing cross-schema dependency. That companion rule is not a separate vector ID and is not added as a pass assertion of this row."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "AM-MIG-002",
+        "ES-VERSION-001"
+      ],
+      "runner": null,
+      "scenario": "Apply the migration ledger with a digest mismatch, a partial marker, or an unknown higher version.",
+      "title": "bad digest partial marker or higher version fails closed",
+      "vector_digest": "100b46e6ee66bb45d6dfb8ee669a41d8307bff5d15ab3ec75cef75951b35dd10",
+      "vector_id": "AM-MIG-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 83,
+        "normative_sections": [
+          "2",
+          "4",
+          "6"
+        ],
+        "pass_condition": "runtime projection migration 不含权威 SessionBinding/Request",
+        "path": "docs/designs/v29-authority-matrix.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#10.4"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "0005_runtime_projection contains v29_obs projection and outbox objects only.",
+          "It does not contain an authoritative SessionBinding or Request.",
+          "Authoritative SessionBinding and Request stay in v29_cordis, mapped by 0002_cordis_lifecycle.",
+          "v29_runtime does not write those authoritative tables.",
+          "v29_obs is not an authoritative event source."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "authoritative SessionBinding in 0005",
+          "authoritative Request in 0005",
+          "v29_runtime write of SessionBinding or Request"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "AM",
+      "future_gates": [
+        "G1"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "authority",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "AM-MIG-001",
+        "RR-007"
+      ],
+      "runner": null,
+      "scenario": "Inspect migration 0005_runtime_projection and the v29_runtime write set.",
+      "title": "projection migration has no authoritative SessionBinding or Request",
+      "vector_digest": "dddb3aa6508369fd05dd37ad3e2a5527792813d36a4b136ff0c3eca98ebc883d",
+      "vector_id": "AM-MIG-002"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 80,
+        "normative_sections": [
+          "1",
+          "5",
+          "6"
+        ],
+        "pass_condition": "插件/process 环境无 PG/provider secret",
+        "path": "docs/designs/v29-authority-matrix.md",
+        "upstream_refs": [
+          "docs/designs/v29-threat-model.md#1",
+          "docs/designs/v29-retention-restore.md#4"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "A plugin holds no PostgreSQL credentials.",
+          "The process environment holds no provider secret and no PG key or DSN.",
+          "No role inherits plugin or provider credentials."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "PG credential in the plugin",
+          "provider secret in the process environment",
+          "raw connection returned by SECURITY DEFINER"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "AM",
+      "future_gates": [
+        "G1",
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "authority",
+      "notes": [
+        "Section 1 also says a SECURITY DEFINER function does not return a raw connection. That control is not this row; AM-SEARCHPATH-001 covers the fixed search_path."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "AM-SEARCHPATH-001",
+        "TM-PROC-003"
+      ],
+      "runner": null,
+      "scenario": "Inspect plugin credentials and the process environment used for an external action.",
+      "title": "plugin and process environments hold no PG or provider secret",
+      "vector_digest": "d796b1a0752497eaee9d91882940a89a1eadb49bfa2364ec49a5b9b6fc7399ef",
+      "vector_id": "AM-ROLE-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 81,
+        "normative_sections": [
+          "1",
+          "6"
+        ],
+        "pass_condition": "SECURITY DEFINER search_path 固定且不接受调用者注入",
+        "path": "docs/designs/v29-authority-matrix.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "Every SECURITY DEFINER function uses a fixed search_path.",
+          "Caller-supplied search_path is not accepted.",
+          "The function exposes only an approved method."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "caller search_path injection",
+          "unapproved method"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "AM",
+      "future_gates": [
+        "G1"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "authority",
+      "notes": [
+        "The authority contract does not pin the exact search_path string. This vector does not copy a SQL literal from the reference SQL artifacts."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "AM-ROLE-001"
+      ],
+      "runner": null,
+      "scenario": "Call a SECURITY DEFINER function while the caller tries to set search_path.",
+      "title": "SECURITY DEFINER search_path is fixed against caller injection",
+      "vector_digest": "87b8d2d06b63c8e5efea0bb22bd684b2a3a9311179cd160ff01756619865d0d9",
+      "vector_id": "AM-SEARCHPATH-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 84,
+        "normative_sections": [
+          "3",
+          "6"
+        ],
+        "pass_condition": "receipt 写者与提交点矩阵无第二写者",
+        "path": "docs/designs/v29-authority-matrix.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "V25 outcome receipt has one writer, OwnerLedgerPort. settle does not write the receipt.",
+          "V25 settle has one writer, LedgerPort, and does not rewrite original identity.",
+          "V25 intent and claim have one writer, LedgerPort, together with the CAS fence and the obligation generation CAS.",
+          "V25 boundary has one writer, LedgerPort, and the transaction contains no external IO.",
+          "Obligation state has one writer, ExternalObligationService. Adapter, reconciler, and operator do not write the table.",
+          "Cordis effect creation and settlement have one writer, the Cordis command executor.",
+          "event_allocator assigns global_seq in the write transaction. A projection does not decide command legality."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "second writer for a listed fact",
+          "direct table write by adapter operator or reconciler"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "ordered_single_writers"
+      },
+      "family": "AM",
+      "future_gates": [
+        "G1",
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "authority",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "AM-CROSSLAYER-001",
+        "ES-OUTCOME-001"
+      ],
+      "runner": null,
+      "scenario": "Compare every commit point in the authority matrix with the role that is allowed to write it.",
+      "title": "each receipt and commit point has one writer",
+      "vector_digest": "b78a49258acfb56703b948a9688f3be4ed34ac8e43c76b44ee9ec4ba73e9f2f3",
+      "vector_id": "AM-WRITER-001"
+    }
+  ]
+}

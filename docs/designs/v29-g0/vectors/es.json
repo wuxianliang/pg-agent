@@ -1,0 +1,702 @@
+{
+  "artifact_class": "contract_candidate",
+  "family": "ES",
+  "runner": null,
+  "schema_version": "v29-g0-vector-file-v1",
+  "source": {
+    "path": "docs/designs/v29-exec-seam-v1.md",
+    "section": "8",
+    "status": "g0_freeze_candidate_not_owner_signed"
+  },
+  "vectors": [
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 125,
+        "normative_sections": [
+          "3",
+          "4",
+          "8"
+        ],
+        "pass_condition": "permit 单次消费；boundary 后不可重复 commit",
+        "path": "docs/designs/v29-exec-seam-v1.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The permit is consumed once.",
+          "The successful call writes one boundary.",
+          "A later commit_boundary does not write a second boundary.",
+          "A stale or already consumed permit fails closed.",
+          "The boundary transaction does not perform external IO."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": 0,
+        "forbidden": [
+          "second boundary",
+          "external IO inside the boundary transaction"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "one_boundary"
+      },
+      "family": "ES",
+      "future_gates": [
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "golden",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "AM-WRITER-001",
+        "OA-EXPIRY-001"
+      ],
+      "runner": null,
+      "scenario": "Consume a permit in commit_boundary, then attempt another commit with the consumed permit.",
+      "title": "a permit is consumed once and cannot commit again",
+      "vector_digest": "6a3c1ffa3a75ec36e7cb00417e585f0fabe3cc2d09e8a28be2703e9c256f22dd",
+      "vector_id": "ES-BOUNDARY-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 120,
+        "normative_sections": [
+          "2",
+          "8"
+        ],
+        "pass_condition": "canonical request/response bytes、digest、键序、字符串转义稳定",
+        "path": "docs/designs/v29-exec-seam-v1.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#5.2"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "Canonical request bytes are stable across repeated encodings of the same value.",
+          "Canonical response bytes are stable across repeated encodings of the same value.",
+          "The digest of those bytes is stable and changes when the exact bytes change.",
+          "Object keys are ordered by UTF-8 bytes.",
+          "String escaping has one form. Duplicate keys, floats, exponents, and lone surrogates are rejected.",
+          "Only safe integers are accepted."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": 0,
+        "forbidden": [],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "ES",
+      "future_gates": [
+        "G1",
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "golden",
+      "notes": [
+        "No concrete request or response byte fixture is pinned in the seam contract. harness_input.bytes_pinned stays false.",
+        "Canonical JSON rules are the seam §2 rules, which point at main-design §5.2. This corpus does not invent sample bytes."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "ES-VERSION-001"
+      ],
+      "runner": null,
+      "scenario": "Encode a v1 seam request and response with the closed canonical JSON rules and repeat the encoding.",
+      "title": "canonical request and response bytes stay stable",
+      "vector_digest": "7a8ccb63467ce4de63317035a584fc4b6da8447460c3d130f74e927d64cd17e2",
+      "vector_id": "ES-CANON-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 124,
+        "normative_sections": [
+          "3",
+          "8"
+        ],
+        "pass_condition": "claim 与 resolved_not_sent 同一线性化点；败方不得生成 V25 claim/boundary",
+        "path": "docs/designs/v29-exec-seam-v1.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#8.7",
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#10.3"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "claim and resolved_not_sent use one linearization point.",
+          "The loser does not create a V25 claim.",
+          "The loser does not create a V25 boundary.",
+          "The loser does not start external IO."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": 0,
+        "forbidden": [],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "loser_none"
+      },
+      "family": "ES",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "golden",
+      "notes": [],
+      "preconditions": [
+        "Same-generation reread conditions hold. This vector does not authorize a not-sent classification after restore or an evidence gap."
+      ],
+      "related_vector_ids": [
+        "OA-CLAIM-CAS-001",
+        "OA-RESTORE-001"
+      ],
+      "runner": null,
+      "scenario": "Race the first claim against planned to resolved_not_sent at the shared obligation-state CAS.",
+      "title": "claim and resolved_not_sent share one linearization point",
+      "vector_digest": "7905d19ed6fc8c4143f8eae6343dc7860bb24eadbf7059a8490631fc304ee883",
+      "vector_id": "ES-CLAIM-CAS-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 122,
+        "normative_sections": [
+          "3",
+          "8"
+        ],
+        "pass_condition": "同 key 异 payload 返回 conflict，零写",
+        "path": "docs/designs/v29-exec-seam-v1.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "Disposition is conflict.",
+          "The call writes nothing.",
+          "The original receipt and state stay in place.",
+          "Conflict uses the same principal and request_key. Section 3.3 pairs a different payload with that pair; a different principal is a different request."
+        ],
+        "disposition": "conflict",
+        "error_code": null,
+        "external_io_count": 0,
+        "forbidden": [
+          "second state migration",
+          "overwrite of the original receipt"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "none"
+      },
+      "family": "ES",
+      "future_gates": [
+        "G1",
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "negative",
+      "notes": [
+        "The seam names the disposition conflict and does not name an error code on this row. error_code stays null."
+      ],
+      "preconditions": [
+        "A receipt already exists for the same principal and request_key."
+      ],
+      "related_vector_ids": [
+        "ES-REPLAY-001"
+      ],
+      "runner": null,
+      "scenario": "Submit the same principal and request_key with a different canonical payload from the committed request.",
+      "title": "same key with a different payload conflicts and writes nothing",
+      "vector_digest": "ce83a83230f621cbf7e05839b98a580a1226e51e9bcbd55393aec3554edd9ee7",
+      "vector_id": "ES-CONFLICT-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 126,
+        "normative_sections": [
+          "2",
+          "3",
+          "4",
+          "8"
+        ],
+        "pass_condition": "outcome receipt 先于 settle；settle 消费 visible receipt",
+        "path": "docs/designs/v29-exec-seam-v1.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "record_outcome_receipt writes the original attempt outcome receipt and does not settle.",
+          "settle consumes a visible receipt and does not write that receipt.",
+          "settle before a visible receipt is rejected.",
+          "The two steps are not reversed.",
+          "OwnerLedgerPort is the only receipt writer. LedgerPort is the settle writer."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "settle used as the receipt write",
+          "rewriting original identity at settle"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "ordered_single_writers"
+      },
+      "family": "ES",
+      "future_gates": [
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "golden",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "AM-WRITER-001"
+      ],
+      "runner": null,
+      "scenario": "Record an outcome receipt for the original attempt, then settle only after that receipt is visible.",
+      "title": "outcome receipt precedes settle and settle consumes it",
+      "vector_digest": "f6a500a2443693b6b43435ffb74f7221b3afeae154b7cc1bd615c72f9afa517d",
+      "vector_id": "ES-OUTCOME-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 121,
+        "normative_sections": [
+          "3",
+          "8"
+        ],
+        "pass_condition": "同 principal/key/payload 返回原 receipt，无第二次状态迁移",
+        "path": "docs/designs/v29-exec-seam-v1.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The response returns the original receipt.",
+          "Disposition is replay.",
+          "No second state migration is committed.",
+          "Request identity includes principal. A different principal is not this replay."
+        ],
+        "disposition": "replay",
+        "error_code": null,
+        "external_io_count": 0,
+        "forbidden": [],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": 0,
+        "state": null,
+        "writes": "none_additional"
+      },
+      "family": "ES",
+      "future_gates": [
+        "G1",
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "golden",
+      "notes": [],
+      "preconditions": [
+        "The first call committed a receipt for that principal, request_key, and canonical payload."
+      ],
+      "related_vector_ids": [
+        "ES-CONFLICT-001",
+        "OA-ADMIT-REPLAY-001"
+      ],
+      "runner": null,
+      "scenario": "Repeat a write with the same principal, request_key, and canonical payload after the first receipt was committed.",
+      "title": "same principal key and payload returns the original receipt",
+      "vector_digest": "35b0f59daa74009ac6b0e70d97bf4423694491361613e610edad436c64a148a8",
+      "vector_id": "ES-REPLAY-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 128,
+        "normative_sections": [
+          "6",
+          "7",
+          "8"
+        ],
+        "pass_condition": "仅账本 key、无 wire 字段的去重策略拒绝新 attempt",
+        "path": "docs/designs/v29-exec-seam-v1.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#17.2"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The policy is rejected.",
+          "No new attempt is opened.",
+          "reservation = v25:<external_execution_id>:<attempt> is not a cross-attempt dedup key.",
+          "The v1 frame stays closed. acquire and inspect are not added."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": 0,
+        "forbidden": [
+          "new attempt",
+          "adapter-inferred automatic retry"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": 0,
+        "state": null,
+        "writes": "none"
+      },
+      "family": "ES",
+      "future_gates": [
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "negative",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "ES-RETRY-002",
+        "ES-RETRY-003"
+      ],
+      "runner": null,
+      "scenario": "Offer a retry policy whose dedup key is only the ledger idempotency key and that names no existing wire field.",
+      "title": "ledger-key-only dedup policy opens no new attempt",
+      "vector_digest": "c4d367fcdf241cc04897d7c1581ab7b4e291cf867b1952c62b9f77dc03dae09e",
+      "vector_id": "ES-RETRY-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 129,
+        "normative_sections": [
+          "6",
+          "8"
+        ],
+        "pass_condition": "wire 键字节跨 attempt 不同则拒绝该策略",
+        "path": "docs/designs/v29-exec-seam-v1.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The policy is rejected.",
+          "No new attempt is opened under that policy.",
+          "A dedup-dependent policy also requires a descriptor that names an existing wire field and a peer promise of same-key non-repetition. This row fails on the byte check alone."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": 0,
+        "forbidden": [
+          "new attempt"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": 0,
+        "state": null,
+        "writes": "none"
+      },
+      "family": "ES",
+      "future_gates": [
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "negative",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "ES-RETRY-001",
+        "ES-RETRY-003"
+      ],
+      "runner": null,
+      "scenario": "Offer a peer-dedup policy whose wire-key bytes differ across attempts.",
+      "title": "differing wire-key bytes reject the dedup policy",
+      "vector_digest": "b3161bde8c052bc903259dab4ad7156b8c1afce343d4ff9c052d5da9384b05eb",
+      "vector_id": "ES-RETRY-002"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 130,
+        "normative_sections": [
+          "6",
+          "7",
+          "8"
+        ],
+        "pass_condition": "可信 known_not_sent 安全类可开新 attempt",
+        "path": "docs/designs/v29-exec-seam-v1.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The existing known_not_sent safety class may open a new attempt.",
+          "The evidence for not-sent is trusted negative evidence, not a missing row after restore.",
+          "This does not authorize a resend of send_uncertain.",
+          "Meeting peer-dedup conditions still does not add a new resend permission.",
+          "The v1 frame is not extended with acquire or inspect."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [],
+        "ok": null,
+        "outcome_label": "known_not_sent",
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "ES",
+      "future_gates": [
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "golden",
+      "notes": [
+        "The contract allows a new attempt and does not pin that attempt's ordinal. retry_count stays null."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "ES-RETRY-001",
+        "ES-RETRY-002",
+        "ES-UNKNOWN-001",
+        "OA-RESTORE-001"
+      ],
+      "runner": null,
+      "scenario": "Classify an attempt as known_not_sent with trusted negative evidence and apply the existing safety class.",
+      "title": "trusted known_not_sent may open a new attempt",
+      "vector_digest": "01bb5330bf626cac18e268124f99b7fff0081a38d64408b507bf46072b6e9f1f",
+      "vector_id": "ES-RETRY-003"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 123,
+        "normative_sections": [
+          "2",
+          "3",
+          "8"
+        ],
+        "pass_condition": "expected_version 旧值返回 stale_generation，零写",
+        "path": "docs/designs/v29-exec-seam-v1.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "Disposition is stale.",
+          "error.code is stale_generation.",
+          "The call writes nothing.",
+          "This row is the old-generation CAS failure, not invalid_state."
+        ],
+        "disposition": "stale",
+        "error_code": "stale_generation",
+        "external_io_count": 0,
+        "forbidden": [
+          "state migration",
+          "generation change"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "none"
+      },
+      "family": "ES",
+      "future_gates": [
+        "G1",
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "negative",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [],
+      "runner": null,
+      "scenario": "Call a CAS method with an expected_version older than the current generation.",
+      "title": "stale expected_version returns stale_generation and writes nothing",
+      "vector_digest": "b2640047b44ae67f58852454f5d3e4106e10cdbd227c58d6fa0eeaa3a9c778db",
+      "vector_id": "ES-STALE-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 127,
+        "normative_sections": [
+          "5",
+          "8"
+        ],
+        "pass_condition": "send_uncertain 不得自动重发或伪造 success",
+        "path": "docs/designs/v29-exec-seam-v1.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The seam label remains send_uncertain.",
+          "Cordis maps that label to unknown, not succeeded.",
+          "No automatic resend is started.",
+          "The result is not forged into responded_ok or success.",
+          "Settlement as unknown or UNKNOWN_DEBT does not add a retry."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "automatic resend",
+          "forged success",
+          "mapping send_uncertain to succeeded"
+        ],
+        "ok": null,
+        "outcome_label": "send_uncertain",
+        "retry_count": 0,
+        "state": "unknown",
+        "writes": "none_additional"
+      },
+      "family": "ES",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "negative",
+      "notes": [
+        "The original send may already have happened. external_io_count is null. retry_count 0 applies to the automatic retry, not to erasing that send."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "AM-CROSSLAYER-001",
+        "RR-004",
+        "TM-GATE-002"
+      ],
+      "runner": null,
+      "scenario": "Settle an attempt as send_uncertain and observe the Cordis mapping and any later automatic action.",
+      "title": "send_uncertain is not resent and is not forged success",
+      "vector_digest": "ca54b36cdadd11fd6786523883df6f094d890c49d7a241bf706e7f1f068f4288",
+      "vector_id": "ES-UNKNOWN-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 131,
+        "normative_sections": [
+          "2",
+          "7",
+          "8"
+        ],
+        "pass_condition": "未知 method/未知字段/版本不兼容 fail-closed",
+        "path": "docs/designs/v29-exec-seam-v1.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "An unknown field, v other than 1, or an unknown method returns error.code invalid_args and fails closed.",
+          "A seam, V25 core digest, or Cordis schema mismatch fails closed. Section 7 does not name that error code.",
+          "A missing method fails closed.",
+          "An unknown higher version fails closed.",
+          "Additive compatibility requires a new optional field and an envelope version bump. A closed-set field, method, or error-code change requires a version bump."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": 0,
+        "forbidden": [
+          "best-effort accept of unknown fields",
+          "running an unknown method"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "none"
+      },
+      "family": "ES",
+      "future_gates": [
+        "G1",
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "negative",
+      "notes": [
+        "Section 2 names invalid_args for unknown field, v!=1, and unknown method, and does not name a disposition. Digest mismatch is fail-closed without a named code. expected.error_code and expected.disposition stay null so one branch does not speak for the others."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "AM-MIG-001",
+        "ES-CANON-001"
+      ],
+      "runner": null,
+      "scenario": "Submit an unknown method, an unknown field, or a version the v1 triple does not accept.",
+      "title": "unknown method field or version fails closed",
+      "vector_digest": "a858508a868c87884233c56dd2f70e677c421b48d0dce368a797ea8661b60ff4",
+      "vector_id": "ES-VERSION-001"
+    }
+  ]
+}

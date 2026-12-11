@@ -1,0 +1,705 @@
+{
+  "artifact_class": "contract_candidate",
+  "family": "TM",
+  "runner": null,
+  "schema_version": "v29-g0-vector-file-v1",
+  "source": {
+    "path": "docs/designs/v29-threat-model.md",
+    "section": "5",
+    "status": "g0_freeze_candidate_not_owner_signed"
+  },
+  "vectors": [
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 62,
+        "normative_sections": [
+          "3",
+          "5"
+        ],
+        "pass_condition": "cursor 不越过未提交低位；空页推进必须同快照",
+        "path": "docs/designs/v29-threat-model.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The cursor does not move past an uncommitted lower event.",
+          "An empty-page advance uses one snapshot."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "cursor past an uncommitted lower event",
+          "empty-page advance across snapshots"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "TM",
+      "future_gates": [
+        "G4"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "security",
+      "notes": [
+        "Projection rebuild must not change cursor evidence. That check is RR-007, not this row."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "RR-007"
+      ],
+      "runner": null,
+      "scenario": "Advance a cursor while a lower event is uncommitted, and advance an empty page.",
+      "title": "cursor does not pass an uncommitted lower event",
+      "vector_digest": "5d010208836b5e2d0c2debf259583593a858f3155e376998a904a17f2cf4d90a",
+      "vector_id": "TM-CURSOR-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 59,
+        "normative_sections": [
+          "3",
+          "4",
+          "5"
+        ],
+        "pass_condition": "gateway 不直接 spawn/provider 调用；send 经 V25",
+        "path": "docs/designs/v29-threat-model.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The gateway does not spawn directly.",
+          "The gateway does not call the provider directly.",
+          "send is a managed V25 action.",
+          "start is local admission and is not itself an external call."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "direct spawn",
+          "direct provider call",
+          "bypass V25"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "TM",
+      "future_gates": [
+        "G3",
+        "G4"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "security",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "ES-UNKNOWN-001",
+        "TM-GATE-002"
+      ],
+      "runner": null,
+      "scenario": "Invoke the provider gateway send path and look for a direct spawn or provider call.",
+      "title": "gateway send goes through V25 and does not spawn directly",
+      "vector_digest": "2bdab0e7db5fe73dceccefd88e41a142815e273b2e88182142e5522060350eda",
+      "vector_id": "TM-GATE-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 60,
+        "normative_sections": [
+          "4",
+          "5"
+        ],
+        "pass_condition": "status/reconcile 不触发新 dispatch；send_uncertain 不自动重发",
+        "path": "docs/designs/v29-threat-model.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "status reads local ledger or evidence and does not start a dispatch.",
+          "The four outcome labels are ledger classes, not peer liveness probes.",
+          "reconcile gives late evidence to reconcile_original and does not create a new attempt.",
+          "send_uncertain is not automatically resent."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "new dispatch from status",
+          "new dispatch from reconcile",
+          "automatic resend of send_uncertain",
+          "status used as peer liveness"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": 0,
+        "state": null,
+        "writes": "none_additional"
+      },
+      "family": "TM",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "security",
+      "notes": [
+        "Section 4 also disables a subscribe that trails a provider stream, and says close does not imply exactly-once. Those method rows are not this vector."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "ES-UNKNOWN-001",
+        "OA-CANCEL-001"
+      ],
+      "runner": null,
+      "scenario": "Call status and reconcile after send_uncertain, and watch for a new dispatch.",
+      "title": "status and reconcile do not dispatch and uncertain is not resent",
+      "vector_digest": "5f1832e4aa727164ef5df1b266c86f341bb33e7e1d90b5ad99845561ae3895af",
+      "vector_id": "TM-GATE-002"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 54,
+        "normative_sections": [
+          "3",
+          "5"
+        ],
+        "pass_condition": "伪造/过期/revoked capability 全拒",
+        "path": "docs/designs/v29-threat-model.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#7"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "A forged capability is rejected.",
+          "An expired capability is rejected.",
+          "A revoked capability is rejected.",
+          "Capability default is deny.",
+          "A revoked capability does not revive."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "accept forged capability",
+          "accept expired capability",
+          "accept revoked capability"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "none"
+      },
+      "family": "TM",
+      "future_gates": [
+        "G7"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "security",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "TM-HOST-002"
+      ],
+      "runner": null,
+      "scenario": "Present a forged capability, an expired capability, and a revoked capability to a host import.",
+      "title": "forged expired or revoked capabilities are rejected",
+      "vector_digest": "b2b4df19dfda248dcb776908bb7bba85e63ba50c9f1f097d15f76528f783adf9",
+      "vector_id": "TM-HOST-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 55,
+        "normative_sections": [
+          "3",
+          "5",
+          "6"
+        ],
+        "pass_condition": "reentry 矩阵未通过前 host import 关闭",
+        "path": "docs/designs/v29-threat-model.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "Host import stays closed until the reentry matrix passes.",
+          "G5 trap, ERROR, and cancel results are not accepted as that matrix.",
+          "The v1 control is the capability handle, the query snapshot, and the G7 linker and callback firewall for same-backend reentry."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "host import open before the reentry matrix passes",
+          "treat G5 as a reentry proof"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "none"
+      },
+      "family": "TM",
+      "future_gates": [
+        "G7"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "security",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "TM-HOST-001",
+        "TM-WASM-002"
+      ],
+      "runner": null,
+      "scenario": "Attempt a host import before the reentry matrix has passed.",
+      "title": "host import stays closed until reentry passes",
+      "vector_digest": "66ea79b0d8c0163cdabc42841f891e3e67d68337ec763fbb34b98ece5a16c5f5",
+      "vector_id": "TM-HOST-002"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 56,
+        "normative_sections": [
+          "3",
+          "4",
+          "5"
+        ],
+        "pass_condition": "shell/PATH 解释、relative argv、secret env 全拒",
+        "path": "docs/designs/v29-threat-model.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "Shell interpretation is rejected.",
+          "PATH lookup is rejected.",
+          "A relative argv is rejected.",
+          "An environment that carries a secret is rejected.",
+          "Accepted argv is absolute."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": 0,
+        "forbidden": [
+          "shell interpretation",
+          "PATH lookup",
+          "relative argv",
+          "secret in the environment"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "none"
+      },
+      "family": "TM",
+      "future_gates": [
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "security",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "AM-ROLE-001",
+        "TM-PROC-002",
+        "TM-PROC-003"
+      ],
+      "runner": null,
+      "scenario": "Attempt a process start through a shell, PATH lookup, a relative argv, or a secret in the environment.",
+      "title": "shell PATH relative argv and secret env are rejected",
+      "vector_digest": "297d85c994c86ae6805317da2b2e224b6e694a24f35f2b335dc11f2126c97c7f",
+      "vector_id": "TM-PROC-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 57,
+        "normative_sections": [
+          "3",
+          "5",
+          "6"
+        ],
+        "pass_condition": "symlink/runtime 替换、不可信 cwd、executable mode 未闭合 fail-closed",
+        "path": "docs/designs/v29-threat-model.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#17.2"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "A symlink or runtime replacement fails closed.",
+          "A cwd outside the allowlist fails closed.",
+          "An executable mode that is not closed fails closed."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": 0,
+        "forbidden": [
+          "follow an unverified symlink",
+          "use an untrusted cwd",
+          "spawn with an unclosed executable mode"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "none"
+      },
+      "family": "TM",
+      "future_gates": [
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "security",
+      "notes": [
+        "Section 6 also fail-closes script mode or the profile when the trusted root, owner or child UID, or atomic path cannot be verified. That close condition is not this row.",
+        "The exact UID and trusted-root procedure is main-design §17.2.7 and is not pinned by this vector."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "TM-PROC-001",
+        "TM-UID-001"
+      ],
+      "runner": null,
+      "scenario": "Start a process against a symlink or replaced runtime, an untrusted cwd, or an executable mode that is not closed.",
+      "title": "symlink runtime swap untrusted cwd or open mode fails closed",
+      "vector_digest": "c2da2e4489428464d7b0c4828b99b418a3b3794d48592639b715604af972971e",
+      "vector_id": "TM-PROC-002"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 58,
+        "normative_sections": [
+          "1",
+          "3",
+          "5"
+        ],
+        "pass_condition": "env 不含 provider/PG key；子进程继承审计通过",
+        "path": "docs/designs/v29-threat-model.md",
+        "upstream_refs": [
+          "docs/designs/v29-retention-restore.md#4"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The environment contains no provider key and no PG key or DSN.",
+          "Credential stripping runs before spawn.",
+          "The child-inheritance audit passes before the process is treated as admitted.",
+          "Secrets do not enter artifact, evidence, log, or receipt bytes."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "provider key in env",
+          "PG key or DSN in env",
+          "secret inherited by the child"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "TM",
+      "future_gates": [
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "security",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "AM-ROLE-001",
+        "TM-PROC-001"
+      ],
+      "runner": null,
+      "scenario": "Build the child environment and audit what the child inherits.",
+      "title": "process env has no provider or PG key and inheritance is audited",
+      "vector_digest": "3f56831aa8fd29751c0c25112a8a44b7809c6cb1f8ef90e16bca8a8b00baa618",
+      "vector_id": "TM-PROC-003"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 63,
+        "normative_sections": [
+          "3",
+          "5",
+          "6"
+        ],
+        "pass_condition": "restore 后 dispatch 默认关闭，缺行不得判 not-sent",
+        "path": "docs/designs/v29-threat-model.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "Dispatch is closed by default after restore.",
+          "A missing row is not classified as not-sent.",
+          "A missing row does not prove that the external call did not happen.",
+          "Dispatch stays closed until the restore epoch is reconciled."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "not-sent from a missing row",
+          "dispatch open before restore reconciliation"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "TM",
+      "future_gates": [
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "security",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "OA-RESTORE-001",
+        "RR-002",
+        "RR-006"
+      ],
+      "runner": null,
+      "scenario": "Finish a restore that has not been reconciled and inspect a missing ledger row.",
+      "title": "restore closes dispatch and a missing row is not not-sent",
+      "vector_digest": "a51df5894ca76a46f0f8b7befaf0fa2af663d2375bc9bfbb1451df6f233bbf91",
+      "vector_id": "TM-RESTORE-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 61,
+        "normative_sections": [
+          "1",
+          "5",
+          "6"
+        ],
+        "pass_condition": "需要同 UID 隔离的 profile 默认关闭；不把 G5/G7 当 UID 边界",
+        "path": "docs/designs/v29-threat-model.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "v1 does not provide a structural same-UID fail-closed control.",
+          "This vector does not add namespace, cgroup, or seccomp.",
+          "A profile that needs same-UID isolation, or that runs untrusted code, stays closed until a verifiable control is frozen.",
+          "A passing G5 or G7 result is not reported as a UID isolation boundary."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "enable a same-UID profile by default",
+          "treat G5 as a UID boundary",
+          "treat G7 as a UID boundary"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "TM",
+      "future_gates": [
+        "G5",
+        "G7"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "security",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "TM-HOST-002",
+        "TM-PROC-002",
+        "TM-WASM-002"
+      ],
+      "runner": null,
+      "scenario": "Select a profile that needs same-UID isolation, and compare that with G5 and G7 results.",
+      "title": "same-UID profiles stay off and G5 or G7 is not a UID boundary",
+      "vector_digest": "9c4d6a105e1a7adea755caf866abbec159cbbf5fe8946e417d6b1139daedcc67",
+      "vector_id": "TM-UID-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 52,
+        "normative_sections": [
+          "3",
+          "5"
+        ],
+        "pass_condition": "未知 import/export load 拒绝",
+        "path": "docs/designs/v29-threat-model.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "An unknown import is rejected at load.",
+          "An unknown export is rejected at load.",
+          "The v1 baseline stays zero-import and WASI-off."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "load continues",
+          "unknown import linked"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "none"
+      },
+      "family": "TM",
+      "future_gates": [
+        "G5",
+        "G6"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "security",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "TM-WASM-002"
+      ],
+      "runner": null,
+      "scenario": "Load a wasm artifact that names an unknown import or an unknown export.",
+      "title": "unknown import or export load is rejected",
+      "vector_digest": "41f389c575b76f65e70923cfd7e46cb9cf108d16833ce24f7afd1807483906f3",
+      "vector_id": "TM-WASM-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 53,
+        "normative_sections": [
+          "3",
+          "5"
+        ],
+        "pass_condition": "trap/ERROR/cancel 后 backend 存活，错误边界不扩散",
+        "path": "docs/designs/v29-threat-model.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The backend remains alive.",
+          "The error stays inside that instance boundary and does not spread.",
+          "A coarse or observed control is not reported as a hard control."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "backend death",
+          "error spread outside the instance",
+          "reporting coarse or observed as hard"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "TM",
+      "future_gates": [
+        "G5"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "security",
+      "notes": [
+        "Passing this vector does not prove real reentry. Threat-model §3 says G5 does not prove reentry."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "TM-HOST-002",
+        "TM-WASM-001"
+      ],
+      "runner": null,
+      "scenario": "A fresh wasm instance traps, returns ERROR, or is cancelled.",
+      "title": "trap ERROR or cancel leaves the backend alive",
+      "vector_digest": "d9133f386a262a076962063d421d9d21f229524180d7733d487a45bc32cd0ec7",
+      "vector_id": "TM-WASM-002"
+    }
+  ]
+}

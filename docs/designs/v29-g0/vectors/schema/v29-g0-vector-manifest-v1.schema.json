@@ -1,0 +1,139 @@
+{
+  "$id": "https://pg-agent.local/v29/g0/vector-manifest-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_class": {
+      "const": "contract_candidate"
+    },
+    "consumption": {
+      "type": "object"
+    },
+    "counts_by_prefix": {
+      "additionalProperties": false,
+      "properties": {
+        "AM": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ES": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "OA": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "RR": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "TM": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "AM",
+        "ES",
+        "OA",
+        "RR",
+        "TM"
+      ],
+      "type": "object"
+    },
+    "coverage": {
+      "type": "object"
+    },
+    "declared_ids": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "exclusion_policy": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "exclusions": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "file_digest": {
+      "type": "object"
+    },
+    "files": {
+      "items": {
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "gaps": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "inconsistencies": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "owner_signed": {
+      "const": false
+    },
+    "runner": {
+      "type": "null"
+    },
+    "schema_version": {
+      "const": "v29-g0-vector-manifest-v1"
+    },
+    "sources": {
+      "items": {
+        "type": "object"
+      },
+      "minItems": 5,
+      "type": "array"
+    },
+    "status": {
+      "const": "candidate"
+    },
+    "vector_digest": {
+      "type": "object"
+    },
+    "vectors": {
+      "items": {
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "artifact_class",
+    "consumption",
+    "counts_by_prefix",
+    "coverage",
+    "declared_ids",
+    "exclusion_policy",
+    "exclusions",
+    "file_digest",
+    "files",
+    "gaps",
+    "inconsistencies",
+    "owner_signed",
+    "runner",
+    "schema_version",
+    "sources",
+    "status",
+    "vector_digest",
+    "vectors"
+  ],
+  "title": "V29G0VectorManifestV1",
+  "type": "object"
+}

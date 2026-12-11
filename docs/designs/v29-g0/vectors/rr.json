@@ -1,0 +1,415 @@
+{
+  "artifact_class": "contract_candidate",
+  "family": "RR",
+  "runner": null,
+  "schema_version": "v29-g0-vector-file-v1",
+  "source": {
+    "path": "docs/designs/v29-retention-restore.md",
+    "section": "5",
+    "status": "g0_freeze_candidate_not_owner_signed"
+  },
+  "vectors": [
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 67,
+        "normative_sections": [
+          "2",
+          "3",
+          "5"
+        ],
+        "pass_condition": "无 boundary 可按同世代规则分类；有 boundary 不误判",
+        "path": "docs/designs/v29-retention-restore.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#10.3"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "Same-generation rules apply only when owner generation is continuous, the same authoritative ledger is in use, no PG restore point was crossed, and the evidence store has no gap.",
+          "With no boundary, classification follows those same-generation reread rules.",
+          "With a boundary, the attempt is not misclassified as not-sent."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "not-sent classification of a committed boundary",
+          "same-generation classification after a restore or a gap"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "RR",
+      "future_gates": [
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "restore_drill",
+      "notes": [
+        "W9 COMMIT-in-flight is not a theorem and is not a hidden RR vector."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "OA-CLAIM-CAS-001",
+        "OA-CLAIMED-NO-BOUNDARY-001"
+      ],
+      "runner": null,
+      "scenario": "Crash and reread inside one generation, once with no boundary and once with a boundary.",
+      "title": "same-generation reread classifies only a missing boundary correctly",
+      "vector_digest": "3986735c10812bd12c3316b2f9f3bbf5aacf63d2af194d3b4b0ec948370b359f",
+      "vector_id": "RR-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 68,
+        "normative_sections": [
+          "2",
+          "3",
+          "5"
+        ],
+        "pass_condition": "dispatch 关闭；缺行不判 not-sent",
+        "path": "docs/designs/v29-retention-restore.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "Dispatch is closed.",
+          "A missing row is not classified as not-sent.",
+          "Opening dispatch requires a completed restore epoch, not the restore alone."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "not-sent from a missing row",
+          "dispatch open on the older point"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": "dispatch_closed",
+        "writes": "not_pinned"
+      },
+      "family": "RR",
+      "future_gates": [
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "restore_drill",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "OA-RESTORE-001",
+        "RR-006",
+        "TM-RESTORE-001"
+      ],
+      "runner": null,
+      "scenario": "Restore PostgreSQL to an older point and inspect rows that are absent there.",
+      "title": "an older PG restore point closes dispatch",
+      "vector_digest": "2d980dd928459dbae892b8694c3b4ae1f8665227002dfe1855089a47ad4a3dce",
+      "vector_id": "RR-002"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 69,
+        "normative_sections": [
+          "1",
+          "2",
+          "5"
+        ],
+        "pass_condition": "fail-closed；相关 dispatch unknown/quarantine",
+        "path": "docs/designs/v29-retention-restore.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The gap fails closed.",
+          "Related dispatches are unknown or quarantined.",
+          "A partial append, an unreadable JSONL, or a digest mismatch fails closed.",
+          "Those dispatches are not classified as not-sent."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "ignore the gap",
+          "not-sent classification",
+          "dispatch while the chain is broken"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "RR",
+      "future_gates": [
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "restore_drill",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "OA-VISIBILITY-001",
+        "RR-006"
+      ],
+      "runner": null,
+      "scenario": "Break the observation JSONL high-watermark chain, including a partial append, an unreadable segment, or a digest mismatch.",
+      "title": "a JSONL high-watermark gap fails closed",
+      "vector_digest": "7a62cb8510eed592eacf38c79314d23cbd6b5d19ce4baecf57107aa4eac40c27",
+      "vector_id": "RR-003"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 70,
+        "normative_sections": [
+          "1",
+          "3",
+          "5"
+        ],
+        "pass_condition": "已发布 outcome 保留；追加 debt/quarantine，不重发",
+        "path": "docs/designs/v29-retention-restore.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The published outcome is retained.",
+          "Debt or quarantine is appended for the missing bytes.",
+          "The outcome is not resent.",
+          "The outcome is not changed to unknown.",
+          "External response bytes are not synthesized."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "resend",
+          "rewrite the published outcome to unknown",
+          "synthesize response bytes"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "none_additional"
+      },
+      "family": "RR",
+      "future_gates": [
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "restore_drill",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "ES-UNKNOWN-001",
+        "OA-RESTORE-001"
+      ],
+      "runner": null,
+      "scenario": "A published outcome remains after the content-addressed store loses the external response bytes.",
+      "title": "missing CAS response bytes do not resend a published outcome",
+      "vector_digest": "740aec6d7244b79eb628f9c545fb922643b60d088b16b7113770f693e42919de",
+      "vector_id": "RR-004"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 71,
+        "normative_sections": [
+          "2",
+          "3",
+          "5"
+        ],
+        "pass_condition": "新 owner 显式接管前不得 dispatch",
+        "path": "docs/designs/v29-retention-restore.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "Dispatch does not start.",
+          "A new owner must explicitly take over before dispatch can be considered.",
+          "The generation gap is not treated as not-sent evidence."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "dispatch before explicit takeover",
+          "not-sent from the generation gap"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": "dispatch_closed",
+        "writes": "none"
+      },
+      "family": "RR",
+      "future_gates": [
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "restore_drill",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "RR-002",
+        "RR-006"
+      ],
+      "runner": null,
+      "scenario": "Observe a gap in owner generation before any new owner takeover is recorded.",
+      "title": "a discontinuous owner generation does not dispatch",
+      "vector_digest": "eaa166581ba6ff5297650a4c7234ef13241a8f942d55d0749a107af2b2f15ab9",
+      "vector_id": "RR-005"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 72,
+        "normative_sections": [
+          "2",
+          "5",
+          "6"
+        ],
+        "pass_condition": "dispatch 保持关闭；operator 可见检查单状态",
+        "path": "docs/designs/v29-retention-restore.md",
+        "upstream_refs": []
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "Dispatch stays closed.",
+          "The operator can see the checklist status.",
+          "The checklist records the PG restore point, JSONL and CAS high watermarks, owner generation, open-dispatch classification, quarantine and debt list, and drill receipt digest.",
+          "An unfinished checklist is not called a completed restore."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "dispatch before the epoch is complete",
+          "claim restore complete with an open checklist"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": "dispatch_closed",
+        "writes": "none"
+      },
+      "family": "RR",
+      "future_gates": [
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "restore_drill",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "RR-002",
+        "RR-003",
+        "RR-005",
+        "TM-RESTORE-001"
+      ],
+      "runner": null,
+      "scenario": "Leave a restore epoch short of reconciled and ask the operator surface for its checklist.",
+      "title": "an unfinished restore epoch keeps dispatch closed",
+      "vector_digest": "60bdc4ffea51fb932e765932768f88aa3051f4d0731c194a75aa21805d80805d",
+      "vector_id": "RR-006"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 73,
+        "normative_sections": [
+          "1",
+          "4",
+          "5"
+        ],
+        "pass_condition": "可由权威 events/ledger 重建；不改变 cursor 证据",
+        "path": "docs/designs/v29-retention-restore.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#10.2"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The projection can be rebuilt from authoritative events and the ledger.",
+          "The rebuild does not change cursor evidence.",
+          "v29_obs is not the event authority.",
+          "R4 projections may be dropped. R1 authority rows are not dropped with them."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "change cursor evidence",
+          "treat the projection as the event authority",
+          "drop R1 authority with the projection"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "RR",
+      "future_gates": [
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "restore_drill",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "AM-MIG-002",
+        "TM-CURSOR-001"
+      ],
+      "runner": null,
+      "scenario": "Delete a v29_obs projection or outbox and rebuild it.",
+      "title": "a lost projection rebuilds without changing cursor evidence",
+      "vector_digest": "cc94ee8d000b5b6d10a962538f3cb995a046bf479c51e5ba1477fcea42542ba1",
+      "vector_id": "RR-007"
+    }
+  ]
+}

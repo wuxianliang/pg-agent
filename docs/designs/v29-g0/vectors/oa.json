@@ -1,0 +1,694 @@
+{
+  "artifact_class": "contract_candidate",
+  "family": "OA",
+  "runner": null,
+  "schema_version": "v29-g0-vector-file-v1",
+  "source": {
+    "path": "docs/designs/v29-obligation-api-v1.md",
+    "section": "6",
+    "status": "g0_freeze_candidate_not_owner_signed"
+  },
+  "vectors": [
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 111,
+        "normative_sections": [
+          "5",
+          "6"
+        ],
+        "pass_condition": "approval_invalid 与 admission attempt/预算/失败回执同事务",
+        "path": "docs/designs/v29-obligation-api-v1.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#8.7",
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#17.2"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "One transaction inserts the compensation attempt, counts the existing 3-attempt and 5-minute budget, and writes the failure receipt.",
+          "The receipt is ok false, error.code approval_invalid, and disposition committed.",
+          "The original obligation and debt are not changed.",
+          "An execute attempt is not consumed.",
+          "known_not_sent from this rejection lands only on the compensation attempt."
+        ],
+        "disposition": "committed",
+        "error_code": "approval_invalid",
+        "external_io_count": 0,
+        "forbidden": [
+          "change original obligation",
+          "change original debt",
+          "consume execute attempt",
+          "split attempt budget and receipt across transactions"
+        ],
+        "ok": false,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "one_transaction"
+      },
+      "family": "OA",
+      "future_gates": [
+        "G3"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "crash_window",
+      "notes": [
+        "The same section says invalid_args, policy_mismatch, and invalid_state insert no attempt, debit no budget, and write no receipt. That contrast is not this row's pass condition.",
+        "Those three cases are also where §5 says disposition=invalid. That token is outside the exec-seam closed set committed|replay|conflict|stale|unknown. This vector does not use it. The approval_invalid receipt is disposition=committed."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "OA-ADMIT-REPLAY-001",
+        "OA-APPROVAL-001"
+      ],
+      "runner": null,
+      "scenario": "Compensation admission still has budget, and the approval is missing, revoked, or expired.",
+      "title": "approval_invalid commits attempt budget and receipt together",
+      "vector_digest": "fc18014f27ba608fb702fa3160c54f6ad3f7b58953ae68d1cf20b3c4613b5721",
+      "vector_id": "OA-ADMIT-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 112,
+        "normative_sections": [
+          "5",
+          "6"
+        ],
+        "pass_condition": "ACK 丢失后同 principal/key/payload 不重插、不二次扣预算",
+        "path": "docs/designs/v29-obligation-api-v1.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#9.1",
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#17.2"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The repeat returns the original receipt.",
+          "No second attempt row is inserted.",
+          "The budget is not debited again.",
+          "A different canonical payload is a conflict.",
+          "Identity is principal plus key plus payload. A bare obligation and request_key pair does not dedup across principals."
+        ],
+        "disposition": "replay",
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "second insert",
+          "second budget debit",
+          "cross-principal replay"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "none_additional"
+      },
+      "family": "OA",
+      "future_gates": [
+        "G3",
+        "G4"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "crash_window",
+      "notes": [],
+      "preconditions": [
+        "The first admission receipt is committed."
+      ],
+      "related_vector_ids": [
+        "ES-REPLAY-001",
+        "OA-ADMIT-001"
+      ],
+      "runner": null,
+      "scenario": "The admission transaction committed, the ACK was lost, and the same principal, request_key, and canonical payload is repeated.",
+      "title": "lost ack replay does not insert or debit again",
+      "vector_digest": "8044060e5329dbbdcc010eb82bc8376c215eb358a06cb429b6a5e459dc03efc3",
+      "vector_id": "OA-ADMIT-REPLAY-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 113,
+        "normative_sections": [
+          "2",
+          "5",
+          "6"
+        ],
+        "pass_condition": "revoke-first 与 boundary-first 两方向按同一行锁串行",
+        "path": "docs/designs/v29-obligation-api-v1.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#8.7",
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#9.5"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "Revoke and boundary consumption take the same approval-row write lock and hold it until the transaction ends.",
+          "The only determinate revoke results are revoked and already_crossed.",
+          "A revoke whose commit is not yet visible follows the Request unknown rule and does not return a determinate revoke result.",
+          "Revoke observed at the lock checkpoint writes zero boundary and leaves the original obligation and debt unchanged.",
+          "Boundary-first consumption is already_crossed. Later revoke does not withdraw the committed boundary or rewrite a settled outcome."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "OA",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "crash_window",
+      "notes": [
+        "Upstream §9.5, which the obligation document lists, says both determinate revoke results use disposition=committed. The obligation vector row does not name one disposition, so expected.disposition stays null."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "OA-ADMIT-001",
+        "OA-EXPIRY-001"
+      ],
+      "runner": null,
+      "scenario": "Run approval_revoke and compensation boundary consumption against the same approval row in both orders.",
+      "title": "revoke and boundary serialize on one approval row",
+      "vector_digest": "73140fa80534cc2cbc9dbcb5591f1459965028849feb25e6360b56722a9c3bf4",
+      "vector_id": "OA-APPROVAL-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 117,
+        "normative_sections": [
+          "6"
+        ],
+        "pass_condition": "已提交 cancel intent 后 found 不恢复 running",
+        "path": "docs/designs/v29-obligation-api-v1.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#9.4"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "found does not move the run back to running.",
+          "The committed cancel intent still applies after restart.",
+          "found means the ledger found the original dispatch. It does not mean the action succeeded.",
+          "The cancel intent does not withdraw an in-flight child and does not start compensation.",
+          "If the original attempt is not yet terminal, reconcile it in its original identity. Enough evidence and no debt that blocks a cancel terminal move the run to terminal_cancelled.",
+          "Debt that blocks a cancel terminal leaves the run at blocked_unknown.",
+          "If the attempt is already UNKNOWN_DEBT, found only annotates. terminal_blocked requires debt_resolve."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "return to running",
+          "treat found as success",
+          "withdraw in-flight child",
+          "start compensation from the cancel intent"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "OA",
+      "future_gates": [
+        "G4",
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "crash_window",
+      "notes": [
+        "The obligation document states this pass condition and does not restate the found rules. Those rules are in main-design §9.4. Section 9.4 is not in the obligation document's upstream list (§4.3, §8.7, §9.5, §10.3, §17.2). The assertions cite §9.4 so the row is testable. The contract text was not edited."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "TM-GATE-002"
+      ],
+      "runner": null,
+      "scenario": "Run.cancel_intent is committed, then found reports the original dispatch.",
+      "title": "committed cancel intent keeps found from restoring running",
+      "vector_digest": "7928a6eb3c65ce0d3a9279819ddd3569c329a3f32bc713fcbd46c4363b645d6d",
+      "vector_id": "OA-CANCEL-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 107,
+        "normative_sections": [
+          "4",
+          "6"
+        ],
+        "pass_condition": "首次 claim 与 planned→resolved_not_sent CAS 互斥，败方零写",
+        "path": "docs/designs/v29-obligation-api-v1.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#8.7",
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#10.3"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The first claim and planned to resolved_not_sent are mutually exclusive.",
+          "The loser writes nothing.",
+          "The loser does not forge a V25 intent and does not overwrite a committed claim.",
+          "resolved_not_sent is not written when the CAS loses."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": 0,
+        "forbidden": [],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "loser_none"
+      },
+      "family": "OA",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "crash_window",
+      "notes": [
+        "The winner may mark resolved_not_sent only when those same-generation conditions hold and the V25 record is confirmed absent. This vector does not waive OA-RESTORE-001."
+      ],
+      "preconditions": [
+        "Same-generation reread conditions hold: continuous owner generation, the same authoritative ledger, no PG restore point crossed, and no evidence-store gap."
+      ],
+      "related_vector_ids": [
+        "ES-CLAIM-CAS-001",
+        "OA-RESTORE-001",
+        "RR-001"
+      ],
+      "runner": null,
+      "scenario": "Race the first V25 claim with planned to resolved_not_sent on one obligation generation.",
+      "title": "first claim and resolved_not_sent CAS exclude each other",
+      "vector_digest": "efd6058c54a0c3eced0762de92b6a9a47acfe7d13b57d8182724b701fe4222e1",
+      "vector_id": "OA-CLAIM-CAS-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 108,
+        "normative_sections": [
+          "4",
+          "6"
+        ],
+        "pass_condition": "已有 claim 无 boundary 时只能在 V25 fence 上 known_not_sent/commit_boundary 二选一",
+        "path": "docs/designs/v29-obligation-api-v1.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#8.7",
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#10.3"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The only next V25 fence choices are settle known_not_sent or commit_boundary.",
+          "No direct external call is made while choosing.",
+          "known_not_sent requires a reread that confirms there is no boundary.",
+          "After a boundary is committed, the attempt is not relabeled not-sent.",
+          "The not-sent path maps the obligation to resolved_not_sent and the Cordis effect to not_sent."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": 0,
+        "forbidden": [
+          "direct external call",
+          "not-sent label after a committed boundary",
+          "third fence choice"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "OA",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "crash_window",
+      "notes": [],
+      "preconditions": [
+        "Same-generation reread conditions hold and the ledger read confirms the claim and the absence of a boundary."
+      ],
+      "related_vector_ids": [
+        "ES-BOUNDARY-001",
+        "OA-CLAIM-CAS-001",
+        "RR-001"
+      ],
+      "runner": null,
+      "scenario": "A claim exists, no boundary is committed, and the same-generation reread can see the ledger.",
+      "title": "claimed without boundary is known_not_sent or commit_boundary",
+      "vector_digest": "b293a555f183b2b3c39da38a16c7367f08acba8ebcca6c23a2bd77e8c9cbdea4",
+      "vector_id": "OA-CLAIMED-NO-BOUNDARY-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 110,
+        "normative_sections": [
+          "2",
+          "4",
+          "6"
+        ],
+        "pass_condition": "compensation_not_sent 不改写原 effect/boundary/debt",
+        "path": "docs/designs/v29-obligation-api-v1.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#8.7"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The obligation state becomes compensation_not_sent.",
+          "That state means only the current compensation attempt was not sent.",
+          "The original Cordis effect is not changed to not_sent.",
+          "The committed original boundary is not cleared.",
+          "The original debt stays open and is not marked resolved.",
+          "If the 3-attempt and 5-minute budget remains, compensating may be entered again. If it is exhausted, the run goes to blocked_unknown."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "effect status not_sent",
+          "clear original boundary",
+          "resolve original debt",
+          "reuse of the original execution identity"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": "compensation_not_sent",
+        "writes": "not_pinned"
+      },
+      "family": "OA",
+      "future_gates": [
+        "G2",
+        "G3",
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "crash_window",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "AM-CROSSLAYER-001",
+        "OA-EXPIRY-002"
+      ],
+      "runner": null,
+      "scenario": "A compensation attempt is confirmed not sent and mark_compensation_not_sent commits.",
+      "title": "compensation_not_sent does not rewrite effect boundary or debt",
+      "vector_digest": "dcfe593796dec1559dec92133c10a17bd6e8536e9e12f8f5ddc342fa8e0dbbd2",
+      "vector_id": "OA-COMP-NOTSENT-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 114,
+        "normative_sections": [
+          "2",
+          "5",
+          "6"
+        ],
+        "pass_condition": "持锁检查点已过期零 boundary；通过后 COMMIT 前到期允许提交",
+        "path": "docs/designs/v29-obligation-api-v1.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#8.7"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "Expiry is judged at the lock-held checkpoint, not again at COMMIT.",
+          "If the checkpoint already sees expiry, the transaction writes zero boundary and leaves the original obligation and debt unchanged.",
+          "If the checkpoint passes and the wall clock expires before COMMIT, the boundary that passed the check may still commit."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "re-judging expiry at COMMIT",
+          "dropping a passed boundary because the wall clock expired before COMMIT"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "OA",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "crash_window",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "OA-APPROVAL-001",
+        "OA-EXPIRY-002"
+      ],
+      "runner": null,
+      "scenario": "Hold the boundary transaction locks and evaluate approval expiry at that checkpoint, including a case that expires only before COMMIT.",
+      "title": "expiry at the lock checkpoint writes no boundary",
+      "vector_digest": "ea985200e58b5c054171113778559f062edb3e7e85625455812a56c8785c4a28",
+      "vector_id": "OA-EXPIRY-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 115,
+        "normative_sections": [
+          "5",
+          "6"
+        ],
+        "pass_condition": "COMMIT 后动作前到期则不发起动作，boundary 保留",
+        "path": "docs/designs/v29-obligation-api-v1.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#8.7"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The pre-action checkpoint rechecks expiry and lease with a conservative time upper bound.",
+          "Failure does not start the external action.",
+          "The committed boundary remains.",
+          "Only trusted negative evidence may settle that compensation attempt as known_not_sent or compensation_not_sent.",
+          "Revoke or expiry after the boundary commit does not withdraw the boundary and does not move the original obligation to resolved_not_sent."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": 0,
+        "forbidden": [
+          "start the external action",
+          "withdraw the committed boundary",
+          "original obligation resolved_not_sent"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "OA",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "crash_window",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "OA-COMP-NOTSENT-001",
+        "OA-EXPIRY-001"
+      ],
+      "runner": null,
+      "scenario": "A compensation boundary is committed, then the approval expires before the external action.",
+      "title": "expiry after commit and before the action starts nothing",
+      "vector_digest": "c8de47538eca1f48df2ed7d71953ff86377d4b996dee7fd23a6af57a5525365d",
+      "vector_id": "OA-EXPIRY-002"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 116,
+        "normative_sections": [
+          "6"
+        ],
+        "pass_condition": "跨 restore 后缺行不得作为 not-sent 证据",
+        "path": "docs/designs/v29-obligation-api-v1.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#10.3",
+          "docs/designs/v29-retention-restore.md#3"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "Dispatch stays closed by default.",
+          "A missing row is not evidence of not-sent.",
+          "If an external call may already have happened and the restored ledger cannot classify it, an unsettled dispatch is unknown and quarantined, not not-sent.",
+          "An immutable settled or published outcome is kept. Missing bytes only append debt or quarantine.",
+          "Those missing bytes are not turned into unknown and are not resent."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": null,
+        "forbidden": [
+          "not-sent from a missing row",
+          "resend",
+          "synthesize missing response bytes"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": null,
+        "writes": "not_pinned"
+      },
+      "family": "OA",
+      "future_gates": [
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "crash_window",
+      "notes": [
+        "W9 COMMIT-in-flight stays an evidence item. This vector does not make it a theorem."
+      ],
+      "preconditions": [],
+      "related_vector_ids": [
+        "OA-CLAIM-CAS-001",
+        "RR-002",
+        "RR-004",
+        "TM-RESTORE-001"
+      ],
+      "runner": null,
+      "scenario": "Cross a PG restore, or a JSONL or CAS break with PG, or a discontinuous owner generation, then observe a missing row.",
+      "title": "a missing row after restore is not not-sent evidence",
+      "vector_digest": "5077f61e0e6b3259abc53ce1f6cc08a8cf455d6ee796e7bafc077a790871cc68",
+      "vector_id": "OA-RESTORE-001"
+    },
+    {
+      "artifact_class": "contract_candidate",
+      "contract": {
+        "declared_line": 109,
+        "normative_sections": [
+          "4",
+          "6"
+        ],
+        "pass_condition": "ledger 不可读时 visibility_unknown，禁止外呼或补偿猜测",
+        "path": "docs/designs/v29-obligation-api-v1.md",
+        "upstream_refs": [
+          "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#8.7"
+        ]
+      },
+      "executable": false,
+      "expected": {
+        "assertions": [
+          "The obligation moves to visibility_unknown.",
+          "No external call is made.",
+          "No compensation guess is made.",
+          "The unreadable ledger is not classified as not-sent.",
+          "Operator reconcile supplies an evidence reference. The service rereads the V25 ledger before any later classification."
+        ],
+        "disposition": null,
+        "error_code": null,
+        "external_io_count": 0,
+        "forbidden": [
+          "external call",
+          "compensation guess",
+          "not-sent classification from an unreadable ledger"
+        ],
+        "ok": null,
+        "outcome_label": null,
+        "retry_count": null,
+        "state": "visibility_unknown",
+        "writes": "not_pinned"
+      },
+      "family": "OA",
+      "future_gates": [
+        "G3",
+        "G8"
+      ],
+      "harness_input": {
+        "bytes_pinned": false,
+        "runner": null,
+        "status": "not_executable"
+      },
+      "kind": "crash_window",
+      "notes": [],
+      "preconditions": [],
+      "related_vector_ids": [
+        "OA-RESTORE-001",
+        "RR-003",
+        "TM-RESTORE-001"
+      ],
+      "runner": null,
+      "scenario": "The obligation is planned, or boundary visibility is unknown, and the ledger cannot be read.",
+      "title": "unreadable ledger is visibility_unknown and not an external call",
+      "vector_digest": "ffdc0a7d77ec3526434a635ba2571cf6e76ef3fb98d28600f0d32158ae170c0a",
+      "vector_id": "OA-VISIBILITY-001"
+    }
+  ]
+}
