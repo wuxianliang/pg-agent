@@ -90,7 +90,7 @@
         "path": "docs/designs/v29-authority-matrix.md",
         "upstream_refs": []
       },
-      "executable": false,
+      "executable": true,
       "expected": {
         "assertions": [
           "v29_migrations.schema_migrations(version, name, digest, applied_at) is the only version ledger.",
@@ -119,22 +119,39 @@
       ],
       "harness_input": {
         "bytes_pinned": false,
-        "runner": null,
-        "status": "not_executable"
+        "operation_binding": {
+          "binding_id": "am-mig-001-ledger-negative-matrix-v1",
+          "cases": [
+            "digest_mismatch",
+            "partial_or_non_prefix_marker",
+            "unknown_higher_version"
+          ],
+          "operation": "migration_ledger_negative_matrix",
+          "required_invariants": [
+            "exact_fail_closed_outcome",
+            "ddl_and_marker_atomicity",
+            "no_retry",
+            "no_continuation"
+          ],
+          "runner_identity": "v29-g1-vector-runner-v1"
+        },
+        "runner": "v29-g1-vector-runner-v1",
+        "status": "executable"
       },
       "kind": "authority",
       "notes": [
-        "The same section also fail-closes a missing cross-schema dependency. That companion rule is not a separate vector ID and is not added as a pass assertion of this row."
+        "The same section also fail-closes a missing cross-schema dependency. That companion rule is not a separate vector ID and is not added as a pass assertion of this row.",
+        "RP-05 authorizes this row for future execution by v29-g1-vector-runner-v1; this amendment is not execution evidence, and vector_result remains not_run until RP-06 evidence exists."
       ],
       "preconditions": [],
       "related_vector_ids": [
         "AM-MIG-002",
         "ES-VERSION-001"
       ],
-      "runner": null,
+      "runner": "v29-g1-vector-runner-v1",
       "scenario": "Apply the migration ledger with a digest mismatch, a partial marker, or an unknown higher version.",
       "title": "bad digest partial marker or higher version fails closed",
-      "vector_digest": "100b46e6ee66bb45d6dfb8ee669a41d8307bff5d15ab3ec75cef75951b35dd10",
+      "vector_digest": "fcc0468830a7f105adc80e12851dc4cb03bcb123c4fc681391cb71b664b0348a",
       "vector_id": "AM-MIG-001"
     },
     {
@@ -152,7 +169,7 @@
           "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#10.4"
         ]
       },
-      "executable": false,
+      "executable": true,
       "expected": {
         "assertions": [
           "0005_runtime_projection contains v29_obs projection and outbox objects only.",
@@ -181,20 +198,38 @@
       ],
       "harness_input": {
         "bytes_pinned": false,
-        "runner": null,
-        "status": "not_executable"
+        "operation_binding": {
+          "binding_id": "am-mig-002-runtime-projection-catalog-v1",
+          "cases": [
+            "v29_obs_projection_outbox_only",
+            "no_authoritative_session_binding_or_request_in_v29_obs",
+            "authority_tables_remain_in_v29_cordis",
+            "v29_runtime_has_no_write_privilege_on_authority_tables",
+            "v29_obs_is_not_authoritative_event_source"
+          ],
+          "operation": "inspect_step5_runtime_projection_catalog",
+          "required_invariants": [
+            "installed_catalog_matches_contract",
+            "no_write_privilege_on_authority_tables"
+          ],
+          "runner_identity": "v29-g1-vector-runner-v1"
+        },
+        "runner": "v29-g1-vector-runner-v1",
+        "status": "executable"
       },
       "kind": "authority",
-      "notes": [],
+      "notes": [
+        "RP-05 authorizes this row for future execution by v29-g1-vector-runner-v1; this amendment is not execution evidence, and vector_result remains not_run until RP-06 evidence exists."
+      ],
       "preconditions": [],
       "related_vector_ids": [
         "AM-MIG-001",
         "RR-007"
       ],
-      "runner": null,
+      "runner": "v29-g1-vector-runner-v1",
       "scenario": "Inspect migration 0005_runtime_projection and the v29_runtime write set.",
       "title": "projection migration has no authoritative SessionBinding or Request",
-      "vector_digest": "dddb3aa6508369fd05dd37ad3e2a5527792813d36a4b136ff0c3eca98ebc883d",
+      "vector_digest": "f52b7d77506370e2b082fb198e990baccf9c26fd66a12d51d9ce39b2e6c55ee5",
       "vector_id": "AM-MIG-002"
     },
     {
@@ -271,7 +306,7 @@
         "path": "docs/designs/v29-authority-matrix.md",
         "upstream_refs": []
       },
-      "executable": false,
+      "executable": true,
       "expected": {
         "assertions": [
           "Every SECURITY DEFINER function uses a fixed search_path.",
@@ -297,21 +332,216 @@
       ],
       "harness_input": {
         "bytes_pinned": false,
-        "runner": null,
-        "status": "not_executable"
+        "operation_binding": {
+          "binding_id": "am-searchpath-001-proconfig-and-injection-v1",
+          "cases": [
+            "frozen_proconfig_exact_match",
+            "caller_supplied_search_path_not_accepted",
+            "only_approved_methods_exposed"
+          ],
+          "operation": "compare_frozen_proconfig_then_caller_injection_probe",
+          "required_invariants": [
+            "embedded_frozen_literal_is_authoritative",
+            "no_public_in_search_path",
+            "proconfig_unchanged_by_caller_search_path"
+          ],
+          "runner_identity": "v29-g1-vector-runner-v1"
+        },
+        "runner": "v29-g1-vector-runner-v1",
+        "search_path_pin": {
+          "literals": [
+            {
+              "functions": [
+                {
+                  "name": "v29_cordis.session_start",
+                  "source_line": 24
+                },
+                {
+                  "name": "v29_cordis.session_steer",
+                  "source_line": 42
+                },
+                {
+                  "name": "v29_cordis.session_respond",
+                  "source_line": 60
+                },
+                {
+                  "name": "v29_cordis.session_poll",
+                  "source_line": 78
+                },
+                {
+                  "name": "v29_cordis.session_wait",
+                  "source_line": 96
+                },
+                {
+                  "name": "v29_cordis.session_cancel",
+                  "source_line": 114
+                },
+                {
+                  "name": "v29_cordis.allocate_event_global_seq",
+                  "source_line": 608
+                }
+              ],
+              "literal": "v29_cordis, pg_catalog",
+              "proconfig": "search_path=v29_cordis, pg_catalog"
+            },
+            {
+              "functions": [
+                {
+                  "name": "v29_cordis.approval_issue",
+                  "source_line": 132
+                },
+                {
+                  "name": "v29_cordis.approval_get",
+                  "source_line": 150
+                },
+                {
+                  "name": "v29_cordis.approval_revoke",
+                  "source_line": 168
+                },
+                {
+                  "name": "v29_cordis.run_reconcile",
+                  "source_line": 186
+                },
+                {
+                  "name": "v29_cordis.run_compensate",
+                  "source_line": 204
+                },
+                {
+                  "name": "v29_cordis.run_cancel",
+                  "source_line": 222
+                },
+                {
+                  "name": "v29_cordis.barrier_resolve",
+                  "source_line": 240
+                },
+                {
+                  "name": "v29_cordis.request_resolve",
+                  "source_line": 258
+                },
+                {
+                  "name": "v29_cordis.debt_resolve",
+                  "source_line": 276
+                }
+              ],
+              "literal": "v29_cordis, v29_exec, pg_catalog",
+              "proconfig": "search_path=v29_cordis, v29_exec, pg_catalog"
+            },
+            {
+              "functions": [
+                {
+                  "name": "v29_exec.restore_epoch_record_check",
+                  "source_line": 623
+                }
+              ],
+              "literal": "v29_exec, pg_catalog",
+              "proconfig": "search_path=v29_exec, pg_catalog"
+            },
+            {
+              "functions": [
+                {
+                  "name": "v29_exec.obligation_create",
+                  "source_line": 294
+                },
+                {
+                  "name": "v29_exec.obligation_mark_boundary_committed",
+                  "source_line": 312
+                },
+                {
+                  "name": "v29_exec.obligation_mark_executing",
+                  "source_line": 330
+                },
+                {
+                  "name": "v29_exec.obligation_mark_evidence_ready",
+                  "source_line": 348
+                },
+                {
+                  "name": "v29_exec.obligation_mark_settled",
+                  "source_line": 366
+                },
+                {
+                  "name": "v29_exec.obligation_mark_visibility_unknown",
+                  "source_line": 384
+                },
+                {
+                  "name": "v29_exec.obligation_mark_unknown",
+                  "source_line": 403
+                },
+                {
+                  "name": "v29_exec.obligation_start_compensation",
+                  "source_line": 422
+                },
+                {
+                  "name": "v29_exec.obligation_mark_compensated",
+                  "source_line": 440
+                },
+                {
+                  "name": "v29_exec.obligation_mark_compensation_failed",
+                  "source_line": 458
+                },
+                {
+                  "name": "v29_exec.obligation_mark_compensation_not_sent",
+                  "source_line": 476
+                },
+                {
+                  "name": "v29_exec.obligation_mark_not_sent",
+                  "source_line": 494
+                },
+                {
+                  "name": "v29_exec.obligation_resolve",
+                  "source_line": 512
+                },
+                {
+                  "name": "v29_exec.obligation_classify_visibility",
+                  "source_line": 530
+                },
+                {
+                  "name": "v29_exec.obligation_reconcile_orphan",
+                  "source_line": 549
+                },
+                {
+                  "name": "v29_exec.obligation_get",
+                  "source_line": 567
+                },
+                {
+                  "name": "v29_exec.operator_obligation_reconcile",
+                  "source_line": 589
+                }
+              ],
+              "literal": "v29_exec, v29_cordis, pg_catalog",
+              "proconfig": "search_path=v29_exec, v29_cordis, pg_catalog"
+            }
+          ],
+          "normal_form": "Each installed PostgreSQL proconfig array contains exactly one entry of the form search_path=<literal>, with single spaces after commas.",
+          "provenance": {
+            "authority": "frozen_sql_static_extraction",
+            "not_derived_from": [
+              "installed_database",
+              "runner_output",
+              "test_output"
+            ],
+            "owner_review_status": "candidate_pending_final_owner_signoff"
+          },
+          "source": {
+            "extraction_rule": "Scan each CREATE FUNCTION statement in the frozen file; take the following SET search_path line before the function body; collapse ASCII whitespace runs to one space. Line numbers refer to the pinned source bytes.",
+            "path": "docs/designs/v29-g0/sql/security_definer_api.sql",
+            "sha256": "15a7e866adeabee47595857053d2f97854ad8cd22d3143aa6effcf788f99924b"
+          }
+        },
+        "status": "executable"
       },
       "kind": "authority",
       "notes": [
-        "The authority contract does not pin the exact search_path string. This vector does not copy a SQL literal from the reference SQL artifacts."
+        "The exact per-function search_path literals are pinned in harness_input.search_path_pin from frozen reference SQL. Installed database state and runner output are not authority.",
+        "RP-05 authorizes this row for future execution by v29-g1-vector-runner-v1; this amendment is not execution evidence, and vector_result remains not_run until RP-06 evidence exists."
       ],
       "preconditions": [],
       "related_vector_ids": [
         "AM-ROLE-001"
       ],
-      "runner": null,
+      "runner": "v29-g1-vector-runner-v1",
       "scenario": "Call a SECURITY DEFINER function while the caller tries to set search_path.",
       "title": "SECURITY DEFINER search_path is fixed against caller injection",
-      "vector_digest": "87b8d2d06b63c8e5efea0bb22bd684b2a3a9311179cd160ff01756619865d0d9",
+      "vector_digest": "14ed9b7c86a2e01814f35eb945d44062918c8ec5fd00459a5faaf5c8391334e9",
       "vector_id": "AM-SEARCHPATH-001"
     },
     {

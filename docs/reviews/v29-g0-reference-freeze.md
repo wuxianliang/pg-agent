@@ -36,13 +36,13 @@
 | `docs/reviews/v29-reference-asset-map.md` | `36299d128129b62699695f440b02f56978ac6343aa10afbe18562e63e979f023` | candidate |
 | `docs/reviews/v29-g0-conformance.md` | `703609c264825c29607bdd3439cc6e32e8a296ee3dc026948f403a1a4e0d55c3` | candidate |
 | `docs/reviews/v29-g0-deviation-ledger.md` | `2b8d3564fa6122be200df0aac2034324132cf37eb9f7783e1bc9ce53554ceabe` | candidate |
-| `docs/designs/v29-g0/vectors/manifest.json` | `84672c2138ea5045795380cb7731136a02e89e43ed8e94eed1a95cfb170fa2fb` | candidate |
-| `docs/designs/v29-g0/vectors/README.md` | `b5742e1adce5c8e919d7980ce952cdbe3f34aeccd096333eb9af01f95ff5acdc` | candidate |
-| `docs/designs/v29-g0/vectors/am.json` | `00e053278a28bb6b7d2f397e09147326da1f26fa4e95556ce2932bc8e9f0436b` | candidate |
-| `docs/designs/v29-g0/vectors/es.json` | `aa7b723558cbc27e5542d799211d04c8cf69be82972166d4770bfb48dcd66045` | candidate |
+| `docs/designs/v29-g0/vectors/manifest.json` | `667bf1781a00a9f93565e41228cc091c0ff1eb87f8d2ceca82d9ff0e0fdfc080` | candidate |
+| `docs/designs/v29-g0/vectors/README.md` | `60ffad6f5d07f788f4b483de91dc5a8288c142cbeb28771652e0e4409137d0cd` | candidate |
+| `docs/designs/v29-g0/vectors/am.json` | `7bbc5a938f5ddd4d09025a0180ecc6bc6f8ca98e3191444eb9d13a6f6c2da98c` | candidate |
+| `docs/designs/v29-g0/vectors/es.json` | `b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9` | candidate |
 | `docs/designs/v29-g0/vectors/oa.json` | `4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f` | candidate |
 | `docs/designs/v29-g0/vectors/rr.json` | `09161e63884845e44e77aa99fd3474186c80f8686bc232ee7ca62f654e4ba4f2` | candidate |
-| `docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json` | `8b3226ce6e1583bc41b8c5daa54da4f1292454bdebabc6ff4773227e600dec48` | candidate |
+| `docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json` | `df4018e4d6b2e19466167b84923295194b2c7b3327ebb9ff38adf8183210dded` | candidate |
 | `docs/designs/v29-g0/vectors/schema/v29-g0-vector-manifest-v1.schema.json` | `935284fa7105d0ca43aae5e7e4f69fab8e2a0018e2043a6635d443fe6def1634` | candidate |
 | `docs/designs/v29-g0/vectors/tm.json` | `7853a67e561461af4ac7bf5d6a7e381acaacdc4a60df18e547271746b002369e` | candidate |
 | `docs/designs/v29-g0/sql/README.md` | `54c87c0a5b747ce1f72451bdeb48a0d1bd2439b80eccefd3dd4f47f2d36d161b` | candidate |
@@ -56,7 +56,7 @@
 
 ## 2. Freeze 判定
 
-当前**不能签认**。本轮已把 D3 的 exact-SQL artifact 缺口补到 `closed_artifact`，并用 machine validation 核验 vector/SQL 静态一致性；但 deviation ledger 中 D1、D2、D4–D10 仍开放：owner 未批准、executable vectors/runner/gate evidence 不存在、V25 vendored 逐文件 digest 未补齐、工作区/reference baseline 未最终锁定、JS/TS unresolved、W9 evidence-only、平台/UID/trusted-root 未定、receipt/coverage schema 未完全展开、无 live PostgreSQL parse/execution 或 runtime gate。
+当前**不能签认**。本轮已把 D3 的 exact-SQL artifact 缺口补到 `closed_artifact`，并用 machine validation 核验 vector/SQL 静态一致性；RP-05 已把五个 G1 closed vectors 的执行契约、golden bytes 与 provenance 原地纳入 candidate，但 deviation ledger 中 D1、D2、D4–D10 仍开放：owner 未最终批准、vector runner 与 runtime gate evidence 尚不存在、V25 vendored 逐文件 digest 未补齐、工作区/reference baseline 未最终锁定、JS/TS unresolved、W9 evidence-only、平台/UID/trusted-root 未定、receipt/coverage schema 未完全展开、无 live PostgreSQL parse/execution 或 runtime gate。
 
 owner 签认前必须：
 
@@ -124,7 +124,7 @@ receipt/coverage 文件必须 `0600`，不含 secret、prompt/content/reasoning/
 
 ## 6. Vector manifest index
 
-`docs/designs/v29-g0/vectors/manifest.json` 现在给出 48/48 closed-set contract candidate IDs；`docs/designs/v29-g0/validate_g0_artifacts.py` 独立核验 source contract IDs、manifest declared IDs、family file IDs 集合相等。所有 entries 仍是 `executable: false`、`runner: null`、`harness_input.status: not_executable`；列在这里不是 pass。
+`docs/designs/v29-g0/vectors/manifest.json` 现在给出 48/48 closed-set contract candidate IDs；`docs/designs/v29-g0/validate_g0_artifacts.py` 独立核验 source contract IDs、manifest declared IDs、family file IDs 集合相等。RP-05 后，恰好 `AM-MIG-001`、`AM-MIG-002`、`AM-SEARCHPATH-001`、`ES-CANON-001`、`ES-VERSION-001` 五 entries 是 `executable: true`、`runner: v29-g1-vector-runner-v1`、`harness_input.status: executable`；其余 43 entries 仍是 `executable: false`、`runner: null`、`harness_input.status: not_executable`。这里的 executable 只是 RP-06 执行授权和输入契约，不是已执行证据；列在这里不是 pass，本 slice 也没有执行 vector runner。
 
 | 合同 | vector ids |
 |---|---|

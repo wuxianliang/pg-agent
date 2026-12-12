@@ -60,30 +60,30 @@
           "path": "docs/reviews/v29-g0-deviation-ledger.md"
         },
         {
-          "actual_sha256": "84672c2138ea5045795380cb7731136a02e89e43ed8e94eed1a95cfb170fa2fb",
+          "actual_sha256": "667bf1781a00a9f93565e41228cc091c0ff1eb87f8d2ceca82d9ff0e0fdfc080",
           "exists": true,
-          "indexed_sha256": "84672c2138ea5045795380cb7731136a02e89e43ed8e94eed1a95cfb170fa2fb",
+          "indexed_sha256": "667bf1781a00a9f93565e41228cc091c0ff1eb87f8d2ceca82d9ff0e0fdfc080",
           "matches": true,
           "path": "docs/designs/v29-g0/vectors/manifest.json"
         },
         {
-          "actual_sha256": "b5742e1adce5c8e919d7980ce952cdbe3f34aeccd096333eb9af01f95ff5acdc",
+          "actual_sha256": "60ffad6f5d07f788f4b483de91dc5a8288c142cbeb28771652e0e4409137d0cd",
           "exists": true,
-          "indexed_sha256": "b5742e1adce5c8e919d7980ce952cdbe3f34aeccd096333eb9af01f95ff5acdc",
+          "indexed_sha256": "60ffad6f5d07f788f4b483de91dc5a8288c142cbeb28771652e0e4409137d0cd",
           "matches": true,
           "path": "docs/designs/v29-g0/vectors/README.md"
         },
         {
-          "actual_sha256": "00e053278a28bb6b7d2f397e09147326da1f26fa4e95556ce2932bc8e9f0436b",
+          "actual_sha256": "7bbc5a938f5ddd4d09025a0180ecc6bc6f8ca98e3191444eb9d13a6f6c2da98c",
           "exists": true,
-          "indexed_sha256": "00e053278a28bb6b7d2f397e09147326da1f26fa4e95556ce2932bc8e9f0436b",
+          "indexed_sha256": "7bbc5a938f5ddd4d09025a0180ecc6bc6f8ca98e3191444eb9d13a6f6c2da98c",
           "matches": true,
           "path": "docs/designs/v29-g0/vectors/am.json"
         },
         {
-          "actual_sha256": "aa7b723558cbc27e5542d799211d04c8cf69be82972166d4770bfb48dcd66045",
+          "actual_sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
           "exists": true,
-          "indexed_sha256": "aa7b723558cbc27e5542d799211d04c8cf69be82972166d4770bfb48dcd66045",
+          "indexed_sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
           "matches": true,
           "path": "docs/designs/v29-g0/vectors/es.json"
         },
@@ -102,9 +102,9 @@
           "path": "docs/designs/v29-g0/vectors/rr.json"
         },
         {
-          "actual_sha256": "8b3226ce6e1583bc41b8c5daa54da4f1292454bdebabc6ff4773227e600dec48",
+          "actual_sha256": "df4018e4d6b2e19466167b84923295194b2c7b3327ebb9ff38adf8183210dded",
           "exists": true,
-          "indexed_sha256": "8b3226ce6e1583bc41b8c5daa54da4f1292454bdebabc6ff4773227e600dec48",
+          "indexed_sha256": "df4018e4d6b2e19466167b84923295194b2c7b3327ebb9ff38adf8183210dded",
           "matches": true,
           "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json"
         },
@@ -236,19 +236,19 @@
           "exists": true,
           "matches_manifest": true,
           "path": "docs/designs/v29-g0/vectors/README.md",
-          "sha256": "b5742e1adce5c8e919d7980ce952cdbe3f34aeccd096333eb9af01f95ff5acdc"
+          "sha256": "60ffad6f5d07f788f4b483de91dc5a8288c142cbeb28771652e0e4409137d0cd"
         },
         {
           "exists": true,
           "matches_manifest": true,
           "path": "docs/designs/v29-g0/vectors/am.json",
-          "sha256": "00e053278a28bb6b7d2f397e09147326da1f26fa4e95556ce2932bc8e9f0436b"
+          "sha256": "7bbc5a938f5ddd4d09025a0180ecc6bc6f8ca98e3191444eb9d13a6f6c2da98c"
         },
         {
           "exists": true,
           "matches_manifest": true,
           "path": "docs/designs/v29-g0/vectors/es.json",
-          "sha256": "aa7b723558cbc27e5542d799211d04c8cf69be82972166d4770bfb48dcd66045"
+          "sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9"
         },
         {
           "exists": true,
@@ -266,7 +266,7 @@
           "exists": true,
           "matches_manifest": true,
           "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json",
-          "sha256": "8b3226ce6e1583bc41b8c5daa54da4f1292454bdebabc6ff4773227e600dec48"
+          "sha256": "df4018e4d6b2e19466167b84923295194b2c7b3327ebb9ff38adf8183210dded"
         },
         {
           "exists": true,
@@ -491,10 +491,27 @@
       "unexpected_in_manifest": []
     },
     "vector_digests_and_invariants": {
+      "classification_counts": {
+        "g1_in_scope": 5,
+        "g1_partial": 8,
+        "later_gate": 35
+      },
       "digest_failures": [],
+      "executable_vector_ids": [
+        "AM-MIG-001",
+        "AM-MIG-002",
+        "AM-SEARCHPATH-001",
+        "ES-CANON-001",
+        "ES-VERSION-001"
+      ],
       "invariant_failures": [],
       "status": "pass",
-      "summary": "48/48 vector digests match; 0 candidate-invariant failures"
+      "summary": "48/48 vector digests match; executable closed set 5/5; 0 candidate-invariant failures"
+    },
+    "vector_schema_contract": {
+      "failures": [],
+      "status": "pass",
+      "summary": "vector schema executable/non-executable contract check; 0 failures"
     }
   },
   "command": "python3 docs/designs/v29-g0/validate_g0_artifacts.py --write-summary",
@@ -508,7 +525,7 @@
     },
     "freeze_index_excluded_from_freeze_inventory": {
       "path": "docs/reviews/v29-g0-reference-freeze.md",
-      "sha256": "65e398fa68d6306e56da61ace3212bce7a8ad487f6a6d0e48a978e1df5eea9fe"
+      "sha256": "b17edca60c5e4abc25379e5145f549117aefdc4569c83d8e766417e9777b6cdc"
     },
     "reviews": {
       "docs/reviews/v29-g0-conformance.md": "703609c264825c29607bdd3439cc6e32e8a296ee3dc026948f403a1a4e0d55c3",
@@ -526,13 +543,13 @@
       "docs/designs/v29-g0/sql/security_definer_api.sql": "15a7e866adeabee47595857053d2f97854ad8cd22d3143aa6effcf788f99924b"
     },
     "vectors": {
-      "docs/designs/v29-g0/vectors/README.md": "b5742e1adce5c8e919d7980ce952cdbe3f34aeccd096333eb9af01f95ff5acdc",
-      "docs/designs/v29-g0/vectors/am.json": "00e053278a28bb6b7d2f397e09147326da1f26fa4e95556ce2932bc8e9f0436b",
-      "docs/designs/v29-g0/vectors/es.json": "aa7b723558cbc27e5542d799211d04c8cf69be82972166d4770bfb48dcd66045",
-      "docs/designs/v29-g0/vectors/manifest.json": "84672c2138ea5045795380cb7731136a02e89e43ed8e94eed1a95cfb170fa2fb",
+      "docs/designs/v29-g0/vectors/README.md": "60ffad6f5d07f788f4b483de91dc5a8288c142cbeb28771652e0e4409137d0cd",
+      "docs/designs/v29-g0/vectors/am.json": "7bbc5a938f5ddd4d09025a0180ecc6bc6f8ca98e3191444eb9d13a6f6c2da98c",
+      "docs/designs/v29-g0/vectors/es.json": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+      "docs/designs/v29-g0/vectors/manifest.json": "667bf1781a00a9f93565e41228cc091c0ff1eb87f8d2ceca82d9ff0e0fdfc080",
       "docs/designs/v29-g0/vectors/oa.json": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
       "docs/designs/v29-g0/vectors/rr.json": "09161e63884845e44e77aa99fd3474186c80f8686bc232ee7ca62f654e4ba4f2",
-      "docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json": "8b3226ce6e1583bc41b8c5daa54da4f1292454bdebabc6ff4773227e600dec48",
+      "docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json": "df4018e4d6b2e19466167b84923295194b2c7b3327ebb9ff38adf8183210dded",
       "docs/designs/v29-g0/vectors/schema/v29-g0-vector-manifest-v1.schema.json": "935284fa7105d0ca43aae5e7e4f69fab8e2a0018e2043a6635d443fe6def1634",
       "docs/designs/v29-g0/vectors/tm.json": "7853a67e561461af4ac7bf5d6a7e381acaacdc4a60df18e547271746b002369e"
     }
@@ -551,7 +568,7 @@
     "JSON syntax and deterministic encoding",
     "manifest-listed file existence and SHA-256 digests",
     "vector-ID coverage against the five contract documents",
-    "per-vector SHA-256 digests and candidate/non-executable invariants",
+    "per-vector SHA-256 digests, exact five-entry executable closed-set invariants, golden provenance, non-executable invariants for the other 43 entries, and vector schema contract consistency",
     "freeze-index artifact coverage and SHA-256 digests, with the freeze index excluded from itself",
     "static SQL file existence, migration-shape, SECURITY DEFINER, privilege, and forbidden-shape checks"
   ]

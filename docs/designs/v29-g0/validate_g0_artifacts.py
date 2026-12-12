@@ -51,6 +51,45 @@ INTERNAL_HELPERS = {
     "v29_cordis.allocate_event_global_seq",
     "v29_exec.restore_epoch_record_check",
 }
+
+CLOSED_G1_VECTOR_IDS = [
+    "AM-MIG-001",
+    "AM-MIG-002",
+    "AM-SEARCHPATH-001",
+    "ES-CANON-001",
+    "ES-VERSION-001",
+]
+CLOSED_G1_VECTOR_ID_SET = frozenset(CLOSED_G1_VECTOR_IDS)
+G1_PARTIAL_VECTOR_IDS = [
+    "AM-CROSSLAYER-001", "AM-ROLE-001", "AM-WRITER-001", "ES-CONFLICT-001",
+    "ES-REPLAY-001", "ES-STALE-001", "RR-003", "TM-GATE-001",
+]
+LATER_GATE_VECTOR_IDS = [
+    "ES-BOUNDARY-001", "ES-CLAIM-CAS-001", "ES-OUTCOME-001", "ES-RETRY-001", "ES-RETRY-002",
+    "ES-RETRY-003", "ES-UNKNOWN-001", "OA-ADMIT-001", "OA-ADMIT-REPLAY-001", "OA-APPROVAL-001",
+    "OA-CANCEL-001", "OA-CLAIM-CAS-001", "OA-CLAIMED-NO-BOUNDARY-001", "OA-COMP-NOTSENT-001",
+    "OA-EXPIRY-001", "OA-EXPIRY-002", "OA-RESTORE-001", "OA-VISIBILITY-001", "RR-001", "RR-002",
+    "RR-004", "RR-005", "RR-006", "RR-007", "TM-CURSOR-001", "TM-GATE-002", "TM-HOST-001",
+    "TM-HOST-002", "TM-PROC-001", "TM-PROC-002", "TM-PROC-003", "TM-RESTORE-001", "TM-UID-001",
+    "TM-WASM-001", "TM-WASM-002",
+]
+G1_VECTOR_RUNNER = "v29-g1-vector-runner-v1"
+EXPECTED_OPERATION_BY_VECTOR = {
+    "AM-MIG-001": "migration_ledger_negative_matrix",
+    "AM-MIG-002": "inspect_step5_runtime_projection_catalog",
+    "AM-SEARCHPATH-001": "compare_frozen_proconfig_then_caller_injection_probe",
+    "ES-CANON-001": "canonicalize_request_response_twice_and_compare_golden",
+    "ES-VERSION-001": "feed_production_envelope_parser_closed_matrix",
+}
+EXPECTED_CANONICAL_NEGATIVE_HEX = {
+    "duplicate_keys": "7b2261223a312c2261223a327d",
+    "float": "7b2261223a312e357d",
+    "exponent": "7b2261223a3165307d",
+    "lone_surrogate": "7b2261223a225c7544383030227d",
+    "unsafe_integer": "7b2261223a393030373139393235343734303939327d",
+    "key_order": "7b2262223a312c2261223a327d",
+    "escaping": "7b2261223a225c2f227d",
+}
 ID_RE = re.compile(r"\b(?:ES|OA|AM|TM|RR)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b")
 SAFE_INT_LIMIT = 2**53 - 1
 
@@ -107,6 +146,261 @@ def vector_digest(vector):
     material = dict(vector)
     material.pop("vector_digest", None)
     return sha256_bytes(b"v29.g0.vector.v1\0" + canonical_json_bytes(material))
+
+
+def seam_validate_json_value(value, path="$"):
+    """Validate the independent seam canonical JSON value rules from frozen contract text."""
+    if value is None or type(value) is bool:
+        return
+    if type(value) is int:
+        if not -(2**53 - 1) <= value <= 2**53 - 1:
+            raise ValueError(f"{path}: unsafe integer")
+        return
+    if type(value) is float:
+        raise ValueError(f"{path}: float rejected")
+    if type(value) is str:
+        if any(0xD800 <= ord(char) <= 0xDFFF for char in value):
+            raise ValueError(f"{path}: lone surrogate rejected")
+        return
+    if type(value) is list:
+        for index, item in enumerate(value):
+            seam_validate_json_value(item, f"{path}[{index}]")
+        return
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError(f"{path}: object key is not a string")
+            if any(0xD800 <= ord(char) <= 0xDFFF for char in key):
+                raise ValueError(f"{path}: object key has a lone surrogate")
+            seam_validate_json_value(item, f"{path}.{key}")
+        return
+    raise ValueError(f"{path}: unsupported JSON value type {type(value).__name__}")
+
+
+def seam_encode_string(value):
+    pieces = ['"']
+    for char in value:
+        codepoint = ord(char)
+        if char == '"':
+            pieces.append('\\"')
+        elif char == "\\":
+            pieces.append('\\\\')
+        elif codepoint <= 0x1F:
+            pieces.append(f"\\u{codepoint:04x}")
+        else:
+            pieces.append(char)
+    pieces.append('"')
+    return "".join(pieces)
+
+
+def seam_encode_json_value(value):
+    if value is None:
+        return "null"
+    if type(value) is bool:
+        return "true" if value else "false"
+    if type(value) is int:
+        return str(value)
+    if type(value) is str:
+        return seam_encode_string(value)
+    if type(value) is list:
+        return "[" + ",".join(seam_encode_json_value(item) for item in value) + "]"
+    if type(value) is dict:
+        items = sorted(value.items(), key=lambda pair: pair[0].encode("utf-8"))
+        return "{" + ",".join(
+            seam_encode_string(key) + ":" + seam_encode_json_value(item) for key, item in items
+        ) + "}"
+    raise ValueError(f"unsupported JSON value type {type(value).__name__}")
+
+
+def seam_canonical_json_bytes_independent(value):
+    """Independently recompute seam canonical bytes; this is not production or runner code."""
+    seam_validate_json_value(value)
+    return seam_encode_json_value(value).encode("utf-8")
+
+
+def extract_reference_search_path_literals():
+    """Extract per-function frozen search_path literals from security_definer_api.sql."""
+    path = SQL / "security_definer_api.sql"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    functions = {}
+    current = None
+    for line_number, line in enumerate(lines, 1):
+        create = re.match(r"CREATE FUNCTION\s+([^\s(]+)\s*\(", line)
+        if create:
+            current = create.group(1)
+            continue
+        if current is not None:
+            search = re.match(r"\s*SET search_path\s*=\s*(.*?)\s*$", line)
+            if search:
+                functions[current] = {
+                    "literal": " ".join(search.group(1).split()),
+                    "source_line": line_number,
+                }
+    return functions
+
+
+def validate_operation_binding(vector_id, harness):
+    problems = []
+    binding = harness.get("operation_binding")
+    if type(binding) is not dict:
+        return [{"vector_id": vector_id, "problem": "missing operation_binding object"}]
+    if binding.get("runner_identity") != G1_VECTOR_RUNNER:
+        problems.append({"vector_id": vector_id, "problem": "operation_binding runner_identity mismatch"})
+    if binding.get("operation") != EXPECTED_OPERATION_BY_VECTOR[vector_id]:
+        problems.append({"vector_id": vector_id, "problem": "operation_binding operation mismatch"})
+    if type(binding.get("binding_id")) is not str or not binding["binding_id"]:
+        problems.append({"vector_id": vector_id, "problem": "operation_binding binding_id missing"})
+    for key in ("cases", "required_invariants"):
+        value = binding.get(key)
+        if type(value) is not list or not value or any(type(item) is not str or not item for item in value):
+            problems.append({"vector_id": vector_id, "problem": f"operation_binding {key} is not a non-empty string list"})
+    return problems
+
+
+def validate_canonical_golden(harness):
+    problems = []
+    golden = harness.get("golden")
+    if type(golden) is not dict:
+        return [{"vector_id": "ES-CANON-001", "problem": "missing golden object"}]
+    raw_by_label = {}
+    for label in ("request", "response"):
+        fixture = golden.get(f"fixture_{label}")
+        hex_key = f"{label}_hex"
+        digest_key = f"{label}_sha256"
+        hex_value = golden.get(hex_key)
+        if type(hex_value) is not str:
+            problems.append({"vector_id": "ES-CANON-001", "problem": f"{hex_key} missing"})
+            continue
+        try:
+            raw = bytes.fromhex(hex_value)
+        except ValueError:
+            problems.append({"vector_id": "ES-CANON-001", "problem": f"{hex_key} is not valid hex"})
+            continue
+        raw_by_label[label] = raw
+        if not raw or raw.endswith(b"\n"):
+            problems.append({"vector_id": "ES-CANON-001", "problem": f"{label} golden bytes are empty or terminal-LF contaminated"})
+        if sha256_bytes(raw) != golden.get(digest_key):
+            problems.append({"vector_id": "ES-CANON-001", "problem": f"{digest_key} does not match exact golden bytes"})
+        try:
+            recomputed = seam_canonical_json_bytes_independent(fixture)
+        except Exception as exc:
+            problems.append({"vector_id": "ES-CANON-001", "problem": f"fixture_{label} cannot be independently canonicalized: {exc}"})
+        else:
+            if recomputed != raw:
+                problems.append({"vector_id": "ES-CANON-001", "problem": f"{hex_key} does not match independent recomputation"})
+    if golden.get("terminal_lf") is not False:
+        problems.append({"vector_id": "ES-CANON-001", "problem": "terminal_lf is not false"})
+
+    negatives = golden.get("negative_inputs")
+    if type(negatives) is not list:
+        problems.append({"vector_id": "ES-CANON-001", "problem": "negative_inputs missing"})
+    else:
+        by_name = {}
+        for entry in negatives:
+            if type(entry) is not dict:
+                problems.append({"vector_id": "ES-CANON-001", "problem": "negative input entry is not an object"})
+                continue
+            name = entry.get("name")
+            by_name[name] = entry
+            hex_value = entry.get("input_hex")
+            if type(hex_value) is not str:
+                problems.append({"vector_id": "ES-CANON-001", "problem": f"negative input {name} input_hex missing"})
+                continue
+            try:
+                bytes.fromhex(hex_value)
+            except ValueError:
+                problems.append({"vector_id": "ES-CANON-001", "problem": f"negative input {name} input_hex invalid"})
+            if type(entry.get("required_result")) is not str or not entry["required_result"]:
+                problems.append({"vector_id": "ES-CANON-001", "problem": f"negative input {name} required_result missing"})
+        expected_names = set(EXPECTED_CANONICAL_NEGATIVE_HEX) | {"terminal_lf_appended"}
+        if set(by_name) != expected_names or len(by_name) != len(negatives):
+            problems.append({"vector_id": "ES-CANON-001", "problem": "negative input names do not exactly match the required matrix"})
+        for name, expected_hex in EXPECTED_CANONICAL_NEGATIVE_HEX.items():
+            if by_name.get(name, {}).get("input_hex") != expected_hex:
+                problems.append({"vector_id": "ES-CANON-001", "problem": f"negative input {name} bytes mismatch"})
+        terminal = by_name.get("terminal_lf_appended", {}).get("input_hex")
+        if "request" in raw_by_label and terminal != (raw_by_label["request"] + b"\x0a").hex():
+            problems.append({"vector_id": "ES-CANON-001", "problem": "terminal_lf_appended is not exactly golden request bytes plus LF"})
+
+    provenance = golden.get("provenance")
+    if type(provenance) is not dict:
+        problems.append({"vector_id": "ES-CANON-001", "problem": "golden provenance missing"})
+    else:
+        if provenance.get("authority") != "frozen_contract_independent_derivation":
+            problems.append({"vector_id": "ES-CANON-001", "problem": "golden provenance authority mismatch"})
+        source_paths = {
+            item.get("path")
+            for item in provenance.get("source_documents", [])
+            if type(item) is dict
+        }
+        if source_paths != {"docs/designs/v29-exec-seam-v1.md", "docs/designs/v29-multilang-cordis-agent-2026-12-09.md"}:
+            problems.append({"vector_id": "ES-CANON-001", "problem": "golden provenance source document set mismatch"})
+        excluded = set(provenance.get("not_derived_from", []))
+        if not {"runner_output", "test_output", "production_encoder_output"}.issubset(excluded):
+            problems.append({"vector_id": "ES-CANON-001", "problem": "golden provenance does not exclude runner/test/production-output authority"})
+        for key in ("derivation", "independent_recompute", "owner_review_status"):
+            if type(provenance.get(key)) is not str or not provenance[key]:
+                problems.append({"vector_id": "ES-CANON-001", "problem": f"golden provenance {key} missing"})
+    return problems
+
+
+def validate_search_path_pin(harness):
+    problems = []
+    pin = harness.get("search_path_pin")
+    if type(pin) is not dict:
+        return [{"vector_id": "AM-SEARCHPATH-001", "problem": "missing search_path_pin object"}]
+    source = pin.get("source")
+    if type(source) is not dict:
+        problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "search_path_pin source missing"})
+    else:
+        if source.get("path") != "docs/designs/v29-g0/sql/security_definer_api.sql":
+            problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "search_path_pin source path mismatch"})
+        actual_sha = sha256_file(SQL / "security_definer_api.sql")
+        if source.get("sha256") != actual_sha:
+            problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "search_path_pin source sha256 mismatch"})
+        if type(source.get("extraction_rule")) is not str or not source["extraction_rule"]:
+            problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "search_path_pin extraction_rule missing"})
+
+    embedded = {}
+    groups = pin.get("literals")
+    if type(groups) is not list:
+        problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "search_path_pin literals missing"})
+    else:
+        for group in groups:
+            if type(group) is not dict:
+                problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "search_path_pin literal group is not an object"})
+                continue
+            literal = group.get("literal")
+            if type(literal) is not str or not literal or re.search(r"\bpublic\b", literal, re.IGNORECASE):
+                problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "search_path_pin literal missing or contains public"})
+                continue
+            if group.get("proconfig") != "search_path=" + literal:
+                problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "search_path_pin proconfig normal form mismatch"})
+            functions = group.get("functions")
+            if type(functions) is not list:
+                problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "search_path_pin functions missing"})
+                continue
+            for item in functions:
+                if type(item) is not dict or type(item.get("name")) is not str or type(item.get("source_line")) is not int:
+                    problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "search_path_pin function entry malformed"})
+                    continue
+                if item["name"] in embedded:
+                    problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": f"duplicate search_path_pin function {item['name']}"})
+                embedded[item["name"]] = {"literal": literal, "source_line": item["source_line"]}
+    actual = extract_reference_search_path_literals()
+    if len(actual) != 34:
+        problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "frozen reference extraction did not produce 34 functions"})
+    if embedded != actual:
+        problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "embedded search_path map does not exactly match independent frozen-SQL extraction"})
+    provenance = pin.get("provenance")
+    if type(provenance) is not dict:
+        problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "search_path provenance missing"})
+    else:
+        if provenance.get("authority") != "frozen_sql_static_extraction":
+            problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "search_path provenance authority mismatch"})
+        if not {"installed_database", "runner_output", "test_output"}.issubset(set(provenance.get("not_derived_from", []))):
+            problems.append({"vector_id": "AM-SEARCHPATH-001", "problem": "search_path provenance does not exclude installed/runner/test authority"})
+    return problems
 
 
 def rel(path):
@@ -203,6 +497,8 @@ def check_vector_digests_and_invariants(manifest, families):
     digest_matches = 0
     invariant_failures = []
     encoding_failures = []
+    executable_ids = []
+    family_digests = {}
     for name, family in families.items():
         if family.get("artifact_class") != "contract_candidate" or family.get("runner") is not None:
             invariant_failures.append({"file": name, "problem": "family wrapper is not candidate/runner-null"})
@@ -217,24 +513,172 @@ def check_vector_digests_and_invariants(manifest, families):
                     encoding_failures.append({"vector_id": vid, "expected": vector.get("vector_digest"), "actual": actual})
             except Exception as exc:
                 encoding_failures.append({"vector_id": vid, "error": str(exc)})
+            family_digests[vid] = vector.get("vector_digest")
             if vector.get("artifact_class") != "contract_candidate":
                 invariant_failures.append({"vector_id": vid, "problem": "artifact_class is not contract_candidate"})
-            if vector.get("executable") is not False:
-                invariant_failures.append({"vector_id": vid, "problem": "executable is not false"})
-            if vector.get("runner") is not None:
-                invariant_failures.append({"vector_id": vid, "problem": "runner is not null"})
+
             harness = vector.get("harness_input", {})
-            if harness.get("status") != "not_executable" or harness.get("runner") is not None or harness.get("bytes_pinned") is not False:
-                invariant_failures.append({"vector_id": vid, "problem": "harness_input does not fail closed as not_executable"})
+            if vid in CLOSED_G1_VECTOR_ID_SET:
+                executable_ids.append(vid)
+                if vector.get("executable") is not True:
+                    invariant_failures.append({"vector_id": vid, "problem": "closed vector executable is not true"})
+                if vector.get("runner") != G1_VECTOR_RUNNER:
+                    invariant_failures.append({"vector_id": vid, "problem": "closed vector runner identity mismatch"})
+                if harness.get("status") != "executable" or harness.get("runner") != G1_VECTOR_RUNNER:
+                    invariant_failures.append({"vector_id": vid, "problem": "closed vector harness_input does not have executable runner shape"})
+                expected_bytes_pinned = vid == "ES-CANON-001"
+                if harness.get("bytes_pinned") is not expected_bytes_pinned:
+                    invariant_failures.append({"vector_id": vid, "problem": "closed vector bytes_pinned flag mismatch"})
+                invariant_failures.extend(validate_operation_binding(vid, harness))
+                if vid == "ES-CANON-001":
+                    invariant_failures.extend(validate_canonical_golden(harness))
+                elif harness.get("golden") is not None:
+                    invariant_failures.append({"vector_id": vid, "problem": "unexpected golden object outside ES-CANON-001"})
+                if vid == "AM-SEARCHPATH-001":
+                    invariant_failures.extend(validate_search_path_pin(harness))
+                elif harness.get("search_path_pin") is not None:
+                    invariant_failures.append({"vector_id": vid, "problem": "unexpected search_path_pin outside AM-SEARCHPATH-001"})
+            else:
+                if vector.get("executable") is not False:
+                    invariant_failures.append({"vector_id": vid, "problem": "non-closed vector executable is not false"})
+                if vector.get("runner") is not None:
+                    invariant_failures.append({"vector_id": vid, "problem": "non-closed vector runner is not null"})
+                if type(harness) is not dict or set(harness) != {"bytes_pinned", "runner", "status"}:
+                    invariant_failures.append({"vector_id": vid, "problem": "non-closed vector harness_input does not have exactly the old closed shape"})
+                elif harness.get("status") != "not_executable" or harness.get("runner") is not None or harness.get("bytes_pinned") is not False:
+                    invariant_failures.append({"vector_id": vid, "problem": "non-closed vector harness_input does not fail closed as not_executable"})
+
+    if sorted(executable_ids) != sorted(CLOSED_G1_VECTOR_IDS) or len(executable_ids) != 5:
+        invariant_failures.append({"problem": "executable vector ID set is not exactly the five authorized G1 closed IDs", "actual": sorted(executable_ids)})
+
+    manifest_rows = manifest.get("vectors", [])
+    manifest_digest_rows = {}
+    for row in manifest_rows:
+        if type(row) is dict and type(row.get("vector_id")) is str:
+            manifest_digest_rows[row["vector_id"]] = row.get("vector_digest")
+    if set(manifest_digest_rows) != set(family_digests):
+        invariant_failures.append({"file": "manifest.json", "problem": "manifest vector mirror ID set differs from family vector IDs"})
+    else:
+        for vid, digest in sorted(family_digests.items()):
+            if manifest_digest_rows.get(vid) != digest:
+                invariant_failures.append({"file": "manifest.json", "vector_id": vid, "problem": "manifest mirror vector_digest drift"})
+
+    consumption = manifest.get("consumption", {})
+    if consumption.get("g1_closed_executable_ids") != CLOSED_G1_VECTOR_IDS:
+        invariant_failures.append({"file": "manifest.json", "problem": "consumption closed executable ID list mismatch"})
+    classification = consumption.get("g1_classification", {})
+    if classification.get("g1_in_scope") != CLOSED_G1_VECTOR_IDS:
+        invariant_failures.append({"file": "manifest.json", "problem": "g1_in_scope classification mismatch"})
+    if classification.get("g1_partial") != G1_PARTIAL_VECTOR_IDS:
+        invariant_failures.append({"file": "manifest.json", "problem": "g1_partial classification mismatch"})
+    if classification.get("later_gate") != LATER_GATE_VECTOR_IDS:
+        invariant_failures.append({"file": "manifest.json", "problem": "later_gate classification mismatch"})
+    counts = classification.get("counts", {})
+    if counts != {"g1_in_scope": 5, "g1_partial": 8, "later_gate": 35}:
+        invariant_failures.append({"file": "manifest.json", "problem": "5/8/35 classification counts mismatch"})
+    consumption_text = json.dumps(consumption, ensure_ascii=False, sort_keys=True)
+    if "Refuse any result that sets executable to true" in consumption_text:
+        invariant_failures.append({"file": "manifest.json", "problem": "stale consumption rule forbids all executable entries"})
+
+    gap_ids = {gap.get("id") for gap in manifest.get("gaps", []) if type(gap) is dict}
+    for forbidden in ("NO-GOLDEN-BYTES", "SEARCH-PATH-LITERAL-UNPINNED", "NO-V29-RUNNER"):
+        if forbidden in gap_ids:
+            invariant_failures.append({"file": "manifest.json", "problem": f"stale gap {forbidden} still present"})
+    if "G1-RUNNER-SCOPE-LIMITED" not in gap_ids:
+        invariant_failures.append({"file": "manifest.json", "problem": "scoped G1 runner limitation statement missing"})
+    if "W9-NOT-A-THEOREM" not in gap_ids:
+        invariant_failures.append({"file": "manifest.json", "problem": "W9-NOT-A-THEOREM was changed or removed"})
+
     manifest_ok = manifest.get("owner_signed") is False and manifest.get("runner") is None
     if not manifest_ok:
         invariant_failures.append({"file": "manifest.json", "problem": "owner_signed is not false or runner is not null"})
     ok = total == 48 and digest_matches == 48 and not invariant_failures
     return {
         "status": "pass" if ok else "fail",
-        "summary": f"{digest_matches}/48 vector digests match; {len(invariant_failures)} candidate-invariant failures",
+        "summary": f"{digest_matches}/48 vector digests match; executable closed set {len(executable_ids)}/5; {len(invariant_failures)} candidate-invariant failures",
         "digest_failures": encoding_failures,
         "invariant_failures": invariant_failures,
+        "executable_vector_ids": sorted(executable_ids),
+        "classification_counts": {
+            "g1_in_scope": len(CLOSED_G1_VECTOR_IDS),
+            "g1_partial": len(G1_PARTIAL_VECTOR_IDS),
+            "later_gate": len(LATER_GATE_VECTOR_IDS),
+        },
+    }
+
+
+def check_vector_schema_contract(schema):
+    """Statically require the amended vector schema to declare the exact RP-05 shapes."""
+    failures = []
+    vector = schema.get("$defs", {}).get("vector", {})
+    properties = vector.get("properties", {})
+    branches = vector.get("allOf", [])
+    if not isinstance(branches, list) or len(branches) < 3:
+        failures.append({"problem": "vector schema does not have closed-set and vector-specific conditional branches"})
+        branches = []
+    closed_branch = branches[0] if branches else {}
+    closed_if = closed_branch.get("if", {}).get("properties", {}).get("vector_id", {})
+    if closed_if.get("enum") != CLOSED_G1_VECTOR_IDS:
+        failures.append({"problem": "vector schema closed-set enum mismatch"})
+    then_props = closed_branch.get("then", {}).get("properties", {})
+    else_props = closed_branch.get("else", {}).get("properties", {})
+    if then_props.get("executable", {}).get("const") is not True or then_props.get("runner", {}).get("const") != G1_VECTOR_RUNNER:
+        failures.append({"problem": "vector schema executable branch does not require exact runner shape"})
+    harness_then = then_props.get("harness_input", {}).get("properties", {})
+    if harness_then.get("status", {}).get("const") != "executable" or harness_then.get("runner", {}).get("const") != G1_VECTOR_RUNNER:
+        failures.append({"problem": "vector schema executable branch does not require executable harness shape"})
+    if else_props.get("executable", {}).get("const") is not False or else_props.get("runner", {}).get("type") != "null":
+        failures.append({"problem": "vector schema non-executable branch does not require null runner"})
+    harness_else = else_props.get("harness_input", {}).get("properties", {})
+    if harness_else.get("status", {}).get("const") != "not_executable" or harness_else.get("runner", {}).get("type") != "null" or harness_else.get("bytes_pinned", {}).get("const") is not False:
+        failures.append({"problem": "vector schema non-executable branch does not require old harness shape"})
+
+    harness = properties.get("harness_input", {})
+    variants = harness.get("anyOf", [])
+    if not isinstance(variants, list) or len(variants) != 2:
+        failures.append({"problem": "harness_input schema does not have exactly two shape variants"})
+        variants = []
+    nonexec = None
+    executable = None
+    for variant in variants:
+        status = variant.get("properties", {}).get("status", {}).get("const")
+        if status == "not_executable":
+            nonexec = variant
+        elif status == "executable":
+            executable = variant
+    if nonexec is None or executable is None:
+        failures.append({"problem": "harness_input schema variants cannot be identified by status"})
+    else:
+        if nonexec.get("additionalProperties") is not False or set(nonexec.get("properties", {})) != {"bytes_pinned", "runner", "status"}:
+            failures.append({"problem": "non-executable harness variant is not exactly the old closed shape"})
+        if set(nonexec.get("required", [])) != {"bytes_pinned", "runner", "status"}:
+            failures.append({"problem": "non-executable harness required keys mismatch"})
+        if executable.get("additionalProperties") is not False:
+            failures.append({"problem": "executable harness variant is not closed additionalProperties=false"})
+        if set(executable.get("required", [])) != {"bytes_pinned", "operation_binding", "runner", "status"}:
+            failures.append({"problem": "executable harness required keys mismatch"})
+        executable_props = executable.get("properties", {})
+        if executable_props.get("runner", {}).get("const") != G1_VECTOR_RUNNER or executable_props.get("status", {}).get("const") != "executable":
+            failures.append({"problem": "executable harness variant runner/status constants mismatch"})
+        if "golden" not in executable_props or "search_path_pin" not in executable_props or "operation_binding" not in executable_props:
+            failures.append({"problem": "executable harness variant lacks operation/golden/search-path schema properties"})
+
+    def branch_for(vector_id):
+        for branch in branches[1:]:
+            if branch.get("if", {}).get("properties", {}).get("vector_id", {}).get("const") == vector_id:
+                return branch.get("then", {})
+        return {}
+    canon_required = branch_for("ES-CANON-001").get("properties", {}).get("harness_input", {}).get("required", [])
+    if "golden" not in canon_required:
+        failures.append({"problem": "ES-CANON-001 schema branch does not require golden"})
+    search_required = branch_for("AM-SEARCHPATH-001").get("properties", {}).get("harness_input", {}).get("required", [])
+    if "search_path_pin" not in search_required:
+        failures.append({"problem": "AM-SEARCHPATH-001 schema branch does not require search_path_pin"})
+
+    return {
+        "status": "pass" if not failures else "fail",
+        "summary": f"vector schema executable/non-executable contract check; {len(failures)} failures",
+        "failures": failures,
     }
 
 
@@ -447,6 +891,7 @@ def main():
         "manifest_file_digests": check_manifest_file_digests(manifest),
         "vector_coverage": check_vector_coverage(manifest, families),
         "vector_digests_and_invariants": check_vector_digests_and_invariants(manifest, families),
+        "vector_schema_contract": check_vector_schema_contract(parsed_json.get("schema/v29-g0-vector-file-v1.schema.json", {})),
         "freeze_index_digests": check_freeze_index(),
         "sql_static_artifacts": check_sql_artifacts(),
     }
@@ -461,7 +906,7 @@ def main():
             "JSON syntax and deterministic encoding",
             "manifest-listed file existence and SHA-256 digests",
             "vector-ID coverage against the five contract documents",
-            "per-vector SHA-256 digests and candidate/non-executable invariants",
+            "per-vector SHA-256 digests, exact five-entry executable closed-set invariants, golden provenance, non-executable invariants for the other 43 entries, and vector schema contract consistency",
             "freeze-index artifact coverage and SHA-256 digests, with the freeze index excluded from itself",
             "static SQL file existence, migration-shape, SECURITY DEFINER, privilege, and forbidden-shape checks",
         ],

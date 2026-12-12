@@ -1,8 +1,76 @@
 {
   "artifact_class": "contract_candidate",
   "consumption": {
-    "fixture_rule": "harness_input stays not_executable until a later freeze pins bytes. A runner must not invent fixtures and keep these digests.",
-    "intended_gates_are": "advisory routing only",
+    "fixture_rule": "Only the five owner-authorized G1 closed vectors have executable harness input. Their executable metadata authorizes RP-06 execution; it is not execution evidence and does not make vector_result pass. The other 43 entries remain non-executable and must never count as vector passes.",
+    "g1_classification": {
+      "counts": {
+        "g1_in_scope": 5,
+        "g1_partial": 8,
+        "later_gate": 35
+      },
+      "g1_in_scope": [
+        "AM-MIG-001",
+        "AM-MIG-002",
+        "AM-SEARCHPATH-001",
+        "ES-CANON-001",
+        "ES-VERSION-001"
+      ],
+      "g1_partial": [
+        "AM-CROSSLAYER-001",
+        "AM-ROLE-001",
+        "AM-WRITER-001",
+        "ES-CONFLICT-001",
+        "ES-REPLAY-001",
+        "ES-STALE-001",
+        "RR-003",
+        "TM-GATE-001"
+      ],
+      "later_gate": [
+        "ES-BOUNDARY-001",
+        "ES-CLAIM-CAS-001",
+        "ES-OUTCOME-001",
+        "ES-RETRY-001",
+        "ES-RETRY-002",
+        "ES-RETRY-003",
+        "ES-UNKNOWN-001",
+        "OA-ADMIT-001",
+        "OA-ADMIT-REPLAY-001",
+        "OA-APPROVAL-001",
+        "OA-CANCEL-001",
+        "OA-CLAIM-CAS-001",
+        "OA-CLAIMED-NO-BOUNDARY-001",
+        "OA-COMP-NOTSENT-001",
+        "OA-EXPIRY-001",
+        "OA-EXPIRY-002",
+        "OA-RESTORE-001",
+        "OA-VISIBILITY-001",
+        "RR-001",
+        "RR-002",
+        "RR-004",
+        "RR-005",
+        "RR-006",
+        "RR-007",
+        "TM-CURSOR-001",
+        "TM-GATE-002",
+        "TM-HOST-001",
+        "TM-HOST-002",
+        "TM-PROC-001",
+        "TM-PROC-002",
+        "TM-PROC-003",
+        "TM-RESTORE-001",
+        "TM-UID-001",
+        "TM-WASM-001",
+        "TM-WASM-002"
+      ]
+    },
+    "g1_closed_executable_ids": [
+      "AM-MIG-001",
+      "AM-MIG-002",
+      "AM-SEARCHPATH-001",
+      "ES-CANON-001",
+      "ES-VERSION-001"
+    ],
+    "intended_gates_are": "advisory routing only; the RP-05 closed executable set is the authoritative G1 vector set",
     "not_a_runner": true,
     "receipt_schema_ref": "docs/reviews/v29-g0-reference-freeze.md#5",
     "receipt_until_runner_exists": "verdict not_run; included IDs are not passes",
@@ -10,8 +78,9 @@
       "Parse manifest.json and the family files as JSON.",
       "Recompute SHA-256 of each files[].path and compare it with files[].sha256. Do not hash the manifest into itself.",
       "Recompute each vector_digest as SHA-256 of the domain v29.g0.vector.v1, a NUL byte, and canonical JSON of the vector object without vector_digest.",
-      "Require declared_ids to equal the IDs stored in the family files, minus only justified exclusions.",
-      "Refuse any result that sets executable to true, runner to a harness name, or harness_input.status to anything other than not_executable."
+      "Require declared_ids to equal the IDs stored in the family files, with no exclusions.",
+      "Require exactly AM-MIG-001, AM-MIG-002, AM-SEARCHPATH-001, ES-CANON-001, and ES-VERSION-001 to have executable:true and runner v29-g1-vector-runner-v1.",
+      "Refuse any pass claim for the other 43 entries and refuse any execution claim before RP-06 runner evidence exists."
     ]
   },
   "counts_by_prefix": {
@@ -96,12 +165,12 @@
     {
       "path": "docs/designs/v29-g0/vectors/README.md",
       "role": "readme",
-      "sha256": "b5742e1adce5c8e919d7980ce952cdbe3f34aeccd096333eb9af01f95ff5acdc"
+      "sha256": "60ffad6f5d07f788f4b483de91dc5a8288c142cbeb28771652e0e4409137d0cd"
     },
     {
       "path": "docs/designs/v29-g0/vectors/am.json",
       "role": "vectors",
-      "sha256": "00e053278a28bb6b7d2f397e09147326da1f26fa4e95556ce2932bc8e9f0436b",
+      "sha256": "7bbc5a938f5ddd4d09025a0180ecc6bc6f8ca98e3191444eb9d13a6f6c2da98c",
       "vector_ids": [
         "AM-CROSSLAYER-001",
         "AM-MIG-001",
@@ -114,7 +183,7 @@
     {
       "path": "docs/designs/v29-g0/vectors/es.json",
       "role": "vectors",
-      "sha256": "aa7b723558cbc27e5542d799211d04c8cf69be82972166d4770bfb48dcd66045",
+      "sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
       "vector_ids": [
         "ES-BOUNDARY-001",
         "ES-CANON-001",
@@ -165,7 +234,7 @@
     {
       "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json",
       "role": "schema",
-      "sha256": "8b3226ce6e1583bc41b8c5daa54da4f1292454bdebabc6ff4773227e600dec48"
+      "sha256": "df4018e4d6b2e19466167b84923295194b2c7b3327ebb9ff38adf8183210dded"
     },
     {
       "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-manifest-v1.schema.json",
@@ -195,20 +264,6 @@
   "gaps": [
     {
       "affects": [
-        "ES-CANON-001"
-      ],
-      "id": "NO-GOLDEN-BYTES",
-      "summary": "ES-CANON-001 requires stable canonical bytes, digest, key order, and string escaping. Neither the seam contract nor this corpus pins concrete request or response fixtures."
-    },
-    {
-      "affects": [
-        "AM-SEARCHPATH-001"
-      ],
-      "id": "SEARCH-PATH-LITERAL-UNPINNED",
-      "summary": "AM-SEARCHPATH-001 requires a fixed SECURITY DEFINER search_path and rejects caller injection. The authority contract does not pin the search_path string. This corpus does not copy one from the SQL reference artifacts."
-    },
-    {
-      "affects": [
         "RR-001",
         "RR-002",
         "OA-RESTORE-001",
@@ -219,10 +274,14 @@
     },
     {
       "affects": [
-        "*"
+        "AM-MIG-001",
+        "AM-MIG-002",
+        "AM-SEARCHPATH-001",
+        "ES-CANON-001",
+        "ES-VERSION-001"
       ],
-      "id": "NO-V29-RUNNER",
-      "summary": "All 48 declared IDs are contract candidates. None is executable. A future gate must not report them as pass until a runner exists and fixtures are frozen."
+      "id": "G1-RUNNER-SCOPE-LIMITED",
+      "summary": "The runner identity v29-g1-vector-runner-v1 is authorized only for AM-MIG-001, AM-MIG-002, AM-SEARCHPATH-001, ES-CANON-001, and ES-VERSION-001. The other 43 declared IDs remain executable:false and vector_result:not_run; this scope statement is not evidence that any vector has executed or passed."
     }
   ],
   "inconsistencies": [
@@ -332,7 +391,7 @@
         "G1"
       ],
       "kind": "authority",
-      "vector_digest": "100b46e6ee66bb45d6dfb8ee669a41d8307bff5d15ab3ec75cef75951b35dd10",
+      "vector_digest": "fcc0468830a7f105adc80e12851dc4cb03bcb123c4fc681391cb71b664b0348a",
       "vector_id": "AM-MIG-001"
     },
     {
@@ -342,7 +401,7 @@
         "G1"
       ],
       "kind": "authority",
-      "vector_digest": "dddb3aa6508369fd05dd37ad3e2a5527792813d36a4b136ff0c3eca98ebc883d",
+      "vector_digest": "f52b7d77506370e2b082fb198e990baccf9c26fd66a12d51d9ce39b2e6c55ee5",
       "vector_id": "AM-MIG-002"
     },
     {
@@ -363,7 +422,7 @@
         "G1"
       ],
       "kind": "authority",
-      "vector_digest": "87b8d2d06b63c8e5efea0bb22bd684b2a3a9311179cd160ff01756619865d0d9",
+      "vector_digest": "14ed9b7c86a2e01814f35eb945d44062918c8ec5fd00459a5faaf5c8391334e9",
       "vector_id": "AM-SEARCHPATH-001"
     },
     {
@@ -395,7 +454,7 @@
         "G3"
       ],
       "kind": "golden",
-      "vector_digest": "7a8ccb63467ce4de63317035a584fc4b6da8447460c3d130f74e927d64cd17e2",
+      "vector_digest": "74bee0ac3c751ff63c68cc8214ada395ae181599982d2d1e99c27d79538f3589",
       "vector_id": "ES-CANON-001"
     },
     {
@@ -501,7 +560,7 @@
         "G3"
       ],
       "kind": "negative",
-      "vector_digest": "a858508a868c87884233c56dd2f70e677c421b48d0dce368a797ea8661b60ff4",
+      "vector_digest": "a0983c29b1b4de5bb2e17678aa14bbfd167700534b7214e75d381605a2e75fe2",
       "vector_id": "ES-VERSION-001"
     },
     {

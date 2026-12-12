@@ -80,7 +80,7 @@
           "docs/designs/v29-multilang-cordis-agent-2026-12-09.md#5.2"
         ]
       },
-      "executable": false,
+      "executable": true,
       "expected": {
         "assertions": [
           "Canonical request bytes are stable across repeated encodings of the same value.",
@@ -106,23 +106,153 @@
         "G3"
       ],
       "harness_input": {
-        "bytes_pinned": false,
-        "runner": null,
-        "status": "not_executable"
+        "bytes_pinned": true,
+        "golden": {
+          "fixture_request": {
+            "expected_version": 0,
+            "method": "get",
+            "obligation_id": "00000000-0000-4000-8000-000000000001",
+            "payload": {
+              "alpha": "A\"\\\né",
+              "nested": {
+                "a": 1,
+                "b": 2
+              },
+              "safe_integer": 9007199254740991,
+              "zeta": "last",
+              "é": "unicode-key"
+            },
+            "request_key": "rp05-canon-0001",
+            "v": 1
+          },
+          "fixture_response": {
+            "disposition": "committed",
+            "error": null,
+            "obligation": {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "state": "evidence_ready",
+              "version": 2
+            },
+            "ok": true,
+            "receipt": {
+              "checksum": "sha256:0123456789abcdef",
+              "sequence": 1,
+              "text": "ok\"\\\u001fé"
+            },
+            "v": 1
+          },
+          "negative_inputs": [
+            {
+              "input_hex": "7b2261223a312c2261223a327d",
+              "name": "duplicate_keys",
+              "required_result": "reject duplicate object keys"
+            },
+            {
+              "input_hex": "7b2261223a312e357d",
+              "name": "float",
+              "required_result": "reject floating-point numbers"
+            },
+            {
+              "input_hex": "7b2261223a3165307d",
+              "name": "exponent",
+              "required_result": "reject exponent numbers"
+            },
+            {
+              "input_hex": "7b2261223a225c7544383030227d",
+              "name": "lone_surrogate",
+              "required_result": "reject lone surrogate escapes"
+            },
+            {
+              "input_hex": "7b2261223a393030373139393235343734303939327d",
+              "name": "unsafe_integer",
+              "required_result": "reject integers outside the safe-integer range"
+            },
+            {
+              "input_hex": "7b2262223a312c2261223a327d",
+              "name": "key_order",
+              "required_result": "reject object bytes whose keys are not in canonical UTF-8 byte order"
+            },
+            {
+              "input_hex": "7b2261223a225c2f227d",
+              "name": "escaping",
+              "required_result": "reject forbidden string escape forms"
+            },
+            {
+              "input_hex": "7b2265787065637465645f76657273696f6e223a302c226d6574686f64223a22676574222c226f626c69676174696f6e5f6964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303031222c227061796c6f6164223a7b22616c706861223a22415c225c5c5c7530303061c3a9222c226e6573746564223a7b2261223a312c2262223a327d2c22736166655f696e7465676572223a393030373139393235343734303939312c227a657461223a226c617374222c22c3a9223a22756e69636f64652d6b6579227d2c22726571756573745f6b6579223a22727030352d63616e6f6e2d30303031222c2276223a317d0a",
+              "name": "terminal_lf_appended",
+              "required_result": "reject or digest-mismatch golden request bytes with an appended terminal LF"
+            }
+          ],
+          "provenance": {
+            "authority": "frozen_contract_independent_derivation",
+            "derivation": "Encode the embedded structured fixture values directly under the frozen rules: UTF-8; object keys ordered by UTF-8 byte strings; compact comma/colon separators; safe integers only; strings escape only quote, reverse solidus, and U+0000 through U+001F as lowercase \\u00xx; non-control Unicode scalar values are emitted as UTF-8; no terminal LF is appended.",
+            "independent_recompute": "Parse fixture_request or fixture_response as data, apply the derivation rules without using runner/test/production output, serialize to bytes, hex-encode, and compare with request_hex or response_hex; SHA-256 the exact bytes and compare with the recorded digest.",
+            "not_derived_from": [
+              "runner_output",
+              "test_output",
+              "production_encoder_output"
+            ],
+            "owner_review_status": "candidate_pending_final_owner_signoff",
+            "source_documents": [
+              {
+                "path": "docs/designs/v29-exec-seam-v1.md",
+                "role": "closed seam envelope shape and reference to canonical JSON rules",
+                "sections": [
+                  "2"
+                ]
+              },
+              {
+                "path": "docs/designs/v29-multilang-cordis-agent-2026-12-09.md",
+                "role": "normative canonical JSON byte rules",
+                "sections": [
+                  "5.2"
+                ]
+              }
+            ]
+          },
+          "request_hex": "7b2265787065637465645f76657273696f6e223a302c226d6574686f64223a22676574222c226f626c69676174696f6e5f6964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303031222c227061796c6f6164223a7b22616c706861223a22415c225c5c5c7530303061c3a9222c226e6573746564223a7b2261223a312c2262223a327d2c22736166655f696e7465676572223a393030373139393235343734303939312c227a657461223a226c617374222c22c3a9223a22756e69636f64652d6b6579227d2c22726571756573745f6b6579223a22727030352d63616e6f6e2d30303031222c2276223a317d",
+          "request_sha256": "75a4888c7a86e9389785998cb7f07f0ca783479891de32cecf35d2d1ea0002cb",
+          "response_hex": "7b22646973706f736974696f6e223a22636f6d6d6974746564222c226572726f72223a6e756c6c2c226f626c69676174696f6e223a7b226964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303031222c227374617465223a2265766964656e63655f7265616479222c2276657273696f6e223a327d2c226f6b223a747275652c2272656365697074223a7b22636865636b73756d223a227368613235363a30313233343536373839616263646566222c2273657175656e6365223a312c2274657874223a226f6b5c225c5c5c7530303166c3a9227d2c2276223a317d",
+          "response_sha256": "f272640a1147e3e9d492f5cc47d83ea54d849f9934912670336f90b45b3fdb67",
+          "terminal_lf": false
+        },
+        "operation_binding": {
+          "binding_id": "es-canon-001-canonical-json-golden-v1",
+          "cases": [
+            "byte_stability",
+            "digest_stability_and_sensitivity",
+            "utf8_key_order",
+            "single_string_escape_form",
+            "negative_literal_matrix",
+            "safe_integer_only",
+            "exact_golden_bytes"
+          ],
+          "operation": "canonicalize_request_response_twice_and_compare_golden",
+          "required_invariants": [
+            "production_canonical_json_path",
+            "independent_golden_bytes",
+            "no_terminal_lf",
+            "runner_output_not_authority"
+          ],
+          "runner_identity": "v29-g1-vector-runner-v1"
+        },
+        "runner": "v29-g1-vector-runner-v1",
+        "status": "executable"
       },
       "kind": "golden",
       "notes": [
-        "No concrete request or response byte fixture is pinned in the seam contract. harness_input.bytes_pinned stays false.",
-        "Canonical JSON rules are the seam §2 rules, which point at main-design §5.2. This corpus does not invent sample bytes."
+        "Concrete candidate request and response byte fixtures are pinned in harness_input.golden with independent frozen-contract provenance. They are not execution evidence and are not derived from runner output.",
+        "Canonical JSON rules are the seam §2 rules, which point at main-design §5.2. The pinned bytes have no terminal LF.",
+        "RP-05 authorizes this row for future execution by v29-g1-vector-runner-v1; this amendment is not execution evidence, and vector_result remains not_run until RP-06 evidence exists."
       ],
       "preconditions": [],
       "related_vector_ids": [
         "ES-VERSION-001"
       ],
-      "runner": null,
+      "runner": "v29-g1-vector-runner-v1",
       "scenario": "Encode a v1 seam request and response with the closed canonical JSON rules and repeat the encoding.",
       "title": "canonical request and response bytes stay stable",
-      "vector_digest": "7a8ccb63467ce4de63317035a584fc4b6da8447460c3d130f74e927d64cd17e2",
+      "vector_digest": "74bee0ac3c751ff63c68cc8214ada395ae181599982d2d1e99c27d79538f3589",
       "vector_id": "ES-CANON-001"
     },
     {
@@ -651,7 +781,7 @@
         "path": "docs/designs/v29-exec-seam-v1.md",
         "upstream_refs": []
       },
-      "executable": false,
+      "executable": true,
       "expected": {
         "assertions": [
           "An unknown field, v other than 1, or an unknown method returns error.code invalid_args and fails closed.",
@@ -680,22 +810,43 @@
       ],
       "harness_input": {
         "bytes_pinned": false,
-        "runner": null,
-        "status": "not_executable"
+        "operation_binding": {
+          "binding_id": "es-version-001-closed-envelope-negative-matrix-v1",
+          "cases": [
+            "unknown_field",
+            "missing_method",
+            "unknown_method",
+            "v_other_than_1",
+            "unknown_higher_version",
+            "seam_core_digest_or_schema_mismatch",
+            "compatibility_version_bump"
+          ],
+          "operation": "feed_production_envelope_parser_closed_matrix",
+          "required_invariants": [
+            "exact_fail_closed_error_behavior",
+            "invalid_args_where_contract_names_it",
+            "no_best_effort_accept",
+            "no_unknown_method_execution"
+          ],
+          "runner_identity": "v29-g1-vector-runner-v1"
+        },
+        "runner": "v29-g1-vector-runner-v1",
+        "status": "executable"
       },
       "kind": "negative",
       "notes": [
-        "Section 2 names invalid_args for unknown field, v!=1, and unknown method, and does not name a disposition. Digest mismatch is fail-closed without a named code. expected.error_code and expected.disposition stay null so one branch does not speak for the others."
+        "Section 2 names invalid_args for unknown field, v!=1, and unknown method, and does not name a disposition. Digest mismatch is fail-closed without a named code. expected.error_code and expected.disposition stay null so one branch does not speak for the others.",
+        "RP-05 authorizes this row for future execution by v29-g1-vector-runner-v1; this amendment is not execution evidence, and vector_result remains not_run until RP-06 evidence exists."
       ],
       "preconditions": [],
       "related_vector_ids": [
         "AM-MIG-001",
         "ES-CANON-001"
       ],
-      "runner": null,
+      "runner": "v29-g1-vector-runner-v1",
       "scenario": "Submit an unknown method, an unknown field, or a version the v1 triple does not accept.",
       "title": "unknown method field or version fails closed",
-      "vector_digest": "a858508a868c87884233c56dd2f70e677c421b48d0dce368a797ea8661b60ff4",
+      "vector_digest": "a0983c29b1b4de5bb2e17678aa14bbfd167700534b7214e75d381605a2e75fe2",
       "vector_id": "ES-VERSION-001"
     }
   ]

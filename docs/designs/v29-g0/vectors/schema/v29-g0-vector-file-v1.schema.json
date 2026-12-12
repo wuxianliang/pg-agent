@@ -2,6 +2,121 @@
   "$defs": {
     "vector": {
       "additionalProperties": false,
+      "allOf": [
+        {
+          "else": {
+            "properties": {
+              "executable": {
+                "const": false
+              },
+              "harness_input": {
+                "properties": {
+                  "bytes_pinned": {
+                    "const": false
+                  },
+                  "runner": {
+                    "type": "null"
+                  },
+                  "status": {
+                    "const": "not_executable"
+                  }
+                }
+              },
+              "runner": {
+                "type": "null"
+              }
+            }
+          },
+          "if": {
+            "properties": {
+              "vector_id": {
+                "enum": [
+                  "AM-MIG-001",
+                  "AM-MIG-002",
+                  "AM-SEARCHPATH-001",
+                  "ES-CANON-001",
+                  "ES-VERSION-001"
+                ]
+              }
+            },
+            "required": [
+              "vector_id"
+            ]
+          },
+          "then": {
+            "properties": {
+              "executable": {
+                "const": true
+              },
+              "harness_input": {
+                "properties": {
+                  "runner": {
+                    "const": "v29-g1-vector-runner-v1"
+                  },
+                  "status": {
+                    "const": "executable"
+                  }
+                }
+              },
+              "runner": {
+                "const": "v29-g1-vector-runner-v1"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "vector_id": {
+                "const": "ES-CANON-001"
+              }
+            },
+            "required": [
+              "vector_id"
+            ]
+          },
+          "then": {
+            "properties": {
+              "harness_input": {
+                "properties": {
+                  "bytes_pinned": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "golden"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "vector_id": {
+                "const": "AM-SEARCHPATH-001"
+              }
+            },
+            "required": [
+              "vector_id"
+            ]
+          },
+          "then": {
+            "properties": {
+              "harness_input": {
+                "properties": {
+                  "bytes_pinned": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "search_path_pin"
+                ]
+              }
+            }
+          }
+        }
+      ],
       "properties": {
         "artifact_class": {
           "const": "contract_candidate"
@@ -47,7 +162,7 @@
           "type": "object"
         },
         "executable": {
-          "const": false
+          "type": "boolean"
         },
         "expected": {
           "additionalProperties": false,
@@ -173,22 +288,336 @@
           "uniqueItems": true
         },
         "harness_input": {
-          "additionalProperties": false,
-          "properties": {
-            "bytes_pinned": {
-              "const": false
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bytes_pinned": {
+                  "const": false
+                },
+                "runner": {
+                  "type": "null"
+                },
+                "status": {
+                  "const": "not_executable"
+                }
+              },
+              "required": [
+                "bytes_pinned",
+                "runner",
+                "status"
+              ],
+              "type": "object"
             },
-            "runner": {
-              "type": "null"
-            },
-            "status": {
-              "const": "not_executable"
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bytes_pinned": {
+                  "type": "boolean"
+                },
+                "golden": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "fixture_request": {
+                      "type": "object"
+                    },
+                    "fixture_response": {
+                      "type": "object"
+                    },
+                    "negative_inputs": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "input_hex": {
+                            "pattern": "^([0-9a-f]{2})+$",
+                            "type": "string"
+                          },
+                          "name": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "required_result": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "input_hex",
+                          "required_result"
+                        ],
+                        "type": "object"
+                      },
+                      "minItems": 7,
+                      "type": "array"
+                    },
+                    "provenance": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "authority": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "derivation": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "independent_recompute": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "not_derived_from": {
+                          "items": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        "owner_review_status": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "source_documents": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "path": {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "role": {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "sections": {
+                                "items": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "minItems": 1,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "sections",
+                              "role"
+                            ],
+                            "type": "object"
+                          },
+                          "minItems": 1,
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "authority",
+                        "source_documents",
+                        "derivation",
+                        "independent_recompute",
+                        "not_derived_from",
+                        "owner_review_status"
+                      ],
+                      "type": "object"
+                    },
+                    "request_hex": {
+                      "pattern": "^([0-9a-f]{2})+$",
+                      "type": "string"
+                    },
+                    "request_sha256": {
+                      "pattern": "^[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "response_hex": {
+                      "pattern": "^([0-9a-f]{2})+$",
+                      "type": "string"
+                    },
+                    "response_sha256": {
+                      "pattern": "^[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "terminal_lf": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "fixture_request",
+                    "fixture_response",
+                    "request_hex",
+                    "request_sha256",
+                    "response_hex",
+                    "response_sha256",
+                    "terminal_lf",
+                    "negative_inputs",
+                    "provenance"
+                  ],
+                  "type": "object"
+                },
+                "operation_binding": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "binding_id": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "cases": {
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "operation": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "required_invariants": {
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "runner_identity": {
+                      "const": "v29-g1-vector-runner-v1"
+                    }
+                  },
+                  "required": [
+                    "binding_id",
+                    "runner_identity",
+                    "operation",
+                    "cases",
+                    "required_invariants"
+                  ],
+                  "type": "object"
+                },
+                "runner": {
+                  "const": "v29-g1-vector-runner-v1"
+                },
+                "search_path_pin": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "literals": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "functions": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "name": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "source_line": {
+                                  "minimum": 1,
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "source_line"
+                              ],
+                              "type": "object"
+                            },
+                            "minItems": 1,
+                            "type": "array"
+                          },
+                          "literal": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "proconfig": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "literal",
+                          "proconfig",
+                          "functions"
+                        ],
+                        "type": "object"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "normal_form": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "provenance": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "authority": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "not_derived_from": {
+                          "items": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        "owner_review_status": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "authority",
+                        "not_derived_from",
+                        "owner_review_status"
+                      ],
+                      "type": "object"
+                    },
+                    "source": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "extraction_rule": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "path": {
+                          "const": "docs/designs/v29-g0/sql/security_definer_api.sql"
+                        },
+                        "sha256": {
+                          "pattern": "^[0-9a-f]{64}$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "sha256",
+                        "extraction_rule"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "normal_form",
+                    "source",
+                    "literals",
+                    "provenance"
+                  ],
+                  "type": "object"
+                },
+                "status": {
+                  "const": "executable"
+                }
+              },
+              "required": [
+                "bytes_pinned",
+                "operation_binding",
+                "runner",
+                "status"
+              ],
+              "type": "object"
             }
-          },
-          "required": [
-            "bytes_pinned",
-            "runner",
-            "status"
           ],
           "type": "object"
         },
@@ -224,7 +653,14 @@
           "type": "array"
         },
         "runner": {
-          "type": "null"
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "const": "v29-g1-vector-runner-v1"
+            }
+          ]
         },
         "scenario": {
           "minLength": 1,

@@ -1,8 +1,8 @@
 # V29 G0 contract-candidate vectors
 
-Status: **candidate, not owner-signed**. No v29 runner exists. Every entry has `executable: false`, `runner: null`, and `harness_input.status: not_executable`. `expected` is a contract outcome. It is not a measured harness result, a golden byte fixture, or an execution receipt.
+Status: **candidate, not owner-signed**. No v29 vector runner has executed. Exactly five G1 closed entries — `AM-MIG-001`, `AM-MIG-002`, `AM-SEARCHPATH-001`, `ES-CANON-001`, and `ES-VERSION-001` — have `executable: true`, per-vector `runner: "v29-g1-vector-runner-v1"`, and `harness_input.status: "executable"`. The other 43 entries have `executable: false`, `runner: null`, and `harness_input.status: not_executable`. `expected` is a contract outcome. It is not a measured harness result or an execution receipt.
 
-Do not report a gate pass from this directory. Until a runner exists, a G0–G8 receipt in `docs/reviews/v29-g0-reference-freeze.md` §5 stays `verdict: not_run`. An ID listed in `manifest.json` is included. It has not passed.
+Do not report a gate pass from this directory. Until RP-06 runner execution evidence exists, a G0–G8 receipt in `docs/reviews/v29-g0-reference-freeze.md` §5 stays `verdict: not_run`. An ID listed in `manifest.json` is included. It has not passed.
 
 ## Closed set
 
@@ -28,8 +28,8 @@ Only the ES table declares `golden` or `negative`. The other `kind` values (`cra
 2. Recompute SHA-256 over the raw bytes of every `files[].path` and compare it with `files[].sha256`. The manifest does not hash itself. A later freeze index can pin this file.
 3. For each vector object, remove `vector_digest`, encode the rest as canonical JSON, and check `SHA-256("v29.g0.vector.v1" || NUL || canonical_bytes)`.
 4. Check set equality between `declared_ids` and the IDs in the family files. Accept an absence only when `exclusions[]` carries a justification. There are none today.
-5. Do not attach executable fixtures without a freeze change. `harness_input.bytes_pinned` is false, and these digests do not cover fixture bytes.
-6. Only after a real runner exists may a receipt count an ID as pass, fail, or not_applicable. A missing fixture is `not_run`, not pass, and not not_applicable.
+5. Attach executable fixtures only through a freeze change. In this amended candidate, exactly the five closed entries named above are executable. Among them, only `ES-CANON-001` has `harness_input.bytes_pinned: true`; its embedded golden fixture bytes are covered by the amended vector and file digests. `AM-MIG-001`, `AM-MIG-002`, `AM-SEARCHPATH-001`, and `ES-VERSION-001` keep `bytes_pinned: false` because their operation bindings do not pin golden byte fixtures. The 43 non-executable entries also have `bytes_pinned: false`.
+6. Only after real RP-06 runner execution evidence exists may a receipt count an ID as pass, fail, or not_applicable. A missing required fixture is `not_run`, not pass, and not not_applicable.
 
 Canonical JSON is the v25 compact encoding, not the pretty file bytes: UTF-8; object keys sorted by Unicode code point; separators `,` and `:` with no insignificant whitespace; safe integers only; string escapes `\"`, `\\`, `\b`, `\t`, `\n`, `\f`, `\r`, and `\u00xx` for other controls below U+0020; lone surrogates rejected. The domain is `v29.g0.vector.v1` plus NUL. It is not `v25.vector.v1`. A v25 harness must not load these files as E1 vectors.
 
@@ -39,10 +39,10 @@ JSON Schema for the family files and the manifest is under `schema/`. A schema c
 
 ## What is intentionally absent
 
-- No concrete canonical request or response bytes for `ES-CANON-001`.
-- No exact `search_path` literal for `AM-SEARCHPATH-001`. The authority contract requires a fixed path and rejects caller injection. Exact SQL belongs to the SQL reference artifacts and is outside this digest.
+- No execution result for `ES-CANON-001`. Canonical request/response bytes are pinned as independently derived golden fixtures, not measured runner output.
+- No execution result for `AM-SEARCHPATH-001`. Its exact per-function `search_path` literals and reconstruction provenance are pinned from the frozen SQL reference artifact, not from an installed database or runner output.
 - No W9 COMMIT-in-flight theorem. Retention §3 leaves that case as an evidence item, so it is not an excluded vector ID.
-- No v29 runner, no runtime code, and no owner signature.
+- No v29 runner implementation or execution evidence, no runtime result, and no owner signature.
 
 ## Contract notes a later editor should see
 
