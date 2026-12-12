@@ -19,11 +19,49 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Iterable, Mapping
+from typing import Any, Callable, Iterable, Mapping, NamedTuple
 
 import psycopg2
 
 from v29.contracts.envelope import canonical_json_bytes
+
+
+class DefaultAclRevoke(NamedTuple):
+    role: str
+    schema: str | None
+    object_type: str
+
+    @property
+    def scope(self) -> str:
+        return "global" if self.schema is None else "schema"
+
+
+class DefaultAclProbeBinding(NamedTuple):
+    role: str
+    schema: str
+    provenance: str
+
+
+class DefaultAclGlobalConfigurationCheck(NamedTuple):
+    role: str
+    object_type: str
+    expected_defaclnamespace: int
+    expected_defaclobjtype: str
+
+
+class DefaultAclCreationProbe(NamedTuple):
+    role: str
+    object_type: str
+    declaration_schema: str | None
+    probe_schema: str
+    probe_schema_source: str
+    probe_schema_provenance: str | None
+
+
+class DefaultAclValidationPlan(NamedTuple):
+    global_configuration_checks: tuple[DefaultAclGlobalConfigurationCheck, ...]
+    creation_probes: tuple[DefaultAclCreationProbe, ...]
+
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 ROOT = PACKAGE_ROOT.parent
@@ -120,6 +158,29 @@ INTERNAL_HELPERS = frozenset({
     "v29_exec.restore_epoch_record_check",
 })
 ALL_FUNCTION_NAMES = tuple(name for names in FUNCTION_STEP_BINDINGS.values() for name in names)
+
+DEFAULT_ACL_PROBE_BINDINGS = (
+    DefaultAclProbeBinding(
+        "v29_cordis_executor",
+        "v29_cordis",
+        "docs/designs/v29-g0/sql/0001_cordis_base.sql: CREATE SCHEMA v29_cordis AUTHORIZATION v29_cordis_executor",
+    ),
+    DefaultAclProbeBinding(
+        "v29_migration_admin",
+        "v29_migrations",
+        "docs/designs/v29-g0/sql/0001_cordis_base.sql: CREATE SCHEMA v29_migrations AUTHORIZATION v29_migration_admin",
+    ),
+    DefaultAclProbeBinding(
+        "v29_exec_owner",
+        "v29_exec",
+        "docs/designs/v29-g0/sql/0003_exec_base.sql: CREATE SCHEMA v29_exec AUTHORIZATION v29_exec_owner",
+    ),
+    DefaultAclProbeBinding(
+        "v29_runtime",
+        "v29_obs",
+        "docs/designs/v29-g0/sql/0005_runtime_projection.sql: CREATE SCHEMA v29_obs AUTHORIZATION v29_runtime",
+    ),
+)
 
 STEP5_SQL = """-- v29-migration-step: 0005_runtime_projection
 CREATE SCHEMA v29_obs AUTHORIZATION v29_runtime;
@@ -1662,6 +1723,103 @@ def _inventory_fail(detail: str) -> None:
     raise MigrationConfigurationError("live inventory derivation failed: " + detail)
 
 
+def _default_acl_probe_binding_map() -> dict[str, DefaultAclProbeBinding]:
+    bindings: dict[str, DefaultAclProbeBinding] = {}
+    schemas: set[str] = set()
+    for binding in DEFAULT_ACL_PROBE_BINDINGS:
+        if binding.role in bindings or binding.schema in schemas:
+            _inventory_fail("duplicate default ACL probe binding")
+        if re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", binding.role) is None:
+            _inventory_fail("default ACL probe binding role is not a strict identifier")
+        if re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", binding.schema) is None:
+            _inventory_fail("default ACL probe binding schema is not a strict identifier")
+        if not binding.provenance.startswith("docs/designs/v29-g0/sql/"):
+            _inventory_fail("default ACL probe binding provenance is outside frozen reference SQL")
+        bindings[binding.role] = binding
+        schemas.add(binding.schema)
+    if len(bindings) != 4:
+        _inventory_fail("default ACL probe bindings are not exactly four role/schema pairs")
+    return bindings
+
+
+def _parse_default_acl_revoke(statement: str) -> DefaultAclRevoke:
+    normalized = _normalize_sql(statement)
+    schema_match = re.match(
+        r"(?i)ALTER\s+DEFAULT\s+PRIVILEGES\s+FOR\s+ROLE\s+([A-Za-z_][A-Za-z_0-9]*)\s+IN\s+SCHEMA\s+([A-Za-z_][A-Za-z_0-9]*)\s+REVOKE\s+ALL\s+ON\s+(TABLES|FUNCTIONS)\s+FROM\s+PUBLIC$",
+        normalized,
+    )
+    if schema_match is not None:
+        object_type = "table" if schema_match.group(3).upper() == "TABLES" else "function"
+        return DefaultAclRevoke(schema_match.group(1), schema_match.group(2), object_type)
+    global_match = re.match(
+        r"(?i)ALTER\s+DEFAULT\s+PRIVILEGES\s+FOR\s+ROLE\s+([A-Za-z_][A-Za-z_0-9]*)\s+REVOKE\s+ALL\s+ON\s+(TABLES|FUNCTIONS)\s+FROM\s+PUBLIC$",
+        normalized,
+    )
+    if global_match is not None:
+        object_type = "table" if global_match.group(2).upper() == "TABLES" else "function"
+        return DefaultAclRevoke(global_match.group(1), None, object_type)
+    _inventory_fail("unsupported ALTER DEFAULT PRIVILEGES shape")
+    raise AssertionError("unreachable")
+
+
+def _default_acl_sort_key(entry: DefaultAclRevoke) -> tuple[str, str, str]:
+    return entry.role, entry.schema or "", entry.object_type
+
+
+def _expected_default_acl_inventory(function_scope: str) -> frozenset[DefaultAclRevoke]:
+    if function_scope not in {"schema", "global"}:
+        _inventory_fail("default ACL inventory generation outside schema/global")
+    entries: set[DefaultAclRevoke] = set()
+    for binding in _default_acl_probe_binding_map().values():
+        entries.add(DefaultAclRevoke(binding.role, binding.schema, "table"))
+        function_schema = binding.schema if function_scope == "schema" else None
+        entries.add(DefaultAclRevoke(binding.role, function_schema, "function"))
+    return frozenset(entries)
+
+
+def _coerce_default_acl_revoke(value: object) -> DefaultAclRevoke:
+    if isinstance(value, DefaultAclRevoke):
+        entry = value
+    else:
+        try:
+            role, schema, object_type = value
+        except (TypeError, ValueError) as exc:
+            raise MigrationConfigurationError("live inventory derivation failed: malformed default ACL inventory record") from exc
+        entry = DefaultAclRevoke(role, schema, object_type)
+    if type(entry.role) is not str or re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", entry.role) is None:
+        _inventory_fail("default ACL inventory role is not a strict identifier")
+    if entry.schema is not None and (type(entry.schema) is not str or re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", entry.schema) is None):
+        _inventory_fail("default ACL inventory schema scope is neither a strict identifier nor global")
+    if type(entry.object_type) is not str or entry.object_type not in {"table", "function"}:
+        _inventory_fail("default ACL inventory object type outside table/function")
+    return entry
+
+
+def _validated_default_acl_inventory(entries: Iterable[object]) -> frozenset[DefaultAclRevoke]:
+    rows: list[DefaultAclRevoke] = []
+    for value in entries:
+        row = _coerce_default_acl_revoke(value)
+        if row in rows:
+            _inventory_fail("duplicate default ACL declaration")
+        rows.append(row)
+    bindings = _default_acl_probe_binding_map()
+    for row in rows:
+        binding = bindings.get(row.role)
+        if binding is None:
+            _inventory_fail(f"default ACL declaration role {row.role} is not a contracted probe role")
+        if row.schema is None:
+            if row.object_type != "function":
+                _inventory_fail("global default ACL declaration object type is not function")
+        elif row.schema != binding.schema:
+            _inventory_fail(f"default ACL declaration scope {row.schema} does not match the contracted probe schema for {row.role}")
+    actual = frozenset(rows)
+    legacy = _expected_default_acl_inventory("schema")
+    future = _expected_default_acl_inventory("global")
+    if actual != legacy and actual != future:
+        _inventory_fail("default ACL inventory is neither the complete legacy schema-scoped set nor the complete future global-function set")
+    return actual
+
+
 def _split_top_level_commas(text: str) -> list[str]:
     result: list[str] = []
     buffer: list[str] = []
@@ -1938,8 +2096,8 @@ def _expected_live_inventory(registry: StepRegistry) -> dict[str, Any]:
         "grants": set(),
         "role_grants": set(),
         "object_revokes": set(),
-        "default_acl_revokes": set(),
     }
+    default_acl_revokes: list[DefaultAclRevoke] = []
     tables_seen: dict[str, None] = {}
     for version in range(1, 6):
         for statement in _split_sql_statements(registry.steps[version].buffer):
@@ -2035,14 +2193,7 @@ def _expected_live_inventory(registry: StepRegistry) -> dict[str, Any]:
                 else:
                     _inventory_fail("unsupported object REVOKE shape")
             elif upper.startswith("ALTER DEFAULT PRIVILEGES "):
-                match = re.match(
-                    r"(?i)ALTER\s+DEFAULT\s+PRIVILEGES\s+FOR\s+ROLE\s+([A-Za-z_][A-Za-z_0-9]*)\s+IN\s+SCHEMA\s+([A-Za-z_][A-Za-z_0-9]*)\s+REVOKE\s+ALL\s+ON\s+(TABLES|FUNCTIONS)\s+FROM\s+PUBLIC$",
-                    normalized,
-                )
-                if match is None:
-                    _inventory_fail("unsupported ALTER DEFAULT PRIVILEGES shape")
-                object_type = "table" if match.group(3).upper() == "TABLES" else "function"
-                inventory["default_acl_revokes"].add((match.group(1), match.group(2), object_type))
+                default_acl_revokes.append(_parse_default_acl_revoke(normalized))
     if tuple(sorted(inventory["functions"])) != tuple(sorted(ALL_FUNCTION_NAMES)):
         _inventory_fail("function inventory does not equal the static binding set")
     for schema, owner in inventory["schemas"].items():
@@ -2054,6 +2205,7 @@ def _expected_live_inventory(registry: StepRegistry) -> dict[str, Any]:
     for function, info in inventory["functions"].items():
         if not info["owner"]:
             _inventory_fail(f"function {function} lacks owner")
+    inventory["default_acl_revokes"] = _validated_default_acl_inventory(default_acl_revokes)
     return inventory
 
 
@@ -2615,6 +2767,51 @@ def _proof_identifier(value: str, label: str) -> str:
     return '"' + value + '"'
 
 
+def _default_acl_validation_plan(inventory: Mapping[str, Any]) -> DefaultAclValidationPlan:
+    entries = _validated_default_acl_inventory(inventory["default_acl_revokes"])
+    bindings = _default_acl_probe_binding_map()
+    object_type_codes = {"table": "r", "function": "f"}
+    configuration_checks: list[DefaultAclGlobalConfigurationCheck] = []
+    creation_probes: list[DefaultAclCreationProbe] = []
+    for entry in sorted(entries, key=_default_acl_sort_key):
+        if entry.schema is None:
+            binding = bindings.get(entry.role)
+            if binding is None:
+                _inventory_fail(f"default ACL global declaration role {entry.role} lacks a probe binding")
+            probe_schema = binding.schema
+            probe_schema_source = "default_acl_probe_binding"
+            probe_schema_provenance = binding.provenance
+            configuration_checks.append(DefaultAclGlobalConfigurationCheck(
+                entry.role,
+                entry.object_type,
+                0,
+                object_type_codes[entry.object_type],
+            ))
+        else:
+            probe_schema = entry.schema
+            probe_schema_source = "declaration_scope"
+            probe_schema_provenance = None
+        creation_probes.append(DefaultAclCreationProbe(
+            entry.role,
+            entry.object_type,
+            entry.schema,
+            probe_schema,
+            probe_schema_source,
+            probe_schema_provenance,
+        ))
+    return DefaultAclValidationPlan(tuple(configuration_checks), tuple(creation_probes))
+
+
+def _default_acl_live_probe_plan(inventory: Mapping[str, Any]) -> DefaultAclValidationPlan:
+    plan = _default_acl_validation_plan(inventory)
+    if plan.global_configuration_checks:
+        raise MigrationApplyError(
+            "catalog_validation_unsupported",
+            "global default ACL live validation requires strict catalog enforcement",
+        )
+    return plan
+
+
 def _default_acl_probe_sql(schema: str, object_type: str) -> tuple[str, str, str]:
     schema_sql = _proof_identifier(schema, "schema")
     if object_type == "table":
@@ -2671,12 +2868,13 @@ def _validate_default_acl_revokes(connection, inventory: Mapping[str, Any], resu
     accepted_deviations = 0
     details: list[str] = []
     accepted_details: list[str] = []
-    expected = sorted(inventory["default_acl_revokes"])
+    probe_plan = _default_acl_live_probe_plan(inventory)
+    expected = probe_plan.creation_probes
     deviation_accepted = _g1_default_acl_deviation_accepted()
     stats: dict[str, Any] = {
         "default_acl_probes_expected": len(expected),
-        "default_acl_table_probes_expected": sum(1 for _role, _schema, object_type in expected if object_type == "table"),
-        "default_acl_function_probes_expected": sum(1 for _role, _schema, object_type in expected if object_type == "function"),
+        "default_acl_table_probes_expected": sum(1 for probe in expected if probe.object_type == "table"),
+        "default_acl_function_probes_expected": sum(1 for probe in expected if probe.object_type == "function"),
         "default_acl_probes_without_public": 0,
         "default_acl_table_probes_without_public": 0,
         "default_acl_function_probes_without_public": 0,
@@ -2690,7 +2888,10 @@ def _validate_default_acl_revokes(connection, inventory: Mapping[str, Any], resu
     if not deviation_accepted:
         failures.append("G1-DEFAULT-ACL-001 deviation evidence missing, malformed, or not accepted")
     connection.rollback()
-    for role, schema, object_type in expected:
+    for probe in expected:
+        role = probe.role
+        schema = probe.probe_schema
+        object_type = probe.object_type
         probe_name, create_sql, acl_query = _default_acl_probe_sql(schema, object_type)
         role_sql = _proof_identifier(role, "role")
         rows: list[tuple[Any, ...]] = []
@@ -2773,7 +2974,7 @@ def _validate_default_acl_revokes(connection, inventory: Mapping[str, Any], resu
             details.append(label + "=non_public_anomaly")
             continue
         if public_privileges:
-            if object_type == "function" and deviation_accepted and public_privileges == ["EXECUTE"]:
+            if object_type == "function" and probe.declaration_schema is not None and deviation_accepted and public_privileges == ["EXECUTE"]:
                 accepted_deviations += 1
                 details.append(label + "=accepted_g1_deviation:public_present")
                 accepted_details.append(label + "=accepted_g1_deviation:public_present privileges=EXECUTE")

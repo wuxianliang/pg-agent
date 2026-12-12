@@ -774,6 +774,400 @@ def check_cross_rejections(receipt: dict[str, Any], coverage: dict[str, Any]) ->
     expect_rejection("receipt coverage count mismatch rejected", lambda: validate_receipt_coverage_consistency(wrong_counts, coverage))
 
 
+def check_default_acl_inventory_structure() -> None:
+    from dataclasses import replace
+
+    import v29.migrations as migrations  # noqa: E402
+    from v29.migrations import (  # noqa: E402
+        DEFAULT_ACL_PROBE_BINDINGS,
+        DefaultAclRevoke,
+        LiveValidationResult,
+        MigrationApplyError,
+        MigrationConfigurationError,
+        _default_acl_live_probe_plan,
+        _default_acl_validation_plan,
+        _expected_default_acl_inventory,
+        _expected_live_inventory,
+        _load_step_registry,
+        _parse_default_acl_revoke,
+        _validated_default_acl_inventory,
+    )
+
+    def expect_config_rejection(label: str, fn: Callable[[], object]) -> MigrationConfigurationError:
+        try:
+            fn()
+        except MigrationConfigurationError as exc:
+            check(True, label)
+            return exc
+        except Exception as exc:
+            raise AssertionError(label + " raised unexpected " + type(exc).__name__) from exc
+        raise AssertionError(label + " was not rejected")
+
+    def expect_apply_rejection(label: str, fn: Callable[[], object]) -> None:
+        try:
+            fn()
+        except MigrationApplyError as exc:
+            check(exc.reason == "catalog_validation_unsupported", label)
+            return
+        except Exception as exc:
+            raise AssertionError(label + " raised unexpected " + type(exc).__name__) from exc
+        raise AssertionError(label + " was not rejected")
+
+    class GuardConnection:
+        def cursor(self):
+            raise AssertionError("future global live validation used a database cursor")
+
+        def rollback(self):
+            raise AssertionError("future global live validation used database rollback")
+
+    class FakeAclCursor:
+        def __init__(self, connection):
+            self.connection = connection
+            self.one = None
+            self.many = []
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, _exc_type, _exc, _traceback):
+            return False
+
+        def execute(self, sql, params=None):
+            connection = self.connection
+            if sql.startswith("SELECT oid FROM pg_roles"):
+                if not isinstance(params, tuple) or len(params) != 1:
+                    raise AssertionError("role lookup parameters malformed")
+                role = params[0]
+                connection.current_role = role
+                self.one = (connection.role_oids[role],) if role in connection.role_oids else None
+                return
+            if sql.startswith("SET ROLE "):
+                if connection.current_role is None or sql != 'SET ROLE "' + connection.current_role + '"':
+                    raise AssertionError("SET ROLE does not match the probed role")
+                return
+            if sql.startswith("CREATE TABLE "):
+                connection.current_object_type = "table"
+                return
+            if sql.startswith("CREATE FUNCTION "):
+                connection.current_object_type = "function"
+                return
+            if "aclexplode" in sql:
+                if connection.current_role is None or connection.current_object_type is None:
+                    raise AssertionError("ACL query occurred before role and probe creation")
+                if not isinstance(params, tuple) or len(params) != 2:
+                    raise AssertionError("ACL query parameters malformed")
+                schema, probe_name = params
+                if schema != expected_pairs[connection.current_role]:
+                    raise AssertionError("ACL query schema does not use the contracted probe binding")
+                expected_probe_name = "v29_g1_acl_probe_table" if connection.current_object_type == "table" else "v29_g1_acl_probe_function"
+                if probe_name != expected_probe_name:
+                    raise AssertionError("ACL query probe name mismatch")
+                key = (connection.current_role, connection.current_object_type)
+                if key not in connection.rows_by_probe:
+                    raise AssertionError("no scripted ACL rows for probe")
+                self.many = list(connection.rows_by_probe[key])
+                return
+            if sql == "RESET ROLE":
+                if connection.current_role is None:
+                    raise AssertionError("RESET ROLE without SET ROLE")
+                connection.current_role = None
+                connection.current_object_type = None
+                return
+            raise AssertionError("unexpected SQL in fake ACL probe: " + sql.split(None, 1)[0])
+
+        def fetchone(self):
+            return self.one
+
+        def fetchall(self):
+            return list(self.many)
+
+    class FakeAclConnection:
+        def __init__(self, rows_by_probe):
+            self.rows_by_probe = rows_by_probe
+            self.role_oids = {role: 17001 + index for index, role in enumerate(sorted(expected_pairs))}
+            self.current_role = None
+            self.current_object_type = None
+            self.cursor_calls = 0
+            self.rollback_calls = 0
+
+        def cursor(self):
+            self.cursor_calls += 1
+            return FakeAclCursor(self)
+
+        def rollback(self):
+            self.rollback_calls += 1
+
+    def owner_acl_rows(role: str, object_type: str, public_privileges=()):
+        owner_oid = 17001 + sorted(expected_pairs).index(role)
+        owner_privileges = (
+            ["EXECUTE"]
+            if object_type == "function"
+            else ["SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER", "MAINTAIN"]
+        )
+        rows = [(role, owner_oid, privilege) for privilege in owner_privileges]
+        rows.extend((role, 0, privilege) for privilege in public_privileges)
+        return rows
+
+    def legacy_acl_rows(function_public: bool = False, table_public_role: str | None = None):
+        rows = {}
+        for role in expected_pairs:
+            rows[(role, "function")] = owner_acl_rows(role, "function", ("EXECUTE",) if function_public else ())
+            rows[(role, "table")] = owner_acl_rows(role, "table", ("SELECT",) if role == table_public_role else ())
+        return rows
+
+    def with_deviation_lookup(value: bool, fn: Callable[[], object]) -> object:
+        original = migrations._g1_default_acl_deviation_accepted
+        migrations._g1_default_acl_deviation_accepted = lambda: value
+        try:
+            return fn()
+        finally:
+            migrations._g1_default_acl_deviation_accepted = original
+
+    expected_pairs = {
+        "v29_cordis_executor": "v29_cordis",
+        "v29_migration_admin": "v29_migrations",
+        "v29_exec_owner": "v29_exec",
+        "v29_runtime": "v29_obs",
+    }
+    expected_provenance = {
+        "v29_cordis_executor": "docs/designs/v29-g0/sql/0001_cordis_base.sql: CREATE SCHEMA v29_cordis AUTHORIZATION v29_cordis_executor",
+        "v29_migration_admin": "docs/designs/v29-g0/sql/0001_cordis_base.sql: CREATE SCHEMA v29_migrations AUTHORIZATION v29_migration_admin",
+        "v29_exec_owner": "docs/designs/v29-g0/sql/0003_exec_base.sql: CREATE SCHEMA v29_exec AUTHORIZATION v29_exec_owner",
+        "v29_runtime": "docs/designs/v29-g0/sql/0005_runtime_projection.sql: CREATE SCHEMA v29_obs AUTHORIZATION v29_runtime",
+    }
+    check(len(DEFAULT_ACL_PROBE_BINDINGS) == 4, "default ACL probe binding count exact")
+    check({binding.role: binding.schema for binding in DEFAULT_ACL_PROBE_BINDINGS} == expected_pairs, "default ACL probe binding pairs exact")
+    check({binding.role: binding.provenance for binding in DEFAULT_ACL_PROBE_BINDINGS} == expected_provenance, "default ACL probe binding provenance exact")
+
+    schema_entry = _parse_default_acl_revoke(
+        "ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime IN SCHEMA v29_obs "
+        "REVOKE ALL ON FUNCTIONS FROM PUBLIC"
+    )
+    check(schema_entry == DefaultAclRevoke("v29_runtime", "v29_obs", "function"), "schema-scoped default ACL parse exact")
+    check(schema_entry.schema == "v29_obs" and schema_entry.scope == "schema", "schema-scoped inventory record keeps schema string")
+    global_entry = _parse_default_acl_revoke(
+        "ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime "
+        "REVOKE ALL ON FUNCTIONS FROM PUBLIC"
+    )
+    check(global_entry == DefaultAclRevoke("v29_runtime", None, "function"), "global default ACL parse exact")
+    check(global_entry.schema is None and global_entry.scope == "global", "global inventory record uses None schema")
+
+    legacy = _expected_default_acl_inventory("schema")
+    future = _expected_default_acl_inventory("global")
+    registry = _load_step_registry()
+    live_inventory = _expected_live_inventory(registry)
+    check(live_inventory["default_acl_revokes"] == legacy, "current executable inventory remains complete legacy schema-scoped set")
+    check(len(legacy) == 8, "legacy default ACL inventory has eight declarations")
+    check(sum(1 for row in legacy if row.object_type == "table") == 4, "legacy inventory has four table declarations")
+    check(sum(1 for row in legacy if row.object_type == "function") == 4, "legacy inventory has four function declarations")
+    check(all(row.schema is not None for row in legacy), "legacy inventory has no global rows")
+    check(len(future) == 8, "future default ACL inventory has eight declarations")
+    check(sum(1 for row in future if row.schema is None and row.object_type == "function") == 4, "future inventory has four global function rows")
+    check(sum(1 for row in future if row.schema is not None and row.object_type == "table") == 4, "future inventory keeps four schema table rows")
+    check(_validated_default_acl_inventory(legacy) == legacy, "legacy inventory validation accepts old freeze shape")
+    check(_validated_default_acl_inventory(future) == future, "future inventory validation accepts global function shape")
+
+    def registry_with_step_buffer(version: int, buffer: str) -> object:
+        steps = dict(registry.steps)
+        steps[version] = replace(
+            steps[version],
+            buffer=buffer,
+            digest=hashlib.sha256(buffer.encode("utf-8")).hexdigest(),
+        )
+        return replace(registry, steps=steps)
+
+    def registry_with_replacement(version: int, old: str, new: str) -> object:
+        step = registry.steps[version]
+        check(step.buffer.count(old) == 1, "in-memory default ACL mutation anchor is unique")
+        return registry_with_step_buffer(version, step.buffer.replace(old, new, 1))
+
+    runtime_table_revoke = (
+        "ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime IN SCHEMA v29_obs\n"
+        "  REVOKE ALL ON TABLES FROM PUBLIC;"
+    )
+    duplicate_registry = registry_with_replacement(
+        5,
+        runtime_table_revoke,
+        runtime_table_revoke + "\n" + runtime_table_revoke,
+    )
+    duplicate_error = expect_config_rejection(
+        "duplicated declaration in executable buffer rejected during inventory derivation",
+        lambda: _expected_live_inventory(duplicate_registry),
+    )
+    check("duplicate default ACL declaration" in str(duplicate_error), "inventory derivation preserves duplicates for rejection")
+
+    global_table_revoke = (
+        "ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime\n"
+        "  REVOKE ALL ON TABLES FROM PUBLIC;"
+    )
+    missing_schema_registry = registry_with_replacement(5, runtime_table_revoke, global_table_revoke)
+    missing_schema_error = expect_config_rejection(
+        "missing IN SCHEMA in executable buffer rejected during inventory derivation",
+        lambda: _expected_live_inventory(missing_schema_registry),
+    )
+    check("object type is not function" in str(missing_schema_error), "global table cannot substitute for the required schema table row")
+
+    cordis_table = DefaultAclRevoke("v29_cordis_executor", "v29_cordis", "table")
+    cordis_schema_function = DefaultAclRevoke("v29_cordis_executor", "v29_cordis", "function")
+    cordis_global_function = DefaultAclRevoke("v29_cordis_executor", None, "function")
+    duplicated = list(legacy) + [cordis_table]
+    expect_config_rejection("duplicate default ACL declaration rejected", lambda: _validated_default_acl_inventory(duplicated))
+
+    wrong_role_inventory = set(legacy)
+    wrong_role_inventory.remove(cordis_table)
+    wrong_role_inventory.add(DefaultAclRevoke("v29_readonly", "v29_cordis", "table"))
+    expect_config_rejection("wrong default ACL role rejected", lambda: _validated_default_acl_inventory(wrong_role_inventory))
+
+    wrong_scope_inventory = set(legacy)
+    wrong_scope_inventory.remove(cordis_table)
+    wrong_scope_inventory.add(DefaultAclRevoke("v29_cordis_executor", "v29_exec", "table"))
+    expect_config_rejection("wrong default ACL declaration schema rejected", lambda: _validated_default_acl_inventory(wrong_scope_inventory))
+
+    missing_in_schema_entry = _parse_default_acl_revoke(
+        "ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime "
+        "REVOKE ALL ON TABLES FROM PUBLIC"
+    )
+    check(missing_in_schema_entry.schema is None and missing_in_schema_entry.object_type == "table", "missing IN SCHEMA parses as a global table candidate rather than a schema row")
+    global_table_inventory = set(future)
+    global_table_inventory.add(missing_in_schema_entry)
+    expect_config_rejection("missing IN SCHEMA table declaration rejected as wrong object type", lambda: _validated_default_acl_inventory(global_table_inventory))
+
+    wrong_object_inventory = set(future)
+    wrong_object_inventory.add(DefaultAclRevoke("v29_runtime", None, "sequence"))
+    expect_config_rejection("default ACL object type outside table/function rejected", lambda: _validated_default_acl_inventory(wrong_object_inventory))
+    malformed_record_inventory = list(future) + [DefaultAclRevoke("v29_runtime", None, [])]
+    expect_config_rejection("malformed default ACL inventory record rejected", lambda: _validated_default_acl_inventory(malformed_record_inventory))
+
+    mixed_inventory = set(future)
+    mixed_inventory.remove(cordis_global_function)
+    mixed_inventory.add(cordis_schema_function)
+    expect_config_rejection("mixed schema/global function inventory rejected", lambda: _validated_default_acl_inventory(mixed_inventory))
+
+    incomplete_inventory = set(future)
+    incomplete_inventory.remove(cordis_global_function)
+    expect_config_rejection("incomplete global default ACL inventory rejected", lambda: _validated_default_acl_inventory(incomplete_inventory))
+
+    malformed_shapes = (
+        "ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime IN SCHEMA v29_obs REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC",
+        "ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime REVOKE ALL ON FUNCTIONS FROM v29_readonly",
+        "ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime IN SCHEMA v29_obs GRANT ALL ON TABLES TO PUBLIC",
+        "ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime IN SCHEMA v29_obs REVOKE ALL ON SEQUENCES FROM PUBLIC",
+        "ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime IN SCHEMA v29_obs REVOKE ALL ON FUNCTIONS FROM PUBLIC extra",
+    )
+    for bad_shape in malformed_shapes:
+        expect_config_rejection(
+            "malformed default ACL shape rejected",
+            lambda bad_shape=bad_shape: _parse_default_acl_revoke(bad_shape),
+        )
+
+    legacy_plan = _default_acl_validation_plan({"default_acl_revokes": legacy})
+    check(len(legacy_plan.global_configuration_checks) == 0, "legacy plan has no global configuration checks")
+    check(len(legacy_plan.creation_probes) == 8, "legacy plan keeps eight creation probes")
+    check(
+        [(probe.role, probe.probe_schema, probe.object_type) for probe in legacy_plan.creation_probes]
+        == sorted((row.role, row.schema, row.object_type) for row in legacy),
+        "legacy creation probe order and schema binding preserve current behavior",
+    )
+    check(all(probe.declaration_schema == probe.probe_schema for probe in legacy_plan.creation_probes), "legacy probe schemas come from declaration scope")
+    check(all(probe.probe_schema_source == "declaration_scope" for probe in legacy_plan.creation_probes), "legacy probe schema source exact")
+    check(_default_acl_live_probe_plan({"default_acl_revokes": legacy}) == legacy_plan, "legacy live probe plan remains enabled")
+
+    future_plan = _default_acl_validation_plan({"default_acl_revokes": future})
+    check(len(future_plan.global_configuration_checks) == 4, "future plan separates four per-role global configuration checks")
+    check(
+        sorted((check_row.role, check_row.object_type, check_row.expected_defaclnamespace, check_row.expected_defaclobjtype) for check_row in future_plan.global_configuration_checks)
+        == sorted((role, "function", 0, "f") for role in expected_pairs),
+        "future global configuration checks require defaclnamespace zero and function object type",
+    )
+    check(len(future_plan.creation_probes) == 8, "future plan keeps eight creation probes")
+    function_probes = [probe for probe in future_plan.creation_probes if probe.object_type == "function"]
+    table_probes = [probe for probe in future_plan.creation_probes if probe.object_type == "table"]
+    check(len(function_probes) == 4 and len(table_probes) == 4, "future probe object type partition exact")
+    check(all(probe.declaration_schema is None for probe in function_probes), "future function declarations remain globally scoped")
+    check(all(probe.probe_schema == expected_pairs[probe.role] for probe in function_probes), "future function probes use explicit role/schema bindings rather than declaration scope")
+    check(all(probe.probe_schema_source == "default_acl_probe_binding" for probe in function_probes), "future function probe schema source exact")
+    check(all(probe.probe_schema_provenance == expected_provenance[probe.role] for probe in function_probes), "future function probe provenance exact")
+    check(all(probe.declaration_schema == expected_pairs[probe.role] for probe in table_probes), "future table declarations remain schema scoped")
+    check(all(probe.probe_schema == probe.declaration_schema for probe in table_probes), "future table probes use declaration schema")
+    expect_apply_rejection(
+        "future global live probe plan fails closed before strict catalog enforcement",
+        lambda: _default_acl_live_probe_plan({"default_acl_revokes": future}),
+    )
+
+    original_deviation_lookup = migrations._g1_default_acl_deviation_accepted
+
+    def forbidden_deviation_lookup():
+        raise AssertionError("future global live validation read the deviation ledger before rejection")
+
+    migrations._g1_default_acl_deviation_accepted = forbidden_deviation_lookup
+    try:
+        try:
+            migrations._validate_default_acl_revokes(
+                GuardConnection(),
+                {"default_acl_revokes": future},
+                LiveValidationResult(),
+            )
+        except MigrationApplyError as exc:
+            check(exc.reason == "catalog_validation_unsupported", "future global live validation rejects before connection or waiver access")
+        else:
+            raise AssertionError("future global live validation was not rejected")
+    finally:
+        migrations._g1_default_acl_deviation_accepted = original_deviation_lookup
+
+    accepted_connection = FakeAclConnection(legacy_acl_rows(function_public=True))
+    accepted_result = LiveValidationResult()
+    accepted_ok = with_deviation_lookup(
+        True,
+        lambda: migrations._validate_default_acl_revokes(
+            accepted_connection,
+            {"default_acl_revokes": legacy},
+            accepted_result,
+        ),
+    )
+    check(accepted_ok is True, "schema-scoped function PUBLIC EXECUTE is excused only with the accepted waiver")
+    check(accepted_connection.cursor_calls == 8, "legacy fake probe used exactly eight cursors")
+    check(accepted_result.failures == [], "accepted-waiver legacy probe records no failures")
+    check(accepted_result.stats["default_acl_table_probes_without_public"] == 4, "accepted-waiver legacy table probes pass")
+    check(accepted_result.stats["default_acl_function_probes_without_public"] == 0, "accepted-waiver legacy function probes still carry PUBLIC")
+    check(accepted_result.stats["default_acl_function_accepted_deviations"] == 4, "accepted waiver covers exactly four schema function probes")
+    check(accepted_result.stats["default_acl_probe_failures"] == 0, "accepted-waiver legacy probe failure count exact")
+
+    unaccepted_connection = FakeAclConnection(legacy_acl_rows(function_public=True))
+    unaccepted_result = LiveValidationResult()
+    unaccepted_ok = with_deviation_lookup(
+        False,
+        lambda: migrations._validate_default_acl_revokes(
+            unaccepted_connection,
+            {"default_acl_revokes": legacy},
+            unaccepted_result,
+        ),
+    )
+    check(unaccepted_ok is False, "schema-scoped function PUBLIC EXECUTE fails without the waiver")
+    check(unaccepted_result.stats["default_acl_function_accepted_deviations"] == 0, "no function deviations accepted without waiver")
+    check(unaccepted_result.stats["default_acl_probe_failures"] == 4, "unaccepted function PUBLIC failure count exact")
+    check(any("PUBLIC privilege remains" in failure for failure in unaccepted_result.failures), "unaccepted function PUBLIC failure is recorded")
+
+    table_public_connection = FakeAclConnection(legacy_acl_rows(table_public_role="v29_exec_owner"))
+    table_public_result = LiveValidationResult()
+    table_public_ok = with_deviation_lookup(
+        True,
+        lambda: migrations._validate_default_acl_revokes(
+            table_public_connection,
+            {"default_acl_revokes": legacy},
+            table_public_result,
+        ),
+    )
+    check(table_public_ok is False, "PUBLIC privilege on a probe table remains failure even with waiver")
+    check(table_public_result.stats["default_acl_table_probes_without_public"] == 3, "table PUBLIC failure count isolates the three clean tables")
+    check(table_public_result.stats["default_acl_function_probes_without_public"] == 4, "table negative leaves clean function probes passing")
+    check(table_public_result.stats["default_acl_function_accepted_deviations"] == 0, "table negative accepts no function deviation")
+    check(table_public_result.stats["default_acl_probe_failures"] == 1, "table PUBLIC probe failure count exact")
+    check(
+        "v29_exec_owner:v29_exec:table=public_present" in table_public_result.stats["default_acl_probe_details"],
+        "table PUBLIC failure detail identifies the affected probe",
+    )
+
+
 def check_module_inertness() -> None:
     source = Path(__file__).read_text(encoding="utf-8")
     check(not re.search(r"^\s*(import|from)\s+psycopg2\b", source, re.MULTILINE), "contract test must not import the database driver")
@@ -874,6 +1268,7 @@ def _check_static_contracts() -> None:
     check_receipt_rejections(receipt)
     check_coverage_rejections(coverage)
     check_cross_rejections(receipt, coverage)
+    check_default_acl_inventory_structure()
     check_module_inertness()
     check_accept_actual_artifact_wiring()
     print(
