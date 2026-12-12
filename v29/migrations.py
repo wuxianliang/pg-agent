@@ -63,6 +63,21 @@ class DefaultAclValidationPlan(NamedTuple):
     creation_probes: tuple[DefaultAclCreationProbe, ...]
 
 
+class G1AclLineageRow(NamedTuple):
+    version: int
+    name: str
+    digest: str
+
+
+class GuardedFunctionDDLResult(NamedTuple):
+    admitted: bool
+    executed: bool
+    owner_role: str
+    schema: str
+    function_name: str
+    evidence_correlation_id: str | None
+
+
 PACKAGE_ROOT = Path(__file__).resolve().parent
 ROOT = PACKAGE_ROOT.parent
 REFERENCE_SQL_DIR = Path("docs/designs/v29-g0/sql")
@@ -105,6 +120,38 @@ STEP_NAMES = {
     5: "0005_runtime_projection",
     6: "0006_wasm",
 }
+
+G1_ACL_LEGACY_TUPLE = (
+    G1AclLineageRow(1, "0001_cordis_base", "84d601035d6e233b166f1d93ad7d63761c7c8f6216c6783566c7a5c524f915eb"),
+    G1AclLineageRow(2, "0002_cordis_lifecycle", "5f1e76d709e7339b9c932233a97844e817b296e727667b4609c7a132f3a34d6c"),
+    G1AclLineageRow(3, "0003_exec_base", "c90bf1eae7c3a0d7f4e791308092074e8fc9408d79c620c244b10de19084b192"),
+    G1AclLineageRow(4, "0004_exec_runtime", "05af5806334857197225d25da41abf75dbff3828c07fb66805bb9255f1f517e6"),
+    G1AclLineageRow(5, "0005_runtime_projection", "ba80604cb2e230384b97c2ca999b925b0e3b005595ad3da7cb93068ea1c244e9"),
+)
+G1_ACL_CURRENT_TUPLE = (
+    G1AclLineageRow(1, "0001_cordis_base", "a4e89db0f7cc682a72753dae29c0b8755fe1346725aa744be00dba59d156d42f"),
+    G1AclLineageRow(2, "0002_cordis_lifecycle", "5f1e76d709e7339b9c932233a97844e817b296e727667b4609c7a132f3a34d6c"),
+    G1AclLineageRow(3, "0003_exec_base", "044f9a6b5f363c6db978a7e3e095339f75ddbb6fed46380a1a4fea8bc6dbe550"),
+    G1AclLineageRow(4, "0004_exec_runtime", "05af5806334857197225d25da41abf75dbff3828c07fb66805bb9255f1f517e6"),
+    G1AclLineageRow(5, "0005_runtime_projection", "b66f29b80fe7c7615abcc518c9efc1dedcc5e324a135322fd5430cd9711e1440"),
+)
+G1_ACL_LINEAGE_V1 = {
+    "legacy": G1_ACL_LEGACY_TUPLE,
+    "current": G1_ACL_CURRENT_TUPLE,
+}
+
+CORRECTION_ID_G1_DEFAULT_ACL = "G1-DEFAULT-ACL-001-FORWARD-v1"
+CORRECTION_RECORD_SCHEMA_ID = "v29-g1-default-acl-correction-v1"
+CORRECTION_RECORD_DOMAIN = b"v29.g1.default-acl-correction.v1"
+CORRECTION_EVIDENCE_OUTCOMES = frozenset({"applied", "verified_already_correct"})
+CORRECTION_OUTCOMES = frozenset({
+    "applied",
+    "verified_already_correct",
+    "refused",
+    "failed_rolled_back",
+    "outcome_unknown",
+    "correction_committed_evidence_incomplete",
+})
 
 FUNCTION_STEP_BINDINGS = {
     1: (
@@ -1212,6 +1259,7 @@ def _check_static() -> None:
     reference_functions = _check_reference_shape(stats)
     try:
         registry = _load_step_registry()
+        _validate_g1_acl_lineage_constants(registry)
     except MigrationConfigurationError as exc:
         raise StaticCheckFailure(str(exc)) from exc
     _static_check(not registry.runtime_registrar_present, "runtime registrar must be absent in the G1 tree")
@@ -1323,6 +1371,81 @@ def _ledger_rows(cursor) -> list[tuple[int, str, str]]:
     return [(int(version), str(name), str(digest)) for version, name, digest in cursor.fetchall()]
 
 
+def _normalize_g1_marker_tuple(rows: Iterable[object]) -> tuple[G1AclLineageRow, ...] | None:
+    normalized: list[G1AclLineageRow] = []
+    try:
+        for value in rows:
+            if isinstance(value, G1AclLineageRow):
+                version, name, digest = value.version, value.name, value.digest
+            elif isinstance(value, (tuple, list)) and len(value) == 3:
+                version, name, digest = value
+            else:
+                return None
+            if type(version) is not int or type(name) is not str or type(digest) is not str:
+                return None
+            if re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+                return None
+            normalized.append(G1AclLineageRow(version, name, digest))
+    except TypeError:
+        return None
+    return tuple(sorted(normalized, key=lambda row: row.version))
+
+
+def _canonical_marker_rows(rows: Iterable[object]) -> list[dict[str, Any]]:
+    normalized = _normalize_g1_marker_tuple(rows)
+    if normalized is None:
+        raise MigrationConfigurationError("marker tuple is malformed")
+    return [
+        {"version": row.version, "name": row.name, "digest": row.digest}
+        for row in normalized
+    ]
+
+
+def _g1_marker_tuple_digest(rows: Iterable[object]) -> str:
+    return hashlib.sha256(canonical_json_bytes({"marker_tuple": _canonical_marker_rows(rows)})).hexdigest()
+
+
+def _classify_g1_acl_lineage(rows: Iterable[object]) -> str:
+    normalized = _normalize_g1_marker_tuple(rows)
+    if normalized is None:
+        return "unknown"
+    if normalized == G1_ACL_CURRENT_TUPLE:
+        return "current"
+    if normalized == G1_ACL_LEGACY_TUPLE:
+        return "legacy"
+    if len(normalized) != 5 or tuple(row.version for row in normalized) != (1, 2, 3, 4, 5):
+        return "unknown"
+    if tuple(row.name for row in normalized) != tuple(row.name for row in G1_ACL_CURRENT_TUPLE):
+        return "unknown"
+    saw_current = False
+    saw_legacy = False
+    for row, current, legacy in zip(normalized, G1_ACL_CURRENT_TUPLE, G1_ACL_LEGACY_TUPLE):
+        if row.digest == current.digest:
+            saw_current = True
+        elif row.digest == legacy.digest:
+            saw_legacy = True
+        else:
+            return "unknown"
+    return "mixed" if saw_current and saw_legacy else "unknown"
+
+
+def _validate_g1_acl_lineage_constants(registry: StepRegistry) -> None:
+    actual = tuple(
+        G1AclLineageRow(version, registry.steps[version].name, registry.steps[version].digest)
+        for version in range(1, 6)
+    )
+    if actual != G1_ACL_CURRENT_TUPLE:
+        raise MigrationConfigurationError("hard-coded current G1 ACL lineage tuple does not match executable step digests")
+    if G1_ACL_LINEAGE_V1.get("current") != G1_ACL_CURRENT_TUPLE or G1_ACL_LINEAGE_V1.get("legacy") != G1_ACL_LEGACY_TUPLE:
+        raise MigrationConfigurationError("G1 ACL lineage mapping does not contain exactly the ordered current and legacy tuples")
+
+
+def _target_pseudonym(cursor) -> str:
+    cursor.execute("SELECT current_database()")
+    database_name = str(cursor.fetchone()[0])
+    return hashlib.sha256(b"v29.g1.target-pseudonym.v1\x00" + database_name.encode("utf-8")).hexdigest()
+
+
 def _objects_present(cursor, objects: Mapping[str, tuple[str, ...]]) -> bool:
     for schema in objects["schemas"]:
         cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = %s)", (schema,))
@@ -1366,6 +1489,8 @@ def _required_objects_missing(cursor, objects: Mapping[str, tuple[str, ...]]) ->
 
 def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str]]:
     rows = _ledger_rows(cursor)
+    if _classify_g1_acl_lineage(rows) == "legacy":
+        raise MigrationApplyError("legacy_lineage", "complete legacy G1 ACL lineage requires forward correction and is never current")
     row_versions = [row[0] for row in rows]
     for version, _name, _digest in rows:
         if version not in {1, 2, 3, 4, 5, 6}:
@@ -1417,6 +1542,44 @@ def _validate_ledger_readonly(connection, registry: StepRegistry) -> list[tuple[
         connection.rollback()
 
 
+_POST_G1_NONFUNCTION_STATEMENT_PREFIXES = (
+    "ALTER DEFAULT PRIVILEGES ",
+    "ALTER SEQUENCE ",
+    "ALTER TABLE ",
+    "COMMENT ON ",
+    "CREATE INDEX ",
+    "CREATE ROLE ",
+    "CREATE SCHEMA ",
+    "CREATE SEQUENCE ",
+    "CREATE TABLE ",
+    "CREATE TYPE ",
+    "CREATE UNIQUE INDEX ",
+    "DELETE ",
+    "GRANT ",
+    "INSERT ",
+    "REVOKE ",
+    "UPDATE ",
+)
+
+
+def _post_g1_payload_requires_guard(sql: str) -> bool:
+    statements = [statement for statement in _split_sql_statements(sql) if _normalize_sql(statement)]
+    if not statements:
+        return True
+    for statement in statements:
+        normalized = _normalize_sql(statement)
+        upper = normalized.upper()
+        if re.match(r"^CREATE\s+(?:OR\s+REPLACE\s+)?(?:FUNCTION|PROCEDURE)\s+", upper):
+            return True
+        if upper.startswith(("DO ", "CALL ", "EXECUTE ", "CREATE OR REPLACE ")):
+            return True
+        if re.match(r"^CREATE\s+(?:(?:TEMP|TEMPORARY|UNLOGGED)\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?[^\s(]+\s+AS\b", upper):
+            return True
+        if not any(upper.startswith(prefix) for prefix in _POST_G1_NONFUNCTION_STATEMENT_PREFIXES):
+            return True
+    return False
+
+
 def _apply_one_step(
     connection,
     registry: StepRegistry,
@@ -1433,6 +1596,11 @@ def _apply_one_step(
             committed = {row[0] for row in rows}
             if step.version not in committed:
                 _validate_cross_schema_dependency(cursor, step.version)
+                if step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
+                    raise MigrationApplyError(
+                        "unguarded_post_g1_function_ddl",
+                        "post-G1 function-creating or opaque SQL payloads must use the guarded owner-role DDL seam",
+                    )
                 cursor.execute(step.buffer)
                 if before_marker_insert is not None:
                     before_marker_insert(cursor, step)
@@ -2711,11 +2879,25 @@ def _validate_exact_inventory(connection, inventory: Mapping[str, Any], result: 
                 WHERE n.nspname = ANY(%s)
                 """,
             ),
+            (
+                "column",
+                """
+                SELECT n.nspname || '.' || c.relname || '.' || a.attname, pg_get_userbyid(c.relowner), acl.grantee, acl.privilege_type, acl.is_grantable
+                FROM pg_attribute a
+                JOIN pg_class c ON c.oid = a.attrelid
+                JOIN pg_namespace n ON n.oid = c.relnamespace
+                CROSS JOIN LATERAL aclexplode(a.attacl) AS acl
+                WHERE c.relkind = 'r' AND n.nspname = ANY(%s)
+                  AND a.attnum > 0 AND NOT a.attisdropped AND a.attacl IS NOT NULL
+                """,
+            ),
         ]
         for object_type, query in acl_queries:
             cursor.execute(query, (schema_names,))
             for object_name, owner, grantee_oid, privilege, grantable in cursor.fetchall():
                 acl_rows.append((object_type, str(object_name), str(owner), int(grantee_oid), str(privilege), bool(grantable)))
+        if any(row[0] == "column" for row in acl_rows):
+            failures.append("explicit column-level ACL entries are outside the contracted object ACL inventory")
         actual_grants: set[tuple[str, str, str, str]] = set()
         grant_options: list[tuple[str, str, str, str]] = []
         for object_type, object_name, owner, grantee_oid, privilege, grantable in acl_rows:
@@ -2756,6 +2938,126 @@ def _validate_exact_inventory(connection, inventory: Mapping[str, Any], result: 
     for detail in failures[:8]:
         _record_live_failure(result, detail)
     return not failures
+
+def _read_object_acl_observation(cursor, inventory: Mapping[str, Any]) -> dict[str, Any]:
+    schema_names = sorted(inventory["schemas"])
+    cursor.execute("SELECT oid, rolname FROM pg_roles WHERE rolname LIKE 'v29_%%'")
+    role_names = {int(oid): str(name) for oid, name in cursor.fetchall()}
+
+    def principal_name(oid: int) -> str:
+        if oid == 0:
+            return "PUBLIC"
+        return role_names.get(int(oid), "<oid:" + str(int(oid)) + ">")
+
+    rows: list[dict[str, Any]] = []
+    queries = [
+        (
+            "schema",
+            """
+            SELECT n.nspname, pg_get_userbyid(n.nspowner), acl.grantee, acl.privilege_type, acl.is_grantable, acl.grantor
+            FROM pg_namespace n
+            CROSS JOIN LATERAL aclexplode(COALESCE(n.nspacl, acldefault('n', n.nspowner))) AS acl
+            WHERE n.nspname = ANY(%s)
+            """,
+        ),
+        (
+            "table",
+            """
+            SELECT n.nspname || '.' || c.relname, pg_get_userbyid(c.relowner), acl.grantee, acl.privilege_type, acl.is_grantable, acl.grantor
+            FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            CROSS JOIN LATERAL aclexplode(COALESCE(c.relacl, acldefault('r', c.relowner))) AS acl
+            WHERE c.relkind = 'r' AND n.nspname = ANY(%s)
+            """,
+        ),
+        (
+            "function",
+            """
+            SELECT n.nspname || '.' || p.proname, pg_get_userbyid(p.proowner), acl.grantee, acl.privilege_type, acl.is_grantable, acl.grantor
+            FROM pg_proc p
+            JOIN pg_namespace n ON n.oid = p.pronamespace
+            CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) AS acl
+            WHERE n.nspname = ANY(%s)
+            """,
+        ),
+        (
+            "column",
+            """
+            SELECT n.nspname || '.' || c.relname || '.' || a.attname, pg_get_userbyid(c.relowner), acl.grantee, acl.privilege_type, acl.is_grantable, acl.grantor
+            FROM pg_attribute a
+            JOIN pg_class c ON c.oid = a.attrelid
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            CROSS JOIN LATERAL aclexplode(a.attacl) AS acl
+            WHERE c.relkind = 'r' AND n.nspname = ANY(%s)
+              AND a.attnum > 0 AND NOT a.attisdropped AND a.attacl IS NOT NULL
+            """,
+        ),
+    ]
+    for object_type, query in queries:
+        cursor.execute(query, (schema_names,))
+        for object_name, owner, grantee_oid, privilege, grantable, grantor_oid in cursor.fetchall():
+            rows.append({
+                "object_type": object_type,
+                "object_name": str(object_name),
+                "owner": str(owner),
+                "grantee": principal_name(int(grantee_oid)),
+                "privilege_type": str(privilege),
+                "is_grantable": bool(grantable),
+                "grantor": principal_name(int(grantor_oid)),
+            })
+    rows.sort(key=lambda row: (
+        row["object_type"], row["object_name"], row["owner"], row["grantee"], row["privilege_type"], row["is_grantable"], row["grantor"]
+    ))
+    return {"rows": rows, "row_count": len(rows), "digest": hashlib.sha256(canonical_json_bytes(rows)).hexdigest()}
+
+
+def _validate_exact_inventory_transaction(
+    connection,
+    inventory: Mapping[str, Any],
+    result: LiveValidationResult,
+    *,
+    probe_token: str,
+) -> bool:
+    savepoint = _acl_savepoint_name("exact", probe_token, 0)
+    ok = False
+    validation_error: str | None = None
+    cleanup_error: str | None = None
+    survivors = -1
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SAVEPOINT " + savepoint)
+            try:
+                ok = bool(_validate_exact_inventory(connection, inventory, result))
+            except (MigrationApplyError, psycopg2.Error) as exc:
+                validation_error = type(exc).__name__ + ":" + str(getattr(exc, "pgcode", None) or getattr(exc, "reason", "error"))
+            try:
+                cursor.execute("ROLLBACK TO SAVEPOINT " + savepoint)
+                cursor.execute("RELEASE SAVEPOINT " + savepoint)
+            except psycopg2.Error as exc:
+                cleanup_error = type(exc).__name__ + ":" + str(getattr(exc, "pgcode", None) or "error")
+            if cleanup_error is None:
+                cursor.execute(
+                    """
+                    SELECT count(*)
+                    FROM pg_class c
+                    JOIN pg_namespace n ON n.oid = c.relnamespace
+                    WHERE n.oid = pg_my_temp_schema() AND c.relname LIKE 'v29_probe_%%'
+                    """
+                )
+                survivors = int(cursor.fetchone()[0])
+        except psycopg2.Error as exc:
+            cleanup_error = cleanup_error or type(exc).__name__ + ":" + str(getattr(exc, "pgcode", None) or "error")
+    result.stats["exact_inventory_temp_probe_survivors"] = survivors
+    result.stats["exact_inventory_transaction_cleanup_error"] = cleanup_error
+    if validation_error is not None:
+        result.stats["exact_inventory_transaction_error"] = validation_error
+        _record_live_failure(result, "exact inventory transaction validation unavailable " + validation_error)
+    if cleanup_error is not None:
+        _record_live_failure(result, "exact inventory temporary probe cleanup failed " + cleanup_error)
+    if survivors != 0:
+        _record_live_failure(result, "exact inventory temporary probe survivors remain")
+    return ok and validation_error is None and cleanup_error is None and survivors == 0
+
 
 
 def _proof_identifier(value: str, label: str) -> str:
@@ -2803,10 +3105,12 @@ def _default_acl_live_probe_plan(inventory: Mapping[str, Any]) -> DefaultAclVali
     return _default_acl_validation_plan(inventory)
 
 
-def _default_acl_probe_sql(schema: str, object_type: str) -> tuple[str, str, str, str]:
+def _default_acl_probe_sql(schema: str, object_type: str, probe_name: str | None = None) -> tuple[str, str, str, str]:
     schema_sql = _proof_identifier(schema, "schema")
+    if probe_name is not None:
+        _proof_identifier(probe_name, "probe object")
     if object_type == "table":
-        probe_name = "v29_g1_acl_probe_table"
+        probe_name = probe_name or "v29_g1_acl_probe_table"
         create_sql = f"CREATE TABLE {schema_sql}.\"{probe_name}\" (probe_id integer)"
         exists_query = """
             SELECT EXISTS (
@@ -2825,7 +3129,7 @@ def _default_acl_probe_sql(schema: str, object_type: str) -> tuple[str, str, str
         """
         return probe_name, create_sql, exists_query, acl_query
     if object_type == "function":
-        probe_name = "v29_g1_acl_probe_function"
+        probe_name = probe_name or "v29_g1_acl_probe_function"
         create_sql = (
             f"CREATE FUNCTION {schema_sql}.\"{probe_name}\"() RETURNS integer LANGUAGE sql "
             "AS $v29_acl_probe$ SELECT 1; $v29_acl_probe$"
@@ -2863,12 +3167,347 @@ def _default_acl_acl_problem_tokens(acl_entries: Iterable[tuple[int, str, bool, 
     return problems
 
 
-def _validate_default_acl_revokes(
+def _group_default_acl_rows(rows: Iterable[tuple[Any, ...]]) -> dict[tuple[str, int, str], dict[str, Any]]:
+    catalog_entries: dict[tuple[str, int, str], dict[str, Any]] = {}
+    for role_name, row_role_oid, default_oid, namespace, schema_name, object_type, grantee_oid, privilege, grantable, grantor_oid in rows:
+        role = str(role_name)
+        if not role.startswith("v29_"):
+            continue
+        key = (role, int(namespace), str(object_type))
+        entry = catalog_entries.setdefault(key, {"row_oids": set(), "role_oid": int(row_role_oid), "schema": None, "acl": []})
+        entry["row_oids"].add(int(default_oid))
+        if schema_name is not None:
+            entry["schema"] = str(schema_name)
+        if grantee_oid is not None:
+            entry["acl"].append((int(grantee_oid), str(privilege), bool(grantable), int(grantor_oid)))
+    return catalog_entries
+
+
+def _query_default_acl_catalog(connection, bindings: Mapping[str, DefaultAclProbeBinding]) -> tuple[dict[str, int], dict[tuple[str, int, str], dict[str, Any]]]:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT rolname, oid FROM pg_roles WHERE rolname = ANY(%s)", (sorted(bindings),))
+        role_oids = {str(role): int(oid) for role, oid in cursor.fetchall()}
+        cursor.execute(
+            """
+            SELECT r.rolname, r.oid, d.oid, d.defaclnamespace, n.nspname, d.defaclobjtype,
+                   acl.grantee, acl.privilege_type, acl.is_grantable, acl.grantor
+            FROM pg_default_acl d
+            JOIN pg_roles r ON r.oid = d.defaclrole
+            LEFT JOIN pg_namespace n ON n.oid = d.defaclnamespace
+            LEFT JOIN LATERAL aclexplode(d.defaclacl) AS acl ON TRUE
+            ORDER BY r.rolname, d.defaclnamespace, d.defaclobjtype, acl.grantee, acl.privilege_type
+            """
+        )
+        catalog_entries = _group_default_acl_rows(cursor.fetchall())
+    return role_oids, catalog_entries
+
+
+def _read_default_acl_catalog_entries(cursor) -> dict[tuple[str, int, str], dict[str, Any]]:
+    cursor.execute(
+        """
+        SELECT r.rolname, r.oid, d.oid, d.defaclnamespace, n.nspname, d.defaclobjtype,
+               acl.grantee, acl.privilege_type, acl.is_grantable, acl.grantor
+        FROM pg_default_acl d
+        JOIN pg_roles r ON r.oid = d.defaclrole
+        LEFT JOIN pg_namespace n ON n.oid = d.defaclnamespace
+        LEFT JOIN LATERAL aclexplode(d.defaclacl) AS acl ON TRUE
+        ORDER BY r.rolname, d.defaclnamespace, d.defaclobjtype, acl.grantee, acl.privilege_type
+        """
+    )
+    return _group_default_acl_rows(cursor.fetchall())
+
+
+def _canonical_default_acl_observation(catalog_entries: Mapping[tuple[str, int, str], Mapping[str, Any]]) -> dict[str, Any]:
+    role_names_by_oid: dict[int, str] = {}
+    for (role, _namespace, _object_type), entry in catalog_entries.items():
+        role_names_by_oid[int(entry["role_oid"])] = str(role)
+
+    def principal_name(oid: int) -> str:
+        if oid == 0:
+            return "PUBLIC"
+        return role_names_by_oid.get(int(oid), "<oid:" + str(int(oid)) + ">")
+
+    rows: list[dict[str, Any]] = []
+    for (role, namespace, object_type), entry in sorted(catalog_entries.items()):
+        acl_rows = []
+        for grantee_oid, privilege, grantable, grantor_oid in sorted(set(entry["acl"])):
+            acl_rows.append({
+                "grantee": principal_name(grantee_oid),
+                "privilege_type": str(privilege),
+                "is_grantable": bool(grantable),
+                "grantor": principal_name(grantor_oid),
+            })
+        acl_rows.sort(key=lambda row: (row["grantee"], row["privilege_type"], row["is_grantable"], row["grantor"]))
+        rows.append({
+            "role": str(role),
+            "namespace": int(namespace),
+            "schema": entry["schema"],
+            "object_type": str(object_type),
+            "row_count": len(entry["row_oids"]),
+            "acl": acl_rows,
+        })
+    return {
+        "rows": rows,
+        "row_count": len(rows),
+        "digest": hashlib.sha256(canonical_json_bytes(rows)).hexdigest(),
+    }
+
+
+def _read_default_acl_observation(cursor) -> dict[str, Any]:
+    return _canonical_default_acl_observation(_read_default_acl_catalog_entries(cursor))
+
+
+def _owner_only_default_acl(row: Mapping[str, Any], expected_privileges: frozenset[str]) -> bool:
+    role = row.get("role")
+    acl = row.get("acl")
+    if type(role) is not str or type(acl) is not list or not acl:
+        return False
+    privileges: set[str] = set()
+    for entry in acl:
+        if type(entry) is not dict:
+            return False
+        if entry.get("grantee") != role or entry.get("grantor") != role:
+            return False
+        if entry.get("is_grantable") is not False:
+            return False
+        privilege = entry.get("privilege_type")
+        if type(privilege) is not str:
+            return False
+        privileges.add(privilege)
+    return privileges == set(expected_privileges)
+
+
+def _owner_only_function_acl(row: Mapping[str, Any]) -> bool:
+    return _owner_only_default_acl(row, frozenset({"EXECUTE"}))
+
+
+def _owner_only_table_acl(row: Mapping[str, Any]) -> bool:
+    return _owner_only_default_acl(
+        row,
+        frozenset({"SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER", "MAINTAIN"}),
+    )
+
+
+def _default_acl_shape_info(observation: Mapping[str, Any]) -> dict[str, Any]:
+    bindings = _default_acl_probe_binding_map()
+    rows = observation.get("rows", [])
+    global_function_roles: set[str] = set()
+    schema_function_roles: set[str] = set()
+    unexpected: list[str] = []
+    for row in rows if type(rows) is list else []:
+        role = row.get("role")
+        schema = row.get("schema")
+        namespace = row.get("namespace")
+        object_type = row.get("object_type")
+        label = f"{role}:{schema if schema is not None else '<global>'}:{object_type}"
+        binding = bindings.get(role) if type(role) is str else None
+        if binding is None or row.get("row_count") != 1:
+            unexpected.append(label + ":row_shape")
+            continue
+        if namespace == 0:
+            if object_type == "f" and schema is None and _owner_only_function_acl(row):
+                global_function_roles.add(str(role))
+            else:
+                unexpected.append(label + ":unexpected_global")
+            continue
+        if schema != binding.schema:
+            unexpected.append(label + ":wrong_schema")
+            continue
+        if object_type == "f":
+            if _owner_only_function_acl(row):
+                schema_function_roles.add(str(role))
+            else:
+                unexpected.append(label + ":defeating_schema_function_row")
+        elif object_type == "r":
+            if not _owner_only_table_acl(row):
+                unexpected.append(label + ":defeating_schema_table_row")
+        else:
+            unexpected.append(label + ":unsupported_schema_row")
+    if unexpected:
+        shape = "unexpected"
+    elif len(global_function_roles) == 0 and len(schema_function_roles) in {0, 4}:
+        shape = "legacy_uncorrected"
+    elif len(global_function_roles) == 4 and len(schema_function_roles) in {0, 4}:
+        shape = "corrected"
+    else:
+        shape = "unexpected"
+    return {
+        "shape": shape,
+        "global_function_roles": len(global_function_roles),
+        "schema_local_function_roles": len(schema_function_roles),
+        "unexpected": unexpected,
+    }
+
+
+def _classify_g1_default_acl_shape(observation: Mapping[str, Any]) -> str:
+    return str(_default_acl_shape_info(observation)["shape"])
+
+
+def _g1_acl_probe_token(correlation_id: object) -> str:
+    text = str(correlation_id).lower()
+    compact = text.replace("-", "")
+    if re.fullmatch(r"[0-9a-f]{32}", compact) is not None and len(text) in {32, 36}:
+        return compact
+    return hashlib.sha256(("v29-acl-probe:" + text).encode("utf-8")).hexdigest()[:32]
+
+
+def _g1_acl_probe_name(correlation_id: object, object_type: str) -> str:
+    suffix = {"table": "t", "function": "f"}.get(object_type)
+    if suffix is None:
+        raise MigrationApplyError("catalog_validation_unsupported", "probe name object type outside table/function")
+    name = "v29aclp_" + _g1_acl_probe_token(correlation_id) + "_" + suffix
+    if len(name) > 63:
+        raise MigrationApplyError("catalog_validation_unsupported", "probe name exceeds PostgreSQL identifier length")
+    return name
+
+
+def _acl_savepoint_name(kind: str, token: str, index: int) -> str:
+    if re.fullmatch(r"[a-z0-9_]+", kind) is None or re.fullmatch(r"[0-9a-f]{32}", token) is None:
+        raise MigrationApplyError("catalog_validation_unsupported", "savepoint kind or token is not identifier safe")
+    name = f"v29sp_{kind}_{token}_{index}"
+    if len(name) > 63:
+        raise MigrationApplyError("catalog_validation_unsupported", "savepoint name exceeds PostgreSQL identifier length")
+    return name
+
+
+@dataclass
+class _DefaultAclProbeExecution:
+    rows: list[tuple[Any, ...]] = field(default_factory=list)
+    probe_error: str | None = None
+    created: bool = False
+    owner_oid: int | None = None
+
+
+def _execute_default_acl_probe_compat(
+    connection,
+    *,
+    role: str,
+    schema: str,
+    object_type: str,
+    create_sql: str,
+    exists_query: str,
+    acl_query: str,
+    probe_name: str,
+    failures: list[str],
+) -> _DefaultAclProbeExecution:
+    execution = _DefaultAclProbeExecution()
+    reset_needed = False
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(exists_query, (schema, probe_name))
+            existence_row = cursor.fetchone()
+            preexisting = bool(existence_row[0]) if existence_row is not None else True
+            if preexisting:
+                execution.probe_error = "preexisting_probe_object"
+            else:
+                cursor.execute("SELECT oid FROM pg_roles WHERE rolname = %s", (role,))
+                owner_row = cursor.fetchone()
+                if owner_row is None:
+                    execution.probe_error = "role_missing"
+                else:
+                    execution.owner_oid = int(owner_row[0])
+                    cursor.execute("SET ROLE " + _proof_identifier(role, "role"))
+                    reset_needed = True
+                    cursor.execute(create_sql)
+                    execution.created = True
+                    cursor.execute(acl_query, (schema, probe_name))
+                    execution.rows = list(cursor.fetchall())
+                    cursor.execute("RESET ROLE")
+                    reset_needed = False
+    except psycopg2.Error as exc:
+        sqlstate = getattr(exc, "pgcode", None) or "error"
+        execution.probe_error = f"{type(exc).__name__}:{sqlstate}"
+    finally:
+        connection.rollback()
+        if reset_needed:
+            try:
+                with connection.cursor() as cursor:
+                    cursor.execute("RESET ROLE")
+            except psycopg2.Error:
+                failures.append(f"default ACL probe role reset failed {role} {schema} {object_type}")
+            connection.rollback()
+    return execution
+
+
+def _execute_default_acl_probe_savepoint(
+    connection,
+    *,
+    role: str,
+    schema: str,
+    object_type: str,
+    create_sql: str,
+    exists_query: str,
+    acl_query: str,
+    probe_name: str,
+    savepoint: str,
+) -> _DefaultAclProbeExecution:
+    execution = _DefaultAclProbeExecution()
+    savepoint_open = False
+    cleanup_error: str | None = None
+    try:
+        with connection.cursor() as cursor:
+            try:
+                cursor.execute("SAVEPOINT " + savepoint)
+                savepoint_open = True
+                cursor.execute(exists_query, (schema, probe_name))
+                existence_row = cursor.fetchone()
+                preexisting = bool(existence_row[0]) if existence_row is not None else True
+                if preexisting:
+                    execution.probe_error = "preexisting_probe_object"
+                else:
+                    cursor.execute("SELECT oid FROM pg_roles WHERE rolname = %s", (role,))
+                    owner_row = cursor.fetchone()
+                    if owner_row is None:
+                        execution.probe_error = "role_missing"
+                    else:
+                        execution.owner_oid = int(owner_row[0])
+                        cursor.execute("SELECT current_user, session_user")
+                        baseline_row = cursor.fetchone()
+                        baseline_current = str(baseline_row[0]) if baseline_row is not None else ""
+                        baseline_session = str(baseline_row[1]) if baseline_row is not None else ""
+                        if not baseline_current or baseline_current != baseline_session:
+                            execution.probe_error = "role_baseline_invalid"
+                        else:
+                            cursor.execute("SET LOCAL ROLE " + _proof_identifier(role, "role"))
+                            cursor.execute(create_sql)
+                            execution.created = True
+                            cursor.execute(acl_query, (schema, probe_name))
+                            execution.rows = list(cursor.fetchall())
+                            cursor.execute("RESET ROLE")
+            except psycopg2.Error as exc:
+                sqlstate = getattr(exc, "pgcode", None) or "error"
+                execution.probe_error = f"{type(exc).__name__}:{sqlstate}"
+            if savepoint_open:
+                try:
+                    cursor.execute("ROLLBACK TO SAVEPOINT " + savepoint)
+                    cursor.execute("SELECT current_user, session_user")
+                    current_user_row = cursor.fetchone()
+                    if (
+                        current_user_row is None
+                        or str(current_user_row[0]) != str(current_user_row[1])
+                    ):
+                        execution.probe_error = execution.probe_error or "role_reset_failed"
+                    cursor.execute("RELEASE SAVEPOINT " + savepoint)
+                except psycopg2.Error as exc:
+                    sqlstate = getattr(exc, "pgcode", None) or "error"
+                    cleanup_error = f"{type(exc).__name__}:{sqlstate}"
+    except psycopg2.Error as exc:
+        sqlstate = getattr(exc, "pgcode", None) or "error"
+        execution.probe_error = execution.probe_error or f"{type(exc).__name__}:{sqlstate}"
+    if cleanup_error is not None:
+        execution.probe_error = execution.probe_error or "probe_cleanup_" + cleanup_error
+    return execution
+
+
+def _validate_default_acl_revokes_impl(
     connection,
     inventory: Mapping[str, Any],
     result: LiveValidationResult,
     *,
-    allow_historical_schema_local_rows: bool = False,
+    allow_historical_schema_local_rows: bool,
+    transaction_bound: bool,
+    probe_token: str | None,
+    required_shape: str | None,
 ) -> bool:
     failures: list[str] = []
     passed = 0
@@ -2902,47 +3541,45 @@ def _validate_default_acl_revokes(
         "default_acl_probe_cleanup_absent": 0,
     }
 
-    connection.rollback()
+    if not transaction_bound:
+        connection.rollback()
     role_oids: dict[str, int] = {}
     catalog_entries: dict[tuple[str, int, str], dict[str, Any]] = {}
+    initial_catalog_digest: str | None = None
     try:
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT rolname, oid FROM pg_roles WHERE rolname = ANY(%s)", (sorted(bindings),))
-            role_oids = {str(role): int(oid) for role, oid in cursor.fetchall()}
-            cursor.execute(
-                """
-                SELECT r.rolname, r.oid, d.oid, d.defaclnamespace, n.nspname, d.defaclobjtype,
-                       acl.grantee, acl.privilege_type, acl.is_grantable, acl.grantor
-                FROM pg_default_acl d
-                JOIN pg_roles r ON r.oid = d.defaclrole
-                LEFT JOIN pg_namespace n ON n.oid = d.defaclnamespace
-                LEFT JOIN LATERAL aclexplode(d.defaclacl) AS acl ON TRUE
-                ORDER BY r.rolname, d.defaclnamespace, d.defaclobjtype, acl.grantee, acl.privilege_type
-                """
-            )
-            for role_name, row_role_oid, default_oid, namespace, schema_name, object_type, grantee_oid, privilege, grantable, grantor_oid in cursor.fetchall():
-                role = str(role_name)
-                if not role.startswith("v29_"):
-                    continue
-                key = (role, int(namespace), str(object_type))
-                entry = catalog_entries.setdefault(key, {"row_oids": set(), "role_oid": int(row_role_oid), "schema": None, "acl": []})
-                entry["row_oids"].add(int(default_oid))
-                if schema_name is not None:
-                    entry["schema"] = str(schema_name)
-                if grantee_oid is not None:
-                    entry["acl"].append((int(grantee_oid), str(privilege), bool(grantable), int(grantor_oid)))
+        role_oids, catalog_entries = _query_default_acl_catalog(connection, bindings)
+        initial_catalog_digest = _canonical_default_acl_observation(catalog_entries)["digest"]
     except psycopg2.Error as exc:
         sqlstate = getattr(exc, "pgcode", None) or "error"
         failures.append(f"default ACL catalog query unavailable {type(exc).__name__}:{sqlstate}")
         catalog_details.append("catalog=query_error")
     finally:
-        connection.rollback()
+        if not transaction_bound:
+            connection.rollback()
 
     for role in sorted(set(bindings) - set(role_oids)):
         failures.append(f"default ACL probe role missing {role}")
         catalog_details.append(f"{role}=role_missing")
 
+    catalog_observation = _canonical_default_acl_observation(catalog_entries)
     stats["default_acl_catalog_rows_seen"] = len(catalog_entries)
+    stats["default_acl_observation_digest"] = catalog_observation["digest"]
+    if transaction_bound and required_shape is not None:
+        shape_info = _default_acl_shape_info(catalog_observation)
+        stats["default_acl_shape"] = shape_info["shape"]
+        stats["default_acl_shape_global_function_roles"] = shape_info["global_function_roles"]
+        stats["default_acl_shape_schema_local_function_roles"] = shape_info["schema_local_function_roles"]
+        shape_ok = shape_info["shape"] == "corrected"
+        if required_shape == "current":
+            shape_ok = shape_ok and shape_info["schema_local_function_roles"] == 0
+        elif required_shape == "legacy_corrected":
+            shape_ok = shape_ok and shape_info["schema_local_function_roles"] in {0, 4}
+        else:
+            shape_ok = False
+        if not shape_ok:
+            failures.append(f"default ACL live shape is not {required_shape}")
+            catalog_details.append("shape=" + str(shape_info["shape"]))
+
     expected_global_keys = {
         (check.role, check.expected_defaclnamespace, check.expected_defaclobjtype)
         for check in probe_plan.global_configuration_checks
@@ -3011,58 +3648,51 @@ def _validate_default_acl_revokes(
             failures.append(f"default ACL row object type outside table/function {label}")
         catalog_details.append(label + "=schema_local_inspected")
 
-    for probe in expected:
+    for probe_index, probe in enumerate(expected):
         role = probe.role
         schema = probe.probe_schema
         object_type = probe.object_type
-        probe_name, create_sql, exists_query, acl_query = _default_acl_probe_sql(schema, object_type)
-        role_sql = _proof_identifier(role, "role")
-        rows: list[tuple[Any, ...]] = []
-        probe_error: str | None = None
-        owner_oid: int | None = None
-        reset_needed = False
-        preexisting = False
-        created = False
-        try:
-            with connection.cursor() as cursor:
-                cursor.execute(exists_query, (schema, probe_name))
-                existence_row = cursor.fetchone()
-                preexisting = bool(existence_row[0]) if existence_row is not None else True
-                if preexisting:
-                    probe_error = "preexisting_probe_object"
-                else:
-                    cursor.execute("SELECT oid FROM pg_roles WHERE rolname = %s", (role,))
-                    owner_row = cursor.fetchone()
-                    if owner_row is None:
-                        probe_error = "role_missing"
-                    else:
-                        owner_oid = int(owner_row[0])
-                        cursor.execute("SET ROLE " + role_sql)
-                        reset_needed = True
-                        cursor.execute(create_sql)
-                        created = True
-                        cursor.execute(acl_query, (schema, probe_name))
-                        rows = list(cursor.fetchall())
-                        cursor.execute("RESET ROLE")
-                        reset_needed = False
-        except psycopg2.Error as exc:
-            sqlstate = getattr(exc, "pgcode", None) or "error"
-            probe_error = f"{type(exc).__name__}:{sqlstate}"
-        finally:
-            probe_identities.append({
-                "role": role,
-                "schema": schema,
-                "object_type": object_type,
-                "object_name": probe_name,
-            })
-            connection.rollback()
-            if reset_needed:
-                try:
-                    with connection.cursor() as cursor:
-                        cursor.execute("RESET ROLE")
-                except psycopg2.Error:
-                    failures.append(f"default ACL probe role reset failed {role} {schema} {object_type}")
-                connection.rollback()
+        if transaction_bound:
+            if probe_token is None:
+                raise MigrationApplyError("catalog_validation_unsupported", "transaction-bound default ACL validation lacks a probe token")
+            probe_name = _g1_acl_probe_name(probe_token, object_type)
+        else:
+            probe_name = None
+        probe_name, create_sql, exists_query, acl_query = _default_acl_probe_sql(schema, object_type, probe_name)
+        if transaction_bound:
+            execution = _execute_default_acl_probe_savepoint(
+                connection,
+                role=role,
+                schema=schema,
+                object_type=object_type,
+                create_sql=create_sql,
+                exists_query=exists_query,
+                acl_query=acl_query,
+                probe_name=probe_name,
+                savepoint=_acl_savepoint_name("acl", probe_token or "", probe_index),
+            )
+        else:
+            execution = _execute_default_acl_probe_compat(
+                connection,
+                role=role,
+                schema=schema,
+                object_type=object_type,
+                create_sql=create_sql,
+                exists_query=exists_query,
+                acl_query=acl_query,
+                probe_name=probe_name,
+                failures=failures,
+            )
+        rows = execution.rows
+        probe_error = execution.probe_error
+        owner_oid = execution.owner_oid
+        created = execution.created
+        probe_identities.append({
+            "role": role,
+            "schema": schema,
+            "object_type": object_type,
+            "object_name": probe_name,
+        })
 
         label = f"{role}:{schema}:{object_type}"
         if created:
@@ -3077,7 +3707,8 @@ def _validate_default_acl_revokes(
                 cleanup_absent = False
                 failures.append(f"default ACL probe rollback cleanup query failed {label} {sqlstate}")
             finally:
-                connection.rollback()
+                if not transaction_bound:
+                    connection.rollback()
             if cleanup_absent:
                 probe_cleanup_absent += 1
             else:
@@ -3156,6 +3787,19 @@ def _validate_default_acl_revokes(
             function_passed += 1
         details.append(label + "=no_public")
 
+    if transaction_bound:
+        try:
+            _post_role_oids, post_catalog_entries = _query_default_acl_catalog(connection, bindings)
+            post_digest = _canonical_default_acl_observation(post_catalog_entries)["digest"]
+            stats["default_acl_post_probe_observation_digest"] = post_digest
+            if initial_catalog_digest is not None and post_digest != initial_catalog_digest:
+                failures.append("persistent default ACL state changed during probe cleanup")
+                catalog_details.append("post_probe_catalog=changed")
+        except psycopg2.Error as exc:
+            sqlstate = getattr(exc, "pgcode", None) or "error"
+            failures.append(f"post-probe default ACL catalog proof unavailable {type(exc).__name__}:{sqlstate}")
+            catalog_details.append("post_probe_catalog=query_error")
+
     stats["default_acl_global_rows_exact"] = global_rows_exact
     stats["default_acl_schema_local_rows_seen"] = schema_local_rows_seen
     stats["default_acl_schema_local_rows_with_defeating_grants"] = schema_local_rows_with_defeating_grants
@@ -3178,6 +3822,44 @@ def _validate_default_acl_revokes(
         and function_passed == 4
         and global_rows_exact == len(probe_plan.global_configuration_checks)
         and probe_cleanup_absent == probe_cleanup_expected
+    )
+
+
+def _validate_default_acl_revokes(
+    connection,
+    inventory: Mapping[str, Any],
+    result: LiveValidationResult,
+    *,
+    allow_historical_schema_local_rows: bool = False,
+) -> bool:
+    return _validate_default_acl_revokes_impl(
+        connection,
+        inventory,
+        result,
+        allow_historical_schema_local_rows=allow_historical_schema_local_rows,
+        transaction_bound=False,
+        probe_token=None,
+        required_shape=None,
+    )
+
+
+def _validate_default_acl_revokes_transaction(
+    connection,
+    inventory: Mapping[str, Any],
+    result: LiveValidationResult,
+    *,
+    allow_historical_schema_local_rows: bool,
+    probe_token: str,
+    required_shape: str,
+) -> bool:
+    return _validate_default_acl_revokes_impl(
+        connection,
+        inventory,
+        result,
+        allow_historical_schema_local_rows=allow_historical_schema_local_rows,
+        transaction_bound=True,
+        probe_token=probe_token,
+        required_shape=required_shape,
     )
 
 
@@ -3329,6 +4011,474 @@ def _validate_search_path_and_stub_calls(connection, inventory: Mapping[str, Any
     for detail in stub_failures[:4]:
         _record_live_failure(result, detail)
     return not search_failures, not stub_failures
+
+
+_CORRECTION_EVIDENCE_REQUIRED_KEYS = frozenset({
+    "schema_id", "v", "correction_id", "attempt_id", "correlation_id", "recorded_at",
+    "target_pseudonym", "lineage_classification", "managed_roles", "marker_tuple", "pre_default_acl",
+    "post_default_acl", "object_acl_inventory", "probe_outcomes", "cleanup_proof",
+    "outcome", "operator_identity", "verifier_identity", "record_digest",
+})
+_CORRECTION_EVIDENCE_OPTIONAL_KEYS = frozenset({"failure"})
+_CORRECTION_FORBIDDEN_TOKENS = (
+    "postgresql://", "postgres://", "host=", "hostaddr", "service=", "dbname=", "user=",
+    "password", "passfile", "authorization", "bearer ", "api_key", "api-key", "sk-",
+    "provider", "prompt", "reasoning", ".s.pgsql", "v29/.scratch",
+    "/users/", "/private/tmp/", "/var/folders/", "/tmp/", '"port":', '"dsn":', "dsn=", "socket", "data_path",
+)
+_UUID_TEXT_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+_SHA256_TEXT_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _correction_managed_roles() -> list[dict[str, str]]:
+    return [{"role": binding.role, "schema": binding.schema} for binding in DEFAULT_ACL_PROBE_BINDINGS]
+
+
+def _scan_correction_evidence_document(document: Mapping[str, Any]) -> None:
+    text = canonical_json_bytes(document).decode("utf-8").lower()
+    for token in _CORRECTION_FORBIDDEN_TOKENS:
+        if token in text:
+            raise MigrationConfigurationError("correction evidence contains forbidden connection, secret, or path material")
+
+
+def _require_evidence_sha256(value: Any, label: str) -> None:
+    if type(value) is not str or _SHA256_TEXT_RE.fullmatch(value) is None:
+        raise MigrationConfigurationError(label + " is not lowercase sha256 hex")
+
+
+def _canonical_sha256(value: Any) -> str:
+    return hashlib.sha256(canonical_json_bytes(value)).hexdigest()
+
+
+def _validate_correction_marker_rows(rows: Any) -> None:
+    if type(rows) is not list:
+        raise MigrationConfigurationError("correction evidence marker rows malformed")
+    versions: set[int] = set()
+    names: set[str] = set()
+    previous_version = 0
+    for row in rows:
+        if type(row) is not dict or set(row) != {"version", "name", "digest"}:
+            raise MigrationConfigurationError("correction evidence marker row shape mismatch")
+        version = row["version"]
+        name = row["name"]
+        if type(version) is not int or version < 1 or version <= previous_version or version in versions:
+            raise MigrationConfigurationError("correction evidence marker row versions are not strictly ordered unique integers")
+        if type(name) is not str or not name or len(name) > 128 or name in names:
+            raise MigrationConfigurationError("correction evidence marker row names are malformed or duplicated")
+        _require_evidence_sha256(row["digest"], "marker row digest")
+        versions.add(version)
+        names.add(name)
+        previous_version = version
+
+
+def _validate_correction_default_acl_rows(rows: Any) -> None:
+    if type(rows) is not list:
+        raise MigrationConfigurationError("correction evidence default ACL rows malformed")
+    for row in rows:
+        if type(row) is not dict or set(row) != {"role", "namespace", "schema", "object_type", "row_count", "acl"}:
+            raise MigrationConfigurationError("correction evidence default ACL row shape mismatch")
+        if type(row["role"]) is not str or not row["role"] or len(row["role"]) > 63:
+            raise MigrationConfigurationError("correction evidence default ACL role malformed")
+        if type(row["namespace"]) is not int or row["namespace"] < 0:
+            raise MigrationConfigurationError("correction evidence default ACL namespace malformed")
+        if row["schema"] is not None and (type(row["schema"]) is not str or not row["schema"] or len(row["schema"]) > 63):
+            raise MigrationConfigurationError("correction evidence default ACL schema malformed")
+        if type(row["object_type"]) is not str or row["object_type"] not in {"r", "f"}:
+            raise MigrationConfigurationError("correction evidence default ACL object type outside table/function")
+        if type(row["row_count"]) is not int or row["row_count"] < 1:
+            raise MigrationConfigurationError("correction evidence default ACL catalog row count malformed")
+        acl = row["acl"]
+        if type(acl) is not list:
+            raise MigrationConfigurationError("correction evidence default ACL acl rows malformed")
+        for entry in acl:
+            if type(entry) is not dict or set(entry) != {"grantee", "privilege_type", "is_grantable", "grantor"}:
+                raise MigrationConfigurationError("correction evidence default ACL acl entry shape mismatch")
+            for key in ("grantee", "privilege_type", "grantor"):
+                if type(entry[key]) is not str or not entry[key] or len(entry[key]) > 96:
+                    raise MigrationConfigurationError("correction evidence default ACL acl entry text malformed")
+            if type(entry["is_grantable"]) is not bool:
+                raise MigrationConfigurationError("correction evidence default ACL grant-option flag malformed")
+
+
+def _validate_correction_probe_outcomes(rows: Any) -> None:
+    if type(rows) is not list:
+        raise MigrationConfigurationError("correction evidence probe outcomes malformed")
+    for row in rows:
+        if type(row) is not dict or set(row) != {"role", "schema", "object_type", "object_name", "result"}:
+            raise MigrationConfigurationError("correction evidence probe outcome row shape mismatch")
+        if type(row["role"]) is not str or not row["role"] or len(row["role"]) > 63:
+            raise MigrationConfigurationError("correction evidence probe role malformed")
+        if type(row["schema"]) is not str or not row["schema"] or len(row["schema"]) > 63:
+            raise MigrationConfigurationError("correction evidence probe schema malformed")
+        if type(row["object_type"]) is not str or row["object_type"] not in {"table", "function"}:
+            raise MigrationConfigurationError("correction evidence probe object type outside table/function")
+        if type(row["object_name"]) is not str or re.fullmatch(r"v29aclp_[0-9a-f]{32}_[tf]", row["object_name"]) is None:
+            raise MigrationConfigurationError("correction evidence probe object name is not a collision-resistant probe identifier")
+        if type(row["result"]) is not str or row["result"] not in {"pass", "fail"}:
+            raise MigrationConfigurationError("correction evidence probe result outside pass/fail")
+
+
+def _validate_correction_cleanup_proof(value: Any) -> None:
+    if type(value) is not dict or set(value) != {
+        "probe_cleanup_expected", "probe_cleanup_absent", "exact_inventory_temp_probe_survivors", "zero_survivors"
+    }:
+        raise MigrationConfigurationError("correction evidence cleanup proof shape mismatch")
+    for key in ("probe_cleanup_expected", "probe_cleanup_absent"):
+        if type(value[key]) is not int or value[key] < 0:
+            raise MigrationConfigurationError("correction evidence cleanup count malformed")
+    if type(value["exact_inventory_temp_probe_survivors"]) is not int or value["exact_inventory_temp_probe_survivors"] < -1:
+        raise MigrationConfigurationError("correction evidence exact-inventory survivor count malformed")
+    if type(value["zero_survivors"]) is not bool:
+        raise MigrationConfigurationError("correction evidence zero-survivor flag malformed")
+    expected_zero = (
+        value["probe_cleanup_expected"] == value["probe_cleanup_absent"]
+        and value["exact_inventory_temp_probe_survivors"] == 0
+    )
+    if value["zero_survivors"] != expected_zero:
+        raise MigrationConfigurationError("correction evidence cleanup proof is internally inconsistent")
+
+
+def _validate_correction_evidence_document(document: Any) -> None:
+    if type(document) is not dict:
+        raise MigrationConfigurationError("correction evidence is not an object")
+    actual = set(document)
+    required = set(_CORRECTION_EVIDENCE_REQUIRED_KEYS)
+    if actual - (required | set(_CORRECTION_EVIDENCE_OPTIONAL_KEYS)) or required - actual:
+        raise MigrationConfigurationError("correction evidence key shape mismatch")
+    if document["schema_id"] != CORRECTION_RECORD_SCHEMA_ID or document["v"] != 1:
+        raise MigrationConfigurationError("correction evidence schema/version mismatch")
+    if document["correction_id"] != CORRECTION_ID_G1_DEFAULT_ACL:
+        raise MigrationConfigurationError("correction evidence correction id mismatch")
+    for key in ("attempt_id", "correlation_id"):
+        if type(document[key]) is not str or _UUID_TEXT_RE.fullmatch(document[key]) is None:
+            raise MigrationConfigurationError("correction evidence UUID shape mismatch")
+    if type(document["recorded_at"]) is not str or not document["recorded_at"].endswith("Z"):
+        raise MigrationConfigurationError("correction evidence timestamp shape mismatch")
+    _require_evidence_sha256(document["target_pseudonym"], "target pseudonym")
+    if type(document["lineage_classification"]) is not str or document["lineage_classification"] not in {"current", "legacy_uncorrected", "legacy_corrected", "unknown", "mixed"}:
+        raise MigrationConfigurationError("correction evidence lineage outside closed set")
+    if document["managed_roles"] != _correction_managed_roles():
+        raise MigrationConfigurationError("correction evidence managed role/schema bindings mismatch")
+    if type(document["outcome"]) is not str or document["outcome"] not in CORRECTION_OUTCOMES:
+        raise MigrationConfigurationError("correction evidence outcome outside closed set")
+    marker_tuple = document["marker_tuple"]
+    if type(marker_tuple) is not dict or set(marker_tuple) != {"rows", "digest"}:
+        raise MigrationConfigurationError("correction evidence marker tuple shape mismatch")
+    _require_evidence_sha256(marker_tuple["digest"], "marker tuple digest")
+    _validate_correction_marker_rows(marker_tuple["rows"])
+    if marker_tuple["digest"] != _canonical_sha256({"marker_tuple": marker_tuple["rows"]}):
+        raise MigrationConfigurationError("correction evidence marker tuple digest does not match its rows")
+    for key in ("pre_default_acl", "post_default_acl"):
+        value = document[key]
+        if type(value) is not dict or set(value) != {"rows", "row_count", "digest"}:
+            raise MigrationConfigurationError("correction evidence default ACL observation shape mismatch")
+        _require_evidence_sha256(value["digest"], key + " digest")
+        _validate_correction_default_acl_rows(value["rows"])
+        if value["row_count"] != len(value["rows"]):
+            raise MigrationConfigurationError("correction evidence default ACL row_count mismatch")
+        if value["digest"] != _canonical_sha256(value["rows"]):
+            raise MigrationConfigurationError("correction evidence default ACL digest does not match its rows")
+    objects = document["object_acl_inventory"]
+    if type(objects) is not dict or set(objects) != {"pre_digest", "post_digest", "unchanged"}:
+        raise MigrationConfigurationError("correction evidence object ACL inventory shape mismatch")
+    _require_evidence_sha256(objects["pre_digest"], "object ACL pre digest")
+    _require_evidence_sha256(objects["post_digest"], "object ACL post digest")
+    if type(objects["unchanged"]) is not bool:
+        raise MigrationConfigurationError("object ACL unchanged flag malformed")
+    if objects["unchanged"] != (objects["pre_digest"] == objects["post_digest"]):
+        raise MigrationConfigurationError("object ACL unchanged flag is internally inconsistent")
+    _validate_correction_probe_outcomes(document["probe_outcomes"])
+    for probe in document["probe_outcomes"]:
+        if probe["object_name"] != _g1_acl_probe_name(document["correlation_id"], probe["object_type"]):
+            raise MigrationConfigurationError("correction evidence probe object name is not bound to the correction correlation id")
+    _validate_correction_cleanup_proof(document["cleanup_proof"])
+    if "failure" in document and (type(document["failure"]) is not str or len(document["failure"]) > 500):
+        raise MigrationConfigurationError("correction evidence failure text malformed")
+    for key in ("operator_identity", "verifier_identity"):
+        if type(document[key]) is not str or not document[key] or len(document[key]) > 160:
+            raise MigrationConfigurationError("correction evidence identity malformed")
+    expected_digest = hashlib.sha256(
+        CORRECTION_RECORD_DOMAIN + b"\x00" + canonical_json_bytes({k: v for k, v in document.items() if k != "record_digest"})
+    ).hexdigest()
+    if document["record_digest"] != expected_digest:
+        raise MigrationConfigurationError("correction evidence record digest mismatch")
+    _scan_correction_evidence_document(document)
+
+
+def _read_correction_evidence_payloads(evidence_dir: object) -> list[tuple[str, bytes]]:
+    path = Path(evidence_dir) if not isinstance(evidence_dir, Path) else evidence_dir
+    if not path.is_dir() or path.is_symlink():
+        return []
+    try:
+        if (path.stat().st_mode & 0o777) != 0o700:
+            return []
+    except OSError:
+        return []
+    payloads: list[tuple[str, bytes]] = []
+    try:
+        for child in sorted(path.iterdir(), key=lambda item: item.name):
+            if not child.is_file() or child.is_symlink() or child.suffix != ".json":
+                continue
+            mode = child.stat().st_mode & 0o777
+            if mode != 0o600:
+                continue
+            payloads.append((child.name, child.read_bytes()))
+    except OSError:
+        return []
+    return payloads
+
+
+def _select_valid_correction_evidence(
+    payloads: Iterable[tuple[str, bytes]],
+    *,
+    target_pseudonym: str,
+    marker_tuple_digest: str,
+    default_acl_digest: str,
+    object_acl_digest: str,
+) -> Mapping[str, Any] | None:
+    for _name, payload in payloads:
+        try:
+            document = json.loads(payload.decode("utf-8"))
+            _validate_correction_evidence_document(document)
+        except (ValueError, TypeError, UnicodeDecodeError, MigrationConfigurationError):
+            continue
+        if document["outcome"] not in CORRECTION_EVIDENCE_OUTCOMES:
+            continue
+        if document["outcome"] == "applied" and document["lineage_classification"] != "legacy_uncorrected":
+            continue
+        if document["outcome"] == "verified_already_correct" and document["lineage_classification"] != "legacy_corrected":
+            continue
+        pre_shape = _default_acl_shape_info(document["pre_default_acl"])["shape"]
+        post_shape = _default_acl_shape_info(document["post_default_acl"])["shape"]
+        if document["outcome"] == "applied":
+            if pre_shape != "legacy_uncorrected" or post_shape != "corrected":
+                continue
+        elif (
+            pre_shape != "corrected"
+            or post_shape != "corrected"
+            or document["pre_default_acl"]["digest"] != document["post_default_acl"]["digest"]
+        ):
+            continue
+        cleanup = document["cleanup_proof"]
+        if (
+            cleanup["probe_cleanup_expected"] != 8
+            or cleanup["probe_cleanup_absent"] != 8
+            or cleanup["exact_inventory_temp_probe_survivors"] != 0
+            or cleanup["zero_survivors"] is not True
+        ):
+            continue
+        expected_probe_identities = {
+            (binding.role, binding.schema, object_type)
+            for binding in DEFAULT_ACL_PROBE_BINDINGS
+            for object_type in ("table", "function")
+        }
+        actual_probe_identities = {
+            (row["role"], row["schema"], row["object_type"])
+            for row in document["probe_outcomes"]
+        }
+        if (
+            len(document["probe_outcomes"]) != 8
+            or actual_probe_identities != expected_probe_identities
+            or any(row["result"] != "pass" for row in document["probe_outcomes"])
+        ):
+            continue
+        if document["object_acl_inventory"]["unchanged"] is not True:
+            continue
+        if document["target_pseudonym"] != target_pseudonym:
+            continue
+        if document["marker_tuple"]["digest"] != marker_tuple_digest:
+            continue
+        if document["post_default_acl"]["digest"] != default_acl_digest:
+            continue
+        if document["object_acl_inventory"]["post_digest"] != object_acl_digest:
+            continue
+        return document
+    return None
+
+
+def _require_idle_transaction_connection(connection, label: str) -> None:
+    if getattr(connection, "autocommit", False):
+        raise MigrationApplyError("transaction_boundary_invalid", label + " requires a non-autocommit connection")
+    status = getattr(connection, "get_transaction_status", None)
+    if callable(status) and int(status()) != 0:
+        raise MigrationApplyError("transaction_boundary_invalid", label + " requires an idle connection transaction boundary")
+
+
+def _begin_acl_guarded_transaction(cursor) -> None:
+    cursor.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
+    cursor.execute("SET LOCAL lock_timeout = '5s'")
+    cursor.execute("SET LOCAL statement_timeout = '60s'")
+    cursor.execute("SELECT pg_advisory_xact_lock(%s)", (ADVISORY_LOCK_KEY,))
+    cursor.execute("SELECT current_user, session_user")
+    row = cursor.fetchone()
+    if row is None or str(row[0]) != str(row[1]):
+        raise MigrationApplyError("role_baseline_invalid", "guarded ACL transaction requires current_user equal to session_user before SET ROLE probes")
+
+
+def _verified_strict_acl_state_transaction(
+    connection,
+    inventory: Mapping[str, Any],
+    *,
+    lineage_shape: str,
+    probe_token: str,
+) -> tuple[bool, LiveValidationResult]:
+    result = LiveValidationResult()
+    exact_ok = _validate_exact_inventory_transaction(connection, inventory, result, probe_token=probe_token)
+    acl_ok = _validate_default_acl_revokes_transaction(
+        connection,
+        inventory,
+        result,
+        allow_historical_schema_local_rows=lineage_shape == "legacy_corrected",
+        probe_token=probe_token,
+        required_shape=lineage_shape,
+    )
+    return exact_ok and acl_ok, result
+
+
+def _guarded_function_acl_ok(cursor, schema: str, function_name: str, owner_role: str) -> bool:
+    cursor.execute(
+        """
+        SELECT p.proowner, pg_get_userbyid(p.proowner), acl.grantee, acl.privilege_type, acl.is_grantable, acl.grantor
+        FROM pg_proc p
+        JOIN pg_namespace n ON n.oid = p.pronamespace
+        LEFT JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) AS acl ON TRUE
+        WHERE n.nspname = %s AND p.proname = %s
+        """,
+        (schema, function_name),
+    )
+    rows = list(cursor.fetchall())
+    if not rows or str(rows[0][1]) != owner_role:
+        return False
+    owner_oid = int(rows[0][0])
+    owner_entries = 0
+    for row_owner_oid, _owner, grantee_oid, privilege, grantable, grantor_oid in rows:
+        if int(row_owner_oid) != owner_oid or grantee_oid is None or grantor_oid is None:
+            return False
+        if int(grantee_oid) == 0 or bool(grantable):
+            return False
+        if str(privilege) != "EXECUTE":
+            return False
+        if int(grantee_oid) != owner_oid or int(grantor_oid) != owner_oid:
+            return False
+        owner_entries += 1
+    return owner_entries == 1
+
+
+def _validate_guarded_function_artifact(artifact: object, expected_ddl: str) -> ExecutableStep:
+    if not isinstance(artifact, ExecutableStep):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded function DDL requires an executable-step artifact")
+    if type(artifact.version) is not int or artifact.version <= 5 or artifact.version > 9999:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded function artifact version is outside the post-G1 range")
+    if type(artifact.name) is not str or re.fullmatch(r"[0-9a-z][0-9a-z_]{0,119}", artifact.name) is None:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded function artifact name is malformed")
+    if type(artifact.source) is not str or not artifact.source or len(artifact.source) > 240 or "\x00" in artifact.source or "\n" in artifact.source or "\r" in artifact.source:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded function artifact source identity is malformed")
+    if type(artifact.buffer) is not str or type(artifact.digest) is not str:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded function artifact buffer or digest is malformed")
+    if artifact.digest != _sha256_text(artifact.buffer):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded function artifact digest does not cover its exact buffer")
+    statements = [statement for statement in _split_sql_statements(artifact.buffer) if _normalize_sql(statement)]
+    if len(statements) != 1 or _normalize_sql(statements[0]) != _normalize_sql(expected_ddl):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded function artifact is not the exact supported narrow owner-role function DDL")
+    return artifact
+
+
+def _execute_guarded_owner_function_ddl(
+    connection,
+    *,
+    owner_role: object,
+    function_name: object,
+    evidence_dir: object,
+    artifact: object,
+) -> GuardedFunctionDDLResult:
+    bindings = _default_acl_probe_binding_map()
+    if type(owner_role) is not str or owner_role not in bindings:
+        raise MigrationApplyError("owner_identity_invalid", "guarded function DDL requires one contracted owner role")
+    if type(function_name) is not str or re.fullmatch(r"v29_[a-z0-9_]+", function_name) is None or len(function_name) > 48:
+        raise MigrationApplyError("owner_identity_invalid", "guarded function name is not a narrow identifier-safe v29 object")
+    schema = bindings[owner_role].schema
+    schema_sql = _proof_identifier(schema, "schema")
+    function_sql = _proof_identifier(function_name, "function")
+    ddl = (
+        f"CREATE FUNCTION {schema_sql}.{function_sql}() RETURNS integer LANGUAGE sql "
+        "AS $v29_guarded_ddl$ SELECT 1; $v29_guarded_ddl$"
+    )
+    validated_artifact = _validate_guarded_function_artifact(artifact, ddl)
+    evidence_payloads = _read_correction_evidence_payloads(evidence_dir)
+    registry = _load_step_registry()
+    _validate_g1_acl_lineage_constants(registry)
+    inventory = _expected_live_inventory(registry)
+    _require_idle_transaction_connection(connection, "guarded owner-role function DDL")
+    evidence_document: Mapping[str, Any] | None = None
+    try:
+        with connection.cursor() as cursor:
+            _begin_acl_guarded_transaction(cursor)
+            target = _target_pseudonym(cursor)
+            marker_rows = _ledger_rows(cursor)
+            lineage = _classify_g1_acl_lineage(marker_rows)
+            marker_digest = _g1_marker_tuple_digest(marker_rows)
+            default_observation = _read_default_acl_observation(cursor)
+            object_observation = _read_object_acl_observation(cursor, inventory)
+            if lineage == "current":
+                required_shape = "current"
+            elif lineage == "legacy":
+                shape = _default_acl_shape_info(default_observation)
+                if shape["shape"] != "corrected":
+                    raise MigrationApplyError("lineage_not_corrected", "legacy lineage lacks live corrected ACL state")
+                required_shape = "legacy_corrected"
+                evidence_document = _select_valid_correction_evidence(
+                    evidence_payloads,
+                    target_pseudonym=target,
+                    marker_tuple_digest=marker_digest,
+                    default_acl_digest=default_observation["digest"],
+                    object_acl_digest=object_observation["digest"],
+                )
+                if evidence_document is None:
+                    raise MigrationApplyError("correction_evidence_missing", "no valid correction evidence matches the live legacy corrected state")
+            else:
+                raise MigrationApplyError("unknown_or_mixed_lineage", "guarded function DDL requires exact current or legacy lineage")
+            strict_ok, strict_result = _verified_strict_acl_state_transaction(
+                connection,
+                inventory,
+                lineage_shape=required_shape,
+                probe_token=uuid.uuid4().hex,
+            )
+            if not strict_ok:
+                detail = strict_result.failures[0] if strict_result.failures else "strict ACL preflight failed"
+                raise MigrationApplyError("guard_preflight_failed", detail)
+            role_sql = _proof_identifier(owner_role, "role")
+            cursor.execute("SET LOCAL ROLE " + role_sql)
+            cursor.execute("SELECT current_user")
+            effective = str(cursor.fetchone()[0])
+            if effective != owner_role:
+                raise MigrationApplyError("owner_identity_invalid", "effective current_user is not the intended owner role")
+            cursor.execute(validated_artifact.buffer)
+            cursor.execute("RESET ROLE")
+            if not _guarded_function_acl_ok(cursor, schema, function_name, owner_role):
+                raise MigrationApplyError("guard_postcreate_acl_invalid", "created function owner or effective ACL does not match the guarded contract")
+    except MigrationApplyError:
+        connection.rollback()
+        raise
+    except (psycopg2.Error, MigrationConfigurationError) as exc:
+        connection.rollback()
+        raise MigrationApplyError("guarded_function_ddl_failed", type(exc).__name__) from exc
+    try:
+        connection.commit()
+    except Exception as exc:
+        try:
+            connection.rollback()
+        except Exception:
+            pass
+        raise MigrationApplyError("guarded_function_ddl_commit_unknown", "commit acknowledgement was uncertain; do not retry blindly") from exc
+    return GuardedFunctionDDLResult(
+        admitted=True,
+        executed=True,
+        owner_role=owner_role,
+        schema=schema,
+        function_name=function_name,
+        evidence_correlation_id=None if evidence_document is None else str(evidence_document["correlation_id"]),
+    )
+
 
 
 def _validate_live_catalog(connection, registry: StepRegistry, fresh_connection_factory: Callable[[], Any]) -> LiveValidationResult:
