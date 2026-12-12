@@ -1,6 +1,6 @@
 # V29 G1 Deviation Ledger
 
-Status: **G1S-09 closeout deviation ledger**. This ledger records only the G1 slice for `D2`, `D4`, `D5`, `D6`, `D7`, `D8`, `D9`, and `D10`. It does not edit, close, or claim to close any item in the G0 ledger or signoff package.
+Status: **historical G1S-09 closeout deviation ledger, plus the delimited RP-07 candidate addendum in §6**. The historical sections record only the G1 skeleton slice for `D2`, `D4`, `D5`, `D6`, `D7`, `D8`, `D9`, and `D10`. The RP-07 addendum is the current candidate documentation state; the addendum does not edit, close, or claim to close any item in the G0 ledger or signoff package, and neither the historical sections nor the addendum closes any deviation.
 
 ## 1. Authority and references
 
@@ -127,7 +127,7 @@ The final evidence is skeleton evidence only. `vectors.pass` remains `0`, all 48
 - **Current status:** `open`; the live G1 skeleton half has evidence, but `0006` and G2-G8 remain unexecuted.
 - **Why it remains open:** the live skeleton checks passed for derived executable steps 1-5, but `0006_wasm` was deferred, no contract vector executed, and no G2-G8 migration/runtime/gate evidence exists. This run therefore reduces neither the remaining `0006` obligation nor any later-gate obligation.
 
-## 4.1 G1-DEFAULT-ACL-001 — per-schema function default revoke is ineffective
+## 4.1 G1-DEFAULT-ACL-001 — per-schema function default revoke is ineffective (historical v1 skeleton state)
 
 - **Owner decision:** accepted on 2026-12-12. The owner selected "接受 G1 偏差并继续" after live PostgreSQL 18.4 probes showed that per-schema `ALTER DEFAULT PRIVILEGES ... IN SCHEMA ... REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC` does not remove the global default `PUBLIC EXECUTE` grant.
 - **Frozen behavior retained:** the frozen reference SQL and its digests are unchanged. G1 does not rewrite the four per-schema function default-revoke statements.
@@ -138,3 +138,122 @@ The final evidence is skeleton evidence only. `vectors.pass` remains `0`, all 48
 ## 5. Non-closure statement
 
 No entry in this ledger is closed. The G1 skeleton result does not satisfy freeze §4's closed-vector sentence, does not execute contract vectors, does not run G2-G8, and does not convert `pass_green` or `checks_recorded` into gate closure. Any later closure requires the corresponding deviation-specific evidence and an authorized update outside this G1S-09 document pair.
+
+<!-- BEGIN RP-07 CANDIDATE ADDENDUM -->
+## 6. RP-07 candidate addendum — deviation status transition
+
+> **Non-closure:** this addendum records candidate evidence only. It is not independent reviewer PASS, not owner `OG-ACL-REFREEZE-DIGEST`, not owner `OG-FINAL-G1-SIGNOFF`, not production correction authorization (`OG-REAL-TARGET-CORRECTION` remains unauthorized), not G2-G8 execution, and not final G1 gate pass. Any post-review byte change invalidates affected evidence.
+
+### 6.1 Candidate and v2 evidence identity
+
+| item | value |
+|---|---|
+| candidate commit | `61837ae` (`61837aea1d71a4e1e356aae7c37199b18754a973`) |
+| candidate status | pending independent Review and owner final signoff |
+| final G1 gate claim | none |
+| owner digest signoff | `OG-ACL-REFREEZE-DIGEST` pending |
+| owner final signoff | `OG-FINAL-G1-SIGNOFF` pending |
+| production correction | `OG-REAL-TARGET-CORRECTION` not authorized; no production correction claimed |
+
+| item | value |
+|---|---|
+| final v2 `run_id` | `5ca8fb97-12c6-4d9e-a7bd-64c3521605e8` |
+| receipt schema | `v29-g1-receipt-v2`, `v=2` |
+| receipt path | `v29/.scratch/receipts/5ca8fb97-12c6-4d9e-a7bd-64c3521605e8-receipt.json` |
+| receipt file SHA-256 | `599395c8ff90a0900421296d2e22e0cacf01b05a223f600917fa427967e06d1f` |
+| canonical `receipt_digest` | `d822c16e962b4356c099edace7723f1d169da2b20702525266db0b332784459f` |
+| receipt verdict | `pass_green` |
+| coverage schema | `v29-g1-coverage-v2`, `v=2` |
+| coverage path | `v29/.scratch/receipts/5ca8fb97-12c6-4d9e-a7bd-64c3521605e8-coverage.json` |
+| coverage file SHA-256 | `7a217aa9e4c56db8da0dca3732454bd9f17a6d7745a2281c345f02bc822f75af` |
+| canonical `coverage_digest` | `746e8140c47d82eb1fe022517a6229871bbcccdd7c56f23579bf6fbdb4b97c8a` |
+| coverage verdict | `closed_vectors_pass` |
+| coverage `vector_execution` | `closed_set_executed` |
+| `source_manifest_sha256` | `667bf1781a00a9f93565e41228cc091c0ff1eb87f8d2ceca82d9ff0e0fdfc080` |
+| `mapping_draft_sha256` | `2075b8c2a64904800cea6eacaa88631c59cbcf336914e65bea14577e5950fc4f` |
+| started/finished | `2026-12-12T22:36:33Z` / `2026-12-12T22:37:04Z` |
+
+### 6.2 Candidate transition record
+
+| item | historical fact | candidate documentation state |
+|---|---|---|
+| `G1-DEFAULT-ACL-001` | owner-accepted on 2026-12-12 as a scoped v1 skeleton deviation after PostgreSQL 18.4 probes showed schema-local function default revokes ineffective | superseded/resolved for this candidate by the A+C repair path and strict evidence; historical acceptance and v1 evidence remain unmodified history |
+| `D2` | executable vector corpus absent in the v1 skeleton; all 48 vector rows were `not_run` | remains open within its original boundary; only the five owner-authorized closed vectors can count, while the eight partial rows still cannot be credited as vector passes |
+| `D4`-`D10` | open within their original boundaries | remain open within those boundaries; no item is closed by this candidate documentation |
+| candidate receipt `deviations` | v1 receipt carried exactly `D2`, `D4`, `D5`, `D6`, `D7`, `D8`, `D9`, `D10` | v2 receipt still carries exactly `D2`, `D4`, `D5`, `D6`, `D7`, `D8`, `D9`, `D10` |
+
+### 6.3 Repair and enforcement boundary behind the transition
+
+| repair point | candidate documentation |
+|---|---|
+| owner-approved **A** | exactly four function default-privilege `REVOKE` statements changed from schema-local to global in the new freeze, while preserving the four table default statements and every explicit object ACL |
+| owner-approved **C** | lineage-preserving transactional, idempotent, auditable forward correction for legacy databases, without replaying migrations, rewriting markers, inventing version 7, reusing deferred version 6, or editing historical receipts |
+| RP-03 enforcement | the new freeze removes the `G1-DEFAULT-ACL-001` bypass/accepted-deviation allowance; strict ACL is enforced rather than accepted |
+| RP-04 implementation boundary | legacy forward-correction and later function-DDL guard implementation paths include `v29/correction_g1_default_acl.py` and `v29/tests/test_forward_correction.py`; this is not production correction because `OG-REAL-TARGET-CORRECTION` is not authorized |
+
+### 6.4 Strict ACL evidence behind the candidate transition
+
+| strict ACL evidence | value |
+|---|---:|
+| `strict_ok` | `true` |
+| `global_function_rows_exact` | 4 |
+| `object_grants_exact` | 159 |
+| `object_grants_expected` | 159 |
+| `table_probes_without_public` | 4 |
+| `function_probes_without_public` | 4 |
+| `fresh_session_probe_absent` | 8 |
+| `probe_cleanup_absent` | 8 |
+| `probe_cleanup_expected` | 8 |
+| `default_acl_observation_sha256` | `39f1c9023c777502aab171438d805d1989c983e6ae73a8c3c11c75b13506cef7` |
+
+### 6.5 Closed-vector evidence relevant to D2, without closing D2
+
+Exactly five closed vectors executed and passed through runner `v29-g1-vector-runner-v1`:
+
+| vector ID | vector digest | result |
+|---|---|---|
+| `AM-MIG-001` | `fcc0468830a7f105adc80e12851dc4cb03bcb123c4fc681391cb71b664b0348a` | `pass` |
+| `AM-MIG-002` | `f52b7d77506370e2b082fb198e990baccf9c26fd66a12d51d9ce39b2e6c55ee5` | `pass` |
+| `AM-SEARCHPATH-001` | `14ed9b7c86a2e01814f35eb945d44062918c8ec5fd00459a5faaf5c8391334e9` | `pass` |
+| `ES-CANON-001` | `74bee0ac3c751ff63c68cc8214ada395ae181599982d2d1e99c27d79538f3589` | `pass` |
+| `ES-VERSION-001` | `a0983c29b1b4de5bb2e17678aa14bbfd167700534b7214e75d381605a2e75fe2` | `pass` |
+
+| count | value |
+|---|---:|
+| receipt `vectors.total` | 48 |
+| receipt `vectors.pass` | 5 |
+| receipt `vectors.fail` | 0 |
+| receipt `vectors.g1_in_scope` | 5 |
+| receipt `vectors.g1_partial` | 8 |
+| receipt `vectors.later_gate` | 35 |
+| receipt `vectors.live` | 5 |
+| coverage rows | 48 |
+| coverage rows with `vector_result=pass` | 5 |
+| coverage rows with `vector_result=not_run` | 43 |
+| coverage rows with `check_result=pass` | 13 |
+| coverage rows with `check_result=not_run` | 35 |
+| coverage partition | 5 `g1_in_scope` / 8 `g1_partial` / 35 `later_gate` |
+
+The coverage document has five `vector_result=pass` rows and 43 `vector_result=not_run` rows. This changes D2 only to the extent that the owner-authorized closed set can count; it does not close D2, does not credit partial rows, and does not execute later-gate rows.
+
+### 6.6 Freeze and cleanup evidence binding
+
+| evidence item | value |
+|---|---|
+| freeze index SHA-256 | `b17edca60c5e4abc25379e5145f549117aefdc4569c83d8e766417e9777b6cdc` |
+| validation summary SHA-256 | `cc7c21adc3c668b34e4a03a2321ea733d398171240ed113e8a8eb50d0ad8c7c6` |
+| validator SHA-256 | `ad9210011415d7ab76b59cb12b2f4fc962ece08acdd64a1fa26e48b7030556ce` |
+| freeze `inventory_match` | `true` |
+| artifact digest `docs/reviews/v29-g1-conformance.md#section10-schema-text` | `0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246` |
+| PostgreSQL version evidence | PostgreSQL 18.4, `server_version_num=180004` |
+| connection evidence | `unix_socket_scratch`; no DSN recorded |
+| `external_io_count` / `retry_count` | 0 / 0 |
+| `postgres.scratch_destroyed` | `true` |
+| cleanup proof digest | `87066d01cbf04cdf8d3a826b4026a5ec52b64db06dd8f7384410e5234134c2d6` |
+| cleanup entries | 9 accept entries plus 9 vector entries; each has `destroyed=true`, root removed, postmaster absent, and `pg_ctl_returncode=0` |
+
+### 6.7 Ledger closure boundary
+
+No entry in this ledger is closed by this addendum. In particular, D2/D4-D10 remain open, `G1-DEFAULT-ACL-001` is only candidate-superseded/resolved rather than erased from history, production correction remains unauthorized, G2-G8 did not execute, and final G1 gate pass awaits independent reviewer PASS plus owner `OG-ACL-REFREEZE-DIGEST` and `OG-FINAL-G1-SIGNOFF` for the exact reviewed candidate bytes.
+
+<!-- END RP-07 CANDIDATE ADDENDUM -->

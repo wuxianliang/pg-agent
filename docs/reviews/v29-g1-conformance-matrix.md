@@ -1,6 +1,6 @@
 # V29 G1 Conformance Matrix
 
-Status: **G1S-09 closeout matrix for skeleton checks only**. This matrix records the final G1S-08 evidence without converting any check into vector execution. It is not a gate signoff and does not close the G1 gate or any deviation.
+Status: **historical G1S-09 closeout matrix for skeleton checks only, plus the delimited RP-07 candidate addendum in §11**. The historical sections record the final G1S-08 evidence without converting any check into vector execution. The RP-07 addendum is the current candidate documentation state; neither the historical sections nor the addendum constitutes a gate signoff, and neither closes the G1 gate or any deviation.
 
 ## 1. Authority and inputs
 
@@ -43,7 +43,7 @@ This green skeleton is only `checks_recorded` coverage:
 - `pass_green` is only the §10 receipt verdict for the skeleton migration runner. It is not vector closure, not a G1 gate signature, and not evidence that G2-G8 ran.
 - Open deviations `D2`, `D4`, `D5`, `D6`, `D7`, `D8`, `D9`, and `D10` are not closed by this matrix.
 
-### 3.1 G1-DEFAULT-ACL-001 accepted deviation
+### 3.1 G1-DEFAULT-ACL-001 accepted deviation (historical v1 skeleton state)
 
 `G1-DEFAULT-ACL-001` was accepted by the owner on 2026-12-12 and is recorded in `docs/reviews/v29-g1-deviation-ledger.md` §4.1 with status `accepted_g1_deviation`. The acceptance followed live PostgreSQL 18.4 probes showing that the four function default-ACL probes still displayed `PUBLIC EXECUTE`; exact proof of those four function default revokes is therefore not claimed. The final run's live validation still proved exact object-level ACLs for installed objects and proved that the four table default-ACL probes had no `PUBLIC` grant, while the four function probe outcomes were handled only under `accepted_g1_deviation`.
 
@@ -216,3 +216,115 @@ These checks have no ID among the 48 manifest vectors. They are outside the vect
 ## 10. Closing statement
 
 This matrix is consistent with the final receipt and coverage evidence: receipt verdict `pass_green`, coverage verdict `checks_recorded`, `vector_execution=not_run`, 13 blocking checks passed, 35 later-gate checks not run, and all 48 vector results not run. It does not assert vector execution, freeze §4 closed-vector satisfaction, G2-G8 execution, or G1 gate closure.
+
+<!-- BEGIN RP-07 CANDIDATE ADDENDUM -->
+## 11. RP-07 candidate addendum — closed-vector matrix
+
+> **Non-closure:** this addendum records candidate evidence only. It is not independent reviewer PASS, not owner `OG-ACL-REFREEZE-DIGEST`, not owner `OG-FINAL-G1-SIGNOFF`, not production correction authorization (`OG-REAL-TARGET-CORRECTION` remains unauthorized), not G2-G8 execution, and not final G1 gate pass. Any post-review byte change invalidates affected evidence.
+
+### 11.1 Candidate and v2 evidence identity
+
+| item | value |
+|---|---|
+| candidate commit | `61837ae` (`61837aea1d71a4e1e356aae7c37199b18754a973`) |
+| candidate status | pending independent Review and owner final signoff |
+| final G1 gate claim | none |
+| owner digest signoff | `OG-ACL-REFREEZE-DIGEST` pending |
+| owner final signoff | `OG-FINAL-G1-SIGNOFF` pending |
+| production correction | `OG-REAL-TARGET-CORRECTION` not authorized; no production correction claimed |
+
+| item | value |
+|---|---|
+| final v2 `run_id` | `5ca8fb97-12c6-4d9e-a7bd-64c3521605e8` |
+| receipt schema | `v29-g1-receipt-v2`, `v=2` |
+| receipt path | `v29/.scratch/receipts/5ca8fb97-12c6-4d9e-a7bd-64c3521605e8-receipt.json` |
+| receipt file SHA-256 | `599395c8ff90a0900421296d2e22e0cacf01b05a223f600917fa427967e06d1f` |
+| canonical `receipt_digest` | `d822c16e962b4356c099edace7723f1d169da2b20702525266db0b332784459f` |
+| receipt verdict | `pass_green` |
+| coverage schema | `v29-g1-coverage-v2`, `v=2` |
+| coverage path | `v29/.scratch/receipts/5ca8fb97-12c6-4d9e-a7bd-64c3521605e8-coverage.json` |
+| coverage file SHA-256 | `7a217aa9e4c56db8da0dca3732454bd9f17a6d7745a2281c345f02bc822f75af` |
+| canonical `coverage_digest` | `746e8140c47d82eb1fe022517a6229871bbcccdd7c56f23579bf6fbdb4b97c8a` |
+| coverage verdict | `closed_vectors_pass` |
+| coverage `vector_execution` | `closed_set_executed` |
+| `source_manifest_sha256` | `667bf1781a00a9f93565e41228cc091c0ff1eb87f8d2ceca82d9ff0e0fdfc080` |
+| `mapping_draft_sha256` | `2075b8c2a64904800cea6eacaa88631c59cbcf336914e65bea14577e5950fc4f` |
+| started/finished | `2026-12-12T22:36:33Z` / `2026-12-12T22:37:04Z` |
+
+### 11.2 Credited closed-vector rows in candidate evidence
+
+The owner-approved G1 closed-vector set is exactly five IDs. In the final v2 run, exactly those five vectors executed and passed through runner `v29-g1-vector-runner-v1` (`runner_sha256` `2f8f60d7f535d1e2a54530782affadb6eebd05547dc776885750072f0eda5ae8`, execution digest `098f6db7d7d767a252cc9df6ca4238f95e0a41b8984847f93e0448cf64287039`).
+
+| vector ID | vector digest | result | vector result digest |
+|---|---|---|---|
+| `AM-MIG-001` | `fcc0468830a7f105adc80e12851dc4cb03bcb123c4fc681391cb71b664b0348a` | `pass` | `b9d0ddbbda8b734cfea9ab9e064fda583c2cc46f01d0cf86111a9cd54e4c5b39` |
+| `AM-MIG-002` | `f52b7d77506370e2b082fb198e990baccf9c26fd66a12d51d9ce39b2e6c55ee5` | `pass` | `2b041507a9092a07ef524e6557eccb88dc06000938bd7549b16f40670354272d` |
+| `AM-SEARCHPATH-001` | `14ed9b7c86a2e01814f35eb945d44062918c8ec5fd00459a5faaf5c8391334e9` | `pass` | `0ff10186691e5a24fdcdd0116ea760a19dfce2b6cec0edc69f101a9cf014eb8a` |
+| `ES-CANON-001` | `74bee0ac3c751ff63c68cc8214ada395ae181599982d2d1e99c27d79538f3589` | `pass` | `00b08c279c1778d8e36cf9d5d499c48747b362553f026a51487a3cfc68016323` |
+| `ES-VERSION-001` | `a0983c29b1b4de5bb2e17678aa14bbfd167700534b7214e75d381605a2e75fe2` | `pass` | `e8081ab8f691c9199860fe54bf166129ac1b5b88eb050ca7c1eb9275503288a5` |
+
+### 11.3 Non-credited rows and partition
+
+| count | value |
+|---|---:|
+| receipt `vectors.total` | 48 |
+| receipt `vectors.pass` | 5 |
+| receipt `vectors.fail` | 0 |
+| receipt `vectors.g1_in_scope` | 5 |
+| receipt `vectors.g1_partial` | 8 |
+| receipt `vectors.later_gate` | 35 |
+| receipt `vectors.live` | 5 |
+| coverage rows | 48 |
+| coverage rows with `vector_result=pass` | 5 |
+| coverage rows with `vector_result=not_run` | 43 |
+| coverage rows with `check_result=pass` | 13 |
+| coverage rows with `check_result=not_run` | 35 |
+| coverage partition | 5 `g1_in_scope` / 8 `g1_partial` / 35 `later_gate` |
+
+The eight `g1_partial` IDs remain check rows, not vector passes: `AM-CROSSLAYER-001`, `AM-ROLE-001`, `AM-WRITER-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`, `ES-STALE-001`, `RR-003`, `TM-GATE-001`. The 35 `later_gate` rows also remain `vector_result=not_run`. The partition remains 5/8/35; no 49th vector is added.
+
+### 11.4 Repair, strict ACL, freeze, and cleanup binding
+
+| repair point | candidate documentation |
+|---|---|
+| owner-approved **A** | exactly four function default-privilege `REVOKE` statements changed from schema-local to global in the new freeze, while preserving the four table default statements and every explicit object ACL |
+| owner-approved **C** | lineage-preserving transactional, idempotent, auditable forward correction for legacy databases, without replaying migrations, rewriting markers, inventing version 7, reusing deferred version 6, or editing historical receipts |
+| RP-03 enforcement | the new freeze removes the `G1-DEFAULT-ACL-001` bypass/accepted-deviation allowance; strict ACL is enforced rather than accepted |
+| RP-04 implementation boundary | legacy forward-correction and later function-DDL guard implementation paths include `v29/correction_g1_default_acl.py` and `v29/tests/test_forward_correction.py`; this is not production correction because `OG-REAL-TARGET-CORRECTION` is not authorized |
+
+| strict ACL evidence | value |
+|---|---:|
+| `strict_ok` | `true` |
+| `global_function_rows_exact` | 4 |
+| `object_grants_exact` | 159 |
+| `object_grants_expected` | 159 |
+| `table_probes_without_public` | 4 |
+| `function_probes_without_public` | 4 |
+| `fresh_session_probe_absent` | 8 |
+| `probe_cleanup_absent` | 8 |
+| `probe_cleanup_expected` | 8 |
+| `default_acl_observation_sha256` | `39f1c9023c777502aab171438d805d1989c983e6ae73a8c3c11c75b13506cef7` |
+
+| evidence item | value |
+|---|---|
+| freeze index SHA-256 | `b17edca60c5e4abc25379e5145f549117aefdc4569c83d8e766417e9777b6cdc` |
+| validation summary SHA-256 | `cc7c21adc3c668b34e4a03a2321ea733d398171240ed113e8a8eb50d0ad8c7c6` |
+| validator SHA-256 | `ad9210011415d7ab76b59cb12b2f4fc962ece08acdd64a1fa26e48b7030556ce` |
+| freeze `inventory_match` | `true` |
+| artifact digest `docs/reviews/v29-g1-conformance.md#section10-schema-text` | `0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246` |
+| PostgreSQL version evidence | PostgreSQL 18.4, `server_version_num=180004` |
+| connection evidence | `unix_socket_scratch`; no DSN recorded |
+| `external_io_count` / `retry_count` | 0 / 0 |
+| `postgres.scratch_destroyed` | `true` |
+| cleanup proof digest | `87066d01cbf04cdf8d3a826b4026a5ec52b64db06dd8f7384410e5234134c2d6` |
+| cleanup entries | 9 accept entries plus 9 vector entries; each has `destroyed=true`, root removed, postmaster absent, and `pg_ctl_returncode=0` |
+
+### 11.5 v2 matrix semantics and deviation transition
+
+The historical matrix above remains the v1 skeleton record in which all 48 vector rows were `not_run`. In the v2 candidate coverage document, only the five `g1_in_scope` rows carry runner identity, vector digests, and vector result digests; partial and later-gate rows carry no runner credit. Coverage `closed_vectors_pass` is a candidate evidence verdict, not a final gate signoff.
+
+- The historical `G1-DEFAULT-ACL-001` owner-accepted deviation is superseded/resolved **for this candidate** by the A+C repair path and strict evidence. The historical owner acceptance, the historical v1 receipt, and the historical G1S-08/G1S-09 evidence tables remain unmodified history; this addendum does not erase or rewrite those facts.
+- The candidate receipt `deviations` array remains exactly `D2`, `D4`, `D5`, `D6`, `D7`, `D8`, `D9`, `D10`. D2/D4-D10 remain open within their original boundaries, and none is closed by this candidate documentation.
+- D2's meaning changed only to the extent that the five owner-authorized closed vectors can count as vector results. The eight `g1_partial` rows still cannot be credited as vector passes, and the 35 `later_gate` rows remain non-credit rows.
+
+<!-- END RP-07 CANDIDATE ADDENDUM -->
