@@ -79,7 +79,68 @@ SEAM_WRITE_ORDER = (
     "cordis_settlement_projection",
 )
 
+COMPATIBILITY_TRIPLE_KEYS = frozenset({"seam_version", "v25_core_digest", "cordis_schema_versions"})
+ENVELOPE_SURFACE_CHANGES = frozenset({"none", "additive_optional_field", "closed_surface"})
+
 FIXTURE_WRITE_METHODS = frozenset({"create", "mark_executing"})
+
+
+def _validate_compatibility_triple(value: Any, label: str) -> dict[str, Any]:
+    if type(value) is not dict or set(value) != set(COMPATIBILITY_TRIPLE_KEYS):
+        raise EnvelopeError(f"{label} compatibility triple shape invalid")
+    seam_version = value["seam_version"]
+    core_digest = value["v25_core_digest"]
+    schema_versions = value["cordis_schema_versions"]
+    if type(seam_version) is not int:
+        raise EnvelopeError(f"{label} seam version is not an integer")
+    if (
+        type(core_digest) is not str
+        or len(core_digest) != 64
+        or any(char not in "0123456789abcdef" for char in core_digest)
+    ):
+        raise EnvelopeError(f"{label} v25 core digest is not lowercase sha256 hex")
+    if type(schema_versions) not in (list, tuple) or not schema_versions:
+        raise EnvelopeError(f"{label} cordis schema versions are not a nonempty array")
+    normalized_versions: list[int] = []
+    for version in schema_versions:
+        if type(version) is not int or version < 1:
+            raise EnvelopeError(f"{label} cordis schema version is not a positive integer")
+        if normalized_versions and version <= normalized_versions[-1]:
+            raise EnvelopeError(f"{label} cordis schema versions are not strictly ordered unique integers")
+        normalized_versions.append(version)
+    return {
+        "seam_version": seam_version,
+        "v25_core_digest": core_digest,
+        "cordis_schema_versions": tuple(normalized_versions),
+    }
+
+
+def validate_version_compatibility(actual: Any, expected: Any) -> dict[str, Any]:
+    """Fail closed unless the actual seam/core/schema triple exactly equals the approved triple."""
+    actual_triple = _validate_compatibility_triple(actual, "actual")
+    expected_triple = _validate_compatibility_triple(expected, "expected")
+    if actual_triple["seam_version"] != 1 or expected_triple["seam_version"] != 1:
+        raise EnvelopeError("unsupported seam version")
+    if actual_triple["seam_version"] != expected_triple["seam_version"]:
+        raise EnvelopeError("seam version mismatch")
+    if actual_triple["v25_core_digest"] != expected_triple["v25_core_digest"]:
+        raise EnvelopeError("v25 core digest mismatch")
+    if actual_triple["cordis_schema_versions"] != expected_triple["cordis_schema_versions"]:
+        raise EnvelopeError("cordis schema mismatch")
+    return actual
+
+
+def validate_envelope_version_bump(base_version: Any, candidate_version: Any, surface_change: Any) -> bool:
+    """Validate the v1 closed-surface version-bump rule without accepting the new envelope."""
+    if type(base_version) is not int or type(candidate_version) is not int or base_version < 1 or candidate_version < 1:
+        raise EnvelopeError("envelope versions are not positive integers")
+    if type(surface_change) is not str or surface_change not in ENVELOPE_SURFACE_CHANGES:
+        raise EnvelopeError("unknown envelope surface change kind")
+    if candidate_version < base_version:
+        raise EnvelopeError("envelope version regression")
+    if surface_change != "none" and candidate_version == base_version:
+        raise EnvelopeError("envelope surface change requires version bump")
+    return True
 
 
 class FixtureUnsupportedError(NotImplementedError):
@@ -252,7 +313,11 @@ __all__ = [
     "LEDGER_PORT_PAYLOAD_KEYS",
     "V25_OUTCOME_MAPPING",
     "SEAM_WRITE_ORDER",
+    "COMPATIBILITY_TRIPLE_KEYS",
+    "ENVELOPE_SURFACE_CHANGES",
     "FIXTURE_WRITE_METHODS",
+    "validate_version_compatibility",
+    "validate_envelope_version_bump",
     "FixtureUnsupportedError",
     "FixtureWriteTally",
     "FixtureSeamPort",

@@ -23,7 +23,7 @@ from typing import Any, Callable, Iterable, Mapping, NamedTuple
 
 import psycopg2
 
-from v29.contracts.envelope import canonical_json_bytes
+from v29.contracts.envelope import canonical_json_bytes, parse_canonical_json
 
 
 class DefaultAclRevoke(NamedTuple):
@@ -4546,9 +4546,10 @@ def _expect_apply_failure(connection, registry: StepRegistry, reason: str, **kwa
     return False
 
 
-def _run_single_negative(run_id: str, label: str, registry: StepRegistry, operation: Callable[[Any, StepRegistry], bool]) -> tuple[bool, bool]:
+def _run_single_negative(run_id: str, label: str, registry: StepRegistry, operation: Callable[[Any, StepRegistry], bool], proof_entries: list[dict[str, Any]] | None = None) -> tuple[bool, bool]:
     operation_ok = False
     cleanup_ok = False
+    cluster = None
     try:
         with ScratchCluster.create(run_id, label) as cluster:
             connection = cluster.connect()
@@ -4559,10 +4560,13 @@ def _run_single_negative(run_id: str, label: str, registry: StepRegistry, operat
         cleanup_ok = _cleanup_proof_ok(cluster.cleanup_proof)
     except (PostgreSQLUnavailable, MigrationApplyError, psycopg2.Error, OSError):
         return False, cleanup_ok
+    finally:
+        if proof_entries is not None and cluster is not None:
+            proof_entries.append({"case": label, "proof": dict(cluster.cleanup_proof)})
     return operation_ok, cleanup_ok
 
 
-def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry) -> tuple[dict[str, bool], bool]:
+def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entries: list[dict[str, Any]] | None = None) -> tuple[dict[str, bool], bool]:
     def happy_then(connection, registry, mutate, reason):
         _apply_registered_steps(connection, registry)
         with connection.cursor() as cursor:
@@ -4656,7 +4660,7 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry) -> tuple[di
     results: dict[str, bool] = {}
     cleanup_all = True
     for label, operation in cases.items():
-        operation_ok, cleanup_ok = _run_single_negative(run_id, label, registry, operation)
+        operation_ok, cleanup_ok = _run_single_negative(run_id, label, registry, operation, proof_entries)
         results[label] = operation_ok
         cleanup_all = cleanup_all and cleanup_ok
     return results, cleanup_all
@@ -4676,6 +4680,11 @@ def _artifact_digests(registry: StepRegistry) -> dict[str, str]:
         Path("v29/migrations.py"),
         Path("v29/cordis/schema_v1.sql"),
         Path("v29/exec/schema_v1.sql"),
+        Path("v29/g1_vector_runner.py"),
+        Path("v29/contracts/envelope.py"),
+        Path("v29/contracts/errors.py"),
+        Path("v29/contracts/identity.py"),
+        Path("v29/exec/seam.py"),
     ]
     result = {str(path): _sha256_bytes((ROOT / path).read_bytes()) for path in paths}
     result["v29/migrations.py#0005_runtime_projection"] = registry.steps[5].digest
@@ -4691,9 +4700,76 @@ def _manifest_future_gates() -> dict[str, list[str]]:
     return {str(row["vector_id"]): list(row.get("future_gates", [])) for row in manifest.get("vectors", [])}
 
 
-def _coverage_document(run_id: str, verdict: str, check_result: str) -> dict[str, Any]:
-    if verdict not in {"checks_recorded", "incomplete", "fail"}:
-        raise MigrationConfigurationError("coverage verdict outside the §10 closed set")
+def _cleanup_entry_ok(entry: Mapping[str, Any]) -> bool:
+    proof = entry.get("proof", {})
+    return (
+        proof.get("pg_ctl_returncode") == 0
+        and proof.get("postmaster_pid_absent") is True
+        and proof.get("root_removed") is True
+        and proof.get("destroyed") is True
+    )
+
+
+def _cleanup_proof_document(accept_entries: list[dict[str, Any]], vector_entries: list[dict[str, Any]]) -> dict[str, Any]:
+    document = {
+        "accept_entries": accept_entries,
+        "vector_entries": vector_entries,
+        "scratch_destroyed": bool(accept_entries + vector_entries) and all(_cleanup_entry_ok(entry) for entry in accept_entries + vector_entries),
+    }
+    document["proof_digest"] = _domain_digest(b"v29.g1.cleanup-proof.v2", document, "proof_digest")
+    return document
+
+
+def _strict_acl_evidence(stats: Mapping[str, Any] | None, strict_ok: bool) -> dict[str, Any]:
+    values = dict(stats or {})
+    def integer(name: str) -> int:
+        value = values.get(name, 0)
+        return value if type(value) is int else 0
+    digest = values.get("default_acl_observation_digest")
+    return {
+        "strict_ok": bool(strict_ok),
+        "default_acl_observation_sha256": digest if type(digest) is str else None,
+        "global_function_rows_exact": integer("default_acl_global_rows_exact"),
+        "table_probes_without_public": integer("default_acl_table_probes_without_public"),
+        "function_probes_without_public": integer("default_acl_function_probes_without_public"),
+        "probe_cleanup_expected": integer("default_acl_probe_cleanup_expected"),
+        "probe_cleanup_absent": integer("default_acl_probe_cleanup_absent"),
+        "fresh_session_probe_absent": integer("default_acl_probe_fresh_session_absent"),
+        "object_grants_exact": integer("object_grants_exact"),
+        "object_grants_expected": integer("object_grants_expected"),
+    }
+
+
+def _vector_counts(vector_execution: Mapping[str, Any]) -> tuple[int, int, int]:
+    results = vector_execution.get("results", [])
+    passed = sum(1 for row in results if row.get("result") == "pass")
+    failed = sum(1 for row in results if row.get("result") == "fail")
+    live = len(vector_execution.get("executed_vector_ids", []))
+    return passed, failed, live
+
+
+def _coverage_verdict(check_result: str, vector_execution: Mapping[str, Any]) -> str:
+    if check_result == "fail":
+        return "fail"
+    if check_result != "pass" or vector_execution.get("execution_status") == "not_run":
+        return "incomplete"
+    results = vector_execution.get("results", [])
+    if any(row.get("result") == "fail" for row in results) or vector_execution.get("execution_status") == "failed":
+        return "fail"
+    if not results or any(row.get("result") != "pass" for row in results):
+        return "incomplete"
+    return "closed_vectors_pass"
+
+
+def _coverage_document(
+    run_id: str,
+    check_result: str,
+    vector_execution: Mapping[str, Any],
+    artifact_digests: Mapping[str, str],
+    freeze_baseline: Mapping[str, Any],
+    cleanup_proof: Mapping[str, Any],
+    strict_acl_evidence: Mapping[str, Any],
+) -> dict[str, Any]:
     if check_result not in {"pass", "fail", "not_run"}:
         raise MigrationConfigurationError("coverage check result outside the §10 closed set")
     in_scope = ["AM-MIG-001", "AM-MIG-002", "AM-SEARCHPATH-001", "ES-CANON-001", "ES-VERSION-001"]
@@ -4726,16 +4802,22 @@ def _coverage_document(run_id: str, verdict: str, check_result: str) -> dict[str
         "RR-003": "port_fail_closed",
         "TM-GATE-001": "static_source",
     }
+    results = {row.get("vector_id"): row for row in vector_execution.get("results", [])}
     rows = []
     for vector_id in in_scope + partial:
+        result = results.get(vector_id, {})
+        closed = vector_id in in_scope
         rows.append({
             "vector_id": vector_id,
-            "class": "g1_in_scope" if vector_id in in_scope else "g1_partial",
+            "class": "g1_in_scope" if closed else "g1_partial",
             "manifest_future_gates": future_gates.get(vector_id, []),
             "evidence": evidence[vector_id],
             "check_result": check_result,
-            "vector_result": "not_run",
+            "vector_result": result.get("result", "not_run") if closed else "not_run",
             "blocking_for_g1_check": True,
+            "vector_digest": result.get("vector_digest") if closed else None,
+            "runner_identity": vector_execution.get("runner_identity") if closed else None,
+            "vector_result_digest": result.get("result_digest") if closed and result.get("result") in {"pass", "fail"} else None,
         })
     for vector_id in later:
         rows.append({
@@ -4746,13 +4828,23 @@ def _coverage_document(run_id: str, verdict: str, check_result: str) -> dict[str
             "check_result": "not_run",
             "vector_result": "not_run",
             "blocking_for_g1_check": False,
+            "vector_digest": None,
+            "runner_identity": None,
+            "vector_result_digest": None,
         })
+    verdict = _coverage_verdict(check_result, vector_execution)
     document = {
-        "schema_id": "v29-g1-coverage-v1",
-        "v": 1,
+        "schema_id": "v29-g1-coverage-v2",
+        "v": 2,
         "gate": "G1",
+        "run_id": run_id,
         "verdict": verdict,
-        "vector_execution": "not_run",
+        "vector_execution": "closed_set_executed" if vector_execution.get("execution_status") == "executed" else "not_run",
+        "runner_execution": dict(vector_execution),
+        "artifact_digests": dict(artifact_digests),
+        "freeze_baseline": dict(freeze_baseline),
+        "cleanup_proof": dict(cleanup_proof),
+        "strict_acl_evidence": dict(strict_acl_evidence),
         "source_manifest_sha256": "667bf1781a00a9f93565e41228cc091c0ff1eb87f8d2ceca82d9ff0e0fdfc080",
         "mapping_draft_sha256": "2075b8c2a64904800cea6eacaa88631c59cbcf336914e65bea14577e5950fc4f",
         "rows": rows,
@@ -4765,20 +4857,21 @@ def _coverage_document(run_id: str, verdict: str, check_result: str) -> dict[str
         "static_only": [],
         "pending_mapping": [],
     }
-    document["coverage_digest"] = _domain_digest(b"v29.g1.coverage.v1", document, "coverage_digest")
+    document["coverage_digest"] = _domain_digest(b"v29.g1.coverage.v2", document, "coverage_digest")
     return document
-
 
 def _validate_actual_artifact_documents(receipt: Mapping[str, Any], coverage: Mapping[str, Any]) -> None:
     from v29.tests.test_contracts import (
-        validate_coverage,
-        validate_receipt,
-        validate_receipt_coverage_consistency,
+        validate_coverage_v2,
+        validate_receipt_v2,
+        validate_receipt_coverage_consistency_v2,
     )
 
-    validate_receipt(receipt)
-    validate_coverage(coverage)
-    validate_receipt_coverage_consistency(receipt, coverage)
+    canonical_receipt = parse_canonical_json(canonical_json_bytes(receipt))
+    canonical_coverage = parse_canonical_json(canonical_json_bytes(coverage))
+    validate_receipt_v2(canonical_receipt)
+    validate_coverage_v2(canonical_coverage)
+    validate_receipt_coverage_consistency_v2(canonical_receipt, canonical_coverage)
 
 
 def _scan_private_document_payload(payload: bytes, label: str) -> None:
@@ -4911,10 +5004,14 @@ def _receipt_document(
     search_path_ok: bool,
     stub_call_ok: bool,
     scratch_destroyed: bool,
+    vector_execution: Mapping[str, Any],
+    cleanup_proof: Mapping[str, Any],
+    strict_acl_evidence: Mapping[str, Any],
     failure_evidence: str | None = None,
 ) -> dict[str, Any]:
     checks_pass = verdict == "pass_green"
-    notes = "Skeleton checks only. vectors.pass is 0 because every manifest entry is executable:false. pass_green is not a G1 gate signature and does not satisfy freeze §4 closed-vector pass."
+    vectors_pass, vectors_fail, vectors_live = _vector_counts(vector_execution)
+    notes = "Closed-vector evidence only. vectors.pass counts only the five authorized closed IDs and never credits partial or later-gate rows. pass_green is not final G1 gate approval or owner signoff."
     if failure_evidence:
         notes += " failure_evidence: " + failure_evidence
     steps = []
@@ -4933,9 +5030,18 @@ def _receipt_document(
             "applied": "applied" if checks_pass else "failed",
             "catalog_check": "pass" if catalog_ok else "fail",
         })
+    artifact_digests = _artifact_digests(registry)
+    freeze_baseline = {
+        "freeze_index_path": str(FREEZE_INDEX_PATH),
+        "freeze_index_sha256": FREEZE_INDEX_SHA256,
+        "validator_sha256": VALIDATOR_SHA256,
+        "validation_summary_sha256": VALIDATION_SUMMARY_SHA256,
+        "inventory_match": True,
+        "accepted_open_deviations": ["D2", "D4", "D5", "D6", "D7", "D8", "D9", "D10"],
+    }
     document = {
-        "schema_id": "v29-g1-receipt-v1",
-        "v": 1,
+        "schema_id": "v29-g1-receipt-v2",
+        "v": 2,
         "gate": "G1",
         "run_id": run_id,
         "started_at": started_at,
@@ -4944,28 +5050,24 @@ def _receipt_document(
         "verdict": verdict,
         "vectors": {
             "total": 48,
-            "pass": 0,
-            "fail": 0,
+            "pass": vectors_pass,
+            "fail": vectors_fail,
             "missing": 0,
             "not_applicable": 0,
             "g1_in_scope": 5,
             "g1_partial": 8,
             "later_gate": 35,
             "static_only": 0,
-            "live": 0,
+            "live": vectors_live,
             "pending_mapping": 0,
         },
+        "vector_execution": dict(vector_execution),
+        "cleanup_proof": dict(cleanup_proof),
+        "strict_acl_evidence": dict(strict_acl_evidence),
         "external_io_count": 0,
         "retry_count": 0,
-        "artifact_digests": _artifact_digests(registry),
-        "freeze_baseline": {
-            "freeze_index_path": str(FREEZE_INDEX_PATH),
-            "freeze_index_sha256": FREEZE_INDEX_SHA256,
-            "validator_sha256": VALIDATOR_SHA256,
-            "validation_summary_sha256": VALIDATION_SUMMARY_SHA256,
-            "inventory_match": True,
-            "accepted_open_deviations": ["D2", "D4", "D5", "D6", "D7", "D8", "D9", "D10"],
-        },
+        "artifact_digests": artifact_digests,
+        "freeze_baseline": freeze_baseline,
         "postgres": {
             "server_version": server_version,
             "server_version_num": server_version_num,
@@ -5005,12 +5107,12 @@ def _receipt_document(
         },
         "deviations": ["D2", "D4", "D5", "D6", "D7", "D8", "D9", "D10"],
         "deviation_effects": [
-            {"id": "D2", "g1_effect": "non_blocking_for_skeleton", "blocks_vector_pass": True},
+            {"id": "D2", "g1_effect": "not_blocking_closed_vector_execution", "blocks_vector_pass": True},
             {"id": "D10", "g1_effect": "blocking_for_live_half", "blocks_vector_pass": False},
         ],
         "notes": notes,
     }
-    document["receipt_digest"] = _domain_digest(b"v29.g1.receipt.v1", document, "receipt_digest")
+    document["receipt_digest"] = _domain_digest(b"v29.g1.receipt.v2", document, "receipt_digest")
     return document
 
 
@@ -5040,6 +5142,10 @@ def accept() -> int:
     scratch_destroyed = False
     main_cleanup_ok = False
     negative_cleanup_ok = False
+    accept_cleanup_entries: list[dict[str, Any]] = []
+    vector_cleanup_entries: list[dict[str, Any]] = []
+    vector_execution: dict[str, Any] | None = None
+    live_stats: dict[str, Any] = {}
     failure_evidence: str | None = None
     verdict = "fail_red"
     exit_code = 1
@@ -5057,14 +5163,34 @@ def accept() -> int:
                 catalog_ok = live_result.catalog_ok
                 search_path_ok = live_result.search_path_ok
                 stub_call_ok = live_result.stub_call_ok
+                live_stats = dict(live_result.stats)
                 if not live_result.all_ok:
                     failure_evidence = "error_type=LiveValidationFailure reason=catalog_mismatch detail=live validation failed"
             finally:
                 connection.close()
         main_cleanup_ok = _cleanup_proof_ok(cluster.cleanup_proof)
-        negative_results, negative_cleanup_ok = _run_ledger_negative_matrix(run_id, registry)
-        scratch_destroyed = main_cleanup_ok and negative_cleanup_ok
-        if replay_ok and live_result.all_ok and all(negative_results.values()) and scratch_destroyed:
+        accept_cleanup_entries.append({"case": "accept-main", "proof": dict(cluster.cleanup_proof)})
+        negative_results, negative_cleanup_ok = _run_ledger_negative_matrix(run_id, registry, accept_cleanup_entries)
+        base_green = replay_ok and live_result.all_ok and all(negative_results.values()) and main_cleanup_ok and negative_cleanup_ok
+        from v29.g1_vector_runner import empty_vector_execution, load_vector_contract, run_closed_vectors
+        vector_contract = load_vector_contract()
+        vector_execution = empty_vector_execution(vector_contract, "not_run")
+        vector_green = False
+        vector_cleanup_ok = True
+        if base_green:
+            try:
+                vector_outcome = run_closed_vectors(run_id, registry)
+                vector_execution = vector_outcome["vector_execution"]
+                vector_cleanup_entries = list(vector_outcome["cleanup_entries"])
+                vector_cleanup_ok = bool(vector_outcome["cleanup_ok"])
+                vector_green = all(row.get("result") == "pass" for row in vector_execution.get("results", []))
+            except Exception as exc:
+                vector_execution = empty_vector_execution(vector_contract, "failed")
+                vector_cleanup_ok = False
+                vector_evidence = _failure_evidence(exc)
+                failure_evidence = vector_evidence if failure_evidence is None else failure_evidence + " " + vector_evidence
+        scratch_destroyed = main_cleanup_ok and negative_cleanup_ok and vector_cleanup_ok
+        if base_green and vector_green and scratch_destroyed:
             verdict = "pass_green"
             exit_code = 0
     except PostgreSQLUnavailable as exc:
@@ -5079,7 +5205,13 @@ def accept() -> int:
     finally:
         finished_at = _utc_now()
         if server_version_num:
-            def build_receipt(artifact_verdict: str, evidence: str | None) -> dict[str, Any]:
+            def build_receipt(
+                artifact_verdict: str,
+                evidence: str | None,
+                active_vector_execution: Mapping[str, Any],
+                active_cleanup_proof: Mapping[str, Any],
+                active_strict_acl: Mapping[str, Any],
+            ) -> dict[str, Any]:
                 return _receipt_document(
                     run_id=run_id,
                     started_at=started_at,
@@ -5095,14 +5227,46 @@ def accept() -> int:
                     search_path_ok=search_path_ok,
                     stub_call_ok=stub_call_ok,
                     scratch_destroyed=scratch_destroyed,
+                    vector_execution=active_vector_execution,
+                    cleanup_proof=active_cleanup_proof,
+                    strict_acl_evidence=active_strict_acl,
                     failure_evidence=evidence,
                 )
 
             artifact_pair: tuple[dict[str, Any], dict[str, Any]] | None = None
+            if vector_execution is None:
+                from v29.g1_vector_runner import empty_vector_execution
+                vector_execution = empty_vector_execution(status="failed")
+            artifact_digests = _artifact_digests(registry)
+            freeze_baseline = {
+                "freeze_index_path": str(FREEZE_INDEX_PATH),
+                "freeze_index_sha256": FREEZE_INDEX_SHA256,
+                "validator_sha256": VALIDATOR_SHA256,
+                "validation_summary_sha256": VALIDATION_SUMMARY_SHA256,
+                "inventory_match": True,
+                "accepted_open_deviations": ["D2", "D4", "D5", "D6", "D7", "D8", "D9", "D10"],
+            }
+            cleanup_proof = _cleanup_proof_document(accept_cleanup_entries, vector_cleanup_entries)
+            strict_acl = _strict_acl_evidence(live_stats, catalog_ok)
+            def build_pair(
+                artifact_verdict: str,
+                evidence: str | None,
+                active_vector_execution: Mapping[str, Any],
+                active_check_result: str,
+            ) -> tuple[dict[str, Any], dict[str, Any]]:
+                receipt_doc = build_receipt(artifact_verdict, evidence, active_vector_execution, cleanup_proof, strict_acl)
+                coverage_doc = _coverage_document(
+                    run_id,
+                    active_check_result,
+                    active_vector_execution,
+                    artifact_digests,
+                    freeze_baseline,
+                    cleanup_proof,
+                    strict_acl,
+                )
+                return receipt_doc, coverage_doc
             try:
-                receipt = build_receipt(verdict, failure_evidence)
-                coverage_verdict = "checks_recorded" if verdict == "pass_green" else "fail"
-                coverage = _coverage_document(run_id, coverage_verdict, "pass" if verdict == "pass_green" else "fail")
+                receipt, coverage = build_pair(verdict, failure_evidence, vector_execution, "pass" if verdict == "pass_green" else "fail")
                 _validate_actual_artifact_documents(receipt, coverage)
                 artifact_pair = (receipt, coverage)
             except Exception as exc:
@@ -5112,8 +5276,9 @@ def accept() -> int:
                 validation_evidence = "error_type=ArtifactValidationFailure reason=actual_artifact_invalid detail=actual artifact schema validation failed"
                 combined_evidence = validation_evidence if failure_evidence is None else failure_evidence + " " + validation_evidence
                 try:
-                    receipt = build_receipt("fail_red", combined_evidence)
-                    coverage = _coverage_document(run_id, "fail", "fail")
+                    from v29.g1_vector_runner import empty_vector_execution
+                    no_credit_execution = empty_vector_execution(status="failed")
+                    receipt, coverage = build_pair("fail_red", combined_evidence, no_credit_execution, "fail")
                     _validate_actual_artifact_documents(receipt, coverage)
                     artifact_pair = (receipt, coverage)
                 except Exception as fail_exc:
@@ -5129,7 +5294,7 @@ def accept() -> int:
                         verdict = "fail_red"
                     if exit_code == 0:
                         exit_code = 1
-    print(f"migration_accept={verdict} exit_code={exit_code} vectors_pass=0")
+    print(f"migration_accept={verdict} exit_code={exit_code} vectors_pass={_vector_counts(vector_execution)[0] if vector_execution is not None else 0}")
     return exit_code
 
 

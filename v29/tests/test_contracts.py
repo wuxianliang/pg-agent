@@ -24,11 +24,28 @@ from v29.contracts.envelope import (  # noqa: E402
 )
 from v29.contracts.errors import ContractError  # noqa: E402
 from v29.contracts.identity import derive_request_identity  # noqa: E402
+from v29.g1_vector_runner import (  # noqa: E402
+    CLOSED_VECTOR_IDS,
+    RUNNER_IDENTITY,
+    VECTOR_CASES,
+    compute_es_canon_golden_binding,
+    empty_vector_execution,
+    load_vector_contract,
+    refresh_vector_execution,
+    runner_sha256,
+    vector_execution_digest,
+    vector_result_digest,
+)
 
 CASES = 0
 
 SCHEMA_ID_RECEIPT = "v29-g1-receipt-v1"
 SCHEMA_ID_COVERAGE = "v29-g1-coverage-v1"
+SCHEMA_ID_RECEIPT_V2 = "v29-g1-receipt-v2"
+SCHEMA_ID_COVERAGE_V2 = "v29-g1-coverage-v2"
+RECEIPT_DOMAIN_V2 = b"v29.g1.receipt.v2"
+COVERAGE_DOMAIN_V2 = b"v29.g1.coverage.v2"
+CLEANUP_DOMAIN_V2 = b"v29.g1.cleanup-proof.v2"
 RECEIPT_DOMAIN = b"v29.g1.receipt.v1"
 COVERAGE_DOMAIN = b"v29.g1.coverage.v1"
 GATE = "G1"
@@ -452,6 +469,252 @@ def fixture_digest(label: str) -> str:
     return hashlib.sha256(("v29-g1-synthetic-" + label).encode("ascii")).hexdigest()
 
 
+RECEIPT_REQUIRED_KEYS_V2 = RECEIPT_REQUIRED_KEYS | frozenset({"vector_execution", "cleanup_proof", "strict_acl_evidence"})
+COVERAGE_REQUIRED_KEYS_V2 = COVERAGE_REQUIRED_KEYS | frozenset({
+    "run_id", "artifact_digests", "freeze_baseline", "runner_execution", "cleanup_proof", "strict_acl_evidence",
+})
+COVERAGE_ROW_KEYS_V2 = COVERAGE_ROW_KEYS | frozenset({"vector_digest", "runner_identity", "vector_result_digest"})
+VECTOR_EXECUTION_KEYS = frozenset({
+    "runner_identity", "runner_sha256", "execution_status", "executed_vector_ids", "results",
+    "vector_digests", "es_canon_golden", "execution_digest",
+})
+VECTOR_RESULT_KEYS = frozenset({"vector_id", "vector_digest", "result", "cases", "evidence", "result_digest"})
+GOLDEN_BINDING_KEYS = frozenset({"request_sha256", "response_sha256", "golden_sha256"})
+CLEANUP_PROOF_KEYS = frozenset({"accept_entries", "vector_entries", "scratch_destroyed", "proof_digest"})
+CLEANUP_ENTRY_KEYS = frozenset({"case", "proof"})
+CLEANUP_ENTRY_PROOF_KEYS = frozenset({"pg_ctl_returncode", "postmaster_pid_absent", "root_removed", "destroyed"})
+STRICT_ACL_KEYS = frozenset({
+    "strict_ok", "default_acl_observation_sha256", "global_function_rows_exact",
+    "table_probes_without_public", "function_probes_without_public", "probe_cleanup_expected",
+    "probe_cleanup_absent", "fresh_session_probe_absent", "object_grants_exact", "object_grants_expected",
+})
+EXECUTABLE_FILE_DIGEST_PATHS = (
+    "v29/migrations.py", "v29/cordis/schema_v1.sql", "v29/exec/schema_v1.sql",
+    "v29/g1_vector_runner.py", "v29/contracts/envelope.py", "v29/contracts/errors.py",
+    "v29/contracts/identity.py", "v29/exec/seam.py",
+)
+
+
+def _cleanup_entry_valid(entry: Any) -> bool:
+    if type(entry) is not dict or set(entry) != set(CLEANUP_ENTRY_KEYS):
+        return False
+    proof = entry.get("proof")
+    return type(entry.get("case")) is str and type(proof) is dict and set(proof) == set(CLEANUP_ENTRY_PROOF_KEYS) and (
+        proof.get("pg_ctl_returncode") == 0
+        and proof.get("postmaster_pid_absent") is True
+        and proof.get("root_removed") is True
+        and proof.get("destroyed") is True
+    )
+
+
+def _validate_artifact_digests_v2(value: Any) -> None:
+    require(type(value) is dict and value, "artifact_digests missing")
+    require(SECTION10_SCHEMA_ARTIFACT_KEY in value, "artifact digests missing section 10 schema digest")
+    for path, digest in value.items():
+        require(type(path) is str and not path.startswith("/") and ".." not in path.split("/"), "artifact digest path invalid")
+        require_sha256(digest, "artifact digest")
+    for path in EXECUTABLE_FILE_DIGEST_PATHS:
+        require(path in value, "candidate executable digest missing " + path)
+        actual = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+        require(value[path] == actual, "stale candidate executable bytes bound for " + path)
+
+
+def _validate_cleanup_proof(document: Any, require_complete: bool) -> None:
+    require_keys(document, CLEANUP_PROOF_KEYS, frozenset(), "cleanup proof")
+    accept_entries = document["accept_entries"]
+    vector_entries = document["vector_entries"]
+    require(type(accept_entries) is list and type(vector_entries) is list, "cleanup entries are not arrays")
+    require(all(type(entry) is dict and set(entry) == set(CLEANUP_ENTRY_KEYS) for entry in accept_entries + vector_entries), "cleanup entry shape invalid")
+    for entry in accept_entries + vector_entries:
+        proof = entry["proof"]
+        require(type(proof) is dict and set(proof) == set(CLEANUP_ENTRY_PROOF_KEYS), "cleanup proof entry keys invalid")
+        require(type(proof["pg_ctl_returncode"]) is int or proof["pg_ctl_returncode"] is None, "cleanup return code invalid")
+        for key in ("postmaster_pid_absent", "root_removed", "destroyed"):
+            require(type(proof[key]) is bool, "cleanup proof boolean invalid")
+    expected_destroyed = bool(accept_entries + vector_entries) and all(_cleanup_entry_valid(entry) for entry in accept_entries + vector_entries)
+    require(document["scratch_destroyed"] is expected_destroyed, "cleanup scratch_destroyed does not match proof entries")
+    require(document["proof_digest"] == domain_digest(CLEANUP_DOMAIN_V2, document, "proof_digest"), "cleanup proof digest mismatch")
+    if require_complete:
+        require(len(accept_entries) == 9 and len(vector_entries) == 9, "pass cleanup proof does not cover accept and vector scratch clusters")
+        require(document["scratch_destroyed"] is True, "pass cleanup proof incomplete")
+
+
+def _validate_strict_acl(document: Any, require_pass: bool) -> None:
+    require_keys(document, STRICT_ACL_KEYS, frozenset(), "strict ACL evidence")
+    require(type(document["strict_ok"]) is bool, "strict ACL flag invalid")
+    digest = document["default_acl_observation_sha256"]
+    require(digest is None or (type(digest) is str and SHA256_RE.fullmatch(digest) is not None), "strict ACL digest invalid")
+    for key in STRICT_ACL_KEYS - {"strict_ok", "default_acl_observation_sha256"}:
+        require(type(document[key]) is int, "strict ACL count invalid")
+    if require_pass:
+        require(document["strict_ok"] is True, "pass artifact lacks strict ACL pass evidence")
+        require_sha256(document["default_acl_observation_sha256"], "pass strict ACL digest")
+        require(document["global_function_rows_exact"] == 4, "global function ACL rows not exactly four")
+        require(document["table_probes_without_public"] == 4, "table ACL probe count mismatch")
+        require(document["function_probes_without_public"] == 4, "function ACL probe count mismatch")
+        require(document["probe_cleanup_expected"] == 8, "ACL probe cleanup expected count mismatch")
+        require(document["probe_cleanup_absent"] == 8, "ACL probe cleanup absent count mismatch")
+        require(document["fresh_session_probe_absent"] == 8, "fresh-session ACL probe absence count mismatch")
+        require(document["object_grants_exact"] > 0 and document["object_grants_exact"] == document["object_grants_expected"], "object grant exactness evidence mismatch")
+
+
+def validate_vector_execution_v2(document: Any) -> None:
+    require_keys(document, VECTOR_EXECUTION_KEYS, frozenset(), "vector execution")
+    require(document["runner_identity"] == RUNNER_IDENTITY, "wrong runner identity")
+    require(document["runner_sha256"] == runner_sha256(), "stale runner executable digest")
+    require(document["execution_status"] in {"executed", "not_run", "failed"}, "unknown vector execution status")
+    executed = document["executed_vector_ids"]
+    require(type(executed) is list and all(item in CLOSED_VECTOR_IDS for item in executed), "executed vector id outside closed set")
+    require(len(executed) == len(set(executed)), "duplicate executed vector id")
+    if document["execution_status"] == "executed":
+        require(tuple(executed) == CLOSED_VECTOR_IDS, "executed vector set is not exactly the five closed IDs")
+    contract = load_vector_contract()
+    require(document["vector_digests"] == contract["vector_digests"], "vector digest binding mismatch")
+    require(document["es_canon_golden"] == contract["golden_binding"], "ES golden byte binding mismatch")
+    results = document["results"]
+    require(type(results) is list and len(results) == 5, "vector result row count is not exactly five")
+    ids = [row.get("vector_id") if type(row) is dict else None for row in results]
+    require(tuple(ids) == CLOSED_VECTOR_IDS, "vector result IDs are not exactly the ordered closed set")
+    for row in results:
+        require_keys(row, VECTOR_RESULT_KEYS, frozenset(), "vector result")
+        vector_id = row["vector_id"]
+        require(row["vector_digest"] == contract["vector_digests"][vector_id], "vector result digest binding mismatch")
+        require(row["result"] in {"pass", "fail", "not_run"}, "unknown vector result")
+        require(type(row["cases"]) is dict and set(row["cases"]) == set(VECTOR_CASES[vector_id]), "vector result case keys mismatch")
+        require(all(value in {"pass", "fail", "not_run"} for value in row["cases"].values()), "vector result case value invalid")
+        require(type(row["evidence"]) is dict, "vector result evidence is not an object")
+        case_values = list(row["cases"].values())
+        if row["result"] == "pass":
+            require(all(value == "pass" for value in case_values), "pass vector has a non-pass case")
+        elif row["result"] == "not_run":
+            require(all(value == "not_run" for value in case_values), "not_run vector has executed cases")
+        else:
+            require(any(value == "fail" for value in case_values), "fail vector lacks a failing case")
+        require(row["result_digest"] == vector_result_digest(row), "vector result digest mismatch")
+    require(document["execution_digest"] == vector_execution_digest(document), "vector execution digest mismatch")
+
+
+def validate_receipt_v2(document: Any) -> None:
+    require_keys(document, RECEIPT_REQUIRED_KEYS_V2, RECEIPT_OPTIONAL_KEYS, "receipt")
+    scan_forbidden_document_content(document, "receipt")
+    require(document["schema_id"] == SCHEMA_ID_RECEIPT_V2 and document["v"] == 2 and document["gate"] == GATE, "receipt identity invalid")
+    require(document["verdict"] in RECEIPT_VERDICTS, "unknown receipt verdict")
+    require(UUID_RE.fullmatch(str(document["run_id"])) is not None, "receipt run_id invalid")
+    require(document["command"] == G1_COMMAND, "receipt command mismatch")
+    vectors = document["vectors"]
+    require_keys(vectors, VECTORS_KEYS, frozenset(), "vectors")
+    require(vectors["total"] == 48 and vectors["g1_in_scope"] == 5 and vectors["g1_partial"] == 8 and vectors["later_gate"] == 35, "vector partition mismatch")
+    validate_vector_execution_v2(document["vector_execution"])
+    results = document["vector_execution"]["results"]
+    passed = sum(row["result"] == "pass" for row in results)
+    failed = sum(row["result"] == "fail" for row in results)
+    require(vectors["pass"] == passed, "receipt vectors.pass does not match closed-vector results")
+    require(vectors["fail"] == failed, "receipt vectors.fail does not match closed-vector results")
+    require(vectors["live"] == len(document["vector_execution"]["executed_vector_ids"]), "receipt live count mismatch")
+    require(passed <= 5, "non-closed vector pass credit present")
+    _validate_artifact_digests_v2(document["artifact_digests"])
+    freeze = document["freeze_baseline"]
+    require_keys(freeze, FREEZE_BASELINE_KEYS, frozenset(), "freeze baseline")
+    require(freeze["freeze_index_path"] == FREEZE_INDEX_PATH, "freeze index path mismatch")
+    require(freeze["freeze_index_sha256"] == FREEZE_INDEX_SHA256, "freeze index digest mismatch")
+    require(freeze["validator_sha256"] == VALIDATOR_SHA256, "validator digest mismatch")
+    require(freeze["validation_summary_sha256"] == VALIDATION_SUMMARY_SHA256, "validation summary digest mismatch")
+    require(freeze["inventory_match"] is True and freeze["accepted_open_deviations"] == ACCEPTED_OPEN_DEVIATIONS, "freeze baseline mismatch")
+    _validate_cleanup_proof(document["cleanup_proof"], document["verdict"] == "pass_green")
+    _validate_strict_acl(document["strict_acl_evidence"], document["verdict"] == "pass_green")
+    require(document["external_io_count"] == 0 and document["retry_count"] == 0, "external IO or retry count nonzero")
+    postgres = document["postgres"]
+    require_keys(postgres, POSTGRES_KEYS, frozenset(), "postgres")
+    require(postgres["server_version_num"] == 180004, "server_version_num is not exactly 180004")
+    require(postgres["dsn_recorded"] is False and postgres["connection"] == "unix_socket_scratch", "postgres connection evidence invalid")
+    migrations = document["migrations"]
+    require_keys(migrations, MIGRATIONS_KEYS, frozenset(), "migrations")
+    require(migrations["order"] == MIGRATION_ORDER and migrations["applied_versions"] == APPLIED_VERSIONS and migrations["deferred_steps"] == DEFERRED_STEPS, "migration chain binding mismatch")
+    require(migrations["six_step_chain_complete"] is False and migrations["loaded_reference_as_is"] is False, "deferred/reference semantics invalid")
+    require(migrations["unknown_higher_version"] is False and migrations["partial_marker"] is False and migrations["digest_mismatch"] is False, "ledger contamination flags true")
+    require(len(migrations["steps"]) == 5, "migration step evidence count mismatch")
+    require_keys(document["static_checks"], STATIC_CHECKS_KEYS, frozenset(), "static checks")
+    require(all(value == "pass" for value in document["static_checks"].values()), "static check evidence not pass")
+    require_keys(document["live_checks"], LIVE_CHECKS_KEYS, frozenset(), "live checks")
+    require(all(value in {"pass", "fail"} for value in document["live_checks"].values()), "live check value invalid")
+    if document["verdict"] == "pass_green":
+        require(passed == 5 and failed == 0 and vectors["live"] == 5, "pass_green without exactly five passing closed vectors")
+        require(document["vector_execution"]["execution_status"] == "executed", "pass_green without closed-vector execution")
+        require(all(value == "pass" for value in document["live_checks"].values()), "pass_green with failing live check")
+        require(postgres["scratch_destroyed"] is True, "pass_green without scratch destruction")
+    require(document["receipt_digest"] == domain_digest(RECEIPT_DOMAIN_V2, document, "receipt_digest"), "receipt digest mismatch")
+
+
+def validate_coverage_v2(document: Any, manifest: Mapping[str, Any] | None = None) -> None:
+    require_keys(document, COVERAGE_REQUIRED_KEYS_V2, frozenset(), "coverage")
+    scan_forbidden_document_content(document, "coverage")
+    require(document["schema_id"] == SCHEMA_ID_COVERAGE_V2 and document["v"] == 2 and document["gate"] == GATE, "coverage identity invalid")
+    require(document["verdict"] in {"closed_vectors_pass", "incomplete", "fail"}, "coverage verdict outside v2 closed set")
+    require(document["vector_execution"] in {"closed_set_executed", "not_run"}, "coverage vector execution value invalid")
+    require(UUID_RE.fullmatch(str(document["run_id"])) is not None, "coverage run_id invalid")
+    validate_vector_execution_v2(document["runner_execution"])
+    _validate_artifact_digests_v2(document["artifact_digests"])
+    _validate_cleanup_proof(document["cleanup_proof"], document["verdict"] == "closed_vectors_pass")
+    _validate_strict_acl(document["strict_acl_evidence"], document["verdict"] == "closed_vectors_pass")
+    require(document["source_manifest_sha256"] == SOURCE_MANIFEST_SHA256 and document["mapping_draft_sha256"] == MAPPING_DRAFT_SHA256, "coverage source digest mismatch")
+    require(document["g1_in_scope"] == G1_IN_SCOPE and document["g1_partial"] == G1_PARTIAL and document["later_gate"] == LATER_GATE, "coverage partition arrays mismatch")
+    rows = document["rows"]
+    require(type(rows) is list and len(rows) == 48, "coverage row count mismatch")
+    ids = [row.get("vector_id") if type(row) is dict else None for row in rows]
+    require(len(ids) == len(set(ids)), "duplicate coverage vector result row")
+    manifest = manifest or manifest_data()
+    mirror = {row["vector_id"]: row["vector_digest"] for row in manifest["vectors"]}
+    result_by_id = {row["vector_id"]: row for row in document["runner_execution"]["results"]}
+    require(set(ids) == set(mirror), "coverage rows do not match manifest vector inventory")
+    for row in rows:
+        require_keys(row, COVERAGE_ROW_KEYS_V2, frozenset(), "coverage row")
+        vector_id = row["vector_id"]
+        expected_class = "g1_in_scope" if vector_id in G1_IN_SCOPE else "g1_partial" if vector_id in G1_PARTIAL else "later_gate"
+        require(row["class"] == expected_class, "coverage row class mismatch")
+        require(row["check_result"] in CHECK_RESULTS and row["vector_result"] in {"pass", "fail", "not_run"}, "coverage row result invalid")
+        require(row["manifest_future_gates"] == next(item["future_gates"] for item in manifest["vectors"] if item["vector_id"] == vector_id), "coverage future gates mismatch")
+        if vector_id in G1_IN_SCOPE:
+            result = result_by_id[vector_id]
+            require(row["vector_digest"] == mirror[vector_id] == result["vector_digest"], "closed coverage row vector digest mismatch")
+            require(row["runner_identity"] == RUNNER_IDENTITY, "closed coverage row runner mismatch")
+            require(row["vector_result"] == result["result"], "coverage row does not match runner result")
+            if result["result"] in {"pass", "fail"}:
+                require(row["vector_result_digest"] == result["result_digest"], "coverage result digest mismatch")
+            else:
+                require(row["vector_result_digest"] is None, "not_run coverage row has result digest")
+        else:
+            require(row["vector_result"] == "not_run", "partial or later vector counted as executed")
+            require(row["runner_identity"] is None and row["vector_result_digest"] is None, "partial or later vector has runner credit")
+    require(document["covered"] == [] and document["missing"] == [] and document["not_applicable"] == [] and document["static_only"] == [] and document["pending_mapping"] == [], "coverage transfer arrays nonempty")
+    blocking = [row for row in rows if row["blocking_for_g1_check"] is True]
+    closed_rows = [row for row in rows if row["class"] == "g1_in_scope"]
+    if any(row["check_result"] == "fail" for row in blocking):
+        expected = "fail"
+    elif document["runner_execution"]["execution_status"] == "failed" or any(row["vector_result"] == "fail" for row in closed_rows):
+        expected = "fail"
+    elif any(row["check_result"] != "pass" for row in blocking) or document["runner_execution"]["execution_status"] != "executed" or any(row["vector_result"] != "pass" for row in closed_rows):
+        expected = "incomplete"
+    else:
+        expected = "closed_vectors_pass"
+    require(document["verdict"] == expected, "coverage verdict is not derived from blocking checks and closed-vector results")
+    require(document["vector_execution"] == ("closed_set_executed" if document["runner_execution"]["execution_status"] == "executed" else "not_run"), "coverage vector execution summary mismatch")
+    require(document["coverage_digest"] == domain_digest(COVERAGE_DOMAIN_V2, document, "coverage_digest"), "coverage digest mismatch")
+
+
+def validate_receipt_coverage_consistency_v2(receipt: Mapping[str, Any], coverage: Mapping[str, Any]) -> None:
+    require(receipt["run_id"] == coverage["run_id"], "receipt coverage run_id mismatch")
+    require(receipt["artifact_digests"] == coverage["artifact_digests"], "receipt coverage executable digest binding mismatch")
+    require(receipt["freeze_baseline"] == coverage["freeze_baseline"], "receipt coverage freeze binding mismatch")
+    require(receipt["vector_execution"] == coverage["runner_execution"], "receipt coverage runner evidence mismatch")
+    require(receipt["cleanup_proof"] == coverage["cleanup_proof"], "receipt coverage cleanup proof mismatch")
+    require(receipt["strict_acl_evidence"] == coverage["strict_acl_evidence"], "receipt coverage ACL evidence mismatch")
+    vectors = receipt["vectors"]
+    require(vectors["g1_in_scope"] == len(coverage["g1_in_scope"]) == 5, "in-scope count mismatch")
+    require(vectors["g1_partial"] == len(coverage["g1_partial"]) == 8, "partial count mismatch")
+    require(vectors["later_gate"] == len(coverage["later_gate"]) == 35, "later count mismatch")
+    require((receipt["verdict"] == "pass_green") == (coverage["verdict"] == "closed_vectors_pass"), "receipt/coverage pass verdicts inconsistent")
+
+
 def valid_receipt() -> dict[str, Any]:
     steps = []
     for version in APPLIED_VERSIONS:
@@ -628,6 +891,194 @@ def valid_coverage(blocking_result: str = "pass") -> dict[str, Any]:
     document["coverage_digest"] = domain_digest(COVERAGE_DOMAIN, document, "coverage_digest")
     return document
 
+
+
+def actual_executable_digests() -> dict[str, str]:
+    result = {
+        "v29/migrations.py#0005_runtime_projection": fixture_digest("step5-fragment"),
+        SECTION10_SCHEMA_ARTIFACT_KEY: fixture_digest("section10-schema-text"),
+    }
+    for path in EXECUTABLE_FILE_DIGEST_PATHS:
+        result[path] = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+    return result
+
+
+def valid_cleanup_proof_v2() -> dict[str, Any]:
+    def entries(prefix: str) -> list[dict[str, Any]]:
+        return [
+            {
+                "case": f"{prefix}-{index}",
+                "proof": {"pg_ctl_returncode": 0, "postmaster_pid_absent": True, "root_removed": True, "destroyed": True},
+            }
+            for index in range(9)
+        ]
+    document = {"accept_entries": entries("accept"), "vector_entries": entries("vector")}
+    document["scratch_destroyed"] = True
+    document["proof_digest"] = domain_digest(CLEANUP_DOMAIN_V2, document, "proof_digest")
+    return document
+
+
+def valid_strict_acl_v2() -> dict[str, Any]:
+    return {
+        "strict_ok": True,
+        "default_acl_observation_sha256": fixture_digest("default-acl-observation"),
+        "global_function_rows_exact": 4,
+        "table_probes_without_public": 4,
+        "function_probes_without_public": 4,
+        "probe_cleanup_expected": 8,
+        "probe_cleanup_absent": 8,
+        "fresh_session_probe_absent": 8,
+        "object_grants_exact": 12,
+        "object_grants_expected": 12,
+    }
+
+
+def valid_vector_execution_v2() -> dict[str, Any]:
+    document = empty_vector_execution(status="executed")
+    document["executed_vector_ids"] = list(CLOSED_VECTOR_IDS)
+    for result in document["results"]:
+        result["result"] = "pass"
+        result["cases"] = {case: "pass" for case in result["cases"]}
+        result["evidence"] = {"synthetic_contract_fixture": True}
+    refresh_vector_execution(document)
+    return document
+
+
+def valid_receipt_v2() -> dict[str, Any]:
+    document = valid_receipt()
+    vector_execution = valid_vector_execution_v2()
+    document["schema_id"] = SCHEMA_ID_RECEIPT_V2
+    document["v"] = 2
+    document["vectors"]["pass"] = 5
+    document["vectors"]["fail"] = 0
+    document["vectors"]["live"] = 5
+    document["vector_execution"] = vector_execution
+    document["cleanup_proof"] = valid_cleanup_proof_v2()
+    document["strict_acl_evidence"] = valid_strict_acl_v2()
+    document["artifact_digests"] = actual_executable_digests()
+    document["notes"] = "Closed-vector evidence only; pass_green is not final G1 gate approval or owner signoff."
+    document["receipt_digest"] = domain_digest(RECEIPT_DOMAIN_V2, document, "receipt_digest")
+    return document
+
+
+def valid_coverage_v2(run_id: str | None = None, vector_execution: dict[str, Any] | None = None) -> dict[str, Any]:
+    vector_execution = vector_execution or valid_vector_execution_v2()
+    document = valid_coverage("pass")
+    results = {row["vector_id"]: row for row in vector_execution["results"]}
+    for row in document["rows"]:
+        vector_id = row["vector_id"]
+        if vector_id in G1_IN_SCOPE:
+            result = results[vector_id]
+            row["vector_result"] = result["result"]
+            row["vector_digest"] = result["vector_digest"]
+            row["runner_identity"] = RUNNER_IDENTITY
+            row["vector_result_digest"] = result["result_digest"]
+        else:
+            row["vector_result"] = "not_run"
+            row["vector_digest"] = None
+            row["runner_identity"] = None
+            row["vector_result_digest"] = None
+    document["schema_id"] = SCHEMA_ID_COVERAGE_V2
+    document["v"] = 2
+    document["run_id"] = run_id or "11111111-1111-4111-8111-111111111111"
+    document["verdict"] = "closed_vectors_pass"
+    document["vector_execution"] = "closed_set_executed"
+    document["runner_execution"] = copy.deepcopy(vector_execution)
+    document["artifact_digests"] = actual_executable_digests()
+    document["freeze_baseline"] = {
+        "freeze_index_path": FREEZE_INDEX_PATH,
+        "freeze_index_sha256": FREEZE_INDEX_SHA256,
+        "validator_sha256": VALIDATOR_SHA256,
+        "validation_summary_sha256": VALIDATION_SUMMARY_SHA256,
+        "inventory_match": True,
+        "accepted_open_deviations": list(ACCEPTED_OPEN_DEVIATIONS),
+    }
+    document["cleanup_proof"] = valid_cleanup_proof_v2()
+    document["strict_acl_evidence"] = valid_strict_acl_v2()
+    document["coverage_digest"] = domain_digest(COVERAGE_DOMAIN_V2, document, "coverage_digest")
+    return document
+
+
+def mutate_receipt_v2(receipt: dict[str, Any], edit: Callable[[dict[str, Any]], None], refresh_execution: bool = True) -> dict[str, Any]:
+    changed = copy.deepcopy(receipt)
+    edit(changed)
+    if refresh_execution:
+        refresh_vector_execution(changed["vector_execution"])
+    return redigest(changed, RECEIPT_DOMAIN_V2, "receipt_digest")
+
+
+def mutate_coverage_v2(coverage: dict[str, Any], edit: Callable[[dict[str, Any]], None]) -> dict[str, Any]:
+    changed = copy.deepcopy(coverage)
+    edit(changed)
+    return redigest(changed, COVERAGE_DOMAIN_V2, "coverage_digest")
+
+
+def check_positive_documents_v2() -> tuple[dict[str, Any], dict[str, Any]]:
+    receipt = valid_receipt_v2()
+    coverage = valid_coverage_v2(receipt["run_id"], receipt["vector_execution"])
+    validate_receipt_v2(receipt)
+    validate_coverage_v2(coverage)
+    validate_receipt_coverage_consistency_v2(receipt, coverage)
+    check(True, "synthetic valid v2 receipt and coverage accepted")
+    return receipt, coverage
+
+
+def check_receipt_rejections_v2(receipt: dict[str, Any]) -> None:
+    expect_rejection("v2 wrong runner identity rejected", lambda: validate_receipt_v2(mutate_receipt_v2(receipt, lambda doc: doc["vector_execution"].__setitem__("runner_identity", "stale-runner"))))
+    expect_rejection("v2 stale runner digest rejected", lambda: validate_receipt_v2(mutate_receipt_v2(receipt, lambda doc: doc["vector_execution"].__setitem__("runner_sha256", "0" * 64))))
+
+    def duplicate_result(doc):
+        doc["vector_execution"]["results"][1] = copy.deepcopy(doc["vector_execution"]["results"][0])
+    expect_rejection("v2 duplicate vector result rejected", lambda: validate_receipt_v2(mutate_receipt_v2(receipt, duplicate_result)))
+
+    def nonclosed_pass(doc):
+        row = doc["vector_execution"]["results"][0]
+        row["vector_id"] = "RR-003"
+    expect_rejection("v2 pass for non-closed vector rejected", lambda: validate_receipt_v2(mutate_receipt_v2(receipt, nonclosed_pass)))
+    expect_rejection("v2 stale executable bytes rejected", lambda: validate_receipt_v2(mutate_receipt_v2(receipt, lambda doc: doc["artifact_digests"].__setitem__("v29/g1_vector_runner.py", "0" * 64))))
+    wrong_digest = copy.deepcopy(receipt)
+    wrong_digest["receipt_digest"] = "0" * 64
+    expect_rejection("v2 receipt digest mismatch rejected", lambda: validate_receipt_v2(wrong_digest))
+    coverage_domain = mutate_receipt_v2(receipt, lambda doc: None, False)
+    coverage_domain["receipt_digest"] = domain_digest(COVERAGE_DOMAIN_V2, coverage_domain, "receipt_digest")
+    expect_rejection("v2 receipt digest under coverage domain rejected", lambda: validate_receipt_v2(coverage_domain))
+    expect_rejection("v2 altered ES golden binding rejected", lambda: validate_receipt_v2(mutate_receipt_v2(receipt, lambda doc: doc["vector_execution"]["es_canon_golden"].__setitem__("golden_sha256", "0" * 64))))
+    expect_rejection("v2 cleanup proof missing rejected", lambda: validate_receipt_v2(mutate_receipt_v2(receipt, lambda doc: doc["cleanup_proof"].__setitem__("vector_entries", []), False)))
+
+    def empty_cleanup_proof(doc):
+        proof = doc["cleanup_proof"]
+        proof["accept_entries"] = []
+        proof["vector_entries"] = []
+        proof["scratch_destroyed"] = True
+        proof["proof_digest"] = domain_digest(CLEANUP_DOMAIN_V2, proof, "proof_digest")
+    expect_rejection("v2 vacuous empty cleanup proof rejected", lambda: validate_receipt_v2(mutate_receipt_v2(receipt, empty_cleanup_proof, False)))
+    expect_rejection("v2 strict ACL evidence weakened rejected", lambda: validate_receipt_v2(mutate_receipt_v2(receipt, lambda doc: doc["strict_acl_evidence"].__setitem__("strict_ok", False), False)))
+    expect_rejection("v1 schema in v2 validator rejected", lambda: validate_receipt_v2(valid_receipt()))
+    forged = mutate_receipt_v2(receipt, lambda doc: (doc["vectors"].__setitem__("pass", 5), doc["vector_execution"]["results"][0]["cases"].__setitem__(next(iter(doc["vector_execution"]["results"][0]["cases"])), "fail")))
+    expect_rejection("v2 forged pass with failing case rejected", lambda: validate_receipt_v2(forged))
+
+
+def check_coverage_rejections_v2(coverage: dict[str, Any]) -> None:
+    expect_rejection("v2 missing coverage row rejected", lambda: validate_coverage_v2(mutate_coverage_v2(coverage, lambda doc: doc["rows"].pop())))
+    expect_rejection("v2 duplicate coverage row rejected", lambda: validate_coverage_v2(mutate_coverage_v2(coverage, lambda doc: doc["rows"].__setitem__(-1, copy.deepcopy(doc["rows"][0])))))
+    expect_rejection("v2 non-closed coverage pass rejected", lambda: validate_coverage_v2(mutate_coverage_v2(coverage, lambda doc: next(row for row in doc["rows"] if row["vector_id"] == "RR-003").__setitem__("vector_result", "pass"))))
+    expect_rejection("v2 closed-vector result weakened rejected", lambda: validate_coverage_v2(mutate_coverage_v2(coverage, lambda doc: next(row for row in doc["rows"] if row["vector_id"] == "AM-MIG-001").__setitem__("vector_result", "not_run"))))
+    wrong_digest = copy.deepcopy(coverage)
+    wrong_digest["coverage_digest"] = "0" * 64
+    expect_rejection("v2 coverage digest mismatch rejected", lambda: validate_coverage_v2(wrong_digest))
+    expect_rejection("v1 coverage schema in v2 validator rejected", lambda: validate_coverage_v2(valid_coverage()))
+
+
+def check_cross_rejections_v2(receipt: dict[str, Any], coverage: dict[str, Any]) -> None:
+    mismatched = copy.deepcopy(coverage)
+    mismatched["runner_execution"]["runner_sha256"] = "0" * 64
+    refresh_vector_execution(mismatched["runner_execution"])
+    redigest(mismatched, COVERAGE_DOMAIN_V2, "coverage_digest")
+    expect_rejection("v2 receipt coverage runner binding mismatch rejected", lambda: validate_receipt_coverage_consistency_v2(receipt, mismatched))
+    mismatched_rows = copy.deepcopy(receipt)
+    mismatched_rows["vectors"]["pass"] = 4
+    redigest(mismatched_rows, RECEIPT_DOMAIN_V2, "receipt_digest")
+    expect_rejection("v2 forged receipt count rejected by receipt validator", lambda: validate_receipt_v2(mismatched_rows))
 
 def redigest(document: dict[str, Any], domain: bytes, key: str) -> dict[str, Any]:
     document[key] = domain_digest(domain, document, key)
@@ -1348,7 +1799,7 @@ def check_accept_actual_artifact_wiring() -> None:
 
     validator_function = functions.get("_validate_actual_artifact_documents")
     check(validator_function is not None, "actual artifact validator helper exists")
-    required_validators = {"validate_receipt", "validate_coverage", "validate_receipt_coverage_consistency"}
+    required_validators = {"validate_receipt_v2", "validate_coverage_v2", "validate_receipt_coverage_consistency_v2"}
     imported_validators = set()
     called_validators = set()
     for node in ast.walk(validator_function):
@@ -1391,6 +1842,10 @@ def _check_static_contracts() -> None:
     CASES = 0
     check_envelope_and_identity_rules()
     receipt, coverage = check_positive_documents()
+    receipt2, coverage2 = check_positive_documents_v2()
+    check_receipt_rejections_v2(receipt2)
+    check_coverage_rejections_v2(coverage2)
+    check_cross_rejections_v2(receipt2, coverage2)
     check_server_version_document_shape(receipt)
     check_receipt_rejections(receipt)
     check_coverage_rejections(coverage)

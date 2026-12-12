@@ -446,6 +446,55 @@ def check_version_fail_closure() -> None:
         expect_invalid_args(lambda bad_error_response=bad_error_response: seam.parse_response(canonical_json_bytes(bad_error_response)), "malformed error object")
 
 
+def check_version_compatibility_semantics() -> None:
+    expected = {
+        "seam_version": 1,
+        "v25_core_digest": "1" * 64,
+        "cordis_schema_versions": [1, 2, 3, 4, 5, 6],
+    }
+    actual = {
+        "seam_version": 1,
+        "v25_core_digest": "1" * 64,
+        "cordis_schema_versions": [1, 2, 3, 4, 5, 6],
+    }
+    check(seam.validate_version_compatibility(actual, expected) is actual, "exact compatibility triple accepted")
+    for label, edit, detail in (
+        ("seam version mismatch", lambda value: value.__setitem__("seam_version", 2), "unsupported seam version"),
+        ("core digest mismatch", lambda value: value.__setitem__("v25_core_digest", "2" * 64), "v25 core digest mismatch"),
+        ("schema mismatch", lambda value: value.__setitem__("cordis_schema_versions", [1, 2, 3, 4, 5]), "cordis schema mismatch"),
+    ):
+        mutated = dict(actual)
+        edit(mutated)
+        expect_contract_detail(
+            lambda mutated=mutated: seam.validate_version_compatibility(mutated, expected),
+            label,
+            detail,
+        )
+    for malformed in (
+        {"seam_version": 1, "v25_core_digest": "1" * 64},
+        {"seam_version": 1, "v25_core_digest": "1" * 64, "cordis_schema_versions": [1, 1]},
+        {"seam_version": 1, "v25_core_digest": "1" * 63, "cordis_schema_versions": [1]},
+    ):
+        expect_invalid_args(lambda malformed=malformed: seam.validate_version_compatibility(malformed, expected), "malformed compatibility triple")
+
+    check(seam.validate_envelope_version_bump(1, 1, "none") is True, "unchanged envelope surface may retain version")
+    for change in ("additive_optional_field", "closed_surface"):
+        expect_contract_detail(
+            lambda change=change: seam.validate_envelope_version_bump(1, 1, change),
+            change + " without bump rejection",
+            "envelope surface change requires version bump",
+        )
+        check(seam.validate_envelope_version_bump(1, 2, change) is True, change + " requires and allows a declared bump")
+    expect_contract_detail(
+        lambda: seam.validate_envelope_version_bump(2, 1, "none"),
+        "envelope version regression rejection",
+        "envelope version regression",
+    )
+    bumped = valid_request()
+    bumped["v"] = 2
+    expect_invalid_wire_zero_writes(canonical_json_bytes(bumped), "declared v2 surface remains closed to v1 parser")
+
+
 def check_fixture_port_slices() -> None:
     port = seam.FixtureSeamPort()
     create_request = {
@@ -594,6 +643,7 @@ def run_checks() -> None:
     check_identity()
     check_envelope_roundtrips()
     check_version_fail_closure()
+    check_version_compatibility_semantics()
     check_fixture_port_slices()
     check_no_io_imports()
 
