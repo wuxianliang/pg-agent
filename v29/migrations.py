@@ -69,19 +69,16 @@ REFERENCE_SQL_DIR = Path("docs/designs/v29-g0/sql")
 FREEZE_INDEX_PATH = Path("docs/reviews/v29-g0-reference-freeze.md")
 VALIDATOR_PATH = Path("docs/designs/v29-g0/validate_g0_artifacts.py")
 VALIDATION_SUMMARY_PATH = Path("docs/designs/v29-g0/validation-summary.json")
-G1_DEVIATION_LEDGER_PATH = Path("docs/reviews/v29-g1-deviation-ledger.md")
 G1_CONFORMANCE_PATH = Path("docs/reviews/v29-g1-conformance.md")
 SECTION10_SCHEMA_ARTIFACT_KEY = "docs/reviews/v29-g1-conformance.md#section10-schema-text"
 SECTION10_BEGIN_LINE_RE = re.compile(
     rb"<!-- BEGIN AUTHORITATIVE SECTION 10 SCHEMA TEXT exact-bytes sha256=([0-9a-f]{64}) -->"
 )
 SECTION10_END_LINE = b"<!-- END AUTHORITATIVE SECTION 10 SCHEMA TEXT -->"
-G1_DEFAULT_ACL_DEVIATION_MARKER = "G1-DEFAULT-ACL-001"
-G1_DEFAULT_ACL_DEVIATION_STATUS = "accepted_g1_deviation"
 
-FREEZE_INDEX_SHA256 = "190879b48d6c95f15711fad34b5dc4ae2d94469b9d0472614994fc86d2fb0f4c"
+FREEZE_INDEX_SHA256 = "65e398fa68d6306e56da61ace3212bce7a8ad487f6a6d0e48a978e1df5eea9fe"
 VALIDATOR_SHA256 = "130c985e2d23fe5d207df8d08377fae9a96dd3220cc4f92bd2040df92eb289fd"
-VALIDATION_SUMMARY_SHA256 = "e95948eaa8a7a6f91dd5c960a3f82953d1c46e014e444da978c8f1bb46a1daf1"
+VALIDATION_SUMMARY_SHA256 = "e663cc4ae69f8513f2368c889e58ec9809ec9468645f3030b6ee3d8ddd601146"
 
 ADVISORY_LOCK_KEY = 829051001
 PGINSTALL_SOURCE = Path("/Users/wxl/Projects/pgembed/src/pgembed/pginstall")
@@ -284,7 +281,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA v29_obs TO v29_readonly;
 
 ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime IN SCHEMA v29_obs
   REVOKE ALL ON TABLES FROM PUBLIC;
-ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime IN SCHEMA v29_obs
+ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime
   REVOKE ALL ON FUNCTIONS FROM PUBLIC;
 -- v29-migration-step-end: 0005_runtime_projection
 """
@@ -1220,6 +1217,10 @@ def _check_static() -> None:
     _static_check(not registry.runtime_registrar_present, "runtime registrar must be absent in the G1 tree")
     _static_check(not registry.wasm_registrar_present, "wasm registrar must be absent in the G1 tree")
     _check_executable_equivalence(registry, reference_functions, stats)
+    executable_inventory = _expected_live_inventory(registry)
+    default_acl_entries = executable_inventory["default_acl_revokes"]
+    stats["default_acl_schema_table_revokes"] = sum(1 for row in default_acl_entries if row.schema is not None and row.object_type == "table")
+    stats["default_acl_global_function_revokes"] = sum(1 for row in default_acl_entries if row.schema is None and row.object_type == "function")
     _check_stub_shape(registry, stats)
     _check_step5_catalog_and_step6_absence(registry, stats)
     _check_forbidden_shapes(registry, stats)
@@ -1714,8 +1715,8 @@ def _check_server_version(connection) -> tuple[str, int]:
         version = str(cursor.fetchone()[0])
         cursor.execute("SHOW server_version_num")
         version_num = int(cursor.fetchone()[0])
-    if not 180000 <= version_num <= 189999:
-        raise PostgreSQLUnavailable(f"PostgreSQL major is not 18: {version_num}")
+    if version_num != 180004:
+        raise PostgreSQLUnavailable(f"PostgreSQL server_version_num is not exactly 180004: {version_num}")
     return version, version_num
 
 
@@ -1744,20 +1745,18 @@ def _default_acl_probe_binding_map() -> dict[str, DefaultAclProbeBinding]:
 
 def _parse_default_acl_revoke(statement: str) -> DefaultAclRevoke:
     normalized = _normalize_sql(statement)
-    schema_match = re.match(
-        r"(?i)ALTER\s+DEFAULT\s+PRIVILEGES\s+FOR\s+ROLE\s+([A-Za-z_][A-Za-z_0-9]*)\s+IN\s+SCHEMA\s+([A-Za-z_][A-Za-z_0-9]*)\s+REVOKE\s+ALL\s+ON\s+(TABLES|FUNCTIONS)\s+FROM\s+PUBLIC$",
+    schema_table_match = re.match(
+        r"(?i)ALTER\s+DEFAULT\s+PRIVILEGES\s+FOR\s+ROLE\s+([A-Za-z_][A-Za-z_0-9]*)\s+IN\s+SCHEMA\s+([A-Za-z_][A-Za-z_0-9]*)\s+REVOKE\s+ALL\s+ON\s+TABLES\s+FROM\s+PUBLIC$",
         normalized,
     )
-    if schema_match is not None:
-        object_type = "table" if schema_match.group(3).upper() == "TABLES" else "function"
-        return DefaultAclRevoke(schema_match.group(1), schema_match.group(2), object_type)
-    global_match = re.match(
-        r"(?i)ALTER\s+DEFAULT\s+PRIVILEGES\s+FOR\s+ROLE\s+([A-Za-z_][A-Za-z_0-9]*)\s+REVOKE\s+ALL\s+ON\s+(TABLES|FUNCTIONS)\s+FROM\s+PUBLIC$",
+    if schema_table_match is not None:
+        return DefaultAclRevoke(schema_table_match.group(1), schema_table_match.group(2), "table")
+    global_function_match = re.match(
+        r"(?i)ALTER\s+DEFAULT\s+PRIVILEGES\s+FOR\s+ROLE\s+([A-Za-z_][A-Za-z_0-9]*)\s+REVOKE\s+ALL\s+ON\s+FUNCTIONS\s+FROM\s+PUBLIC$",
         normalized,
     )
-    if global_match is not None:
-        object_type = "table" if global_match.group(2).upper() == "TABLES" else "function"
-        return DefaultAclRevoke(global_match.group(1), None, object_type)
+    if global_function_match is not None:
+        return DefaultAclRevoke(global_function_match.group(1), None, "function")
     _inventory_fail("unsupported ALTER DEFAULT PRIVILEGES shape")
     raise AssertionError("unreachable")
 
@@ -1780,12 +1779,11 @@ def _expected_default_acl_inventory(function_scope: str) -> frozenset[DefaultAcl
 def _coerce_default_acl_revoke(value: object) -> DefaultAclRevoke:
     if isinstance(value, DefaultAclRevoke):
         entry = value
-    else:
-        try:
-            role, schema, object_type = value
-        except (TypeError, ValueError) as exc:
-            raise MigrationConfigurationError("live inventory derivation failed: malformed default ACL inventory record") from exc
+    elif isinstance(value, (tuple, list)) and len(value) == 3:
+        role, schema, object_type = value
         entry = DefaultAclRevoke(role, schema, object_type)
+    else:
+        raise MigrationConfigurationError("live inventory derivation failed: malformed default ACL inventory record")
     if type(entry.role) is not str or re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", entry.role) is None:
         _inventory_fail("default ACL inventory role is not a strict identifier")
     if entry.schema is not None and (type(entry.schema) is not str or re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", entry.schema) is None):
@@ -1813,10 +1811,9 @@ def _validated_default_acl_inventory(entries: Iterable[object]) -> frozenset[Def
         elif row.schema != binding.schema:
             _inventory_fail(f"default ACL declaration scope {row.schema} does not match the contracted probe schema for {row.role}")
     actual = frozenset(rows)
-    legacy = _expected_default_acl_inventory("schema")
-    future = _expected_default_acl_inventory("global")
-    if actual != legacy and actual != future:
-        _inventory_fail("default ACL inventory is neither the complete legacy schema-scoped set nor the complete future global-function set")
+    current = _expected_default_acl_inventory("global")
+    if actual != current:
+        _inventory_fail("default ACL inventory is not the complete current global-function set")
     return actual
 
 
@@ -2803,130 +2800,291 @@ def _default_acl_validation_plan(inventory: Mapping[str, Any]) -> DefaultAclVali
 
 
 def _default_acl_live_probe_plan(inventory: Mapping[str, Any]) -> DefaultAclValidationPlan:
-    plan = _default_acl_validation_plan(inventory)
-    if plan.global_configuration_checks:
-        raise MigrationApplyError(
-            "catalog_validation_unsupported",
-            "global default ACL live validation requires strict catalog enforcement",
-        )
-    return plan
+    return _default_acl_validation_plan(inventory)
 
 
-def _default_acl_probe_sql(schema: str, object_type: str) -> tuple[str, str, str]:
+def _default_acl_probe_sql(schema: str, object_type: str) -> tuple[str, str, str, str]:
     schema_sql = _proof_identifier(schema, "schema")
     if object_type == "table":
         probe_name = "v29_g1_acl_probe_table"
         create_sql = f"CREATE TABLE {schema_sql}.\"{probe_name}\" (probe_id integer)"
-        query = """
-            SELECT pg_get_userbyid(c.relowner), acl.grantee, acl.privilege_type
+        exists_query = """
+            SELECT EXISTS (
+                SELECT 1
+                FROM pg_class c
+                JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname = %s AND c.relname = %s
+            )
+        """
+        acl_query = """
+            SELECT pg_get_userbyid(c.relowner), acl.grantee, acl.privilege_type, acl.is_grantable, acl.grantor
             FROM pg_class c
             JOIN pg_namespace n ON n.oid = c.relnamespace
             LEFT JOIN LATERAL aclexplode(COALESCE(c.relacl, acldefault('r', c.relowner))) AS acl ON TRUE
             WHERE n.nspname = %s AND c.relname = %s AND c.relkind = 'r'
         """
-        return probe_name, create_sql, query
+        return probe_name, create_sql, exists_query, acl_query
     if object_type == "function":
         probe_name = "v29_g1_acl_probe_function"
         create_sql = (
             f"CREATE FUNCTION {schema_sql}.\"{probe_name}\"() RETURNS integer LANGUAGE sql "
             "AS $v29_acl_probe$ SELECT 1; $v29_acl_probe$"
         )
-        query = """
-            SELECT pg_get_userbyid(p.proowner), acl.grantee, acl.privilege_type
+        exists_query = """
+            SELECT EXISTS (
+                SELECT 1
+                FROM pg_proc p
+                JOIN pg_namespace n ON n.oid = p.pronamespace
+                WHERE n.nspname = %s AND p.proname = %s
+            )
+        """
+        acl_query = """
+            SELECT pg_get_userbyid(p.proowner), acl.grantee, acl.privilege_type, acl.is_grantable, acl.grantor
             FROM pg_proc p
             JOIN pg_namespace n ON n.oid = p.pronamespace
             LEFT JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) AS acl ON TRUE
             WHERE n.nspname = %s AND p.proname = %s
         """
-        return probe_name, create_sql, query
+        return probe_name, create_sql, exists_query, acl_query
     raise MigrationApplyError("catalog_validation_unsupported", "default ACL proof object type outside table/function inventory")
 
 
-def _g1_default_acl_deviation_accepted() -> bool:
-    try:
-        text = (ROOT / G1_DEVIATION_LEDGER_PATH).read_text(encoding="utf-8")
-    except (OSError, UnicodeError):
-        return False
-    headings = list(re.finditer(
-        r"(?m)^##\s+4\.1\s+" + re.escape(G1_DEFAULT_ACL_DEVIATION_MARKER) + r"(?:\s|$)",
-        text,
-    ))
-    if len(headings) != 1:
-        return False
-    remainder = text[headings[0].end():]
-    next_heading = re.search(r"(?m)^##\s", remainder)
-    section = remainder[:next_heading.start()] if next_heading else remainder
-    statuses = re.findall(r"(?m)^-\s+\*\*Status:\*\*\s+`([^`]+)`\s*(?:,|$)", section)
-    return statuses == [G1_DEFAULT_ACL_DEVIATION_STATUS]
+def _default_acl_acl_problem_tokens(acl_entries: Iterable[tuple[int, str, bool, int]], owner_oid: int) -> list[str]:
+    entries = list(acl_entries)
+    problems: list[str] = []
+    if any(grantee_oid == 0 for grantee_oid, _privilege, _grantable, _grantor_oid in entries):
+        problems.append("public_grantee")
+    if any(grantee_oid not in (0, owner_oid) for grantee_oid, _privilege, _grantable, _grantor_oid in entries):
+        problems.append("unexpected_grantee")
+    if any(grantable for _grantee_oid, _privilege, grantable, _grantor_oid in entries):
+        problems.append("grant_option")
+    if any(grantor_oid != owner_oid for _grantee_oid, _privilege, _grantable, grantor_oid in entries):
+        problems.append("wrong_grantor")
+    return problems
 
 
-def _validate_default_acl_revokes(connection, inventory: Mapping[str, Any], result: LiveValidationResult) -> bool:
+def _validate_default_acl_revokes(
+    connection,
+    inventory: Mapping[str, Any],
+    result: LiveValidationResult,
+    *,
+    allow_historical_schema_local_rows: bool = False,
+) -> bool:
     failures: list[str] = []
     passed = 0
     table_passed = 0
     function_passed = 0
-    accepted_deviations = 0
     details: list[str] = []
-    accepted_details: list[str] = []
+    catalog_details: list[str] = []
+    probe_identities: list[dict[str, str]] = []
+    probe_cleanup_expected = 0
+    probe_cleanup_absent = 0
     probe_plan = _default_acl_live_probe_plan(inventory)
     expected = probe_plan.creation_probes
-    deviation_accepted = _g1_default_acl_deviation_accepted()
+    bindings = _default_acl_probe_binding_map()
     stats: dict[str, Any] = {
+        "default_acl_global_rows_expected": len(probe_plan.global_configuration_checks),
+        "default_acl_global_rows_exact": 0,
+        "default_acl_catalog_rows_seen": 0,
+        "default_acl_schema_local_rows_seen": 0,
+        "default_acl_schema_local_rows_with_defeating_grants": 0,
+        "default_acl_catalog_details": [],
         "default_acl_probes_expected": len(expected),
         "default_acl_table_probes_expected": sum(1 for probe in expected if probe.object_type == "table"),
         "default_acl_function_probes_expected": sum(1 for probe in expected if probe.object_type == "function"),
         "default_acl_probes_without_public": 0,
         "default_acl_table_probes_without_public": 0,
         "default_acl_function_probes_without_public": 0,
-        "default_acl_function_accepted_deviations": 0,
         "default_acl_probe_failures": 0,
         "default_acl_probe_details": [],
-        "default_acl_accepted_deviation_details": [],
-        "default_acl_deviation_marker": G1_DEFAULT_ACL_DEVIATION_MARKER,
-        "default_acl_deviation_accepted": deviation_accepted,
+        "default_acl_probe_identities": [],
+        "default_acl_probe_cleanup_expected": 0,
+        "default_acl_probe_cleanup_absent": 0,
     }
-    if not deviation_accepted:
-        failures.append("G1-DEFAULT-ACL-001 deviation evidence missing, malformed, or not accepted")
+
     connection.rollback()
+    role_oids: dict[str, int] = {}
+    catalog_entries: dict[tuple[str, int, str], dict[str, Any]] = {}
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT rolname, oid FROM pg_roles WHERE rolname = ANY(%s)", (sorted(bindings),))
+            role_oids = {str(role): int(oid) for role, oid in cursor.fetchall()}
+            cursor.execute(
+                """
+                SELECT r.rolname, r.oid, d.oid, d.defaclnamespace, n.nspname, d.defaclobjtype,
+                       acl.grantee, acl.privilege_type, acl.is_grantable, acl.grantor
+                FROM pg_default_acl d
+                JOIN pg_roles r ON r.oid = d.defaclrole
+                LEFT JOIN pg_namespace n ON n.oid = d.defaclnamespace
+                LEFT JOIN LATERAL aclexplode(d.defaclacl) AS acl ON TRUE
+                ORDER BY r.rolname, d.defaclnamespace, d.defaclobjtype, acl.grantee, acl.privilege_type
+                """
+            )
+            for role_name, row_role_oid, default_oid, namespace, schema_name, object_type, grantee_oid, privilege, grantable, grantor_oid in cursor.fetchall():
+                role = str(role_name)
+                if not role.startswith("v29_"):
+                    continue
+                key = (role, int(namespace), str(object_type))
+                entry = catalog_entries.setdefault(key, {"row_oids": set(), "role_oid": int(row_role_oid), "schema": None, "acl": []})
+                entry["row_oids"].add(int(default_oid))
+                if schema_name is not None:
+                    entry["schema"] = str(schema_name)
+                if grantee_oid is not None:
+                    entry["acl"].append((int(grantee_oid), str(privilege), bool(grantable), int(grantor_oid)))
+    except psycopg2.Error as exc:
+        sqlstate = getattr(exc, "pgcode", None) or "error"
+        failures.append(f"default ACL catalog query unavailable {type(exc).__name__}:{sqlstate}")
+        catalog_details.append("catalog=query_error")
+    finally:
+        connection.rollback()
+
+    for role in sorted(set(bindings) - set(role_oids)):
+        failures.append(f"default ACL probe role missing {role}")
+        catalog_details.append(f"{role}=role_missing")
+
+    stats["default_acl_catalog_rows_seen"] = len(catalog_entries)
+    expected_global_keys = {
+        (check.role, check.expected_defaclnamespace, check.expected_defaclobjtype)
+        for check in probe_plan.global_configuration_checks
+    }
+    global_rows_exact = 0
+    for check in probe_plan.global_configuration_checks:
+        key = (check.role, check.expected_defaclnamespace, check.expected_defaclobjtype)
+        label = f"{check.role}:defaclnamespace={check.expected_defaclnamespace}:defaclobjtype={check.expected_defaclobjtype}"
+        entry = catalog_entries.get(key)
+        if entry is None:
+            failures.append(f"global function default ACL row missing {check.role}")
+            catalog_details.append(label + "=missing")
+            continue
+        owner_oid = role_oids.get(check.role)
+        if owner_oid is None:
+            catalog_details.append(label + "=role_missing")
+            continue
+        acl_entries = list(entry["acl"])
+        problems = _default_acl_acl_problem_tokens(acl_entries, owner_oid)
+        if len(entry["row_oids"]) != 1:
+            problems.append("catalog_row_not_unique")
+        if not acl_entries:
+            problems.append("acl_empty")
+        owner_privileges = sorted({privilege for grantee_oid, privilege, _grantable, _grantor_oid in acl_entries if grantee_oid == owner_oid})
+        if owner_privileges != ["EXECUTE"]:
+            problems.append("owner_privileges")
+        if problems:
+            failures.append(f"global function default ACL row invalid {check.role} problems={','.join(problems)}")
+            catalog_details.append(label + "=invalid:" + ",".join(problems))
+            continue
+        global_rows_exact += 1
+        catalog_details.append(label + "=exact")
+
+    schema_local_rows_seen = 0
+    schema_local_rows_with_defeating_grants = 0
+    for key in sorted(catalog_entries):
+        if key in expected_global_keys:
+            continue
+        role, namespace, object_type = key
+        entry = catalog_entries[key]
+        owner_oid = role_oids.get(role, int(entry["role_oid"]))
+        acl_entries = list(entry["acl"])
+        problems = _default_acl_acl_problem_tokens(acl_entries, owner_oid)
+        schema = entry["schema"]
+        schema_label = schema if schema is not None else "<missing-schema>"
+        label = f"{role}:{schema_label}:{object_type}"
+        if namespace == 0:
+            failures.append(f"unexpected global default ACL row {label}")
+            if problems:
+                failures.append(f"unexpected global default ACL row has defeating grants {label} problems={','.join(problems)}")
+            catalog_details.append(label + "=unexpected_global")
+            continue
+
+        schema_local_rows_seen += 1
+        if problems:
+            schema_local_rows_with_defeating_grants += 1
+            failures.append(f"schema-local default ACL row grants defeat revocation {label} problems={','.join(problems)}")
+        binding = bindings.get(role)
+        if binding is None:
+            failures.append(f"default ACL row role outside contracted probe bindings {label}")
+        elif schema != binding.schema:
+            failures.append(f"default ACL row schema mismatch {label}")
+        elif object_type == "f" and not allow_historical_schema_local_rows:
+            failures.append(f"schema-local function default ACL row remains in current generation {label}")
+        elif object_type not in {"r", "f"}:
+            failures.append(f"default ACL row object type outside table/function {label}")
+        catalog_details.append(label + "=schema_local_inspected")
+
     for probe in expected:
         role = probe.role
         schema = probe.probe_schema
         object_type = probe.object_type
-        probe_name, create_sql, acl_query = _default_acl_probe_sql(schema, object_type)
+        probe_name, create_sql, exists_query, acl_query = _default_acl_probe_sql(schema, object_type)
         role_sql = _proof_identifier(role, "role")
         rows: list[tuple[Any, ...]] = []
         probe_error: str | None = None
         owner_oid: int | None = None
         reset_needed = False
+        preexisting = False
+        created = False
         try:
             with connection.cursor() as cursor:
-                cursor.execute("SELECT oid FROM pg_roles WHERE rolname = %s", (role,))
-                owner_row = cursor.fetchone()
-                if owner_row is None:
-                    probe_error = "role_missing"
+                cursor.execute(exists_query, (schema, probe_name))
+                existence_row = cursor.fetchone()
+                preexisting = bool(existence_row[0]) if existence_row is not None else True
+                if preexisting:
+                    probe_error = "preexisting_probe_object"
                 else:
-                    owner_oid = int(owner_row[0])
-                    cursor.execute("SET ROLE " + role_sql)
-                    reset_needed = True
-                    cursor.execute(create_sql)
-                    cursor.execute(acl_query, (schema, probe_name))
-                    rows = list(cursor.fetchall())
-                    cursor.execute("RESET ROLE")
-                    reset_needed = False
+                    cursor.execute("SELECT oid FROM pg_roles WHERE rolname = %s", (role,))
+                    owner_row = cursor.fetchone()
+                    if owner_row is None:
+                        probe_error = "role_missing"
+                    else:
+                        owner_oid = int(owner_row[0])
+                        cursor.execute("SET ROLE " + role_sql)
+                        reset_needed = True
+                        cursor.execute(create_sql)
+                        created = True
+                        cursor.execute(acl_query, (schema, probe_name))
+                        rows = list(cursor.fetchall())
+                        cursor.execute("RESET ROLE")
+                        reset_needed = False
         except psycopg2.Error as exc:
             sqlstate = getattr(exc, "pgcode", None) or "error"
             probe_error = f"{type(exc).__name__}:{sqlstate}"
         finally:
+            probe_identities.append({
+                "role": role,
+                "schema": schema,
+                "object_type": object_type,
+                "object_name": probe_name,
+            })
             connection.rollback()
             if reset_needed:
                 try:
                     with connection.cursor() as cursor:
                         cursor.execute("RESET ROLE")
-                except psycopg2.Error as exc:
+                except psycopg2.Error:
                     failures.append(f"default ACL probe role reset failed {role} {schema} {object_type}")
                 connection.rollback()
 
         label = f"{role}:{schema}:{object_type}"
+        if created:
+            probe_cleanup_expected += 1
+            try:
+                with connection.cursor() as cursor:
+                    cursor.execute(exists_query, (schema, probe_name))
+                    absence_row = cursor.fetchone()
+                    cleanup_absent = bool(absence_row is not None and not bool(absence_row[0]))
+            except psycopg2.Error as exc:
+                sqlstate = getattr(exc, "pgcode", None) or "error"
+                cleanup_absent = False
+                failures.append(f"default ACL probe rollback cleanup query failed {label} {sqlstate}")
+            finally:
+                connection.rollback()
+            if cleanup_absent:
+                probe_cleanup_absent += 1
+            else:
+                failures.append(f"default ACL probe rollback cleanup proof missing {label}")
+                details.append(label + "=cleanup_uncertain")
+                continue
+
         if probe_error is not None:
             failures.append(f"default ACL probe unavailable {label} {probe_error}")
             details.append(label + "=error")
@@ -2936,23 +3094,29 @@ def _validate_default_acl_revokes(connection, inventory: Mapping[str, Any], resu
             details.append(label + "=missing")
             continue
         owner = str(rows[0][0])
-        acl_entries: list[tuple[int, str]] = []
+        acl_entries: list[tuple[int, str, bool, int]] = []
         malformed_acl_rows = 0
-        for _owner, grantee_oid, privilege in rows:
-            if grantee_oid is None or privilege is None:
+        for _owner, grantee_oid, privilege, grantable, grantor_oid in rows:
+            if grantee_oid is None or privilege is None or grantable is None or grantor_oid is None:
                 malformed_acl_rows += 1
             else:
-                acl_entries.append((int(grantee_oid), str(privilege)))
-        public_privileges = sorted({privilege for grantee_oid, privilege in acl_entries if grantee_oid == 0})
+                acl_entries.append((int(grantee_oid), str(privilege), bool(grantable), int(grantor_oid)))
+        public_privileges = sorted({privilege for grantee_oid, privilege, _grantable, _grantor_oid in acl_entries if grantee_oid == 0})
         owner_privileges = sorted({
             privilege
-            for grantee_oid, privilege in acl_entries
+            for grantee_oid, privilege, _grantable, _grantor_oid in acl_entries
             if owner_oid is not None and grantee_oid == owner_oid
         })
-        unexpected_non_public = sorted({
+        unexpected_non_owner = sorted({
             privilege
-            for grantee_oid, privilege in acl_entries
+            for grantee_oid, privilege, _grantable, _grantor_oid in acl_entries
             if owner_oid is not None and grantee_oid not in (0, owner_oid)
+        })
+        grant_options = sorted({privilege for _grantee_oid, privilege, grantable, _grantor_oid in acl_entries if grantable})
+        wrong_grantors = sorted({
+            privilege
+            for _grantee_oid, privilege, _grantable, grantor_oid in acl_entries
+            if owner_oid is not None and grantor_oid != owner_oid
         })
         expected_owner_privileges = sorted(
             {"EXECUTE"} if object_type == "function" else {"SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER", "MAINTAIN"}
@@ -2965,20 +3129,23 @@ def _validate_default_acl_revokes(connection, inventory: Mapping[str, Any], resu
             failures.append(f"default ACL probe ACL rows malformed {label}")
             details.append(label + "=acl_rows_malformed")
             continue
-        if unexpected_non_public:
-            failures.append(f"default ACL probe unexpected non-PUBLIC grantee {label} privileges={','.join(unexpected_non_public)}")
-            details.append(label + "=non_public_anomaly")
+        if unexpected_non_owner:
+            failures.append(f"default ACL probe unexpected non-owner grantee {label} privileges={','.join(unexpected_non_owner)}")
+            details.append(label + "=unexpected_grantee")
+            continue
+        if grant_options:
+            failures.append(f"default ACL probe grant option present {label} privileges={','.join(grant_options)}")
+            details.append(label + "=grant_option")
+            continue
+        if wrong_grantors:
+            failures.append(f"default ACL probe grantor mismatch {label} privileges={','.join(wrong_grantors)}")
+            details.append(label + "=wrong_grantor")
             continue
         if owner_privileges != expected_owner_privileges:
             failures.append(f"default ACL probe owner privilege anomaly {label} privileges={','.join(owner_privileges)}")
-            details.append(label + "=non_public_anomaly")
+            details.append(label + "=owner_privilege_anomaly")
             continue
         if public_privileges:
-            if object_type == "function" and probe.declaration_schema is not None and deviation_accepted and public_privileges == ["EXECUTE"]:
-                accepted_deviations += 1
-                details.append(label + "=accepted_g1_deviation:public_present")
-                accepted_details.append(label + "=accepted_g1_deviation:public_present privileges=EXECUTE")
-                continue
             failures.append(f"default ACL probe PUBLIC privilege remains {label} privileges={','.join(public_privileges)}")
             details.append(label + "=public_present")
             continue
@@ -2989,18 +3156,60 @@ def _validate_default_acl_revokes(connection, inventory: Mapping[str, Any], resu
             function_passed += 1
         details.append(label + "=no_public")
 
-    satisfied = passed + accepted_deviations
+    stats["default_acl_global_rows_exact"] = global_rows_exact
+    stats["default_acl_schema_local_rows_seen"] = schema_local_rows_seen
+    stats["default_acl_schema_local_rows_with_defeating_grants"] = schema_local_rows_with_defeating_grants
+    stats["default_acl_catalog_details"] = catalog_details
     stats["default_acl_probes_without_public"] = passed
     stats["default_acl_table_probes_without_public"] = table_passed
     stats["default_acl_function_probes_without_public"] = function_passed
-    stats["default_acl_function_accepted_deviations"] = accepted_deviations
-    stats["default_acl_probe_failures"] = len(expected) - satisfied
+    stats["default_acl_probe_failures"] = len(expected) - passed
     stats["default_acl_probe_details"] = details
-    stats["default_acl_accepted_deviation_details"] = accepted_details
+    stats["default_acl_probe_identities"] = probe_identities
+    stats["default_acl_probe_cleanup_expected"] = probe_cleanup_expected
+    stats["default_acl_probe_cleanup_absent"] = probe_cleanup_absent
     result.stats.update(stats)
     for detail in failures[:8]:
         _record_live_failure(result, detail)
-    return not failures and satisfied == len(expected)
+    return (
+        not failures
+        and passed == len(expected)
+        and table_passed == 4
+        and function_passed == 4
+        and global_rows_exact == len(probe_plan.global_configuration_checks)
+        and probe_cleanup_absent == probe_cleanup_expected
+    )
+
+
+def _confirm_default_acl_probe_absence(connection, result: LiveValidationResult) -> bool:
+    failures: list[str] = []
+    details: list[str] = []
+    absent = 0
+    targets: list[tuple[str, str, str, str, str]] = []
+    for binding in DEFAULT_ACL_PROBE_BINDINGS:
+        for object_type in ("table", "function"):
+            probe_name, _create_sql, exists_query, _acl_query = _default_acl_probe_sql(binding.schema, object_type)
+            targets.append((binding.role, binding.schema, object_type, probe_name, exists_query))
+    with connection.cursor() as cursor:
+        for role, schema, object_type, probe_name, exists_query in targets:
+            cursor.execute(exists_query, (schema, probe_name))
+            row = cursor.fetchone()
+            present = bool(row[0]) if row is not None else True
+            label = f"{role}:{schema}:{object_type}:{probe_name}"
+            if present:
+                failures.append(f"default ACL probe object present in fresh session {label}")
+                details.append(label + "=present")
+            else:
+                absent += 1
+                details.append(label + "=absent")
+    result.stats["default_acl_probe_fresh_session_expected"] = len(targets)
+    result.stats["default_acl_probe_fresh_session_absent"] = absent
+    result.stats["default_acl_probe_fresh_session_details"] = details
+    for detail in failures[:8]:
+        _record_live_failure(result, detail)
+    return not failures and absent == len(targets)
+
+
 
 
 def _normalized_proconfig_entries(config: Iterable[str]) -> list[str]:
@@ -3122,7 +3331,7 @@ def _validate_search_path_and_stub_calls(connection, inventory: Mapping[str, Any
     return not search_failures, not stub_failures
 
 
-def _validate_live_catalog(connection, registry: StepRegistry) -> LiveValidationResult:
+def _validate_live_catalog(connection, registry: StepRegistry, fresh_connection_factory: Callable[[], Any]) -> LiveValidationResult:
     result = LiveValidationResult()
     try:
         inventory = _expected_live_inventory(registry)
@@ -3155,7 +3364,16 @@ def _validate_live_catalog(connection, registry: StepRegistry) -> LiveValidation
     except MigrationApplyError as exc:
         _record_live_failure(result, exc.reason)
         default_acl_ok = False
-    result.catalog_ok = exact_inventory_ok and surface_ok and default_acl_ok
+    try:
+        fresh_connection = fresh_connection_factory()
+        try:
+            probe_absence_ok = _confirm_default_acl_probe_absence(fresh_connection, result)
+        finally:
+            fresh_connection.close()
+    except (PostgreSQLUnavailable, psycopg2.Error, OSError):
+        _record_live_failure(result, "default ACL probe fresh-session cleanup proof unavailable")
+        probe_absence_ok = False
+    result.catalog_ok = exact_inventory_ok and surface_ok and default_acl_ok and probe_absence_ok
     try:
         result.search_path_ok, stub_calls_ok = _validate_search_path_and_stub_calls(connection, inventory, result)
     finally:
@@ -3684,7 +3902,7 @@ def accept() -> int:
                 if applied != [1, 2, 3, 4, 5]:
                     raise MigrationApplyError("apply_incomplete", f"applied versions were {applied}")
                 replay_ok = _apply_registered_steps(connection, registry) == []
-                live_result = _validate_live_catalog(connection, registry)
+                live_result = _validate_live_catalog(connection, registry, cluster.connect)
                 parse_apply_ok = live_result.parse_apply_ok
                 catalog_ok = live_result.catalog_ok
                 search_path_ok = live_result.search_path_ok

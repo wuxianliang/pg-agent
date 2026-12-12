@@ -46,11 +46,11 @@
 | `docs/designs/v29-g0/vectors/schema/v29-g0-vector-manifest-v1.schema.json` | `935284fa7105d0ca43aae5e7e4f69fab8e2a0018e2043a6635d443fe6def1634` | candidate |
 | `docs/designs/v29-g0/vectors/tm.json` | `7853a67e561461af4ac7bf5d6a7e381acaacdc4a60df18e547271746b002369e` | candidate |
 | `docs/designs/v29-g0/sql/README.md` | `54c87c0a5b747ce1f72451bdeb48a0d1bd2439b80eccefd3dd4f47f2d36d161b` | candidate |
-| `docs/designs/v29-g0/sql/0001_cordis_base.sql` | `21caab1836d303f2986a2cbd73888f026390bbb69610f8b2dfd176fc4cd70209` | candidate |
+| `docs/designs/v29-g0/sql/0001_cordis_base.sql` | `b27175ed665dbfc5fd54ca1c37c69d1cdb50b2cbe16c8333acdd694825f799ea` | candidate |
 | `docs/designs/v29-g0/sql/0002_cordis_lifecycle.sql` | `b7f11f7fc4f0b801cb638b824526cb13530b717643ce172a0ead2d552e93bb7d` | candidate |
-| `docs/designs/v29-g0/sql/0003_exec_base.sql` | `babb69a1754826ab5f070a3b45f191ea185ea2a4362a3e3ddf3ecedcb961d699` | candidate |
+| `docs/designs/v29-g0/sql/0003_exec_base.sql` | `e2856474f9f6414e9f51c955d52bea3c30255873e6e3df152f7b646cdd67fad4` | candidate |
 | `docs/designs/v29-g0/sql/0004_exec_runtime.sql` | `84a98d9c2bf930a8127771dc43f898a626f7d6bf1ee28d688e4fd906559b53ab` | candidate |
-| `docs/designs/v29-g0/sql/0005_runtime_projection.sql` | `6079a7d538b829ef2f2d3a14fdc5ad8b6e6af649641e5ffedf416045e6bf5d1e` | candidate |
+| `docs/designs/v29-g0/sql/0005_runtime_projection.sql` | `5c7a05af039f45b7479682665143e050a2b11d9dd6e9697ecb85aaf5d3ed241c` | candidate |
 | `docs/designs/v29-g0/sql/0006_wasm.sql` | `62af1d80fe3464459152d519d1154452ae43b7c7930d61a29f6b9cd42196ea7f` | candidate |
 | `docs/designs/v29-g0/sql/security_definer_api.sql` | `15a7e866adeabee47595857053d2f97854ad8cd22d3143aa6effcf788f99924b` | candidate |
 

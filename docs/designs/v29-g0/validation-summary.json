@@ -130,9 +130,9 @@
           "path": "docs/designs/v29-g0/sql/README.md"
         },
         {
-          "actual_sha256": "21caab1836d303f2986a2cbd73888f026390bbb69610f8b2dfd176fc4cd70209",
+          "actual_sha256": "b27175ed665dbfc5fd54ca1c37c69d1cdb50b2cbe16c8333acdd694825f799ea",
           "exists": true,
-          "indexed_sha256": "21caab1836d303f2986a2cbd73888f026390bbb69610f8b2dfd176fc4cd70209",
+          "indexed_sha256": "b27175ed665dbfc5fd54ca1c37c69d1cdb50b2cbe16c8333acdd694825f799ea",
           "matches": true,
           "path": "docs/designs/v29-g0/sql/0001_cordis_base.sql"
         },
@@ -144,9 +144,9 @@
           "path": "docs/designs/v29-g0/sql/0002_cordis_lifecycle.sql"
         },
         {
-          "actual_sha256": "babb69a1754826ab5f070a3b45f191ea185ea2a4362a3e3ddf3ecedcb961d699",
+          "actual_sha256": "e2856474f9f6414e9f51c955d52bea3c30255873e6e3df152f7b646cdd67fad4",
           "exists": true,
-          "indexed_sha256": "babb69a1754826ab5f070a3b45f191ea185ea2a4362a3e3ddf3ecedcb961d699",
+          "indexed_sha256": "e2856474f9f6414e9f51c955d52bea3c30255873e6e3df152f7b646cdd67fad4",
           "matches": true,
           "path": "docs/designs/v29-g0/sql/0003_exec_base.sql"
         },
@@ -158,9 +158,9 @@
           "path": "docs/designs/v29-g0/sql/0004_exec_runtime.sql"
         },
         {
-          "actual_sha256": "6079a7d538b829ef2f2d3a14fdc5ad8b6e6af649641e5ffedf416045e6bf5d1e",
+          "actual_sha256": "5c7a05af039f45b7479682665143e050a2b11d9dd6e9697ecb85aaf5d3ed241c",
           "exists": true,
-          "indexed_sha256": "6079a7d538b829ef2f2d3a14fdc5ad8b6e6af649641e5ffedf416045e6bf5d1e",
+          "indexed_sha256": "5c7a05af039f45b7479682665143e050a2b11d9dd6e9697ecb85aaf5d3ed241c",
           "matches": true,
           "path": "docs/designs/v29-g0/sql/0005_runtime_projection.sql"
         },
@@ -508,7 +508,7 @@
     },
     "freeze_index_excluded_from_freeze_inventory": {
       "path": "docs/reviews/v29-g0-reference-freeze.md",
-      "sha256": "190879b48d6c95f15711fad34b5dc4ae2d94469b9d0472614994fc86d2fb0f4c"
+      "sha256": "65e398fa68d6306e56da61ace3212bce7a8ad487f6a6d0e48a978e1df5eea9fe"
     },
     "reviews": {
       "docs/reviews/v29-g0-conformance.md": "703609c264825c29607bdd3439cc6e32e8a296ee3dc026948f403a1a4e0d55c3",
@@ -516,11 +516,11 @@
       "docs/reviews/v29-reference-asset-map.md": "36299d128129b62699695f440b02f56978ac6343aa10afbe18562e63e979f023"
     },
     "sql": {
-      "docs/designs/v29-g0/sql/0001_cordis_base.sql": "21caab1836d303f2986a2cbd73888f026390bbb69610f8b2dfd176fc4cd70209",
+      "docs/designs/v29-g0/sql/0001_cordis_base.sql": "b27175ed665dbfc5fd54ca1c37c69d1cdb50b2cbe16c8333acdd694825f799ea",
       "docs/designs/v29-g0/sql/0002_cordis_lifecycle.sql": "b7f11f7fc4f0b801cb638b824526cb13530b717643ce172a0ead2d552e93bb7d",
-      "docs/designs/v29-g0/sql/0003_exec_base.sql": "babb69a1754826ab5f070a3b45f191ea185ea2a4362a3e3ddf3ecedcb961d699",
+      "docs/designs/v29-g0/sql/0003_exec_base.sql": "e2856474f9f6414e9f51c955d52bea3c30255873e6e3df152f7b646cdd67fad4",
       "docs/designs/v29-g0/sql/0004_exec_runtime.sql": "84a98d9c2bf930a8127771dc43f898a626f7d6bf1ee28d688e4fd906559b53ab",
-      "docs/designs/v29-g0/sql/0005_runtime_projection.sql": "6079a7d538b829ef2f2d3a14fdc5ad8b6e6af649641e5ffedf416045e6bf5d1e",
+      "docs/designs/v29-g0/sql/0005_runtime_projection.sql": "5c7a05af039f45b7479682665143e050a2b11d9dd6e9697ecb85aaf5d3ed241c",
       "docs/designs/v29-g0/sql/0006_wasm.sql": "62af1d80fe3464459152d519d1154452ae43b7c7930d61a29f6b9cd42196ea7f",
       "docs/designs/v29-g0/sql/README.md": "54c87c0a5b747ce1f72451bdeb48a0d1bd2439b80eccefd3dd4f47f2d36d161b",
       "docs/designs/v29-g0/sql/security_definer_api.sql": "15a7e866adeabee47595857053d2f97854ad8cd22d3143aa6effcf788f99924b"

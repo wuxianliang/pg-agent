@@ -167,11 +167,11 @@ GRANT SELECT ON v29_cordis.operator_approvals TO
 -- Default privileges: no implicit PUBLIC access to future tables or functions.
 ALTER DEFAULT PRIVILEGES FOR ROLE v29_cordis_executor IN SCHEMA v29_cordis
   REVOKE ALL ON TABLES FROM PUBLIC;
-ALTER DEFAULT PRIVILEGES FOR ROLE v29_cordis_executor IN SCHEMA v29_cordis
+ALTER DEFAULT PRIVILEGES FOR ROLE v29_cordis_executor
   REVOKE ALL ON FUNCTIONS FROM PUBLIC;
 ALTER DEFAULT PRIVILEGES FOR ROLE v29_migration_admin IN SCHEMA v29_migrations
   REVOKE ALL ON TABLES FROM PUBLIC;
-ALTER DEFAULT PRIVILEGES FOR ROLE v29_migration_admin IN SCHEMA v29_migrations
+ALTER DEFAULT PRIVILEGES FOR ROLE v29_migration_admin
   REVOKE ALL ON FUNCTIONS FROM PUBLIC;
 
 -- Installed by migration 0001_cordis_base; execute surface: v29_operator.
