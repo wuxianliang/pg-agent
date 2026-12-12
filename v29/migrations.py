@@ -1,0 +1,3576 @@
+"""Sole V29 G1 migration orchestrator and no-connect static preflight.
+
+`python -m v29.migrations accept` is the only public apply entry.  Importing this
+module performs no database, subprocess, or scratch-cluster work.
+"""
+from __future__ import annotations
+
+import hashlib
+import importlib
+import os
+import re
+import shutil
+import socket
+import json
+import subprocess
+import sys
+import uuid
+from collections import Counter
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable, Iterable, Mapping
+
+import psycopg2
+
+from v29.contracts.envelope import canonical_json_bytes
+
+PACKAGE_ROOT = Path(__file__).resolve().parent
+ROOT = PACKAGE_ROOT.parent
+REFERENCE_SQL_DIR = Path("docs/designs/v29-g0/sql")
+FREEZE_INDEX_PATH = Path("docs/reviews/v29-g0-reference-freeze.md")
+VALIDATOR_PATH = Path("docs/designs/v29-g0/validate_g0_artifacts.py")
+VALIDATION_SUMMARY_PATH = Path("docs/designs/v29-g0/validation-summary.json")
+G1_DEVIATION_LEDGER_PATH = Path("docs/reviews/v29-g1-deviation-ledger.md")
+G1_CONFORMANCE_PATH = Path("docs/reviews/v29-g1-conformance.md")
+SECTION10_SCHEMA_ARTIFACT_KEY = "docs/reviews/v29-g1-conformance.md#section10-schema-text"
+SECTION10_BEGIN_LINE_RE = re.compile(
+    rb"<!-- BEGIN AUTHORITATIVE SECTION 10 SCHEMA TEXT exact-bytes sha256=([0-9a-f]{64}) -->"
+)
+SECTION10_END_LINE = b"<!-- END AUTHORITATIVE SECTION 10 SCHEMA TEXT -->"
+G1_DEFAULT_ACL_DEVIATION_MARKER = "G1-DEFAULT-ACL-001"
+G1_DEFAULT_ACL_DEVIATION_STATUS = "accepted_g1_deviation"
+
+FREEZE_INDEX_SHA256 = "190879b48d6c95f15711fad34b5dc4ae2d94469b9d0472614994fc86d2fb0f4c"
+VALIDATOR_SHA256 = "130c985e2d23fe5d207df8d08377fae9a96dd3220cc4f92bd2040df92eb289fd"
+VALIDATION_SUMMARY_SHA256 = "e95948eaa8a7a6f91dd5c960a3f82953d1c46e014e444da978c8f1bb46a1daf1"
+
+ADVISORY_LOCK_KEY = 829051001
+PGINSTALL_SOURCE = Path("/Users/wxl/Projects/pgembed/src/pgembed/pginstall")
+SCRATCH_ROOT = PACKAGE_ROOT / ".scratch"
+SCRATCH_NAME_HEX_LENGTH = 16
+BOOTSTRAP_USER = "v29_bootstrap"
+DATABASE_NAME_PREFIX = "v29_g1_"
+
+REFERENCE_STEP_FILES = {
+    1: "0001_cordis_base.sql",
+    2: "0002_cordis_lifecycle.sql",
+    3: "0003_exec_base.sql",
+    4: "0004_exec_runtime.sql",
+    5: "0005_runtime_projection.sql",
+    6: "0006_wasm.sql",
+}
+SECURITY_DEFINER_FILE = "security_definer_api.sql"
+
+STEP_NAMES = {
+    1: "0001_cordis_base",
+    2: "0002_cordis_lifecycle",
+    3: "0003_exec_base",
+    4: "0004_exec_runtime",
+    5: "0005_runtime_projection",
+    6: "0006_wasm",
+}
+
+FUNCTION_STEP_BINDINGS = {
+    1: (
+        "v29_cordis.approval_issue",
+        "v29_cordis.approval_get",
+        "v29_cordis.approval_revoke",
+    ),
+    2: (
+        "v29_cordis.session_start",
+        "v29_cordis.session_steer",
+        "v29_cordis.session_respond",
+        "v29_cordis.session_poll",
+        "v29_cordis.session_wait",
+        "v29_cordis.session_cancel",
+        "v29_cordis.run_reconcile",
+        "v29_cordis.run_compensate",
+        "v29_cordis.run_cancel",
+        "v29_cordis.barrier_resolve",
+        "v29_cordis.request_resolve",
+        "v29_cordis.debt_resolve",
+        "v29_cordis.allocate_event_global_seq",
+    ),
+    3: (
+        "v29_exec.obligation_create",
+        "v29_exec.obligation_mark_boundary_committed",
+        "v29_exec.obligation_mark_executing",
+        "v29_exec.obligation_mark_evidence_ready",
+        "v29_exec.obligation_mark_settled",
+        "v29_exec.obligation_mark_visibility_unknown",
+        "v29_exec.obligation_mark_unknown",
+        "v29_exec.obligation_start_compensation",
+        "v29_exec.obligation_mark_compensated",
+        "v29_exec.obligation_mark_compensation_failed",
+        "v29_exec.obligation_mark_compensation_not_sent",
+        "v29_exec.obligation_mark_not_sent",
+        "v29_exec.obligation_resolve",
+        "v29_exec.obligation_classify_visibility",
+        "v29_exec.obligation_reconcile_orphan",
+        "v29_exec.obligation_get",
+        "v29_exec.operator_obligation_reconcile",
+    ),
+    4: (
+        "v29_exec.restore_epoch_record_check",
+    ),
+}
+INTERNAL_HELPERS = frozenset({
+    "v29_cordis.allocate_event_global_seq",
+    "v29_exec.restore_epoch_record_check",
+})
+ALL_FUNCTION_NAMES = tuple(name for names in FUNCTION_STEP_BINDINGS.values() for name in names)
+
+STEP5_SQL = """-- v29-migration-step: 0005_runtime_projection
+CREATE SCHEMA v29_obs AUTHORIZATION v29_runtime;
+
+REVOKE ALL ON SCHEMA v29_obs FROM PUBLIC;
+GRANT USAGE, CREATE ON SCHEMA v29_obs TO v29_migration_admin;
+GRANT USAGE ON SCHEMA v29_obs TO v29_readonly;
+
+CREATE TABLE v29_obs.event_projection (
+  global_seq bigint NOT NULL,
+  event_id uuid NOT NULL,
+  entity_type text NOT NULL,
+  entity_id uuid NOT NULL,
+  entity_seq bigint NOT NULL,
+  event_kind text NOT NULL,
+  payload jsonb NOT NULL,
+  payload_digest text NOT NULL,
+  projected_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT event_projection_pkey PRIMARY KEY (global_seq),
+  CONSTRAINT event_projection_event_unique UNIQUE (event_id),
+  CONSTRAINT event_projection_entity_order_unique UNIQUE (entity_type, entity_id, entity_seq),
+  CONSTRAINT event_projection_global_seq_positive CHECK (global_seq >= 1),
+  CONSTRAINT event_projection_entity_seq_positive CHECK (entity_seq >= 1),
+  CONSTRAINT event_projection_payload_object CHECK (jsonb_typeof(payload) = 'object'),
+  CONSTRAINT event_projection_payload_digest_sha256_hex CHECK (payload_digest ~ '^[0-9a-f]{64}$')
+);
+
+ALTER TABLE v29_obs.event_projection OWNER TO v29_runtime;
+COMMENT ON TABLE v29_obs.event_projection IS 'Rebuildable projection of v29_cordis.events for reads. It is never the event-sequence or cursor authority and cannot decide command legality.';
+CREATE INDEX event_projection_entity_idx ON v29_obs.event_projection (entity_type, entity_id, entity_seq);
+
+CREATE TABLE v29_obs.run_projection (
+  run_id uuid NOT NULL,
+  session_id uuid,
+  binding_generation bigint,
+  registration_generation bigint NOT NULL,
+  epoch_no bigint NOT NULL,
+  revision bigint NOT NULL,
+  status text NOT NULL,
+  waiting_interaction_id uuid,
+  snapshot_digest text NOT NULL,
+  projection_digest text NOT NULL,
+  projected_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT run_projection_pkey PRIMARY KEY (run_id),
+  CONSTRAINT run_projection_binding_generation_positive CHECK (binding_generation IS NULL OR binding_generation >= 1),
+  CONSTRAINT run_projection_registration_generation_positive CHECK (registration_generation >= 1),
+  CONSTRAINT run_projection_epoch_positive CHECK (epoch_no >= 1),
+  CONSTRAINT run_projection_revision_positive CHECK (revision >= 1),
+  CONSTRAINT run_projection_status_closed CHECK (status IN ('running', 'waiting_interaction', 'awaiting_reconciliation', 'blocked_unknown', 'compensating', 'terminal_success', 'terminal_failure', 'terminal_cancelled', 'terminal_blocked')),
+  CONSTRAINT run_projection_snapshot_digest_sha256_hex CHECK (snapshot_digest ~ '^[0-9a-f]{64}$'),
+  CONSTRAINT run_projection_digest_sha256_hex CHECK (projection_digest ~ '^[0-9a-f]{64}$')
+);
+
+ALTER TABLE v29_obs.run_projection OWNER TO v29_runtime;
+COMMENT ON TABLE v29_obs.run_projection IS 'Rebuildable runtime projection for poll/wait snapshots. Session identity and binding generation are copies for read shape only; v29_cordis.session_bindings remains the sole binding authority.';
+CREATE INDEX run_projection_session_idx ON v29_obs.run_projection (session_id, binding_generation);
+CREATE INDEX run_projection_status_idx ON v29_obs.run_projection (status);
+
+CREATE TABLE v29_obs.outbox_messages (
+  outbox_id uuid NOT NULL,
+  source_global_seq bigint NOT NULL,
+  topic text NOT NULL,
+  payload jsonb NOT NULL,
+  payload_digest text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  published_at timestamptz,
+  publish_attempts integer NOT NULL DEFAULT 0,
+  CONSTRAINT outbox_messages_pkey PRIMARY KEY (outbox_id),
+  CONSTRAINT outbox_messages_source_unique UNIQUE (source_global_seq, topic),
+  CONSTRAINT outbox_messages_source_positive CHECK (source_global_seq >= 1),
+  CONSTRAINT outbox_messages_topic_nonempty CHECK (topic ~ '[^[:space:]]'),
+  CONSTRAINT outbox_messages_payload_object CHECK (jsonb_typeof(payload) = 'object'),
+  CONSTRAINT outbox_messages_payload_digest_sha256_hex CHECK (payload_digest ~ '^[0-9a-f]{64}$'),
+  CONSTRAINT outbox_messages_publish_attempts_nonnegative CHECK (publish_attempts >= 0)
+);
+
+ALTER TABLE v29_obs.outbox_messages OWNER TO v29_runtime;
+COMMENT ON TABLE v29_obs.outbox_messages IS 'Rebuildable runtime outbox. Publication state is operational, not authoritative event evidence; loss can be rebuilt from v29_cordis.events.';
+CREATE INDEX outbox_messages_unpublished_idx ON v29_obs.outbox_messages (created_at) WHERE published_at IS NULL;
+
+CREATE TABLE v29_obs.projection_checkpoints (
+  projection_name text NOT NULL,
+  source_global_seq bigint NOT NULL DEFAULT 0,
+  schema_version text NOT NULL,
+  status text NOT NULL,
+  rebuild_started_at timestamptz,
+  rebuilt_at timestamptz,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT projection_checkpoints_pkey PRIMARY KEY (projection_name),
+  CONSTRAINT projection_checkpoints_name_nonempty CHECK (projection_name ~ '[^[:space:]]'),
+  CONSTRAINT projection_checkpoints_source_nonnegative CHECK (source_global_seq >= 0),
+  CONSTRAINT projection_checkpoints_schema_nonempty CHECK (schema_version ~ '[^[:space:]]'),
+  CONSTRAINT projection_checkpoints_status_closed CHECK (status IN ('rebuilding', 'current', 'stale', 'failed')),
+  CONSTRAINT projection_checkpoints_rebuilt_shape CHECK ((status = 'current') = (rebuilt_at IS NOT NULL))
+);
+
+ALTER TABLE v29_obs.projection_checkpoints OWNER TO v29_runtime;
+COMMENT ON TABLE v29_obs.projection_checkpoints IS 'Rebuild progress checkpoints for disposable projections. Checkpoints do not extend cursor validity and never override authoritative event high-water marks.';
+
+GRANT SELECT ON ALL TABLES IN SCHEMA v29_obs TO v29_readonly;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime IN SCHEMA v29_obs
+  REVOKE ALL ON TABLES FROM PUBLIC;
+ALTER DEFAULT PRIVILEGES FOR ROLE v29_runtime IN SCHEMA v29_obs
+  REVOKE ALL ON FUNCTIONS FROM PUBLIC;
+-- v29-migration-step-end: 0005_runtime_projection
+"""
+
+
+class StaticCheckFailure(AssertionError):
+    """A no-connect static preflight failure."""
+
+
+class MigrationConfigurationError(RuntimeError):
+    """The orchestrator registry or executable migration bytes are invalid."""
+
+
+class PostgreSQLUnavailable(RuntimeError):
+    """The private PostgreSQL 18 scratch toolchain is unavailable or wrong."""
+
+
+class MigrationApplyError(RuntimeError):
+    """A fail-closed migration apply error that must not be retried."""
+
+    def __init__(self, reason: str, detail: str):
+        super().__init__(f"{reason}: {detail}")
+        self.reason = reason
+        self.detail = detail
+
+
+@dataclass(frozen=True)
+class ExecutableStep:
+    version: int
+    name: str
+    buffer: str
+    digest: str
+    source: str
+
+
+@dataclass(frozen=True)
+class StepRegistry:
+    steps: Mapping[int, ExecutableStep]
+    runtime_registrar_present: bool
+    wasm_registrar_present: bool
+
+
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _sha256_text(text: str) -> str:
+    return _sha256_bytes(text.encode("utf-8"))
+
+
+def _authoritative_section10_schema_text_digest() -> str:
+    path = ROOT / G1_CONFORMANCE_PATH
+    if path.is_symlink() or not path.is_file():
+        raise MigrationConfigurationError("authoritative section 10 schema text file missing or symlinked")
+    try:
+        data = path.read_bytes()
+    except OSError as exc:
+        raise MigrationConfigurationError("authoritative section 10 schema text file unreadable") from exc
+
+    lines = data.splitlines(keepends=True)
+    begin_matches: list[tuple[int, bytes]] = []
+    end_indexes: list[int] = []
+    for index, line in enumerate(lines):
+        marker_line = line.rstrip(b"\r\n")
+        begin_match = SECTION10_BEGIN_LINE_RE.fullmatch(marker_line)
+        if begin_match is not None:
+            begin_matches.append((index, begin_match.group(1)))
+        if marker_line == SECTION10_END_LINE:
+            end_indexes.append(index)
+
+    if len(begin_matches) != 1 or len(end_indexes) != 1:
+        raise MigrationConfigurationError("authoritative section 10 schema text markers are missing or ambiguous")
+    begin_index, expected_digest = begin_matches[0]
+    end_index = end_indexes[0]
+    if end_index <= begin_index:
+        raise MigrationConfigurationError("authoritative section 10 schema text end marker precedes begin marker")
+
+    schema_text = b"".join(lines[begin_index + 1:end_index])
+    if not schema_text.strip():
+        raise MigrationConfigurationError("authoritative section 10 schema text is empty")
+    actual_digest = _sha256_bytes(schema_text)
+    if actual_digest != expected_digest.decode("ascii"):
+        raise MigrationConfigurationError("authoritative section 10 schema text digest marker mismatch")
+    return actual_digest
+
+
+def _static_check(value: bool, detail: str) -> None:
+    if not value:
+        raise StaticCheckFailure(detail)
+
+
+def _has_symlink_component(path: Path) -> bool:
+    absolute = Path(os.path.abspath(path))
+    try:
+        relative = absolute.relative_to(ROOT)
+    except ValueError:
+        return True
+    current = ROOT
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink():
+            return True
+    return False
+
+
+def _read_package_file(path: Path, required_parent: Path) -> str:
+    required_real = required_parent.resolve(strict=True)
+    try:
+        real = path.resolve(strict=True)
+    except (FileNotFoundError, RuntimeError) as exc:
+        raise MigrationConfigurationError(f"missing executable SQL path {path}") from exc
+    if path.is_symlink() or _has_symlink_component(path):
+        raise MigrationConfigurationError(f"symlink executable SQL path refused {path}")
+    try:
+        real.relative_to(required_real)
+    except ValueError as exc:
+        raise MigrationConfigurationError(f"executable SQL path escapes package root {path}") from exc
+    if not real.is_file():
+        raise MigrationConfigurationError(f"executable SQL path is not a regular file {path}")
+    return real.read_text(encoding="utf-8")
+
+
+def _extract_delimited_sections(text: str, source: str) -> dict[str, str]:
+    sections: dict[str, str] = {}
+    current: str | None = None
+    buffer: list[str] = []
+    for line in text.splitlines(keepends=True):
+        if line.startswith("-- v29-migration-step: "):
+            if current is not None:
+                raise MigrationConfigurationError(f"nested migration delimiter in {source}")
+            current = line.split(":", 1)[1].strip()
+            if not current or current in sections:
+                raise MigrationConfigurationError(f"duplicate or empty migration delimiter in {source}")
+            buffer = []
+            continue
+        if line.startswith("-- v29-migration-step-end: "):
+            end_name = line.split(":", 1)[1].strip()
+            if current is None or end_name != current:
+                raise MigrationConfigurationError(f"mismatched migration end delimiter in {source}")
+            interior = "".join(buffer)
+            if not interior.endswith("\n") or interior.endswith("\n\n"):
+                raise MigrationConfigurationError(f"step {current} in {source} lacks exactly one trailing newline")
+            if "BEGIN;" in interior or "COMMIT;" in interior:
+                raise MigrationConfigurationError(f"step {current} in {source} owns BEGIN/COMMIT")
+            sections[current] = interior
+            current = None
+            buffer = []
+            continue
+        if current is not None:
+            buffer.append(line)
+    if current is not None:
+        raise MigrationConfigurationError(f"unterminated migration delimiter in {source}")
+    return sections
+
+
+def _module_not_found_is_absent(exc: ModuleNotFoundError, module_name: str) -> bool:
+    missing = exc.name or ""
+    return missing == module_name or module_name.startswith(missing + ".")
+
+
+def _optional_import(module_name: str):
+    try:
+        return importlib.import_module(module_name)
+    except ModuleNotFoundError as exc:
+        if _module_not_found_is_absent(exc, module_name):
+            return None
+        raise MigrationConfigurationError(f"optional registrar {module_name} has a missing dependency {exc.name}") from exc
+    except ImportError as exc:
+        raise MigrationConfigurationError(f"optional registrar {module_name} import failed closed") from exc
+
+
+def _declared_steps(module: Any) -> tuple[Any, ...]:
+    steps = getattr(module, "MIGRATION_STEPS", None)
+    if steps is None:
+        raise MigrationConfigurationError(f"registrar {module.__name__} has no MIGRATION_STEPS")
+    return tuple(steps)
+
+
+def _load_registrar_file_steps(module_name: str, expected_versions: Iterable[int]) -> dict[int, ExecutableStep]:
+    module = importlib.import_module(module_name)
+    declared = _declared_steps(module)
+    expected_versions = tuple(expected_versions)
+    if tuple(step.version for step in declared) != expected_versions:
+        raise MigrationConfigurationError(f"registrar {module_name} versions are not {expected_versions}")
+    module_file = getattr(module, "__file__", None)
+    if module_file is None:
+        raise MigrationConfigurationError(f"registrar {module_name} has no file")
+    module_dir = Path(module_file).resolve().parent
+    result: dict[int, ExecutableStep] = {}
+    for declaration in declared:
+        if declaration.version not in STEP_NAMES:
+            raise MigrationConfigurationError(f"registrar {module_name} uses unknown version {declaration.version}")
+        expected_name = STEP_NAMES[declaration.version]
+        if declaration.step_name != expected_name:
+            raise MigrationConfigurationError(f"registrar {module_name} step name mismatch for {declaration.version}")
+        if declaration.schema_filename != "schema_v1.sql":
+            raise MigrationConfigurationError(f"registrar {module_name} uses non-G1 schema file {declaration.schema_filename}")
+        schema_path = module_dir / declaration.schema_filename
+        text = _read_package_file(schema_path, module_dir)
+        sections = _extract_delimited_sections(text, str(schema_path))
+        if declaration.step_name not in sections:
+            raise MigrationConfigurationError(f"registrar {module_name} schema lacks {declaration.step_name}")
+        buffer = sections[declaration.step_name]
+        result[declaration.version] = ExecutableStep(
+            version=declaration.version,
+            name=declaration.step_name,
+            buffer=buffer,
+            digest=_sha256_text(buffer),
+            source=f"{schema_path.relative_to(ROOT)}#{declaration.step_name}",
+        )
+    return result
+
+
+def _load_optional_registrar_steps(module_name: str, expected_versions: Iterable[int]) -> dict[int, ExecutableStep] | None:
+    module = _optional_import(module_name)
+    if module is None:
+        return None
+    declared = _declared_steps(module)
+    expected_versions = tuple(expected_versions)
+    if tuple(step.version for step in declared) != expected_versions:
+        raise MigrationConfigurationError(f"optional registrar {module_name} versions are not {expected_versions}")
+    module_file = getattr(module, "__file__", None)
+    if module_file is None:
+        raise MigrationConfigurationError(f"optional registrar {module_name} has no file")
+    module_dir = Path(module_file).resolve().parent
+    result: dict[int, ExecutableStep] = {}
+    for declaration in declared:
+        schema_path = module_dir / declaration.schema_filename
+        text = _read_package_file(schema_path, module_dir)
+        sections = _extract_delimited_sections(text, str(schema_path))
+        if declaration.step_name not in sections:
+            raise MigrationConfigurationError(f"optional registrar {module_name} lacks {declaration.step_name}")
+        buffer = sections[declaration.step_name]
+        result[declaration.version] = ExecutableStep(
+            version=declaration.version,
+            name=declaration.step_name,
+            buffer=buffer,
+            digest=_sha256_text(buffer),
+            source=f"{schema_path.relative_to(ROOT)}#{declaration.step_name}",
+        )
+    return result
+
+
+def _load_step_registry() -> StepRegistry:
+    try:
+        cordis = _load_registrar_file_steps("v29.cordis.migrations", (1, 2))
+        executable = _load_registrar_file_steps("v29.exec.migrations", (3, 4))
+    except (ImportError, AttributeError) as exc:
+        raise MigrationConfigurationError("domain migration registrar import or declaration failed") from exc
+
+    sections = _extract_delimited_sections(STEP5_SQL, "v29/migrations.py")
+    step5_buffer = sections.get(STEP_NAMES[5])
+    if step5_buffer is None or len(sections) != 1:
+        raise MigrationConfigurationError("embedded step-5 constant is missing or ambiguous")
+    step5 = ExecutableStep(
+        version=5,
+        name=STEP_NAMES[5],
+        buffer=step5_buffer,
+        digest=_sha256_text(step5_buffer),
+        source="v29/migrations.py#0005_runtime_projection",
+    )
+
+    steps: dict[int, ExecutableStep] = {**cordis, **executable, 5: step5}
+    if tuple(sorted(steps)) != (1, 2, 3, 4, 5):
+        raise MigrationConfigurationError("G1 fixed migration registry is not versions 1 through 5")
+
+    runtime_steps = _load_optional_registrar_steps("v29.runtime.migrations", (5,))
+    runtime_present = runtime_steps is not None
+    if runtime_steps is not None:
+        runtime_step5 = runtime_steps.get(5)
+        if runtime_step5 is None or runtime_step5.name != STEP_NAMES[5]:
+            raise MigrationConfigurationError("runtime registrar does not supply exact step 5")
+        if runtime_step5.buffer != step5.buffer or runtime_step5.digest != step5.digest:
+            raise MigrationConfigurationError("runtime registrar step-5 bytes differ from embedded pin")
+
+    wasm_steps = _load_optional_registrar_steps("v29.wasm.pgagent_wasm.migrations", (6,))
+    wasm_present = wasm_steps is not None
+    if wasm_steps is not None:
+        wasm_step6 = wasm_steps.get(6)
+        if wasm_step6 is None or wasm_step6.name != STEP_NAMES[6]:
+            raise MigrationConfigurationError("wasm registrar does not supply exact step 6")
+        steps[6] = wasm_step6
+
+    return StepRegistry(steps=steps, runtime_registrar_present=runtime_present, wasm_registrar_present=wasm_present)
+
+
+def _strip_sql_comments(sql: str) -> str:
+    out: list[str] = []
+    i = 0
+    state = "code"
+    dollar = ""
+    while i < len(sql):
+        char = sql[i]
+        if state == "code":
+            if char == "'":
+                state = "single"
+                out.append(char)
+                i += 1
+            elif char == '"':
+                state = "double"
+                out.append(char)
+                i += 1
+            elif char == "-" and i + 1 < len(sql) and sql[i + 1] == "-":
+                while i < len(sql) and sql[i] != "\n":
+                    i += 1
+                if i < len(sql):
+                    out.append("\n")
+                    i += 1
+            elif char == "/" and i + 1 < len(sql) and sql[i + 1] == "*":
+                i += 2
+                while i + 1 < len(sql) and not (sql[i] == "*" and sql[i + 1] == "/"):
+                    out.append("\n" if sql[i] == "\n" else " ")
+                    i += 1
+                i += 2
+            elif char == "$":
+                match = re.match(r"\$[A-Za-z_][A-Za-z_0-9]*\$|\$\$", sql[i:])
+                if match:
+                    dollar = match.group(0)
+                    state = "dollar"
+                    out.append(dollar)
+                    i += len(dollar)
+                else:
+                    out.append(char)
+                    i += 1
+            else:
+                out.append(char)
+                i += 1
+        elif state == "single":
+            out.append(char)
+            if char == "'":
+                if i + 1 < len(sql) and sql[i + 1] == "'":
+                    out.append("'")
+                    i += 2
+                else:
+                    state = "code"
+                    i += 1
+            else:
+                i += 1
+        elif state == "double":
+            out.append(char)
+            if char == '"':
+                if i + 1 < len(sql) and sql[i + 1] == '"':
+                    out.append('"')
+                    i += 2
+                else:
+                    state = "code"
+                    i += 1
+            else:
+                i += 1
+        else:
+            if sql.startswith(dollar, i):
+                out.append(dollar)
+                i += len(dollar)
+                state = "code"
+            else:
+                out.append(char)
+                i += 1
+    return "".join(out)
+
+
+def _split_sql_statements(sql: str) -> list[str]:
+    stripped = _strip_sql_comments(sql)
+    result: list[str] = []
+    buffer: list[str] = []
+    i = 0
+    state = "code"
+    dollar = ""
+    while i < len(stripped):
+        char = stripped[i]
+        if state == "code":
+            if char == "'":
+                state = "single"
+                buffer.append(char)
+                i += 1
+            elif char == '"':
+                state = "double"
+                buffer.append(char)
+                i += 1
+            elif char == "$":
+                match = re.match(r"\$[A-Za-z_][A-Za-z_0-9]*\$|\$\$", stripped[i:])
+                if match:
+                    dollar = match.group(0)
+                    state = "dollar"
+                    buffer.append(dollar)
+                    i += len(dollar)
+                else:
+                    buffer.append(char)
+                    i += 1
+            elif char == ";":
+                statement = "".join(buffer).strip()
+                if statement:
+                    result.append(statement)
+                buffer = []
+                i += 1
+            else:
+                buffer.append(char)
+                i += 1
+        elif state == "single":
+            buffer.append(char)
+            if char == "'":
+                if i + 1 < len(stripped) and stripped[i + 1] == "'":
+                    buffer.append("'")
+                    i += 2
+                else:
+                    state = "code"
+                    i += 1
+            else:
+                i += 1
+        elif state == "double":
+            buffer.append(char)
+            if char == '"':
+                if i + 1 < len(stripped) and stripped[i + 1] == '"':
+                    buffer.append('"')
+                    i += 2
+                else:
+                    state = "code"
+                    i += 1
+            else:
+                i += 1
+        else:
+            if stripped.startswith(dollar, i):
+                buffer.append(dollar)
+                i += len(dollar)
+                state = "code"
+            else:
+                buffer.append(char)
+                i += 1
+    statement = "".join(buffer).strip()
+    if statement:
+        result.append(statement)
+    return result
+
+
+def _normalize_sql(sql: str) -> str:
+    out: list[str] = []
+    i = 0
+    state = "code"
+    dollar = ""
+    pending_space = False
+    while i < len(sql):
+        char = sql[i]
+        if state == "code":
+            if char.isspace():
+                pending_space = True
+                i += 1
+                continue
+            if pending_space and out:
+                out.append(" ")
+            pending_space = False
+            if char == "'":
+                state = "single"
+                out.append(char)
+                i += 1
+            elif char == '"':
+                state = "double"
+                out.append(char)
+                i += 1
+            elif char == "$":
+                match = re.match(r"\$[A-Za-z_][A-Za-z_0-9]*\$|\$\$", sql[i:])
+                if match:
+                    dollar = match.group(0)
+                    state = "dollar"
+                    out.append(dollar)
+                    i += len(dollar)
+                else:
+                    out.append(char)
+                    i += 1
+            else:
+                out.append(char)
+                i += 1
+        elif state == "single":
+            out.append(char)
+            if char == "'":
+                if i + 1 < len(sql) and sql[i + 1] == "'":
+                    out.append("'")
+                    i += 2
+                else:
+                    state = "code"
+                    i += 1
+            else:
+                i += 1
+        elif state == "double":
+            out.append(char)
+            if char == '"':
+                if i + 1 < len(sql) and sql[i + 1] == '"':
+                    out.append('"')
+                    i += 2
+                else:
+                    state = "code"
+                    i += 1
+            else:
+                i += 1
+        else:
+            if sql.startswith(dollar, i):
+                out.append(dollar)
+                i += len(dollar)
+                state = "code"
+            else:
+                out.append(char)
+                i += 1
+    return "".join(out).strip()
+
+
+def _anonymous_function_surface(statement: str) -> str:
+    match = re.search(r"(?is)\bAS\s+(\$[A-Za-z_][A-Za-z_0-9]*\$|\$\$)", statement)
+    if not match:
+        return _normalize_sql(statement)
+    tag = match.group(1)
+    end = statement.find(tag, match.end(1))
+    if end < 0:
+        return _normalize_sql(statement)
+    return _normalize_sql(statement[:match.start(1)] + "<BODY>" + statement[end + len(tag):])
+
+
+def _inventory_kind_value(statement: str) -> tuple[str | None, str]:
+    normalized = _normalize_sql(statement)
+    upper = normalized.upper()
+    if upper.startswith("CREATE FUNCTION "):
+        return "function", _anonymous_function_surface(statement)
+    if upper.startswith("CREATE SCHEMA "):
+        return "schema", normalized
+    if upper.startswith("CREATE ROLE "):
+        return "role", normalized
+    if upper.startswith("CREATE TABLE "):
+        return "table", normalized
+    if upper.startswith("CREATE INDEX ") or upper.startswith("CREATE UNIQUE INDEX "):
+        return "index", normalized
+    if upper.startswith("INSERT INTO "):
+        return "insert", normalized
+    if " OWNER TO " in upper:
+        return "owner", normalized
+    if upper.startswith("GRANT "):
+        return "grant", normalized
+    if upper.startswith("REVOKE "):
+        return "revoke", normalized
+    if upper.startswith("ALTER DEFAULT PRIVILEGES "):
+        if re.search(r"\bGRANT\b", upper):
+            return "grant", normalized
+        if re.search(r"\bREVOKE\b", upper):
+            return "revoke", normalized
+    return None, normalized
+
+
+def _inventory_statements(statements: Iterable[str]) -> Counter:
+    inventory: Counter = Counter()
+    for statement in statements:
+        kind, value = _inventory_kind_value(statement)
+        if kind is not None:
+            inventory[(kind, value)] += 1
+        for match in re.finditer(r"(?i)\bCONSTRAINT\s+([A-Za-z_][A-Za-z_0-9]*)\b", statement):
+            inventory[("constraint", match.group(1))] += 1
+    return inventory
+
+
+def _inventory_sql(sql: str) -> Counter:
+    return _inventory_statements(_split_sql_statements(sql))
+
+
+def _reference_inner_sql(version: int) -> str:
+    path = ROOT / REFERENCE_SQL_DIR / REFERENCE_STEP_FILES[version]
+    text = path.read_text(encoding="utf-8")
+    begin = text.index("BEGIN;") + len("BEGIN;")
+    commit = text.index("COMMIT;", begin)
+    inner = text[begin:commit]
+    return inner.strip("\n") + "\n"
+
+
+def _reference_function_statements() -> list[str]:
+    path = ROOT / REFERENCE_SQL_DIR / SECURITY_DEFINER_FILE
+    return _split_sql_statements(path.read_text(encoding="utf-8"))
+
+
+def _function_name(statement: str) -> str:
+    match = re.search(r"(?is)^\s*CREATE\s+FUNCTION\s+([^\s(]+)\s*\(", statement)
+    if match is None:
+        raise StaticCheckFailure("CREATE FUNCTION statement lacks a parseable name")
+    return match.group(1)
+
+
+def _reference_function_inventories() -> dict[str, Counter]:
+    inventories: dict[str, Counter] = {}
+    current: str | None = None
+    for statement in _reference_function_statements():
+        normalized = _normalize_sql(statement)
+        if normalized.upper().startswith("CREATE FUNCTION "):
+            current = _function_name(statement)
+            inventories[current] = Counter()
+        if current is None:
+            continue
+        kind, value = _inventory_kind_value(statement)
+        if kind is not None:
+            inventories[current][(kind, value)] += 1
+    return inventories
+
+
+def _parse_freeze_index_digests() -> dict[str, str]:
+    text = (ROOT / FREEZE_INDEX_PATH).read_text(encoding="utf-8")
+    rows = re.findall(r"^\|\s*`([^`]+)`\s*\|\s*`([0-9a-f]{64})`\s*\|", text, re.MULTILINE)
+    return dict(rows)
+
+
+def _run_freeze_validation(stats: dict[str, int]) -> None:
+    result = subprocess.run(
+        ["python3", str(ROOT / VALIDATOR_PATH)],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    _static_check(result.returncode == 0, "validate_g0_artifacts.py exit nonzero")
+    _static_check("overall_status=pass" in result.stdout, "validate_g0_artifacts.py did not report overall_status=pass")
+    _static_check("--write-summary" not in sys.argv, "validation summary rewrite is prohibited")
+    stats["validator_runs"] = 1
+
+    digest_rows = _parse_freeze_index_digests()
+    _static_check(len(digest_rows) == 25, "freeze index digest inventory is not exactly 25 artifacts")
+    for relative, expected in sorted(digest_rows.items()):
+        path = ROOT / relative
+        _static_check(path.is_file(), f"freeze artifact missing {relative}")
+        _static_check(not path.is_symlink(), f"freeze artifact is a symlink {relative}")
+        actual = _sha256_bytes(path.read_bytes())
+        _static_check(actual == expected, f"freeze artifact digest mismatch {relative}")
+    stats["freeze_artifacts"] = len(digest_rows)
+
+    companions = {
+        FREEZE_INDEX_PATH: FREEZE_INDEX_SHA256,
+        VALIDATOR_PATH: VALIDATOR_SHA256,
+        VALIDATION_SUMMARY_PATH: VALIDATION_SUMMARY_SHA256,
+    }
+    for relative, expected in companions.items():
+        actual = _sha256_bytes((ROOT / relative).read_bytes())
+        _static_check(actual == expected, f"companion digest mismatch {relative}")
+    stats["companion_digests"] = len(companions)
+
+
+def _check_reference_shape(stats: dict[str, int]) -> dict[str, Counter]:
+    paths = [ROOT / REFERENCE_SQL_DIR / REFERENCE_STEP_FILES[version] for version in range(1, 7)]
+    _static_check(all(path.is_file() and not path.is_symlink() for path in paths), "reference SQL files missing or symlinked")
+    for version, path in zip(range(1, 7), paths):
+        text = path.read_text(encoding="utf-8")
+        _static_check(text.count("BEGIN;") == 1, f"reference {path.name} does not have exactly one BEGIN")
+        _static_check(text.count("COMMIT;") == 1, f"reference {path.name} does not have exactly one COMMIT")
+        _static_check(not re.search(r"(?i)CREATE\s+FUNCTION", text), f"reference {path.name} contains CREATE FUNCTION")
+        _static_check(not re.search(r"(?i)CREATE\s+OR\s+REPLACE", text), f"reference {path.name} contains CREATE OR REPLACE")
+    stats["reference_migration_files"] = 6
+
+    security_text = (ROOT / REFERENCE_SQL_DIR / SECURITY_DEFINER_FILE).read_text(encoding="utf-8")
+    statements = _split_sql_statements(security_text)
+    functions = [statement for statement in statements if _normalize_sql(statement).upper().startswith("CREATE FUNCTION ")]
+    names = [_function_name(statement) for statement in functions]
+    _static_check(len(functions) == 34, "reference does not contain exactly 34 CREATE FUNCTION blocks")
+    _static_check(tuple(sorted(names)) == tuple(sorted(ALL_FUNCTION_NAMES)), "reference function names do not match the G1 binding set")
+    helpers = sorted(set(names) & INTERNAL_HELPERS)
+    public = sorted(set(names) - INTERNAL_HELPERS)
+    _static_check(helpers == sorted(INTERNAL_HELPERS), "reference internal helper set mismatch")
+    _static_check(len(public) == 32 and len(helpers) == 2, "reference public/helper function count mismatch")
+
+    grants_by_function: dict[str, int] = {name: 0 for name in names}
+    current: str | None = None
+    search_paths: dict[str, str] = {}
+    for statement in statements:
+        normalized = _normalize_sql(statement)
+        upper = normalized.upper()
+        if upper.startswith("CREATE FUNCTION "):
+            current = _function_name(statement)
+            surface = _anonymous_function_surface(statement)
+            required = "(request_canonical bytea) RETURNS bytea LANGUAGE plpgsql SECURITY DEFINER SET search_path ="
+            _static_check(required in surface, f"reference function {current} does not preserve bytea/SECURITY DEFINER surface")
+            search = re.search(r"(?i)SET\s+search_path\s*=\s*(.*?)\s*AS\s+<BODY>", surface)
+            _static_check(search is not None, f"reference function {current} lacks fixed search_path")
+            search_value = search.group(1).strip()
+            _static_check(bool(search_value), f"reference function {current} has empty search_path")
+            _static_check(not re.search(r"\bpublic\b", search_value, re.IGNORECASE), f"reference function {current} search_path contains public")
+            search_paths[current] = search_value
+        elif current is not None and upper.startswith("GRANT EXECUTE ON FUNCTION "):
+            match = re.match(r"(?i)GRANT\s+EXECUTE\s+ON\s+FUNCTION\s+([^\s(]+)\(bytea\)", normalized)
+            if match and match.group(1) in grants_by_function:
+                grants_by_function[match.group(1)] += 1
+    for name in names:
+        if name in INTERNAL_HELPERS:
+            _static_check(grants_by_function[name] == 0, f"internal helper {name} has GRANT EXECUTE")
+        else:
+            _static_check(grants_by_function[name] > 0, f"public entrypoint {name} has zero GRANT EXECUTE")
+    stats["reference_functions"] = len(functions)
+    stats["reference_public_functions"] = len(public)
+    stats["reference_helper_functions"] = len(helpers)
+    stats["reference_search_paths"] = len(search_paths)
+    return _reference_function_inventories()
+
+
+def _counter_difference_summary(expected: Counter, actual: Counter) -> str:
+    missing = expected - actual
+    extra = actual - expected
+    pieces: list[str] = []
+    if missing:
+        pieces.append("missing=" + repr(list(missing.items())[:2]))
+    if extra:
+        pieces.append("extra=" + repr(list(extra.items())[:2]))
+    return "; ".join(pieces)
+
+
+def _inventory_statistics(inventory: Counter) -> dict[str, int]:
+    result: dict[str, int] = {}
+    for (kind, _value), count in inventory.items():
+        result[kind] = result.get(kind, 0) + count
+    return result
+
+
+def _check_executable_equivalence(registry: StepRegistry, reference_functions: dict[str, Counter], stats: dict[str, int]) -> None:
+    total_entries = 0
+    object_totals: dict[str, int] = {}
+    step_stats: list[str] = []
+    for version in range(1, 6):
+        expected = _inventory_sql(_reference_inner_sql(version))
+        if version in FUNCTION_STEP_BINDINGS:
+            for function_name in FUNCTION_STEP_BINDINGS[version]:
+                expected.update(reference_functions[function_name])
+        actual = _inventory_sql(registry.steps[version].buffer)
+        _static_check(
+            actual == expected,
+            f"executable equivalence failed for {STEP_NAMES[version]}: {_counter_difference_summary(expected, actual)}",
+        )
+        entries = sum(actual.values())
+        total_entries += entries
+        step_objects = _inventory_statistics(actual)
+        for kind, count in step_objects.items():
+            object_totals[kind] = object_totals.get(kind, 0) + count
+        step_stats.append(f"{version}:{entries}")
+    stats["equivalence_steps"] = 5
+    stats["equivalence_entries"] = total_entries
+    for kind in sorted(object_totals):
+        stats[f"equivalence_{kind}"] = object_totals[kind]
+    stats["equivalence_step_entries"] = step_stats  # type: ignore[assignment]
+
+
+def _function_body(statement: str) -> tuple[str, str]:
+    match = re.search(r"(?is)\bAS\s+(\$[A-Za-z_][A-Za-z_0-9]*\$)", statement)
+    if match is None:
+        raise StaticCheckFailure("function lacks a dollar-quoted body")
+    tag = match.group(1)
+    end = statement.find(tag, match.end(1))
+    if end < 0:
+        raise StaticCheckFailure("function dollar-quoted body is unterminated")
+    return tag, statement[match.end(1):end]
+
+
+def _check_stub_shape(registry: StepRegistry, stats: dict[str, int]) -> None:
+    seen: dict[str, int] = {}
+    grant_counts: dict[str, int] = {name: 0 for name in ALL_FUNCTION_NAMES}
+    for version, bound_names in FUNCTION_STEP_BINDINGS.items():
+        statements = _split_sql_statements(registry.steps[version].buffer)
+        functions = [statement for statement in statements if _normalize_sql(statement).upper().startswith("CREATE FUNCTION ")]
+        names = [_function_name(statement) for statement in functions]
+        _static_check(tuple(sorted(names)) == tuple(sorted(bound_names)), f"step {version} function binding mismatch")
+        for statement in functions:
+            name = _function_name(statement)
+            seen[name] = version
+            _static_check("$v29_ref$" not in statement, f"executable function {name} retains reference dollar quote")
+            _static_check("v29 G0 contract reference only" not in statement, f"executable function {name} retains reference sentinel")
+            tag, body = _function_body(statement)
+            _static_check(tag == "$v29_g1$", f"executable function {name} uses wrong dollar quote tag")
+            expected_body = (
+                "\nBEGIN\n"
+                f"  RAISE EXCEPTION 'v29.g1.not_implemented: %', '{name}'\n"
+                "    USING ERRCODE = 'P0001';\n"
+                "END;\n"
+            )
+            _static_check(body == expected_body, f"executable function {name} body is not the exact G1 fail-closed stub")
+        for statement in statements:
+            normalized = _normalize_sql(statement)
+            if normalized.upper().startswith("GRANT EXECUTE ON FUNCTION "):
+                match = re.match(r"(?i)GRANT\s+EXECUTE\s+ON\s+FUNCTION\s+([^\s(]+)\(bytea\)", normalized)
+                if match and match.group(1) in grant_counts:
+                    grant_counts[match.group(1)] += 1
+    _static_check(len(seen) == 34, "executable SQL does not contain exactly 34 unique function stubs")
+    for name in ALL_FUNCTION_NAMES:
+        if name in INTERNAL_HELPERS:
+            _static_check(grant_counts[name] == 0, f"internal helper {name} executable SQL has GRANT EXECUTE")
+        else:
+            _static_check(grant_counts[name] > 0, f"public entrypoint {name} executable SQL has zero GRANT EXECUTE")
+    stats["stub_functions"] = len(seen)
+    stats["stub_dollar_quote_policy"] = 34
+
+
+def _check_step5_catalog_and_step6_absence(registry: StepRegistry, stats: dict[str, int]) -> None:
+    step5 = registry.steps[5]
+    statements = _split_sql_statements(step5.buffer)
+    tables: set[str] = set()
+    for statement in statements:
+        normalized = _normalize_sql(statement)
+        upper = normalized.upper()
+        if upper.startswith("CREATE TABLE "):
+            match = re.match(r"(?i)CREATE\s+TABLE\s+(v29_obs\.[^\s(]+)", normalized)
+            if match:
+                tables.add(match.group(1))
+        _static_check(not upper.startswith("CREATE FUNCTION "), "step 5 creates a function")
+    _static_check(
+        tables == {
+            "v29_obs.event_projection",
+            "v29_obs.run_projection",
+            "v29_obs.outbox_messages",
+            "v29_obs.projection_checkpoints",
+        },
+        "step 5 v29_obs relation set is not exactly the four reference tables",
+    )
+    for statement in statements:
+        normalized = _normalize_sql(statement)
+        _static_check(
+            not re.search(r"(?i)\bCREATE\s+TABLE\s+v29_obs\.(session_bindings|requests)\b", normalized),
+            "step 5 creates authoritative session tables in v29_obs",
+        )
+        if normalized.upper().startswith("GRANT "):
+            _static_check(
+                not re.search(
+                    r"(?i)\b(INSERT|UPDATE|DELETE|TRUNCATE)\b.*\bON\s+v29_cordis\.(session_bindings|requests)\b",
+                    normalized,
+                ),
+                "step 5 grants v29_runtime write on Cordis session authority tables",
+            )
+    stats["step5_v29_obs_tables"] = len(tables)
+
+    _static_check(6 not in registry.steps or registry.wasm_registrar_present, "step 6 executable buffer exists without wasm registrar")
+    if not registry.wasm_registrar_present:
+        _static_check(6 not in registry.steps, "G1 registry contains step 6 while wasm registrar is absent")
+    executable_text = "\n".join(step.buffer for step in registry.steps.values() if step.version <= 5)
+    _static_check(not re.search(r"(?i)CREATE\s+SCHEMA\s+pgagent_wasm\b", executable_text), "G1 executable SQL creates pgagent_wasm")
+    _static_check(not (PACKAGE_ROOT / "runtime" / "schema_v1.sql").exists(), "v29/runtime/schema_v1.sql must not exist in G1")
+    _static_check(not (PACKAGE_ROOT / "runtime" / "migrations.py").exists(), "v29/runtime/migrations.py must not exist in G1")
+    _static_check(not (PACKAGE_ROOT / "wasm").exists(), "v29/wasm must not exist in G1")
+    stats["step6_executable_buffers"] = 0 if not registry.wasm_registrar_present else 1
+
+
+def _check_forbidden_shapes(registry: StepRegistry, stats: dict[str, int]) -> None:
+    for version in range(1, 6):
+        step = registry.steps[version]
+        raw = step.buffer
+        sql = _strip_sql_comments(raw)
+        upper = sql.upper()
+        _static_check("docs/designs/v29-g0/sql" not in raw, f"step {version} execute buffer references reference SQL path")
+        _static_check(not re.search(r"(?im)(?:^|\s)psql\s+-f\s+", sql), f"step {version} invokes psql -f")
+        _static_check(not re.search(r"(?im)^\s*\\i\s+", sql), f"step {version} invokes psql include")
+        _static_check("v29 G0 contract reference only" not in sql, f"step {version} retains reference sentinel")
+        _static_check("$v29_ref$" not in sql, f"step {version} retains reference dollar quote")
+        _static_check(not re.search(r"(?i)CREATE\s+OR\s+REPLACE", sql), f"step {version} contains CREATE OR REPLACE")
+        _static_check(not re.search(r"(?i)CREATE\s+SCHEMA\s+v29_session\b", sql), f"step {version} creates v29_session")
+        _static_check(not re.search(r"(?i)CREATE\s+SCHEMA\s+pgagent_wasm\b", sql), f"step {version} creates pgagent_wasm")
+        _static_check(not re.search(r"(?im)^\s*CREATE\s+(?:TABLE|TYPE|FUNCTION)\s+[^\s;]*fakeledger", sql), f"step {version} creates FakeLedger")
+        _static_check(not re.search(r"(?im)^\s*CREATE\s+(?:TABLE|TYPE|FUNCTION)\s+[^\s;]*permit", sql), f"step {version} creates permit object")
+        _static_check(not re.search(r"(?i)INSERT\s+INTO\s+v29_migrations\.schema_migrations\b", sql), f"step {version} inserts its own migration marker")
+        _static_check(not re.search(r"\b[0-9a-f]{64}\b", raw), f"step {version} hard-codes a SHA-256 digest")
+        statements = _split_sql_statements(raw)
+        for statement in statements:
+            normalized_statement = _normalize_sql(statement)
+            if normalized_statement.upper().startswith("CREATE TABLE V29_EXEC."):
+                _static_check(
+                    not re.search(r"(?i)REFERENCES\s+v29_cordis\.(effects|runs|episodes|fibers)\b", statement),
+                    f"step {version} has v29_exec foreign key to Cordis lifecycle table",
+                )
+            first = normalized_statement.split(None, 1)[0].upper() if normalized_statement else ""
+            _static_check(first not in {"BEGIN", "COMMIT", "START", "END"}, f"step {version} contains transaction control")
+        if version == 5:
+            _static_check(not re.search(r"(?i)CREATE\s+TABLE\s+v29_obs\.(session_bindings|requests)\b", sql), "step 5 creates forbidden authoritative session table")
+    stats["forbidden_shape_steps"] = 5
+
+
+def _check_path_and_buffer_discipline(registry: StepRegistry, stats: dict[str, int]) -> None:
+    for version in range(1, 5):
+        step = registry.steps[version]
+        file_part = step.source.split("#", 1)[0]
+        path = ROOT / file_part
+        parent = (PACKAGE_ROOT / ("cordis" if version <= 2 else "exec")).resolve()
+        _static_check(path.is_file(), f"step {version} executable source missing")
+        _static_check(not path.is_symlink() and not _has_symlink_component(path), f"step {version} executable source symlink refused")
+        try:
+            path.resolve(strict=True).relative_to(parent)
+        except ValueError:
+            raise StaticCheckFailure(f"step {version} executable source escapes its package directory")
+        _static_check(step.digest == _sha256_text(step.buffer), f"step {version} digest does not cover the exact execute buffer")
+    step5 = registry.steps[5]
+    _static_check(step5.source == "v29/migrations.py#0005_runtime_projection", "step 5 source is not the embedded migrations.py constant")
+    _static_check(step5.digest == _sha256_text(step5.buffer), "step 5 digest does not cover the exact execute buffer")
+    stats["path_hygiene_steps"] = 5
+    stats["digest_preimage_steps"] = 5
+
+
+def _scan_secret_shapes(text: str, label: str) -> None:
+    lowered = text.lower()
+    forbidden_patterns = (
+        r"postgresql://",
+        r"postgres://",
+        r"\bpassword\s*=",
+        r"\bhostaddr\s*=",
+        r"\bservice\s*=",
+        r"\bhost\s*=",
+        r"authorization\s*:",
+        r"authorization\s+bearer\s+",
+        r"\bbearer\s+[a-z0-9._\-]+",
+        r"\bapi[_-]?key\s*=",
+        r"\bsk-[a-z0-9]",
+        r"\bdsn\b",
+    )
+    for pattern in forbidden_patterns:
+        _static_check(re.search(pattern, lowered) is None, f"secret scan failed for {label}: {pattern}")
+
+
+def _check_secret_scan_and_single_loader(registry: StepRegistry, stats: dict[str, int]) -> None:
+    for version in range(1, 6):
+        _scan_secret_shapes(_strip_sql_comments(registry.steps[version].buffer), f"step {version} executable SQL")
+    python_hits = sorted(
+        str(path.relative_to(ROOT))
+        for path in PACKAGE_ROOT.rglob("*.py")
+        if re.search(r"^\s*(import|from)\s+psycopg2\b", path.read_text(encoding="utf-8"), re.MULTILINE)
+    )
+    _static_check(python_hits == ["v29/migrations.py"], f"single psycopg2 loader violation: {python_hits}")
+    stats["secret_scan_documents"] = 5
+    stats["single_loader_hits"] = len(python_hits)
+
+
+def _check_static() -> None:
+    """Run the complete no-connect §8.1 preflight and print deterministic statistics."""
+    stats: dict[str, Any] = {}
+    _run_freeze_validation(stats)
+    try:
+        _authoritative_section10_schema_text_digest()
+    except MigrationConfigurationError as exc:
+        raise StaticCheckFailure(str(exc)) from exc
+    reference_functions = _check_reference_shape(stats)
+    try:
+        registry = _load_step_registry()
+    except MigrationConfigurationError as exc:
+        raise StaticCheckFailure(str(exc)) from exc
+    _static_check(not registry.runtime_registrar_present, "runtime registrar must be absent in the G1 tree")
+    _static_check(not registry.wasm_registrar_present, "wasm registrar must be absent in the G1 tree")
+    _check_executable_equivalence(registry, reference_functions, stats)
+    _check_stub_shape(registry, stats)
+    _check_step5_catalog_and_step6_absence(registry, stats)
+    _check_forbidden_shapes(registry, stats)
+    _check_path_and_buffer_discipline(registry, stats)
+    _check_secret_scan_and_single_loader(registry, stats)
+
+    step_entries = ",".join(stats["equivalence_step_entries"])
+    print("static_preflight=pass")
+    print(
+        "freeze=pass artifacts={artifacts} companions={companions} validator_runs={validator_runs}".format(
+            artifacts=stats["freeze_artifacts"],
+            companions=stats["companion_digests"],
+            validator_runs=stats["validator_runs"],
+        )
+    )
+    print(
+        "reference_shape=pass files={files} functions={functions} public={public} helpers={helpers} search_paths={search}".format(
+            files=stats["reference_migration_files"],
+            functions=stats["reference_functions"],
+            public=stats["reference_public_functions"],
+            helpers=stats["reference_helper_functions"],
+            search=stats["reference_search_paths"],
+        )
+    )
+    print(
+        "executable_equivalence=pass steps={steps} entries={entries} by_step={by_step} schemas={schemas} roles={roles} tables={tables} indexes={indexes} constraints={constraints} inserts={inserts} owners={owners} grants={grants} revokes={revokes} functions={functions}".format(
+            steps=stats["equivalence_steps"],
+            entries=stats["equivalence_entries"],
+            by_step=step_entries,
+            schemas=stats.get("equivalence_schema", 0),
+            roles=stats.get("equivalence_role", 0),
+            tables=stats.get("equivalence_table", 0),
+            indexes=stats.get("equivalence_index", 0),
+            constraints=stats.get("equivalence_constraint", 0),
+            inserts=stats.get("equivalence_insert", 0),
+            owners=stats.get("equivalence_owner", 0),
+            grants=stats.get("equivalence_grant", 0),
+            revokes=stats.get("equivalence_revoke", 0),
+            functions=stats.get("equivalence_function", 0),
+        )
+    )
+    print(
+        "policy=pass stubs={stubs} dollar_quotes={quotes} step5_tables={step5_tables} step6_buffers={step6_buffers} forbidden_steps={forbidden}".format(
+            stubs=stats["stub_functions"],
+            quotes=stats["stub_dollar_quote_policy"],
+            step5_tables=stats["step5_v29_obs_tables"],
+            step6_buffers=stats["step6_executable_buffers"],
+            forbidden=stats["forbidden_shape_steps"],
+        )
+    )
+    print(
+        "hygiene=pass path_steps={paths} digest_steps={digests} secret_documents={secrets} single_loader_hits={loader} vectors_pass=0".format(
+            paths=stats["path_hygiene_steps"],
+            digests=stats["digest_preimage_steps"],
+            secrets=stats["secret_scan_documents"],
+            loader=stats["single_loader_hits"],
+        )
+    )
+
+
+def _object_names(step: ExecutableStep) -> dict[str, tuple[str, ...]]:
+    schemas: list[str] = []
+    roles: list[str] = []
+    tables: list[str] = []
+    functions: list[str] = []
+    for statement in _split_sql_statements(step.buffer):
+        normalized = _normalize_sql(statement)
+        upper = normalized.upper()
+        if upper.startswith("CREATE SCHEMA "):
+            match = re.match(r"(?i)CREATE\s+SCHEMA\s+([^\s;]+)", normalized)
+            if match:
+                schemas.append(match.group(1))
+        elif upper.startswith("CREATE ROLE "):
+            match = re.match(r"(?i)CREATE\s+ROLE\s+([^\s;]+)", normalized)
+            if match:
+                roles.append(match.group(1))
+        elif upper.startswith("CREATE TABLE "):
+            match = re.match(r"(?i)CREATE\s+TABLE\s+([^\s(]+)", normalized)
+            if match:
+                tables.append(match.group(1))
+        elif upper.startswith("CREATE FUNCTION "):
+            functions.append(_function_name(statement))
+    return {
+        "schemas": tuple(sorted(set(schemas))),
+        "roles": tuple(sorted(set(roles))),
+        "tables": tuple(sorted(set(tables))),
+        "functions": tuple(sorted(set(functions))),
+    }
+
+
+def _schema_migrations_exists(cursor) -> bool:
+    cursor.execute("SELECT to_regclass(%s)", ("v29_migrations.schema_migrations",))
+    return cursor.fetchone()[0] is not None
+
+
+def _ledger_rows(cursor) -> list[tuple[int, str, str]]:
+    if not _schema_migrations_exists(cursor):
+        return []
+    cursor.execute("SELECT version, name, digest FROM v29_migrations.schema_migrations ORDER BY version")
+    return [(int(version), str(name), str(digest)) for version, name, digest in cursor.fetchall()]
+
+
+def _objects_present(cursor, objects: Mapping[str, tuple[str, ...]]) -> bool:
+    for schema in objects["schemas"]:
+        cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = %s)", (schema,))
+        if cursor.fetchone()[0]:
+            return True
+    for role in objects["roles"]:
+        cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s)", (role,))
+        if cursor.fetchone()[0]:
+            return True
+    for table in objects["tables"]:
+        cursor.execute("SELECT to_regclass(%s)", (table,))
+        if cursor.fetchone()[0] is not None:
+            return True
+    for function in objects["functions"]:
+        cursor.execute("SELECT to_regprocedure(%s)", (function + "(bytea)",))
+        if cursor.fetchone()[0] is not None:
+            return True
+    return False
+
+
+def _required_objects_missing(cursor, objects: Mapping[str, tuple[str, ...]]) -> list[str]:
+    missing: list[str] = []
+    for schema in objects["schemas"]:
+        cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = %s)", (schema,))
+        if not cursor.fetchone()[0]:
+            missing.append("schema:" + schema)
+    for role in objects["roles"]:
+        cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s)", (role,))
+        if not cursor.fetchone()[0]:
+            missing.append("role:" + role)
+    for table in objects["tables"]:
+        cursor.execute("SELECT to_regclass(%s)", (table,))
+        if cursor.fetchone()[0] is None:
+            missing.append("table:" + table)
+    for function in objects["functions"]:
+        cursor.execute("SELECT to_regprocedure(%s)", (function + "(bytea)",))
+        if cursor.fetchone()[0] is None:
+            missing.append("function:" + function)
+    return missing
+
+
+def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str]]:
+    rows = _ledger_rows(cursor)
+    row_versions = [row[0] for row in rows]
+    for version, _name, _digest in rows:
+        if version not in {1, 2, 3, 4, 5, 6}:
+            raise MigrationApplyError("unknown_higher_version", f"ledger contains version {version}")
+        if version == 6 and not registry.wasm_registrar_present:
+            raise MigrationApplyError("deferred_unregistered", "ledger contains version 6 while wasm registrar is absent")
+        if version in registry.steps and version != 6:
+            step = registry.steps[version]
+            row = next(row for row in rows if row[0] == version)
+            if row[1] != step.name or row[2] != step.digest:
+                raise MigrationApplyError("digest_mismatch", f"ledger row {version} does not match executable step digest")
+    if len(row_versions) != len(set(row_versions)):
+        raise MigrationApplyError("partial_marker", "ledger contains duplicate versions")
+    prefix_versions = sorted(version for version in row_versions if version <= 5)
+    if prefix_versions != list(range(1, len(prefix_versions) + 1)):
+        raise MigrationApplyError("partial_marker", f"ledger versions {prefix_versions} are not a prefix of 1..5")
+    if 6 in row_versions and prefix_versions != [1, 2, 3, 4, 5]:
+        raise MigrationApplyError("partial_marker", "version 6 is marked before the 1..5 prefix")
+
+    marked = set(row_versions)
+    for version in sorted(marked):
+        if version in registry.steps:
+            missing = _required_objects_missing(cursor, _object_names(registry.steps[version]))
+            if missing:
+                raise MigrationApplyError("object_missing", f"marked version {version} lacks required objects {missing[:3]}")
+    for version in range(1, 6):
+        if version not in marked and version in registry.steps:
+            if _objects_present(cursor, _object_names(registry.steps[version])):
+                raise MigrationApplyError("object_without_marker", f"objects for unmarked version {version} are already present")
+    return rows
+
+
+def _validate_cross_schema_dependency(cursor, version: int) -> None:
+    if version >= 3:
+        cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'v29_cordis')")
+        if not cursor.fetchone()[0]:
+            raise MigrationApplyError("missing_dependency", f"step {version} requires schema v29_cordis")
+    if version == 5:
+        cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'v29_runtime')")
+        if not cursor.fetchone()[0]:
+            raise MigrationApplyError("missing_dependency", "step 5 requires role v29_runtime")
+
+
+def _validate_ledger_readonly(connection, registry: StepRegistry) -> list[tuple[int, str, str]]:
+    try:
+        with connection.cursor() as cursor:
+            return _validate_ledger(cursor, registry)
+    finally:
+        connection.rollback()
+
+
+def _apply_one_step(
+    connection,
+    registry: StepRegistry,
+    step: ExecutableStep,
+    before_marker_insert: Callable[[Any, ExecutableStep], None] | None = None,
+) -> bool:
+    applied = False
+    with connection:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(%s)", (ADVISORY_LOCK_KEY,))
+            cursor.execute("SET LOCAL lock_timeout = '5s'")
+            cursor.execute("SET LOCAL statement_timeout = '60s'")
+            rows = _validate_ledger(cursor, registry)
+            committed = {row[0] for row in rows}
+            if step.version not in committed:
+                _validate_cross_schema_dependency(cursor, step.version)
+                cursor.execute(step.buffer)
+                if before_marker_insert is not None:
+                    before_marker_insert(cursor, step)
+                cursor.execute(
+                    "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (%s, %s, %s)",
+                    (step.version, step.name, step.digest),
+                )
+                applied = True
+    if not applied:
+        return False
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT digest FROM v29_migrations.schema_migrations WHERE version = %s", (step.version,))
+            row = cursor.fetchone()
+    finally:
+        connection.rollback()
+    if row is None or row[0] != step.digest:
+        raise MigrationApplyError("digest_mismatch", f"post-commit ledger digest mismatch for version {step.version}")
+    return True
+
+
+def _apply_registered_steps(
+    connection,
+    registry: StepRegistry,
+    *,
+    requested_version: int | None = None,
+    before_marker_insert: Callable[[Any, ExecutableStep], None] | None = None,
+) -> list[int]:
+    applied: list[int] = []
+    rows = _validate_ledger_readonly(connection, registry)
+    committed = {row[0] for row in rows}
+    if requested_version is not None:
+        if requested_version not in {1, 2, 3, 4, 5, 6}:
+            raise MigrationApplyError("unknown_higher_version", f"requested version {requested_version}")
+        if requested_version == 6 and not registry.wasm_registrar_present:
+            raise MigrationApplyError("deferred_unregistered", "version 6 requested without wasm registrar")
+        expected_next = max((version for version in committed if version <= 5), default=0) + 1
+        if requested_version in committed:
+            return []
+        if requested_version != expected_next and requested_version != 6:
+            raise MigrationApplyError("partial_marker", f"requested version {requested_version} is not next prefix version {expected_next}")
+        if requested_version == 6 and committed != {1, 2, 3, 4, 5}:
+            raise MigrationApplyError("partial_marker", "version 6 requested before the 1..5 prefix")
+
+    while True:
+        rows = _validate_ledger_readonly(connection, registry)
+        committed = {row[0] for row in rows}
+        next_version = max((version for version in committed if version <= 5), default=0) + 1
+        if requested_version is not None:
+            if requested_version in committed:
+                break
+            next_version = requested_version
+        elif next_version > 5:
+            if registry.wasm_registrar_present and 6 in registry.steps and 6 not in committed:
+                next_version = 6
+            else:
+                break
+        if next_version > 5 and not (next_version == 6 and registry.wasm_registrar_present):
+            break
+        step = registry.steps.get(next_version)
+        if step is None:
+            if next_version == 6:
+                raise MigrationApplyError("deferred_unregistered", "version 6 has no registered executable buffer")
+            break
+        if _apply_one_step(connection, registry, step, before_marker_insert):
+            applied.append(next_version)
+        if requested_version is not None:
+            break
+    return applied
+
+
+def _scrubbed_environment() -> dict[str, str]:
+    env = dict(os.environ)
+    for key in list(env):
+        upper = key.upper()
+        if key.startswith("PG") or upper.endswith("_API_KEY") or upper.endswith("_TOKEN") or "PROVIDER" in upper:
+            env.pop(key, None)
+    env["PGCONNECT_TIMEOUT"] = "5"
+    return env
+
+
+def _run_copied_binary(command: list[str], *, timeout: int = 60) -> subprocess.CompletedProcess:
+    result = subprocess.run(command, check=False, capture_output=True, text=True, timeout=timeout, env=_scrubbed_environment())
+    if result.returncode != 0:
+        raise PostgreSQLUnavailable(f"copied PostgreSQL binary failed: {Path(command[0]).name} exit {result.returncode}")
+    return result
+
+
+def _free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.bind(("127.0.0.1", 0))
+        return int(probe.getsockname()[1])
+
+
+def _scratch_root_name(run_id: str, label: str) -> str:
+    key = json.dumps([run_id, label], ensure_ascii=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(key).hexdigest()[:SCRATCH_NAME_HEX_LENGTH]
+
+
+@dataclass
+class ScratchCluster:
+    root: Path
+    data_dir: Path
+    socket_dir: Path
+    install_dir: Path
+    port: int
+    database: str
+    cleanup_proof: dict[str, Any] = field(default_factory=lambda: {
+        "pg_ctl_returncode": None,
+        "postmaster_pid_absent": False,
+        "root_removed": False,
+        "destroyed": False,
+    })
+
+    def __post_init__(self) -> None:
+        self._closed = False
+        self._destroyed = False
+
+    @classmethod
+    def create(cls, run_id: str, label: str = "main") -> "ScratchCluster":
+        source = PGINSTALL_SOURCE
+        required = ("initdb", "postgres", "pg_ctl", "createdb")
+        if not source.is_dir() or any(not (source / "bin" / name).is_file() for name in required):
+            raise PostgreSQLUnavailable("relocatable PostgreSQL 18 install is absent")
+        root = SCRATCH_ROOT / "pg" / _scratch_root_name(run_id, label)
+        if root.exists():
+            raise PostgreSQLUnavailable(f"scratch path already exists for {run_id}-{label}")
+        root.mkdir(mode=0o700, parents=True, exist_ok=False)
+        install_dir = root / "pginstall"
+        data_dir = root / "data"
+        socket_dir = root / "socket"
+        try:
+            for directory in (SCRATCH_ROOT, SCRATCH_ROOT / "pg", root):
+                if directory.exists():
+                    os.chmod(directory, 0o700)
+            shutil.copytree(source, install_dir, symlinks=True)
+            socket_dir.mkdir(mode=0o700)
+            os.chmod(socket_dir, 0o700)
+            binaries = {name: install_dir / "bin" / name for name in required}
+            _run_copied_binary([
+                str(binaries["initdb"]),
+                "-D",
+                str(data_dir),
+                "-U",
+                BOOTSTRAP_USER,
+                "--auth-local=trust",
+                "--auth-host=reject",
+                "--no-instructions",
+            ])
+            port = _free_port()
+            if port == 5432:
+                port = _free_port()
+            log_file = root / "postgres.log"
+            log_file.touch(mode=0o600, exist_ok=False)
+            os.chmod(log_file, 0o600)
+            _run_copied_binary([
+                str(binaries["pg_ctl"]),
+                "-D",
+                str(data_dir),
+                "-l",
+                str(log_file),
+                "-o",
+                f"-k {socket_dir} -c listen_addresses='' -p {port}",
+                "-w",
+                "start",
+            ], timeout=90)
+            database = DATABASE_NAME_PREFIX + uuid.uuid4().hex[:16]
+            _run_copied_binary([
+                str(binaries["createdb"]),
+                "-h",
+                str(socket_dir),
+                "-p",
+                str(port),
+                "-U",
+                BOOTSTRAP_USER,
+                database,
+            ])
+            return cls(root=root, data_dir=data_dir, socket_dir=socket_dir, install_dir=install_dir, port=port, database=database)
+        except BaseException as original:
+            cleanup_error: BaseException | None = None
+            try:
+                pg_ctl = install_dir / "bin" / "pg_ctl"
+                if pg_ctl.is_file() and data_dir.exists():
+                    stopped = subprocess.run(
+                        [str(pg_ctl), "-D", str(data_dir), "-m", "immediate", "-w", "stop"],
+                        check=False,
+                        capture_output=True,
+                        text=True,
+                        timeout=30,
+                        env=_scrubbed_environment(),
+                    )
+                    if stopped.returncode != 0:
+                        raise PostgreSQLUnavailable(f"scratch creation cleanup pg_ctl exit {stopped.returncode}")
+                    if (data_dir / "postmaster.pid").exists():
+                        raise PostgreSQLUnavailable("scratch creation cleanup left postmaster.pid")
+                shutil.rmtree(root)
+                if root.exists():
+                    raise PostgreSQLUnavailable("scratch creation cleanup left scratch root")
+            except BaseException as exc:
+                cleanup_error = exc
+            if cleanup_error is not None:
+                raise PostgreSQLUnavailable("scratch creation cleanup failed") from cleanup_error
+            raise original
+
+    def connect(self):
+        host = str(self.socket_dir)
+        if not host.startswith("/") or "," in host:
+            raise PostgreSQLUnavailable("scratch connection host is not a single unix socket directory")
+        try:
+            self.socket_dir.resolve(strict=True).relative_to(self.root.resolve(strict=True))
+        except ValueError as exc:
+            raise PostgreSQLUnavailable("scratch socket directory escapes scratch root") from exc
+        return psycopg2.connect(
+            dbname=self.database,
+            user=BOOTSTRAP_USER,
+            host=host,
+            port=self.port,
+            connect_timeout=5,
+        )
+
+    def close(self) -> None:
+        if self._closed:
+            if (self.data_dir / "postmaster.pid").exists():
+                raise PostgreSQLUnavailable("postmaster.pid exists after scratch close")
+            return
+        pg_ctl = self.install_dir / "bin" / "pg_ctl"
+        if not pg_ctl.is_file():
+            raise PostgreSQLUnavailable("scratch pg_ctl is missing during close")
+        if not self.data_dir.exists():
+            raise PostgreSQLUnavailable("scratch data directory is missing during close")
+        stopped = subprocess.run(
+            [str(pg_ctl), "-D", str(self.data_dir), "-m", "immediate", "-w", "stop"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            env=_scrubbed_environment(),
+        )
+        self.cleanup_proof["pg_ctl_returncode"] = int(stopped.returncode)
+        if stopped.returncode != 0:
+            raise PostgreSQLUnavailable(f"scratch pg_ctl stop exit {stopped.returncode}")
+        pid_exists = (self.data_dir / "postmaster.pid").exists()
+        self.cleanup_proof["postmaster_pid_absent"] = not pid_exists
+        if pid_exists:
+            raise PostgreSQLUnavailable("postmaster.pid remains after pg_ctl stop")
+        self._closed = True
+
+    def destroy(self) -> bool:
+        if self._destroyed:
+            return bool(self.cleanup_proof["destroyed"])
+        self.close()
+        shutil.rmtree(self.root)
+        root_removed = not self.root.exists()
+        self.cleanup_proof["root_removed"] = root_removed
+        if not root_removed:
+            raise PostgreSQLUnavailable("scratch root remains after cleanup")
+        self._destroyed = True
+        self.cleanup_proof["destroyed"] = True
+        return True
+
+    def __enter__(self) -> "ScratchCluster":
+        return self
+
+    def __exit__(self, _exc_type, _exc, _tb) -> None:
+        self.destroy()
+
+
+def _cleanup_proof_ok(proof: Mapping[str, Any]) -> bool:
+    return (
+        proof.get("pg_ctl_returncode") == 0
+        and proof.get("postmaster_pid_absent") is True
+        and proof.get("root_removed") is True
+        and proof.get("destroyed") is True
+    )
+
+
+def _check_server_version(connection) -> tuple[str, int]:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT version()")
+        version = str(cursor.fetchone()[0])
+        cursor.execute("SHOW server_version_num")
+        version_num = int(cursor.fetchone()[0])
+    if not 180000 <= version_num <= 189999:
+        raise PostgreSQLUnavailable(f"PostgreSQL major is not 18: {version_num}")
+    return version, version_num
+
+
+def _inventory_fail(detail: str) -> None:
+    raise MigrationConfigurationError("live inventory derivation failed: " + detail)
+
+
+def _split_top_level_commas(text: str) -> list[str]:
+    result: list[str] = []
+    buffer: list[str] = []
+    depth = 0
+    i = 0
+    state = "code"
+    dollar = ""
+    while i < len(text):
+        char = text[i]
+        if state == "code":
+            if char == "'":
+                state = "single"
+                buffer.append(char)
+                i += 1
+            elif char == '"':
+                state = "double"
+                buffer.append(char)
+                i += 1
+            elif char == "$":
+                match = re.match(r"\$[A-Za-z_][A-Za-z_0-9]*\$|\$\$", text[i:])
+                if match:
+                    dollar = match.group(0)
+                    state = "dollar"
+                    buffer.append(dollar)
+                    i += len(dollar)
+                else:
+                    buffer.append(char)
+                    i += 1
+            elif char == "(":
+                depth += 1
+                buffer.append(char)
+                i += 1
+            elif char == ")":
+                depth -= 1
+                buffer.append(char)
+                i += 1
+            elif char == "," and depth == 0:
+                item = "".join(buffer).strip()
+                if item:
+                    result.append(item)
+                buffer = []
+                i += 1
+            else:
+                buffer.append(char)
+                i += 1
+        elif state == "single":
+            buffer.append(char)
+            if char == "'":
+                if i + 1 < len(text) and text[i + 1] == "'":
+                    buffer.append("'")
+                    i += 2
+                else:
+                    state = "code"
+                    i += 1
+            else:
+                i += 1
+        elif state == "double":
+            buffer.append(char)
+            if char == '"':
+                if i + 1 < len(text) and text[i + 1] == '"':
+                    buffer.append('"')
+                    i += 2
+                else:
+                    state = "code"
+                    i += 1
+            else:
+                i += 1
+        else:
+            if text.startswith(dollar, i):
+                buffer.append(dollar)
+                i += len(dollar)
+                state = "code"
+            else:
+                buffer.append(char)
+                i += 1
+    item = "".join(buffer).strip()
+    if item:
+        result.append(item)
+    return result
+
+
+def _find_matching_paren(text: str, start: int) -> int:
+    depth = 0
+    i = start
+    state = "code"
+    dollar = ""
+    while i < len(text):
+        char = text[i]
+        if state == "code":
+            if char == "'":
+                state = "single"
+            elif char == '"':
+                state = "double"
+            elif char == "$":
+                match = re.match(r"\$[A-Za-z_][A-Za-z_0-9]*\$|\$\$", text[i:])
+                if match:
+                    dollar = match.group(0)
+                    state = "dollar"
+                    i += len(dollar) - 1
+            elif char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+                if depth == 0:
+                    return i
+        elif state == "single":
+            if char == "'":
+                if i + 1 < len(text) and text[i + 1] == "'":
+                    i += 1
+                else:
+                    state = "code"
+        elif state == "double":
+            if char == '"':
+                if i + 1 < len(text) and text[i + 1] == '"':
+                    i += 1
+                else:
+                    state = "code"
+        elif text.startswith(dollar, i):
+            i += len(dollar) - 1
+            state = "code"
+        i += 1
+    _inventory_fail("unbalanced parentheses in SQL inventory")
+    return -1
+
+
+def _parenthesized_content(text: str, start: int) -> str:
+    end = _find_matching_paren(text, start)
+    return text[start + 1:end]
+
+
+def _parse_identifier_list(text: str, detail: str) -> tuple[str, ...]:
+    names = tuple(item.strip() for item in _split_top_level_commas(text))
+    if not names or any(re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name) is None for name in names):
+        _inventory_fail("unsupported identifier list in " + detail)
+    return names
+
+
+def _parse_named_constraint(item: str, table: str) -> tuple[tuple[str, str], dict[str, Any]]:
+    normalized = _normalize_sql(item)
+    match = re.match(r"(?is)CONSTRAINT\s+([A-Za-z_][A-Za-z_0-9]*)\s+(.*)$", normalized)
+    if match is None:
+        _inventory_fail(f"unparseable constraint row on {table}")
+    name, rest = match.group(1), match.group(2).strip()
+    key = (table, name)
+    primary = re.match(r"(?is)PRIMARY\s+KEY\s*\((.*)\)$", rest)
+    if primary is not None:
+        return key, {
+            "type": "p",
+            "columns": _parse_identifier_list(primary.group(1), key[1]),
+            "item_sql": normalized,
+        }
+    unique = re.match(r"(?is)UNIQUE\s*\((.*)\)$", rest)
+    if unique is not None:
+        return key, {
+            "type": "u",
+            "columns": _parse_identifier_list(unique.group(1), key[1]),
+            "item_sql": normalized,
+        }
+    if rest.upper().startswith("CHECK"):
+        return key, {"type": "c", "item_sql": normalized, "check_sql": rest}
+    foreign = re.match(
+        r"(?is)FOREIGN\s+KEY\s*\((.*?)\)\s+REFERENCES\s+([^\s(]+)\s*\((.*?)\)"
+        r"(?:\s+ON\s+UPDATE\s+(RESTRICT|CASCADE|SET\s+NULL|SET\s+DEFAULT|NO\s+ACTION))?"
+        r"(?:\s+ON\s+DELETE\s+(RESTRICT|CASCADE|SET\s+NULL|SET\s+DEFAULT|NO\s+ACTION))?$",
+        rest,
+    )
+    if foreign is not None:
+        return key, {
+            "type": "f",
+            "columns": _parse_identifier_list(foreign.group(1), key[1]),
+            "ref_table": foreign.group(2),
+            "ref_columns": _parse_identifier_list(foreign.group(3), key[1]),
+            "update_action": " ".join((foreign.group(4) or "NO ACTION").upper().split()),
+            "delete_action": " ".join((foreign.group(5) or "NO ACTION").upper().split()),
+            "item_sql": normalized,
+        }
+    _inventory_fail(f"unsupported constraint kind on {table}.{name}")
+    raise AssertionError("unreachable")
+
+
+def _parse_create_table_inventory(statement: str) -> tuple[str, dict[str, Any], dict[tuple[str, str], dict[str, Any]]]:
+    normalized = _normalize_sql(statement)
+    match = re.match(r"(?is)CREATE\s+TABLE\s+([^\s(]+)\s*\(", normalized)
+    if match is None:
+        _inventory_fail("unparseable CREATE TABLE")
+    table = match.group(1)
+    open_index = normalized.find("(", match.start())
+    body = _parenthesized_content(normalized, open_index)
+    columns: list[dict[str, Any]] = []
+    constraints: dict[tuple[str, str], dict[str, Any]] = {}
+    for item in _split_top_level_commas(body):
+        normalized_item = _normalize_sql(item)
+        if normalized_item.upper().startswith("CONSTRAINT "):
+            key, constraint = _parse_named_constraint(normalized_item, table)
+            if key in constraints:
+                _inventory_fail(f"duplicate constraint {key[1]} on {table}")
+            constraints[key] = constraint
+            continue
+        column_match = re.match(
+            r"(?is)^([A-Za-z_][A-Za-z_0-9]*)\s+([A-Za-z_][A-Za-z_0-9.]*)(?:\s+(.*))?$",
+            normalized_item,
+        )
+        if column_match is None:
+            _inventory_fail(f"unsupported column definition on {table}")
+        column_name, column_type, attributes = column_match.group(1), column_match.group(2), column_match.group(3) or ""
+        columns.append({
+            "name": column_name,
+            "type": column_type,
+            "not_null": re.search(r"(?i)\bNOT\s+NULL\b", attributes) is not None,
+            "definition_sql": normalized_item,
+        })
+    if not columns:
+        _inventory_fail(f"{table} has no parsed columns")
+    return table, {"owner": None, "columns": columns}, constraints
+
+
+def _parse_function_inventory(statement: str) -> tuple[str, dict[str, Any]]:
+    name = _function_name(statement)
+    surface = _anonymous_function_surface(statement)
+    search = re.search(r"(?i)SET\s+search_path\s*=\s*(.*?)\s*AS\s+<BODY>", surface)
+    if search is None or not search.group(1).strip():
+        _inventory_fail(f"function {name} lacks a fixed search_path")
+    search_path = " ".join(search.group(1).split())
+    return name, {"owner": None, "search_path": search_path}
+
+
+def _parse_index_inventory(statement: str) -> tuple[tuple[str, str], dict[str, Any]]:
+    normalized = _normalize_sql(statement)
+    match = re.match(r"(?is)CREATE\s+(UNIQUE\s+)?INDEX\s+([A-Za-z_][A-Za-z_0-9]*)\s+ON\s+([^\s(]+)\s*\(", normalized)
+    if match is None:
+        _inventory_fail("unparseable CREATE INDEX")
+    unique = bool(match.group(1))
+    index_name = match.group(2)
+    table = match.group(3)
+    open_index = normalized.find("(", match.end() - 1)
+    entries_sql = _parenthesized_content(normalized, open_index)
+    close_index = _find_matching_paren(normalized, open_index)
+    rest = normalized[close_index + 1:].strip()
+    predicate = None
+    if rest:
+        if not rest.upper().startswith("WHERE "):
+            _inventory_fail(f"unsupported CREATE INDEX suffix on {index_name}")
+        predicate = rest[6:].strip()
+    entries = tuple(item.strip() for item in _split_top_level_commas(entries_sql))
+    if not entries:
+        _inventory_fail(f"index {index_name} has no key entries")
+    key_shape: list[str | None] = []
+    for entry in entries:
+        if re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", entry):
+            key_shape.append(entry)
+        elif re.search(r"(?i)\b(ASC|DESC|NULLS|COLLATE)\b", entry):
+            _inventory_fail(f"unsupported index key ordering or collation on {index_name}")
+        else:
+            key_shape.append(None)
+    schema = table.split(".", 1)[0]
+    return (schema, index_name), {
+        "table": table,
+        "unique": unique,
+        "entries_sql": entries_sql,
+        "entries": entries,
+        "key_shape": tuple(key_shape),
+        "predicate": predicate,
+    }
+
+
+def _expected_live_inventory(registry: StepRegistry) -> dict[str, Any]:
+    inventory: dict[str, Any] = {
+        "schemas": {},
+        "roles": set(),
+        "tables": {},
+        "functions": {},
+        "constraints": {},
+        "indexes": {},
+        "grants": set(),
+        "role_grants": set(),
+        "object_revokes": set(),
+        "default_acl_revokes": set(),
+    }
+    tables_seen: dict[str, None] = {}
+    for version in range(1, 6):
+        for statement in _split_sql_statements(registry.steps[version].buffer):
+            normalized = _normalize_sql(statement)
+            upper = normalized.upper()
+            if upper.startswith("CREATE ROLE "):
+                match = re.match(r"(?i)CREATE\s+ROLE\s+([A-Za-z_][A-Za-z_0-9]*)\s+NOLOGIN$", normalized)
+                if match is None:
+                    _inventory_fail("unsupported CREATE ROLE shape")
+                inventory["roles"].add(match.group(1))
+            elif upper.startswith("CREATE SCHEMA "):
+                match = re.match(r"(?i)CREATE\s+SCHEMA\s+([A-Za-z_][A-Za-z_0-9]*)\s+AUTHORIZATION\s+([A-Za-z_][A-Za-z_0-9]*)$", normalized)
+                if match is None:
+                    _inventory_fail("unsupported CREATE SCHEMA shape")
+                inventory["schemas"][match.group(1)] = match.group(2)
+            elif upper.startswith("CREATE TABLE "):
+                table, table_info, constraints = _parse_create_table_inventory(statement)
+                if table in inventory["tables"]:
+                    _inventory_fail(f"duplicate table {table}")
+                inventory["tables"][table] = table_info
+                inventory["constraints"].update(constraints)
+                tables_seen[table] = None
+            elif upper.startswith("ALTER TABLE "):
+                match = re.match(r"(?i)ALTER\s+TABLE\s+([^\s]+)\s+OWNER\s+TO\s+([A-Za-z_][A-Za-z_0-9]*)$", normalized)
+                if match is None or match.group(1) not in inventory["tables"]:
+                    _inventory_fail("unsupported ALTER TABLE OWNER shape")
+                inventory["tables"][match.group(1)]["owner"] = match.group(2)
+            elif upper.startswith("CREATE FUNCTION "):
+                name, function_info = _parse_function_inventory(statement)
+                if name in inventory["functions"]:
+                    _inventory_fail(f"duplicate function {name}")
+                inventory["functions"][name] = function_info
+            elif upper.startswith("ALTER FUNCTION "):
+                match = re.match(r"(?i)ALTER\s+FUNCTION\s+([^\s(]+)\(bytea\)\s+OWNER\s+TO\s+([A-Za-z_][A-Za-z_0-9]*)$", normalized)
+                if match is None or match.group(1) not in inventory["functions"]:
+                    _inventory_fail("unsupported ALTER FUNCTION OWNER shape")
+                inventory["functions"][match.group(1)]["owner"] = match.group(2)
+            elif upper.startswith("CREATE INDEX ") or upper.startswith("CREATE UNIQUE INDEX "):
+                key, index = _parse_index_inventory(statement)
+                if key in inventory["indexes"]:
+                    _inventory_fail(f"duplicate index {key[1]}")
+                if index["table"] not in tables_seen:
+                    _inventory_fail(f"index {key[1]} is created before its table")
+                inventory["indexes"][key] = index
+            elif upper.startswith("GRANT "):
+                if " ON " not in upper:
+                    match = re.match(r"(?i)GRANT\s+([A-Za-z_][A-Za-z_0-9]*)\s+TO\s+(.+)$", normalized)
+                    if match is None:
+                        _inventory_fail("unsupported role GRANT shape")
+                    for grantee in _parse_identifier_list(match.group(2), "role grant"):
+                        inventory["role_grants"].add((match.group(1), grantee))
+                    continue
+                match = re.match(r"(?is)GRANT\s+(.+?)\s+ON\s+(.+?)\s+TO\s+(.+)$", normalized)
+                if match is None:
+                    _inventory_fail("unsupported object GRANT shape")
+                privileges = tuple(item.strip().upper() for item in _split_top_level_commas(match.group(1)))
+                object_spec = match.group(2).strip()
+                grantees = _parse_identifier_list(match.group(3), "object grant")
+                if not privileges or any(re.fullmatch(r"[A-Z]+", privilege) is None for privilege in privileges):
+                    _inventory_fail("unsupported privilege list")
+                objects: list[tuple[str, str]] = []
+                all_tables = re.match(r"(?i)ALL\s+TABLES\s+IN\s+SCHEMA\s+([A-Za-z_][A-Za-z_0-9]*)$", object_spec)
+                schema_match = re.match(r"(?i)SCHEMA\s+([A-Za-z_][A-Za-z_0-9]*)$", object_spec)
+                function_match = re.match(r"(?i)FUNCTION\s+([^\s(]+)\(bytea\)$", object_spec)
+                if all_tables is not None:
+                    schema = all_tables.group(1)
+                    objects = [("table", table) for table in tables_seen if table.split(".", 1)[0] == schema]
+                    if not objects:
+                        _inventory_fail(f"ALL TABLES grant in {schema} has no prior tables")
+                elif schema_match is not None:
+                    objects = [("schema", schema_match.group(1))]
+                elif function_match is not None:
+                    objects = [("function", function_match.group(1))]
+                else:
+                    objects = [("table", table.strip()) for table in _split_top_level_commas(object_spec)]
+                for object_type, object_name in objects:
+                    if object_type == "table" and object_name not in tables_seen:
+                        _inventory_fail(f"grant references unknown table {object_name}")
+                    if object_type == "function" and object_name not in inventory["functions"]:
+                        _inventory_fail(f"grant references unknown function {object_name}")
+                    if object_type == "schema" and object_name not in inventory["schemas"]:
+                        _inventory_fail(f"grant references unknown schema {object_name}")
+                    for privilege in privileges:
+                        for grantee in grantees:
+                            inventory["grants"].add((object_type, object_name, privilege, grantee))
+            elif upper.startswith("REVOKE "):
+                schema_revoke = re.match(r"(?i)REVOKE\s+ALL\s+ON\s+SCHEMA\s+([A-Za-z_][A-Za-z_0-9]*)\s+FROM\s+PUBLIC$", normalized)
+                function_revoke = re.match(r"(?i)REVOKE\s+ALL\s+ON\s+FUNCTION\s+([^\s(]+)\(bytea\)\s+FROM\s+PUBLIC$", normalized)
+                if schema_revoke is not None:
+                    inventory["object_revokes"].add(("schema", schema_revoke.group(1), "PUBLIC"))
+                elif function_revoke is not None:
+                    inventory["object_revokes"].add(("function", function_revoke.group(1), "PUBLIC"))
+                else:
+                    _inventory_fail("unsupported object REVOKE shape")
+            elif upper.startswith("ALTER DEFAULT PRIVILEGES "):
+                match = re.match(
+                    r"(?i)ALTER\s+DEFAULT\s+PRIVILEGES\s+FOR\s+ROLE\s+([A-Za-z_][A-Za-z_0-9]*)\s+IN\s+SCHEMA\s+([A-Za-z_][A-Za-z_0-9]*)\s+REVOKE\s+ALL\s+ON\s+(TABLES|FUNCTIONS)\s+FROM\s+PUBLIC$",
+                    normalized,
+                )
+                if match is None:
+                    _inventory_fail("unsupported ALTER DEFAULT PRIVILEGES shape")
+                object_type = "table" if match.group(3).upper() == "TABLES" else "function"
+                inventory["default_acl_revokes"].add((match.group(1), match.group(2), object_type))
+    if tuple(sorted(inventory["functions"])) != tuple(sorted(ALL_FUNCTION_NAMES)):
+        _inventory_fail("function inventory does not equal the static binding set")
+    for schema, owner in inventory["schemas"].items():
+        if not owner:
+            _inventory_fail(f"schema {schema} lacks owner")
+    for table, info in inventory["tables"].items():
+        if not info["owner"]:
+            _inventory_fail(f"table {table} lacks owner")
+    for function, info in inventory["functions"].items():
+        if not info["owner"]:
+            _inventory_fail(f"function {function} lacks owner")
+    return inventory
+
+
+def _probe_relation_name(kind: str, key: str) -> str:
+    return "v29_probe_" + kind + "_" + hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
+
+
+def _create_catalog_probes(connection, inventory: Mapping[str, Any]) -> dict[str, Any]:
+    probes: dict[str, Any] = {"tables": {}, "indexes": {}}
+    try:
+        with connection.cursor() as cursor:
+            for table in sorted(inventory["tables"]):
+                probe_table = _probe_relation_name("table", table)
+                column_definitions = [column["definition_sql"] for column in inventory["tables"][table]["columns"]]
+                check_definitions = [
+                    constraint["item_sql"]
+                    for (constraint_table, _name), constraint in sorted(inventory["constraints"].items())
+                    if constraint_table == table and constraint["type"] == "c"
+                ]
+                definitions = column_definitions + check_definitions
+                cursor.execute('CREATE TEMP TABLE "' + probe_table + '" (' + ", ".join(definitions) + ")")
+                probes["tables"][table] = probe_table
+                for index_key, index in sorted(inventory["indexes"].items()):
+                    if index["table"] != table:
+                        continue
+                    index_name = index_key[1]
+                    probe_index = _probe_relation_name("index", table + "." + index_name)
+                    unique = "UNIQUE " if index["unique"] else ""
+                    ddl = 'CREATE ' + unique + 'INDEX "' + probe_index + '" ON "' + probe_table + '" (' + index["entries_sql"] + ")"
+                    if index["predicate"]:
+                        ddl += " WHERE " + index["predicate"]
+                    cursor.execute(ddl)
+                    probes["indexes"][index_key] = (probe_table, probe_index)
+    except psycopg2.Error as exc:
+        raise MigrationApplyError("catalog_validation_unsupported", "temporary inventory probe creation failed") from exc
+    return probes
+
+
+def _read_table_columns(cursor, relation_name: str) -> list[tuple[Any, ...]]:
+    cursor.execute("SELECT to_regclass(%s)::oid", (relation_name,))
+    row = cursor.fetchone()
+    if row is None or row[0] is None:
+        return []
+    relation_oid = int(row[0])
+    cursor.execute(
+        """
+        SELECT a.attnum, a.attname, t.typname, a.attnotnull, pg_get_expr(d.adbin, d.adrelid)
+        FROM pg_attribute a
+        JOIN pg_class c ON c.oid = a.attrelid
+        JOIN pg_type t ON t.oid = a.atttypid
+        LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
+        WHERE a.attrelid = %s AND a.attnum > 0 AND NOT a.attisdropped
+        ORDER BY a.attnum
+        """,
+        (relation_oid,),
+    )
+    return [(int(attnum), str(name), str(type_name), bool(not_null), default) for attnum, name, type_name, not_null, default in cursor.fetchall()]
+
+
+def _parse_attnum_vector(value: Any) -> tuple[int, ...]:
+    if value is None:
+        return ()
+    if isinstance(value, (list, tuple)):
+        return tuple(int(item) for item in value)
+    text = str(value).strip().strip("{}")
+    if not text:
+        return ()
+    return tuple(int(item) for item in text.split())
+
+
+def _index_key_shape(index_key: Any, attnum_names: Mapping[int, str]) -> tuple[str | None, ...]:
+    shape: list[str | None] = []
+    for attnum in _parse_attnum_vector(index_key):
+        shape.append(None if attnum == 0 else attnum_names.get(attnum, "<missing>"))
+    return tuple(shape)
+
+
+def _read_probe_checks(cursor, probe_table: str) -> dict[str, str]:
+    cursor.execute("SELECT to_regclass(%s)::oid", (probe_table,))
+    row = cursor.fetchone()
+    if row is None or row[0] is None:
+        return {}
+    cursor.execute(
+        "SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid = %s AND contype = 'c' ORDER BY conname",
+        (int(row[0]),),
+    )
+    return {str(name): str(definition) for name, definition in cursor.fetchall()}
+
+
+def _read_indexes_for_relation(cursor, relation_name: str) -> dict[str, dict[str, Any]]:
+    cursor.execute("SELECT to_regclass(%s)::oid", (relation_name,))
+    row = cursor.fetchone()
+    if row is None or row[0] is None:
+        return {}
+    cursor.execute(
+        """
+        SELECT idx.relname, idxns.nspname, tabns.nspname, tab.relname, i.indisunique, i.indisprimary,
+               am.amname, i.indkey, pg_get_expr(i.indexprs, i.indrelid), pg_get_expr(i.indpred, i.indrelid),
+               idx.oid, pg_get_userbyid(idx.relowner)
+        FROM pg_index i
+        JOIN pg_class idx ON idx.oid = i.indexrelid
+        JOIN pg_namespace idxns ON idxns.oid = idx.relnamespace
+        JOIN pg_class tab ON tab.oid = i.indrelid
+        JOIN pg_namespace tabns ON tabns.oid = tab.relnamespace
+        JOIN pg_am am ON am.oid = idx.relam
+        WHERE i.indrelid = %s
+        ORDER BY idx.relname
+        """,
+        (int(row[0]),),
+    )
+    result: dict[str, dict[str, Any]] = {}
+    for name, schema, table_schema, table, unique, primary, method, key, expression, predicate, oid, owner in cursor.fetchall():
+        result[str(name)] = {
+            "schema": str(schema),
+            "table_schema": str(table_schema),
+            "table": str(table),
+            "unique": bool(unique),
+            "primary": bool(primary),
+            "method": str(method),
+            "key": key,
+            "expression": expression,
+            "predicate": predicate,
+            "oid": int(oid),
+            "owner": str(owner),
+        }
+    return result
+
+
+def _object_owner(inventory: Mapping[str, Any], object_type: str, object_name: str) -> str | None:
+    if object_type == "schema":
+        value = inventory["schemas"].get(object_name)
+    elif object_type == "table":
+        value = inventory["tables"].get(object_name, {}).get("owner")
+    elif object_type == "function":
+        value = inventory["functions"].get(object_name, {}).get("owner")
+    else:
+        value = None
+    return str(value) if value else None
+
+
+def _record_live_failure(result: Any, detail: str) -> None:
+    if len(result.failures) < 12:
+        result.failures.append(detail)
+
+
+@dataclass
+class LiveValidationResult:
+    parse_apply_ok: bool = False
+    catalog_ok: bool = False
+    search_path_ok: bool = False
+    stub_call_ok: bool = False
+    failures: list[str] = field(default_factory=list)
+    stats: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def all_ok(self) -> bool:
+        return self.parse_apply_ok and self.catalog_ok and self.search_path_ok and self.stub_call_ok
+
+
+def _read_function_surface(cursor, schema_names: list[str]) -> dict[str, dict[str, Any]]:
+    cursor.execute(
+        """
+        SELECT n.nspname || '.' || p.proname, pg_get_userbyid(p.proowner), p.prosecdef,
+               pg_get_function_identity_arguments(p.oid), pg_get_function_result(p.oid),
+               p.proconfig, pg_get_functiondef(p.oid)
+        FROM pg_proc p
+        JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = ANY(%s)
+        ORDER BY 1
+        """,
+        (schema_names,),
+    )
+    rows: dict[str, dict[str, Any]] = {}
+    for name, owner, security_definer, arguments, result_type, proconfig, definition in cursor.fetchall():
+        rows[str(name)] = {
+            "owner": str(owner),
+            "security_definer": bool(security_definer),
+            "arguments": str(arguments),
+            "result": str(result_type),
+            "proconfig": list(proconfig or []),
+            "definition": str(definition),
+        }
+    return rows
+
+
+def _validate_function_surface(connection, inventory: Mapping[str, Any], result: LiveValidationResult) -> tuple[bool, bool, dict[str, dict[str, Any]]]:
+    failures: list[str] = []
+    definition_failures: list[str] = []
+    with connection.cursor() as cursor:
+        rows = _read_function_surface(cursor, sorted(inventory["schemas"]))
+    expected_names = set(inventory["functions"])
+    actual_names = set(rows)
+    if actual_names != expected_names:
+        failures.append("live function set mismatch")
+    for name in sorted(expected_names & actual_names):
+        row = rows[name]
+        expected = inventory["functions"][name]
+        if row["owner"] != expected["owner"] or not row["security_definer"] or row["arguments"] != "request_canonical bytea" or row["result"] != "bytea":
+            failures.append(f"function surface mismatch {name}")
+        expected_raise = f"RAISE EXCEPTION 'v29.g1.not_implemented: %', '{name}'"
+        if expected_raise not in row["definition"] or "v29 G0 contract reference only" in row["definition"] or "$v29_ref$" in row["definition"]:
+            definition_failures.append(f"function stub mismatch {name}")
+    result.stats["functions_exact"] = len(expected_names & actual_names)
+    result.stats["function_stub_definitions"] = len(expected_names) - len(definition_failures) if len(definition_failures) <= len(expected_names) else 0
+    for detail in failures[:3] + definition_failures[:3]:
+        _record_live_failure(result, detail)
+    return not failures, not definition_failures, rows
+
+
+def _validate_exact_inventory(connection, inventory: Mapping[str, Any], result: LiveValidationResult) -> bool:
+    failures: list[str] = []
+    stats: dict[str, Any] = {}
+    probes = _create_catalog_probes(connection, inventory)
+    schema_names = sorted(inventory["schemas"])
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT oid, rolname, rolcanlogin FROM pg_roles WHERE rolname LIKE 'v29_%%'")
+        role_rows = cursor.fetchall()
+        role_oid_names = {int(oid): str(name) for oid, name, _can_login in role_rows}
+        actual_roles = {str(name) for _oid, name, _can_login in role_rows if str(name) != BOOTSTRAP_USER}
+        if actual_roles != set(inventory["roles"]):
+            failures.append("v29 role set mismatch")
+        if any(bool(can_login) for _oid, _name, can_login in role_rows if str(_name) != BOOTSTRAP_USER):
+            failures.append("a v29 role is LOGIN")
+        cursor.execute(
+            "SELECT rolname, rolpassword IS NOT NULL, rolcanlogin FROM pg_authid WHERE rolname LIKE 'v29_%%' AND rolname <> %s",
+            (BOOTSTRAP_USER,),
+        )
+        for role, has_password, can_login in cursor.fetchall():
+            if has_password or can_login:
+                failures.append(f"role {role} is LOGIN or stores a password")
+        cursor.execute(
+            """
+            SELECT granted.rolname, member.rolname
+            FROM pg_auth_members am
+            JOIN pg_roles granted ON granted.oid = am.roleid
+            JOIN pg_roles member ON member.oid = am.member
+            WHERE granted.rolname LIKE 'v29_%%' OR member.rolname LIKE 'v29_%%'
+            """
+        )
+        actual_role_grants = {(str(granted), str(member)) for granted, member in cursor.fetchall()}
+        if actual_role_grants != set(inventory["role_grants"]):
+            failures.append("role membership grant set mismatch")
+        stats["roles_exact"] = len(actual_roles & set(inventory["roles"]))
+        stats["role_grants_exact"] = len(actual_role_grants & set(inventory["role_grants"]))
+
+        cursor.execute(
+            "SELECT nspname, pg_get_userbyid(nspowner) FROM pg_namespace WHERE nspname LIKE 'v29_%%' OR nspname IN ('v29_session', 'pgagent_wasm') ORDER BY nspname"
+        )
+        actual_schemas = {str(name): str(owner) for name, owner in cursor.fetchall()}
+        if set(actual_schemas) != set(inventory["schemas"]):
+            failures.append("v29 schema set mismatch")
+        if "v29_session" in actual_schemas or "pgagent_wasm" in actual_schemas:
+            failures.append("forbidden second-authority or wasm schema exists")
+        for schema, owner in inventory["schemas"].items():
+            if actual_schemas.get(schema) != owner:
+                failures.append(f"schema owner mismatch {schema}")
+        stats["schemas_exact"] = len(set(actual_schemas) & set(inventory["schemas"]))
+
+        cursor.execute(
+            """
+            SELECT n.nspname, c.relname, pg_get_userbyid(c.relowner), c.oid
+            FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE c.relkind = 'r' AND n.nspname = ANY(%s)
+            ORDER BY 1, 2
+            """,
+            (schema_names,),
+        )
+        live_tables: dict[str, dict[str, Any]] = {}
+        for schema, table, owner, oid in cursor.fetchall():
+            live_tables[str(schema) + "." + str(table)] = {"owner": str(owner), "oid": int(oid)}
+        if set(live_tables) != set(inventory["tables"]):
+            failures.append("live table set mismatch")
+        for table, info in inventory["tables"].items():
+            if live_tables.get(table, {}).get("owner") != info["owner"]:
+                failures.append(f"table owner mismatch {table}")
+        stats["tables_exact"] = len(set(live_tables) & set(inventory["tables"]))
+
+        live_columns: dict[str, list[tuple[Any, ...]]] = {}
+        live_attnum_names: dict[str, dict[int, str]] = {}
+        column_compare_count = 0
+        for table in sorted(inventory["tables"]):
+            probe_columns = _read_table_columns(cursor, probes["tables"][table])
+            live_column_rows = _read_table_columns(cursor, table)
+            live_columns[table] = live_column_rows
+            live_attnum_names[table] = {int(attnum): str(name) for attnum, name, _type, _not_null, _default in live_column_rows}
+            column_compare_count += len(probe_columns)
+            if live_column_rows != probe_columns:
+                failures.append(f"column/type/default/nullability mismatch {table}")
+        stats["columns_compared"] = column_compare_count
+
+        cursor.execute(
+            """
+            SELECT ns.nspname, rel.relname, c.conname, c.contype, c.conkey, c.confkey,
+                   confns.nspname, confrel.relname, c.confupdtype, c.confdeltype,
+                   pg_get_constraintdef(c.oid), c.conindid
+            FROM pg_constraint c
+            JOIN pg_class rel ON rel.oid = c.conrelid
+            JOIN pg_namespace ns ON ns.oid = rel.relnamespace
+            LEFT JOIN pg_class confrel ON confrel.oid = c.confrelid
+            LEFT JOIN pg_namespace confns ON confns.oid = confrel.relnamespace
+            WHERE ns.nspname = ANY(%s) AND c.contype IN ('p', 'u', 'f', 'c')
+            ORDER BY 1, 2, 3
+            """,
+            (schema_names,),
+        )
+        live_constraints: dict[tuple[str, str], dict[str, Any]] = {}
+        for schema, table, name, contype, conkey, confkey, confschema, conftable, update_action, delete_action, definition, index_oid in cursor.fetchall():
+            table_fq = str(schema) + "." + str(table)
+            ref_table = (str(confschema) + "." + str(conftable)) if confschema and conftable else None
+            live_constraints[(table_fq, str(name))] = {
+                "type": str(contype),
+                "conkey": conkey,
+                "confkey": confkey,
+                "ref_table": ref_table,
+                "update_action": str(update_action),
+                "delete_action": str(delete_action),
+                "definition": str(definition),
+                "index_oid": int(index_oid),
+            }
+        if set(live_constraints) != set(inventory["constraints"]):
+            failures.append("named constraint set mismatch")
+        action_names = {"a": "NO ACTION", "r": "RESTRICT", "c": "CASCADE", "n": "SET NULL", "d": "SET DEFAULT"}
+        probe_checks = {table: _read_probe_checks(cursor, probes["tables"][table]) for table in sorted(inventory["tables"])}
+        checks_compared = 0
+        for key, expected in sorted(inventory["constraints"].items()):
+            live = live_constraints.get(key)
+            if live is None:
+                continue
+            table, constraint_name = key
+            if live["type"] != expected["type"]:
+                failures.append(f"constraint type mismatch {table}.{constraint_name}")
+                continue
+            attnum_names = live_attnum_names.get(table, {})
+            if expected["type"] in {"p", "u", "f"}:
+                actual_columns = tuple(attnum_names.get(attnum, "<missing>") for attnum in _parse_attnum_vector(live["conkey"]))
+                if actual_columns != tuple(expected["columns"]):
+                    failures.append(f"constraint column mismatch {table}.{constraint_name}")
+            if expected["type"] == "f":
+                actual_ref_columns = tuple(attnum_names.get(attnum, "<missing>") for attnum in ())
+                ref_table_info = inventory["tables"].get(expected["ref_table"], {})
+                del ref_table_info
+                ref_live_table = live["ref_table"]
+                if ref_live_table != expected["ref_table"]:
+                    failures.append(f"foreign key reference mismatch {table}.{constraint_name}")
+                if live["ref_table"] in live_attnum_names:
+                    ref_attnum_names = live_attnum_names[live["ref_table"]]
+                    actual_ref_columns = tuple(ref_attnum_names.get(attnum, "<missing>") for attnum in _parse_attnum_vector(live["confkey"]))
+                if actual_ref_columns != tuple(expected["ref_columns"]):
+                    failures.append(f"foreign key referenced columns mismatch {table}.{constraint_name}")
+                if action_names.get(live["update_action"], live["update_action"]) != expected["update_action"]:
+                    failures.append(f"foreign key update action mismatch {table}.{constraint_name}")
+                if action_names.get(live["delete_action"], live["delete_action"]) != expected["delete_action"]:
+                    failures.append(f"foreign key delete action mismatch {table}.{constraint_name}")
+            if expected["type"] == "c":
+                probe_definition = probe_checks.get(table, {}).get(constraint_name)
+                if probe_definition is None or live["definition"] != probe_definition:
+                    failures.append(f"check constraint canonical mismatch {table}.{constraint_name}")
+                else:
+                    checks_compared += 1
+        stats["named_constraints_exact"] = len(set(live_constraints) & set(inventory["constraints"]))
+        stats["check_constraints_canonical"] = checks_compared
+
+        expected_notnull = {
+            (table, column["name"])
+            for table, info in inventory["tables"].items()
+            for column in info["columns"]
+            if column["not_null"]
+        }
+        actual_notnull = {
+            (table, str(name))
+            for table, columns in live_columns.items()
+            for _attnum, name, _type, not_null, _default in columns
+            if not_null
+        }
+        if actual_notnull != expected_notnull:
+            failures.append("NOT NULL column constraint set mismatch")
+        cursor.execute(
+            """
+            SELECT ns.nspname, rel.relname, c.conname, c.conkey
+            FROM pg_constraint c
+            JOIN pg_class rel ON rel.oid = c.conrelid
+            JOIN pg_namespace ns ON ns.oid = rel.relnamespace
+            WHERE ns.nspname = ANY(%s) AND c.contype = 'n'
+            """,
+            (schema_names,),
+        )
+        catalog_notnull: set[tuple[str, str]] = set()
+        for schema, table, _name, conkey in cursor.fetchall():
+            table_fq = str(schema) + "." + str(table)
+            key = _parse_attnum_vector(conkey)
+            if len(key) == 1:
+                column = live_attnum_names.get(table_fq, {}).get(key[0])
+                if column:
+                    catalog_notnull.add((table_fq, column))
+        if catalog_notnull != expected_notnull:
+            failures.append("pg_constraint NOT NULL inventory mismatch")
+        stats["notnull_constraints_exact"] = len(catalog_notnull & expected_notnull)
+
+        cursor.execute(
+            """
+            SELECT idxns.nspname, idx.relname, tabns.nspname, tab.relname, i.indisunique, i.indisprimary,
+                   am.amname, i.indkey, pg_get_expr(i.indexprs, i.indrelid), pg_get_expr(i.indpred, i.indrelid),
+                   idx.oid, pg_get_userbyid(idx.relowner)
+            FROM pg_index i
+            JOIN pg_class idx ON idx.oid = i.indexrelid
+            JOIN pg_namespace idxns ON idxns.oid = idx.relnamespace
+            JOIN pg_class tab ON tab.oid = i.indrelid
+            JOIN pg_namespace tabns ON tabns.oid = tab.relnamespace
+            JOIN pg_am am ON am.oid = idx.relam
+            WHERE tabns.nspname = ANY(%s)
+            ORDER BY 1, 2
+            """,
+            (schema_names,),
+        )
+        live_indexes: dict[tuple[str, str], dict[str, Any]] = {}
+        for schema, name, table_schema, table, unique, primary, method, key, expression, predicate, oid, owner in cursor.fetchall():
+            live_indexes[(str(schema), str(name))] = {
+                "table_schema": str(table_schema),
+                "table": str(table),
+                "unique": bool(unique),
+                "primary": bool(primary),
+                "method": str(method),
+                "key": key,
+                "expression": expression,
+                "predicate": predicate,
+                "oid": int(oid),
+                "owner": str(owner),
+            }
+        implicit_index_keys = {
+            (table.split(".", 1)[0], constraint_name)
+            for (table, constraint_name), constraint in inventory["constraints"].items()
+            if constraint["type"] in {"p", "u"}
+        }
+        expected_index_keys = set(inventory["indexes"]) | implicit_index_keys
+        if set(live_indexes) != expected_index_keys:
+            failures.append("live index set mismatch")
+        index_by_oid = {row["oid"]: (key, row) for key, row in live_indexes.items()}
+        for (table, constraint_name), constraint in sorted(inventory["constraints"].items()):
+            if constraint["type"] not in {"p", "u"}:
+                continue
+            live_constraint = live_constraints.get((table, constraint_name))
+            if live_constraint is None:
+                continue
+            linked = index_by_oid.get(live_constraint["index_oid"])
+            if linked is None:
+                failures.append(f"constraint backing index missing {table}.{constraint_name}")
+                continue
+            _index_key, index = linked
+            table_owner = inventory["tables"][table]["owner"]
+            if index["table_schema"] + "." + index["table"] != table or not index["unique"] or index["primary"] != (constraint["type"] == "p") or index["owner"] != table_owner:
+                failures.append(f"constraint backing index mismatch {table}.{constraint_name}")
+        probe_index_rows: dict[tuple[str, str], dict[str, Any]] = {}
+        for index_key, (probe_table, probe_index) in sorted(probes["indexes"].items()):
+            probe_index_rows[index_key] = _read_indexes_for_relation(cursor, probe_table).get(probe_index, {})
+        explicit_indexes_compared = 0
+        for index_key, expected in sorted(inventory["indexes"].items()):
+            live = live_indexes.get(index_key)
+            probe = probe_index_rows.get(index_key)
+            if live is None or not probe:
+                continue
+            table = expected["table"]
+            live_shape = _index_key_shape(live["key"], live_attnum_names.get(table, {}))
+            if live["table_schema"] + "." + live["table"] != table:
+                failures.append(f"explicit index table mismatch {index_key[1]}")
+            if live["unique"] != expected["unique"] or live["primary"] or live["method"] != "btree":
+                failures.append(f"explicit index properties mismatch {index_key[1]}")
+            if live_shape != tuple(expected["key_shape"]):
+                failures.append(f"explicit index key shape mismatch {index_key[1]}")
+            if live["expression"] != probe.get("expression") or live["predicate"] != probe.get("predicate"):
+                failures.append(f"explicit index expression or predicate mismatch {index_key[1]}")
+            if live["owner"] != inventory["tables"][table]["owner"]:
+                failures.append(f"explicit index owner mismatch {index_key[1]}")
+            explicit_indexes_compared += 1
+        stats["explicit_indexes_compared"] = explicit_indexes_compared
+        stats["indexes_exact"] = len(set(live_indexes) & expected_index_keys)
+
+        acl_rows: list[tuple[str, str, str, int, str, bool]] = []
+        acl_queries = [
+            (
+                "schema",
+                """
+                SELECT n.nspname, pg_get_userbyid(n.nspowner), acl.grantee, acl.privilege_type, acl.is_grantable
+                FROM pg_namespace n
+                CROSS JOIN LATERAL aclexplode(COALESCE(n.nspacl, acldefault('n', n.nspowner))) AS acl
+                WHERE n.nspname = ANY(%s)
+                """,
+            ),
+            (
+                "table",
+                """
+                SELECT n.nspname || '.' || c.relname, pg_get_userbyid(c.relowner), acl.grantee, acl.privilege_type, acl.is_grantable
+                FROM pg_class c
+                JOIN pg_namespace n ON n.oid = c.relnamespace
+                CROSS JOIN LATERAL aclexplode(COALESCE(c.relacl, acldefault('r', c.relowner))) AS acl
+                WHERE c.relkind = 'r' AND n.nspname = ANY(%s)
+                """,
+            ),
+            (
+                "function",
+                """
+                SELECT n.nspname || '.' || p.proname, pg_get_userbyid(p.proowner), acl.grantee, acl.privilege_type, acl.is_grantable
+                FROM pg_proc p
+                JOIN pg_namespace n ON n.oid = p.pronamespace
+                CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) AS acl
+                WHERE n.nspname = ANY(%s)
+                """,
+            ),
+        ]
+        for object_type, query in acl_queries:
+            cursor.execute(query, (schema_names,))
+            for object_name, owner, grantee_oid, privilege, grantable in cursor.fetchall():
+                acl_rows.append((object_type, str(object_name), str(owner), int(grantee_oid), str(privilege), bool(grantable)))
+        actual_grants: set[tuple[str, str, str, str]] = set()
+        grant_options: list[tuple[str, str, str, str]] = []
+        for object_type, object_name, owner, grantee_oid, privilege, grantable in acl_rows:
+            grantee = "PUBLIC" if grantee_oid == 0 else role_oid_names.get(grantee_oid, "<oid:" + str(grantee_oid) + ">")
+            if grantee == owner:
+                continue
+            actual_grants.add((object_type, object_name, privilege, grantee))
+            if grantable:
+                grant_options.append((object_type, object_name, privilege, grantee))
+        expected_grants: set[tuple[str, str, str, str]] = set()
+        for object_type, object_name, privilege, grantee in inventory["grants"]:
+            if grantee != _object_owner(inventory, object_type, object_name):
+                expected_grants.add((object_type, object_name, privilege, grantee))
+        if actual_grants != expected_grants:
+            missing = len(expected_grants - actual_grants)
+            extra = len(actual_grants - expected_grants)
+            failures.append(f"object grant/revoke effective ACL mismatch missing={missing} extra={extra}")
+        if grant_options:
+            failures.append("a live grant carries GRANT OPTION")
+        for object_type, object_name, grantee in inventory["object_revokes"]:
+            if any(row[0] == object_type and row[1] == object_name and row[3] == grantee for row in actual_grants):
+                failures.append(f"revoked PUBLIC privilege remains on {object_name}")
+        runtime_writes = {
+            (object_type, object_name, privilege)
+            for object_type, object_name, privilege, grantee in actual_grants
+            if object_type == "table"
+            and object_name in {"v29_cordis.session_bindings", "v29_cordis.requests"}
+            and grantee == "v29_runtime"
+            and privilege in {"INSERT", "UPDATE", "DELETE", "TRUNCATE"}
+        }
+        if runtime_writes:
+            failures.append("v29_runtime has write privilege on Cordis session authority tables")
+        stats["object_grants_exact"] = len(actual_grants & expected_grants)
+        stats["object_grants_expected"] = len(expected_grants)
+
+    stats["inventory_failures"] = len(failures)
+    result.stats.update(stats)
+    for detail in failures[:8]:
+        _record_live_failure(result, detail)
+    return not failures
+
+
+def _proof_identifier(value: str, label: str) -> str:
+    if re.fullmatch(r"[a-z_][a-z0-9_]*", value) is None or len(value) > 63:
+        raise MigrationApplyError("catalog_validation_unsupported", f"unsupported {label} identifier in default ACL proof")
+    return '"' + value + '"'
+
+
+def _default_acl_probe_sql(schema: str, object_type: str) -> tuple[str, str, str]:
+    schema_sql = _proof_identifier(schema, "schema")
+    if object_type == "table":
+        probe_name = "v29_g1_acl_probe_table"
+        create_sql = f"CREATE TABLE {schema_sql}.\"{probe_name}\" (probe_id integer)"
+        query = """
+            SELECT pg_get_userbyid(c.relowner), acl.grantee, acl.privilege_type
+            FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            LEFT JOIN LATERAL aclexplode(COALESCE(c.relacl, acldefault('r', c.relowner))) AS acl ON TRUE
+            WHERE n.nspname = %s AND c.relname = %s AND c.relkind = 'r'
+        """
+        return probe_name, create_sql, query
+    if object_type == "function":
+        probe_name = "v29_g1_acl_probe_function"
+        create_sql = (
+            f"CREATE FUNCTION {schema_sql}.\"{probe_name}\"() RETURNS integer LANGUAGE sql "
+            "AS $v29_acl_probe$ SELECT 1; $v29_acl_probe$"
+        )
+        query = """
+            SELECT pg_get_userbyid(p.proowner), acl.grantee, acl.privilege_type
+            FROM pg_proc p
+            JOIN pg_namespace n ON n.oid = p.pronamespace
+            LEFT JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) AS acl ON TRUE
+            WHERE n.nspname = %s AND p.proname = %s
+        """
+        return probe_name, create_sql, query
+    raise MigrationApplyError("catalog_validation_unsupported", "default ACL proof object type outside table/function inventory")
+
+
+def _g1_default_acl_deviation_accepted() -> bool:
+    try:
+        text = (ROOT / G1_DEVIATION_LEDGER_PATH).read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return False
+    headings = list(re.finditer(
+        r"(?m)^##\s+4\.1\s+" + re.escape(G1_DEFAULT_ACL_DEVIATION_MARKER) + r"(?:\s|$)",
+        text,
+    ))
+    if len(headings) != 1:
+        return False
+    remainder = text[headings[0].end():]
+    next_heading = re.search(r"(?m)^##\s", remainder)
+    section = remainder[:next_heading.start()] if next_heading else remainder
+    statuses = re.findall(r"(?m)^-\s+\*\*Status:\*\*\s+`([^`]+)`\s*(?:,|$)", section)
+    return statuses == [G1_DEFAULT_ACL_DEVIATION_STATUS]
+
+
+def _validate_default_acl_revokes(connection, inventory: Mapping[str, Any], result: LiveValidationResult) -> bool:
+    failures: list[str] = []
+    passed = 0
+    table_passed = 0
+    function_passed = 0
+    accepted_deviations = 0
+    details: list[str] = []
+    accepted_details: list[str] = []
+    expected = sorted(inventory["default_acl_revokes"])
+    deviation_accepted = _g1_default_acl_deviation_accepted()
+    stats: dict[str, Any] = {
+        "default_acl_probes_expected": len(expected),
+        "default_acl_table_probes_expected": sum(1 for _role, _schema, object_type in expected if object_type == "table"),
+        "default_acl_function_probes_expected": sum(1 for _role, _schema, object_type in expected if object_type == "function"),
+        "default_acl_probes_without_public": 0,
+        "default_acl_table_probes_without_public": 0,
+        "default_acl_function_probes_without_public": 0,
+        "default_acl_function_accepted_deviations": 0,
+        "default_acl_probe_failures": 0,
+        "default_acl_probe_details": [],
+        "default_acl_accepted_deviation_details": [],
+        "default_acl_deviation_marker": G1_DEFAULT_ACL_DEVIATION_MARKER,
+        "default_acl_deviation_accepted": deviation_accepted,
+    }
+    if not deviation_accepted:
+        failures.append("G1-DEFAULT-ACL-001 deviation evidence missing, malformed, or not accepted")
+    connection.rollback()
+    for role, schema, object_type in expected:
+        probe_name, create_sql, acl_query = _default_acl_probe_sql(schema, object_type)
+        role_sql = _proof_identifier(role, "role")
+        rows: list[tuple[Any, ...]] = []
+        probe_error: str | None = None
+        owner_oid: int | None = None
+        reset_needed = False
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT oid FROM pg_roles WHERE rolname = %s", (role,))
+                owner_row = cursor.fetchone()
+                if owner_row is None:
+                    probe_error = "role_missing"
+                else:
+                    owner_oid = int(owner_row[0])
+                    cursor.execute("SET ROLE " + role_sql)
+                    reset_needed = True
+                    cursor.execute(create_sql)
+                    cursor.execute(acl_query, (schema, probe_name))
+                    rows = list(cursor.fetchall())
+                    cursor.execute("RESET ROLE")
+                    reset_needed = False
+        except psycopg2.Error as exc:
+            sqlstate = getattr(exc, "pgcode", None) or "error"
+            probe_error = f"{type(exc).__name__}:{sqlstate}"
+        finally:
+            connection.rollback()
+            if reset_needed:
+                try:
+                    with connection.cursor() as cursor:
+                        cursor.execute("RESET ROLE")
+                except psycopg2.Error as exc:
+                    failures.append(f"default ACL probe role reset failed {role} {schema} {object_type}")
+                connection.rollback()
+
+        label = f"{role}:{schema}:{object_type}"
+        if probe_error is not None:
+            failures.append(f"default ACL probe unavailable {label} {probe_error}")
+            details.append(label + "=error")
+            continue
+        if not rows:
+            failures.append(f"default ACL probe object missing {label}")
+            details.append(label + "=missing")
+            continue
+        owner = str(rows[0][0])
+        acl_entries: list[tuple[int, str]] = []
+        malformed_acl_rows = 0
+        for _owner, grantee_oid, privilege in rows:
+            if grantee_oid is None or privilege is None:
+                malformed_acl_rows += 1
+            else:
+                acl_entries.append((int(grantee_oid), str(privilege)))
+        public_privileges = sorted({privilege for grantee_oid, privilege in acl_entries if grantee_oid == 0})
+        owner_privileges = sorted({
+            privilege
+            for grantee_oid, privilege in acl_entries
+            if owner_oid is not None and grantee_oid == owner_oid
+        })
+        unexpected_non_public = sorted({
+            privilege
+            for grantee_oid, privilege in acl_entries
+            if owner_oid is not None and grantee_oid not in (0, owner_oid)
+        })
+        expected_owner_privileges = sorted(
+            {"EXECUTE"} if object_type == "function" else {"SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER", "MAINTAIN"}
+        )
+        if owner != role:
+            failures.append(f"default ACL probe owner mismatch {label}")
+            details.append(label + "=owner_mismatch")
+            continue
+        if malformed_acl_rows or not acl_entries:
+            failures.append(f"default ACL probe ACL rows malformed {label}")
+            details.append(label + "=acl_rows_malformed")
+            continue
+        if unexpected_non_public:
+            failures.append(f"default ACL probe unexpected non-PUBLIC grantee {label} privileges={','.join(unexpected_non_public)}")
+            details.append(label + "=non_public_anomaly")
+            continue
+        if owner_privileges != expected_owner_privileges:
+            failures.append(f"default ACL probe owner privilege anomaly {label} privileges={','.join(owner_privileges)}")
+            details.append(label + "=non_public_anomaly")
+            continue
+        if public_privileges:
+            if object_type == "function" and deviation_accepted and public_privileges == ["EXECUTE"]:
+                accepted_deviations += 1
+                details.append(label + "=accepted_g1_deviation:public_present")
+                accepted_details.append(label + "=accepted_g1_deviation:public_present privileges=EXECUTE")
+                continue
+            failures.append(f"default ACL probe PUBLIC privilege remains {label} privileges={','.join(public_privileges)}")
+            details.append(label + "=public_present")
+            continue
+        passed += 1
+        if object_type == "table":
+            table_passed += 1
+        elif object_type == "function":
+            function_passed += 1
+        details.append(label + "=no_public")
+
+    satisfied = passed + accepted_deviations
+    stats["default_acl_probes_without_public"] = passed
+    stats["default_acl_table_probes_without_public"] = table_passed
+    stats["default_acl_function_probes_without_public"] = function_passed
+    stats["default_acl_function_accepted_deviations"] = accepted_deviations
+    stats["default_acl_probe_failures"] = len(expected) - satisfied
+    stats["default_acl_probe_details"] = details
+    stats["default_acl_accepted_deviation_details"] = accepted_details
+    result.stats.update(stats)
+    for detail in failures[:8]:
+        _record_live_failure(result, detail)
+    return not failures and satisfied == len(expected)
+
+
+def _normalized_proconfig_entries(config: Iterable[str]) -> list[str]:
+    return sorted(" ".join(str(item).split()) for item in config)
+
+
+def _exact_proconfig_map(rows: Mapping[str, Mapping[str, Any]], inventory: Mapping[str, Any]) -> bool:
+    for name, expected in inventory["functions"].items():
+        row = rows.get(name)
+        if row is None:
+            return False
+        expected_entry = "search_path=" + " ".join(expected["search_path"].split())
+        if _normalized_proconfig_entries(row["proconfig"]) != [expected_entry]:
+            return False
+    return True
+
+
+def _invoke_stub_function(cursor, function_name: str) -> tuple[bool, str, str]:
+    if re.fullmatch(r"v29_(?:cordis|exec)\.[A-Za-z_][A-Za-z_0-9]*", function_name) is None:
+        raise MigrationApplyError("catalog_validation_unsupported", "stub call function name outside the frozen v29 surface")
+    try:
+        cursor.execute("SELECT " + function_name + "(%s)", (b"\x00",))
+    except psycopg2.Error as exc:
+        sqlstate = getattr(exc, "pgcode", None) or getattr(getattr(exc, "diag", None), "sqlstate", None) or "none"
+        message = getattr(getattr(exc, "diag", None), "message_primary", None) or str(exc).splitlines()[0]
+        return sqlstate == "P0001" and str(message).startswith("v29.g1.not_implemented:"), str(sqlstate), str(message).splitlines()[0]
+    return False, "success", "call_returned_successfully"
+
+
+def _validate_search_path_and_stub_calls(connection, inventory: Mapping[str, Any], result: LiveValidationResult) -> tuple[bool, bool]:
+    search_failures: list[str] = []
+    stub_failures: list[str] = []
+    stats: dict[str, Any] = {
+        "proconfig_functions_exact": 0,
+        "roles_with_execute_grants": 0,
+        "roles_called": 0,
+        "stub_calls_total": 0,
+        "stub_calls_p0001": 0,
+        "fixed_search_path_runtime_call": False,
+        "called_functions": [],
+    }
+    with connection.cursor() as cursor:
+        before_rows = _read_function_surface(cursor, sorted(inventory["schemas"]))
+    exact_before = _exact_proconfig_map(before_rows, inventory)
+    if exact_before:
+        stats["proconfig_functions_exact"] = len(inventory["functions"])
+    else:
+        search_failures.append("one or more functions do not have the exact executable search_path proconfig")
+
+    role_functions: dict[str, set[str]] = {}
+    for object_type, object_name, privilege, grantee in inventory["grants"]:
+        if object_type == "function" and privilege == "EXECUTE":
+            role_functions.setdefault(grantee, set()).add(object_name)
+    stats["roles_with_execute_grants"] = len(role_functions)
+    if not role_functions or "v29_runtime" not in role_functions:
+        stub_failures.append("no executable deriveable granted-role stub call surface")
+
+    connection.rollback()
+    old_autocommit = connection.autocommit
+    connection.autocommit = True
+    call_results: dict[str, tuple[str, bool, str, str]] = {}
+    try:
+        with connection.cursor() as cursor:
+            if "v29_runtime" in role_functions:
+                runtime_function = sorted(role_functions["v29_runtime"])[0]
+                cursor.execute("SET ROLE v29_runtime")
+                try:
+                    cursor.execute("SET search_path = public")
+                    cursor.execute("SHOW search_path")
+                    session_search_path = str(cursor.fetchone()[0])
+                    if session_search_path != "public":
+                        search_failures.append("session SET search_path=public did not take effect")
+                    after_rows = _read_function_surface(cursor, sorted(inventory["schemas"]))
+                    if not _exact_proconfig_map(after_rows, inventory):
+                        search_failures.append("proconfig changed or is inexact after v29_runtime SET search_path=public")
+                    elif before_rows != after_rows:
+                        search_failures.append("function catalog rows changed after v29_runtime SET search_path=public")
+                    ok, sqlstate, message = _invoke_stub_function(cursor, runtime_function)
+                    call_results["v29_runtime"] = (runtime_function, ok, sqlstate, message)
+                    stats["fixed_search_path_runtime_call"] = ok and session_search_path == "public"
+                finally:
+                    cursor.execute("RESET search_path")
+                    cursor.execute("RESET ROLE")
+            for role in sorted(role_functions):
+                if role in call_results:
+                    continue
+                function_name = sorted(role_functions[role])[0]
+                cursor.execute("SET ROLE " + role)
+                try:
+                    ok, sqlstate, message = _invoke_stub_function(cursor, function_name)
+                    call_results[role] = (function_name, ok, sqlstate, message)
+                finally:
+                    cursor.execute("RESET ROLE")
+    finally:
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("RESET ROLE")
+                cursor.execute("RESET search_path")
+        finally:
+            connection.autocommit = old_autocommit
+
+    stats["roles_called"] = len(call_results)
+    stats["stub_calls_total"] = len(call_results)
+    stats["stub_calls_p0001"] = sum(1 for _function, ok, _sqlstate, _message in call_results.values() if ok)
+    stats["called_functions"] = sorted(role + ":" + value[0] for role, value in call_results.items())
+    for role, (function_name, ok, sqlstate, message) in sorted(call_results.items()):
+        if not ok:
+            stub_failures.append(f"stub call mismatch {role} {function_name} sqlstate={sqlstate}")
+    if stats["stub_calls_total"] != len(role_functions) or stats["stub_calls_p0001"] != len(role_functions):
+        stub_failures.append("not every granted role produced exactly the expected P0001 stub failure")
+    if not stats["fixed_search_path_runtime_call"]:
+        search_failures.append("v29_runtime fixed-search_path stub invocation did not produce the expected fail-closed call")
+    stats["fixed_search_path_behavioral_proof"] = not search_failures
+    result.stats.update(stats)
+    for detail in search_failures[:4]:
+        _record_live_failure(result, detail)
+    for detail in stub_failures[:4]:
+        _record_live_failure(result, detail)
+    return not search_failures, not stub_failures
+
+
+def _validate_live_catalog(connection, registry: StepRegistry) -> LiveValidationResult:
+    result = LiveValidationResult()
+    try:
+        inventory = _expected_live_inventory(registry)
+    except MigrationConfigurationError as exc:
+        _record_live_failure(result, str(exc))
+        return result
+
+    ledger_ok = True
+    forbidden_schema_ok = True
+    with connection.cursor() as cursor:
+        rows = _ledger_rows(cursor)
+        expected_rows = [(version, STEP_NAMES[version], registry.steps[version].digest) for version in range(1, 6)]
+        if rows != expected_rows:
+            ledger_ok = False
+            _record_live_failure(result, "ledger rows do not equal the five executable versions, names, and digests")
+        cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname IN ('pgagent_wasm', 'v29_session'))")
+        if cursor.fetchone()[0]:
+            forbidden_schema_ok = False
+            _record_live_failure(result, "forbidden pgagent_wasm or v29_session schema exists")
+
+    surface_ok, stub_definitions_ok, _function_rows = _validate_function_surface(connection, inventory, result)
+    result.parse_apply_ok = ledger_ok and forbidden_schema_ok and stub_definitions_ok
+    try:
+        exact_inventory_ok = _validate_exact_inventory(connection, inventory, result)
+    except MigrationApplyError as exc:
+        _record_live_failure(result, exc.reason)
+        exact_inventory_ok = False
+    try:
+        default_acl_ok = _validate_default_acl_revokes(connection, inventory, result)
+    except MigrationApplyError as exc:
+        _record_live_failure(result, exc.reason)
+        default_acl_ok = False
+    result.catalog_ok = exact_inventory_ok and surface_ok and default_acl_ok
+    try:
+        result.search_path_ok, stub_calls_ok = _validate_search_path_and_stub_calls(connection, inventory, result)
+    finally:
+        connection.rollback()
+    result.stub_call_ok = stub_calls_ok and stub_definitions_ok
+    return result
+
+
+def _expect_apply_failure(connection, registry: StepRegistry, reason: str, **kwargs) -> bool:
+    with connection.cursor() as cursor:
+        before_rows = len(_ledger_rows(cursor)) if _schema_migrations_exists(cursor) else 0
+    try:
+        _apply_registered_steps(connection, registry, **kwargs)
+    except MigrationApplyError as exc:
+        if exc.reason != reason:
+            return False
+        with connection.cursor() as cursor:
+            after_rows = len(_ledger_rows(cursor)) if _schema_migrations_exists(cursor) else 0
+        return after_rows == before_rows
+    return False
+
+
+def _run_single_negative(run_id: str, label: str, registry: StepRegistry, operation: Callable[[Any, StepRegistry], bool]) -> tuple[bool, bool]:
+    operation_ok = False
+    cleanup_ok = False
+    try:
+        with ScratchCluster.create(run_id, label) as cluster:
+            connection = cluster.connect()
+            try:
+                operation_ok = bool(operation(connection, registry))
+            finally:
+                connection.close()
+        cleanup_ok = _cleanup_proof_ok(cluster.cleanup_proof)
+    except (PostgreSQLUnavailable, MigrationApplyError, psycopg2.Error, OSError):
+        return False, cleanup_ok
+    return operation_ok, cleanup_ok
+
+
+def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry) -> tuple[dict[str, bool], bool]:
+    def happy_then(connection, registry, mutate, reason):
+        _apply_registered_steps(connection, registry)
+        with connection.cursor() as cursor:
+            mutate(cursor)
+        connection.commit()
+        return _expect_apply_failure(connection, registry, reason)
+
+    def digest_mismatch(connection, registry):
+        replacement = _sha256_text("negative digest mismatch")
+        return happy_then(
+            connection,
+            registry,
+            lambda cursor: cursor.execute("UPDATE v29_migrations.schema_migrations SET digest = %s WHERE version = 1", (replacement,)),
+            "digest_mismatch",
+        )
+
+    def unknown_higher(connection, registry):
+        return happy_then(
+            connection,
+            registry,
+            lambda cursor: cursor.execute(
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (7, '0007_unknown', %s)",
+                ("0" * 64,),
+            ),
+            "unknown_higher_version",
+        )
+
+    def deferred_marker(connection, registry):
+        return happy_then(
+            connection,
+            registry,
+            lambda cursor: cursor.execute(
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (6, '0006_wasm', %s)",
+                ("0" * 64,),
+            ),
+            "deferred_unregistered",
+        )
+
+    def gap(connection, registry):
+        return happy_then(
+            connection,
+            registry,
+            lambda cursor: cursor.execute("DELETE FROM v29_migrations.schema_migrations WHERE version = 2"),
+            "partial_marker",
+        )
+
+    def marker_without_objects(connection, registry):
+        return happy_then(
+            connection,
+            registry,
+            lambda cursor: cursor.execute("DROP TABLE v29_cordis.scopes CASCADE"),
+            "object_missing",
+        )
+
+    def objects_without_marker(connection, registry):
+        calls = {"count": 0}
+
+        def abort_before_insert(_cursor, step):
+            if step.version == 1 and calls["count"] == 0:
+                calls["count"] += 1
+                raise MigrationApplyError("injected_abort", "abort before marker insert")
+
+        try:
+            _apply_registered_steps(connection, registry, before_marker_insert=abort_before_insert)
+        except MigrationApplyError as exc:
+            if exc.reason != "injected_abort":
+                return False
+        else:
+            return False
+        try:
+            return _apply_registered_steps(connection, registry) == [1, 2, 3, 4, 5]
+        except MigrationApplyError:
+            return False
+
+    def skip_to_step3(connection, registry):
+        return _expect_apply_failure(connection, registry, "partial_marker", requested_version=3)
+
+    def apply_step6(connection, registry):
+        return _expect_apply_failure(connection, registry, "deferred_unregistered", requested_version=6)
+
+    cases = {
+        "digest_mismatch": digest_mismatch,
+        "unknown_higher_version": unknown_higher,
+        "deferred_marker": deferred_marker,
+        "gap": gap,
+        "marker_without_objects": marker_without_objects,
+        "objects_without_marker": objects_without_marker,
+        "skip_to_step3": skip_to_step3,
+        "apply_step6": apply_step6,
+    }
+    results: dict[str, bool] = {}
+    cleanup_all = True
+    for label, operation in cases.items():
+        operation_ok, cleanup_ok = _run_single_negative(run_id, label, registry, operation)
+        results[label] = operation_ok
+        cleanup_all = cleanup_all and cleanup_ok
+    return results, cleanup_all
+
+
+def _domain_digest(domain: bytes, document: Mapping[str, Any], excluded_key: str) -> str:
+    without_digest = {key: value for key, value in document.items() if key != excluded_key}
+    return hashlib.sha256(domain + b"\x00" + canonical_json_bytes(without_digest)).hexdigest()
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def _artifact_digests(registry: StepRegistry) -> dict[str, str]:
+    paths = [
+        Path("v29/migrations.py"),
+        Path("v29/cordis/schema_v1.sql"),
+        Path("v29/exec/schema_v1.sql"),
+    ]
+    result = {str(path): _sha256_bytes((ROOT / path).read_bytes()) for path in paths}
+    result["v29/migrations.py#0005_runtime_projection"] = registry.steps[5].digest
+    result[SECTION10_SCHEMA_ARTIFACT_KEY] = _authoritative_section10_schema_text_digest()
+    return result
+
+
+def _manifest_future_gates() -> dict[str, list[str]]:
+    path = ROOT / "docs/designs/v29-g0/vectors/manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    if _sha256_bytes(path.read_bytes()) != "84672c2138ea5045795380cb7731136a02e89e43ed8e94eed1a95cfb170fa2fb":
+        raise MigrationConfigurationError("vector manifest digest drift while building coverage")
+    return {str(row["vector_id"]): list(row.get("future_gates", [])) for row in manifest.get("vectors", [])}
+
+
+def _coverage_document(run_id: str, verdict: str, check_result: str) -> dict[str, Any]:
+    if verdict not in {"checks_recorded", "incomplete", "fail"}:
+        raise MigrationConfigurationError("coverage verdict outside the §10 closed set")
+    if check_result not in {"pass", "fail", "not_run"}:
+        raise MigrationConfigurationError("coverage check result outside the §10 closed set")
+    in_scope = ["AM-MIG-001", "AM-MIG-002", "AM-SEARCHPATH-001", "ES-CANON-001", "ES-VERSION-001"]
+    partial = [
+        "AM-CROSSLAYER-001", "AM-ROLE-001", "AM-WRITER-001", "ES-CONFLICT-001",
+        "ES-REPLAY-001", "ES-STALE-001", "RR-003", "TM-GATE-001",
+    ]
+    later = [
+        "ES-BOUNDARY-001", "ES-CLAIM-CAS-001", "ES-OUTCOME-001", "ES-RETRY-001", "ES-RETRY-002",
+        "ES-RETRY-003", "ES-UNKNOWN-001", "OA-ADMIT-001", "OA-ADMIT-REPLAY-001", "OA-APPROVAL-001",
+        "OA-CANCEL-001", "OA-CLAIM-CAS-001", "OA-CLAIMED-NO-BOUNDARY-001", "OA-COMP-NOTSENT-001",
+        "OA-EXPIRY-001", "OA-EXPIRY-002", "OA-RESTORE-001", "OA-VISIBILITY-001", "RR-001", "RR-002",
+        "RR-004", "RR-005", "RR-006", "RR-007", "TM-CURSOR-001", "TM-GATE-002", "TM-HOST-001",
+        "TM-HOST-002", "TM-PROC-001", "TM-PROC-002", "TM-PROC-003", "TM-RESTORE-001", "TM-UID-001",
+        "TM-WASM-001", "TM-WASM-002",
+    ]
+    future_gates = _manifest_future_gates()
+    evidence = {
+        "AM-MIG-001": "live_negative_scratch",
+        "AM-MIG-002": "live_step5_catalog",
+        "AM-SEARCHPATH-001": "live_proconfig",
+        "ES-CANON-001": "contract_rule_checks",
+        "ES-VERSION-001": "parser_closed_surface",
+        "AM-CROSSLAYER-001": "static_matrix",
+        "AM-ROLE-001": "static_grant",
+        "AM-WRITER-001": "static_grant",
+        "ES-CONFLICT-001": "fixture_port",
+        "ES-REPLAY-001": "fixture_port",
+        "ES-STALE-001": "fixture_port",
+        "RR-003": "port_fail_closed",
+        "TM-GATE-001": "static_source",
+    }
+    rows = []
+    for vector_id in in_scope + partial:
+        rows.append({
+            "vector_id": vector_id,
+            "class": "g1_in_scope" if vector_id in in_scope else "g1_partial",
+            "manifest_future_gates": future_gates.get(vector_id, []),
+            "evidence": evidence[vector_id],
+            "check_result": check_result,
+            "vector_result": "not_run",
+            "blocking_for_g1_check": True,
+        })
+    for vector_id in later:
+        rows.append({
+            "vector_id": vector_id,
+            "class": "later_gate",
+            "manifest_future_gates": future_gates.get(vector_id, []),
+            "evidence": "none",
+            "check_result": "not_run",
+            "vector_result": "not_run",
+            "blocking_for_g1_check": False,
+        })
+    document = {
+        "schema_id": "v29-g1-coverage-v1",
+        "v": 1,
+        "gate": "G1",
+        "verdict": verdict,
+        "vector_execution": "not_run",
+        "source_manifest_sha256": "84672c2138ea5045795380cb7731136a02e89e43ed8e94eed1a95cfb170fa2fb",
+        "mapping_draft_sha256": "2075b8c2a64904800cea6eacaa88631c59cbcf336914e65bea14577e5950fc4f",
+        "rows": rows,
+        "g1_in_scope": in_scope,
+        "g1_partial": partial,
+        "later_gate": later,
+        "covered": [],
+        "missing": [],
+        "not_applicable": [],
+        "static_only": [],
+        "pending_mapping": [],
+    }
+    document["coverage_digest"] = _domain_digest(b"v29.g1.coverage.v1", document, "coverage_digest")
+    return document
+
+
+def _validate_actual_artifact_documents(receipt: Mapping[str, Any], coverage: Mapping[str, Any]) -> None:
+    from v29.tests.test_contracts import (
+        validate_coverage,
+        validate_receipt,
+        validate_receipt_coverage_consistency,
+    )
+
+    validate_receipt(receipt)
+    validate_coverage(coverage)
+    validate_receipt_coverage_consistency(receipt, coverage)
+
+
+def _scan_private_document_payload(payload: bytes, label: str) -> None:
+    text = payload.decode("utf-8").lower()
+    forbidden = (
+        "postgresql://",
+        "postgres://",
+        "host=",
+        "hostaddr",
+        "service=",
+        '"password"',
+        "authorization",
+        "bearer ",
+        "api_key",
+        "api-key",
+        "sk-",
+        "prompt",
+        "reasoning",
+        ".s.pgsql",
+        "v29/.scratch",
+        "/private/tmp/",
+        "/var/folders/",
+        '"port":',
+    )
+    for token in forbidden:
+        if token in text:
+            raise MigrationConfigurationError(f"{label} contains forbidden secret or connection material token")
+
+
+def _write_private_json(path: Path, document: Mapping[str, Any]) -> None:
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(path.parent, 0o700)
+    payload = canonical_json_bytes(document)
+    _scan_private_document_payload(payload, str(path.name))
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        written = 0
+        while written < len(payload):
+            count = os.write(descriptor, payload[written:])
+            if count == 0:
+                raise OSError("private JSON write made no progress")
+            written += count
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+    os.chmod(path, 0o600)
+
+
+_SAFE_FAILURE_TYPE_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_SAFE_FAILURE_REASON_RE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")
+_SAFE_FAILURE_DETAIL_RE = re.compile(r"^[A-Za-z0-9 _.,:;()\[\]{}'+\-]+$")
+_SAFE_SQLSTATE_RE = re.compile(r"^[0-9A-Z]{5}$")
+_UNSAFE_FAILURE_DETAIL_TOKENS = (
+    "postgresql://",
+    "postgres://",
+    "host=",
+    "hostaddr",
+    "port",
+    "socket",
+    "service=",
+    "dbname=",
+    "user=",
+    "password=",
+    "passfile",
+    "dsn",
+    "authorization",
+    "bearer ",
+    "api_key",
+    "api-key",
+    "sk-",
+    "provider",
+    ".s.pgsql",
+    "v29/.scratch",
+    "/users/",
+    "/private/tmp/",
+    "/var/folders/",
+    "/tmp/",
+)
+
+
+def _safe_failure_type(exc: BaseException) -> str:
+    name = type(exc).__name__
+    if _SAFE_FAILURE_TYPE_RE.fullmatch(name):
+        return name
+    return "unknown"
+
+
+def _safe_migration_failure_detail(detail: str) -> str:
+    text = " ".join(str(detail).split())
+    if not text or len(text) > 240 or _SAFE_FAILURE_DETAIL_RE.fullmatch(text) is None:
+        return "detail_redacted"
+    lowered = text.lower()
+    if any(token in lowered for token in _UNSAFE_FAILURE_DETAIL_TOKENS):
+        return "detail_redacted"
+    return text
+
+
+def _failure_evidence(exc: BaseException) -> str:
+    error_type = _safe_failure_type(exc)
+    if isinstance(exc, MigrationApplyError):
+        reason = str(exc.reason)
+        if _SAFE_FAILURE_REASON_RE.fullmatch(reason) is None:
+            reason = "redacted"
+        detail = _safe_migration_failure_detail(exc.detail)
+        return f"error_type={error_type} reason={reason} detail={detail}"
+    if isinstance(exc, psycopg2.Error):
+        code = getattr(exc, "pgcode", None) or getattr(getattr(exc, "diag", None), "sqlstate", None)
+        if not isinstance(code, str) or _SAFE_SQLSTATE_RE.fullmatch(code) is None:
+            code = "none"
+        return f"error_type={error_type} pgcode={code}"
+    if isinstance(exc, OSError):
+        code = str(exc.errno) if isinstance(exc.errno, int) else "none"
+        return f"error_type={error_type} errno={code}"
+    return f"error_type={error_type}"
+
+
+def _receipt_document(
+    *,
+    run_id: str,
+    started_at: str,
+    finished_at: str,
+    verdict: str,
+    registry: StepRegistry,
+    server_version: str,
+    server_version_num: int,
+    negative_results: Mapping[str, bool],
+    replay_ok: bool,
+    parse_apply_ok: bool,
+    catalog_ok: bool,
+    search_path_ok: bool,
+    stub_call_ok: bool,
+    scratch_destroyed: bool,
+    failure_evidence: str | None = None,
+) -> dict[str, Any]:
+    checks_pass = verdict == "pass_green"
+    notes = "Skeleton checks only. vectors.pass is 0 because every manifest entry is executable:false. pass_green is not a G1 gate signature and does not satisfy freeze §4 closed-vector pass."
+    if failure_evidence:
+        notes += " failure_evidence: " + failure_evidence
+    steps = []
+    for version in range(1, 6):
+        step = registry.steps[version]
+        steps.append({
+            "version": version,
+            "name": step.name,
+            "reference_path": str(REFERENCE_SQL_DIR / REFERENCE_STEP_FILES[version]),
+            "reference_sha256": _sha256_bytes((ROOT / REFERENCE_SQL_DIR / REFERENCE_STEP_FILES[version]).read_bytes()),
+            "executable_path": step.source,
+            "executable_sha256": step.digest,
+            "marker_digest": step.digest,
+            "marker_matches_executable": True,
+            "function_body_policy": "g1_fail_closed_stub" if version <= 4 else "none",
+            "applied": "applied" if checks_pass else "failed",
+            "catalog_check": "pass" if catalog_ok else "fail",
+        })
+    document = {
+        "schema_id": "v29-g1-receipt-v1",
+        "v": 1,
+        "gate": "G1",
+        "run_id": run_id,
+        "started_at": started_at,
+        "finished_at": finished_at,
+        "command": ["uv", "run", "--frozen", "python", "-m", "v29.migrations", "accept"],
+        "verdict": verdict,
+        "vectors": {
+            "total": 48,
+            "pass": 0,
+            "fail": 0,
+            "missing": 0,
+            "not_applicable": 0,
+            "g1_in_scope": 5,
+            "g1_partial": 8,
+            "later_gate": 35,
+            "static_only": 0,
+            "live": 0,
+            "pending_mapping": 0,
+        },
+        "external_io_count": 0,
+        "retry_count": 0,
+        "artifact_digests": _artifact_digests(registry),
+        "freeze_baseline": {
+            "freeze_index_path": str(FREEZE_INDEX_PATH),
+            "freeze_index_sha256": FREEZE_INDEX_SHA256,
+            "validator_sha256": VALIDATOR_SHA256,
+            "validation_summary_sha256": VALIDATION_SUMMARY_SHA256,
+            "inventory_match": True,
+            "accepted_open_deviations": ["D2", "D4", "D5", "D6", "D7", "D8", "D9", "D10"],
+        },
+        "postgres": {
+            "server_version": server_version,
+            "server_version_num": server_version_num,
+            "major_ok": 180000 <= server_version_num <= 189999,
+            "connection": "unix_socket_scratch",
+            "database_name_prefix": DATABASE_NAME_PREFIX,
+            "apply_principal": "scratch_superuser",
+            "dsn_recorded": False,
+            "scratch_destroyed": scratch_destroyed,
+        },
+        "migrations": {
+            "order": [STEP_NAMES[version] for version in range(1, 7)],
+            "applied_versions": [1, 2, 3, 4, 5],
+            "deferred_steps": ["0006_wasm"],
+            "six_step_chain_complete": False,
+            "loaded_reference_as_is": False,
+            "begin_commit_owned_by_runner": True,
+            "ledger_rows": 5,
+            "unknown_higher_version": False,
+            "partial_marker": False,
+            "digest_mismatch": False,
+            "steps": steps,
+        },
+        "static_checks": {
+            "g0_validate_g0_artifacts": "pass",
+            "executable_derivation": "pass",
+            "forbidden_shapes": "pass",
+            "symlink_escape": "pass",
+        },
+        "live_checks": {
+            "parse_and_apply": "pass" if parse_apply_ok else "fail",
+            "replay_idempotent": "pass" if replay_ok else "fail",
+            "am_mig_001": "pass" if negative_results and all(negative_results.values()) else "fail",
+            "am_mig_002": "pass" if catalog_ok else "fail",
+            "search_path_proconfig": "pass" if search_path_ok else "fail",
+            "stub_not_reference_sentinel": "pass" if stub_call_ok else "fail",
+        },
+        "deviations": ["D2", "D4", "D5", "D6", "D7", "D8", "D9", "D10"],
+        "deviation_effects": [
+            {"id": "D2", "g1_effect": "non_blocking_for_skeleton", "blocks_vector_pass": True},
+            {"id": "D10", "g1_effect": "blocking_for_live_half", "blocks_vector_pass": False},
+        ],
+        "notes": notes,
+    }
+    document["receipt_digest"] = _domain_digest(b"v29.g1.receipt.v1", document, "receipt_digest")
+    return document
+
+
+def accept() -> int:
+    """Run the migration conformance acceptance path.  This is never invoked on import."""
+    started_at = _utc_now()
+    try:
+        _check_static()
+    except Exception as exc:
+        print(f"static_preflight=fail reason={type(exc).__name__}")
+        return 1
+    try:
+        registry = _load_step_registry()
+    except MigrationConfigurationError as exc:
+        print(f"static_preflight=fail reason=registry:{exc}")
+        return 1
+
+    run_id = str(uuid.uuid4())
+    server_version = "unknown"
+    server_version_num = 0
+    negative_results: dict[str, bool] = {}
+    replay_ok = False
+    parse_apply_ok = False
+    catalog_ok = False
+    search_path_ok = False
+    stub_call_ok = False
+    scratch_destroyed = False
+    main_cleanup_ok = False
+    negative_cleanup_ok = False
+    failure_evidence: str | None = None
+    verdict = "fail_red"
+    exit_code = 1
+    try:
+        with ScratchCluster.create(run_id, "main") as cluster:
+            connection = cluster.connect()
+            try:
+                server_version, server_version_num = _check_server_version(connection)
+                applied = _apply_registered_steps(connection, registry)
+                if applied != [1, 2, 3, 4, 5]:
+                    raise MigrationApplyError("apply_incomplete", f"applied versions were {applied}")
+                replay_ok = _apply_registered_steps(connection, registry) == []
+                live_result = _validate_live_catalog(connection, registry)
+                parse_apply_ok = live_result.parse_apply_ok
+                catalog_ok = live_result.catalog_ok
+                search_path_ok = live_result.search_path_ok
+                stub_call_ok = live_result.stub_call_ok
+                if not live_result.all_ok:
+                    failure_evidence = "error_type=LiveValidationFailure reason=catalog_mismatch detail=live validation failed"
+            finally:
+                connection.close()
+        main_cleanup_ok = _cleanup_proof_ok(cluster.cleanup_proof)
+        negative_results, negative_cleanup_ok = _run_ledger_negative_matrix(run_id, registry)
+        scratch_destroyed = main_cleanup_ok and negative_cleanup_ok
+        if replay_ok and live_result.all_ok and all(negative_results.values()) and scratch_destroyed:
+            verdict = "pass_green"
+            exit_code = 0
+    except PostgreSQLUnavailable as exc:
+        print(f"migration_accept=not_run reason={exc}")
+        verdict = "not_run"
+        exit_code = 2
+    except (MigrationApplyError, psycopg2.Error, OSError) as exc:
+        failure_evidence = _failure_evidence(exc)
+        print(f"migration_accept=fail {failure_evidence}")
+        verdict = "fail_red"
+        exit_code = 1
+    finally:
+        finished_at = _utc_now()
+        if server_version_num:
+            def build_receipt(artifact_verdict: str, evidence: str | None) -> dict[str, Any]:
+                return _receipt_document(
+                    run_id=run_id,
+                    started_at=started_at,
+                    finished_at=finished_at,
+                    verdict=artifact_verdict,
+                    registry=registry,
+                    server_version=server_version,
+                    server_version_num=server_version_num,
+                    negative_results=negative_results,
+                    replay_ok=replay_ok,
+                    parse_apply_ok=parse_apply_ok,
+                    catalog_ok=catalog_ok,
+                    search_path_ok=search_path_ok,
+                    stub_call_ok=stub_call_ok,
+                    scratch_destroyed=scratch_destroyed,
+                    failure_evidence=evidence,
+                )
+
+            artifact_pair: tuple[dict[str, Any], dict[str, Any]] | None = None
+            try:
+                receipt = build_receipt(verdict, failure_evidence)
+                coverage_verdict = "checks_recorded" if verdict == "pass_green" else "fail"
+                coverage = _coverage_document(run_id, coverage_verdict, "pass" if verdict == "pass_green" else "fail")
+                _validate_actual_artifact_documents(receipt, coverage)
+                artifact_pair = (receipt, coverage)
+            except Exception as exc:
+                print(f"artifact_validation=fail error_type={_safe_failure_type(exc)}")
+                verdict = "fail_red"
+                exit_code = 1
+                validation_evidence = "error_type=ArtifactValidationFailure reason=actual_artifact_invalid detail=actual artifact schema validation failed"
+                combined_evidence = validation_evidence if failure_evidence is None else failure_evidence + " " + validation_evidence
+                try:
+                    receipt = build_receipt("fail_red", combined_evidence)
+                    coverage = _coverage_document(run_id, "fail", "fail")
+                    _validate_actual_artifact_documents(receipt, coverage)
+                    artifact_pair = (receipt, coverage)
+                except Exception as fail_exc:
+                    print(f"artifact_validation=fail_red_unconstructed error_type={_safe_failure_type(fail_exc)}")
+            if artifact_pair is not None:
+                receipt, coverage = artifact_pair
+                try:
+                    _write_private_json(SCRATCH_ROOT / "receipts" / f"{run_id}-coverage.json", coverage)
+                    _write_private_json(SCRATCH_ROOT / "receipts" / f"{run_id}-receipt.json", receipt)
+                except Exception as exc:
+                    print(f"artifact_write=fail error_type={_safe_failure_type(exc)}")
+                    if verdict == "pass_green":
+                        verdict = "fail_red"
+                    if exit_code == 0:
+                        exit_code = 1
+    print(f"migration_accept={verdict} exit_code={exit_code} vectors_pass=0")
+    return exit_code
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args == ["accept"]:
+        return accept()
+    print("usage: python -m v29.migrations accept", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

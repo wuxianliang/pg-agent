@@ -1,0 +1,359 @@
+# V29 G1 Conformance
+
+This document is the G1S-08 two-checkpoint conformance note. The delimited authoritative schema text below is copied byte-for-byte from `docs/plans/v29-g1-implementation-plan-2026-12-12.md` §10. Only the delimited result section is mutable.
+
+<!-- BEGIN AUTHORITATIVE SECTION 10 SCHEMA TEXT exact-bytes sha256=0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246 -->
+## 10. Receipt and coverage schema
+
+Freeze §5 schema v0 stays the envelope. `v` remains `1`. The v0 keys remain required. G1 adds a closed set of fields. `additionalProperties` is false. The normative text is this section. The implementation copies it into `docs/reviews/v29-g1-conformance.md` and checks it in `v29/tests/test_contracts.py`. No new JSON Schema package and no new freeze-inventory path.
+
+`deviations` stays a string array so the v0 type does not change. Effects live in `deviation_effects`.
+
+File mode `0600`. The document must not contain a DSN, password, port, socket path, data directory, `Authorization` value, prompt, model content, reasoning, or key. `dsn_recorded` is the constant `false`. A secret-scan failure is `fail_red` even if SQL succeeded.
+
+Canonical JSON for the digest matches `ES-CANON-001` and design §5.2: UTF-8, object keys sorted by UTF-8 bytes, separators `,` and `:`, no insignificant whitespace. Unicode code-point order is not the rule. ASCII keys, which this schema uses, sort the same either way. The checker still implements UTF-8 byte order.
+
+`receipt_digest` is SHA-256 over ASCII `v29.g1.receipt.v1`, a NUL byte, and canonical JSON of the document without `receipt_digest`. `coverage_digest` uses domain `v29.g1.coverage.v1` the same way, over the document without `coverage_digest`.
+
+### 10.1 Receipt shape
+
+The JSON below is a shape. It is not a receipt from a run. Digests of executable SQL do not exist until that SQL is written.
+
+```json
+{
+  "schema_id": "v29-g1-receipt-v1",
+  "v": 1,
+  "gate": "G1",
+  "run_id": "uuid",
+  "started_at": "rfc3339",
+  "finished_at": "rfc3339",
+  "command": ["uv", "run", "--frozen", "python", "-m", "v29.migrations", "accept"],
+  "verdict": "pass_green",
+  "vectors": {
+    "total": 48,
+    "pass": 0,
+    "fail": 0,
+    "missing": 0,
+    "not_applicable": 0,
+    "g1_in_scope": 5,
+    "g1_partial": 8,
+    "later_gate": 35,
+    "static_only": 0,
+    "live": 0,
+    "pending_mapping": 0
+  },
+  "external_io_count": 0,
+  "retry_count": 0,
+  "artifact_digests": {"relative/path": "sha256"},
+  "receipt_digest": "sha256",
+  "freeze_baseline": {
+    "freeze_index_path": "docs/reviews/v29-g0-reference-freeze.md",
+    "freeze_index_sha256": "190879b48d6c95f15711fad34b5dc4ae2d94469b9d0472614994fc86d2fb0f4c",
+    "validator_sha256": "130c985e2d23fe5d207df8d08377fae9a96dd3220cc4f92bd2040df92eb289fd",
+    "validation_summary_sha256": "e95948eaa8a7a6f91dd5c960a3f82953d1c46e014e444da978c8f1bb46a1daf1",
+    "inventory_match": true,
+    "accepted_open_deviations": ["D2", "D4", "D5", "D6", "D7", "D8", "D9", "D10"]
+  },
+  "postgres": {
+    "server_version": "PostgreSQL 18.x",
+    "server_version_num": 180000,
+    "major_ok": true,
+    "connection": "unix_socket_scratch",
+    "database_name_prefix": "v29_g1_",
+    "apply_principal": "scratch_superuser",
+    "dsn_recorded": false,
+    "scratch_destroyed": true
+  },
+  "migrations": {
+    "order": [
+      "0001_cordis_base",
+      "0002_cordis_lifecycle",
+      "0003_exec_base",
+      "0004_exec_runtime",
+      "0005_runtime_projection",
+      "0006_wasm"
+    ],
+    "applied_versions": [1, 2, 3, 4, 5],
+    "deferred_steps": ["0006_wasm"],
+    "six_step_chain_complete": false,
+    "loaded_reference_as_is": false,
+    "begin_commit_owned_by_runner": true,
+    "ledger_rows": 5,
+    "unknown_higher_version": false,
+    "partial_marker": false,
+    "digest_mismatch": false,
+    "steps": [
+      {
+        "version": 5,
+        "name": "0005_runtime_projection",
+        "reference_path": "docs/designs/v29-g0/sql/0005_runtime_projection.sql",
+        "reference_sha256": "6079a7d538b829ef2f2d3a14fdc5ad8b6e6af649641e5ffedf416045e6bf5d1e",
+        "executable_path": "v29/migrations.py#0005_runtime_projection",
+        "executable_sha256": "sha256-of-executed-buffer",
+        "marker_digest": "same-as-executable_sha256",
+        "marker_matches_executable": true,
+        "function_body_policy": "none",
+        "applied": "applied",
+        "catalog_check": "pass"
+      }
+    ]
+  },
+  "static_checks": {
+    "g0_validate_g0_artifacts": "pass",
+    "executable_derivation": "pass",
+    "forbidden_shapes": "pass",
+    "symlink_escape": "pass"
+  },
+  "live_checks": {
+    "parse_and_apply": "pass",
+    "replay_idempotent": "pass",
+    "am_mig_001": "pass",
+    "am_mig_002": "pass",
+    "search_path_proconfig": "pass",
+    "stub_not_reference_sentinel": "pass"
+  },
+  "deviations": ["D2", "D4", "D5", "D6", "D7", "D8", "D9", "D10"],
+  "deviation_effects": [
+    {"id": "D2", "g1_effect": "non_blocking_for_skeleton", "blocks_vector_pass": true}
+  ],
+  "notes": "Skeleton checks only. vectors.pass is 0 because every manifest entry is executable:false. pass_green is not a G1 gate signature and does not satisfy freeze §4 closed-vector pass."
+}
+```
+
+`applied` is `applied`, `replayed`, `deferred`, or `failed`. Version 6 on a G1 happy path is `deferred`. `catalog_check` and the check enums are `pass`, `fail`, or `not_run`. `verdict` is `pass_green`, `fail_red`, or `not_run`.
+
+`pass_green` requires every static check `pass`, every live check `pass`, `inventory_match` true, `loaded_reference_as_is` false, `six_step_chain_complete` false, five marker rows on the happy path, `external_io_count` 0, `retry_count` 0, `vectors.pass` 0, `vectors.total` 48, and a coverage document whose blocking **checks** passed. `vectors.pass` counts only IDs whose manifest `executable` is true. A runner that marks an `executable: false` ID as `vectors.pass` is `fail_red`. A checker that requires `vectors.pass > 0` before `pass_green` is wrong under D2.
+
+`live_checks.am_mig_001: pass` means the scratch negative cases passed. It does not move `AM-MIG-001` into `vectors.pass`.
+
+`artifact_digests` includes the executable SQL files, `v29/migrations.py`, and the schema text committed in the G1 conformance note. It does not rewrite G0 files.
+
+### 10.2 Coverage shape
+
+```json
+{
+  "schema_id": "v29-g1-coverage-v1",
+  "v": 1,
+  "gate": "G1",
+  "verdict": "checks_recorded",
+  "vector_execution": "not_run",
+  "source_manifest_sha256": "84672c2138ea5045795380cb7731136a02e89e43ed8e94eed1a95cfb170fa2fb",
+  "mapping_draft_sha256": "2075b8c2a64904800cea6eacaa88631c59cbcf336914e65bea14577e5950fc4f",
+  "rows": [
+    {
+      "vector_id": "AM-MIG-001",
+      "class": "g1_in_scope",
+      "manifest_future_gates": ["G1"],
+      "evidence": "live_negative_scratch",
+      "check_result": "pass",
+      "vector_result": "not_run",
+      "blocking_for_g1_check": true
+    }
+  ],
+  "g1_in_scope": ["AM-MIG-001", "AM-MIG-002", "AM-SEARCHPATH-001", "ES-CANON-001", "ES-VERSION-001"],
+  "g1_partial": ["AM-CROSSLAYER-001", "AM-ROLE-001", "AM-WRITER-001", "ES-CONFLICT-001", "ES-REPLAY-001", "ES-STALE-001", "RR-003", "TM-GATE-001"],
+  "later_gate": [],
+  "covered": [],
+  "missing": [],
+  "not_applicable": [],
+  "static_only": [],
+  "pending_mapping": [],
+  "coverage_digest": "sha256"
+}
+```
+
+The `later_gate` array in a real document lists the 35 IDs from §5.1. The snippet leaves it empty only to keep the example short. A document with an empty `later_gate` array is invalid.
+
+Partition rule: the arrays `g1_in_scope`, `g1_partial`, `later_gate`, `covered`, `missing`, `not_applicable`, `static_only`, and `pending_mapping` contain each of the 48 IDs exactly once. For this plan the last five of those arrays are empty, and the first three hold 5, 8, and 35. `covered` stays empty so it is not read as a vector pass. `static_only` stays empty so the eight partials, some of which are executed fixtures, are not mislabeled as static-only. Their class lives in `g1_partial`, and each row's `evidence` says whether the slice was `static_grant`, `static_source`, `fixture_port`, or `port_fail_closed`.
+
+`class` is `g1_in_scope`, `g1_partial`, or `later_gate`. `check_result` is `pass`, `fail`, or `not_run`. `vector_result` stays `not_run` while `executable` is false.
+
+`verdict` is:
+
+| value | when |
+|---|---|
+| `incomplete` | `missing` or `pending_mapping` is non-empty, or any `blocking_for_g1_check` row has `check_result` `not_run` |
+| `fail` | any blocking check is `fail` |
+| `checks_recorded` | every blocking check is `pass` and `vector_execution` is `not_run` |
+
+Do not use `complete` for a G1 coverage document. `complete` would be read as vector closure. Freeze §4's command frame still says closed vectors pass. D2 says they cannot. `checks_recorded` is the honest name.
+
+`source_manifest_sha256` is the freeze digest of `manifest.json`. `mapping_draft_sha256` is the provenance constant `2075b8c2a64904800cea6eacaa88631c59cbcf336914e65bea14577e5950fc4f` from the table at the top of this plan. Copy that constant. Do not open `prompt-exports/` to fill it, and do not treat a missing local note as a check failure.
+
+<!-- END AUTHORITATIVE SECTION 10 SCHEMA TEXT -->
+
+<!-- BEGIN G1S-08 RESULT -->
+## G1S-08 result
+
+result: aggregate_exit_0_pass_green_skeleton_only
+aggregate_exit_code: 0
+aggregate_completed_at: 2026-12-12T14:28:21Z
+schema_text_sha256: 0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246
+schema_text_bytes_before_finalize_sha256: 0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246
+schema_text_digest_role: artifact_digests input for the authoritative §10 schema text copied in this note
+
+### Scope of this result
+
+This result is only the skeleton command-set result for G1S-08. It is not a G1 gate pass. `vectors.pass` is 0. The coverage verdict is `checks_recorded`, not `complete`; `vector_execution` is `not_run`. Freeze §4's closed-vector sentence is not satisfied. Contract vectors did not execute. G2-G8 did not run. D2, D4, D5, D6, D7, D8, D9, and D10 remain open and are not closed by this note.
+
+The aggregate invoked acceptance twice: once inside `v29/tests/test_contracts.py` (`run_id` `2602081c-f610-4265-b9dd-03b83d0546e9`) and once as the final explicit `python -m v29.migrations accept` (`run_id` `43fd4e8f-1299-4972-935d-a036f35a3356`). These were separate private-cluster runs required by the authoritative plan, not the same-database replay check.
+
+### Aggregate command chain and outcomes
+
+```bash
+python3 docs/designs/v29-g0/validate_g0_artifacts.py \
+&& uv run --frozen python -m v29.cli doctor \
+&& uv run --frozen python v29/tests/test_contracts.py \
+&& uv run --frozen python v29/tests/test_seam.py \
+&& uv run --frozen python v29/tests/test_session.py \
+&& uv run --frozen python v29/tests/test_v25_port_conformance.py \
+&& uv run --frozen python v29/tests/test_evidence_store.py \
+&& uv run --frozen python v29/tests/test_artifact_paths.py \
+&& uv run --frozen python -m v29.migrations accept
+```
+
+| command | outcome |
+|---|---|
+| `validate_g0_artifacts.py` | exit 0; `overall_status=pass` |
+| `python -m v29.cli doctor` | exit 0; imports/freeze/environment pass |
+| `test_contracts.py` | exit 0; static cases 61; first independent acceptance `pass_green`; `vectors_pass=0` |
+| `test_seam.py` | exit 0; cases 264; `vectors_pass=0` |
+| `test_session.py` | exit 0; cases 51; gateless; `vectors_pass=0` |
+| `test_v25_port_conformance.py` | exit 0; cases 124; `vectors_pass=0` |
+| `test_evidence_store.py` | exit 0; cases 53; `vectors_pass=0` |
+| `test_artifact_paths.py` | exit 0; cases 52; gateless; `vectors_pass=0` |
+| final `python -m v29.migrations accept` | exit 0; second independent acceptance `pass_green`; `vectors_pass=0` |
+
+### Final explicit acceptance evidence
+
+The private files are mode `0600` and remain untracked runner evidence. This note records only status, counts, paths, and hashes; it does not copy the private JSON documents.
+
+| item | value |
+|---|---|
+| final run_id | `43fd4e8f-1299-4972-935d-a036f35a3356` |
+| receipt path | `v29/.scratch/receipts/43fd4e8f-1299-4972-935d-a036f35a3356-receipt.json` |
+| receipt file SHA-256 | `8f0783663d3d56e8b6610565653c581d38841fbc5f2225d400605b21dfe05a2c` |
+| canonical `receipt_digest` | `da87f3bdfb006bad2d286b7fef25b544a7f4ddd986669539358f9ae8020bbf81` |
+| coverage path | `v29/.scratch/receipts/43fd4e8f-1299-4972-935d-a036f35a3356-coverage.json` |
+| coverage file SHA-256 | `e78a7393cce20a60e6ec3461c2fb9719667f024f9ea3a7f4927b4ab8d61729de` |
+| canonical `coverage_digest` | `202a46d6f423555876a18d9430f0e555b2e7c1f73b35a0e7329d0fe397c66e71` |
+| receipt verdict | `pass_green` |
+| coverage verdict | `checks_recorded` |
+| vector execution | `not_run` |
+| post-write read-only validation | `validate_receipt=pass`; `validate_coverage=pass`; `validate_receipt_coverage_consistency=pass` |
+| receipt started/finished | `2026-12-12T14:28:04Z` / `2026-12-12T14:28:21Z` |
+
+### Artifact digests
+
+| artifact | SHA-256 |
+|---|---|
+| `docs/reviews/v29-g1-conformance.md#section10-schema-text` | `0b08853e97862c0a99b6634c309f6af6564682d5bfeb5e3685fe04a9eda81246` |
+| `v29/cordis/schema_v1.sql` | `6e72fc12582425264296c5b867cadfdadfd152ae1d0fa8b20463352690b81f0c` |
+| `v29/exec/schema_v1.sql` | `32b761060eb9e5ba798e1b83615ac08b48ca661dd1a2a126b2f9057da82b41ce` |
+| `v29/migrations.py` | `45cd28dd33b075180c09db6224525c146421f2e0b7885490a25b547339543291` |
+| `v29/migrations.py#0005_runtime_projection` | `ba80604cb2e230384b97c2ca999b925b0e3b005595ad3da7cb93068ea1c244e9` |
+
+### Counts and checks
+
+#### Vector counters
+
+| counter | value |
+|---|---:|
+| `total` | 48 |
+| `pass` | 0 |
+| `fail` | 0 |
+| `missing` | 0 |
+| `not_applicable` | 0 |
+| `g1_in_scope` | 5 |
+| `g1_partial` | 8 |
+| `later_gate` | 35 |
+| `static_only` | 0 |
+| `live` | 0 |
+| `pending_mapping` | 0 |
+
+#### Coverage accounting
+
+| counter | value |
+|---|---:|
+| rows | 48 |
+| `g1_in_scope` rows | 5 |
+| `g1_partial` rows | 8 |
+| `later_gate` rows | 35 |
+| `covered` rows | 0 |
+| `missing` rows | 0 |
+| `not_applicable` rows | 0 |
+| `static_only` rows | 0 |
+| `pending_mapping` rows | 0 |
+| blocking G1 check rows | 13 |
+| blocking rows with `check_result=pass` | 13 |
+| rows with `check_result=pass` | 13 |
+| rows with `check_result=not_run` | 35 |
+| rows with `vector_result=not_run` | 48 |
+
+#### Static checks
+
+| check | result |
+|---|---|
+| `executable_derivation` | `pass` |
+| `forbidden_shapes` | `pass` |
+| `g0_validate_g0_artifacts` | `pass` |
+| `symlink_escape` | `pass` |
+
+#### Live checks
+
+| check | result |
+|---|---|
+| `am_mig_001` | `pass` |
+| `am_mig_002` | `pass` |
+| `parse_and_apply` | `pass` |
+| `replay_idempotent` | `pass` |
+| `search_path_proconfig` | `pass` |
+| `stub_not_reference_sentinel` | `pass` |
+
+`live_checks.am_mig_001=pass` is the scratch ledger negative-matrix aggregate. In this implementation it is emitted only after all eight negative cases pass: `digest_mismatch`, `unknown_higher_version`, `deferred_marker`, `gap`, `marker_without_objects`, `objects_without_marker`, `skip_to_step3`, and `apply_step6`. This is check evidence only and does not move `AM-MIG-001` or any other manifest ID into `vectors.pass`.
+
+#### Migration and PostgreSQL observations
+
+| observation | value |
+|---|---|
+| PostgreSQL server version text | `PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit` |
+| PostgreSQL `server_version_num` | `180004` |
+| major version accepted | `true` |
+| connection class | `unix_socket_scratch` |
+| DSN recorded | `false` |
+| apply principal | `scratch_superuser` |
+| scratch destroyed by runner | `true` |
+| migration order entries | 6 |
+| applied versions | `[1, 2, 3, 4, 5]` |
+| deferred steps | `["0006_wasm"]` |
+| ledger rows | 5 |
+| six-step chain complete | `false` |
+| reference SQL loaded as-is | `false` |
+| runner owned BEGIN/COMMIT | `true` |
+| same-database replay | `pass`; second apply added zero versions |
+| happy-path unknown higher version | `false` |
+| happy-path partial marker | `false` |
+| happy-path digest mismatch | `false` |
+| external IO count | 0 |
+| retry count | 0 |
+
+### Deviation and closure statements
+
+- Open deviations carried by the receipt: `D2`, `D4`, `D5`, `D6`, `D7`, `D8`, `D9`, `D10`. None is closed by this result.
+- `D2` remains non-blocking for the skeleton command set and blocks any vector-pass claim.
+- `D10` remains blocking for the live half; this run satisfied the live skeleton checks but does not close D10 for `0006` or G2-G8.
+- `pass_green` here is the §10 receipt verdict for the skeleton migration runner only. It is not a G1 gate signature, not vector closure, and not satisfaction of freeze §4's closed-vector sentence.
+
+### G1-DEFAULT-ACL-001 accepted deviation
+
+- Owner acceptance: 2026-12-12, recorded in `docs/reviews/v29-g1-deviation-ledger.md` §4.1 with status `accepted_g1_deviation`. The acceptance followed live PostgreSQL 18.4 probes showing that the four function default-ACL probes still displayed `PUBLIC EXECUTE` because the per-schema function default revocation does not remove the global default `PUBLIC EXECUTE` grant.
+- The final run's live validation did not claim exact proof of those four function default revokes. It proved exact object-level ACLs for installed objects and proved that the four table default-ACL probes had no `PUBLIC` grant; the four function probe outcomes were handled only under `accepted_g1_deviation`.
+- `G1-DEFAULT-ACL-001` is not in the receipt `deviations` array, which remains exactly `D2`, `D4`, `D5`, `D6`, `D7`, `D8`, `D9`, `D10`. It does not pass any vector, does not close D2/D4-D10, does not satisfy freeze §4's closed-vector sentence, and is not G1 gate closure.
+
+### Cleanup
+
+- Final receipt field `postgres.scratch_destroyed`: `true`.
+- Post-aggregate filesystem check: `v29/.scratch/pg/` existed with entry count 0 and contained no leftover cluster data directories.
+- Receipt and coverage files are mode `0600`; scratch runtime output remains untracked.
+
+<!-- END G1S-08 RESULT -->
