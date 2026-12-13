@@ -1,12 +1,15 @@
-# V29 G1 skeleton
+# V29 G1 closed-vector candidate
 
-This package is the G1 independent skeleton described by `docs/plans/v29-g1-implementation-plan-2026-12-12.md`. It provides contracts, seam/evidence/path checks, the migration orchestrator, and a non-connecting CLI doctor. It is not a completed G1 gate by itself.
+This package implements the G1 migration, evidence, seam, contract, and scratch acceptance machinery described by `docs/plans/v29-g1-implementation-plan-2026-12-12.md`. The historical G1S-08 skeleton closeout remains part of the record, but the current semantics of this README are the RP-07/RP-07R v2 closed-vector candidate semantics. This package is still not a completed G1 gate by itself.
 
-## Evidence limits
+> **Non-closure:** v2 candidate evidence is not a final G1 gate pass, not independent reviewer PASS, not owner `OG-ACL-REFREEZE-DIGEST`, and not owner `OG-FINAL-G1-SIGNOFF`. It does not authorize production correction: `OG-REAL-TARGET-CORRECTION` remains unauthorized. It does not execute or close G2-G8 and does not close deviations D2 or D4-D10.
 
-- `vectors.pass` remains `0`. Doctor, import checks, fixture slices, static checks, and migration checks are checks only; they are not vector passes.
-- A G1 coverage document uses `vector_execution: "not_run"` and the honest verdict `checks_recorded` when every blocking check passes. `complete` is not a valid G1 coverage verdict because vector closure is not being claimed.
-- A green §11 aggregate means only that the skeleton command set is eligible for `docs/reviews/v29-g1-conformance.md`. It does **not** mean that the G1 gate passed, that contract vectors executed, that G2-G8 ran, or that deviations D2 or D4-D10 are closed.
+## Current vector and coverage semantics
+
+- The owner-approved G1 closed-vector set is exactly `AM-MIG-001`, `AM-MIG-002`, `AM-SEARCHPATH-001`, `ES-CANON-001`, and `ES-VERSION-001`. In the current v2 candidate evidence, exactly those five vectors are executable and passed, so `vectors.pass=5`.
+- The remaining 43 coverage rows remain `vector_result=not_run`. The eight `g1_partial` rows (`AM-CROSSLAYER-001`, `AM-ROLE-001`, `AM-WRITER-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`, `ES-STALE-001`, `RR-003`, `TM-GATE-001`) and the 35 `later_gate` rows must not be described as vector passes, even when a static, fixture, or partial check passed. The coverage partition remains 5 `g1_in_scope` / 8 `g1_partial` / 35 `later_gate`.
+- The v2 coverage semantics are `vector_execution=closed_set_executed` with verdict `closed_vectors_pass` when the closed set passes and every blocking check passes. The v2 receipt verdict `pass_green` is only candidate closed-vector evidence for the exact artifact bytes and private evidence identity it binds; it is not final gate approval.
+- `vectors_pass=0` in no-network test output or in the static preflight hygiene line means only that those static/gateless surfaces award no vector credit. It does not contradict the final `python -m v29.migrations accept` output of `vectors_pass=5`.
 - Public evidence may contain statuses, counts, and hashes. It must not contain DSNs, passwords, ports, socket paths, data-directory paths, provider keys, Authorization values, prompts, model content, reasoning, or key material.
 
 ## Doctor
@@ -32,9 +35,9 @@ while IFS= read -r name; do
 done < <(compgen -e)
 ```
 
-## §11 acceptance commands
+## Acceptance and test entry points
 
-Run from the repository root after G1 code exists. The freeze-baseline precondition is:
+Run from the repository root. The freeze-baseline precondition is:
 
 ```bash
 python3 docs/designs/v29-g0/validate_g0_artifacts.py
@@ -60,7 +63,13 @@ uv run --frozen python v29/tests/test_artifact_paths.py
 
 `uv run --frozen python v29/tests/test_contracts.py` first performs the contract/receipt/coverage static checks and then enters migration acceptance. `uv run --frozen python -m v29.migrations accept` is the only public apply entry. Do not substitute another runner, flag, environment switch, or database driver.
 
-The full §11 aggregate is:
+`uv run --frozen python v29/tests/test_g1_vector_runner.py` is the independent vector gate for the owner-approved closed-vector set. It is separate evidence from the static/gateless tests. Its printed `execution_sha256` is a local summary digest of the runner-output JSON; it is not the canonical domain-separated `vector_execution.execution_digest` recorded in the receipt/coverage evidence.
+
+`uv run --frozen python v29/tests/test_forward_correction.py` is the forward-correction acceptance entry for the scratch-only legacy default-ACL correction path. It is not production correction, does not authorize `OG-REAL-TARGET-CORRECTION`, and is not part of the §11 aggregate below. Do not describe it as having run in an aggregate unless that aggregate log actually contains it.
+
+## §11 acceptance commands
+
+The full §11 aggregate shape is unchanged and is:
 
 ```bash
 python3 docs/designs/v29-g0/validate_g0_artifacts.py \
@@ -74,6 +83,8 @@ python3 docs/designs/v29-g0/validate_g0_artifacts.py \
 && uv run --frozen python -m v29.migrations accept
 ```
 
+The independent vector-runner gate and the forward-correction acceptance entry are separate commands and must be reported separately when run. They are not retroactively part of this aggregate shape.
+
 In §11 acceptance semantics, exit `0` is the command-specific pass, exit `1` is `fail_red` or a static failure, and exit `2` is `not_run` because PostgreSQL 18 is unavailable or has the wrong major version. Exit `2` leaves the live half `not_run` and blocks green closeout; a static failure is exit `1`, not exit `2`.
 
-The migration acceptance runner uses a private scratch PostgreSQL 18 cluster. Scratch data directories are runtime output, are not committed, and are destroyed after receipt writing and verified shutdown. Receipt and coverage files under `v29/.scratch/receipts/` are private mode-`0600` evidence and remain untracked.
+The migration acceptance runner and vector evidence runner use private scratch PostgreSQL 18 clusters. Scratch data directories are runtime output, are not committed, and are destroyed with verified shutdown/cleanup proof. Receipt and coverage files under `v29/.scratch/receipts/` are private mode-`0600` evidence and remain untracked.

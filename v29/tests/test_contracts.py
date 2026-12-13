@@ -489,9 +489,19 @@ STRICT_ACL_KEYS = frozenset({
     "probe_cleanup_absent", "fresh_session_probe_absent", "object_grants_exact", "object_grants_expected",
 })
 EXECUTABLE_FILE_DIGEST_PATHS = (
-    "v29/migrations.py", "v29/cordis/schema_v1.sql", "v29/exec/schema_v1.sql",
-    "v29/g1_vector_runner.py", "v29/contracts/envelope.py", "v29/contracts/errors.py",
-    "v29/contracts/identity.py", "v29/exec/seam.py",
+    "v29/migrations.py",
+    "v29/correction_g1_default_acl.py",
+    "v29/cordis/schema_v1.sql",
+    "v29/exec/schema_v1.sql",
+    "v29/g1_vector_runner.py",
+    "v29/contracts/envelope.py",
+    "v29/contracts/errors.py",
+    "v29/contracts/identity.py",
+    "v29/exec/seam.py",
+    "v29/tests/test_contracts.py",
+    "v29/tests/test_forward_correction.py",
+    "v29/tests/test_g1_vector_runner.py",
+    "v29/tests/test_seam.py",
 )
 
 
@@ -1013,6 +1023,13 @@ def mutate_coverage_v2(coverage: dict[str, Any], edit: Callable[[dict[str, Any]]
     return redigest(changed, COVERAGE_DOMAIN_V2, "coverage_digest")
 
 
+def stale_artifact_digest_edit(path: str) -> Callable[[dict[str, Any]], None]:
+    def edit(doc: dict[str, Any]) -> None:
+        doc["artifact_digests"][path] = "0" * 64
+
+    return edit
+
+
 def check_positive_documents_v2() -> tuple[dict[str, Any], dict[str, Any]]:
     receipt = valid_receipt_v2()
     coverage = valid_coverage_v2(receipt["run_id"], receipt["vector_execution"])
@@ -1021,6 +1038,15 @@ def check_positive_documents_v2() -> tuple[dict[str, Any], dict[str, Any]]:
     validate_receipt_coverage_consistency_v2(receipt, coverage)
     check(True, "synthetic valid v2 receipt and coverage accepted")
     return receipt, coverage
+
+
+def check_artifact_digest_file_binding_sync() -> None:
+    from v29.migrations import _artifact_digests, _load_step_registry  # noqa: E402
+
+    artifact_digests = _artifact_digests(_load_step_registry())
+    non_file_keys = {"v29/migrations.py#0005_runtime_projection", SECTION10_SCHEMA_ARTIFACT_KEY}
+    file_paths = tuple(key for key in artifact_digests if key not in non_file_keys)
+    check(file_paths == EXECUTABLE_FILE_DIGEST_PATHS, "migrations artifact digest file bindings exactly match contract validator")
 
 
 def check_receipt_rejections_v2(receipt: dict[str, Any]) -> None:
@@ -1035,7 +1061,15 @@ def check_receipt_rejections_v2(receipt: dict[str, Any]) -> None:
         row = doc["vector_execution"]["results"][0]
         row["vector_id"] = "RR-003"
     expect_rejection("v2 pass for non-closed vector rejected", lambda: validate_receipt_v2(mutate_receipt_v2(receipt, nonclosed_pass)))
-    expect_rejection("v2 stale executable bytes rejected", lambda: validate_receipt_v2(mutate_receipt_v2(receipt, lambda doc: doc["artifact_digests"].__setitem__("v29/g1_vector_runner.py", "0" * 64))))
+
+    def receipt_stale_artifact_check(path: str) -> Callable[[], None]:
+        return lambda: validate_receipt_v2(mutate_receipt_v2(receipt, stale_artifact_digest_edit(path)))
+
+    for artifact_path in EXECUTABLE_FILE_DIGEST_PATHS:
+        expect_rejection(
+            "v2 receipt stale artifact digest rejected " + artifact_path,
+            receipt_stale_artifact_check(artifact_path),
+        )
     wrong_digest = copy.deepcopy(receipt)
     wrong_digest["receipt_digest"] = "0" * 64
     expect_rejection("v2 receipt digest mismatch rejected", lambda: validate_receipt_v2(wrong_digest))
@@ -1063,6 +1097,15 @@ def check_coverage_rejections_v2(coverage: dict[str, Any]) -> None:
     expect_rejection("v2 duplicate coverage row rejected", lambda: validate_coverage_v2(mutate_coverage_v2(coverage, lambda doc: doc["rows"].__setitem__(-1, copy.deepcopy(doc["rows"][0])))))
     expect_rejection("v2 non-closed coverage pass rejected", lambda: validate_coverage_v2(mutate_coverage_v2(coverage, lambda doc: next(row for row in doc["rows"] if row["vector_id"] == "RR-003").__setitem__("vector_result", "pass"))))
     expect_rejection("v2 closed-vector result weakened rejected", lambda: validate_coverage_v2(mutate_coverage_v2(coverage, lambda doc: next(row for row in doc["rows"] if row["vector_id"] == "AM-MIG-001").__setitem__("vector_result", "not_run"))))
+
+    def coverage_stale_artifact_check(path: str) -> Callable[[], None]:
+        return lambda: validate_coverage_v2(mutate_coverage_v2(coverage, stale_artifact_digest_edit(path)))
+
+    for artifact_path in EXECUTABLE_FILE_DIGEST_PATHS:
+        expect_rejection(
+            "v2 coverage stale artifact digest rejected " + artifact_path,
+            coverage_stale_artifact_check(artifact_path),
+        )
     wrong_digest = copy.deepcopy(coverage)
     wrong_digest["coverage_digest"] = "0" * 64
     expect_rejection("v2 coverage digest mismatch rejected", lambda: validate_coverage_v2(wrong_digest))
@@ -1743,6 +1786,41 @@ def check_default_acl_inventory_structure() -> None:
     check(any("present in fresh session" in failure for failure in fresh_present_result.failures), "fresh-session presence failure is recorded")
 
 
+def check_write_private_json_symlink_parent_rejected() -> None:
+    import shutil
+    import tempfile
+
+    from v29.migrations import MigrationConfigurationError, _write_private_json  # noqa: E402
+
+    scratch_root = ROOT / "v29" / ".scratch"
+    created_scratch_root = False
+    temporary_root: Path | None = None
+    try:
+        if not scratch_root.exists():
+            scratch_root.mkdir(mode=0o700)
+            created_scratch_root = True
+        temporary_root = Path(tempfile.mkdtemp(prefix="rp07r-write-private-json-", dir=scratch_root))
+        real_parent = temporary_root / "real-parent"
+        real_parent.mkdir()
+        linked_parent = temporary_root / "linked-parent"
+        linked_parent.symlink_to(real_parent, target_is_directory=True)
+        target = linked_parent / "receipt.json"
+        try:
+            _write_private_json(target, {"static_probe": True})
+        except MigrationConfigurationError as exc:
+            check("symlink" in str(exc), "private JSON write through symlinked parent rejected")
+        except Exception as exc:
+            raise AssertionError("private JSON symlink negative raised unexpected " + type(exc).__name__) from exc
+        else:
+            raise AssertionError("private JSON write through symlinked parent was not rejected")
+        check(not (real_parent / "receipt.json").exists(), "private JSON symlink negative did not write through parent")
+    finally:
+        if temporary_root is not None:
+            shutil.rmtree(temporary_root)
+        if created_scratch_root:
+            scratch_root.rmdir()
+
+
 def check_module_inertness() -> None:
     source = Path(__file__).read_text(encoding="utf-8")
     check(not re.search(r"^\s*(import|from)\s+psycopg2\b", source, re.MULTILINE), "contract test must not import the database driver")
@@ -1843,6 +1921,7 @@ def _check_static_contracts() -> None:
     check_envelope_and_identity_rules()
     receipt, coverage = check_positive_documents()
     receipt2, coverage2 = check_positive_documents_v2()
+    check_artifact_digest_file_binding_sync()
     check_receipt_rejections_v2(receipt2)
     check_coverage_rejections_v2(coverage2)
     check_cross_rejections_v2(receipt2, coverage2)
@@ -1851,6 +1930,7 @@ def _check_static_contracts() -> None:
     check_coverage_rejections(coverage)
     check_cross_rejections(receipt, coverage)
     check_default_acl_inventory_structure()
+    check_write_private_json_symlink_parent_rejected()
     check_module_inertness()
     check_accept_actual_artifact_wiring()
     print(

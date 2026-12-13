@@ -4678,6 +4678,7 @@ def _utc_now() -> str:
 def _artifact_digests(registry: StepRegistry) -> dict[str, str]:
     paths = [
         Path("v29/migrations.py"),
+        Path("v29/correction_g1_default_acl.py"),
         Path("v29/cordis/schema_v1.sql"),
         Path("v29/exec/schema_v1.sql"),
         Path("v29/g1_vector_runner.py"),
@@ -4685,6 +4686,10 @@ def _artifact_digests(registry: StepRegistry) -> dict[str, str]:
         Path("v29/contracts/errors.py"),
         Path("v29/contracts/identity.py"),
         Path("v29/exec/seam.py"),
+        Path("v29/tests/test_contracts.py"),
+        Path("v29/tests/test_forward_correction.py"),
+        Path("v29/tests/test_g1_vector_runner.py"),
+        Path("v29/tests/test_seam.py"),
     ]
     result = {str(path): _sha256_bytes((ROOT / path).read_bytes()) for path in paths}
     result["v29/migrations.py#0005_runtime_projection"] = registry.steps[5].digest
@@ -4902,6 +4907,8 @@ def _scan_private_document_payload(payload: bytes, label: str) -> None:
 
 
 def _write_private_json(path: Path, document: Mapping[str, Any]) -> None:
+    if path.is_symlink() or _has_symlink_component(path):
+        raise MigrationConfigurationError(f"private JSON output path symlink refused {path}")
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     os.chmod(path.parent, 0o700)
     payload = canonical_json_bytes(document)

@@ -328,3 +328,116 @@ The historical matrix above remains the v1 skeleton record in which all 48 vecto
 - D2's meaning changed only to the extent that the five owner-authorized closed vectors can count as vector results. The eight `g1_partial` rows still cannot be credited as vector passes, and the 35 `later_gate` rows remain non-credit rows.
 
 <!-- END RP-07 CANDIDATE ADDENDUM -->
+
+<!-- BEGIN RP-07R REPAIR ADDENDUM -->
+## 12. RP-07R repair addendum — post-review count and vector-credit matrix
+
+> **Non-closure:** this RP-07R addendum records post-review working-tree repair evidence only. It is **not** independent reviewer PASS, **not** a final G1 gate pass, **not** owner `OG-ACL-REFREEZE-DIGEST`, and **not** owner `OG-FINAL-G1-SIGNOFF`. It does **not** authorize production correction (`OG-REAL-TARGET-CORRECTION` remains unauthorized), does **not** execute or close G2-G8, and does **not** close D2 or D4-D10. No repair commit was created for this RP-07R documentation/repair pass.
+
+### 12.1 Review facts and repair status
+
+| item | value |
+|---|---|
+| reviewed commit | `dcbc08b` (`dcbc08bb3ea5e107936a1a08206b0077699a383a`) |
+| independent review verdict | `ACCEPT_WITH_FIXES` |
+| blocking finding 1 | incomplete v2 artifact candidate digest binding |
+| blocking finding 2 | `v29/README.md` still described v1 skeleton semantics |
+| repair evidence status | post-review working-tree repair evidence; not proof that the reviewed commit itself contained the repairs |
+| commit/signoff status | no commit created in this repair pass; no owner approval, independent reviewer PASS, or final signoff is created by this matrix |
+
+The earlier RP-07 candidate addendum's `pending` rows record the candidate-documentation state when that addendum was written; this RP-07R addendum layers the later review and repair facts without rewriting that history. The README repair changes current documentation to v2 closed-vector semantics. It does not alter the historical v1/G1S matrix above and does not convert any partial or later-gate check row into vector credit.
+
+### 12.2 Artifact-binding and hardening repair facts
+
+`_artifact_digests` and `EXECUTABLE_FILE_DIGEST_PATHS` were extended in sync. The five newly bound files and digests are:
+
+| newly bound artifact | SHA-256 |
+|---|---|
+| `v29/correction_g1_default_acl.py` | `56840194b3e2b19ba26dd2be012405c4f2bac69e86df3b913ffbb62507e903a4` |
+| `v29/tests/test_contracts.py` | `520b0e0274ec7e4e87e34d0d068c33b4bef1d9344759fad25cd7f223d3399012` |
+| `v29/tests/test_forward_correction.py` | `620ec9e096b1d739c32f99fd2b6398b2598bd346317571598ad134ea44237910` |
+| `v29/tests/test_g1_vector_runner.py` | `abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9` |
+| `v29/tests/test_seam.py` | `0da86db7b99fa45de07a24d7e966d989e60f2dafab212700616736f296d43153` |
+
+The prior runner/seam/canonical binding paths remain present. The post-repair receipt artifact-digest count is exactly 15 entries: 13 files plus the `0005_runtime_projection` step fragment plus the §10 schema-text fragment. The full digest table is recorded in `docs/reviews/v29-g1-conformance.md` §RP-07R.2; this matrix records the same binding facts without duplicating every row.
+
+Static negative validation injects a stale digest into each of all 13 file binding keys in both the v2 receipt and v2 coverage negative matrices and requires rejection in every case. A separate exact-sync check compares the `_artifact_digests` file list with `EXECUTABLE_FILE_DIGEST_PATHS`.
+
+`_write_private_json` was locally hardened to reject a final-path symlink or any symlinked parent component before writing. The static test proves rejection through a temporary symlinked parent and proves that no output was written through it. The scope is limited to receipt/coverage private JSON write paths; broader scratch-cluster path hardening was not expanded and remains residual hardening.
+
+### 12.3 Validation facts behind the repaired count matrix
+
+The underscore-prefixed helper entries below are direct private-validation invocations, not new public gates or changes to the §11 command shape.
+
+| validation | recorded result |
+|---|---|
+| direct `python3 docs/designs/v29-g0/validate_g0_artifacts.py` | exit 0; `overall_status=pass` |
+| direct `uv run --frozen python v29/tests/test_g1_vector_runner.py` | exit 0; cases 37; `vectors_pass=5`; printed summary `execution_sha256=1c037ea297669275b647b72ce334c076c9fe0c3458b6ebd43f9ea721b88506ce` |
+| direct `_check_static` invocation | exit 0; `static_preflight=pass`; hygiene-line `vectors_pass=0` is static-preflight non-credit semantics |
+| direct `_check_static_contracts` invocation | exit 0; cases 218; `coverage_rows=48`; partition 5/8/35 |
+| sanitized aggregate log directory | `v29/.scratch/rp07r-aggregate-20261212T235240Z/` |
+| aggregate exit statuses | `00_uv_sync`, `01_g0_validator`, `02_doctor`, `03_test_contracts`, `04_test_seam`, `05_test_session`, `06_test_v25_port_conformance`, `07_test_evidence_store`, `08_test_artifact_paths`, and `09_final_accept` all exit 0 |
+| aggregate key counts | contracts cases 218; seam 296; session 51; v25 port 124; evidence store 53; artifact paths 52; final accept `migration_accept=pass_green exit_code=0 vectors_pass=5` |
+| post-write read-only validation | actual new receipt/coverage pair validation exit 0 / pass; file digest recheck pass |
+
+The vector-runner test's printed `execution_sha256` is a local summary digest of runner-output JSON, not the canonical domain-separated vector execution digest. The canonical digest for the final accept pair is `098f6db7d7d767a252cc9df6ca4238f95e0a41b8984847f93e0448cf64287039`. The aggregate log does not include the forward-correction acceptance entry as an aggregate step.
+
+### 12.4 New canonical v2 evidence identity for this matrix addendum
+
+| item | value |
+|---|---|
+| final v2 `run_id` | `fc6f655b-94d5-4af8-8e46-4c34313688e5` |
+| receipt schema | `v29-g1-receipt-v2`, `v=2` |
+| receipt path | `v29/.scratch/receipts/fc6f655b-94d5-4af8-8e46-4c34313688e5-receipt.json` |
+| receipt file SHA-256 | `d98acfb98c025f3a485452880159b6a05bd81151541ab2ad0809415a86238620` |
+| canonical `receipt_digest` | `d42b755b9b4a966d1e833ded99aa42b278f553c9bbed73c6556d0cb6bd6c5fa0` |
+| receipt verdict | `pass_green` |
+| coverage schema | `v29-g1-coverage-v2`, `v=2` |
+| coverage path | `v29/.scratch/receipts/fc6f655b-94d5-4af8-8e46-4c34313688e5-coverage.json` |
+| coverage file SHA-256 | `5971b4d84dba3e84cb5f786139e7fa6ce8bdb926aed416a2349f41662a8ce63e` |
+| canonical `coverage_digest` | `91e58552c5d2a988df539b4a3481680097703c5acc48aa6dc0c8aed5594a2451` |
+| coverage verdict / `vector_execution` | `closed_vectors_pass` / `closed_set_executed` |
+| `source_manifest_sha256` | `667bf1781a00a9f93565e41228cc091c0ff1eb87f8d2ceca82d9ff0e0fdfc080` |
+| `mapping_draft_sha256` | `2075b8c2a64904800cea6eacaa88631c59cbcf336914e65bea14577e5950fc4f` |
+| started/finished | `2026-12-12T23:53:18Z` / `2026-12-12T23:53:47Z` |
+| runner SHA-256 | `2f8f60d7f535d1e2a54530782affadb6eebd05547dc776885750072f0eda5ae8` |
+| canonical vector execution digest | `098f6db7d7d767a252cc9df6ca4238f95e0a41b8984847f93e0448cf64287039` |
+| `external_io_count` / `retry_count` | 0 / 0 |
+| scratch destroyed / cleanup proof digest | `true` / `87066d01cbf04cdf8d3a826b4026a5ec52b64db06dd8f7384410e5234134c2d6` |
+| cleanup entries | 9 accept entries plus 9 vector entries |
+| receipt `deviations` | exactly `D2`, `D4`, `D5`, `D6`, `D7`, `D8`, `D9`, `D10` |
+
+### 12.5 Vector credit and non-credit matrix after repair
+
+The owner-approved G1 closed-vector set is exactly `AM-MIG-001`, `AM-MIG-002`, `AM-SEARCHPATH-001`, `ES-CANON-001`, and `ES-VERSION-001`. In the new v2 candidate evidence, exactly those five rows executed and passed. Receipt `pass_green` is candidate closed-vector evidence only; coverage `closed_vectors_pass` under `vector_execution=closed_set_executed` is likewise not final gate approval.
+
+| count | value |
+|---|---:|
+| receipt `vectors.total` | 48 |
+| receipt `vectors.pass` | 5 |
+| receipt `vectors.fail` | 0 |
+| receipt `vectors.g1_in_scope` | 5 |
+| receipt `vectors.g1_partial` | 8 |
+| receipt `vectors.later_gate` | 35 |
+| receipt `vectors.live` | 5 |
+| coverage rows | 48 |
+| coverage rows with `vector_result=pass` | 5 |
+| coverage rows with `vector_result=not_run` | 43 |
+| coverage rows with `check_result=pass` | 13 |
+| coverage rows with `check_result=not_run` | 35 |
+| partition | 5 `g1_in_scope` / 8 `g1_partial` / 35 `later_gate` |
+
+The non-credit `g1_partial` rows remain `AM-CROSSLAYER-001`, `AM-ROLE-001`, `AM-WRITER-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`, `ES-STALE-001`, `RR-003`, and `TM-GATE-001`. Together with all 35 `later_gate` rows, they account for the 43 `vector_result=not_run` rows. Passing static, fixture, or partial checks on those rows are check results only, never vector passes.
+
+Strict ACL evidence in the same pair is `strict_ok=true`, `global_function_rows_exact=4`, `object_grants_exact/expected=159/159`, `table_probes_without_public=4`, `function_probes_without_public=4`, `fresh_session_probe_absent=8`, `probe_cleanup_absent/expected=8/8`, and default ACL observation SHA-256 `39f1c9023c777502aab171438d805d1989c983e6ae73a8c3c11c75b13506cef7`.
+
+### 12.6 Boundary clarifications and residual matrix risk
+
+- **DDL guard boundary:** the existing guard is only a narrow owner-role function-DDL preflight/primitive on the supported V29 migration/deployment dispatch boundary. It is not a complete migration ledger route, does not govern arbitrary privileged SQL outside supported routes, and is not production correction authorization. Real-target correction still requires exclusion of competing privileged writers and the owner gate.
+- **Legacy corrected shape / catalog forensic boundary:** a corrected legacy database is expected to retain both historical schema-local revoke rows and the new global rows; a fresh post-A database has only the global rows. Catalog forensics and verification must use lineage-appropriate exact shape, must not force fresh and corrected legacy catalogs to be byte-identical, and must hard-stop on unknown or mixed lineage rather than automatically normalizing it.
+- **`AM-SEARCHPATH-001` proof strength boundary:** the evidence is exact equality between frozen SQL static extraction of per-function literal/provenance and installed catalog `proconfig`, plus the caller-injection probe. It is not a general theorem for arbitrary future functions, arbitrary privileged writers, or general search-path safety, and it is not runner self-proof derived from installed-database output, runner output, or test-output authority. `W9-NOT-A-THEOREM` remains unchanged.
+- **Non-file artifact-key residual validation boundary:** the v2 validator independently recomputes the 13 file-path artifact digests. The two non-file artifact keys — `v29/migrations.py#0005_runtime_projection` and `docs/reviews/v29-g1-conformance.md#section10-schema-text` — are bound in the v2 artifacts and produced from authoritative inputs, but the current validator independently checks only their presence and digest shape rather than recomputing their values. Independent recomputation for those two keys is residual hardening and is not claimed by this RP-07R repair.
+
+No count in this addendum closes a deviation, adds a 49th vector, promotes partial rows, executes later gates, or supplies final signoff.
+
+<!-- END RP-07R REPAIR ADDENDUM -->
