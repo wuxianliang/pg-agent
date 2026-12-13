@@ -3,18 +3,27 @@ from __future__ import annotations
 
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Mapping
 
 from v27.adapters.v24_commands import ScopeResolutionError, V24SessionCommandAdapter
 from v27.adapters.v24_driver import DriverCapabilityUnavailable, V24DriverPortAdapter
 from v27.adapters.v24_queries import NotFoundOrDenied, QueryRead, RegistrationStale, V24SessionQueryAdapter
-from v27.providers.base import ProviderOwner
+from v27.providers.base import DispatchAdmission, ExecutionResult, ProviderOwner
+from v27.providers.gateway import (
+    CloseReceipt,
+    ProviderContractRejection,
+    ProviderGatewayAdmission,
+    normalize_close_receipt,
+    normalize_provider_gateway,
+    public_error_for_internal,
+)
 from v27.runtime.attempt import AttemptLifecycleTracker
 from v27.runtime.delivery import DeliveryCoordinator
 from v27.runtime.incarnation import IncarnationRegistration, SessionIncarnationIndex, StaleIncarnation
 from v27.runtime.liveness import LivenessMonitor
-from v27.runtime.recovery import RecoverySanitizer
+from v27.runtime.provider_context import GatewayContextFactory, validate_catalog_secret_denylist
+from v27.runtime.recovery import RecoveryEvidenceError, RecoverySanitizer, validate_recovery_admission
 from v27.runtime.start_stop_fence import StartStopFenceCoordinator, StaleFence
 from v27.runtime.terminal_barrier import TerminalCommitBarrier, TerminalBarrierResult
 from v27.session.api import CursorEvidence, advance_cursor
@@ -30,11 +39,23 @@ from v27.session.models import (
     SteerRequest,
     WaitRequest,
     Wake,
+    canonical_digest,
     derive_session_id,
     thaw_json,
 )
 
 TERMINAL_STATUSES = frozenset({"completed", "failed", "cancelled", "blocked_unknown"})
+
+
+def send_exception_result(exc: Exception, identity=None) -> ExecutionResult:
+    """Convert a send-path exception into conservative uncertainty without details."""
+    return ExecutionResult(
+        "send_uncertain",
+        value={"error_type": type(exc).__name__},
+        digest=None if identity is None else canonical_digest(identity.to_mapping()),
+        cleanup="unknown",
+        residual_debt={"reason": "send_uncertain"},
+    )
 
 
 @dataclass(frozen=True)
@@ -71,9 +92,29 @@ class RuntimeWorker:
                  max_steps: int = 16, reconcile_limit: int = 8,
                  backoff_ms=lambda attempt: min(100 * (2 ** attempt), 5000),
                  sleep_ms=lambda ms: None,
-                 liveness_clock=None, event_publisher=None, recovery_sanitizer=None):
+                 liveness_clock=None, event_publisher=None, recovery_sanitizer=None,
+                 runtime_profile="production", contract_profile="provider_contract_v1",
+                 budget_policy=None, context_factory=None, legacy_profile=None,
+                 hard_budget_enforcement=False):
+        if context_factory is None:
+            context_factory = GatewayContextFactory(
+                runtime_profile=runtime_profile,
+                contract_profile=contract_profile,
+                budget_policy=budget_policy,
+            )
+        if not isinstance(context_factory, GatewayContextFactory):
+            raise ProviderContractRejection("contract_missing")
+        normalized = normalize_provider_gateway(
+            gateway,
+            context_factory.runtime_profile,
+            legacy_profile=legacy_profile,
+            hard_budget_enforcement=hard_budget_enforcement,
+        )
         self.driver = driver
-        self.gateway = gateway
+        self.gateway = normalized.gateway
+        self.provider_contract = normalized.contract
+        self.normalized_gateway = normalized
+        self.context_factory = context_factory
         self.incarnations = incarnations or SessionIncarnationIndex()
         self.delivery = delivery or DeliveryCoordinator()
         self.fences = StartStopFenceCoordinator(self.incarnations.incarnation_id)
@@ -83,7 +124,8 @@ class RuntimeWorker:
         self.backoff_ms = backoff_ms
         self.sleep_ms = sleep_ms
         self._trackers: dict[tuple[str, str, int], AttemptLifecycleTracker] = {}
-        self._owners: dict[tuple[str, str, int], ProviderOwner] = {}
+        self._owners: dict[str, ProviderOwner] = {}
+        self._close_receipts: dict[str, CloseReceipt] = {}
         self._reconcile_debt: dict[str, dict[str, Any]] = {}
         self._config_debt: dict[tuple[str, str, int], str] = {}
         self._notifications: list = []
@@ -94,6 +136,7 @@ class RuntimeWorker:
         self._liveness_clock = liveness_clock
         self._liveness_lock = threading.Lock()
         self._liveness: dict[tuple[str, str, int], LivenessMonitor] = {}
+        self._owner_thread_id = None
 
     def attach(self, binding, endpoint: str = "core") -> IncarnationRegistration:
         return self.incarnations.register(
@@ -103,9 +146,34 @@ class RuntimeWorker:
     def validate(self, registration: IncarnationRegistration) -> bool:
         return self.incarnations.validate(registration)
 
+    def _claim_owner_thread(self) -> int:
+        ident = threading.get_ident()
+        if self._owner_thread_id is None:
+            self._owner_thread_id = ident
+        elif self._owner_thread_id != ident:
+            raise ProviderContractRejection("owner_state_invalid", "runtime_thread_mismatch")
+        return ident
+
+    def _require_owner_thread(self) -> int:
+        ident = threading.get_ident()
+        if self._owner_thread_id is None or self._owner_thread_id != ident:
+            raise ProviderContractRejection("owner_state_invalid", "runtime_thread_mismatch")
+        return ident
+
+    @staticmethod
+    def _binding_key(binding) -> tuple[str, str, int]:
+        return (str(binding.session_id), str(binding.current_run_id), int(binding.binding_generation))
+
+    @staticmethod
+    def _owner_key(binding) -> str:
+        return f"{binding.session_id}:{binding.current_run_id}:{binding.binding_generation}"
+
+    @staticmethod
+    def _owner_close_key(owner_key: str) -> str:
+        return "owner-close:" + str(owner_key)
+
     def _tracker(self, binding) -> AttemptLifecycleTracker:
-        key = (str(binding.session_id), str(binding.current_run_id), int(binding.binding_generation))
-        return self._trackers.setdefault(key, AttemptLifecycleTracker())
+        return self._trackers.setdefault(self._binding_key(binding), AttemptLifecycleTracker())
 
     def _liveness_key(self, binding) -> tuple[str, str, int]:
         return (str(binding.session_id), str(binding.current_run_id), int(binding.binding_generation))
@@ -128,16 +196,273 @@ class RuntimeWorker:
     def liveness_snapshot(self, binding, *, now_ms=None):
         return self._liveness_monitor(binding).snapshot(now_ms=now_ms)
 
-    def _owner(self, binding, fence, catalog) -> ProviderOwner:
-        key = (str(binding.session_id), str(binding.current_run_id), int(binding.binding_generation))
-        owner = self._owners.get(key)
-        if owner is None:
-            owner = self.gateway.start(
-                f"{binding.session_id}:{binding.current_run_id}:{binding.binding_generation}",
-                fence.to_mapping(), catalog,
+    def _validate_admission(self, catalog: Mapping[str, Any], admission, *, expected_principal: str | None = None) -> str:
+        if not isinstance(admission, DispatchAdmission):
+            raise ProviderContractRejection("contract_missing")
+        if expected_principal is not None and admission.principal_ref != expected_principal:
+            raise ProviderContractRejection("incarnation_mismatch")
+        if (
+            admission.runtime_profile != self.context_factory.runtime_profile
+            or admission.contract_profile != self.context_factory.contract_profile
+        ):
+            raise ProviderContractRejection("contract_missing")
+        try:
+            catalog_digest = canonical_digest(catalog)
+        except (TypeError, ValueError) as exc:
+            raise ProviderContractRejection("contract_missing") from exc
+        validate_catalog_secret_denylist(catalog)
+        if catalog_digest != admission.catalog_digest:
+            raise ProviderContractRejection("incarnation_mismatch")
+        if admission.budget_view is None:
+            if admission.budget_enforcement != "none" or admission.budget_source != "composition_none":
+                raise ProviderContractRejection("budget_invalid")
+        elif admission.budget_enforcement != "advisory":
+            raise ProviderContractRejection("budget_invalid")
+        return catalog_digest
+
+    def validate_owner_open(self, owner: ProviderOwner) -> bool:
+        if not isinstance(owner, ProviderOwner) or owner.owner_key in self._close_receipts or owner.owner_key not in self._owners:
+            raise ProviderContractRejection("owner_state_invalid")
+        return True
+
+    def _owner(self, binding, fence, catalog, *, registration, admission, context) -> ProviderOwner:
+        owner_key = self._owner_key(binding)
+        expected = {
+            "contract_digest": self.provider_contract.digest,
+            "catalog_digest": admission.catalog_digest,
+            "incarnation_id": registration.incarnation_id,
+            "fence_digest": context.fence_digest,
+        }
+        if owner_key in self._close_receipts:
+            raise ProviderContractRejection("owner_state_invalid")
+        owner = self._owners.get(owner_key)
+        if owner is not None:
+            if owner.owner_key != owner_key or owner.contract_digest != expected["contract_digest"]:
+                raise ProviderContractRejection("owner_state_invalid")
+            if (
+                owner.catalog_digest != expected["catalog_digest"]
+                or owner.incarnation_id != expected["incarnation_id"]
+                or owner.fence_digest != expected["fence_digest"]
+            ):
+                raise ProviderContractRejection("incarnation_mismatch")
+            ProviderGatewayAdmission.validate_owner_start(
+                owner, self.provider_contract, catalog_digest=admission.catalog_digest,
             )
-            self._owners[key] = owner
-        return owner
+            return owner
+
+        started = self.gateway.start(owner_key, fence.to_mapping(), catalog)
+        if not isinstance(started, ProviderOwner) or started.owner_key != owner_key:
+            raise ProviderContractRejection("owner_state_invalid")
+        updates = {}
+        for field, expected_value in expected.items():
+            current = getattr(started, field)
+            if current is None:
+                updates[field] = expected_value
+            elif current != expected_value:
+                code = "owner_state_invalid" if field == "contract_digest" else "incarnation_mismatch"
+                raise ProviderContractRejection(code)
+        if updates:
+            started = replace(started, **updates)
+        ProviderGatewayAdmission.validate_owner_start(
+            started, self.provider_contract, catalog_digest=admission.catalog_digest,
+        )
+        self._owners[started.owner_key] = started
+        return started
+
+    def _owner_debt(self, owner_key: str, *, reason: str, cleanup_state: str,
+                    residual_debt=None) -> None:
+        key = self._owner_close_key(owner_key)
+        entry = self._reconcile_debt.setdefault(key, {"queries": 0})
+        if entry.get("reason") and entry["reason"] != reason:
+            history = entry.setdefault("failure_history", [])
+            snapshot = {
+                "reason": entry["reason"],
+                "cleanup_state": entry.get("cleanup_state"),
+                "residual_debt": entry.get("residual_debt"),
+            }
+            if snapshot not in history:
+                history.append(snapshot)
+        entry.update({
+            "owner_key": str(owner_key),
+            "reason": str(reason),
+            "cleanup_state": str(cleanup_state),
+            "retain_debt": True,
+        })
+        if residual_debt:
+            entry["residual_debt"] = dict(residual_debt)
+
+    def _cleanup_owner(self, owner: ProviderOwner) -> tuple[str, dict[str, Any]]:
+        try:
+            receipt = self.gateway.cleanup(owner)
+            state = getattr(receipt, "state", "unknown")
+            if state not in {"complete", "pending", "unknown"}:
+                state = "unknown"
+            residual = getattr(receipt, "residual_debt", None)
+            residual = dict(residual) if isinstance(residual, Mapping) else {}
+        except Exception as exc:
+            state = "unknown"
+            residual = {"reason": "cleanup_exception", "error_type": type(exc).__name__}
+        if state != "complete":
+            self._owner_debt(
+                owner.owner_key, reason="cleanup_incomplete", cleanup_state=state,
+                residual_debt=residual,
+            )
+        return state, residual
+
+    def _close_owner(self, owner: ProviderOwner, cleanup_state: str,
+                     cleanup_residual=None) -> CloseReceipt:
+        self._require_owner_thread()
+        cached = self._close_receipts.get(owner.owner_key)
+        if cached is not None:
+            return cached
+        try:
+            raw = self.gateway.close(owner)
+            receipt = normalize_close_receipt(
+                raw, cleanup_state=cleanup_state, residual_debt=cleanup_residual,
+            )
+        except Exception as exc:
+            residual = {"reason": "close_exception", "error_type": type(exc).__name__}
+            if cleanup_residual:
+                residual["cleanup_residual"] = dict(cleanup_residual)
+            receipt = CloseReceipt("close_failed", cleanup_state, residual)
+        self._close_receipts[owner.owner_key] = receipt
+        if receipt.state == "close_failed":
+            self._owner_debt(
+                owner.owner_key, reason="close_failed", cleanup_state=receipt.cleanup_state,
+                residual_debt=receipt.residual_debt,
+            )
+        return receipt
+
+    def _debt_matches_owner(self, key: str, entry, *, owner_key: str, scope_ids: set[str],
+                            attempt_ids: set[str], run_id: str) -> bool:
+        if key == self._owner_close_key(owner_key) or key in scope_ids or key in attempt_ids:
+            return True
+        identity = entry.get("identity") if isinstance(entry, Mapping) else None
+        if not isinstance(identity, Mapping):
+            return False
+        return (
+            str(identity.get("run_id")) == run_id
+            or str(identity.get("scope_id")) in scope_ids
+            or str(identity.get("attempt_id")) in attempt_ids
+        )
+
+    def _binding_lifecycle_ids(self, key, tracker) -> tuple[set[str], set[str]]:
+        scope_ids: set[str] = set()
+        attempt_ids: set[str] = set()
+        if tracker is not None:
+            identity = tracker.snapshot().identity
+            if identity is not None:
+                scope_ids.add(str(identity.scope_id))
+                attempt_ids.add(str(identity.attempt_id))
+        return scope_ids, attempt_ids
+
+    def _evict_owner_lifecycle(self, owner_key: str, key, tracker) -> None:
+        scope_ids, attempt_ids = self._binding_lifecycle_ids(key, tracker)
+        run_id = str(key[1])
+        self._owners.pop(owner_key, None)
+        self._trackers.pop(key, None)
+        self._config_debt.pop(key, None)
+        close_key = self._owner_close_key(owner_key)
+        for debt_key, entry in list(self._reconcile_debt.items()):
+            resolved = (
+                entry.get("reason") == "reconciled"
+                and not entry.get("blocked")
+                and not entry.get("retain_debt")
+            )
+            if resolved and (self._debt_matches_owner(
+                debt_key, entry, owner_key=owner_key, scope_ids=scope_ids,
+                attempt_ids=attempt_ids, run_id=run_id,
+            ) or debt_key == close_key):
+                self._reconcile_debt.pop(debt_key, None)
+
+    def _teardown_owner(self, owner: ProviderOwner, key, *, force_cleanup_unknown=False) -> str:
+        self._require_owner_thread()
+        tracker = self._trackers.get(key)
+        cached = self._close_receipts.get(owner.owner_key)
+        if cached is None:
+            cleanup_state, cleanup_residual = self._cleanup_owner(owner)
+            if force_cleanup_unknown:
+                cleanup_state = "unknown"
+                cleanup_residual = dict(cleanup_residual)
+                cleanup_residual.setdefault("reason", "shutdown_inflight")
+                self._owner_debt(
+                    owner.owner_key, reason="cleanup_incomplete", cleanup_state=cleanup_state,
+                    residual_debt=cleanup_residual,
+                )
+            close_receipt = self._close_owner(owner, cleanup_state, cleanup_residual)
+        else:
+            close_receipt = cached
+        if close_receipt.state == "closed" and close_receipt.cleanup_state == "complete":
+            self._evict_owner_lifecycle(owner.owner_key, key, tracker)
+            return "complete"
+        if close_receipt.state == "close_failed":
+            return "close_failed"
+        return close_receipt.cleanup_state
+
+    def _owner_key_parts(self, owner: ProviderOwner) -> tuple[str, str, int] | None:
+        fence = owner.fence if isinstance(owner.fence, Mapping) else {}
+        try:
+            return (
+                str(fence["session_id"]), str(fence["run_id"]), int(fence["binding_generation"]),
+            )
+        except (KeyError, TypeError, ValueError):
+            return None
+
+    def _unresolved_binding_debt(self, binding, owner_key: str, tracker) -> bool:
+        key = self._binding_key(binding)
+        scope_id = str((binding.run or {})["scope_id"])
+        scope_ids, attempt_ids = self._binding_lifecycle_ids(key, tracker)
+        scope_ids.add(scope_id)
+        run_id = str(binding.current_run_id)
+        for debt_key, entry in self._reconcile_debt.items():
+            if not self._debt_matches_owner(
+                debt_key, entry, owner_key=owner_key, scope_ids=scope_ids,
+                attempt_ids=attempt_ids, run_id=run_id,
+            ):
+                continue
+            if entry.get("reason") != "reconciled" or entry.get("blocked") or entry.get("retain_debt"):
+                return True
+        return False
+
+    def _settle_rejected_claim(self, scope_id: str, step, identity, tracker, *, captured: bool) -> None:
+        """Close a post-claim pre-send rejection with explicit negative evidence."""
+        result = ExecutionResult(
+            "known_not_sent",
+            value={"reason": "contract_validation"},
+            digest=canonical_digest(identity.to_mapping()),
+            cleanup="complete",
+        )
+        try:
+            outcome = self.driver.outcome_from_execution(result)
+            self.driver.complete(scope_id, step.token, outcome)
+        except Exception as exc:
+            self._reconcile_debt[identity.attempt_id] = {
+                "identity": identity.to_mapping(),
+                "reason": "claim_settle_pending",
+                "queries": 0,
+                "retain_debt": True,
+                "error_type": type(exc).__name__,
+            }
+        if captured:
+            try:
+                tracker.mark_stale()
+            except RuntimeError:
+                pass
+
+    @staticmethod
+    def _validate_prepopulated_context(existing, expected) -> None:
+        if existing.identity != expected.identity:
+            raise ProviderContractRejection("context_identity_mismatch")
+        if (
+            existing.incarnation_id != expected.incarnation_id
+            or existing.registration_seq != expected.registration_seq
+            or existing.binding_generation != expected.binding_generation
+        ):
+            raise ProviderContractRejection("incarnation_mismatch")
+        if existing.attempt_sequence != expected.attempt_sequence:
+            raise ProviderContractRejection("attempt_mismatch")
+        if existing != expected:
+            raise ProviderContractRejection("context_identity_mismatch")
 
     def _notify(self) -> None:
         for callback in list(self._notifications):
@@ -147,22 +472,28 @@ class RuntimeWorker:
         self._notifications.append(callback)
 
     def prepare_dispatch(self, binding, registration: IncarnationRegistration,
-                         catalog: Mapping[str, Any] | None) -> PreparedGatewayDispatch | None:
+                         catalog: Mapping[str, Any] | None, *,
+                         admission: DispatchAdmission | None = None,
+                         expected_principal: str | None = None) -> PreparedGatewayDispatch | None:
         """Prepare at most one captured dispatch on the owner thread.
 
         The returned object separates DB/journal ownership from external IO:
         callers may execute ``gateway.send(owner, captured)`` on an IO worker,
         but must call ``finish_dispatch`` on the original owner thread.
         """
+        self._claim_owner_thread()
         self.validate(registration)
         key = (str(binding.session_id), str(binding.current_run_id), int(binding.binding_generation))
         if catalog is None:
             self._config_debt[key] = "config_unknown"
             self._last_step = None
             return None
+        self._validate_admission(catalog, admission, expected_principal=expected_principal)
         self._config_debt.pop(key, None)
         scope_id = str((binding.run or {})["scope_id"])
-        tracker = self._tracker(binding)
+        tracker = self._trackers.get(key)
+        if tracker is not None and tracker.active:
+            raise ProviderContractRejection("attempt_mismatch")
         step = self.driver.step(scope_id)
         debt_view = self.recovery.assess_step(step)
         if debt_view.state == "unknown":
@@ -178,17 +509,44 @@ class RuntimeWorker:
             return None
         captured = self.driver.captured_dispatch(step)
         identity = captured.identity
+        if tracker is None:
+            tracker = self._tracker(binding)
         generation = int((binding.run or {}).get("driving_generation") or identity.run_id and 1)
         fence = self.fences.capture(
             str(binding.session_id), str(binding.current_run_id), int(binding.binding_generation),
             generation, identity.driver_epoch,
         )
-        tracker.capture(identity)
-        self._liveness_progress(binding, {"stage": "prepared", "attempt_id": identity.attempt_id})
-        self.delivery.captured(str(binding.session_id), str(binding.current_run_id))
-        owner = self._owner(binding, fence, catalog)
+        snapshot = None
+        try:
+            snapshot = tracker.capture(identity)
+            self._liveness_progress(binding, {"stage": "prepared", "attempt_id": identity.attempt_id})
+            fence_view = dict(fence.to_mapping())
+            fence_view.pop("local_fence_seq", None)
+            fence_view.pop("expected_generation", None)
+            context = self.context_factory.create_context(
+                admission=admission,
+                binding=binding,
+                registration=registration,
+                identity=identity,
+                attempt_sequence=snapshot.sequence,
+                fence=fence_view,
+            )
+            if captured.context is not None:
+                self._validate_prepopulated_context(captured.context, context)
+            captured = replace(captured, context=context)
+            owner = self._owner(
+                binding, fence, catalog,
+                registration=registration, admission=admission, context=context,
+            )
+            ProviderGatewayAdmission.validate_send(owner, captured, self.provider_contract)
+        except Exception:
+            self._settle_rejected_claim(
+                scope_id, step, identity, tracker, captured=snapshot is not None,
+            )
+            raise
         tracker.mark_dispatching()
         self._liveness_progress(binding, {"stage": "dispatching", "attempt_id": identity.attempt_id})
+        self.delivery.captured(str(binding.session_id), str(binding.current_run_id))
         self.fences.validate(
             fence, session_id=str(binding.session_id), run_id=str(binding.current_run_id),
             binding_generation=int(binding.binding_generation), expected_generation=generation,
@@ -198,8 +556,21 @@ class RuntimeWorker:
             binding, scope_id, step, captured, identity, fence, owner, tracker, generation,
         )
 
+    def record_shutdown_debt(self, owner_key: str, *, reason: str, error_type: str) -> None:
+        self._claim_owner_thread()
+        self._owner_debt(
+            owner_key, reason=reason, cleanup_state="unknown",
+            residual_debt={"error_type": error_type},
+        )
+
+    @staticmethod
+    def result_from_send_exception(identity, exc: Exception) -> ExecutionResult:
+        return send_exception_result(exc, identity)
+
     def finish_dispatch(self, prepared: PreparedGatewayDispatch, result) -> None:
         """Settle one prepared dispatch on the owner thread after gateway IO."""
+        self._require_owner_thread()
+        self.validate_owner_open(prepared.owner)
         binding = prepared.binding
         fence = prepared.fence
         tracker = prepared.tracker
@@ -226,33 +597,44 @@ class RuntimeWorker:
         self._liveness_progress(binding, {"stage": "settled", "attempt_id": identity.attempt_id})
         self._notify()
         if result.disposition == "send_uncertain":
-            self._reconcile_uncertain(prepared.owner, identity, result)
+            self._reconcile_uncertain(
+                prepared.owner, identity, result,
+                context=getattr(prepared.captured, "context", None),
+            )
         if result.cleanup != "complete":
             try:
                 tracker.mark_debt()
             except RuntimeError:
                 pass
 
-    def pump(self, binding, registration: IncarnationRegistration, catalog: Mapping[str, Any] | None) -> int:
+    def pump(self, binding, registration: IncarnationRegistration, catalog: Mapping[str, Any] | None, *,
+             admission: DispatchAdmission | None = None, expected_principal: str | None = None) -> int:
+        self._claim_owner_thread()
         completed = 0
         for _ in range(self.max_steps):
-            prepared = self.prepare_dispatch(binding, registration, catalog)
+            prepared = self.prepare_dispatch(
+                binding, registration, catalog, admission=admission, expected_principal=expected_principal,
+            )
             if prepared is None:
                 if not getattr(self._last_step, "progress", False):
                     break
                 continue
-            result = self.gateway.send(prepared.owner, prepared.captured)
+            try:
+                self.validate_owner_open(prepared.owner)
+                result = self.gateway.send(prepared.owner, prepared.captured)
+            except Exception as exc:
+                result = send_exception_result(exc, prepared.identity)
             self.finish_dispatch(prepared, result)
             completed += 1
         return completed
 
-    def _reconcile_uncertain(self, owner: ProviderOwner, identity, result) -> None:
+    def _reconcile_uncertain(self, owner: ProviderOwner, identity, result, *, context=None) -> None:
         debt = self._reconcile_debt.setdefault(identity.attempt_id, {
             "identity": identity.to_mapping(), "reason": "send_uncertain", "queries": 0,
             "blocked": False,
         })
         for attempt in range(self.reconcile_limit):
-            status = self.gateway.status(owner, identity)
+            status = self.gateway.status(owner, identity, context=context)
             debt["queries"] = int(debt.get("queries", 0)) + 1
             if status in {"found", "known_not_sent"}:
                 try:
@@ -297,9 +679,10 @@ class RuntimeWorker:
 
     def run_terminal_barrier(self, binding, recheck) -> TerminalBarrierResult:
         scope_id = str((binding.run or {})["scope_id"])
-        key = (str(binding.session_id), str(binding.current_run_id), int(binding.binding_generation))
+        key = self._binding_key(binding)
+        owner_key = self._owner_key(binding)
         tracker = self._trackers.get(key)
-        owner = self._owners.get(key)
+        owner = self._owners.get(owner_key)
 
         def drain_check():
             active = bool(tracker is not None and tracker.active)
@@ -310,12 +693,15 @@ class RuntimeWorker:
                 residual["debt"] = "unknown"
             elif debt_view.state == "debt":
                 residual["debt"] = "present"
-            return (not active, residual)
+            if self._unresolved_binding_debt(binding, owner_key, tracker):
+                residual["local_debt"] = "present"
+            return (not active and not residual, residual)
 
         def teardown():
             if owner is None:
+                self._evict_owner_lifecycle(owner_key, key, tracker)
                 return "complete"
-            return self.gateway.cleanup(owner).state
+            return self._teardown_owner(owner, key)
 
         # The barrier itself is N1-scoped; the publisher hook is injected by
         # composition and retried with the identical staged delta.
@@ -326,8 +712,32 @@ class RuntimeWorker:
             drain_check=drain_check, recheck=recheck, teardown=teardown,
         )
 
-    def close(self) -> None:
+    def close(self):
+        """Bounded owner shutdown: one snapshot, no IO wait, no retry loop."""
+        self._claim_owner_thread()
+        owners = tuple(self._owners.values())
+        inflight = 0
+        malformed = 0
+        for owner in owners:
+            key = self._owner_key_parts(owner)
+            if key is None:
+                malformed += 1
+                self._owner_debt(
+                    owner.owner_key, reason="owner_state_invalid", cleanup_state="unknown",
+                    residual_debt={"reason": "owner_fence_invalid"},
+                )
+                continue
+            tracker = self._trackers.get(key)
+            active = bool(tracker is not None and tracker.active)
+            inflight += int(active)
+            self._teardown_owner(owner, key, force_cleanup_unknown=active)
         self.driver.close()
+        return {
+            "owners": len(owners),
+            "inflight": inflight,
+            "malformed": malformed,
+            "remaining_owners": len(self._owners),
+        }
 
 
 class SessionControlAPI:
@@ -382,6 +792,25 @@ class SessionControlAPI:
 
     def _resolve(self, principal: str, session_id: str):
         return self.queries.resolve_session(principal, session_id)
+
+    def _admission(self, principal: str, binding, catalog):
+        if catalog is None:
+            return None
+        return self.worker.context_factory.create_admission(
+            principal_ref=principal,
+            binding=binding,
+            catalog=catalog,
+        )
+
+    def _provider_rejection_error(self, exc: ProviderContractRejection, session_id: str) -> ResponseEnvelope:
+        code = public_error_for_internal(exc.code)
+        if code == "stale_generation":
+            return self._error("stale", code, True, session_id)
+        if code in {"invalid_args", "not_found_or_denied"}:
+            return self._error("invalid", code, False, session_id)
+        if code == "config_unknown":
+            return self._error("invalid", code, True, session_id)
+        return self._error("unknown", code, True, session_id)
 
     def _read_window(self, binding, after_event_seq: int) -> ReadWindow:
         run_id = str(binding.current_run_id)
@@ -469,7 +898,8 @@ class SessionControlAPI:
         if cancel:
             self.worker.stop(binding)
         registration = self.worker.attach(binding, self.endpoint)
-        self.worker.pump(binding, registration, catalog)
+        admission = self._admission(principal, binding, catalog)
+        self.worker.pump(binding, registration, catalog, admission=admission, expected_principal=principal)
         current = self._resolve(principal, str(binding.session_id)) or binding
         status = str((current.run or {}).get("status"))
         if status in TERMINAL_STATUSES:
@@ -512,7 +942,10 @@ class SessionControlAPI:
         if disposition == "committed" and fingerprint(prior_binding) == fingerprint(binding):
             disposition = "replay"
         self.worker.delivery.command_committed(session_id, str(binding.current_run_id))
-        current = self._maintenance(principal, binding, catalog, prior_binding, cancel=cancel)
+        try:
+            current = self._maintenance(principal, binding, catalog, prior_binding, cancel=cancel)
+        except ProviderContractRejection as exc:
+            return self._provider_rejection_error(exc, session_id)
         window = self._read_window(current, 0)
         delivery = self.worker.delivery.current(session_id, str(current.current_run_id)).state
         return ResponseEnvelope(
@@ -664,16 +1097,24 @@ class SessionControlAPI:
             finally:
                 self._waiter_tokens.discard(token)
 
-    def recover_session(self, principal: str, session_id: str, *, catalog=None, drive: bool = False):
+    def recover_session(self, principal: str, session_id: str, *, catalog=None, drive: bool = False,
+                        previous_admission: DispatchAdmission | None = None):
         """Lazy composition-root reattach; never scans sessions or fabricates active work."""
         binding = self._resolve(principal, session_id)
         if binding is None:
             return None
         plan = self.worker.driver.recover({"scope_id": str((binding.run or {})["scope_id"])})
         registration = self.worker.attach(binding, self.endpoint)
+        effective_catalog = catalog if catalog is not None else self._catalogs.get(session_id)
+        admission = self._admission(principal, binding, effective_catalog)
+        if admission is not None:
+            try:
+                validate_recovery_admission(admission, previous_admission=previous_admission)
+            except RecoveryEvidenceError as exc:
+                raise ProviderContractRejection("budget_invalid") from exc
         sent_before = getattr(self.worker.gateway, "send_count", 0)
         if drive:
-            self.worker.pump(binding, registration, catalog if catalog is not None else self._catalogs.get(session_id))
+            self.worker.pump(binding, registration, effective_catalog, admission=admission, expected_principal=principal)
         return {
             "binding": binding,
             "recovery": plan,
@@ -687,4 +1128,10 @@ class SessionControlAPI:
         return set(self._waiter_tokens)
 
 
-__all__ = ["ReadWindow", "RuntimeWorker", "SessionControlAPI", "TERMINAL_STATUSES"]
+__all__ = [
+    "ReadWindow",
+    "RuntimeWorker",
+    "SessionControlAPI",
+    "TERMINAL_STATUSES",
+    "send_exception_result",
+]

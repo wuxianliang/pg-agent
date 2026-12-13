@@ -14,8 +14,12 @@ from v27.providers.base import (
     GatewayDispatch,
     InterruptReceipt,
     ProviderCapabilities,
+    ProviderContract,
     ProviderOwner,
+    GatewayContext,
+    validate_handle_binding,
 )
+from v27.providers.gateway import ProviderGatewayAdmission
 from v27.session.models import canonical_digest
 
 
@@ -92,6 +96,20 @@ class FakeModelAdapter(DeepSeekAdapter):
         raise AdapterFailure("script_invalid")
 
 
+def _validate_optional_context(context, identity=None, dispatch=None) -> None:
+    if context is None:
+        return
+    if not isinstance(context, GatewayContext):
+        raise ValueError("context_invalid")
+    for handle in (*context.capabilities, *context.secrets):
+        validate_handle_binding(handle, context)
+    if identity is not None and context.identity != identity:
+        raise ValueError("context_identity_mismatch")
+    if dispatch is not None and dispatch.context is not None and dispatch.context != context:
+        raise ValueError("context_identity_mismatch")
+
+
+
 @dataclass
 class _SendRecord:
     state: str
@@ -123,17 +141,33 @@ class FakeExecutorGateway:
         self.closed: list[ProviderOwner] = []
 
     def capabilities(self) -> ProviderCapabilities:
-        return ProviderCapabilities(
+        return self.contract().capabilities
+
+    def contract(self) -> ProviderContract:
+        capabilities = ProviderCapabilities(
             model=True, interrupt=True, cleanup=True, subscribe=True,
             status=True, reconcile=self.reconcile_supported,
         )
+        lifecycle = ["start", "send", "interrupt", "cleanup", "subscribe", "status"]
+        if self.reconcile_supported:
+            lifecycle.append("reconcile")
+        lifecycle.append("close")
+        return ProviderContract(
+            capabilities=capabilities,
+            lifecycle=tuple(lifecycle),
+            secret_policy="none_required",
+            budget_enforcement="none",
+            conformance_only=False,
+        )
 
-    def start(self, owner_key: str, fence: Mapping[str, Any], catalog: Mapping[str, Any]) -> ProviderOwner:
+    def start(self, owner_key: str, fence: Mapping[str, Any], catalog: Mapping[str, Any], *, context=None) -> ProviderOwner:
+        _validate_optional_context(context)
         owner = ProviderOwner(owner_key, fence, catalog)
         self.started.append(owner)
         return owner
 
-    def send(self, owner: ProviderOwner, dispatch: GatewayDispatch) -> ExecutionResult:
+    def send(self, owner: ProviderOwner, dispatch: GatewayDispatch, *, context=None) -> ExecutionResult:
+        _validate_optional_context(context, dispatch.identity, dispatch)
         self.send_count += 1
         outcome = dispatch.operation()
         external = getattr(outcome, "disposition", None)
@@ -153,20 +187,31 @@ class FakeExecutorGateway:
             cleanup="complete" if disposition == "responded" else "unknown",
         )
 
-    def interrupt(self, owner: ProviderOwner, request_key: str) -> InterruptReceipt:
+    def interrupt(self, owner: ProviderOwner, request_key: str, *, context=None) -> InterruptReceipt:
+        if owner.contract_digest is not None:
+            ProviderGatewayAdmission.validate_optional_verb_context(owner, self.contract(), context)
+        else:
+            _validate_optional_context(context)
         self.interrupt_calls.append(request_key)
         return InterruptReceipt(True, "accepted")
 
-    def cleanup(self, owner: ProviderOwner) -> CleanupReceipt:
+    def cleanup(self, owner: ProviderOwner, *, context=None) -> CleanupReceipt:
+        _validate_optional_context(context)
         self.cleanup_calls += 1
         self.cleanup_owner_keys.append(owner.owner_key)
         residual = {"owner": owner.owner_key} if self.cleanup_state != "complete" else None
         return CleanupReceipt(self.cleanup_state, residual)
 
-    def subscribe(self, owner: ProviderOwner):
+    def subscribe(self, owner: ProviderOwner, *, context=None):
+        if owner.contract_digest is not None:
+            ProviderGatewayAdmission.validate_optional_verb_context(owner, self.contract(), context)
+        else:
+            _validate_optional_context(context)
         return ()
 
-    def status(self, owner: ProviderOwner, dispatch_identity) -> str:
+    def status(self, owner: ProviderOwner, dispatch_identity, *, context=None) -> str:
+        identity = dispatch_identity if hasattr(dispatch_identity, "attempt_id") else None
+        _validate_optional_context(context, identity)
         attempt_id = dispatch_identity.attempt_id if hasattr(dispatch_identity, "attempt_id") else str(dispatch_identity)
         self.status_calls.append(attempt_id)
         record = self.records.get(attempt_id)
@@ -181,7 +226,9 @@ class FakeExecutorGateway:
         record.status_index += 1
         return value
 
-    def reconcile(self, owner: ProviderOwner, dispatch_identity, late_evidence) -> ExecutionResult:
+    def reconcile(self, owner: ProviderOwner, dispatch_identity, late_evidence, *, context=None) -> ExecutionResult:
+        identity = dispatch_identity if hasattr(dispatch_identity, "attempt_id") else None
+        _validate_optional_context(context, identity)
         attempt_id = dispatch_identity.attempt_id if hasattr(dispatch_identity, "attempt_id") else str(dispatch_identity)
         self.reconcile_calls.append(attempt_id)
         record = self.records.get(attempt_id)
@@ -189,7 +236,8 @@ class FakeExecutorGateway:
             return ExecutionResult("send_uncertain", cleanup="unknown", residual_debt={"reason": "reconcile_unavailable"})
         return ExecutionResult("responded", value=record.outcome, cleanup="complete")
 
-    def close(self, owner: ProviderOwner) -> None:
+    def close(self, owner: ProviderOwner, *, context=None) -> None:
+        _validate_optional_context(context)
         self.closed.append(owner)
 
 

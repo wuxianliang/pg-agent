@@ -77,6 +77,30 @@ class KernelRuntime:
             raise RuntimeError(str(errors[0]))
 
 
+class ContextRecordingGateway:
+    def __init__(self, inner):
+        self.inner = inner
+        self.dispatches = []
+        self.contexts = []
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def contract(self):
+        return self.inner.contract()
+
+    def capabilities(self):
+        return self.inner.capabilities()
+
+    def start(self, *args, **kwargs):
+        return self.inner.start(*args, **kwargs)
+
+    def send(self, owner, dispatch, *, context=None):
+        self.dispatches.append(dispatch)
+        self.contexts.append(dispatch.context)
+        return self.inner.send(owner, dispatch, context=context)
+
+
 class Harness:
     def __init__(self, fixture, root: Path, label: str, script, *, crash_after=None,
                  max_steps=16, gateway=None, publisher=None, existing_scope=None,
@@ -107,7 +131,7 @@ class Harness:
         self.kernel_runtime = KernelRuntime(self.host, self.journal, self.worker24)
         self.kernel_driver = KernelDriverAdapter(self.kernel_runtime)
         self.driver = V24DriverPortAdapter(self.kernel_driver)
-        self.gateway = gateway or FakeExecutorGateway()
+        self.gateway = ContextRecordingGateway(gateway or FakeExecutorGateway())
         commands = V24SessionCommandAdapter(
             HostCommandAdapter(self.host),
             StaticScopeResolver({ENDPOINT: fixed_resolution(self.scope_id, None, CATALOG)}),
@@ -212,11 +236,29 @@ def test_happy_path_replay_cursor_and_terminal_successor(h: Harness):
     replay_succ = h.api.steer(h.principal, steer)
     check(replay_succ.disposition == "replay", "terminal steer same key/payload did not replay")
     check(h.gateway.send_count == 2, "terminal steer replay duplicated provider IO")
+    check(len(h.gateway.contexts) == 2 and all(context is not None for context in h.gateway.contexts),
+          "core dispatch did not carry immutable gateway context")
+    check(all(context.principal_ref == h.principal for context in h.gateway.contexts),
+          "core admission principal did not match authoritative command principal")
+    check(all(context.identity == dispatch.identity for context, dispatch in zip(h.gateway.contexts, h.gateway.dispatches)),
+          "core context identity did not exactly match captured dispatch identity")
+    check(all(context.attempt_sequence >= 1 for context in h.gateway.contexts),
+          "core context missing monotonic capture sequence")
+    check(all(owner.contract_digest == h.runtime.provider_contract.digest and owner.catalog_digest is not None
+              and owner.incarnation_id == h.runtime.incarnations.incarnation_id and owner.fence_digest is not None
+              for owner in h.runtime._owners.values()),
+          "core owner metadata missing contract/catalog/incarnation/fence digest")
     check(len(h.published) >= 2 and h.published[0] == h.published[1],
           "publication retry did not reuse the identical staged delta")
     first_owner = next(key for key in h.gateway.cleanup_owner_keys if key.endswith(":1"))
     check(h.gateway.cleanup_owner_keys.count(first_owner) == 1,
           "terminal teardown was not exactly-once deduped")
+    check(sum(1 for owner in h.gateway.closed if owner.owner_key == first_owner) == 1,
+          "terminal cleanup was not followed by exactly one close")
+    check(first_owner not in h.runtime._owners, "closed first owner was not evicted")
+    check(not h.runtime._owners and not h.runtime._trackers,
+          "successful terminal successors did not evict owner/tracker lifecycle state")
+    check(not h.runtime.reconcile_debt(), "successful terminal close retained reconcile debt")
 
     redirected = h.api.poll(h.principal, PollRequest(session_id=session_id, cursor=old_cursor))
     check(redirected.disposition == "stale" and redirected.error.code == "redirected",
@@ -293,6 +335,38 @@ def test_active_steer_cancel_respond_and_wait_timeout(h: Harness, hwait: Harness
     check(len(h.gateway.interrupt_calls) == before_interrupts,
           "V27 must not claim interrupt means provider stopped")
     print("[passed] active_steer_cancel_respond_and_wait_timeout")
+
+
+def test_terminal_cleanup_unknown_close_preserves_debt_and_blocks_successor(h: Harness):
+    start = h.api.start(h.start_request("cleanup-unknown"))
+    check(start.disposition == "committed" and start.snapshot["status"] == "completed",
+          f"cleanup-unknown start failed: {start.to_mapping()}")
+    session_id = start.session_id
+    binding = h.api.queries.resolve_session(h.principal, session_id)
+    steer = SteerRequest(
+        session_id=session_id,
+        instruction="must remain blocked",
+        expected_run_id=str(binding.current_run_id),
+        expected_generation=int(binding.run["driving_generation"]),
+        successor_input={"messages": [{"role": "user", "content": "blocked successor"}]},
+        successor_budget=dict(BUDGET),
+        request_key="rk-cleanup-unknown-successor",
+    )
+    refused = h.api.steer(h.principal, steer)
+    check(not refused.ok and refused.disposition == "unknown" and refused.error.code == "teardown_uncertain",
+          f"cleanup unknown did not block successor: {refused.to_mapping()}")
+    again = h.api.queries.resolve_session(h.principal, session_id)
+    check(str(again.current_run_id) == str(binding.current_run_id) and int(again.binding_generation) == 1,
+          "cleanup unknown changed the authoritative binding")
+    check(h.gateway.cleanup_calls == 1 and len(h.gateway.closed) == 1,
+          "cleanup unknown did not continue through exactly one close")
+    debt = h.runtime.reconcile_debt()
+    check(any(item.get("reason") == "cleanup_incomplete" and item.get("cleanup_state") == "unknown"
+              and item.get("retain_debt") is True for item in debt.values()),
+          "close cleared cleanup-unknown debt")
+    check(h.runtime._owners and h.runtime._trackers,
+          "cleanup unknown incorrectly evicted owner or tracker")
+    print("[passed] terminal_cleanup_unknown_close_preserves_debt_and_blocks_successor")
 
 
 def test_send_uncertain_reconcile_boundary_and_no_resend(h: Harness):
@@ -543,6 +617,14 @@ def main() -> int:
             ], gateway=FakeExecutorGateway(uncertain_statuses=["unknown", "found"]))
             try:
                 test_send_uncertain_reconcile_boundary_and_no_resend(h)
+            finally:
+                h.close()
+
+            h = Harness(fixture, tmp, "cleanup-unknown", [
+                {"kind": "final", "text": "done"},
+            ], gateway=FakeExecutorGateway(cleanup_state="unknown"))
+            try:
+                test_terminal_cleanup_unknown_close_preserves_debt_and_blocks_successor(h)
             finally:
                 h.close()
 

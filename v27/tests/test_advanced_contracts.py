@@ -17,7 +17,8 @@ ROOT = HERE.parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from v27.providers.base import DispatchIdentity, GatewayDispatch  # noqa: E402
+from v27.providers.base import DispatchIdentity, GatewayContext, GatewayDispatch, ProviderBudget  # noqa: E402
+from v27.providers.fake import FakeExecutorGateway  # noqa: E402
 from v27.providers.v25_executor import (  # noqa: E402
     V25ConformanceError,
     V25ExecutorGateway,
@@ -79,6 +80,72 @@ def identity(kind="tool_call", *, seed="a") -> DispatchIdentity:
         kind=kind,
         canonical_payload_digest="f" * 64,
     )
+
+
+def context_for(ident) -> GatewayContext:
+    budget = ProviderBudget(status_query_budget=2, cleanup_ms=5)
+    return GatewayContext(
+        principal_ref="principal-fixture",
+        session_id="00000000-0000-0000-0000-000000000110",
+        run_id=ident.run_id,
+        binding_generation=1,
+        incarnation_id="incarnation-fixture",
+        registration_seq=1,
+        identity=ident,
+        attempt_sequence=1,
+        fence_digest="c" * 64,
+        catalog_digest="d" * 64,
+        budget_digest=budget.digest,
+        budget=budget,
+    )
+
+
+def test_n5_provider_contract_declarations(vectors):
+    rows = vectors["n5_provider_contracts"]
+    gateways = {
+        "fake": FakeExecutorGateway(),
+        "v25": V25ExecutorGateway(V25FixtureExecutor({})),
+        "v26": V26ExecutorGateway(V26FixtureExecutor({})),
+    }
+    for name, gateway in gateways.items():
+        row = rows[name]
+        contract = gateway.contract()
+        check(contract.capabilities == gateway.capabilities(), f"{name} capabilities diverged from contract")
+        check(contract.to_mapping() == {key: value for key, value in row.items() if key != "digest"},
+              f"{name} contract shape mismatch")
+        check(contract.digest == row["digest"], f"{name} contract digest mismatch")
+        check(contract.budget_enforcement == "none", f"{name} overclaimed budget enforcement")
+        check(contract.secret_policy == "none_required", f"{name} overclaimed secret surface")
+        for method_name in ("start", "send", "interrupt", "cleanup", "subscribe", "status", "reconcile", "close"):
+            parameter = inspect.signature(getattr(gateway, method_name)).parameters.get("context")
+            check(parameter is not None and parameter.kind is inspect.Parameter.KEYWORD_ONLY,
+                  f"{name}.{method_name} missing keyword-only optional context")
+    check(gateways["v25"].contract().conformance_only is True, "v25 conformance_only not truthful")
+    check(gateways["v26"].contract().conformance_only is True, "v26 conformance_only not truthful")
+
+    no_reconcile = FakeExecutorGateway(reconcile_supported=False).contract()
+    row = rows["fake_no_reconcile"]
+    check(no_reconcile.to_mapping() == {key: value for key, value in row.items() if key != "digest"},
+          "fake no-reconcile contract shape mismatch")
+    check(no_reconcile.digest == row["digest"] and no_reconcile.capabilities.reconcile is False,
+          "fake no-reconcile contract digest/capability mismatch")
+
+    fake = gateways["fake"]
+    ident = identity(kind="model", seed="c")
+    context = context_for(ident)
+    owner = fake.start("owner-n5-contract", {"run_id": ident.run_id, "driver_epoch": ident.driver_epoch}, {}, context=context)
+    calls = []
+    def operation():
+        calls.append("called")
+        return type("Outcome", (), {"disposition": "responded", "wall_ms": 1})()
+    result = fake.send(owner, GatewayDispatch(ident, operation, context), context=context)
+    check(result.disposition == "responded" and calls == ["called"], "valid optional context rejected by fake")
+    wrong_context = context_for(identity(kind="model", seed="d"))
+    before = fake.send_count
+    expect_exception(lambda: fake.send(owner, GatewayDispatch(ident, operation), context=wrong_context),
+                     ValueError, "context_identity_mismatch")
+    check(fake.send_count == before and calls == ["called"], "mismatched context reached fake provider operation")
+    print("[passed] n5_provider_contract_declarations")
 
 
 def observation(status="completed", effects=(), pending=False):
@@ -621,6 +688,7 @@ def main() -> int:
         test_compaction_active_tool_and_drain_guards(vectors)
         test_compaction_terminal_successor_and_bounded_schedule(vectors)
         test_decision_request_cancel_and_generation(vectors)
+        test_n5_provider_contract_declarations(vectors)
         test_v25_capabilities_permit_and_positive_translation(vectors)
         test_v25_not_sent_unknown_and_negative_fixtures(vectors)
         test_v26_capabilities_and_five_outcome_translation(vectors)

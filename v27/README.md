@@ -2,10 +2,10 @@
 
 ## Status
 
-- Date: 2026-12-08
-- Milestone: **N4 — compaction, decision, and V25/V26 conformance contracts**
+- Date: 2026-12-14
+- Milestone: **N5 — Supabase-inspired provider contract elevation**
 - Status: **PASS**
-- Scope: N0/N1/N2/N3 plus bounded compaction scheduling contracts, composition-local decision readiness generations, and offline V25/V26 executor-gateway conformance translators/fixtures.
+- Scope: N0/N1/N2/N3/N4 plus explicit provider contract versioning, typed gateway context, owner/IO/owner lifecycle integration, cleanup/close/eviction closure, capability/secret hardening, and executable PC-N01–PC-N42 contract negatives.
 
 N4 is still not a production cross-process runtime. It does **not** implement V24 M3 legacy import/freeze, durable/authoritative projection or outbox state, cross-process dispatch, persistent delegation grants, production V25/V26 wiring, schema changes, or any V24-owned SQL behavior. Compaction and decision do not call a provider inline. It adds no real-provider network gate.
 
@@ -310,6 +310,72 @@ The gate includes socket/urllib tripwires, database-import tripwires, static no-
 - Current V24 append-only events must not manufacture `cursor_expired`; the `window_start` expired branch in N0 is explicitly a future-contract fake vector only.
 - Notifications never advance cursors. Only authoritative query evidence can advance `after_event_seq`/`after_revision`.
 
+## N5 — Supabase-inspired provider contract elevation
+
+N5 absorbs the interface discipline of Supabase Wasm FDW—explicit versioned contracts, typed invocation context, staged lifecycle, fresh-instance/teardown thinking, and executable negative matrices—without importing FDW, WIT, Wasm, SQL, synchronous HTTP, automatic retry, or direct secret access into V27.
+
+### N5 files
+
+- `v27/providers/base.py` — frozen `ProviderContract`, advisory `ProviderBudget`, `GatewayContext`, `DispatchAdmission`, narrow `CapabilityHandle`, reserved opaque `SecretHandle`, and pure validation/digest helpers.
+- `v27/providers/gateway.py` — stateless provider negotiation/admission, explicit legacy profile shim, `CloseReceipt`, internal-to-public error mapping, and production/conformance guards.
+- `v27/runtime/provider_context.py` — pure composition helpers for admission/context construction, catalog direct-secret denylist, deterministic injected-clock handle validation, and advisory budget policy.
+- `v27/runtime/worker.py` — owner-thread admission/tracker/claim/finish, IO-thread immutable send, post-claim rejection settlement, cleanup→close→evict, debt-preserving shutdown, and owner-key based lifecycle caching.
+- `v27/runtime/recovery.py` — fresh advisory/none recovery admission validation; no serialized context/handle/owner recovery and no budget widening.
+- `v27/ui_adapter.py` — principal-aware admission at the UI boundary while preserving owner/IO/owner handoff.
+- `v27/providers/{fake,v24_model,v25_executor,v26_executor}.py` — truthful v1 contract declarations; V24 model remains `legacy_external`; V25/V26 remain `conformance_only`.
+- `v27/tests/test_provider_contracts.py` and `v27/tests/vectors/provider_contract_golden.json` — frozen types, negotiation, handles, catalog denylist, error mapping, public API freeze, and PC-N01–PC-N42 matrix.
+- Existing vertical/UI/recovery/advanced/provider tests — executable integration and lifecycle negatives.
+
+### N5 invariants
+
+- `ProviderContract` version is separate from public `CONTRACT_VERSION=1`; the six-verb API, cursor, disposition and error closed sets are unchanged.
+- `GatewayContext` is immutable, same-process-only, non-serializable, and contains identity/digests/budget/handles only—never payload, prompt, messages, provider response, or secret material.
+- `DispatchAdmission` is constructed explicitly at SessionControlAPI/UI/recovery boundaries; the worker never guesses principal or catalog.
+- `ProviderBudget` is advisory only. It does not replace V24 budget authority, cannot authorize extra work, and cannot block a V24 claim by itself. `hard_budget_enforcement=True` fails closed.
+- Attempt state remains solely owned by `AttemptLifecycleTracker`; terminal state solely by `TerminalCommitBarrier`. N5 adds no second mutable lifecycle state machine.
+- The IO thread only calls `gateway.send(owner, captured)` with immutable context. Admission, tracker transitions, claim, finish, debt, cleanup, close, and eviction stay on the owner thread.
+- Terminal teardown is `cleanup → close → evict`. Close is idempotent, close failure retains debt, cleanup pending/unknown blocks successor, and unresolved debt is never cleared by close/eviction.
+- `CapabilityHandle.kind` is closed to `model/tool/process/wasm`; audience binds to the negotiated contract digest, widening is checked against the contract capability surface, and expiry requires an explicitly injected deterministic clock.
+- `SecretHandle` is a reserved opaque reference with no reveal/get/value/key/token surface. N5 does not implement a broker and does not migrate the existing V24 model key ownership.
+- Internal contract rejections map only to existing public error codes; no new public code or vector ID is introduced.
+
+### N5 acceptance commands and results
+
+Run from repository root with provider environment variables unset and `UV_NO_ENV_FILE=1`:
+
+```bash
+uv run python v27/tests/test_contracts.py
+uv run python v27/tests/test_vertical_slice.py
+uv run python v27/tests/test_v24_model_provider.py
+uv run python v27/tests/test_ui_adapter.py
+uv run python v27/tests/test_runtime_recovery.py
+uv run python v27/tests/test_event_publisher.py
+uv run python v27/tests/test_delegation.py
+uv run python v27/tests/test_advanced_contracts.py
+uv run python v27/tests/test_provider_contracts.py
+uv run python v24/kernel/test_m3_v27_contract.py
+uv run python v24/ui/test_ui_gate.py
+uv run python v24/ui/test_session_api.py
+uv run python v24/ui/test_session_backend.py
+uv run python v24/ui/test_real_entry.py
+```
+
+All commands exited 0. Final V27 counts: contracts 246, vertical slice 125, V24 model 32, UI adapter 62, runtime recovery 281, event publisher 44, delegation 33, advanced contracts 202, provider contracts 629. M3/V27 joint contract and all four impacted V24 UI gates also exited 0.
+
+The public cursor golden remained byte-identical:
+
+```text
+739f1b0fd940c386d56c870d99040355c447580bb01efb1848e3acb690d2c3d8
+```
+
+### N5 boundaries
+
+- No FDW/WIT/Wasm runtime, SQL/schema/migration, V24 production file, or V29 implementation file was modified.
+- No real provider, network socket, or production database was used.
+- V25/V26 remain offline conformance translators; N5 does not provide production wiring, receipt writing, or a cross-process DriverPort.
+- N5 does not implement hard provider budget enforcement, a secret broker, HTTP/JWT capabilities, host import, or cross-process handle serialization.
+- The full design, evidence, and PC-N01–PC-N42 results are recorded in `docs/reviews/v27-supabase-design-elevation-2026-12-13.md`.
+
 ## Explicit non-claims
 
-N4 does not claim V24 M3 legacy import/freeze, real-provider acceptance, cross-process dispatch, durable/authoritative projection or event storage, persistent cross-restart delegation, production V25/V26 binding, automatic provider-backed compaction, SQL/schema behavior, or ownership of V24 lease expiry/recovery semantics. Compaction/decision are bounded local coordination contracts; V25/V26 support is fixture conformance only. Those remain separate designs or V24-owned behavior.
+N0–N5 do not claim V24 M3 legacy import/freeze, real-provider acceptance, cross-process dispatch, durable/authoritative projection or event storage, persistent cross-restart delegation, production V25/V26 binding, automatic provider-backed compaction, SQL/schema behavior, ownership of V24 lease expiry/recovery semantics, hard provider-budget enforcement, or a production secret broker. Compaction/decision are bounded local coordination contracts; V25/V26 support is fixture conformance only; N5 provider contracts are same-process interface and lifecycle hardening. Those remain separate designs or V24-owned behavior.

@@ -17,9 +17,26 @@ from v27.providers.base import (
     GatewayDispatch,
     InterruptReceipt,
     ProviderCapabilities,
+    ProviderContract,
     ProviderOwner,
+    GatewayContext,
+    validate_handle_binding,
 )
 from v27.session.models import canonical_digest
+
+
+def _validate_optional_context(context, identity=None, dispatch=None) -> None:
+    if context is None:
+        return
+    if not isinstance(context, GatewayContext):
+        raise ValueError("context_invalid")
+    for handle in (*context.capabilities, *context.secrets):
+        validate_handle_binding(handle, context)
+    if identity is not None and context.identity != identity:
+        raise ValueError("context_identity_mismatch")
+    if dispatch is not None and dispatch.context is not None and dispatch.context != context:
+        raise ValueError("context_identity_mismatch")
+
 
 
 class V24ModelGateway:
@@ -32,22 +49,33 @@ class V24ModelGateway:
     """
 
     def capabilities(self) -> ProviderCapabilities:
-        return ProviderCapabilities(
-            model=True,
-            tool=False,
-            process=False,
-            wasm=False,
-            interrupt=False,
-            cleanup=True,
-            subscribe=False,
-            status=False,
-            reconcile=False,
+        return self.contract().capabilities
+
+    def contract(self) -> ProviderContract:
+        return ProviderContract(
+            capabilities=ProviderCapabilities(
+                model=True,
+                tool=False,
+                process=False,
+                wasm=False,
+                interrupt=False,
+                cleanup=True,
+                subscribe=False,
+                status=False,
+                reconcile=False,
+            ),
+            lifecycle=("start", "send", "cleanup", "close"),
+            secret_policy="legacy_external",
+            budget_enforcement="none",
+            conformance_only=False,
         )
 
-    def start(self, owner_key: str, fence: Mapping[str, Any], catalog: Mapping[str, Any]) -> ProviderOwner:
+    def start(self, owner_key: str, fence: Mapping[str, Any], catalog: Mapping[str, Any], *, context=None) -> ProviderOwner:
+        _validate_optional_context(context)
         return ProviderOwner(owner_key, fence, catalog)
 
-    def send(self, owner: ProviderOwner, dispatch: GatewayDispatch) -> ExecutionResult:
+    def send(self, owner: ProviderOwner, dispatch: GatewayDispatch, *, context=None) -> ExecutionResult:
+        _validate_optional_context(context, dispatch.identity, dispatch)
         del owner  # The captured dispatch already carries its V24 identity.
         try:
             outcome = dispatch.operation()
@@ -85,26 +113,33 @@ class V24ModelGateway:
             residual_debt={"reason": "send_uncertain", "reconcile": "unsupported"},
         )
 
-    def interrupt(self, owner: ProviderOwner, request_key: str) -> InterruptReceipt:
+    def interrupt(self, owner: ProviderOwner, request_key: str, *, context=None) -> InterruptReceipt:
+        _validate_optional_context(context)
         del owner, request_key
         return InterruptReceipt(False, "not_dispatched")
 
-    def cleanup(self, owner: ProviderOwner) -> CleanupReceipt:
+    def cleanup(self, owner: ProviderOwner, *, context=None) -> CleanupReceipt:
+        _validate_optional_context(context)
         del owner
         # DeepSeek-shaped V24 model calls hold no provider-side handle after
         # send returns.  Cleanup is therefore a trivial local no-op; this is
         # not a claim that an in-flight remote call can be interrupted.
         return CleanupReceipt("complete")
 
-    def subscribe(self, owner: ProviderOwner):
+    def subscribe(self, owner: ProviderOwner, *, context=None):
+        _validate_optional_context(context)
         del owner
         return ()
 
-    def status(self, owner: ProviderOwner, dispatch_identity) -> str:
+    def status(self, owner: ProviderOwner, dispatch_identity, *, context=None) -> str:
+        identity = dispatch_identity if hasattr(dispatch_identity, "attempt_id") else None
+        _validate_optional_context(context, identity)
         del owner, dispatch_identity
         return "unknown"
 
-    def reconcile(self, owner: ProviderOwner, dispatch_identity, late_evidence) -> ExecutionResult:
+    def reconcile(self, owner: ProviderOwner, dispatch_identity, late_evidence, *, context=None) -> ExecutionResult:
+        identity = dispatch_identity if hasattr(dispatch_identity, "attempt_id") else None
+        _validate_optional_context(context, identity)
         del owner, late_evidence
         attempt = getattr(dispatch_identity, "attempt_id", str(dispatch_identity))
         return ExecutionResult(
@@ -114,7 +149,8 @@ class V24ModelGateway:
             residual_debt={"reason": "reconcile_unsupported"},
         )
 
-    def close(self, owner: ProviderOwner) -> None:
+    def close(self, owner: ProviderOwner, *, context=None) -> None:
+        _validate_optional_context(context)
         del owner
 
 

@@ -16,7 +16,10 @@ from v27.providers.base import (
     GatewayDispatch,
     InterruptReceipt,
     ProviderCapabilities,
+    ProviderContract,
     ProviderOwner,
+    GatewayContext,
+    validate_handle_binding,
 )
 from v27.session.models import canonical_digest, freeze_json, thaw_json
 
@@ -26,6 +29,22 @@ V26_RECEIPT_SCHEMA = "v26-execution-receipt-conformance-v1"
 
 class V26ConformanceError(ValueError):
     pass
+
+
+def _validate_optional_context(context, identity=None, dispatch=None) -> None:
+    if context is None:
+        return
+    if not isinstance(context, GatewayContext):
+        raise V26ConformanceError("context_invalid")
+    for handle in (*context.capabilities, *context.secrets):
+        try:
+            validate_handle_binding(handle, context)
+        except ValueError as exc:
+            raise V26ConformanceError(str(exc)) from exc
+    if identity is not None and context.identity != identity:
+        raise V26ConformanceError("context_identity_mismatch")
+    if dispatch is not None and dispatch.context is not None and dispatch.context != context:
+        raise V26ConformanceError("context_identity_mismatch")
 
 
 def _text(value: Any, field: str) -> str:
@@ -141,16 +160,26 @@ class V26ExecutorGateway:
         self.send_count = 0
 
     def capabilities(self) -> ProviderCapabilities:
-        return ProviderCapabilities(
-            process=True,
-            wasm=True,
-            cleanup=True,
-            status=True,
-            reconcile=True,
+        return self.contract().capabilities
+
+    def contract(self) -> ProviderContract:
+        return ProviderContract(
+            capabilities=ProviderCapabilities(
+                process=True,
+                wasm=True,
+                cleanup=True,
+                status=True,
+                reconcile=True,
+                conformance_only=True,
+            ),
+            lifecycle=("start", "send", "cleanup", "status", "reconcile", "close"),
+            secret_policy="none_required",
+            budget_enforcement="none",
             conformance_only=True,
         )
 
-    def start(self, owner_key: str, fence: Mapping[str, Any], catalog: Mapping[str, Any]) -> ProviderOwner:
+    def start(self, owner_key: str, fence: Mapping[str, Any], catalog: Mapping[str, Any], *, context=None) -> ProviderOwner:
+        _validate_optional_context(context)
         return ProviderOwner(owner_key, fence, catalog)
 
     @staticmethod
@@ -159,7 +188,8 @@ class V26ExecutorGateway:
         if fence.get("run_id") != identity.run_id or fence.get("driver_epoch") != identity.driver_epoch:
             raise V26ConformanceError("fence_identity_mismatch")
 
-    def send(self, owner: ProviderOwner, dispatch: GatewayDispatch) -> ExecutionResult:
+    def send(self, owner: ProviderOwner, dispatch: GatewayDispatch, *, context=None) -> ExecutionResult:
+        _validate_optional_context(context, dispatch.identity, dispatch)
         self._validate_fence(owner, dispatch.identity)
         record = self.fixture.record_for(dispatch.identity.attempt_id)
         if record is None:
@@ -177,19 +207,24 @@ class V26ExecutorGateway:
             )
         return translate_v26_record(record, dispatch.identity)
 
-    def interrupt(self, owner: ProviderOwner, request_key: str) -> InterruptReceipt:
+    def interrupt(self, owner: ProviderOwner, request_key: str, *, context=None) -> InterruptReceipt:
+        _validate_optional_context(context)
         del owner, request_key
         return InterruptReceipt(False, "not_dispatched")
 
-    def cleanup(self, owner: ProviderOwner) -> CleanupReceipt:
+    def cleanup(self, owner: ProviderOwner, *, context=None) -> CleanupReceipt:
+        _validate_optional_context(context)
         del owner
         return CleanupReceipt("complete")
 
-    def subscribe(self, owner: ProviderOwner):
+    def subscribe(self, owner: ProviderOwner, *, context=None):
+        _validate_optional_context(context)
         del owner
         return ()
 
-    def status(self, owner: ProviderOwner, dispatch_identity) -> str:
+    def status(self, owner: ProviderOwner, dispatch_identity, *, context=None) -> str:
+        identity = dispatch_identity if isinstance(dispatch_identity, DispatchIdentity) else None
+        _validate_optional_context(context, identity)
         del owner
         if not isinstance(dispatch_identity, DispatchIdentity):
             return "unknown"
@@ -208,7 +243,9 @@ class V26ExecutorGateway:
             return "pending"
         return "unknown"
 
-    def reconcile(self, owner: ProviderOwner, dispatch_identity, late_evidence) -> ExecutionResult:
+    def reconcile(self, owner: ProviderOwner, dispatch_identity, late_evidence, *, context=None) -> ExecutionResult:
+        identity = dispatch_identity if isinstance(dispatch_identity, DispatchIdentity) else None
+        _validate_optional_context(context, identity)
         del owner
         if not isinstance(dispatch_identity, DispatchIdentity):
             return ExecutionResult("send_uncertain", cleanup="unknown",
@@ -228,7 +265,8 @@ class V26ExecutorGateway:
                                    residual_debt={"reason": "receipt_invalid", "automatic_retry": False})
         return translate_v26_record(record, dispatch_identity)
 
-    def close(self, owner: ProviderOwner) -> None:
+    def close(self, owner: ProviderOwner, *, context=None) -> None:
+        _validate_optional_context(context)
         del owner
 
 

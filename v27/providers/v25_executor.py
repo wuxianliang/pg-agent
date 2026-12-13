@@ -18,7 +18,10 @@ from v27.providers.base import (
     GatewayDispatch,
     InterruptReceipt,
     ProviderCapabilities,
+    ProviderContract,
     ProviderOwner,
+    GatewayContext,
+    validate_handle_binding,
 )
 from v27.session.models import canonical_digest, freeze_json, thaw_json
 
@@ -33,6 +36,22 @@ class V25ConformanceError(ValueError):
 
 class V25PermitNotRecoverable(V25ConformanceError):
     pass
+
+
+def _validate_optional_context(context, identity=None, dispatch=None) -> None:
+    if context is None:
+        return
+    if not isinstance(context, GatewayContext):
+        raise V25ConformanceError("context_invalid")
+    for handle in (*context.capabilities, *context.secrets):
+        try:
+            validate_handle_binding(handle, context)
+        except ValueError as exc:
+            raise V25ConformanceError(str(exc)) from exc
+    if identity is not None and context.identity != identity:
+        raise V25ConformanceError("context_identity_mismatch")
+    if dispatch is not None and dispatch.context is not None and dispatch.context != context:
+        raise V25ConformanceError("context_identity_mismatch")
 
 
 def _text(value: Any, field: str) -> str:
@@ -186,11 +205,20 @@ class V25ExecutorGateway:
         self.send_count = 0
 
     def capabilities(self) -> ProviderCapabilities:
-        return ProviderCapabilities(
-            process=True,
-            cleanup=True,
-            status=True,
-            reconcile=True,
+        return self.contract().capabilities
+
+    def contract(self) -> ProviderContract:
+        return ProviderContract(
+            capabilities=ProviderCapabilities(
+                process=True,
+                cleanup=True,
+                status=True,
+                reconcile=True,
+                conformance_only=True,
+            ),
+            lifecycle=("start", "send", "cleanup", "status", "reconcile", "close"),
+            secret_policy="none_required",
+            budget_enforcement="none",
             conformance_only=True,
         )
 
@@ -223,7 +251,8 @@ class V25ExecutorGateway:
             raise V25ConformanceError("permit_owner_mismatch")
         self._permits[owner.owner_key] = permit
 
-    def start(self, owner_key: str, fence: Mapping[str, Any], catalog: Mapping[str, Any]) -> ProviderOwner:
+    def start(self, owner_key: str, fence: Mapping[str, Any], catalog: Mapping[str, Any], *, context=None) -> ProviderOwner:
+        _validate_optional_context(context)
         return ProviderOwner(owner_key, fence, catalog)
 
     def _validated_permit(self, owner: ProviderOwner, identity: DispatchIdentity) -> V25DispatchPermit:
@@ -236,7 +265,8 @@ class V25ExecutorGateway:
             raise V25ConformanceError("permit_identity_mismatch")
         return permit
 
-    def send(self, owner: ProviderOwner, dispatch: GatewayDispatch) -> ExecutionResult:
+    def send(self, owner: ProviderOwner, dispatch: GatewayDispatch, *, context=None) -> ExecutionResult:
+        _validate_optional_context(context, dispatch.identity, dispatch)
         permit = self._validated_permit(owner, dispatch.identity)
         self._validate_owner_fence(owner, dispatch.identity)
         record = self.fixture.record_for(dispatch.identity.attempt_id)
@@ -258,19 +288,24 @@ class V25ExecutorGateway:
             )
         return translate_v25_record(record, dispatch.identity)
 
-    def interrupt(self, owner: ProviderOwner, request_key: str) -> InterruptReceipt:
+    def interrupt(self, owner: ProviderOwner, request_key: str, *, context=None) -> InterruptReceipt:
+        _validate_optional_context(context)
         del owner, request_key
         return InterruptReceipt(False, "not_dispatched")
 
-    def cleanup(self, owner: ProviderOwner) -> CleanupReceipt:
+    def cleanup(self, owner: ProviderOwner, *, context=None) -> CleanupReceipt:
+        _validate_optional_context(context)
         del owner
         return CleanupReceipt("complete")
 
-    def subscribe(self, owner: ProviderOwner):
+    def subscribe(self, owner: ProviderOwner, *, context=None):
+        _validate_optional_context(context)
         del owner
         return ()
 
-    def status(self, owner: ProviderOwner, dispatch_identity) -> str:
+    def status(self, owner: ProviderOwner, dispatch_identity, *, context=None) -> str:
+        identity = dispatch_identity if isinstance(dispatch_identity, DispatchIdentity) else None
+        _validate_optional_context(context, identity)
         del owner
         identity = dispatch_identity if isinstance(dispatch_identity, DispatchIdentity) else None
         if identity is None:
@@ -290,7 +325,9 @@ class V25ExecutorGateway:
             return "pending"
         return "unknown"
 
-    def reconcile(self, owner: ProviderOwner, dispatch_identity, late_evidence) -> ExecutionResult:
+    def reconcile(self, owner: ProviderOwner, dispatch_identity, late_evidence, *, context=None) -> ExecutionResult:
+        identity = dispatch_identity if isinstance(dispatch_identity, DispatchIdentity) else None
+        _validate_optional_context(context, identity)
         del owner
         if not isinstance(dispatch_identity, DispatchIdentity):
             return ExecutionResult("send_uncertain", cleanup="unknown",
@@ -308,7 +345,8 @@ class V25ExecutorGateway:
                                    residual_debt={"reason": "receipt_invalid", "automatic_retry": False})
         return translate_v25_record(record, dispatch_identity)
 
-    def close(self, owner: ProviderOwner) -> None:
+    def close(self, owner: ProviderOwner, *, context=None) -> None:
+        _validate_optional_context(context)
         self._permits.pop(owner.owner_key, None)
 
 

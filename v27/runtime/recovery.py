@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Mapping
 
-from v27.providers.base import STATUS_VALUES
+from v27.providers.base import DispatchAdmission, STATUS_VALUES
 from v27.session.models import freeze_json
 
 DEBT_STATES = frozenset({"clear", "debt", "unknown"})
@@ -251,6 +251,60 @@ def uncertain_status_action(status: str) -> str:
     return "retain_debt"
 
 
+def validate_recovery_admission(
+    admission: DispatchAdmission, *, previous_admission: DispatchAdmission | None = None,
+) -> bool:
+    """Validate a fresh advisory-only admission after cold reattach.
+
+    Recovery never reconstructs context, handles, owners, or provider budget
+    authority from journal bytes. A budget-bearing fresh admission must be
+    accompanied by the previous composition admission and may only narrow or
+    preserve every cap; resetting or widening a budget is rejected.
+    """
+    if not isinstance(admission, DispatchAdmission):
+        raise RecoveryEvidenceError("recovery admission")
+    if admission.budget_enforcement not in {"advisory", "none"}:
+        raise RecoveryEvidenceError("recovery admission budget")
+    if admission.budget_view is None:
+        if admission.budget_enforcement != "none" or admission.budget_source != "composition_none":
+            raise RecoveryEvidenceError("recovery admission budget")
+    elif admission.budget_enforcement != "advisory":
+        raise RecoveryEvidenceError("recovery admission budget")
+
+    if previous_admission is not None:
+        if not isinstance(previous_admission, DispatchAdmission):
+            raise RecoveryEvidenceError("recovery admission budget lineage")
+        if previous_admission.budget_enforcement not in {"advisory", "none"}:
+            raise RecoveryEvidenceError("recovery admission budget")
+        if previous_admission.budget_view is None:
+            if (previous_admission.budget_enforcement != "none"
+                    or previous_admission.budget_source != "composition_none"):
+                raise RecoveryEvidenceError("recovery admission budget")
+        elif previous_admission.budget_enforcement != "advisory":
+            raise RecoveryEvidenceError("recovery admission budget")
+
+    if admission.budget_view is None:
+        if previous_admission is not None and previous_admission.budget_view is not None:
+            raise RecoveryEvidenceError("recovery admission budget widening")
+        return True
+
+    if previous_admission is None:
+        raise RecoveryEvidenceError("recovery admission budget lineage")
+    previous = previous_admission.budget_view
+    if previous is None:
+        return True
+    for field in ("wall_ms", "token_budget", "input_bytes", "output_bytes", "status_query_budget", "cleanup_ms"):
+        old_value = getattr(previous, field)
+        new_value = getattr(admission.budget_view, field)
+        if new_value is None:
+            if old_value is not None:
+                raise RecoveryEvidenceError("recovery admission budget widening")
+            continue
+        if old_value is not None and new_value > old_value:
+            raise RecoveryEvidenceError("recovery admission budget widening")
+    return True
+
+
 class RecoverySanitizer:
     """Pure sanitizer for one explicitly reattached binding/scope."""
 
@@ -344,4 +398,5 @@ __all__ = [
     "assess_debt",
     "classify_journal",
     "uncertain_status_action",
+    "validate_recovery_admission",
 ]

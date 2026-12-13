@@ -16,7 +16,9 @@ from typing import Any, Mapping
 from v27.adapters.v24_commands import ScopeResolution, ScopeResolutionError, V24SessionCommandAdapter
 from v27.adapters.v24_driver import V24DriverPortAdapter
 from v27.adapters.v24_queries import V24SessionQueryAdapter
-from v27.runtime.worker import RuntimeWorker, SessionControlAPI, TERMINAL_STATUSES
+from v27.providers.gateway import ProviderContractRejection, public_error_for_internal
+from v27.runtime.recovery import RecoveryEvidenceError, validate_recovery_admission
+from v27.runtime.worker import RuntimeWorker, SessionControlAPI, TERMINAL_STATUSES, send_exception_result
 from v27.session.models import (
     CancelRequest,
     Cursor,
@@ -227,6 +229,19 @@ class V27UiSessionService:
 
     def _resolve(self, session_id):
         return self.queries.resolve_session(self.principal, str(session_id))
+
+    def _admission(self, binding, catalog):
+        if catalog is None:
+            return None
+        return self.worker.context_factory.create_admission(
+            principal_ref=self.principal,
+            binding=binding,
+            catalog=catalog,
+        )
+
+    @staticmethod
+    def _public_provider_error(exc: ProviderContractRejection) -> RuntimeError:
+        return RuntimeError(public_error_for_internal(exc.code))
 
     def _binding_metadata(self, session_id, run_id, provisioned):
         row = self.store.get(session_id) or {}
@@ -561,7 +576,7 @@ class V27UiSessionService:
         except (KeyError, TypeError, ValueError):
             return _err("invalid_args")
 
-    def recover_session(self, session_id):
+    def recover_session(self, session_id, *, previous_admission=None):
         """Explicit lazy reattach for one known session; never scans sessions."""
         binding = self._resolve(session_id)
         if binding is None:
@@ -573,6 +588,12 @@ class V27UiSessionService:
         )
         self.resolver.provisioned[endpoint] = provisioned
         self._register(session_id, provisioned["catalog"])
+        admission = self._admission(binding, provisioned["catalog"])
+        if admission is not None:
+            try:
+                validate_recovery_admission(admission, previous_admission=previous_admission)
+            except RecoveryEvidenceError as exc:
+                raise RuntimeError("invalid_args") from exc
         return {"binding": binding, "scope_id": provisioned["scope_id"], "catalog": dict(provisioned["catalog"])}
 
     # -- local close/resource cleanup -----------------------------------------
@@ -681,7 +702,10 @@ class V27UiSessionService:
                 continue
             if flight is not None and flight.future.done():
                 self._flights.pop(session_id, None)
-                result = flight.future.result()
+                try:
+                    result = flight.future.result()
+                except Exception as exc:
+                    result = send_exception_result(exc, flight.prepared.identity)
                 self.worker.finish_dispatch(flight.prepared, result)
                 # Completion is one owner activation.  Do not cascade into the
                 # next authoritative step before callers have a chance to read
@@ -701,8 +725,15 @@ class V27UiSessionService:
             if session_id not in self._flights and status not in TERMINAL_STATUSES:
                 catalog = self._catalogs.get(session_id)
                 registration = self.worker.attach(binding, "ui")
-                prepared = self.worker.prepare_dispatch(binding, registration, catalog)
+                try:
+                    admission = self._admission(binding, catalog)
+                    prepared = self.worker.prepare_dispatch(
+                        binding, registration, catalog, admission=admission, expected_principal=self.principal,
+                    )
+                except ProviderContractRejection as exc:
+                    raise self._public_provider_error(exc) from None
                 if prepared is not None:
+                    self.worker.validate_owner_open(prepared.owner)
                     future = self._executor.submit(self.gateway.send, prepared.owner, prepared.captured)
                     self._flights[session_id] = _Flight(binding, prepared, future)
                     # The provider thread may begin immediately after submit.
@@ -718,7 +749,25 @@ class V27UiSessionService:
         if not self._closed:
             self._closed = True
             self.stop_io()
-            self.backend.close()
+            for flight in list(self._flights.values()):
+                if not flight.future.done():
+                    continue
+                try:
+                    result = flight.future.result()
+                except Exception as exc:
+                    result = self.worker.result_from_send_exception(flight.prepared.identity, exc)
+                try:
+                    self.worker.finish_dispatch(flight.prepared, result)
+                except Exception as exc:
+                    self.worker.record_shutdown_debt(
+                        flight.prepared.owner.owner_key, reason="close_finish_failed",
+                        error_type=type(exc).__name__,
+                    )
+            self._flights.clear()
+            try:
+                self.worker.close()
+            finally:
+                self.backend.close()
 
 
 def compose_ui_service(*, store, backend, composition, gateway, lock_fd=None,

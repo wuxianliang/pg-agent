@@ -7,6 +7,7 @@ import re
 import socket
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -34,6 +35,32 @@ def check(condition: bool, message: str) -> None:
     CASES += 1
     if not condition:
         raise AssertionError(message)
+
+
+class ThreadRecordingGateway:
+    def __init__(self, inner):
+        self.inner = inner
+        self.dispatches = []
+        self.contexts = []
+        self.send_threads = []
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def contract(self):
+        return self.inner.contract()
+
+    def capabilities(self):
+        return self.inner.capabilities()
+
+    def start(self, *args, **kwargs):
+        return self.inner.start(*args, **kwargs)
+
+    def send(self, owner, dispatch, *, context=None):
+        self.dispatches.append(dispatch)
+        self.contexts.append(dispatch.context)
+        self.send_threads.append(threading.get_ident())
+        return self.inner.send(owner, dispatch, context=context)
 
 
 class Harness:
@@ -64,10 +91,19 @@ class Harness:
             workspace_root=str(self.env.workspace_root), limits=self.runtime.limits,
         )
         self.store = SessionStore(self.data, read_run=self.runtime.run)
+        self.gateway = ThreadRecordingGateway(V24ModelGateway())
         self.service = compose_ui_service(
             store=self.store, backend=self.backend, composition=self.composition,
-            gateway=V24ModelGateway(), mode="fake", toolset="read", skills_block="",
+            gateway=self.gateway, mode="fake", toolset="read", skills_block="",
         )
+        self.finish_threads = []
+        original_finish = self.service.worker.finish_dispatch
+
+        def finish_spy(prepared, result):
+            self.finish_threads.append(threading.get_ident())
+            return original_finish(prepared, result)
+
+        self.service.worker.finish_dispatch = finish_spy
 
     def pump(self, predicate, timeout=10):
         deadline = time.monotonic() + timeout
@@ -153,6 +189,18 @@ def test_lifecycle_successor_and_read_verbs(h: Harness):
     check(binding is not None and int(binding.binding_generation) == 2, "binding generation did not advance")
     h.pump(lambda: h.service.snapshot(sid).get("status") == "completed")
     check(len(h.adapter.calls) == 3, "successor was not driven exactly once")
+    check(len(h.gateway.contexts) == 3 and all(context is not None for context in h.gateway.contexts),
+          "UI async dispatch did not carry immutable context")
+    check(all(context.principal_ref == h.service.principal for context in h.gateway.contexts),
+          "UI admission principal differed from composition principal")
+    check(all(context.identity == dispatch.identity for context, dispatch in zip(h.gateway.contexts, h.gateway.dispatches)),
+          "UI context identity did not exactly match dispatch identity")
+    check(h.gateway.send_threads and all(ident != h.service.owner for ident in h.gateway.send_threads),
+          "provider send did not execute on the IO thread")
+    check(h.finish_threads and all(ident == h.service.owner for ident in h.finish_threads),
+          "finish/settle did not return to the owner thread")
+    check(all(context.serializable is False and context.same_process_only is True for context in h.gateway.contexts),
+          "UI context lost same-process non-serializable authority markers")
 
     endpoint = h.service.provisioner.endpoint_for(sid)
     expected_catalog = h.service.provisioner.catalog_for(sid)
@@ -194,6 +242,123 @@ def test_cold_start_explicit_reattach(fixture, root: Path):
     print("[passed] cold start lazy reattach")
 
 
+def test_ui_shutdown_with_inflight_closes_worker(fixture, root: Path):
+    h = Harness(fixture, root, "shutdown-inflight", [{"kind": "final", "text": "done"}])
+    result = start(h.service, "shutdown-start", "hello")
+    check(result.get("ok"), f"shutdown start failed: {result}")
+    sid = result["session_id"]
+    entered = threading.Event()
+    release = threading.Event()
+    original_send = h.gateway.send
+
+    def blocking_send(owner, dispatch, *, context=None):
+        entered.set()
+        release.wait(5)
+        return original_send(owner, dispatch, context=context)
+
+    h.gateway.send = blocking_send
+    h.service.tick()
+    check(entered.wait(2), "UI shutdown fixture did not reach in-flight provider send")
+    flight = h.service._flights[sid]
+    before = time.monotonic()
+    h.service.close()
+    check(time.monotonic() - before < 1.0, "UI close waited for in-flight provider IO")
+    check(h.service.worker.reconcile_debt(), "UI close did not retain owner cleanup/uncertainty debt")
+    check(flight.future.done() is False, "UI close unexpectedly waited for provider future")
+    release.set()
+    flight.future.result(timeout=2)
+    print("[passed] ui shutdown with inflight closes worker and retains debt")
+
+
+def test_ui_close_normalizes_completed_exceptional_flight(fixture, root: Path):
+    h = Harness(fixture, root, "close-exceptional-flight", [{"kind": "final", "text": "done"}])
+    result = start(h.service, "close-exception-start", "hello")
+    check(result.get("ok"), f"close-exception start failed: {result}")
+    sid = result["session_id"]
+
+    def raising_send(owner, dispatch, *, context=None):
+        raise RuntimeError("scripted send exception")
+
+    h.gateway.send = raising_send
+    h.service.tick()
+    flight = h.service._flights[sid]
+    try:
+        flight.future.result(timeout=2)
+    except RuntimeError as exc:
+        check(str(exc) == "scripted send exception", "unexpected exceptional-flight failure")
+    else:
+        raise AssertionError("exceptional flight did not preserve scripted send exception")
+    check(flight.future.done(), "exceptional flight did not complete before close")
+    h.service.close()
+    check(h.service._closed, "UI close did not complete after exceptional flight")
+    check(h.service.worker.reconcile_debt(), "exceptional flight close did not retain uncertainty debt")
+    print("[passed] ui close normalizes completed exceptional flight")
+
+
+def test_ui_close_settlement_failure_still_closes_worker(fixture, root: Path):
+    h = Harness(fixture, root, "close-settlement-failure", [{"kind": "final", "text": "done"}])
+    result = start(h.service, "close-settlement-start", "hello")
+    check(result.get("ok"), f"close-settlement start failed: {result}")
+    sid = result["session_id"]
+
+    def failing_complete(*args, **kwargs):
+        raise RuntimeError("scripted settlement failure")
+
+    send_calls = []
+
+    def raising_send(owner, dispatch, *, context=None):
+        send_calls.append(dispatch.identity.attempt_id)
+        raise RuntimeError("scripted send exception")
+
+    h.gateway.send = raising_send
+    h.service.worker.driver.complete = failing_complete
+    recorded = []
+    original_record = h.service.worker.record_shutdown_debt
+
+    def record_spy(owner_key, *, reason, error_type):
+        recorded.append((owner_key, reason, error_type))
+        return original_record(owner_key, reason=reason, error_type=error_type)
+
+    h.service.worker.record_shutdown_debt = record_spy
+    closed = []
+    original_close = h.gateway.close
+
+    def close_spy(owner, *, context=None):
+        closed.append(owner.owner_key)
+        return original_close(owner, context=context)
+
+    h.gateway.close = close_spy
+    backend_closed = []
+    original_backend_close = h.service.backend.close
+
+    def backend_close_spy():
+        backend_closed.append(True)
+        return original_backend_close()
+
+    h.service.backend.close = backend_close_spy
+    h.service.tick()
+    flight = h.service._flights[sid]
+    try:
+        flight.future.result(timeout=2)
+    except RuntimeError as exc:
+        check(str(exc) == "scripted send exception", "unexpected settlement-fixture send failure")
+    else:
+        raise AssertionError("exceptional flight did not complete before close")
+    h.service.close()
+    check(h.service._closed, "UI close aborted after settlement failure")
+    check(recorded and recorded[0][1:] == ("close_finish_failed", "RuntimeError"),
+          "UI close did not invoke settlement-failure debt recording")
+    check(h.service.worker.reconcile_debt(), "UI close did not retain final debt")
+    check(any(item.get("reason") == "close_finish_failed"
+              or any(row.get("reason") == "close_finish_failed" for row in item.get("failure_history", []))
+              for item in h.service.worker.reconcile_debt().values()),
+          "UI close lost settlement-failure audit reason")
+    check(len(send_calls) == 1, "UI close repeated provider send after settlement failure")
+    check(closed, "UI close skipped owner close after settlement failure")
+    check(backend_closed, "UI close skipped backend close after settlement failure")
+    print("[passed] ui close settlement failure still closes worker")
+
+
 def main() -> int:
     original_create_connection = socket.create_connection
     original_urlopen = urllib.request.urlopen
@@ -219,6 +384,15 @@ def main() -> int:
             cold_root = root / "cold"
             cold_root.mkdir()
             test_cold_start_explicit_reattach(fixture, cold_root)
+            shutdown_root = root / "shutdown"
+            shutdown_root.mkdir()
+            test_ui_shutdown_with_inflight_closes_worker(fixture, shutdown_root)
+            exceptional_root = root / "exceptional"
+            exceptional_root.mkdir()
+            test_ui_close_normalizes_completed_exceptional_flight(fixture, exceptional_root)
+            settlement_root = root / "settlement"
+            settlement_root.mkdir()
+            test_ui_close_settlement_failure_still_closes_worker(fixture, settlement_root)
     finally:
         socket.create_connection = original_create_connection
         urllib.request.urlopen = original_urlopen

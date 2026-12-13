@@ -202,3 +202,54 @@ Receipt facts: `status=complete`, `milestone_acceptance=true`, `expected_checks=
 - The `cursor_expired` test uses an explicit fake `window_start` solely to reserve the future contract branch. Current V24 append-only event behavior must not artificially manufacture `cursor_expired` in N1.
 - Fake Command/Query ports are contract fixtures only. They are not authority and must not evolve into a duplicate idempotency, binding, receipt, run-state, or settlement implementation.
 - Error envelopes deliberately expose only stable `code` and `retryable`; they do not carry prompt, content, reasoning, provider key, Authorization value, DSN, message text, or debug details.
+
+
+---
+
+## N5 implementation deviations and boundaries (2026-12-14)
+
+Historical N0–N4 content above is unchanged. N5 records only additive consequences.
+
+| Item | Disposition |
+|---|---|
+| ProviderBudget authority | N5 ProviderBudget is advisory only. It does not replace V24 budget, cannot authorize extra work, and does not block a V24 claim by itself. Hard enforcement requires a later joint V24/V27 design. |
+| SecretHandle scope | SecretHandle is a reserved opaque reference with no reveal/get/value/key/token surface. N5 implements no broker and does not migrate V24 legacy key ownership. |
+| Reconcile path | `gateway.reconcile` remains a reserved adapter capability. N5 runtime continues to use `gateway.status` plus the existing driver reconcile path; no new reconcile authority is added. |
+| Object-capability limit | Handle issuance provenance is a same-process reconstruction guard, not a claim of perfect Python object-capability security. |
+| Public API freeze | No change to `CONTRACT_VERSION=1`, six verbs, cursor, disposition/error closed sets, or `api_cursor_golden.json` bytes. |
+| Historical review integrity | N0–N4 review/matrix/ledger sections are append-only; N5 does not rewrite prior evidence. |
+| S-07 static-scan false positive | The first S-07 red stop matched the literal `authorization` inside the catalog secret denylist. The scan was narrowed to real Authorization/Bearer/DSN/provider-key patterns; denylist literals are allowed, real credential patterns remain rejected. |
+| S-07 missing-contract fixture | A fixture defined `contract()` and raised `AttributeError`, which is not equivalent to a missing method. It was corrected to omit the method; production behavior was unchanged. |
+| S-07 tracker sequence assertion | A stale-sequence negative used `snapshot.sequence + 1`, which is a valid future sequence. It was corrected to use the current sequence; future-sequence positive behavior remains covered. |
+
+N5 acceptance: all V27 standalone gates, M3/V27 joint contract, and four impacted V24 UI gates exited 0. No V24/V29 implementation, SQL/schema/migration, real provider, network socket, or production database was modified or used.
+
+
+### N5.1 Independent-review repair consequences — 2026-12-14
+
+- The first independent final review returned FAIL for catalog denylist bypass, UI shutdown lifecycle, PC-N37 budget widening, and incomplete PC matrix evidence. The FAIL review is preserved, not rewritten.
+- Repairs enforce the catalog denylist again at the final worker admission boundary, integrate UI shutdown with bounded worker close, require recovery budget lineage/narrowing, and add explicit principal/owner-open checks.
+- PC-N39 is evidenced with unequal values to show that `RuntimeWorker.reconcile_limit` is the enforceable owner-thread query bound; advisory `status_query_budget` remains metadata, not a hard V24 claim gate.
+- Post-repair full regression is green: UI 62, runtime recovery 281, provider contracts 629, all other V27 gates, M3/V27, and four V24 UI gates exit 0.
+
+
+### N5.2 Re-review repair consequences — 2026-12-14
+
+- The independent re-review FAIL is preserved. Repairs add completed-exception UI close normalization, closed-owner late-finish rejection, and direct PC-N12/N40/N41 evidence.
+- `finish_dispatch()` now fails closed before tracker/provider activity when the owner has been closed; this is the authoritative same-process close boundary, not a claim of adapter-level sandboxing.
+- Final counts are UI 62, runtime recovery 281, provider contracts 629. All V27 gates, M3/V27, and four V24 UI gates exit 0.
+
+
+### N5.3 Final-acceptance repair consequences — 2026-12-14
+
+- UI close now records per-flight settlement failure debt and guarantees bounded worker/backend close.
+- Optional interrupt/subscribe context validation is enforced for v1 fake-gateway owners; legacy owners retain compatibility behavior.
+- PC-N12/N41 use a real successor binding/dispatch; PC-N40 uses direct interrupt/subscribe calls.
+- Final counts are UI 62, runtime recovery 281, provider contracts 629. Prior FAIL reviews remain preserved.
+
+
+### N5.4 Non-blocking final-review consequences — 2026-12-14
+
+- Debt entries preserve overwritten failure snapshots in `failure_history`.
+- PC-N22/PC-N40 metadata names the direct runtime recovery gate.
+- Final counts are UI 62, runtime recovery 281, provider contracts 629. PASS_WITH_FIXES review remains preserved.

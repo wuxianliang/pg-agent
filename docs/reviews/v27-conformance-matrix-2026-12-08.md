@@ -311,3 +311,74 @@ The authoritative detailed wording of all eleven corrections is preserved in `do
 ## Explicit non-conformance / not yet implemented
 
 The following remain **not claimed** after N4: V24 M3 legacy import/freeze, cross-process driver/runtime, production provider/network acceptance, durable or authoritative projection/event storage, persistent cross-restart delegation grants, production V25/V26 wiring, executable/provider-backed compaction or decision, SQL/schema behavior, or ownership of V24 lease-expiry/recovery semantics. Process-local liveness, lazy recovery sanitization, transient publication, in-memory delegation, bounded compaction scheduling, composition-local decision readiness, and offline V25/V26 translation are implemented only within the bounded semantics evidenced above.
+
+
+---
+
+## N5 addendum — Supabase-inspired provider contract elevation (2026-12-14)
+
+Scope: N5 same-process provider contract, context, lifecycle, capability/secret/budget boundaries, and PC-N01–PC-N42. Historical N0–N4 sections above are unchanged.
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Explicit provider contract version/capability/lifecycle/secret/budget/conformance negotiation | PASS | `v27/providers/base.py`, `v27/providers/gateway.py`; `test_provider_contracts.py` |
+| Immutable same-process GatewayContext and DispatchAdmission | PASS | `base.py`, `runtime/provider_context.py`; context/digest/pickle negatives |
+| Owner-thread admission/tracker/claim/finish; IO-thread immutable send | PASS | `runtime/worker.py`, `ui_adapter.py`; thread and zero-send assertions |
+| No second mutable lifecycle state machine | PASS | AttemptLifecycleTracker/TerminalCommitBarrier ownership tests |
+| ProviderBudget advisory only; hard enforcement rejected | PASS | `test_runtime_recovery.py` budget/claim tests |
+| Cleanup→close→evict; idempotent close; debt preservation; bounded shutdown | PASS | lifecycle tests in `test_runtime_recovery.py` and `test_vertical_slice.py` |
+| Capability/secret handle binding, audience, expiry, widening, reconstruction | PASS | `test_provider_contracts.py`; deterministic injected clock |
+| Catalog direct-secret denylist | PASS | nested mapping/list negative cases; zero start/send |
+| Internal-to-public error mapping uses existing closed set | PASS | mapping table and `api_cursor_golden` freeze |
+| PC-N01–PC-N42 executable matrix | PASS | `provider_contract_golden.json`; provider/advanced/vertical/recovery gates |
+| Full V27 + M3 + impacted V24 UI regression | PASS | contracts 246, vertical 125, model 32, UI 62, recovery 281, event 44, delegation 33, advanced 202, provider 629; M3 and four V24 UI gates exit 0 |
+
+Final N5 review: `docs/reviews/v27-supabase-design-elevation-2026-12-13.md`. Public cursor golden SHA-256 remains `739f1b0fd940c386d56c870d99040355c447580bb01efb1848e3acb690d2c3d8`.
+
+
+### N5.1 Independent-review repair addendum — 2026-12-14
+
+| Review finding | Repair | Status |
+|---|---|---|
+| Catalog denylist bypass via hand-built admission | Worker final admission revalidates catalog denylist; zero claim/start/send negative | PASS |
+| UI shutdown did not call worker close | UI close finishes completed flights, calls bounded worker close, retains debt | PASS |
+| PC-N37 budget widening false positive | Previous-admission lineage plus equal/narrow/widen comparison | PASS |
+| Principal/closed-owner gaps | Expected-principal checks and owner-open validation before send | PASS |
+| Partial PC matrix evidence | Added manual-admission, principal, closed-owner, owner-mutation, singleton, cleanup pending/unknown, recovery-widening negatives | PASS |
+
+Post-repair counts: UI 59, runtime recovery 279, provider contracts 629; all other gates unchanged and green. Full V27 + M3 + four V24 UI gates rerun exit 0.
+
+
+### N5.2 Re-review repair addendum — 2026-12-14
+
+| Re-review finding | Repair | Status |
+|---|---|---|
+| UI completed-exception close called missing method | Added `RuntimeWorker.result_from_send_exception`; executable completed-exception close test | PASS |
+| Late finish after close could call status | `finish_dispatch` rejects closed owner before provider verbs; direct late-finish negative | PASS |
+| PC-N12/N41 partial | Direct post-successor stale owner/context/handle/debt test | PASS |
+| PC-N40 partial | Missing-context/wrong-binding context negatives plus truthful no-callback boundary | PASS |
+| Documentation count drift | README/matrix updated to UI 62, recovery 281, provider 629 | PASS |
+
+Full V27 + M3 + four V24 UI gates rerun exit 0 after these repairs.
+
+
+### N5.3 Final-acceptance repair addendum — 2026-12-14
+
+| Final-acceptance finding | Repair | Status |
+|---|---|---|
+| UI close could skip worker/backend close on settlement failure | Per-flight finish exception debt recording plus unconditional worker/backend close; settlement-failure test | PASS |
+| PC-N40 indirect only | Direct v1 interrupt/subscribe missing/wrong-context negatives and valid positives | PASS |
+| PC-N12/N41 synthetic successor only | Real successor binding/dispatch plus stale owner/context/handle reuse negatives | PASS |
+
+Final counts: UI 62, runtime recovery 281, provider contracts 629.
+
+
+### N5.4 Non-blocking final-review fixes — 2026-12-14
+
+| Item | Resolution | Status |
+|---|---|---|
+| Debt reason overwrite | `failure_history` preserves prior reason/cleanup/residual | PASS |
+| PC-N22/N40 gate metadata | Added direct `runtime_recovery` gate | PASS |
+| Close/successor assertion strength | Added backend-close, one-send, tracker-eviction, zero-extra-send assertions | PASS |
+
+Final counts: UI 62, runtime recovery 281, provider contracts 629.

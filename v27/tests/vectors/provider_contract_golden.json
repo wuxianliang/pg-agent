@@ -1,0 +1,688 @@
+{
+  "schema_version": "v27-provider-contract-n5-golden-v1",
+  "public_api_freeze": {
+    "contract_version": 1,
+    "api_cursor_golden_sha256": "739f1b0fd940c386d56c870d99040355c447580bb01efb1848e3acb690d2c3d8"
+  },
+  "closed_sets": {
+    "capability_kinds": [
+      "model",
+      "process",
+      "tool",
+      "wasm"
+    ],
+    "provider_lifecycle_steps": [
+      "cleanup",
+      "close",
+      "interrupt",
+      "reconcile",
+      "send",
+      "start",
+      "status",
+      "subscribe"
+    ],
+    "secret_policies": [
+      "handles_required",
+      "legacy_external",
+      "none_required"
+    ],
+    "budget_enforcement_modes": [
+      "advisory",
+      "hard",
+      "none"
+    ],
+    "admission_budget_enforcement_modes": [
+      "advisory",
+      "none"
+    ]
+  },
+  "contract": {
+    "schema_version": "v27-provider-contract/v1",
+    "contract_version": 1,
+    "capabilities": {
+      "model": true,
+      "tool": false,
+      "process": false,
+      "wasm": false,
+      "interrupt": false,
+      "cleanup": true,
+      "subscribe": false,
+      "status": true,
+      "reconcile": true,
+      "conformance_only": false
+    },
+    "lifecycle": [
+      "start",
+      "send",
+      "cleanup",
+      "status",
+      "reconcile",
+      "close"
+    ],
+    "context_schema": "v27-gateway-context/v1",
+    "budget_schema": "v27-provider-budget/v1",
+    "secret_policy": "none_required",
+    "budget_enforcement": "advisory",
+    "conformance_only": false,
+    "digest": "0eeafd3d47489c05c1e2f231e794ce60c22d3a5acc36d0d52f77d1ac404ff125"
+  },
+  "budget": {
+    "schema_version": "v27-provider-budget/v1",
+    "wall_ms": 5000,
+    "token_budget": 2048,
+    "input_bytes": 8192,
+    "output_bytes": 4096,
+    "status_query_budget": 8,
+    "cleanup_ms": 250,
+    "max_inflight": 1,
+    "side_effect_retries": 0,
+    "digest": "9e8725ea482bf6306614f305d8f8e5512b141a77978e0bb2f7cc825e4b41dc0c"
+  },
+  "identity": {
+    "attempt_id": "attempt-fixture-001",
+    "run_id": "00000000-0000-4000-8000-000000000101",
+    "scope_id": "scope-fixture-001",
+    "effect_id": "effect-fixture-001",
+    "driver_epoch": "epoch-fixture-001",
+    "task_id": "task-fixture-001",
+    "kind": "model",
+    "canonical_payload_digest": "afe3411f9456052143ca23418ee4f7b368e8311ebd9f0603a98ca54ce01c66bb"
+  },
+  "digests": {
+    "fence": "c6f75c8cef086ec1526cb92dc4786852463c1025e78c460555be233d81fb7bed",
+    "catalog": "9d42e2678e1f93a9a019d987861d6be230ef0ba59464df216865541950ae4e8c"
+  },
+  "handles": {
+    "capability": {
+      "handle_id": "a0943155835b7a1386560955f0d8caa32cb3a5a8f65e4a74c1fe45a810ff019e",
+      "kind": "model",
+      "principal_ref": "principal-fixture",
+      "session_id": "00000000-0000-4000-8000-000000000100",
+      "run_id": "00000000-0000-4000-8000-000000000101",
+      "binding_generation": 1,
+      "effect_id": "effect-fixture-001",
+      "attempt_id": "attempt-fixture-001",
+      "incarnation_id": "incarnation-fixture-001",
+      "audience_digest": "4a34a6b2e159740f68ec67cb6f1f803bed63cc9e94a57e890480ddd71a1aba18",
+      "expires_at_ms": 10000,
+      "budget_digest": "9e8725ea482bf6306614f305d8f8e5512b141a77978e0bb2f7cc825e4b41dc0c"
+    },
+    "secret": {
+      "handle_id": "fa647b8bffebe5b5f98eb544b056988405e8c35d78ed16ad33a76cd87d28a5d7",
+      "secret_ref_digest": "5971c12ae24d9d6b3a209419860af64fd93d491f976f759ce0866fc2c9389268",
+      "audience_digest": "b6d92ac591e5397fa2e64b15e9efa5d5766ef01545aeafe7a193b8f6b4fc35f3",
+      "principal_ref": "principal-fixture",
+      "session_id": "00000000-0000-4000-8000-000000000100",
+      "run_id": "00000000-0000-4000-8000-000000000101",
+      "binding_generation": 1,
+      "effect_id": "effect-fixture-001",
+      "attempt_id": "attempt-fixture-001",
+      "incarnation_id": "incarnation-fixture-001",
+      "expires_at_ms": 10000
+    }
+  },
+  "handle_audience": {
+    "schema_version": "v27-provider-handle-audience/v1",
+    "capability": {
+      "schema_version": "v27-provider-handle-audience/v1",
+      "handle_class": "capability",
+      "contract_digest": "0eeafd3d47489c05c1e2f231e794ce60c22d3a5acc36d0d52f77d1ac404ff125",
+      "kind": "model",
+      "digest": "4a34a6b2e159740f68ec67cb6f1f803bed63cc9e94a57e890480ddd71a1aba18"
+    },
+    "secret": {
+      "schema_version": "v27-provider-handle-audience/v1",
+      "handle_class": "secret",
+      "contract_digest": "0eeafd3d47489c05c1e2f231e794ce60c22d3a5acc36d0d52f77d1ac404ff125",
+      "digest": "b6d92ac591e5397fa2e64b15e9efa5d5766ef01545aeafe7a193b8f6b4fc35f3"
+    }
+  },
+  "catalog_direct_secret_denylist": [
+    "access_token",
+    "api_key",
+    "api_secret",
+    "auth_token",
+    "authorization",
+    "bearer_token",
+    "client_secret",
+    "dsn",
+    "passwd",
+    "password",
+    "private_key",
+    "refresh_token",
+    "secret",
+    "secret_material"
+  ],
+  "context": {
+    "schema_version": "v27-gateway-context/v1",
+    "contract_version": 1,
+    "principal_ref": "principal-fixture",
+    "session_id": "00000000-0000-4000-8000-000000000100",
+    "run_id": "00000000-0000-4000-8000-000000000101",
+    "binding_generation": 1,
+    "incarnation_id": "incarnation-fixture-001",
+    "registration_seq": 7,
+    "identity": {
+      "attempt_id": "attempt-fixture-001",
+      "run_id": "00000000-0000-4000-8000-000000000101",
+      "scope_id": "scope-fixture-001",
+      "effect_id": "effect-fixture-001",
+      "driver_epoch": "epoch-fixture-001",
+      "task_id": "task-fixture-001",
+      "kind": "model",
+      "canonical_payload_digest": "afe3411f9456052143ca23418ee4f7b368e8311ebd9f0603a98ca54ce01c66bb"
+    },
+    "attempt_sequence": 3,
+    "fence_digest": "c6f75c8cef086ec1526cb92dc4786852463c1025e78c460555be233d81fb7bed",
+    "catalog_digest": "9d42e2678e1f93a9a019d987861d6be230ef0ba59464df216865541950ae4e8c",
+    "budget_digest": "9e8725ea482bf6306614f305d8f8e5512b141a77978e0bb2f7cc825e4b41dc0c",
+    "budget": {
+      "schema_version": "v27-provider-budget/v1",
+      "wall_ms": 5000,
+      "token_budget": 2048,
+      "input_bytes": 8192,
+      "output_bytes": 4096,
+      "status_query_budget": 8,
+      "cleanup_ms": 250,
+      "max_inflight": 1,
+      "side_effect_retries": 0
+    },
+    "capabilities": [
+      "a0943155835b7a1386560955f0d8caa32cb3a5a8f65e4a74c1fe45a810ff019e"
+    ],
+    "secrets": [
+      "fa647b8bffebe5b5f98eb544b056988405e8c35d78ed16ad33a76cd87d28a5d7"
+    ],
+    "same_process_only": true,
+    "serializable": false,
+    "digest": "a0812ec93767145d2402dab7c6367825be76be121c36d5a6a574da20560fd49f"
+  },
+  "admission": {
+    "principal_ref": "principal-fixture",
+    "runtime_profile": "production",
+    "catalog_digest": "9d42e2678e1f93a9a019d987861d6be230ef0ba59464df216865541950ae4e8c",
+    "budget_view": {
+      "schema_version": "v27-provider-budget/v1",
+      "wall_ms": 5000,
+      "token_budget": 2048,
+      "input_bytes": 8192,
+      "output_bytes": 4096,
+      "status_query_budget": 8,
+      "cleanup_ms": 250,
+      "max_inflight": 1,
+      "side_effect_retries": 0
+    },
+    "budget_source": "composition_policy",
+    "budget_enforcement": "advisory",
+    "contract_profile": "provider_contract_v1",
+    "digest": "e9de0e9e5348d801b9d4e2d82bf659fc92a1f9c08ff6e5f2911ee7bc9a8ce896"
+  },
+  "authority_surface": {
+    "context_same_process_only": true,
+    "context_serializable": false,
+    "capability_same_process_only": true,
+    "capability_serializable": false,
+    "secret_same_process_only": true,
+    "secret_serializable": false,
+    "forbidden_handle_methods": [
+      "reveal",
+      "get",
+      "value",
+      "key",
+      "token"
+    ]
+  },
+  "provider_gateway_admission": {
+    "runtime_profiles": [
+      "compatibility",
+      "conformance",
+      "production"
+    ],
+    "internal_rejection_codes": [
+      "attempt_mismatch",
+      "budget_enforcement_overclaim",
+      "budget_invalid",
+      "budget_schema_incompatible",
+      "capability_handle_invalid",
+      "capability_unknown",
+      "catalog_secret_direct",
+      "conformance_in_production",
+      "context_identity_mismatch",
+      "context_missing",
+      "context_schema_incompatible",
+      "contract_missing",
+      "contract_version_incompatible",
+      "handle_not_recoverable",
+      "incarnation_mismatch",
+      "legacy_contract_disabled",
+      "lifecycle_inconsistent",
+      "owner_state_invalid",
+      "secret_handle_invalid",
+      "secret_policy_incompatible"
+    ],
+    "internal_to_public_error": {
+      "attempt_mismatch": "stale_generation",
+      "budget_enforcement_overclaim": "config_unknown",
+      "budget_invalid": "invalid_args",
+      "budget_schema_incompatible": "config_unknown",
+      "capability_handle_invalid": "not_found_or_denied",
+      "capability_unknown": "not_found_or_denied",
+      "catalog_secret_direct": "not_found_or_denied",
+      "conformance_in_production": "config_unknown",
+      "context_identity_mismatch": "stale_generation",
+      "context_missing": "invalid_args",
+      "context_schema_incompatible": "config_unknown",
+      "contract_missing": "config_unknown",
+      "contract_version_incompatible": "config_unknown",
+      "handle_not_recoverable": "not_found_or_denied",
+      "incarnation_mismatch": "stale_generation",
+      "legacy_contract_disabled": "config_unknown",
+      "lifecycle_inconsistent": "config_unknown",
+      "owner_state_invalid": "stale_generation",
+      "secret_handle_invalid": "not_found_or_denied",
+      "secret_policy_incompatible": "config_unknown"
+    },
+    "empty_budget": {
+      "schema_version": "v27-provider-budget/v1",
+      "wall_ms": null,
+      "token_budget": null,
+      "input_bytes": null,
+      "output_bytes": null,
+      "status_query_budget": 0,
+      "cleanup_ms": 0,
+      "max_inflight": 1,
+      "side_effect_retries": 0,
+      "digest": "ff307d9e2aa6c3574b80ea70d792931115166f8f3802a9eddf9c375f8e0456e1"
+    },
+    "negotiation_outcomes": {
+      "missing_contract": "contract_missing",
+      "missing_runtime_profile": "contract_missing",
+      "production_conformance_only": "conformance_in_production",
+      "production_legacy_shim": "legacy_contract_disabled",
+      "production_hard_budget": "budget_enforcement_overclaim",
+      "production_handles_required": "secret_policy_incompatible",
+      "compatibility_legacy_profile": "accepted",
+      "conformance_conformance_only": "accepted",
+      "production_plain_contract": "accepted"
+    }
+  },
+  "pc_negative_matrix": {
+    "schema_version": "v27-pc-negative-matrix/v1",
+    "gate_names": [
+      "provider_contracts",
+      "advanced_contracts",
+      "vertical_slice",
+      "runtime_recovery"
+    ],
+    "entries": {
+      "PC-N01": {
+        "negative": "production 无 contract gateway 未显式 legacy opt-in",
+        "expected": "legacy_contract_disabled/contract_missing，owner start/send=0",
+        "positive_evidence": "显式 compatibility legacy profile 才可 shim",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N02": {
+        "negative": "contract version 0/2/负值/string/None",
+        "expected": "contract_version_incompatible，无 owner start",
+        "positive_evidence": "v1 exact version accepted",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N03": {
+        "negative": "context/budget schema 不匹配",
+        "expected": "对应 schema incompatible code，无 dispatch",
+        "positive_evidence": "v1 schema pair accepted",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N04": {
+        "negative": "lifecycle 声明与 capability bit 不一致",
+        "expected": "lifecycle_inconsistent，无 owner start",
+        "positive_evidence": "真实 capability/lifecycle 一致声明 accepted",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N05": {
+        "negative": "unknown capability 或未注册 kind",
+        "expected": "capability_unknown/构造拒绝，零 send",
+        "positive_evidence": "model/tool/process/wasm closed set accepted",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N06": {
+        "negative": "conformance_only adapter 进 production",
+        "expected": "conformance_in_production，无 owner start",
+        "positive_evidence": "conformance profile 中 translator 可离线使用",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N07": {
+        "negative": "hard budget enforcement 无证明 surface",
+        "expected": "budget_enforcement_overclaim，无 owner start",
+        "positive_evidence": "advisory/none truthful declaration accepted",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N08": {
+        "negative": "contract v1 dispatch 缺 context",
+        "expected": "context_missing，operation/send=0",
+        "positive_evidence": "exact immutable context accepted",
+        "gates": [
+          "provider_contracts"
+        ]
+      },
+      "PC-N09": {
+        "negative": "identity attempt/effect/run/scope/task/kind/epoch/digest 任一 mismatch",
+        "expected": "context_identity_mismatch，零 send",
+        "positive_evidence": "dispatch/context identity exact equality",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N10": {
+        "negative": "stale incarnation/registration_seq/binding_generation/fence digest",
+        "expected": "incarnation_mismatch 或 stale rejection，零 send",
+        "positive_evidence": "current registration/fence/binding accepted",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N11": {
+        "negative": "attempt sequence 回退/重用/跨 tracker 混用",
+        "expected": "attempt_mismatch，零 send",
+        "positive_evidence": "tracker capture sequence monotonic",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N12": {
+        "negative": "successor 后旧 owner/context/handle reuse",
+        "expected": "owner state/stale rejection，零 send",
+        "positive_evidence": "successor 使用新 binding/owner/context",
+        "gates": [
+          "runtime_recovery",
+          "vertical_slice"
+        ]
+      },
+      "PC-N13": {
+        "negative": "close 后 send/status/reconcile/interrupt",
+        "expected": "owner_state_invalid，零 send；composition 不再调用 reserved verbs",
+        "positive_evidence": "close 前 full lifecycle positive",
+        "gates": [
+          "runtime_recovery",
+          "vertical_slice"
+        ]
+      },
+      "PC-N14": {
+        "negative": "cleanup pending/unknown 后 close 或 successor",
+        "expected": "residual debt 保留，successor blocked，不得清债",
+        "positive_evidence": "cleanup complete 才允许 teardown successor",
+        "gates": [
+          "runtime_recovery",
+          "vertical_slice"
+        ]
+      },
+      "PC-N15": {
+        "negative": "budget negative/bool/type confusion/zero wall",
+        "expected": "construction/admission failure，不调用 operation；advisory 不阻断 V24 step",
+        "positive_evidence": "合法 advisory view transparently carried",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N16": {
+        "negative": "max_inflight !=1 或 side_effect_retries !=0",
+        "expected": "budget_invalid/构造失败；不重发副作用",
+        "positive_evidence": "max_inflight=1/retries=0 accepted",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N17": {
+        "negative": "send 前本地 budget 耗尽且 operation 未调用",
+        "expected": "known_not_sent，零 external operation",
+        "positive_evidence": "operation 未调用时有明确 negative evidence",
+        "gates": [
+          "runtime_recovery"
+        ]
+      },
+      "PC-N18": {
+        "negative": "operation 调用后 timeout/结果不明",
+        "expected": "send_uncertain+debt，不写 known_not_sent，不重发",
+        "positive_evidence": "interpretable response settles once",
+        "gates": [
+          "runtime_recovery",
+          "vertical_slice"
+        ]
+      },
+      "PC-N19": {
+        "negative": "capability handle kind/audience/principal/run/effect/attempt/incarnation/expiry 错",
+        "expected": "capability_handle_invalid，零 send",
+        "positive_evidence": "exact-bound unexpired handle accepted",
+        "gates": [
+          "provider_contracts"
+        ]
+      },
+      "PC-N20": {
+        "negative": "serialized data 重建 capability/secret handle",
+        "expected": "handle_not_recoverable，不恢复权限",
+        "positive_evidence": "同进程 issuer provenance handle accepted",
+        "gates": [
+          "provider_contracts"
+        ]
+      },
+      "PC-N21": {
+        "negative": "secret handle reveal/get/value/key/token surface 或明文",
+        "expected": "secret_handle_invalid/static failure",
+        "positive_evidence": "opaque digest-only handle accepted",
+        "gates": [
+          "provider_contracts"
+        ]
+      },
+      "PC-N22": {
+        "negative": "catalog/context 含 direct-secret key path",
+        "expected": "catalog_secret_direct/admission failure，零 start/send",
+        "positive_evidence": "普通 catalog admission accepted",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N23": {
+        "negative": "scripted uncertain 后再次成功",
+        "expected": "仍只一次 send；status/reconcile/debt；无 automatic retry",
+        "positive_evidence": "original identity late found 可 reconcile",
+        "gates": [
+          "advanced_contracts",
+          "runtime_recovery",
+          "vertical_slice"
+        ]
+      },
+      "PC-N24": {
+        "negative": "string error/abort/unknown exception",
+        "expected": "不得 known_not_sent；保持 send_uncertain/debt",
+        "positive_evidence": "explicit negative evidence 才 known_not_sent",
+        "gates": [
+          "advanced_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N25": {
+        "negative": "status/reconcile late evidence identity mismatch",
+        "expected": "uncertainty/debt 保留，不 settle 错 attempt",
+        "positive_evidence": "exact original identity evidence accepted",
+        "gates": [
+          "advanced_contracts"
+        ]
+      },
+      "PC-N26": {
+        "negative": "owner/catalog/config start 后 mutate 改 digest",
+        "expected": "frozen digest mismatch，拒绝后续 send",
+        "positive_evidence": "frozen owner/catalog digest stable",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N27": {
+        "negative": "provider owner module/global singleton 跨 incarnation reuse",
+        "expected": "owner_state_invalid/stale incarnation；静态无 singleton",
+        "positive_evidence": "per-worker per-binding owner metadata",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N28": {
+        "negative": "conformance translator 声称 production/receipt writer/cross-process driver",
+        "expected": "static/conformance failure",
+        "positive_evidence": "translator truthful conformance_only offline fixture",
+        "gates": [
+          "advanced_contracts"
+        ]
+      },
+      "PC-N29": {
+        "negative": "context/to_mapping/golden 含 prompt/content/reasoning/key/Authorization/DSN",
+        "expected": "static security failure",
+        "positive_evidence": "digest/minimal mapping 无 payload/secret surface",
+        "gates": [
+          "provider_contracts",
+          "advanced_contracts",
+          "vertical_slice"
+        ]
+      },
+      "PC-N30": {
+        "negative": "legacy shim 静默启用而非显式 fixture opt-in",
+        "expected": "legacy_contract_disabled",
+        "positive_evidence": "显式 compatibility profile accepted",
+        "gates": [
+          "provider_contracts"
+        ]
+      },
+      "PC-N31": {
+        "negative": "contract negotiation 失败",
+        "expected": "driver.step/claim 未调用，send_count=0",
+        "positive_evidence": "negotiation成功后才 prepare/claim",
+        "gates": [
+          "runtime_recovery"
+        ]
+      },
+      "PC-N32": {
+        "negative": "gateway.send 抛异常",
+        "expected": "owner thread 收尾 send_uncertain/debt，不重发",
+        "positive_evidence": "正常 result owner-thread settle",
+        "gates": [
+          "runtime_recovery"
+        ]
+      },
+      "PC-N33": {
+        "negative": "同 owner key 重复 start",
+        "expected": "返回同一 owner，不创建第二实例",
+        "positive_evidence": "owner cache keyed by owner_key",
+        "gates": [
+          "runtime_recovery"
+        ]
+      },
+      "PC-N34": {
+        "negative": "重复 close",
+        "expected": "幂等成功，不重复 cleanup/evict",
+        "positive_evidence": "首次 cleanup→close exactly once",
+        "gates": [
+          "runtime_recovery"
+        ]
+      },
+      "PC-N35": {
+        "negative": "close 失败",
+        "expected": "保留 residual/local cleanup debt，不宣称释放",
+        "positive_evidence": "close receipt closed 才可 evict",
+        "gates": [
+          "runtime_recovery"
+        ]
+      },
+      "PC-N36": {
+        "negative": "cleanup pending/unknown 后 close",
+        "expected": "debt 保留，successor blocked",
+        "positive_evidence": "cleanup complete close 才 complete",
+        "gates": [
+          "runtime_recovery",
+          "vertical_slice"
+        ]
+      },
+      "PC-N37": {
+        "negative": "冷恢复 advisory budget 被重置/扩大",
+        "expected": "budget-bearing recovery requires previous_admission lineage; reset/widened budget rejected; equal/narrowed accepted",
+        "positive_evidence": "fresh reattach admission advisory/none",
+        "gates": [
+          "runtime_recovery",
+          "vertical_slice"
+        ]
+      },
+      "PC-N38": {
+        "negative": "core/UI/recovery principal 不一致",
+        "expected": "admission/authoritative resolution 拒绝，零 send",
+        "positive_evidence": "三路 context principal 等于 composition principal",
+        "gates": [
+          "runtime_recovery",
+          "vertical_slice"
+        ]
+      },
+      "PC-N39": {
+        "negative": "owner-thread reconcile_limit exhausted while advisory status_query_budget is larger",
+        "expected": "owner-thread query count stops at reconcile_limit; blocked_unknown/debt; zero side-effect resend",
+        "positive_evidence": "有限查询内 found 可 reconcile original",
+        "gates": [
+          "runtime_recovery",
+          "vertical_slice"
+        ]
+      },
+      "PC-N40": {
+        "negative": "interrupt/subscribe 缺 context 或 binding 错误",
+        "expected": "零 callback/subscription；公共错误码映射有效",
+        "positive_evidence": "truthful not_dispatched/empty subscription，不误称停止",
+        "gates": [
+          "provider_contracts",
+          "vertical_slice",
+          "runtime_recovery"
+        ]
+      },
+      "PC-N41": {
+        "negative": "successor 后 owner/tracker/debt/handle 未 evict",
+        "expected": "资源生命周期失败；旧引用 stale",
+        "positive_evidence": "complete teardown 后 lifecycle state evicted",
+        "gates": [
+          "runtime_recovery",
+          "vertical_slice"
+        ]
+      },
+      "PC-N42": {
+        "negative": "admission 后 contract/catalog 被 mutate",
+        "expected": "digest mismatch，拒绝后续 send",
+        "positive_evidence": "frozen contract/catalog digest stable",
+        "gates": [
+          "provider_contracts",
+          "runtime_recovery"
+        ]
+      }
+    }
+  }
+}

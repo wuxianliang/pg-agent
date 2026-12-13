@@ -2,9 +2,26 @@
   "schema_version": "v27-n4-provider-gateway-golden-v1",
   "public_api_freeze": {
     "api_cursor_golden_sha256": "739f1b0fd940c386d56c870d99040355c447580bb01efb1848e3acb690d2c3d8",
-    "dispositions": ["committed", "replay", "conflict", "stale", "invalid", "unknown"],
-    "delivery_states": ["accepted", "not_dispatched", "delivery_uncertain"],
-    "wake_reasons": ["terminal", "interaction", "epoch", "event", "none"]
+    "dispositions": [
+      "committed",
+      "replay",
+      "conflict",
+      "stale",
+      "invalid",
+      "unknown"
+    ],
+    "delivery_states": [
+      "accepted",
+      "not_dispatched",
+      "delivery_uncertain"
+    ],
+    "wake_reasons": [
+      "terminal",
+      "interaction",
+      "epoch",
+      "event",
+      "none"
+    ]
   },
   "compaction": {
     "actions": [
@@ -18,8 +35,16 @@
       "already_scheduled",
       "exhausted"
     ],
-    "active_tool_statuses": ["ready", "claimed"],
-    "terminal_statuses": ["completed", "failed", "cancelled", "blocked_unknown"],
+    "active_tool_statuses": [
+      "ready",
+      "claimed"
+    ],
+    "terminal_statuses": [
+      "completed",
+      "failed",
+      "cancelled",
+      "blocked_unknown"
+    ],
     "schedule": {
       "attempt_budget": 1,
       "inline_provider": false,
@@ -34,7 +59,13 @@
     "same_key_new_generation": "accepted",
     "same_key_same_generation_different_payload": "conflict",
     "cancel_exact_replay": "replay",
-    "readiness_states": ["ready", "pending", "cancelled", "missing", "stale_generation"]
+    "readiness_states": [
+      "ready",
+      "pending",
+      "cancelled",
+      "missing",
+      "stale_generation"
+    ]
   },
   "v25": {
     "capability_shape": {
@@ -64,7 +95,11 @@
       "receipt_invalid",
       "late_evidence_identity_mismatch"
     ],
-    "production_claims_forbidden": ["session_daemon", "cross_process_driver", "postgres_ledger_port"]
+    "production_claims_forbidden": [
+      "session_daemon",
+      "cross_process_driver",
+      "postgres_ledger_port"
+    ]
   },
   "v26": {
     "capability_shape": {
@@ -93,6 +128,163 @@
       "abort_not_not_sent",
       "unknown_not_attempt_failed"
     ],
-    "production_claims_forbidden": ["production_wiring", "receipt_writer", "cross_process_driver_port"]
+    "production_claims_forbidden": [
+      "production_wiring",
+      "receipt_writer",
+      "cross_process_driver_port"
+    ]
+  },
+  "n5_provider_contracts": {
+    "fake": {
+      "schema_version": "v27-provider-contract/v1",
+      "contract_version": 1,
+      "capabilities": {
+        "model": true,
+        "tool": false,
+        "process": false,
+        "wasm": false,
+        "interrupt": true,
+        "cleanup": true,
+        "subscribe": true,
+        "status": true,
+        "reconcile": true,
+        "conformance_only": false
+      },
+      "lifecycle": [
+        "start",
+        "send",
+        "interrupt",
+        "cleanup",
+        "subscribe",
+        "status",
+        "reconcile",
+        "close"
+      ],
+      "context_schema": "v27-gateway-context/v1",
+      "budget_schema": "v27-provider-budget/v1",
+      "secret_policy": "none_required",
+      "budget_enforcement": "none",
+      "conformance_only": false,
+      "digest": "9e525d73f06ee4cf9d3c244cb39ddda40a44b9965c39b0000b4a301863c188b8"
+    },
+    "fake_no_reconcile": {
+      "schema_version": "v27-provider-contract/v1",
+      "contract_version": 1,
+      "capabilities": {
+        "model": true,
+        "tool": false,
+        "process": false,
+        "wasm": false,
+        "interrupt": true,
+        "cleanup": true,
+        "subscribe": true,
+        "status": true,
+        "reconcile": false,
+        "conformance_only": false
+      },
+      "lifecycle": [
+        "start",
+        "send",
+        "interrupt",
+        "cleanup",
+        "subscribe",
+        "status",
+        "close"
+      ],
+      "context_schema": "v27-gateway-context/v1",
+      "budget_schema": "v27-provider-budget/v1",
+      "secret_policy": "none_required",
+      "budget_enforcement": "none",
+      "conformance_only": false,
+      "digest": "10b1672af99a3e7f7f6190777200eb902a8b1d35ff604a744d61702feda25a16"
+    },
+    "v24_model": {
+      "schema_version": "v27-provider-contract/v1",
+      "contract_version": 1,
+      "capabilities": {
+        "model": true,
+        "tool": false,
+        "process": false,
+        "wasm": false,
+        "interrupt": false,
+        "cleanup": true,
+        "subscribe": false,
+        "status": false,
+        "reconcile": false,
+        "conformance_only": false
+      },
+      "lifecycle": [
+        "start",
+        "send",
+        "cleanup",
+        "close"
+      ],
+      "context_schema": "v27-gateway-context/v1",
+      "budget_schema": "v27-provider-budget/v1",
+      "secret_policy": "legacy_external",
+      "budget_enforcement": "none",
+      "conformance_only": false,
+      "digest": "2e7d6e3a309fe88f1c3339dbbc351781b0c326ea8bd6f9e2fecf152ad7c47755"
+    },
+    "v25": {
+      "schema_version": "v27-provider-contract/v1",
+      "contract_version": 1,
+      "capabilities": {
+        "model": false,
+        "tool": false,
+        "process": true,
+        "wasm": false,
+        "interrupt": false,
+        "cleanup": true,
+        "subscribe": false,
+        "status": true,
+        "reconcile": true,
+        "conformance_only": true
+      },
+      "lifecycle": [
+        "start",
+        "send",
+        "cleanup",
+        "status",
+        "reconcile",
+        "close"
+      ],
+      "context_schema": "v27-gateway-context/v1",
+      "budget_schema": "v27-provider-budget/v1",
+      "secret_policy": "none_required",
+      "budget_enforcement": "none",
+      "conformance_only": true,
+      "digest": "cc003a2d29132f375835a443d7b0d46cd331bc6033bf352346b0c7be60944db1"
+    },
+    "v26": {
+      "schema_version": "v27-provider-contract/v1",
+      "contract_version": 1,
+      "capabilities": {
+        "model": false,
+        "tool": false,
+        "process": true,
+        "wasm": true,
+        "interrupt": false,
+        "cleanup": true,
+        "subscribe": false,
+        "status": true,
+        "reconcile": true,
+        "conformance_only": true
+      },
+      "lifecycle": [
+        "start",
+        "send",
+        "cleanup",
+        "status",
+        "reconcile",
+        "close"
+      ],
+      "context_schema": "v27-gateway-context/v1",
+      "budget_schema": "v27-provider-budget/v1",
+      "secret_policy": "none_required",
+      "budget_enforcement": "none",
+      "conformance_only": true,
+      "digest": "61c8d52739e466aae9840b639f92bf8d35fcd886666788384eeee3e63dfc19c3"
+    }
   }
 }
