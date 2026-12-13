@@ -115,3 +115,27 @@ validator_sha256: ad9210011415d7ab76b59cb12b2f4fc962ece08acdd64a1fa26e48b7030556
 approved_at: <pending>
 notes/conditions: candidate only; final approval requires explicit owner review of exact bytes, RP-06 execution evidence, independent verification, and final signoff
 ```
+
+## 8. Final owner signoff — V29 G1 gate pass
+
+| item | signed value |
+|---|---|
+| owner decision | **approved V29 G1 gate pass** |
+| approved_at | `2026-12-13T08:51:32+08:00` |
+| exact reviewed candidate commit | `0da92b06cc3829346d19d0d81b1d8bbf3fac3eb5` |
+| independent re-review | **PASS**, RepoPrompt session `75CAE2FD-FAEA-45B3-81B6-9040555FEA6D` |
+| freeze index SHA-256 | `b17edca60c5e4abc25379e5145f549117aefdc4569c83d8e766417e9777b6cdc` |
+| validation summary SHA-256 | `cc7c21adc3c668b34e4a03a2321ea733d398171240ed113e8a8eb50d0ad8c7c6` |
+| final v2 receipt | `v29/.scratch/receipts/fc6f655b-94d5-4af8-8e46-4c34313688e5-receipt.json` |
+| final receipt SHA-256 | `d98acfb98c025f3a485452880159b6a05bd81151541ab2ad0809415a86238620` |
+| final v2 coverage | `v29/.scratch/receipts/fc6f655b-94d5-4af8-8e46-4c34313688e5-coverage.json` |
+| final coverage SHA-256 | `5971b4d84dba3e84cb5f786139e7fa6ce8bdb926aed416a2349f41662a8ce63e` |
+| runner identity | `v29-g1-vector-runner-v1` |
+| vector execution digest | `098f6db7d7d767a252cc9df6ca4238f95e0a41b8984847f93e0448cf64287039` |
+| vector result | 5 pass / 0 fail / 43 not_run; partition 5/8/35 |
+| strict ACL | 4 global function default rows; 4 table + 4 function probes; object grants 159/159 |
+| cleanup | scratch destroyed; no remaining cluster directories |
+
+The owner approves the exact candidate commit and digests above as **V29 G1 gate pass** for the owner-approved five-vector closed set. This decision supersedes the pending-owner status in §7 only for this exact candidate; §§1–7 remain the historical candidate record.
+
+This signoff does **not** authorize production database correction, does not close `D2/D4–D10`, does not execute `0006_wasm` or G2–G8, and does not convert the 43 non-executable rows into passes. The private receipt/coverage files remain untracked evidence; their public-safe identity is the run id and SHA-256 values recorded above.
