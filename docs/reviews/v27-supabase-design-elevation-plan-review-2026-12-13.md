@@ -194,4 +194,12 @@ RR-01–RR-04 已在修订版计划中关闭，原评审的 blocking findings �
 - 本 addendum 只读复核计划，未修改计划或实现，未提交，未运行测试、数据库或 provider。
 - ACCEPT 仅表示设计计划 readiness；N5 完成仍须按 S-00–S-09 实跑全部 gate、PC-N01–N42、M3 与 V24 UI regression，并取得 independent review PASS。
 
+---
+
+## Coordinator factual correction — 2026-12-14
+
+Orchestrate 在 S-03 入口发现计划映射使用了不存在的公共错误码 `permission_denied`。当前 `v27/session/models.py::ERROR_CODES` 与 `api_cursor_golden.json` 的 closed set 只提供 `not_found_or_denied`，没有 `permission_denied`。
+
+协调者核验后将计划中的 permission/capability/handle 类内部 rejection 统一映射到既有 `not_found_or_denied`，避免泄露权限细节，同时保持公共 API/cursor golden 不变。该修订是事实性纠错，不改变 ACCEPT 的设计方向；S-03 的 golden 必须逐行验证最终映射。
+
 

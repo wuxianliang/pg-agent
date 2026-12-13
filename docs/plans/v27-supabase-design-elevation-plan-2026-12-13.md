@@ -228,10 +228,10 @@ legacy_contract_disabled
 | internal code | public `ERROR_CODES` |
 |---|---|
 | `contract_missing` / `contract_version_incompatible` / `context_schema_incompatible` / `budget_schema_incompatible` / `lifecycle_inconsistent` / `secret_policy_incompatible` / `budget_enforcement_overclaim` / `conformance_in_production` / `legacy_contract_disabled` | `config_unknown` |
-| `capability_unknown` / `catalog_secret_direct` / `capability_handle_invalid` / `secret_handle_invalid` | `permission_denied` |
+| `capability_unknown` / `catalog_secret_direct` / `capability_handle_invalid` / `secret_handle_invalid` | `not_found_or_denied` |
 | `context_missing` / `budget_invalid` | `invalid_args` |
 | `context_identity_mismatch` / `incarnation_mismatch` / `attempt_mismatch` / `owner_state_invalid` | `stale_generation` |
-| `handle_not_recoverable` | `permission_denied` |
+| `handle_not_recoverable` | `not_found_or_denied` |
 
 ### 3.3 `ProviderBudget`
 
