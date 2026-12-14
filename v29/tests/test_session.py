@@ -44,13 +44,18 @@ GATEWAY_FORBIDDEN_IMPORT_ROOTS = DATABASE_IMPORT_ROOTS | frozenset({
     "aiohttp",
     "anthropic",
     "asyncio",
+    "asyncpg",
+    "ctypes",
     "http",
     "httpx",
+    "importlib",
     "litellm",
     "multiprocessing",
     "openai",
+    "pg8000",
     "requests",
     "socket",
+    "sqlalchemy",
     "ssl",
     "subprocess",
     "urllib",
@@ -282,11 +287,26 @@ def check_cordis_port_protocols() -> None:
     relative = "v29/cordis/ports.py"
     tree = ast.parse((ROOT / relative).read_text(encoding="utf-8"), filename=relative)
     classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
-    required = {"CordisCommandPort", "CordisQueryPort", "CordisDriverPort", "CordisSessionCommandPort"}
-    check(required <= set(classes), "Cordis command/query/driver/session protocols are declared")
-    for name in required:
+    expected = {
+        "CordisCommandPort": {"execute"},
+        "CordisQueryPort": {"query"},
+        "CordisDriverPort": {"prepare", "finish"},
+        "CordisSessionCommandPort": {"send"},
+    }
+    check(set(expected) <= set(classes), "Cordis command/query/driver/session protocols are declared")
+    for name, method_names in expected.items():
         bases = [ast.unparse(base) for base in classes[name].bases]
         check("Protocol" in bases, name + " is a typing.Protocol")
+        methods = {node.name: node for node in classes[name].body if isinstance(node, ast.FunctionDef)}
+        check(set(methods) == method_names, name + " has the exact pure protocol method set")
+        for method in methods.values():
+            check(
+                len(method.body) == 1
+                and isinstance(method.body[0], ast.Expr)
+                and isinstance(method.body[0].value, ast.Constant)
+                and method.body[0].value.value is Ellipsis,
+                name + "." + method.name + " remains declaration-only",
+            )
     imports = frozenset(imported_roots(tree))
     check(not (imports & (DATABASE_IMPORT_ROOTS | GATEWAY_FORBIDDEN_IMPORT_ROOTS)), "Cordis ports do not import database/network/provider/process modules")
 

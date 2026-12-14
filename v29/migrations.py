@@ -712,9 +712,14 @@ def _load_registrar_module_steps(
     steps: dict[int, ExecutableStep] = {}
     declarations: dict[int, RegisteredMigration] = {}
     for raw_declaration in declared:
-        if allowed_versions is not None and getattr(raw_declaration, "version", None) not in allowed_versions:
-            continue
+        version = getattr(raw_declaration, "version", None)
+        if type(version) is not int:
+            raise MigrationConfigurationError(f"registrar {module_name} declares a non-integer migration version")
+        if version not in MIGRATION_CATALOG:
+            raise MigrationConfigurationError(f"registrar {module_name} declares unknown version {version}")
         declaration = _normalize_migration_declaration(raw_declaration, module_name, binding)
+        if allowed_versions is not None and version not in allowed_versions:
+            continue
         if declaration.version in steps:
             raise MigrationConfigurationError(f"registrar {module_name} repeats migration version {declaration.version}")
         schema_path = module_dir / declaration.schema_filename

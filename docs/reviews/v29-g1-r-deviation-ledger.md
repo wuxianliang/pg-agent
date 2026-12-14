@@ -1,6 +1,6 @@
 # V29 G1-R Deviation Ledger
 
-日期：2026-12-14  
+日期：2026-12-14
 状态：candidate consequence record；不关闭 G0/G1 deviation，不替代 owner signoff。
 
 ## 1. 继承的 open deviations
@@ -24,7 +24,7 @@
 | G1R-DEV-02 | recorded | RepoPrompt Orchestrate 完成 slice 1；slice 2 Devin/Claude run 持续超时且无产出，协调者取消后直接接管 slice 2/3 | 执行路由偏差已记录；代码与测试仍由协调者独立复验 |
 | G1R-DEV-03 | corrected | 新增 frozen-registry 测试最初比较完整 `ExecutableStep`，因临时目录 source 路径不同而红 | 改为比较 signed digest 集合；未降低安全断言 |
 | G1R-DEV-04 | open | G1-R 尚未创建 `schema_v2.sql` 或 version 7 executable artifact | 留给 G2；当前只证明 registry/ledger 可表达 sparse v7 |
-| G1R-DEV-05 | open | G1-R receipt v3 仍沿用 G1 5/8/35 vector partition | G2+ 新 gate  evidence schema 后续定义 |
+| G1R-DEV-05 | open | G1-R receipt v3 仍沿用 G1 5/8/35 vector partition | G2+ 新 gate evidence schema 后续定义 |
 | G1R-DEV-06 | open | Cordis 四 Protocol 仅类型骨架，没有 G2 command 实现 | 随 G2 实现 |
 | G1R-DEV-07 | open | session G1-R structural profile 仍检查 inert runtime 文件 | G4 实现 runtime 时同步替换 structural 断言 |
 
@@ -37,7 +37,6 @@ G1-R 只修改/新增：
 - `v29/exec/migrations.py`
 - `v29/g1_vector_runner.py`
 - `v29/tests/test_contracts.py`
-- `v29/tests/test_g1_vector_runner.py`（未改，保留历史 runner gate）
 - `v29/tests/test_session.py`
 - `v29/cordis/ports.py`
 - `v29/README.md`
@@ -49,6 +48,7 @@ G1-R 只修改/新增：
 
 - `v29/cordis/schema_v1.sql`
 - `v29/exec/schema_v1.sql`
+- `v29/tests/test_g1_vector_runner.py`（保留历史 runner gate）
 - `v29/contracts/envelope.py`
 - `v29/exec/seam.py`
 - `v29/runtime/{session,worker,gateway}.py`
@@ -56,7 +56,21 @@ G1-R 只修改/新增：
 - G1 signoff/conformance/matrix/deviation
 - V24–V28
 
-## 4. Cleanup 与秘密边界
+## 4. 独立 Review 发现与修复
+
+RepoPrompt Review（session `443C5541-16F0-445F-8F42-03D599CC1ACB`）返回 FAIL，blocking finding 为 frozen G1 profile 在规范化前跳过未知版本，导致 unknown v8 被静默过滤。修复：
+
+- 在过滤前验证 declaration version 为整数且属于 `MIGRATION_CATALOG`；unknown version 在 `current` 与 `g1` profile 均拒绝。
+- 新增 `current × g1` unknown-v8 回归。
+- v3 `pass_green` receipt 新增 ledger_rows、applied_versions、step order/name、marker/executable digest 语义校验。
+- session structural profile 扩大禁用依赖；Protocol 检查固定方法集合与 ellipsis-only body。
+- 三份 G1-R Markdown 去除行尾双空格，并修正文档细节。
+
+修复后静态 cases：contracts 341、session G1 66、session G1-R 44。最终 live 回归结果见 conformance 文档更新。
+
+RepoPrompt Review 最终 session `B421AEB9-DE1A-445C-AB2B-D2C511042973` 返回 **PASS**，无 must-fix；前次 blocking finding 全部关闭。
+
+## 5. Cleanup 与秘密边界
 
 - 私有 receipt/coverage 位于 `v29/.scratch/receipts/`，mode 0600，untracked。
 - 两条最终 receipt 均 `scratch_destroyed=true`，cleanup entries 18，proof digest `87066d01cbf04cdf8d3a826b4026a5ec52b64db06dd8f7384410e5234134c2d6`。

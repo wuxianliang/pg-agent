@@ -1,4 +1,4 @@
-"""Local evidence-store port primitives for the V29 Cordis skeleton."""
+"""Cordis command/query/driver/session protocols and local evidence-store primitives."""
 from __future__ import annotations
 
 import errno

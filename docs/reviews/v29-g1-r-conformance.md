@@ -1,7 +1,7 @@
 # V29 G1-R Conformance
 
-日期：2026-12-14  
-状态：**G1-R candidate evidence；不是 owner signoff，不是 G2 gate pass，不改写已签 G1 历史。**  
+日期：2026-12-14
+状态：**G1-R candidate evidence；不是 owner signoff，不是 G2 gate pass，不改写已签 G1 历史。**
 上游：`docs/reviews/v29-g1-final-modification-review-2026-12-13.md` R1、`docs/plans/v29-g2-version-policy-addendum-draft-2026-12-13.md`。
 
 ## 1. 交付范围
@@ -55,11 +55,11 @@ G1-R 只修订承载机制：
 |---|---:|---|
 | `python3 docs/designs/v29-g0/validate_g0_artifacts.py` | 0 | freeze 25/25、vectors 48/48、closed set 5/5 |
 | `uv run --frozen python -m v29.cli doctor` | 0 | imports/freeze/environment pass |
-| `uv run --frozen python v29/tests/test_contracts.py` | 0 | static cases 336；内部 default accept `pass_green`、vectors 5 |
+| `uv run --frozen python v29/tests/test_contracts.py` | 0 | static cases 341；内部 default accept `pass_green`、vectors 5 |
 | `uv run --frozen python v29/tests/test_g1_vector_runner.py` | 0 | cases 37；vectors_pass 5 |
 | `uv run --frozen python v29/tests/test_seam.py` | 0 | cases 296 |
-| `uv run --frozen python v29/tests/test_session.py` | 0 | G1 profile cases 57 |
-| `uv run --frozen python v29/tests/test_session.py --profile g1-r` | 0 | G1-R profile cases 35 |
+| `uv run --frozen python v29/tests/test_session.py` | 0 | G1 profile cases 66 |
+| `uv run --frozen python v29/tests/test_session.py --profile g1-r` | 0 | G1-R profile cases 44 |
 | `uv run --frozen python v29/tests/test_v25_port_conformance.py` | 0 | cases 124 |
 | `uv run --frozen python v29/tests/test_evidence_store.py` | 0 | cases 53 |
 | `uv run --frozen python v29/tests/test_artifact_paths.py` | 0 | cases 52 |
@@ -70,35 +70,39 @@ G1-R 只修订承载机制：
 
 ### 4.1 默认 G1 profile
 
-- run id：`df65626a-b095-420d-9f2a-9a3a6559b5c4`
-- receipt：`v29/.scratch/receipts/df65626a-b095-420d-9f2a-9a3a6559b5c4-receipt.json`
-- receipt SHA-256：`ed8aa5ee643b01cd0de0b5a809909d077af4e7809522d763f2c18827967d43a4`
-- coverage：`v29/.scratch/receipts/df65626a-b095-420d-9f2a-9a3a6559b5c4-coverage.json`
-- coverage SHA-256：`d79d8f668cda9f193e25b1ebeaf374dae9b007e18fa4c047f2e0f70f6f3eb45b`
-- receipt digest：`0e3ec0a9c2fe702c0d6b2e2b669653d90596a9dbfd7fdde78257b2d21ae49898`
-- coverage digest：`0073f4ce3fa226bb3244ee88f235b0a9c5654eef19a31275d640f43042c3635b`
+- run id：`0d57853b-e7b2-4577-ae77-4b1fec992042`
+- receipt：`v29/.scratch/receipts/0d57853b-e7b2-4577-ae77-4b1fec992042-receipt.json`
+- receipt SHA-256：`bed4bfa40fba2581750ece8aefc62183a7c2af138424ab179c15161ef38b25a2`
+- coverage：`v29/.scratch/receipts/0d57853b-e7b2-4577-ae77-4b1fec992042-coverage.json`
+- coverage SHA-256：`cbe2bb292331443351d27298a8c9c94b632f166c581d1bbdebbb9a59e21ba0f8`
+- receipt digest：`4d5b10752078ef6638137f95d1d2c4ff77b4099dfdd0378c5f832f55e0b6b992`
+- coverage digest：`af5fe87ec3f3bbba212aea84e2f2a37504af4ea2d10b6308ab04c02240834941`
 - schema：`v29-g1-receipt-v2` / `v29-g1-coverage-v2`
 
 ### 4.2 G1-R profile
 
-- run id：`023015a5-6953-48d6-ab4d-7b64939effe1`
-- receipt：`v29/.scratch/receipts/023015a5-6953-48d6-ab4d-7b64939effe1-receipt.json`
-- receipt SHA-256：`e814069c119c441d70c304a9b6c37ea0b2c78ce88369b5179d7f732451595cc0`
-- coverage：`v29/.scratch/receipts/023015a5-6953-48d6-ab4d-7b64939effe1-coverage.json`
-- coverage SHA-256：`56cc01a4ea4c1ec6da7913879a0b006e9242814c7e6b2e546262a9a065f2a01d`
-- receipt digest：`0617c63d2672c1c654c4209d5b3c2a56d512d8692c0404932fa172df4710684c`
-- coverage digest：`7c01d9f00005ef8e5a17ec3ca9063bb0b1353e30d4924ec4fd8cf41e4900b0c4`
+- run id：`7b4f1fa1-f423-478e-919f-9e6ba1f4735a`
+- receipt：`v29/.scratch/receipts/7b4f1fa1-f423-478e-919f-9e6ba1f4735a-receipt.json`
+- receipt SHA-256：`6c5b78b15c24c5bd566f4a7e4753e8a772fd7d13b95ce5de5daa1d10d25e5ee1`
+- coverage：`v29/.scratch/receipts/7b4f1fa1-f423-478e-919f-9e6ba1f4735a-coverage.json`
+- coverage SHA-256：`9d0f7ebe7129dac62370f6cce62daa5d519487cefd629ee1d4cb1d7d701d09c0`
+- receipt digest：`9803ba941b1f158608a65dbca5f472b7f01ca146539e2fc2159b73ee23a1fe28`
+- coverage digest：`3fa029fc82ba230f59e4a28b8499c4c11b78bcfe709939e61303dc629c5d33b8`
 - schema：`v29-g1-receipt-v3` / `v29-g1-coverage-v3`
 - profile：`g1-r`
 
 ### 4.3 Cleanup
 
-- 两条 receipt 的 `cleanup_proof.proof_digest` 均为 `87066d01cbf04cdf8d3a826b4026a5ec52b64db06dd8f7384410e5234134c2d6`。
+- 两条 receipt 的 `cleanup_proof.proof_digest` 均为 `87066d01cbf04cdf8d3a826b4026a5ec52b64db06dd8f7384410e5234134c2d6`。该摘要只证明 cleanup 布尔结果，不绑定 run；run 身份由各 receipt 的 `run_id` 绑定。
 - cleanup entries：18（9 accept + 9 vector）。
 - `scratch_destroyed=true`；strict ACL evidence `strict_ok=true`。
 - 私有 receipt/coverage 保持 untracked、mode 0600；不入库。
 
-## 5. 边界与非承诺
+## 6. 独立 Review
+
+RepoPrompt Review 最终 session `B421AEB9-DE1A-445C-AB2B-D2C511042973` 返回 **PASS**，无 must-fix。前次 blocking finding（unknown v8 在 frozen profile 被静默过滤）与 v3 receipt fail-open 均已关闭； Review 独立复跑静态 contracts 341 cases，未运行数据库/provider。
+
+## 7. 边界与非承诺
 
 - 本次是 G1-R candidate 验证，不是最终 owner signoff。
 - 未创建 `schema_v2.sql`，未实现 G2 业务 API。

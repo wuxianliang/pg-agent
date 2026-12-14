@@ -758,6 +758,24 @@ def validate_receipt_v3(document: Any) -> None:
     require(document.get("profile") == "g1-r", "v3 receipt profile invalid")
     require(document.get("command") == G1R_COMMAND, "v3 receipt command mismatch")
     require(document.get("receipt_digest") == domain_digest(RECEIPT_DOMAIN_V3, document, "receipt_digest"), "v3 receipt digest mismatch")
+    if document.get("verdict") == "pass_green":
+        from v29.migrations import G1_EXECUTABLE_SHA256_BY_VERSION
+
+        migrations = document.get("migrations")
+        require(type(migrations) is dict, "v3 pass_green migrations evidence missing")
+        require(migrations.get("ledger_rows") == 5, "v3 pass_green ledger row count mismatch")
+        require(migrations.get("applied_versions") == APPLIED_VERSIONS, "v3 pass_green applied versions mismatch")
+        steps = migrations.get("steps")
+        require(type(steps) is list and len(steps) == 5, "v3 pass_green step count mismatch")
+        for expected_version, step in enumerate(steps, 1):
+            require_keys(step, MIGRATION_STEP_KEYS, frozenset(), "v3 pass_green step")
+            require(step["version"] == expected_version, "v3 pass_green step order mismatch")
+            require(step["name"] == MIGRATION_ORDER[expected_version - 1], "v3 pass_green step name mismatch")
+            require(step["marker_matches_executable"] is True, "v3 pass_green marker binding mismatch")
+            require_sha256(step["executable_sha256"], "v3 pass_green executable digest")
+            require_sha256(step["marker_digest"], "v3 pass_green marker digest")
+            require(step["executable_sha256"] == G1_EXECUTABLE_SHA256_BY_VERSION[expected_version], "v3 pass_green executable digest differs from signed G1 baseline")
+            require(step["marker_digest"] == step["executable_sha256"], "v3 pass_green marker digest mismatch")
     validate_receipt_v2(_receipt_v2_view_from_v3(document))
 
 
@@ -775,7 +793,13 @@ def validate_receipt_coverage_consistency_v3(receipt: Mapping[str, Any], coverag
 
 
 def valid_receipt_v3() -> dict[str, Any]:
+    from v29.migrations import G1_EXECUTABLE_SHA256_BY_VERSION
+
     document = valid_receipt_v2()
+    for step in document["migrations"]["steps"]:
+        digest = G1_EXECUTABLE_SHA256_BY_VERSION[step["version"]]
+        step["executable_sha256"] = digest
+        step["marker_digest"] = digest
     document["schema_id"] = SCHEMA_ID_RECEIPT_V3
     document["v"] = 3
     document["profile"] = "g1-r"
@@ -1118,6 +1142,19 @@ def check_positive_documents_v3() -> tuple[dict[str, Any], dict[str, Any]]:
     expect_rejection("v3 receipt under v2 domain rejected", lambda: validate_receipt_v3(redigest(copy.deepcopy(receipt), RECEIPT_DOMAIN_V2, "receipt_digest")))
     expect_rejection("v3 coverage under v2 domain rejected", lambda: validate_coverage_v3(redigest(copy.deepcopy(coverage), COVERAGE_DOMAIN_V2, "coverage_digest")))
     expect_rejection("v3 wrong profile rejected", lambda: validate_receipt_v3(mutate(receipt, lambda doc: doc.__setitem__("profile", "g1"), "receipt_digest", RECEIPT_DOMAIN_V3)))
+    expect_rejection("v3 pass_green ledger row mismatch rejected", lambda: validate_receipt_v3(mutate(receipt, lambda doc: doc["migrations"].__setitem__("ledger_rows", 4), "receipt_digest", RECEIPT_DOMAIN_V3)))
+    expect_rejection("v3 pass_green marker digest mismatch rejected", lambda: validate_receipt_v3(mutate(receipt, lambda doc: doc["migrations"]["steps"][0].__setitem__("marker_digest", "0" * 64), "receipt_digest", RECEIPT_DOMAIN_V3)))
+
+    def missing_step_digests(doc):
+        doc["migrations"]["steps"][0].pop("marker_digest")
+        doc["migrations"]["steps"][0].pop("executable_sha256")
+
+    def forged_step_digests(doc):
+        doc["migrations"]["steps"][0]["marker_digest"] = "0" * 64
+        doc["migrations"]["steps"][0]["executable_sha256"] = "0" * 64
+
+    expect_rejection("v3 pass_green missing step digests rejected", lambda: validate_receipt_v3(mutate(receipt, missing_step_digests, "receipt_digest", RECEIPT_DOMAIN_V3)))
+    expect_rejection("v3 pass_green forged step digests rejected", lambda: validate_receipt_v3(mutate(receipt, forged_step_digests, "receipt_digest", RECEIPT_DOMAIN_V3)))
     expect_rejection("v2 schema in v3 validator rejected", lambda: validate_receipt_v3(valid_receipt_v2()))
     return receipt, coverage
 
@@ -1442,20 +1479,26 @@ def check_sparse_migration_registry_policy() -> None:
             path.mkdir()
             return path
 
-        def load_with(cordis_steps=None, *, write_schema_v2=True):
+        def load_with(cordis_steps=None, *, write_schema_v2=True, profile="current"):
             return migrations._load_step_registry(
                 registrar_modules=write_fake_sparse_registrars(
                     next_variant_root(),
                     base_cordis if cordis_steps is None else cordis_steps,
                     base_exec,
                     write_schema_v2=write_schema_v2,
-                )
+                ),
+                profile=profile,
             )
 
         expect_config_rejection(
-            "unknown registrar version 8 rejected",
+            "unknown registrar version 8 rejected in current profile",
             "unknown version 8",
             lambda: load_with((step7._replace(version=8),) + base_cordis[1:]),
+        )
+        expect_config_rejection(
+            "unknown registrar version 8 rejected in frozen G1 profile",
+            "unknown version 8",
+            lambda: load_with((step7._replace(version=8),) + base_cordis[1:], profile="g1"),
         )
         expect_config_rejection(
             "unknown sparse step name rejected",
