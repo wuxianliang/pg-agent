@@ -262,14 +262,55 @@ def check_static_inert_runtime_ast() -> None:
             check("connect" not in leaves, module_name + " static proof: psycopg2 connect call absent")
 
 
-def run_checks() -> None:
-    check_static_inert_runtime_ast()
+def check_structural_runtime_ast() -> None:
+    for module_name, relative in RUNTIME_FILES.items():
+        source = (ROOT / relative).read_text(encoding="utf-8")
+        tree = ast.parse(source, filename=relative)
+        imports = imported_roots(tree)
+        leaves = call_leaf_names(call_names(tree))
+        check(not (frozenset(imports) & GATEWAY_FORBIDDEN_IMPORT_ROOTS), relative + " structural profile forbids database/process/provider/network imports")
+        check(not (leaves & PROCESS_CALL_LEAVES), relative + " structural profile forbids process-spawn call shape")
+        check(not (leaves & NETWORK_CALL_LEAVES), relative + " structural profile forbids network call shape")
+        check(not (leaves & PROVIDER_CALL_LEAVES), relative + " structural profile forbids provider call shape")
+        check(not (leaves & DATABASE_CALL_LEAVES), relative + " structural profile forbids database connection call shape")
+        if module_name in {"v29.runtime", "v29.runtime.session", "v29.runtime.worker"}:
+            check("psycopg2" not in imports, module_name + " structural proof: psycopg2 import absent")
+            check("connect" not in leaves, module_name + " structural proof: psycopg2 connect call absent")
+
+
+def check_cordis_port_protocols() -> None:
+    relative = "v29/cordis/ports.py"
+    tree = ast.parse((ROOT / relative).read_text(encoding="utf-8"), filename=relative)
+    classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
+    required = {"CordisCommandPort", "CordisQueryPort", "CordisDriverPort", "CordisSessionCommandPort"}
+    check(required <= set(classes), "Cordis command/query/driver/session protocols are declared")
+    for name in required:
+        bases = [ast.unparse(base) for base in classes[name].bases]
+        check("Protocol" in bases, name + " is a typing.Protocol")
+    imports = frozenset(imported_roots(tree))
+    check(not (imports & (DATABASE_IMPORT_ROOTS | GATEWAY_FORBIDDEN_IMPORT_ROOTS)), "Cordis ports do not import database/network/provider/process modules")
+
+
+def run_checks(profile: str = "g1") -> None:
+    if profile == "g1":
+        check_static_inert_runtime_ast()
+    else:
+        check_structural_runtime_ast()
+    check_cordis_port_protocols()
     check_dynamic_imports_do_not_open_psycopg2()
 
 
 def main() -> int:
-    run_checks()
-    print(f"[passed] v29 session skeleton checks; cases={CASES}; gateless=true; vectors_pass=0")
+    args = sys.argv[1:]
+    if args == []:
+        profile = "g1"
+    elif args == ["--profile", "g1-r"] or args == ["--profile=g1-r"]:
+        profile = "g1-r"
+    else:
+        print("usage: python v29/tests/test_session.py [--profile g1-r]", file=sys.stderr)
+        return 2
+    run_checks(profile)
+    print(f"[passed] v29 session {profile} checks; cases={CASES}; gateless=true; vectors_pass=0")
     return 0
 
 

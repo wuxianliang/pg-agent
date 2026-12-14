@@ -694,7 +694,11 @@ def _step_source(schema_path: Path, step_name: str) -> str:
     return f"{file_part}#{step_name}"
 
 
-def _load_registrar_module_steps(module: Any, binding: RegistrarBinding) -> tuple[dict[int, ExecutableStep], dict[int, RegisteredMigration]]:
+def _load_registrar_module_steps(
+    module: Any,
+    binding: RegistrarBinding,
+    allowed_versions: frozenset[int] | None = None,
+) -> tuple[dict[int, ExecutableStep], dict[int, RegisteredMigration]]:
     module_name = getattr(module, "__name__", None)
     if module_name != binding.module_name:
         raise MigrationConfigurationError(f"registrar module name mismatch for {binding.module_name}")
@@ -708,6 +712,8 @@ def _load_registrar_module_steps(module: Any, binding: RegistrarBinding) -> tupl
     steps: dict[int, ExecutableStep] = {}
     declarations: dict[int, RegisteredMigration] = {}
     for raw_declaration in declared:
+        if allowed_versions is not None and getattr(raw_declaration, "version", None) not in allowed_versions:
+            continue
         declaration = _normalize_migration_declaration(raw_declaration, module_name, binding)
         if declaration.version in steps:
             raise MigrationConfigurationError(f"registrar {module_name} repeats migration version {declaration.version}")
@@ -728,8 +734,14 @@ def _load_registrar_module_steps(module: Any, binding: RegistrarBinding) -> tupl
     return steps, declarations
 
 
-def _load_step_registry(registrar_modules: Mapping[str, Any] | None = None) -> StepRegistry:
+def _load_step_registry(
+    registrar_modules: Mapping[str, Any] | None = None,
+    profile: str = "current",
+) -> StepRegistry:
+    if profile not in {"current", "g1"}:
+        raise MigrationConfigurationError("unknown migration registry profile")
     _validate_migration_catalog()
+    allowed_versions = frozenset(G1_REQUIRED_VERSIONS) if profile == "g1" else None
     if registrar_modules is not None:
         unknown_modules = sorted(set(registrar_modules) - {binding.module_name for binding in REGISTRAR_BINDINGS})
         if unknown_modules:
@@ -769,7 +781,9 @@ def _load_step_registry(registrar_modules: Mapping[str, Any] | None = None) -> S
                 raise MigrationConfigurationError(f"required registrar {binding.module_name} is missing")
             continue
 
-        module_steps, module_declarations = _load_registrar_module_steps(module, binding)
+        module_steps, module_declarations = _load_registrar_module_steps(module, binding, allowed_versions)
+        if not module_steps:
+            continue
         if binding.mode == "embedded_mirror":
             runtime_present = True
             if tuple(sorted(module_steps)) != (5,):
@@ -808,6 +822,20 @@ def _load_step_registry(registrar_modules: Mapping[str, Any] | None = None) -> S
         steps=steps,
         runtime_registrar_present=runtime_present,
         wasm_registrar_present=wasm_present,
+        declarations=declarations,
+    )
+
+
+def _g1_registry_view(registry: StepRegistry) -> StepRegistry:
+    missing = [version for version in G1_REQUIRED_VERSIONS if version not in registry.steps]
+    if missing:
+        raise MigrationConfigurationError(f"frozen G1 registry profile is missing versions {missing}")
+    steps = {version: registry.steps[version] for version in G1_REQUIRED_VERSIONS}
+    declarations = {version: registry.declarations[version] for version in G1_REQUIRED_VERSIONS if version in registry.declarations}
+    return StepRegistry(
+        steps=steps,
+        runtime_registrar_present=registry.runtime_registrar_present,
+        wasm_registrar_present=False,
         declarations=declarations,
     )
 
@@ -5411,7 +5439,7 @@ def accept(profile: str = "g1") -> int:
         print(f"static_preflight=fail reason={type(exc).__name__}")
         return 1
     try:
-        registry = _load_step_registry()
+        registry = _load_step_registry(profile="g1")
     except MigrationConfigurationError as exc:
         print(f"static_preflight=fail reason=registry:{exc}")
         return 1

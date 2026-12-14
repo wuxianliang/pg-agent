@@ -1392,6 +1392,18 @@ def check_sparse_migration_registry_policy() -> None:
         root = Path(temporary)
         registry = migrations._load_step_registry(registrar_modules=write_fake_sparse_registrars(root))
         check(tuple(sorted(registry.steps)) == (1, 2, 3, 4, 5, 7), "fake sparse registrar registers versions 1 through 5 plus 7")
+        frozen_root = root / "frozen-g1"
+        frozen_root.mkdir()
+        frozen_registry = migrations._load_step_registry(
+            registrar_modules=write_fake_sparse_registrars(frozen_root),
+            profile="g1",
+        )
+        check(tuple(sorted(frozen_registry.steps)) == (1, 2, 3, 4, 5), "frozen G1 registry profile ignores sparse version 7")
+        check(
+            {version: step.digest for version, step in migrations._g1_registry_view(registry).steps.items()}
+            == {version: step.digest for version, step in frozen_registry.steps.items()},
+            "frozen registry view filters a live sparse registry to signed G1 step digests",
+        )
         check(registry.declarations[7].schema_filename == "schema_v2.sql", "sparse version 7 declaration uses its own schema filename")
         check(registry.declarations[7].domain == "cordis" and registry.declarations[7].depends_on == (1, 2, 3, 4, 5), "sparse version 7 declaration carries domain and dependency data")
         check(migrations._application_order(registry) == (1, 2, 3, 4, 5, 7), "sparse application order is topological rather than registrar order")

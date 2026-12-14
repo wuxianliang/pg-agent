@@ -4,6 +4,18 @@ This package implements the G1 migration, evidence, seam, contract, and scratch 
 
 > **Non-closure:** v2 candidate evidence is not a final G1 gate pass, not independent reviewer PASS, not owner `OG-ACL-REFREEZE-DIGEST`, and not owner `OG-FINAL-G1-SIGNOFF`. It does not authorize production correction: `OG-REAL-TARGET-CORRECTION` remains unauthorized. It does not execute or close G2-G8 and does not close deviations D2 or D4-D10.
 
+## G1-R candidate addendum
+
+The signed G1 historical result is recorded in `docs/reviews/v29-g0-signoff-package.md` §8. G1-R does not rewrite that signoff or the signed v2 receipt/coverage bytes. It adds a data-driven migration catalog, sparse version policy, versioned stub policy, frozen G1 registry profile, and an explicit v3 evidence profile for future candidates.
+
+- Default `python -m v29.migrations accept` remains the G1 historical profile: versions 1–5, five ledger rows, deferred `0006_wasm`, and v2 receipt/coverage.
+- `python -m v29.migrations accept --profile g1-r` runs the same scratch acceptance path but emits v3 receipt/coverage with `profile=g1-r` and v3 domain-separated digests.
+- The G1 vector runner always uses the frozen G1 registry profile; a live registrar that adds version 7 cannot change the five closed-vector results.
+- `v29/tests/test_session.py` keeps its default G1 inert-shape check and adds `--profile g1-r` for structural no-direct-DB/network/provider checks.
+- `v29/cordis/ports.py` now declares pure `CordisCommandPort`, `CordisQueryPort`, `CordisDriverPort`, and `CordisSessionCommandPort` protocols. They hold no connection and grant no table-write authority.
+
+G1-R is a candidate mechanism revision, not a new gate pass, not G2 implementation, and not authorization to modify frozen G0/G1 artifacts.
+
 ## Current vector and coverage semantics
 
 - The owner-approved G1 closed-vector set is exactly `AM-MIG-001`, `AM-MIG-002`, `AM-SEARCHPATH-001`, `ES-CANON-001`, and `ES-VERSION-001`. In the current v2 candidate evidence, exactly those five vectors are executable and passed, so `vectors.pass=5`.
@@ -56,12 +68,13 @@ The no-network static/fixture test entry points are:
 ```bash
 uv run --frozen python v29/tests/test_seam.py
 uv run --frozen python v29/tests/test_session.py
+uv run --frozen python v29/tests/test_session.py --profile g1-r
 uv run --frozen python v29/tests/test_v25_port_conformance.py
 uv run --frozen python v29/tests/test_evidence_store.py
 uv run --frozen python v29/tests/test_artifact_paths.py
 ```
 
-`uv run --frozen python v29/tests/test_contracts.py` first performs the contract/receipt/coverage static checks and then enters migration acceptance. `uv run --frozen python -m v29.migrations accept` is the only public apply entry. Do not substitute another runner, flag, environment switch, or database driver.
+`uv run --frozen python v29/tests/test_contracts.py` first performs the contract/receipt/coverage static checks and then enters migration acceptance. `uv run --frozen python -m v29.migrations accept` is the default G1 public apply entry; `--profile g1-r` selects the explicit G1-R v3 evidence profile. Both use the same orchestrator and ScratchCluster. Do not substitute another runner, environment switch, or database driver.
 
 `uv run --frozen python v29/tests/test_g1_vector_runner.py` is the independent vector gate for the owner-approved closed-vector set. It is separate evidence from the static/gateless tests. Its printed `execution_sha256` is a local summary digest of the runner-output JSON; it is not the canonical domain-separated `vector_execution.execution_digest` recorded in the receipt/coverage evidence.
 

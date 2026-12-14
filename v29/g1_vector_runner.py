@@ -535,7 +535,10 @@ def run_closed_vectors(run_id: str | None = None, registry: Any | None = None) -
         run_id = str(uuid.uuid4())
     if registry is None:
         from v29 import migrations
-        registry = migrations._load_step_registry()
+        registry = migrations._load_step_registry(profile="g1")
+    else:
+        from v29 import migrations
+        registry = migrations._g1_registry_view(registry)
     cleanup_entries: list[dict[str, Any]] = []
     am_results, production = _execute_am(run_id, registry, contract, cleanup_entries)
     es_results = [_execute_es_canon(contract), _execute_es_version(contract)]

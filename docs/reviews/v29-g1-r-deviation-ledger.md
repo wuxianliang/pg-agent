@@ -1,0 +1,63 @@
+# V29 G1-R Deviation Ledger
+
+日期：2026-12-14  
+状态：candidate consequence record；不关闭 G0/G1 deviation，不替代 owner signoff。
+
+## 1. 继承的 open deviations
+
+| ID | G0 状态 | G1-R 影响 | 本组是否关闭 |
+|---|---|---|---|
+| D2 | open | G1 closed-vector 5/5 可执行；其余 43 行仍 not_run | 否 |
+| D4 | open | V25 vendored 逐文件 digest 未闭环；G1-R 不 vendor | 否 |
+| D5 | open | 参考资产 working-tree/vendor 决策仍开放；G1-R 不改参考资产 | 否 |
+| D6 | open | JS/TS zero-import 未解决 | 否 |
+| D7 | open | committed-branch 仍非定理 | 否 |
+| D8 | open | G3 平台/UID/trusted-root 未选定 | 否 |
+| D9 | open | G1-R 使用现有 receipt/coverage 框架并新增 v3 profile；不是全 Gate JSON Schema 闭环 | 否 |
+| D10 | open_reduced | G1-R 已跑真实 PostgreSQL 18.4 scratch；不关闭其他 gate runtime | 否 |
+
+## 2. G1-R 特有偏差与限制
+
+| ID | 状态 | 说明 | 处置 |
+|---|---|---|---|
+| G1R-DEV-01 | open_owner_signoff | G1-R candidate 尚未 owner 签认 | 保留 candidate 状态；不宣称 gate pass |
+| G1R-DEV-02 | recorded | RepoPrompt Orchestrate 完成 slice 1；slice 2 Devin/Claude run 持续超时且无产出，协调者取消后直接接管 slice 2/3 | 执行路由偏差已记录；代码与测试仍由协调者独立复验 |
+| G1R-DEV-03 | corrected | 新增 frozen-registry 测试最初比较完整 `ExecutableStep`，因临时目录 source 路径不同而红 | 改为比较 signed digest 集合；未降低安全断言 |
+| G1R-DEV-04 | open | G1-R 尚未创建 `schema_v2.sql` 或 version 7 executable artifact | 留给 G2；当前只证明 registry/ledger 可表达 sparse v7 |
+| G1R-DEV-05 | open | G1-R receipt v3 仍沿用 G1 5/8/35 vector partition | G2+ 新 gate  evidence schema 后续定义 |
+| G1R-DEV-06 | open | Cordis 四 Protocol 仅类型骨架，没有 G2 command 实现 | 随 G2 实现 |
+| G1R-DEV-07 | open | session G1-R structural profile 仍检查 inert runtime 文件 | G4 实现 runtime 时同步替换 structural 断言 |
+
+## 3. 写边界核对
+
+G1-R 只修改/新增：
+
+- `v29/migrations.py`
+- `v29/cordis/migrations.py`
+- `v29/exec/migrations.py`
+- `v29/g1_vector_runner.py`
+- `v29/tests/test_contracts.py`
+- `v29/tests/test_g1_vector_runner.py`（未改，保留历史 runner gate）
+- `v29/tests/test_session.py`
+- `v29/cordis/ports.py`
+- `v29/README.md`
+- `docs/reviews/v29-g1-r-conformance.md`
+- `docs/reviews/v29-g1-r-conformance-matrix.md`
+- `docs/reviews/v29-g1-r-deviation-ledger.md`
+
+未修改：
+
+- `v29/cordis/schema_v1.sql`
+- `v29/exec/schema_v1.sql`
+- `v29/contracts/envelope.py`
+- `v29/exec/seam.py`
+- `v29/runtime/{session,worker,gateway}.py`
+- G0 freeze/SQL/vectors
+- G1 signoff/conformance/matrix/deviation
+- V24–V28
+
+## 4. Cleanup 与秘密边界
+
+- 私有 receipt/coverage 位于 `v29/.scratch/receipts/`，mode 0600，untracked。
+- 两条最终 receipt 均 `scratch_destroyed=true`，cleanup entries 18，proof digest `87066d01cbf04cdf8d3a826b4026a5ec52b64db06dd8f7384410e5234134c2d6`。
+- 公开文档只记录 run id、hash、count、status；不记录 DSN、password、socket、port、prompt、content、reasoning 或 key。

@@ -8,7 +8,7 @@ import stat
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, Mapping, Protocol
 
 from v29.contracts.envelope import canonical_json_bytes, parse_canonical_json
 from v29.contracts.errors import ContractError
@@ -656,6 +656,37 @@ class LocalEvidenceStore:
         return records
 
 
+class CordisCommandPort(Protocol):
+    """Single authoritative Cordis command boundary; implementations own the transaction."""
+
+    def execute(self, request_canonical: bytes) -> bytes:
+        ...
+
+
+class CordisQueryPort(Protocol):
+    """Read-only Cordis query boundary; it never grants table-write authority."""
+
+    def query(self, request_canonical: bytes) -> bytes:
+        ...
+
+
+class CordisDriverPort(Protocol):
+    """Owner-thread prepare/finish seam for external dispatch without database custody."""
+
+    def prepare(self, dispatch: Mapping[str, Any]) -> Any:
+        ...
+
+    def finish(self, result: Mapping[str, Any]) -> Any:
+        ...
+
+
+class CordisSessionCommandPort(Protocol):
+    """Session-command boundary; session receipt authority remains inside Cordis."""
+
+    def send(self, request_canonical: bytes) -> bytes:
+        ...
+
+
 __all__ = [
     "EVIDENCE_SCHEMA_V2",
     "EVIDENCE_FILE_NAME",
@@ -668,4 +699,8 @@ __all__ = [
     "EvidenceAppendReceipt",
     "EvidenceRecord",
     "LocalEvidenceStore",
+    "CordisCommandPort",
+    "CordisQueryPort",
+    "CordisDriverPort",
+    "CordisSessionCommandPort",
 ]
