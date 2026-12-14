@@ -4,6 +4,7 @@
 状态：最终评审建议；只读源码核验；**不是 owner approval、不是 G1-R/G2+ gate pass、不是实现授权**。  
 审查导引：`docs/plans/v29-g2-congenital-defect-audit-2026-12-13.md`  
 权威边界：`docs/reviews/v29-g0-signoff-package.md` §8 已签 **V29 G1 gate pass**；本文不改写该历史签认、G1 conformance/matrix/deviation、reference freeze 或任何冻结件。
+**2026-12-14 更新**：已纳入 V27 N5（`7e6aaaa`）与 Supabase Wasm FDW 教训（`a47b0bb`）。更新集中在 §10 补遗；§1–§9 保留为 2026-12-13 首次独立重审记录，凡与 §10 冲突处以 §10 为准。
 
 ---
 
@@ -272,3 +273,94 @@ G1-R 额外要求：
 6. 之后再启动 G1-R candidate。
 
 在上述裁决完成前，任何把 G2/G3/G4/G5/G7 前置修改混入 G1 已签历史的行为都应视为 process violation。
+
+---
+
+## 10. 2026-12-14 更新补遗：V27 N5 与 PostgreSQL Wasm FDW 经验
+
+### 10.1 新增事实与证据边界
+
+首次重审后，仓库新增/升级了以下与 V29 直接相关的资产：
+
+| commit | 内容 | 对 V29 的意义 |
+|---|---|---|
+| `5d0ed7a` | V27 Supabase-inspired provider contract elevation 计划 | 明确 V27 只借鉴接口/版本/上下文/生命周期纪律，不引入 FDW/WIT/Wasm runtime |
+| `d27bcce` | provider 错误映射修正 | 内部 rejection 只映射到既有公共 error closed set |
+| `7e6aaaa` | V27 N5 实现与 clean-pass 收尾 | 新增 `ProviderContract`、`ProviderBudget`、`GatewayContext`、`CapabilityHandle`、`SecretHandle`、`ProviderGateway`、`CloseReceipt`、owner/IO/owner 生命周期与 recovery budget lineage |
+| `a47b0bb` | Supabase Wasm FDW 教训 | 固定 Supabase `wasm_fdw` 与 `postgres-wasm-fdw` commit，明确可借鉴 WIT/version/checksum，拒绝同步 HTTP、自动 retry、vault/JWT 直通、全局实例、内存 cursor、string error |
+
+V27 N5 的最终 clean-pass 见 `docs/reviews/v27-supabase-design-elevation-clean-pass-2026-12-14.md`：**PASS**，但范围严格限定为 same-process provider-contract 与 lifecycle elevation。它明确不包含：
+
+- 真实 provider/network wiring；
+- PostgreSQL/Wasm/FDW/WIT runtime；
+- hard provider budget enforcement；
+- secret broker；
+- cross-process execution；
+- V24/V29 SQL/schema/migration 修改。
+
+因此，本补遗把 V27 N5 作为**可改造的设计与测试参考**，不作为可直接 vendor 到 V29 的生产实现，也不把 Supabase public alpha 当安全证明。
+
+### 10.2 V27 N5 对原结论的修正与强化
+
+| 原项目 | 更新结论 | 最终动作 |
+|---|---|---|
+| G3-05 permit native/wire | **强化**。V27 `GatewayContext`、`CapabilityHandle`、`SecretHandle` 均显式 `same_process_only=True`、`serializable=False`，并用 provenance 拒绝序列化重建；这为 V29 permit/context 的 native custody 提供直接设计参考。 | V29 G3 保留 permit native-only；wire 只允许 opaque handle/引用。不得把 V27 Python 对象当跨 SQL token。 |
+| G3-10 payload schema | **强化并确认 P0**。V27 `ProviderContract` 冻结 schema/context/budget/lifecycle/secret policy，并在 negotiation/admission 统一校验；比 V29 seam 仅声明 payload key 常量更完整。 | V29 seam 新增版本化 contract/profile 与逐方法 schema，解析层统一拒绝未知字段、版本不兼容、capability/lifecycle 不一致。 |
+| G4-02 cursor authority | **范围精化**。V27 N5 未改公共 cursor；`GatewayContext` 使用 `incarnation_id/registration_seq/attempt_sequence` 作为瞬态 admission 证据，不支持把 projection-local 代次变成持久权威。 | V29 cursor 继续采用 Cordis 权威字段 + projection/runtime-local reset cookie；`epoch_no` 必须显式定义 owner。 |
+| G4-04 runtime/test | **增加可复用架构**。V27 `RuntimeWorker` 已实现 owner-thread prepare/finish、IO-thread send、closed-owner fail-closed、cleanup/close/eviction、recovery budget 不扩大。 | V29 G4 可参考其端口与线程边界，但必须改为调用 V29 Cordis Command/Query/Driver/SessionCommand，持久权威仍归 Cordis；`test_session.py` 的 inert pin 必须同步退役。 |
+| G5-02 attempt mapping | **仍成立**。V27 `DispatchIdentity` 已有 `attempt_id/effect_id/run_id/driver_epoch/task_id`，但没有 V25 `external_execution_id` 与 wasm `step_execution_id/step_attempt`。 | V29 仍需新增 effect↔external↔step 的不可变映射；可借用 V27 identity/context 的字段纪律。 |
+| G5-07 receipt writer role | **未被 V27 解决**。V27 provider owner cleanup/close 是 runtime 生命周期，不是数据库 receipt writer 分离。 | V29 仍须 owner 裁决真分离或显式合并；不能借 V27 N5 宣称角色边界已闭合。 |
+| G7-01/G7-02 capability/reentry | **提供形状，不提供持久权威**。V27 handles 绑定 principal/session/run/binding/effect/attempt/incarnation/audience/expiry/budget，且不可序列化；但仍是进程内对象能力，不是 SQL capability grant/invocation。 | V29 G7 复用其 binding/audience/expiry/provenance 语义，新增持久 capability grant、invocation、callback/reentry 与同 snapshot 因果表。 |
+| G3-01 canonical codec | **未解决**。V27 仍使用自身 `canonical_digest`，没有消除 V25 短转义与 V29 `\u00xx` 的分叉。 | 继续按原建议：保留 V29 已签 bytes，定义 domain codec/profile 或新 envelope version，并补跨实现 golden。 |
+
+### 10.3 应吸收到 V29 文件级修改意见中的新增条目
+
+| V29 文件/合同 | 动作 | 来源参考 | 优先级/gate | 验收 |
+|---|---|---|---|---|
+| `v29/exec/seam.py` 或新 contract 模块 | **新增版本化 contract/profile** | V27 `providers/base.py:ProviderContract`、`providers/gateway.py:negotiate_provider_contract` | P0/G3 | 版本/schema/lifecycle/capability/secret policy 不一致时零写拒绝 |
+| `v29/exec/seam.py` admission/context | **新增 typed invocation context** | V27 `GatewayContext`、`DispatchAdmission` | P0/G3 | identity/incarnation/attempt/fence/catalog/budget digest 任一不匹配即零写 |
+| `v29/cordis/ports.py` | **扩展 Protocol 形状** | V27 `ProviderGateway`、`PreparedGatewayDispatch` | P0/G2 | 纯类型、无连接、无第二写口；owner/IO/owner 边界清晰 |
+| `v29/runtime/**`（G4） | **改造 worker/cleanup/close/recovery** | V27 `RuntimeWorker`、`CloseReceipt`、`validate_recovery_admission` | P1/G4 | close 不清债；late finish fail-closed；recovery budget 不得扩大；无直连 DB |
+| G7 capability 合同 | **复用 handle 绑定语义，新增持久表** | V27 `CapabilityHandle`/`SecretHandle` | P1/G7 | forged/expired/wrong-audience/wrong-attempt/wrong-incarnation 全拒；序列化重建拒绝 |
+| G5/G7 WIT/ABI 合同 | **借鉴显式 world/version/checksum** | Supabase `world.wit`、`host_version_requirement`、checksum 校验 | P0/G5，P1/G7 | 不兼容 world 拒绝；checksum 不符零实例化；禁止宽 host imports |
+| G5/G7 执行边界 | **保留 V25 post-commit 模型** | Supabase 同步 FDW/HTTP 反例 | P0/G5/G7 | backend 内无同步 HTTP；unknown 零自动重试；无 vault/JWT 明文直通 |
+
+### 10.4 Supabase Wasm FDW 的具体采用/拒绝裁决
+
+**采用或改造：**
+
+1. Component Model/WIT 作为 G5/G7 ABI 方向，但使用 V29 自己的 `fiber-core`/`fiber-host` world。
+2. 显式 host/guest 版本协商与 checksum 强制。
+3. 分阶段 lifecycle 纪律，映射到 V29 step/attempt/cleanup/close。
+4. typed invocation context 与 narrow capability 接口形状。
+
+**拒绝：**
+
+1. Postgres backend 内同步 `block_on` HTTP。
+2. transient automatic retry。
+3. 任意 URL/header/body、vault secret 直通、guest 传 private key。
+4. `static mut + Box::leak` 全局实例、内存行集/cursor。
+5. string error、`numeric(f64)`、JSON string 代替 canonical bytes。
+6. 把 Supabase cache/file:// 分发直接当 V29 trust chain。
+7. 把 public alpha 博客的安全表述当证明。
+
+### 10.5 对 Owner 决策包的新增要求
+
+在 §6 原有决策之外，新增：
+
+| ID | 决策问题 | 建议 |
+|---|---|---|
+| `OG-V27-N5-REUSE` | 是否批准 V27 N5 作为 V29 G3/G4/G7 的设计与测试参考 | 批准“参考/改造”，不批准直接 vendor；持久权威仍归 V29 Cordis/Exec |
+| `OG-WASM-ABI` | G5/G7 是否正式采用 Component Model/WIT 与 V29 自有 world | 批准方向；G5 zero-import，G7 再开 narrow capability imports |
+| `OG-HOST-IO` | G7 HTTP/vault/JWT 是否一律走 V25 post-commit capability | 批准；禁止 backend 内同步外呼与自动 retry |
+
+### 10.6 更新后的最终建议顺序
+
+1. 保留 G1 已签历史，批准 G1-R scope 与 sparse version 6=wasm、7=Cordis G2。
+2. 批准 V27 N5 作为 G3/G4/G7 参考，并明确非 production wiring。
+3. G3 先冻结 V29 自己的 provider/adapter contract、typed context、permit native/wire、canonical codec 与 obligation/session envelope。
+4. G4 复用 V27 owner/IO/owner、cleanup/close/eviction、recovery budget lineage 模式，但改为 V29 Cordis 端口与持久权威。
+5. G5 冻结 V29 WIT world、output commitment、trust chain、attempt mapping、budget/evidence 与 receipt-writer role。
+6. G7 复用 V27 handle binding 语义，但新增持久 capability grant/invocation/callback/reentry 与同 snapshot 因果链。
+
+**本质变化：V27 N5 没有推翻原重审结论，而是把“V29 应自行设计”的若干建议升级为“已有可核验参考、可改造复用”的具体路径；同时明确这些参考不能替代 V29 的持久权威、live gate 或 owner 签认。**
