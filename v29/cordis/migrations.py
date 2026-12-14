@@ -14,6 +14,8 @@ class MigrationStep(NamedTuple):
     version: int
     step_name: str
     schema_filename: str
+    domain: str
+    depends_on: tuple[int, ...]
 
 
 MIGRATION_STEPS: tuple[MigrationStep, ...] = (
@@ -21,11 +23,15 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         version=1,
         step_name="0001_cordis_base",
         schema_filename="schema_v1.sql",
+        domain="cordis",
+        depends_on=(),
     ),
     MigrationStep(
         version=2,
         step_name="0002_cordis_lifecycle",
         schema_filename="schema_v1.sql",
+        domain="cordis",
+        depends_on=(1,),
     ),
 )
 

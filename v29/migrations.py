@@ -78,6 +78,44 @@ class GuardedFunctionDDLResult(NamedTuple):
     evidence_correlation_id: str | None
 
 
+class MigrationCatalogEntry(NamedTuple):
+    version: int
+    step_name: str
+    domain: str
+    artifact_kind: str
+    schema_filenames: tuple[str, ...]
+    depends_on: tuple[int, ...]
+    sparse: bool
+    deferred: bool
+    g1_required: bool
+
+
+class RegistrarBinding(NamedTuple):
+    module_name: str
+    domain: str
+    required: bool
+    mode: str
+
+
+class RegisteredMigration(NamedTuple):
+    version: int
+    step_name: str
+    schema_filename: str | None
+    domain: str
+    depends_on: tuple[int, ...]
+    registrar: str
+
+
+class VersionedStubPolicy(NamedTuple):
+    policy_id: str
+    versions: tuple[int, ...]
+    function_bindings: tuple[tuple[int, tuple[str, ...]], ...]
+    dollar_quote_tag: str
+    exception_prefix: str
+    error_code: str
+    internal_helpers: frozenset[str]
+
+
 PACKAGE_ROOT = Path(__file__).resolve().parent
 ROOT = PACKAGE_ROOT.parent
 REFERENCE_SQL_DIR = Path("docs/designs/v29-g0/sql")
@@ -112,14 +150,24 @@ REFERENCE_STEP_FILES = {
 }
 SECURITY_DEFINER_FILE = "security_definer_api.sql"
 
-STEP_NAMES = {
-    1: "0001_cordis_base",
-    2: "0002_cordis_lifecycle",
-    3: "0003_exec_base",
-    4: "0004_exec_runtime",
-    5: "0005_runtime_projection",
-    6: "0006_wasm",
-}
+MIGRATION_CATALOG_ENTRIES = (
+    MigrationCatalogEntry(1, "0001_cordis_base", "cordis", "registrar_file", ("schema_v1.sql",), (), False, False, True),
+    MigrationCatalogEntry(2, "0002_cordis_lifecycle", "cordis", "registrar_file", ("schema_v1.sql",), (1,), False, False, True),
+    MigrationCatalogEntry(3, "0003_exec_base", "exec", "registrar_file", ("schema_v1.sql",), (2,), False, False, True),
+    MigrationCatalogEntry(4, "0004_exec_runtime", "exec", "registrar_file", ("schema_v1.sql",), (3,), False, False, True),
+    MigrationCatalogEntry(5, "0005_runtime_projection", "runtime", "embedded", ("schema_v1.sql",), (4,), False, False, True),
+    MigrationCatalogEntry(6, "0006_wasm", "wasm", "registrar_file", ("sql/schema.sql",), (5,), True, True, False),
+    MigrationCatalogEntry(7, "0007_cordis_kernel", "cordis", "registrar_file", ("schema_v2.sql",), (1, 2, 3, 4, 5), True, False, False),
+)
+MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
+G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
+STEP_NAMES = {entry.version: entry.step_name for entry in MIGRATION_CATALOG_ENTRIES}
+REGISTRAR_BINDINGS = (
+    RegistrarBinding("v29.cordis.migrations", "cordis", True, "merge"),
+    RegistrarBinding("v29.exec.migrations", "exec", True, "merge"),
+    RegistrarBinding("v29.runtime.migrations", "runtime", False, "embedded_mirror"),
+    RegistrarBinding("v29.wasm.pgagent_wasm.migrations", "wasm", False, "merge"),
+)
 
 G1_ACL_LEGACY_TUPLE = (
     G1AclLineageRow(1, "0001_cordis_base", "84d601035d6e233b166f1d93ad7d63761c7c8f6216c6783566c7a5c524f915eb"),
@@ -128,12 +176,16 @@ G1_ACL_LEGACY_TUPLE = (
     G1AclLineageRow(4, "0004_exec_runtime", "05af5806334857197225d25da41abf75dbff3828c07fb66805bb9255f1f517e6"),
     G1AclLineageRow(5, "0005_runtime_projection", "ba80604cb2e230384b97c2ca999b925b0e3b005595ad3da7cb93068ea1c244e9"),
 )
-G1_ACL_CURRENT_TUPLE = (
-    G1AclLineageRow(1, "0001_cordis_base", "a4e89db0f7cc682a72753dae29c0b8755fe1346725aa744be00dba59d156d42f"),
-    G1AclLineageRow(2, "0002_cordis_lifecycle", "5f1e76d709e7339b9c932233a97844e817b296e727667b4609c7a132f3a34d6c"),
-    G1AclLineageRow(3, "0003_exec_base", "044f9a6b5f363c6db978a7e3e095339f75ddbb6fed46380a1a4fea8bc6dbe550"),
-    G1AclLineageRow(4, "0004_exec_runtime", "05af5806334857197225d25da41abf75dbff3828c07fb66805bb9255f1f517e6"),
-    G1AclLineageRow(5, "0005_runtime_projection", "b66f29b80fe7c7615abcc518c9efc1dedcc5e324a135322fd5430cd9711e1440"),
+G1_EXECUTABLE_SHA256_BY_VERSION = {
+    1: "a4e89db0f7cc682a72753dae29c0b8755fe1346725aa744be00dba59d156d42f",
+    2: "5f1e76d709e7339b9c932233a97844e817b296e727667b4609c7a132f3a34d6c",
+    3: "044f9a6b5f363c6db978a7e3e095339f75ddbb6fed46380a1a4fea8bc6dbe550",
+    4: "05af5806334857197225d25da41abf75dbff3828c07fb66805bb9255f1f517e6",
+    5: "b66f29b80fe7c7615abcc518c9efc1dedcc5e324a135322fd5430cd9711e1440",
+}
+G1_ACL_CURRENT_TUPLE = tuple(
+    G1AclLineageRow(version, STEP_NAMES[version], G1_EXECUTABLE_SHA256_BY_VERSION[version])
+    for version in G1_REQUIRED_VERSIONS
 )
 G1_ACL_LINEAGE_V1 = {
     "legacy": G1_ACL_LEGACY_TUPLE,
@@ -202,6 +254,15 @@ INTERNAL_HELPERS = frozenset({
     "v29_exec.restore_epoch_record_check",
 })
 ALL_FUNCTION_NAMES = tuple(name for names in FUNCTION_STEP_BINDINGS.values() for name in names)
+G1_FAIL_CLOSED_STUB_POLICY = VersionedStubPolicy(
+    policy_id="g1_fail_closed_stub_v1",
+    versions=(1, 2, 3, 4),
+    function_bindings=tuple((version, FUNCTION_STEP_BINDINGS[version]) for version in (1, 2, 3, 4)),
+    dollar_quote_tag="$v29_g1$",
+    exception_prefix="v29.g1.not_implemented",
+    error_code="P0001",
+    internal_helpers=INTERNAL_HELPERS,
+)
 
 DEFAULT_ACL_PROBE_BINDINGS = (
     DefaultAclProbeBinding(
@@ -369,6 +430,7 @@ class StepRegistry:
     steps: Mapping[int, ExecutableStep]
     runtime_registrar_present: bool
     wasm_registrar_present: bool
+    declarations: Mapping[int, RegisteredMigration] = field(default_factory=dict)
 
 
 def _sha256_bytes(data: bytes) -> str:
@@ -434,13 +496,28 @@ def _has_symlink_component(path: Path) -> bool:
     return False
 
 
+def _has_symlink_component_within(path: Path, root: Path) -> bool:
+    absolute = Path(os.path.abspath(path))
+    root_absolute = Path(os.path.abspath(root))
+    try:
+        relative = absolute.relative_to(root_absolute)
+    except ValueError:
+        return True
+    current = root_absolute
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink():
+            return True
+    return False
+
+
 def _read_package_file(path: Path, required_parent: Path) -> str:
     required_real = required_parent.resolve(strict=True)
     try:
         real = path.resolve(strict=True)
     except (FileNotFoundError, RuntimeError) as exc:
         raise MigrationConfigurationError(f"missing executable SQL path {path}") from exc
-    if path.is_symlink() or _has_symlink_component(path):
+    if path.is_symlink() or _has_symlink_component_within(path, required_real):
         raise MigrationConfigurationError(f"symlink executable SQL path refused {path}")
     try:
         real.relative_to(required_real)
@@ -501,118 +578,238 @@ def _optional_import(module_name: str):
 
 
 def _declared_steps(module: Any) -> tuple[Any, ...]:
+    module_name = getattr(module, "__name__", "<unnamed>")
     steps = getattr(module, "MIGRATION_STEPS", None)
     if steps is None:
-        raise MigrationConfigurationError(f"registrar {module.__name__} has no MIGRATION_STEPS")
-    return tuple(steps)
+        raise MigrationConfigurationError(f"registrar {module_name} has no MIGRATION_STEPS")
+    if isinstance(steps, (str, bytes)):
+        raise MigrationConfigurationError(f"registrar {module_name} MIGRATION_STEPS is not a declaration sequence")
+    try:
+        return tuple(steps)
+    except TypeError as exc:
+        raise MigrationConfigurationError(f"registrar {module_name} MIGRATION_STEPS is not iterable") from exc
 
 
-def _load_registrar_file_steps(module_name: str, expected_versions: Iterable[int]) -> dict[int, ExecutableStep]:
-    module = importlib.import_module(module_name)
+def _validate_schema_filename_syntax(schema_filename: str, label: str) -> None:
+    if type(schema_filename) is not str or not schema_filename:
+        raise MigrationConfigurationError(f"{label} schema filename is empty or not text")
+    if schema_filename.startswith(("/", "\\")) or "\\" in schema_filename:
+        raise MigrationConfigurationError(f"{label} schema filename is not a relative package path")
+    parts = schema_filename.split("/")
+    if any(part in {"", ".", ".."} for part in parts):
+        raise MigrationConfigurationError(f"{label} schema filename escapes or normalizes its package path")
+
+
+def _validate_migration_catalog() -> None:
+    versions: set[int] = set()
+    for entry in MIGRATION_CATALOG_ENTRIES:
+        if type(entry.version) is not int or entry.version < 1:
+            raise MigrationConfigurationError("migration catalog contains a malformed version")
+        if entry.version in versions:
+            raise MigrationConfigurationError(f"migration catalog contains duplicate version {entry.version}")
+        versions.add(entry.version)
+        if type(entry.step_name) is not str or not entry.step_name:
+            raise MigrationConfigurationError(f"migration catalog version {entry.version} has no step name")
+        if type(entry.domain) is not str or not entry.domain:
+            raise MigrationConfigurationError(f"migration catalog version {entry.version} has no domain")
+        if entry.artifact_kind not in {"registrar_file", "embedded"}:
+            raise MigrationConfigurationError(f"migration catalog version {entry.version} has unknown artifact kind")
+        if entry.artifact_kind == "registrar_file" and not entry.schema_filenames:
+            raise MigrationConfigurationError(f"migration catalog version {entry.version} has no schema filename policy")
+        if len(set(entry.schema_filenames)) != len(entry.schema_filenames):
+            raise MigrationConfigurationError(f"migration catalog version {entry.version} repeats a schema filename")
+        for schema_filename in entry.schema_filenames:
+            _validate_schema_filename_syntax(schema_filename, f"migration catalog version {entry.version}")
+        if type(entry.depends_on) is not tuple or any(type(version) is not int for version in entry.depends_on):
+            raise MigrationConfigurationError(f"migration catalog version {entry.version} has malformed depends_on")
+        if len(set(entry.depends_on)) != len(entry.depends_on) or entry.version in entry.depends_on:
+            raise MigrationConfigurationError(f"migration catalog version {entry.version} has duplicate or self dependency")
+    for entry in MIGRATION_CATALOG_ENTRIES:
+        missing = [version for version in entry.depends_on if version not in versions]
+        if missing:
+            raise MigrationConfigurationError(f"migration catalog version {entry.version} depends on unknown versions {missing}")
+
+    committed: set[int] = set()
+    pending = set(versions)
+    while pending:
+        ready = sorted(
+            version
+            for version in pending
+            if all(dependency in committed for dependency in MIGRATION_CATALOG[version].depends_on)
+        )
+        if not ready:
+            raise MigrationConfigurationError("migration catalog dependency graph has a cycle")
+        committed.add(ready[0])
+        pending.remove(ready[0])
+
+
+def _normalize_migration_declaration(raw: Any, module_name: str, binding: RegistrarBinding) -> RegisteredMigration:
+    missing_fields = tuple(
+        field
+        for field in ("version", "step_name", "schema_filename", "domain", "depends_on")
+        if not hasattr(raw, field)
+    )
+    if missing_fields:
+        raise MigrationConfigurationError(f"registrar {module_name} declaration misses fields {list(missing_fields)}")
+    version = raw.version
+    step_name = raw.step_name
+    schema_filename = raw.schema_filename
+    domain = raw.domain
+    depends_on = raw.depends_on
+    if type(version) is not int or version < 1:
+        raise MigrationConfigurationError(f"registrar {module_name} declaration has malformed version")
+    if type(step_name) is not str or not step_name:
+        raise MigrationConfigurationError(f"registrar {module_name} declaration has malformed step name")
+    if type(domain) is not str or not domain:
+        raise MigrationConfigurationError(f"registrar {module_name} declaration has malformed domain")
+    if type(depends_on) is not tuple or any(type(dependency) is not int for dependency in depends_on):
+        raise MigrationConfigurationError(f"registrar {module_name} declaration has malformed depends_on")
+    if len(set(depends_on)) != len(depends_on) or version in depends_on:
+        raise MigrationConfigurationError(f"registrar {module_name} declaration has duplicate or self dependency")
+    _validate_schema_filename_syntax(schema_filename, f"registrar {module_name} version {version}")
+
+    entry = MIGRATION_CATALOG.get(version)
+    if entry is None:
+        raise MigrationConfigurationError(f"registrar {module_name} uses unknown version {version}")
+    if step_name != entry.step_name:
+        raise MigrationConfigurationError(f"registrar {module_name} step name mismatch for version {version}")
+    if domain != entry.domain or domain != binding.domain:
+        raise MigrationConfigurationError(f"registrar {module_name} domain mismatch for version {version}")
+    if depends_on != entry.depends_on:
+        raise MigrationConfigurationError(f"registrar {module_name} dependency declaration mismatch for version {version}")
+    if schema_filename not in entry.schema_filenames:
+        raise MigrationConfigurationError(f"registrar {module_name} uses unknown schema file {schema_filename} for version {version}")
+    if entry.artifact_kind == "embedded" and binding.mode != "embedded_mirror":
+        raise MigrationConfigurationError(f"registrar {module_name} cannot supply embedded version {version}")
+    if entry.artifact_kind == "registrar_file" and binding.mode == "embedded_mirror":
+        raise MigrationConfigurationError(f"registrar {module_name} mirror cannot supply file-backed version {version}")
+    return RegisteredMigration(version, step_name, schema_filename, domain, depends_on, module_name)
+
+
+def _step_source(schema_path: Path, step_name: str) -> str:
+    try:
+        file_part = str(schema_path.relative_to(ROOT))
+    except ValueError:
+        file_part = str(schema_path)
+    return f"{file_part}#{step_name}"
+
+
+def _load_registrar_module_steps(module: Any, binding: RegistrarBinding) -> tuple[dict[int, ExecutableStep], dict[int, RegisteredMigration]]:
+    module_name = getattr(module, "__name__", None)
+    if module_name != binding.module_name:
+        raise MigrationConfigurationError(f"registrar module name mismatch for {binding.module_name}")
     declared = _declared_steps(module)
-    expected_versions = tuple(expected_versions)
-    if tuple(step.version for step in declared) != expected_versions:
-        raise MigrationConfigurationError(f"registrar {module_name} versions are not {expected_versions}")
+    if not declared:
+        raise MigrationConfigurationError(f"registrar {module_name} declares no migration steps")
     module_file = getattr(module, "__file__", None)
     if module_file is None:
         raise MigrationConfigurationError(f"registrar {module_name} has no file")
     module_dir = Path(module_file).resolve().parent
-    result: dict[int, ExecutableStep] = {}
-    for declaration in declared:
-        if declaration.version not in STEP_NAMES:
-            raise MigrationConfigurationError(f"registrar {module_name} uses unknown version {declaration.version}")
-        expected_name = STEP_NAMES[declaration.version]
-        if declaration.step_name != expected_name:
-            raise MigrationConfigurationError(f"registrar {module_name} step name mismatch for {declaration.version}")
-        if declaration.schema_filename != "schema_v1.sql":
-            raise MigrationConfigurationError(f"registrar {module_name} uses non-G1 schema file {declaration.schema_filename}")
+    steps: dict[int, ExecutableStep] = {}
+    declarations: dict[int, RegisteredMigration] = {}
+    for raw_declaration in declared:
+        declaration = _normalize_migration_declaration(raw_declaration, module_name, binding)
+        if declaration.version in steps:
+            raise MigrationConfigurationError(f"registrar {module_name} repeats migration version {declaration.version}")
         schema_path = module_dir / declaration.schema_filename
         text = _read_package_file(schema_path, module_dir)
         sections = _extract_delimited_sections(text, str(schema_path))
         if declaration.step_name not in sections:
             raise MigrationConfigurationError(f"registrar {module_name} schema lacks {declaration.step_name}")
         buffer = sections[declaration.step_name]
-        result[declaration.version] = ExecutableStep(
+        steps[declaration.version] = ExecutableStep(
             version=declaration.version,
             name=declaration.step_name,
             buffer=buffer,
             digest=_sha256_text(buffer),
-            source=f"{schema_path.relative_to(ROOT)}#{declaration.step_name}",
+            source=_step_source(schema_path, declaration.step_name),
         )
-    return result
+        declarations[declaration.version] = declaration
+    return steps, declarations
 
 
-def _load_optional_registrar_steps(module_name: str, expected_versions: Iterable[int]) -> dict[int, ExecutableStep] | None:
-    module = _optional_import(module_name)
-    if module is None:
-        return None
-    declared = _declared_steps(module)
-    expected_versions = tuple(expected_versions)
-    if tuple(step.version for step in declared) != expected_versions:
-        raise MigrationConfigurationError(f"optional registrar {module_name} versions are not {expected_versions}")
-    module_file = getattr(module, "__file__", None)
-    if module_file is None:
-        raise MigrationConfigurationError(f"optional registrar {module_name} has no file")
-    module_dir = Path(module_file).resolve().parent
-    result: dict[int, ExecutableStep] = {}
-    for declaration in declared:
-        schema_path = module_dir / declaration.schema_filename
-        text = _read_package_file(schema_path, module_dir)
-        sections = _extract_delimited_sections(text, str(schema_path))
-        if declaration.step_name not in sections:
-            raise MigrationConfigurationError(f"optional registrar {module_name} lacks {declaration.step_name}")
-        buffer = sections[declaration.step_name]
-        result[declaration.version] = ExecutableStep(
-            version=declaration.version,
-            name=declaration.step_name,
-            buffer=buffer,
-            digest=_sha256_text(buffer),
-            source=f"{schema_path.relative_to(ROOT)}#{declaration.step_name}",
-        )
-    return result
-
-
-def _load_step_registry() -> StepRegistry:
-    try:
-        cordis = _load_registrar_file_steps("v29.cordis.migrations", (1, 2))
-        executable = _load_registrar_file_steps("v29.exec.migrations", (3, 4))
-    except (ImportError, AttributeError) as exc:
-        raise MigrationConfigurationError("domain migration registrar import or declaration failed") from exc
+def _load_step_registry(registrar_modules: Mapping[str, Any] | None = None) -> StepRegistry:
+    _validate_migration_catalog()
+    if registrar_modules is not None:
+        unknown_modules = sorted(set(registrar_modules) - {binding.module_name for binding in REGISTRAR_BINDINGS})
+        if unknown_modules:
+            raise MigrationConfigurationError(f"unknown registrar modules injected {unknown_modules}")
 
     sections = _extract_delimited_sections(STEP5_SQL, "v29/migrations.py")
-    step5_buffer = sections.get(STEP_NAMES[5])
+    step5_entry = MIGRATION_CATALOG[5]
+    step5_buffer = sections.get(step5_entry.step_name)
     if step5_buffer is None or len(sections) != 1:
         raise MigrationConfigurationError("embedded step-5 constant is missing or ambiguous")
     step5 = ExecutableStep(
         version=5,
-        name=STEP_NAMES[5],
+        name=step5_entry.step_name,
         buffer=step5_buffer,
         digest=_sha256_text(step5_buffer),
         source="v29/migrations.py#0005_runtime_projection",
     )
+    steps: dict[int, ExecutableStep] = {5: step5}
+    declarations: dict[int, RegisteredMigration] = {
+        5: RegisteredMigration(5, step5_entry.step_name, None, step5_entry.domain, step5_entry.depends_on, "embedded:v29.migrations")
+    }
+    runtime_present = False
+    wasm_present = False
 
-    steps: dict[int, ExecutableStep] = {**cordis, **executable, 5: step5}
-    if tuple(sorted(steps)) != (1, 2, 3, 4, 5):
-        raise MigrationConfigurationError("G1 fixed migration registry is not versions 1 through 5")
+    for binding in REGISTRAR_BINDINGS:
+        if registrar_modules is not None:
+            module = registrar_modules.get(binding.module_name)
+        elif binding.required:
+            try:
+                module = importlib.import_module(binding.module_name)
+            except (ImportError, AttributeError) as exc:
+                raise MigrationConfigurationError("domain migration registrar import or declaration failed") from exc
+        else:
+            module = _optional_import(binding.module_name)
+        if module is None:
+            if binding.required:
+                raise MigrationConfigurationError(f"required registrar {binding.module_name} is missing")
+            continue
 
-    runtime_steps = _load_optional_registrar_steps("v29.runtime.migrations", (5,))
-    runtime_present = runtime_steps is not None
-    if runtime_steps is not None:
-        runtime_step5 = runtime_steps.get(5)
-        if runtime_step5 is None or runtime_step5.name != STEP_NAMES[5]:
-            raise MigrationConfigurationError("runtime registrar does not supply exact step 5")
-        if runtime_step5.buffer != step5.buffer or runtime_step5.digest != step5.digest:
-            raise MigrationConfigurationError("runtime registrar step-5 bytes differ from embedded pin")
+        module_steps, module_declarations = _load_registrar_module_steps(module, binding)
+        if binding.mode == "embedded_mirror":
+            runtime_present = True
+            if tuple(sorted(module_steps)) != (5,):
+                raise MigrationConfigurationError("runtime registrar does not supply exactly the embedded step-5 mirror")
+            runtime_step5 = module_steps[5]
+            if runtime_step5.buffer != step5.buffer or runtime_step5.digest != step5.digest:
+                raise MigrationConfigurationError("runtime registrar step-5 bytes differ from embedded pin")
+            continue
 
-    wasm_steps = _load_optional_registrar_steps("v29.wasm.pgagent_wasm.migrations", (6,))
-    wasm_present = wasm_steps is not None
-    if wasm_steps is not None:
-        wasm_step6 = wasm_steps.get(6)
-        if wasm_step6 is None or wasm_step6.name != STEP_NAMES[6]:
-            raise MigrationConfigurationError("wasm registrar does not supply exact step 6")
-        steps[6] = wasm_step6
+        for version, step in module_steps.items():
+            if version in steps:
+                raise MigrationConfigurationError(f"duplicate migration version {version} across registrars")
+            steps[version] = step
+            declarations[version] = module_declarations[version]
+        if binding.domain == "wasm":
+            wasm_present = True
 
-    return StepRegistry(steps=steps, runtime_registrar_present=runtime_present, wasm_registrar_present=wasm_present)
+    missing_required = [version for version in G1_REQUIRED_VERSIONS if version not in steps]
+    if missing_required:
+        raise MigrationConfigurationError(f"missing declarations for required migration versions {missing_required}")
+    steps = dict(sorted(steps.items()))
+    declarations = dict(sorted(declarations.items()))
+    if set(declarations) != set(steps):
+        raise MigrationConfigurationError("registered migration declarations do not match executable steps")
+    for version, declaration in declarations.items():
+        missing_dependencies = [dependency for dependency in declaration.depends_on if dependency not in steps]
+        if missing_dependencies:
+            raise MigrationConfigurationError(
+                f"registered migration version {version} depends on missing versions {missing_dependencies}"
+            )
+    for version in G1_REQUIRED_VERSIONS:
+        if steps[version].digest != G1_EXECUTABLE_SHA256_BY_VERSION[version]:
+            raise MigrationConfigurationError(f"registered migration version {version} digest differs from the signed G1 baseline")
+
+    return StepRegistry(
+        steps=steps,
+        runtime_registrar_present=runtime_present,
+        wasm_registrar_present=wasm_present,
+        declarations=declarations,
+    )
 
 
 def _strip_sql_comments(sql: str) -> str:
@@ -1076,10 +1273,20 @@ def _function_body(statement: str) -> tuple[str, str]:
     return tag, statement[match.end(1):end]
 
 
-def _check_stub_shape(registry: StepRegistry, stats: dict[str, int]) -> None:
+def _check_stub_shape(
+    registry: StepRegistry,
+    stats: dict[str, int],
+    policy: VersionedStubPolicy = G1_FAIL_CLOSED_STUB_POLICY,
+) -> None:
+    bindings = dict(policy.function_bindings)
+    _static_check(tuple(sorted(bindings)) == policy.versions, f"stub policy {policy.policy_id} binding versions mismatch")
+    policy_names = tuple(name for names in bindings.values() for name in names)
+    expected_count = len(policy_names)
+    _static_check(len(set(policy_names)) == expected_count, f"stub policy {policy.policy_id} repeats a function")
     seen: dict[str, int] = {}
-    grant_counts: dict[str, int] = {name: 0 for name in ALL_FUNCTION_NAMES}
-    for version, bound_names in FUNCTION_STEP_BINDINGS.items():
+    grant_counts: dict[str, int] = {name: 0 for name in policy_names}
+    for version in policy.versions:
+        bound_names = bindings[version]
         statements = _split_sql_statements(registry.steps[version].buffer)
         functions = [statement for statement in statements if _normalize_sql(statement).upper().startswith("CREATE FUNCTION ")]
         names = [_function_name(statement) for statement in functions]
@@ -1090,11 +1297,11 @@ def _check_stub_shape(registry: StepRegistry, stats: dict[str, int]) -> None:
             _static_check("$v29_ref$" not in statement, f"executable function {name} retains reference dollar quote")
             _static_check("v29 G0 contract reference only" not in statement, f"executable function {name} retains reference sentinel")
             tag, body = _function_body(statement)
-            _static_check(tag == "$v29_g1$", f"executable function {name} uses wrong dollar quote tag")
+            _static_check(tag == policy.dollar_quote_tag, f"executable function {name} uses wrong dollar quote tag")
             expected_body = (
                 "\nBEGIN\n"
-                f"  RAISE EXCEPTION 'v29.g1.not_implemented: %', '{name}'\n"
-                "    USING ERRCODE = 'P0001';\n"
+                f"  RAISE EXCEPTION '{policy.exception_prefix}: %', '{name}'\n"
+                f"    USING ERRCODE = '{policy.error_code}';\n"
                 "END;\n"
             )
             _static_check(body == expected_body, f"executable function {name} body is not the exact G1 fail-closed stub")
@@ -1104,14 +1311,14 @@ def _check_stub_shape(registry: StepRegistry, stats: dict[str, int]) -> None:
                 match = re.match(r"(?i)GRANT\s+EXECUTE\s+ON\s+FUNCTION\s+([^\s(]+)\(bytea\)", normalized)
                 if match and match.group(1) in grant_counts:
                     grant_counts[match.group(1)] += 1
-    _static_check(len(seen) == 34, "executable SQL does not contain exactly 34 unique function stubs")
-    for name in ALL_FUNCTION_NAMES:
-        if name in INTERNAL_HELPERS:
+    _static_check(len(seen) == expected_count, f"executable SQL does not contain exactly {expected_count} unique function stubs")
+    for name in policy_names:
+        if name in policy.internal_helpers:
             _static_check(grant_counts[name] == 0, f"internal helper {name} executable SQL has GRANT EXECUTE")
         else:
             _static_check(grant_counts[name] > 0, f"public entrypoint {name} executable SQL has zero GRANT EXECUTE")
     stats["stub_functions"] = len(seen)
-    stats["stub_dollar_quote_policy"] = 34
+    stats["stub_dollar_quote_policy"] = len(seen)
 
 
 def _check_step5_catalog_and_step6_absence(registry: StepRegistry, stats: dict[str, int]) -> None:
@@ -1432,7 +1639,7 @@ def _classify_g1_acl_lineage(rows: Iterable[object]) -> str:
 def _validate_g1_acl_lineage_constants(registry: StepRegistry) -> None:
     actual = tuple(
         G1AclLineageRow(version, registry.steps[version].name, registry.steps[version].digest)
-        for version in range(1, 6)
+        for version in G1_REQUIRED_VERSIONS
     )
     if actual != G1_ACL_CURRENT_TUPLE:
         raise MigrationConfigurationError("hard-coded current G1 ACL lineage tuple does not match executable step digests")
@@ -1487,37 +1694,87 @@ def _required_objects_missing(cursor, objects: Mapping[str, tuple[str, ...]]) ->
     return missing
 
 
+def _registered_dependency_map(registry: StepRegistry) -> dict[int, tuple[int, ...]]:
+    dependencies: dict[int, tuple[int, ...]] = {}
+    for version in registry.steps:
+        entry = MIGRATION_CATALOG.get(version)
+        if entry is None:
+            raise MigrationApplyError("unknown_higher_version", f"registry contains unknown version {version}")
+        declaration = registry.declarations.get(version)
+        depends_on = entry.depends_on if declaration is None else declaration.depends_on
+        if depends_on != entry.depends_on:
+            raise MigrationApplyError("invalid_registry", f"registry dependency declaration mismatch for version {version}")
+        dependencies[version] = depends_on
+    return dependencies
+
+
+def _application_order(registry: StepRegistry, committed: Iterable[int] = (), *, include_deferred: bool = False) -> tuple[int, ...]:
+    dependencies = _registered_dependency_map(registry)
+    available = set(committed)
+    pending = set(registry.steps) - available
+    if not include_deferred:
+        pending = {version for version in pending if not MIGRATION_CATALOG[version].deferred}
+    order: list[int] = []
+    while pending:
+        ready = sorted(
+            version
+            for version in pending
+            if all(dependency in available for dependency in dependencies[version])
+        )
+        if not ready:
+            blocked = {
+                version: [dependency for dependency in dependencies[version] if dependency not in available]
+                for version in sorted(pending)
+            }
+            raise MigrationApplyError("missing_dependency", f"registered migration dependencies are not satisfied: {blocked}")
+        version = ready[0]
+        order.append(version)
+        available.add(version)
+        pending.remove(version)
+    return tuple(order)
+
+
 def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str]]:
     rows = _ledger_rows(cursor)
     if _classify_g1_acl_lineage(rows) == "legacy":
         raise MigrationApplyError("legacy_lineage", "complete legacy G1 ACL lineage requires forward correction and is never current")
     row_versions = [row[0] for row in rows]
     for version, _name, _digest in rows:
-        if version not in {1, 2, 3, 4, 5, 6}:
+        entry = MIGRATION_CATALOG.get(version)
+        if entry is None:
             raise MigrationApplyError("unknown_higher_version", f"ledger contains version {version}")
-        if version == 6 and not registry.wasm_registrar_present:
-            raise MigrationApplyError("deferred_unregistered", "ledger contains version 6 while wasm registrar is absent")
-        if version in registry.steps and version != 6:
-            step = registry.steps[version]
-            row = next(row for row in rows if row[0] == version)
-            if row[1] != step.name or row[2] != step.digest:
-                raise MigrationApplyError("digest_mismatch", f"ledger row {version} does not match executable step digest")
+        if version not in registry.steps:
+            if entry.deferred:
+                raise MigrationApplyError("deferred_unregistered", f"ledger contains deferred version {version} without its registrar")
+            raise MigrationApplyError("missing_registrar", f"ledger contains version {version} without its registrar")
+        step = registry.steps[version]
+        row = next(row for row in rows if row[0] == version)
+        if row[1] != step.name or row[2] != step.digest:
+            raise MigrationApplyError("digest_mismatch", f"ledger row {version} does not match executable step digest")
     if len(row_versions) != len(set(row_versions)):
         raise MigrationApplyError("partial_marker", "ledger contains duplicate versions")
-    prefix_versions = sorted(version for version in row_versions if version <= 5)
+    prefix_versions = sorted(version for version in row_versions if version in G1_REQUIRED_VERSIONS)
     if prefix_versions != list(range(1, len(prefix_versions) + 1)):
         raise MigrationApplyError("partial_marker", f"ledger versions {prefix_versions} are not a prefix of 1..5")
-    if 6 in row_versions and prefix_versions != [1, 2, 3, 4, 5]:
+    if 6 in row_versions and prefix_versions != list(G1_REQUIRED_VERSIONS):
         raise MigrationApplyError("partial_marker", "version 6 is marked before the 1..5 prefix")
 
     marked = set(row_versions)
+    for version in sorted(marked):
+        entry = MIGRATION_CATALOG[version]
+        missing_dependencies = [dependency for dependency in entry.depends_on if dependency not in marked]
+        if missing_dependencies:
+            raise MigrationApplyError(
+                "missing_dependency",
+                f"ledger version {version} misses dependency markers {missing_dependencies}",
+            )
     for version in sorted(marked):
         if version in registry.steps:
             missing = _required_objects_missing(cursor, _object_names(registry.steps[version]))
             if missing:
                 raise MigrationApplyError("object_missing", f"marked version {version} lacks required objects {missing[:3]}")
-    for version in range(1, 6):
-        if version not in marked and version in registry.steps:
+    for version in sorted(registry.steps):
+        if version not in marked:
             if _objects_present(cursor, _object_names(registry.steps[version])):
                 raise MigrationApplyError("object_without_marker", f"objects for unmarked version {version} are already present")
     return rows
@@ -1633,42 +1890,31 @@ def _apply_registered_steps(
     rows = _validate_ledger_readonly(connection, registry)
     committed = {row[0] for row in rows}
     if requested_version is not None:
-        if requested_version not in {1, 2, 3, 4, 5, 6}:
+        entry = MIGRATION_CATALOG.get(requested_version)
+        if entry is None:
             raise MigrationApplyError("unknown_higher_version", f"requested version {requested_version}")
-        if requested_version == 6 and not registry.wasm_registrar_present:
-            raise MigrationApplyError("deferred_unregistered", "version 6 requested without wasm registrar")
-        expected_next = max((version for version in committed if version <= 5), default=0) + 1
         if requested_version in committed:
             return []
-        if requested_version != expected_next and requested_version != 6:
-            raise MigrationApplyError("partial_marker", f"requested version {requested_version} is not next prefix version {expected_next}")
-        if requested_version == 6 and committed != {1, 2, 3, 4, 5}:
-            raise MigrationApplyError("partial_marker", "version 6 requested before the 1..5 prefix")
-
-    while True:
-        rows = _validate_ledger_readonly(connection, registry)
-        committed = {row[0] for row in rows}
-        next_version = max((version for version in committed if version <= 5), default=0) + 1
-        if requested_version is not None:
-            if requested_version in committed:
-                break
-            next_version = requested_version
-        elif next_version > 5:
-            if registry.wasm_registrar_present and 6 in registry.steps and 6 not in committed:
-                next_version = 6
-            else:
-                break
-        if next_version > 5 and not (next_version == 6 and registry.wasm_registrar_present):
-            break
-        step = registry.steps.get(next_version)
-        if step is None:
-            if next_version == 6:
-                raise MigrationApplyError("deferred_unregistered", "version 6 has no registered executable buffer")
-            break
+        if requested_version not in registry.steps:
+            if entry.deferred:
+                raise MigrationApplyError("deferred_unregistered", f"version {requested_version} requested without its registrar")
+            raise MigrationApplyError("missing_registrar", f"version {requested_version} requested without its registrar")
+        planned = _application_order(registry, committed, include_deferred=entry.deferred)
+        if not planned or planned[0] != requested_version:
+            expected_next = planned[0] if planned else "none"
+            raise MigrationApplyError(
+                "partial_marker",
+                f"requested version {requested_version} is not the next dependency-ready version {expected_next}",
+            )
+        step = registry.steps[requested_version]
         if _apply_one_step(connection, registry, step, before_marker_insert):
-            applied.append(next_version)
-        if requested_version is not None:
-            break
+            applied.append(requested_version)
+        return applied
+
+    for version in _application_order(registry, committed):
+        step = registry.steps[version]
+        if _apply_one_step(connection, registry, step, before_marker_insert):
+            applied.append(version)
     return applied
 
 
@@ -4588,7 +4834,7 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (7, '0007_unknown', %s)",
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (8, '0008_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
@@ -4774,7 +5020,10 @@ def _coverage_document(
     freeze_baseline: Mapping[str, Any],
     cleanup_proof: Mapping[str, Any],
     strict_acl_evidence: Mapping[str, Any],
+    profile: str = "g1",
 ) -> dict[str, Any]:
+    if profile not in {"g1", "g1-r"}:
+        raise MigrationConfigurationError("unknown acceptance profile")
     if check_result not in {"pass", "fail", "not_run"}:
         raise MigrationConfigurationError("coverage check result outside the §10 closed set")
     in_scope = ["AM-MIG-001", "AM-MIG-002", "AM-SEARCHPATH-001", "ES-CANON-001", "ES-VERSION-001"]
@@ -4839,8 +5088,8 @@ def _coverage_document(
         })
     verdict = _coverage_verdict(check_result, vector_execution)
     document = {
-        "schema_id": "v29-g1-coverage-v2",
-        "v": 2,
+        "schema_id": "v29-g1-coverage-v3" if profile == "g1-r" else "v29-g1-coverage-v2",
+        "v": 3 if profile == "g1-r" else 2,
         "gate": "G1",
         "run_id": run_id,
         "verdict": verdict,
@@ -4862,18 +5111,32 @@ def _coverage_document(
         "static_only": [],
         "pending_mapping": [],
     }
-    document["coverage_digest"] = _domain_digest(b"v29.g1.coverage.v2", document, "coverage_digest")
+    if profile == "g1-r":
+        document["profile"] = "g1-r"
+    document["coverage_digest"] = _domain_digest(
+        b"v29.g1.coverage.v3" if profile == "g1-r" else b"v29.g1.coverage.v2",
+        document,
+        "coverage_digest",
+    )
     return document
 
 def _validate_actual_artifact_documents(receipt: Mapping[str, Any], coverage: Mapping[str, Any]) -> None:
     from v29.tests.test_contracts import (
         validate_coverage_v2,
+        validate_coverage_v3,
         validate_receipt_v2,
+        validate_receipt_v3,
         validate_receipt_coverage_consistency_v2,
+        validate_receipt_coverage_consistency_v3,
     )
 
     canonical_receipt = parse_canonical_json(canonical_json_bytes(receipt))
     canonical_coverage = parse_canonical_json(canonical_json_bytes(coverage))
+    if canonical_receipt.get("schema_id") == "v29-g1-receipt-v3":
+        validate_receipt_v3(canonical_receipt)
+        validate_coverage_v3(canonical_coverage)
+        validate_receipt_coverage_consistency_v3(canonical_receipt, canonical_coverage)
+        return
     validate_receipt_v2(canonical_receipt)
     validate_coverage_v2(canonical_coverage)
     validate_receipt_coverage_consistency_v2(canonical_receipt, canonical_coverage)
@@ -5015,7 +5278,10 @@ def _receipt_document(
     cleanup_proof: Mapping[str, Any],
     strict_acl_evidence: Mapping[str, Any],
     failure_evidence: str | None = None,
+    profile: str = "g1",
 ) -> dict[str, Any]:
+    if profile not in {"g1", "g1-r"}:
+        raise MigrationConfigurationError("unknown acceptance profile")
     checks_pass = verdict == "pass_green"
     vectors_pass, vectors_fail, vectors_live = _vector_counts(vector_execution)
     notes = "Closed-vector evidence only. vectors.pass counts only the five authorized closed IDs and never credits partial or later-gate rows. pass_green is not final G1 gate approval or owner signoff."
@@ -5047,13 +5313,17 @@ def _receipt_document(
         "accepted_open_deviations": ["D2", "D4", "D5", "D6", "D7", "D8", "D9", "D10"],
     }
     document = {
-        "schema_id": "v29-g1-receipt-v2",
-        "v": 2,
+        "schema_id": "v29-g1-receipt-v3" if profile == "g1-r" else "v29-g1-receipt-v2",
+        "v": 3 if profile == "g1-r" else 2,
         "gate": "G1",
         "run_id": run_id,
         "started_at": started_at,
         "finished_at": finished_at,
-        "command": ["uv", "run", "--frozen", "python", "-m", "v29.migrations", "accept"],
+        "command": (
+            ["uv", "run", "--frozen", "python", "-m", "v29.migrations", "accept", "--profile", "g1-r"]
+            if profile == "g1-r"
+            else ["uv", "run", "--frozen", "python", "-m", "v29.migrations", "accept"]
+        ),
         "verdict": verdict,
         "vectors": {
             "total": 48,
@@ -5119,12 +5389,21 @@ def _receipt_document(
         ],
         "notes": notes,
     }
-    document["receipt_digest"] = _domain_digest(b"v29.g1.receipt.v2", document, "receipt_digest")
+    if profile == "g1-r":
+        document["profile"] = "g1-r"
+    document["receipt_digest"] = _domain_digest(
+        b"v29.g1.receipt.v3" if profile == "g1-r" else b"v29.g1.receipt.v2",
+        document,
+        "receipt_digest",
+    )
     return document
 
 
-def accept() -> int:
+def accept(profile: str = "g1") -> int:
     """Run the migration conformance acceptance path.  This is never invoked on import."""
+    if profile not in {"g1", "g1-r"}:
+        print("usage: python -m v29.migrations accept [--profile g1-r]", file=sys.stderr)
+        return 2
     started_at = _utc_now()
     try:
         _check_static()
@@ -5238,6 +5517,7 @@ def accept() -> int:
                     cleanup_proof=active_cleanup_proof,
                     strict_acl_evidence=active_strict_acl,
                     failure_evidence=evidence,
+                    profile=profile,
                 )
 
             artifact_pair: tuple[dict[str, Any], dict[str, Any]] | None = None
@@ -5270,6 +5550,7 @@ def accept() -> int:
                     freeze_baseline,
                     cleanup_proof,
                     strict_acl,
+                    profile=profile,
                 )
                 return receipt_doc, coverage_doc
             try:
@@ -5309,7 +5590,9 @@ def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if args == ["accept"]:
         return accept()
-    print("usage: python -m v29.migrations accept", file=sys.stderr)
+    if args == ["accept", "--profile", "g1-r"] or args == ["accept", "--profile=g1-r"]:
+        return accept("g1-r")
+    print("usage: python -m v29.migrations accept [--profile g1-r]", file=sys.stderr)
     return 2
 
 

@@ -8,6 +8,8 @@ import hashlib
 import json
 import re
 import sys
+import tempfile
+import types
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
@@ -43,12 +45,17 @@ SCHEMA_ID_RECEIPT = "v29-g1-receipt-v1"
 SCHEMA_ID_COVERAGE = "v29-g1-coverage-v1"
 SCHEMA_ID_RECEIPT_V2 = "v29-g1-receipt-v2"
 SCHEMA_ID_COVERAGE_V2 = "v29-g1-coverage-v2"
+SCHEMA_ID_RECEIPT_V3 = "v29-g1-receipt-v3"
+SCHEMA_ID_COVERAGE_V3 = "v29-g1-coverage-v3"
 RECEIPT_DOMAIN_V2 = b"v29.g1.receipt.v2"
 COVERAGE_DOMAIN_V2 = b"v29.g1.coverage.v2"
+RECEIPT_DOMAIN_V3 = b"v29.g1.receipt.v3"
+COVERAGE_DOMAIN_V3 = b"v29.g1.coverage.v3"
 CLEANUP_DOMAIN_V2 = b"v29.g1.cleanup-proof.v2"
 RECEIPT_DOMAIN = b"v29.g1.receipt.v1"
 COVERAGE_DOMAIN = b"v29.g1.coverage.v1"
 GATE = "G1"
+G1R_COMMAND = ["uv", "run", "--frozen", "python", "-m", "v29.migrations", "accept", "--profile", "g1-r"]
 
 SOURCE_MANIFEST_SHA256 = "667bf1781a00a9f93565e41228cc091c0ff1eb87f8d2ceca82d9ff0e0fdfc080"
 MAPPING_DRAFT_SHA256 = "2075b8c2a64904800cea6eacaa88631c59cbcf336914e65bea14577e5950fc4f"
@@ -112,6 +119,7 @@ REFERENCE_PATH_BY_VERSION = {
     4: "docs/designs/v29-g0/sql/0004_exec_runtime.sql",
     5: "docs/designs/v29-g0/sql/0005_runtime_projection.sql",
 }
+G1_STUB_BODY_PIN_SHA256 = "ca214b6421b48126bfe9fe54c09494b87301220d7d696567ddef6ab7374ba87f"
 
 RECEIPT_REQUIRED_KEYS = frozenset({
     "schema_id", "v", "gate", "run_id", "started_at", "finished_at", "command", "verdict",
@@ -725,6 +733,66 @@ def validate_receipt_coverage_consistency_v2(receipt: Mapping[str, Any], coverag
     require((receipt["verdict"] == "pass_green") == (coverage["verdict"] == "closed_vectors_pass"), "receipt/coverage pass verdicts inconsistent")
 
 
+def _receipt_v2_view_from_v3(document: Mapping[str, Any]) -> dict[str, Any]:
+    view = copy.deepcopy(dict(document))
+    view["schema_id"] = SCHEMA_ID_RECEIPT_V2
+    view["v"] = 2
+    view["command"] = list(G1_COMMAND)
+    view.pop("profile", None)
+    view["receipt_digest"] = domain_digest(RECEIPT_DOMAIN_V2, view, "receipt_digest")
+    return view
+
+
+def _coverage_v2_view_from_v3(document: Mapping[str, Any]) -> dict[str, Any]:
+    view = copy.deepcopy(dict(document))
+    view["schema_id"] = SCHEMA_ID_COVERAGE_V2
+    view["v"] = 2
+    view.pop("profile", None)
+    view["coverage_digest"] = domain_digest(COVERAGE_DOMAIN_V2, view, "coverage_digest")
+    return view
+
+
+def validate_receipt_v3(document: Any) -> None:
+    require(type(document) is dict, "receipt is not an object")
+    require(document.get("schema_id") == SCHEMA_ID_RECEIPT_V3 and document.get("v") == 3, "v3 receipt identity invalid")
+    require(document.get("profile") == "g1-r", "v3 receipt profile invalid")
+    require(document.get("command") == G1R_COMMAND, "v3 receipt command mismatch")
+    require(document.get("receipt_digest") == domain_digest(RECEIPT_DOMAIN_V3, document, "receipt_digest"), "v3 receipt digest mismatch")
+    validate_receipt_v2(_receipt_v2_view_from_v3(document))
+
+
+def validate_coverage_v3(document: Any, manifest: Mapping[str, Any] | None = None) -> None:
+    require(type(document) is dict, "coverage is not an object")
+    require(document.get("schema_id") == SCHEMA_ID_COVERAGE_V3 and document.get("v") == 3, "v3 coverage identity invalid")
+    require(document.get("profile") == "g1-r", "v3 coverage profile invalid")
+    require(document.get("coverage_digest") == domain_digest(COVERAGE_DOMAIN_V3, document, "coverage_digest"), "v3 coverage digest mismatch")
+    validate_coverage_v2(_coverage_v2_view_from_v3(document), manifest)
+
+
+def validate_receipt_coverage_consistency_v3(receipt: Mapping[str, Any], coverage: Mapping[str, Any]) -> None:
+    require(receipt.get("profile") == coverage.get("profile") == "g1-r", "v3 receipt coverage profile mismatch")
+    validate_receipt_coverage_consistency_v2(_receipt_v2_view_from_v3(receipt), _coverage_v2_view_from_v3(coverage))
+
+
+def valid_receipt_v3() -> dict[str, Any]:
+    document = valid_receipt_v2()
+    document["schema_id"] = SCHEMA_ID_RECEIPT_V3
+    document["v"] = 3
+    document["profile"] = "g1-r"
+    document["command"] = list(G1R_COMMAND)
+    document["receipt_digest"] = domain_digest(RECEIPT_DOMAIN_V3, document, "receipt_digest")
+    return document
+
+
+def valid_coverage_v3(run_id: str | None = None, vector_execution: dict[str, Any] | None = None) -> dict[str, Any]:
+    document = valid_coverage_v2(run_id=run_id, vector_execution=vector_execution)
+    document["schema_id"] = SCHEMA_ID_COVERAGE_V3
+    document["v"] = 3
+    document["profile"] = "g1-r"
+    document["coverage_digest"] = domain_digest(COVERAGE_DOMAIN_V3, document, "coverage_digest")
+    return document
+
+
 def valid_receipt() -> dict[str, Any]:
     steps = []
     for version in APPLIED_VERSIONS:
@@ -1040,6 +1108,20 @@ def check_positive_documents_v2() -> tuple[dict[str, Any], dict[str, Any]]:
     return receipt, coverage
 
 
+def check_positive_documents_v3() -> tuple[dict[str, Any], dict[str, Any]]:
+    receipt = valid_receipt_v3()
+    coverage = valid_coverage_v3(receipt["run_id"], receipt["vector_execution"])
+    validate_receipt_v3(receipt)
+    validate_coverage_v3(coverage)
+    validate_receipt_coverage_consistency_v3(receipt, coverage)
+    check(True, "synthetic valid v3 G1-R receipt and coverage accepted")
+    expect_rejection("v3 receipt under v2 domain rejected", lambda: validate_receipt_v3(redigest(copy.deepcopy(receipt), RECEIPT_DOMAIN_V2, "receipt_digest")))
+    expect_rejection("v3 coverage under v2 domain rejected", lambda: validate_coverage_v3(redigest(copy.deepcopy(coverage), COVERAGE_DOMAIN_V2, "coverage_digest")))
+    expect_rejection("v3 wrong profile rejected", lambda: validate_receipt_v3(mutate(receipt, lambda doc: doc.__setitem__("profile", "g1"), "receipt_digest", RECEIPT_DOMAIN_V3)))
+    expect_rejection("v2 schema in v3 validator rejected", lambda: validate_receipt_v3(valid_receipt_v2()))
+    return receipt, coverage
+
+
 def check_artifact_digest_file_binding_sync() -> None:
     from v29.migrations import _artifact_digests, _load_step_registry  # noqa: E402
 
@@ -1047,6 +1129,457 @@ def check_artifact_digest_file_binding_sync() -> None:
     non_file_keys = {"v29/migrations.py#0005_runtime_projection", SECTION10_SCHEMA_ARTIFACT_KEY}
     file_paths = tuple(key for key in artifact_digests if key not in non_file_keys)
     check(file_paths == EXECUTABLE_FILE_DIGEST_PATHS, "migrations artifact digest file bindings exactly match contract validator")
+
+
+def check_migration_registry_baseline() -> None:
+    import v29.migrations as migrations  # noqa: E402
+
+    registry = migrations._load_step_registry()
+    check(tuple(sorted(registry.steps)) == (1, 2, 3, 4, 5), "default registry remains exactly versions 1 through 5")
+    check(
+        {version: registry.steps[version].digest for version in registry.steps} == migrations.G1_EXECUTABLE_SHA256_BY_VERSION,
+        "registry executable digests equal the signed G1 baseline",
+    )
+    check(
+        {version: registry.steps[version].name for version in registry.steps}
+        == {version: migrations.STEP_NAMES[version] for version in range(1, 6)},
+        "registry executable names equal the catalog names",
+    )
+    check(registry.declarations[1].schema_filename == "schema_v1.sql", "version 1 declaration carries schema_v1 filename")
+    check(registry.declarations[1].domain == "cordis" and registry.declarations[1].depends_on == (), "version 1 declaration carries domain and empty dependency data")
+    check(registry.declarations[4].domain == "exec" and registry.declarations[4].depends_on == (3,), "version 4 declaration carries exec dependency data")
+    check(registry.declarations[5].schema_filename is None and registry.declarations[5].registrar == "embedded:v29.migrations", "version 5 declaration explicitly records the embedded artifact")
+    check(migrations.MIGRATION_CATALOG[6].step_name == "0006_wasm", "catalog keeps 0006 wasm reserved")
+    check(migrations.MIGRATION_CATALOG[6].sparse and migrations.MIGRATION_CATALOG[6].deferred, "catalog keeps 0006 sparse deferred semantics")
+    check(migrations.MIGRATION_CATALOG[7].step_name == "0007_cordis_kernel", "catalog recognizes future sparse Cordis kernel version")
+    check(migrations.MIGRATION_CATALOG[7].depends_on == (1, 2, 3, 4, 5), "catalog version 7 depends on the G1 versions and not on deferred 0006")
+    check(6 not in registry.steps and 7 not in registry.steps, "default registry does not manufacture sparse future SQL")
+    check(migrations._application_order(registry) == (1, 2, 3, 4, 5), "default topological application order remains 1 through 5")
+
+
+def sparse_migration_declarations() -> tuple[tuple[Any, ...], tuple[Any, ...]]:
+    from v29.cordis.migrations import MigrationStep as CordisMigrationStep  # noqa: E402
+    from v29.exec.migrations import MigrationStep as ExecMigrationStep  # noqa: E402
+
+    cordis_steps = (
+        CordisMigrationStep(
+            version=7,
+            step_name="0007_cordis_kernel",
+            schema_filename="schema_v2.sql",
+            domain="cordis",
+            depends_on=(1, 2, 3, 4, 5),
+        ),
+        CordisMigrationStep(
+            version=1,
+            step_name="0001_cordis_base",
+            schema_filename="schema_v1.sql",
+            domain="cordis",
+            depends_on=(),
+        ),
+        CordisMigrationStep(
+            version=2,
+            step_name="0002_cordis_lifecycle",
+            schema_filename="schema_v1.sql",
+            domain="cordis",
+            depends_on=(1,),
+        ),
+    )
+    exec_steps = (
+        ExecMigrationStep(
+            version=3,
+            step_name="0003_exec_base",
+            schema_filename="schema_v1.sql",
+            domain="exec",
+            depends_on=(2,),
+        ),
+        ExecMigrationStep(
+            version=4,
+            step_name="0004_exec_runtime",
+            schema_filename="schema_v1.sql",
+            domain="exec",
+            depends_on=(3,),
+        ),
+    )
+    return cordis_steps, exec_steps
+
+
+SPARSE_V7_SCHEMA = """-- v29-migration-step: 0007_cordis_kernel
+CREATE TABLE v29_cordis.sparse_kernel_probe (
+  sparse_probe_id integer NOT NULL
+);
+-- v29-migration-step-end: 0007_cordis_kernel
+"""
+
+
+def write_fake_sparse_registrars(
+    root: Path,
+    cordis_steps: tuple[Any, ...] | None = None,
+    exec_steps: tuple[Any, ...] | None = None,
+    *,
+    write_schema_v2: bool = True,
+) -> dict[str, Any]:
+    default_cordis_steps, default_exec_steps = sparse_migration_declarations()
+    cordis_steps = default_cordis_steps if cordis_steps is None else cordis_steps
+    exec_steps = default_exec_steps if exec_steps is None else exec_steps
+    cordis_dir = root / "cordis"
+    exec_dir = root / "exec"
+    cordis_dir.mkdir()
+    exec_dir.mkdir()
+    (cordis_dir / "schema_v1.sql").write_bytes((ROOT / "v29/cordis/schema_v1.sql").read_bytes())
+    (exec_dir / "schema_v1.sql").write_bytes((ROOT / "v29/exec/schema_v1.sql").read_bytes())
+    if write_schema_v2:
+        (cordis_dir / "schema_v2.sql").write_text(SPARSE_V7_SCHEMA, encoding="utf-8")
+    (cordis_dir / "migrations.py").write_text("", encoding="utf-8")
+    (exec_dir / "migrations.py").write_text("", encoding="utf-8")
+
+    def module(module_name: str, path: Path, steps: tuple[Any, ...]):
+        value = types.ModuleType(module_name)
+        value.__file__ = str(path)
+        value.MIGRATION_STEPS = steps
+        return value
+
+    return {
+        "v29.cordis.migrations": module("v29.cordis.migrations", cordis_dir / "migrations.py", cordis_steps),
+        "v29.exec.migrations": module("v29.exec.migrations", exec_dir / "migrations.py", exec_steps),
+    }
+
+
+def check_sparse_migration_registry_policy() -> None:
+    import v29.migrations as migrations  # noqa: E402
+
+    class FakeSparseCursor:
+        def __init__(self, connection):
+            self.connection = connection
+            self.one = None
+            self.many = []
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, _exc_type, _exc, _traceback):
+            return False
+
+        def execute(self, sql, params=None):
+            connection = self.connection
+            for version, step in connection.registry.steps.items():
+                if sql == step.buffer:
+                    connection.apply_objects(version)
+                    self.one = None
+                    self.many = []
+                    return
+            normalized = " ".join(sql.split())
+            upper = normalized.upper()
+            self.one = None
+            self.many = []
+            if upper.startswith("SELECT PG_ADVISORY_XACT_LOCK") or upper.startswith("SET LOCAL"):
+                return
+            if upper.startswith("SELECT TO_REGCLASS"):
+                if not isinstance(params, tuple) or len(params) != 1:
+                    raise AssertionError("to_regclass query parameters malformed")
+                relation = str(params[0])
+                present = connection.ledger_exists if relation == "v29_migrations.schema_migrations" else ("table", relation) in connection.objects
+                self.one = (relation,) if present else (None,)
+                return
+            if upper.startswith("SELECT TO_REGPROCEDURE"):
+                if not isinstance(params, tuple) or len(params) != 1:
+                    raise AssertionError("to_regprocedure query parameters malformed")
+                function = str(params[0])
+                if function.endswith("(bytea)"):
+                    function = function[:-len("(bytea)")]
+                self.one = (function,) if ("function", function) in connection.objects else (None,)
+                return
+            if "FROM PG_NAMESPACE" in upper:
+                if isinstance(params, tuple) and len(params) == 1:
+                    schema = str(params[0])
+                else:
+                    match = re.search(r"(?i)nspname\s*=\s*'([^']+)'", sql)
+                    if match is None:
+                        raise AssertionError("namespace existence query shape unrecognized")
+                    schema = match.group(1)
+                self.one = (("schema", schema) in connection.objects,)
+                return
+            if "FROM PG_ROLES" in upper:
+                if isinstance(params, tuple) and len(params) == 1:
+                    role = str(params[0])
+                else:
+                    match = re.search(r"(?i)rolname\s*=\s*'([^']+)'", sql)
+                    if match is None:
+                        raise AssertionError("role existence query shape unrecognized")
+                    role = match.group(1)
+                self.one = (("role", role) in connection.objects,)
+                return
+            if upper.startswith("INSERT INTO V29_MIGRATIONS.SCHEMA_MIGRATIONS"):
+                if not isinstance(params, tuple) or len(params) != 3:
+                    raise AssertionError("marker insert parameters malformed")
+                connection.rows.append((int(params[0]), str(params[1]), str(params[2])))
+                return
+            if upper.startswith("SELECT DIGEST FROM V29_MIGRATIONS.SCHEMA_MIGRATIONS WHERE VERSION"):
+                version = int(params[0])
+                row = next((row for row in connection.rows if row[0] == version), None)
+                self.one = (row[2],) if row is not None else None
+                return
+            if upper.startswith("SELECT VERSION, NAME, DIGEST FROM V29_MIGRATIONS.SCHEMA_MIGRATIONS"):
+                self.many = sorted(connection.rows)
+                return
+            raise AssertionError("unexpected SQL in fake sparse migration connection: " + normalized)
+
+        def fetchone(self):
+            return self.one
+
+        def fetchall(self):
+            return list(self.many)
+
+    class FakeSparseConnection:
+        def __init__(self, registry):
+            self.registry = registry
+            self.rows = []
+            self.objects = set()
+            self.ledger_exists = False
+            self.rollback_calls = 0
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, _exc_type, _exc, _traceback):
+            return False
+
+        def cursor(self):
+            return FakeSparseCursor(self)
+
+        def rollback(self):
+            self.rollback_calls += 1
+
+        def close(self):
+            return None
+
+        def apply_objects(self, version):
+            objects = migrations._object_names(self.registry.steps[version])
+            for schema in objects["schemas"]:
+                self.objects.add(("schema", schema))
+            for role in objects["roles"]:
+                self.objects.add(("role", role))
+            for table in objects["tables"]:
+                self.objects.add(("table", table))
+            for function in objects["functions"]:
+                self.objects.add(("function", function))
+            if ("table", "v29_migrations.schema_migrations") in self.objects:
+                self.ledger_exists = True
+
+    def marker_rows(registry, versions):
+        return [(version, registry.steps[version].name, registry.steps[version].digest) for version in versions]
+
+    def expect_config_rejection(label: str, token: str, fn: Callable[[], object]) -> None:
+        try:
+            fn()
+        except migrations.MigrationConfigurationError as exc:
+            check(token in str(exc), label)
+            return
+        except Exception as exc:
+            raise AssertionError(label + " raised unexpected " + type(exc).__name__) from exc
+        raise AssertionError(label + " was not rejected")
+
+    def expect_apply_rejection(label: str, reason: str, fn: Callable[[], object]) -> None:
+        try:
+            fn()
+        except migrations.MigrationApplyError as exc:
+            check(exc.reason == reason, label)
+            return
+        except Exception as exc:
+            raise AssertionError(label + " raised unexpected " + type(exc).__name__) from exc
+        raise AssertionError(label + " was not rejected")
+
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        registry = migrations._load_step_registry(registrar_modules=write_fake_sparse_registrars(root))
+        check(tuple(sorted(registry.steps)) == (1, 2, 3, 4, 5, 7), "fake sparse registrar registers versions 1 through 5 plus 7")
+        check(registry.declarations[7].schema_filename == "schema_v2.sql", "sparse version 7 declaration uses its own schema filename")
+        check(registry.declarations[7].domain == "cordis" and registry.declarations[7].depends_on == (1, 2, 3, 4, 5), "sparse version 7 declaration carries domain and dependency data")
+        check(migrations._application_order(registry) == (1, 2, 3, 4, 5, 7), "sparse application order is topological rather than registrar order")
+
+        from dataclasses import replace
+
+        deferred_v6_sql = "CREATE TABLE v29_cordis.deferred_wasm_probe (id integer);"
+        deferred_v6 = migrations.ExecutableStep(
+            6,
+            "0006_wasm",
+            deferred_v6_sql,
+            hashlib.sha256(deferred_v6_sql.encode("utf-8")).hexdigest(),
+            "in-memory#0006_wasm",
+        )
+        registry_with_deferred_v6 = replace(registry, steps={**registry.steps, 6: deferred_v6})
+        check(
+            migrations._application_order(registry_with_deferred_v6) == (1, 2, 3, 4, 5, 7),
+            "deferred 0006 is not auto-applied and does not block sparse version 7",
+        )
+
+        connection = FakeSparseConnection(registry)
+        applied = migrations._apply_registered_steps(connection, registry)
+        check(applied == [1, 2, 3, 4, 5, 7], "fake sparse registry applies versions 1 through 5 plus 7")
+        check([row[0] for row in sorted(connection.rows)] == [1, 2, 3, 4, 5, 7], "fake sparse ledger records exactly the applied sparse chain")
+        validated_rows = migrations._validate_ledger(connection.cursor(), registry)
+        check([row[0] for row in validated_rows] == [1, 2, 3, 4, 5, 7], "sparse ledger validation accepts a complete dependency-satisfied chain")
+
+        base_cordis, base_exec = sparse_migration_declarations()
+        step7 = base_cordis[0]
+        step1 = base_cordis[1]
+        variant_counter = [0]
+
+        def next_variant_root() -> Path:
+            variant_counter[0] += 1
+            path = root / f"variant-{variant_counter[0]}"
+            path.mkdir()
+            return path
+
+        def load_with(cordis_steps=None, *, write_schema_v2=True):
+            return migrations._load_step_registry(
+                registrar_modules=write_fake_sparse_registrars(
+                    next_variant_root(),
+                    base_cordis if cordis_steps is None else cordis_steps,
+                    base_exec,
+                    write_schema_v2=write_schema_v2,
+                )
+            )
+
+        expect_config_rejection(
+            "unknown registrar version 8 rejected",
+            "unknown version 8",
+            lambda: load_with((step7._replace(version=8),) + base_cordis[1:]),
+        )
+        expect_config_rejection(
+            "unknown sparse step name rejected",
+            "step name mismatch",
+            lambda: load_with((step7._replace(step_name="0007_unknown"),) + base_cordis[1:]),
+        )
+        expect_config_rejection(
+            "unknown sparse schema filename rejected",
+            "unknown schema file",
+            lambda: load_with((step7._replace(schema_filename="schema_v3.sql"),) + base_cordis[1:]),
+        )
+        expect_config_rejection(
+            "schema filename path escape rejected",
+            "escapes or normalizes",
+            lambda: load_with((step7._replace(schema_filename="../schema_v2.sql"),) + base_cordis[1:]),
+        )
+        expect_config_rejection(
+            "duplicate registrar version rejected",
+            "repeats migration version",
+            lambda: load_with(base_cordis + (step1,)),
+        )
+        expect_config_rejection(
+            "sparse dependency declaration missing version 5 rejected",
+            "dependency declaration mismatch",
+            lambda: load_with((step7._replace(depends_on=(1, 2, 3, 4)),) + base_cordis[1:]),
+        )
+        expect_config_rejection(
+            "required migration declaration missing rejected",
+            "missing declarations",
+            lambda: load_with((base_cordis[0], base_cordis[1])),
+        )
+        expect_config_rejection(
+            "missing sparse schema file rejected",
+            "missing executable SQL path",
+            lambda: load_with(write_schema_v2=False),
+        )
+
+        symlink_root = next_variant_root()
+        symlink_modules = write_fake_sparse_registrars(symlink_root)
+        schema_v2 = symlink_root / "cordis" / "schema_v2.sql"
+        schema_v2.unlink()
+        schema_v2.symlink_to(symlink_root / "cordis" / "schema_v1.sql")
+        expect_config_rejection(
+            "symlinked sparse schema file rejected",
+            "symlink executable SQL path refused",
+            lambda: migrations._load_step_registry(registrar_modules=symlink_modules),
+        )
+
+        unknown_probe = FakeSparseConnection(registry)
+        unknown_probe.ledger_exists = True
+        unknown_probe.rows = [(8, "0008_unknown", "0" * 64)]
+        expect_apply_rejection(
+            "ledger version 8 remains unknown and rejected",
+            "unknown_higher_version",
+            lambda: migrations._validate_ledger(unknown_probe.cursor(), registry),
+        )
+
+        duplicate_probe = FakeSparseConnection(registry)
+        duplicate_probe.ledger_exists = True
+        valid_rows = marker_rows(registry, (1, 2, 3, 4, 5, 7))
+        duplicate_probe.rows = valid_rows + [valid_rows[-1]]
+        expect_apply_rejection(
+            "duplicate ledger version rejected",
+            "partial_marker",
+            lambda: migrations._validate_ledger(duplicate_probe.cursor(), registry),
+        )
+
+        dependency_probe = FakeSparseConnection(registry)
+        dependency_probe.ledger_exists = True
+        dependency_probe.rows = marker_rows(registry, (7,))
+        expect_apply_rejection(
+            "sparse ledger marker without dependency markers rejected",
+            "missing_dependency",
+            lambda: migrations._validate_ledger(dependency_probe.cursor(), registry),
+        )
+
+        object_missing_probe = FakeSparseConnection(registry)
+        object_missing_probe.ledger_exists = True
+        object_missing_probe.rows = marker_rows(registry, (1,))
+        expect_apply_rejection(
+            "ledger marker without objects rejected",
+            "object_missing",
+            lambda: migrations._validate_ledger(object_missing_probe.cursor(), registry),
+        )
+
+        object_without_marker_probe = FakeSparseConnection(registry)
+        object_without_marker_probe.apply_objects(1)
+        object_without_marker_probe.rows = []
+        expect_apply_rejection(
+            "objects without ledger marker rejected",
+            "object_without_marker",
+            lambda: migrations._validate_ledger(object_without_marker_probe.cursor(), registry),
+        )
+
+
+def check_versioned_stub_policy() -> None:
+    from dataclasses import replace
+
+    import v29.migrations as migrations  # noqa: E402
+
+    registry = migrations._load_step_registry()
+    policy = migrations.G1_FAIL_CLOSED_STUB_POLICY
+    check(policy.versions == (1, 2, 3, 4), "G1 stub policy is explicitly versioned to steps 1 through 4")
+    items = []
+    for version, bound_names in policy.function_bindings:
+        statements = migrations._split_sql_statements(registry.steps[version].buffer)
+        functions = [statement for statement in statements if migrations._normalize_sql(statement).upper().startswith("CREATE FUNCTION ")]
+        check(len(functions) == len(bound_names), "stub policy function count matches its version binding")
+        for statement in functions:
+            name = migrations._function_name(statement)
+            tag, body = migrations._function_body(statement)
+            expected_body = (
+                "\nBEGIN\n"
+                f"  RAISE EXCEPTION '{policy.exception_prefix}: %', '{name}'\n"
+                f"    USING ERRCODE = '{policy.error_code}';\n"
+                "END;\n"
+            )
+            check(tag == policy.dollar_quote_tag, "legacy stub dollar quote unchanged")
+            check(body == expected_body, "legacy stub body bytes unchanged for " + name)
+            items.append((name, tag, body))
+    check(len(items) == 34 and len({item[0] for item in items}) == 34, "exactly 34 unique legacy stub bodies pinned")
+    material = "".join(name + "\0" + tag + "\0" + body + "\0" for name, tag, body in sorted(items))
+    check(hashlib.sha256(material.encode("utf-8")).hexdigest() == G1_STUB_BODY_PIN_SHA256, "aggregate legacy stub body pin unchanged")
+
+    future_body = "CREATE FUNCTION v29_cordis.sparse_future_implemented(bytea) RETURNS bytea LANGUAGE sql AS $future$ SELECT input; $future$"
+    future_step = migrations.ExecutableStep(
+        7,
+        "0007_cordis_kernel",
+        future_body,
+        hashlib.sha256(future_body.encode("utf-8")).hexdigest(),
+        "in-memory#0007_cordis_kernel",
+    )
+    future_registry = replace(registry, steps={**registry.steps, 7: future_step})
+    stats: dict[str, int] = {}
+    migrations._check_stub_shape(future_registry, stats)
+    check(stats["stub_functions"] == 34 and stats["stub_dollar_quote_policy"] == 34, "future sparse step is not constrained by the legacy 34-stub policy")
 
 
 def check_receipt_rejections_v2(receipt: dict[str, Any]) -> None:
@@ -1921,7 +2454,11 @@ def _check_static_contracts() -> None:
     check_envelope_and_identity_rules()
     receipt, coverage = check_positive_documents()
     receipt2, coverage2 = check_positive_documents_v2()
+    check_positive_documents_v3()
     check_artifact_digest_file_binding_sync()
+    check_migration_registry_baseline()
+    check_sparse_migration_registry_policy()
+    check_versioned_stub_policy()
     check_receipt_rejections_v2(receipt2)
     check_coverage_rejections_v2(coverage2)
     check_cross_rejections_v2(receipt2, coverage2)
