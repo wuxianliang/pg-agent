@@ -1,5 +1,7 @@
 # V29 G1 closed-vector candidate
 
+> **Governance note (2026-12-16):** owner/signoff/authorization wording in this README and linked review documents is historical evidence terminology, not a permission gate for current local experimentation. Direct user instructions are sufficient. Do not create or require activation records, immediate confirmations, exact path authorization, or authorization digests. See `docs/plans/v29-personal-governance-reset-2026-12-16.md`.
+
 This package implements the G1 migration, evidence, seam, contract, and scratch acceptance machinery described by `docs/plans/v29-g1-implementation-plan-2026-12-12.md`. The historical G1S-08 skeleton closeout remains part of the record, but the current semantics of this README are the RP-07/RP-07R v2 closed-vector candidate semantics. This package is still not a completed G1 gate by itself.
 
 > **Non-closure:** v2 candidate evidence is not a final G1 gate pass, not independent reviewer PASS, not owner `OG-ACL-REFREEZE-DIGEST`, and not owner `OG-FINAL-G1-SIGNOFF`. It does not authorize production correction: `OG-REAL-TARGET-CORRECTION` remains unauthorized. It does not execute or close G2-G8 and does not close deviations D2 or D4-D10.

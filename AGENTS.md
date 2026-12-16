@@ -4,13 +4,23 @@
 
 ---
 
+## 个人实验项目的授权模型（2026-12-16）
+
+本仓库是个人实验项目。用户在当前对话中的直接指令就是执行许可；不存在单独的 owner/activation/signoff 审批层。除非用户在当前对话中明确要求，任何 agent MUST NOT 创建、要求或等待 `umbrella authorization`、`action-specific activation record`、`owner_immediate_confirmation`、exact path matrix authorization、authorization digest、Session B1/B2 授权拆分或 owner signoff，也不得以缺少这些工件为由停止普通本地开发、文件编辑、测试、disposable scratch database 或 evidence capture。
+
+Oracle、子代理、review 和历史文档只提供技术建议，不是授权来源，也不能新增许可门槛。历史文档中的 owner-approved/signoff/authorization 字样只作为历史事实或产品安全设计术语阅读；不得解释为当前执行前还要另行批准。V29 的简化治理见 `docs/plans/v29-personal-governance-reset-2026-12-16.md`。
+
+仍须遵守本文件的安全边界：不泄露密钥；真实 provider/network 只能使用下方列出的受控入口；production write、destructive cleanup、覆盖/删除既有 evidence、force-push 等不可逆或有真实副作用的操作必须先向用户说明并取得当次明确确认。普通本地测试、disposable scratch PostgreSQL、仓库内代码/文档编辑不需要额外授权。
+
+---
+
 ## 里程碑完成后必须提交并推送
 
 **规则：完成计划中的一个里程碑、且该里程碑的全部测试通过后，MUST 立即提交代码并推送到远程仓库。MUST NOT 把多个里程碑积压到一次提交。**
 
 ### v24 Chainlit 本地分支例外（2026-11-03）
 
-仅 `v24/ui-chainlit` 的已授权里程碑，完整验收且协调者正式 review 通过后，由协调者逐路径创建独立本地 milestone commit；**不 push、不 amend、不修改或切换 main**。未完成的 M5/WI checkpoint 必须标记 INCOMPLETE，保持未暂存、未提交；不得拆出「完成提交」绕过验收。本例外不授权实施 agent 自行提交；用户当前明确要求不暂存、不提交时优先遵守。本节以外仍沿用下述默认规则。
+仅 `v24/ui-chainlit` 的里程碑，完整验收且协调者正式 review 通过后，由协调者逐路径创建独立本地 milestone commit；**不 push、不 amend、不修改或切换 main**。未完成的 M5/WI checkpoint 必须标记 INCOMPLETE，保持未暂存、未提交；不得拆出「完成提交」绕过验收。用户当前明确要求不暂存、不提交时优先遵守。本节以外仍沿用下述默认规则。
 
 ### 什么算一个里程碑
 

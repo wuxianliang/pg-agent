@@ -20,6 +20,9 @@ wheels/
 # Oracle/session prompt dumps
 prompt-exports/
 
+# V29 disposable scratch clusters, harnesses, reference checkouts, and private evidence
+v29/.scratch/
+
 # DuckDB runtime database created by v6 tests
 /memory
 
