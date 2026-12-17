@@ -70,4 +70,15 @@ All commands were run from the repository root with `.venv/bin/python` (the `uv 
 
 ## 5. Next authoritative action
 
-G2 Stage 1: a contract note for the version-7 Cordis command method set (≤3 pages), reviewed through EGM Stage 5–6, before any real `schema_v2.sql` DDL lands.
+G2 Stage 1 contract note exists and is under review:
+
+| item | value |
+|---|---|
+| path | `docs/designs/v29-cordis-command-contract.md` (revision 5) |
+| scope | 28-method version-7 closed set, 32 acceptance vectors, single migration version |
+| EGM Stage 7 rounds | 3, 4, 5, 6 — blocker counts 28 → 36 → 21 → 15 |
+| reviewer status | `egm-structural` **approved** (round 6, 0 findings); `egm-comprehension` 5 blockers; `egm-design` 10 blockers |
+| reports | `.egm/reports/7/egm-{design,structural,comprehension}-{3,4,5,6}.md` |
+| freeze status | **not frozen** (deviation D-G2-08) |
+
+No real `schema_v2.sql` DDL may land until either both remaining reviewers clear their blockers, or the user accepts them as known risk. Stage-0's `COMMENT ON SCHEMA` scaffold remains the only content of step `0007_cordis_kernel`.
