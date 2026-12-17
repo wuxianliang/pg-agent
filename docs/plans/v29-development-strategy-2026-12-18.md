@@ -116,9 +116,9 @@ G7 依赖 A+C，G8 收口。串行 8 gate → 4 条轨道并行，这是最大�
 | EGM | gate 前:Stage 5–7 审 contract note；gate 后:Stage 9 终审 | 每 gate 2 次 dispatch | contract note → blocker 清单 | 可用 |
 | LoopX | 一个 gate 一个 goal | 每 goal 3–6 个 todo，**无 user gate** | gate 目标 → 持久状态 + settlement | **损坏**：`loopx status` 报 5 个 goal 的 Todo 读模型契约不匹配（含 `v29-g2-cordis-kernel`），`loopx todo list` 直接失败；`global_registry_writable: False` |
 | RepoPrompt | 一个 slice 一个 workflow | 每 slice | gate 测试当 oracle | **不可用**：两个 MCP server `disconnected`（RepoPrompt CE 进程在跑，连接未建立） |
-| scratch PG 18 | 所有 live gate | — | — | 本 shell PATH 上无 `initdb/pg_ctl`，live gate 会退化成 exit 2 `not_run` |
+| scratch PG 18 | 所有 live gate | — | — | **已可用**：`v29/migrations.py` 的 `PGINSTALL_SOURCE` 直接指向 `~/Projects/pgembed/src/pgembed/pginstall`（PostgreSQL 18.4 relocatable），live gate 不再依赖 PATH |
 
-修复顺序（各 ≤1 个 session，全部是本地操作，不需要授权）：① LoopX 状态修复或按 gate 重建 goal；② 重连 RepoPrompt MCP；③ 把 PG 18 二进制加进 PATH；④ 才开始 G2。
+修复顺序（各 ≤1 个 session，全部是本地操作）：① PG 18 已通过 `pgembed` 接地（2026-12-18 完成）；② LoopX 根因是版本错配——goal 的协调状态由本机 2.4.2 开发树写入，PATH 上的 CLI 是 2.4.1，`coordination_projection` 的字段契约不匹配；修法是装回 2.4.2 或用当前 CLI 重建 goal 协调状态；③ 重连 RepoPrompt MCP（CE 进程在跑，连接未建立，通常重启会话即可）；④ 才开始 G2 真实 DDL。
 
 三条具体用法：
 
