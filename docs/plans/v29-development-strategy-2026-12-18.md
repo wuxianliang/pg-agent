@@ -114,11 +114,16 @@ G7 依赖 A+C，G8 收口。串行 8 gate → 4 条轨道并行，这是最大�
 | 工具 | 用在哪 | 粒度 | 输入 → 输出 | 当前状态（2026-12-18） |
 |---|---|---|---|---|
 | EGM | gate 前:Stage 5–7 审 contract note；gate 后:Stage 9 终审 | 每 gate 2 次 dispatch | contract note → blocker 清单 | 可用 |
-| LoopX | 一个 gate 一个 goal | 每 goal 3–6 个 todo，**无 user gate** | gate 目标 → 持久状态 + settlement | **损坏**：`loopx status` 报 5 个 goal 的 Todo 读模型契约不匹配（含 `v29-g2-cordis-kernel`），`loopx todo list` 直接失败；`global_registry_writable: False` |
+| LoopX | 一个 gate 一个 goal | 每 goal 3–6 个 todo，**无 user gate** | gate 目标 → 持久状态 + settlement | **已修复（2026-12-18）**：根因是 PATH 上的 CLI 为 2.4.1，而 goal 状态由 2.4.2 写入；launcher 已钉到 2.4.2 并自补 node PATH，`loopx status` 恢复 `ok=true, errors=0` |
 | RepoPrompt | 一个 slice 一个 workflow | 每 slice | gate 测试当 oracle | **不可用**：两个 MCP server `disconnected`（RepoPrompt CE 进程在跑，连接未建立） |
 | scratch PG 18 | 所有 live gate | — | — | **已可用**：`v29/migrations.py` 的 `PGINSTALL_SOURCE` 直接指向 `~/Projects/pgembed/src/pgembed/pginstall`（PostgreSQL 18.4 relocatable），live gate 不再依赖 PATH |
 
-修复顺序（各 ≤1 个 session，全部是本地操作）：① PG 18 已通过 `pgembed` 接地（2026-12-18 完成）；② LoopX 根因是版本错配——goal 的协调状态由本机 2.4.2 开发树写入，PATH 上的 CLI 是 2.4.1，`coordination_projection` 的字段契约不匹配；修法是装回 2.4.2 或用当前 CLI 重建 goal 协调状态；③ 重连 RepoPrompt MCP（CE 进程在跑，连接未建立，通常重启会话即可）；④ 才开始 G2 真实 DDL。
+修复状态（2026-12-18）：
+
+1. **PG 18 已接地**：`v29/migrations.py` 的 `PGINSTALL_SOURCE` 指向 `~/Projects/pgembed/src/pgembed/pginstall`（18.4 relocatable），live gate 不依赖 PATH。
+2. **LoopX 已修复**：`~/.local/bin/loopx` 原样执行共享 venv 的 2.4.1，而协调状态由 2.4.2 写入（`coordination_state_contract` 的 domain 契约 71 字段 vs 2.4.1 的 70）。launcher 改为优先走 `~/Projects/loopx/.worktrees/egm-todo-materializer` 的 2.4.2，并在 PATH 上无 node 时自补 nvm 路径；备份在 `~/.local/bin/loopx.bak-20261218`。`loopx status` 由 `ok=false, errors=5` 恢复为 `ok=true, errors=0`。
+3. **RepoPrompt MCP**：`repoprompt_ce_cli --backend app` 单独 stdio 探针返回正常 `initialize`，说明不是二进制问题，而是本会话启动时的连接；重启会话即可恢复，`loopx_rp_*` 桥依赖它。
+4. 一个附带后果：曾在 `EFFECT_RUNTIME` 守护进程受阻时用 2.4.1 bootstrap 出的半成品 goal `v29-g2` 已删除重建（项目内 `.loopx/registry.json` 有备份），并以 2.4.2 重建了 5 条 G2 todo。
 
 三条具体用法：
 
