@@ -33,6 +33,15 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="cordis",
         depends_on=(1,),
     ),
+    # G2 registers the spare version 7 on top of the 1..5 prefix.  Version 6
+    # stays reserved for wasm and is deliberately not a dependency edge.
+    MigrationStep(
+        version=7,
+        step_name="0007_cordis_kernel",
+        schema_filename="schema_v2.sql",
+        domain="cordis",
+        depends_on=(1, 2, 3, 4, 5),
+    ),
 )
 
 __all__ = ["MIGRATION_STEPS", "MigrationStep"]

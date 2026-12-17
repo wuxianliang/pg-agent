@@ -24,6 +24,7 @@ from typing import Any, Callable, Iterable, Mapping, NamedTuple
 import psycopg2
 
 from v29.contracts.envelope import canonical_json_bytes, parse_canonical_json
+from v29.environment_policy import child_environment
 
 
 class DefaultAclRevoke(NamedTuple):
@@ -161,6 +162,20 @@ MIGRATION_CATALOG_ENTRIES = (
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
+# Sparse reserved-hole policy: version 6 stays reserved for wasm and is never a
+# prerequisite of a later gate.  G2 registers version 7 on top of the 1..5 prefix
+# with an explicit dependency edge, so the registry is a set plus explicit
+# dependencies rather than a contiguous sequence.
+G2_REQUIRED_VERSIONS = tuple(sorted(set(G1_REQUIRED_VERSIONS) | {7}))
+G2_RESERVED_HOLE_VERSIONS = frozenset({6})
+REGISTRY_PROFILE_REQUIRED_VERSIONS = {
+    "g1": G1_REQUIRED_VERSIONS,
+    "g2": G2_REQUIRED_VERSIONS,
+}
+REGISTRY_PROFILE_ALLOWED_VERSIONS = {
+    "g1": frozenset(G1_REQUIRED_VERSIONS),
+    "g2": frozenset(G2_REQUIRED_VERSIONS),
+}
 STEP_NAMES = {entry.version: entry.step_name for entry in MIGRATION_CATALOG_ENTRIES}
 REGISTRAR_BINDINGS = (
     RegistrarBinding("v29.cordis.migrations", "cordis", True, "merge"),
@@ -739,14 +754,32 @@ def _load_registrar_module_steps(
     return steps, declarations
 
 
+def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
+    """Enforce per-profile registration facts that a sparse registry admits.
+
+    The G2 profile must carry the version-7 cordis kernel registrar and must not
+    fill the version-6 reserved hole.  Keeping this as a separate function makes
+    the sparse-policy negative cases directly testable without manufacturing a
+    scratch database or a full fake registrar tree.
+    """
+    if profile != "g2":
+        return
+    present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
+    if present_holes:
+        raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
+    if 7 not in steps:
+        raise MigrationConfigurationError("G2 profile requires the version 7 cordis kernel registrar")
+
+
 def _load_step_registry(
     registrar_modules: Mapping[str, Any] | None = None,
     profile: str = "current",
 ) -> StepRegistry:
-    if profile not in {"current", "g1"}:
+    if profile not in {"current", "g1", "g2"}:
         raise MigrationConfigurationError("unknown migration registry profile")
     _validate_migration_catalog()
-    allowed_versions = frozenset(G1_REQUIRED_VERSIONS) if profile == "g1" else None
+    allowed_versions = REGISTRY_PROFILE_ALLOWED_VERSIONS.get(profile)
+    required_versions = REGISTRY_PROFILE_REQUIRED_VERSIONS.get(profile, G1_REQUIRED_VERSIONS)
     if registrar_modules is not None:
         unknown_modules = sorted(set(registrar_modules) - {binding.module_name for binding in REGISTRAR_BINDINGS})
         if unknown_modules:
@@ -806,9 +839,10 @@ def _load_step_registry(
         if binding.domain == "wasm":
             wasm_present = True
 
-    missing_required = [version for version in G1_REQUIRED_VERSIONS if version not in steps]
+    missing_required = [version for version in required_versions if version not in steps]
     if missing_required:
         raise MigrationConfigurationError(f"missing declarations for required migration versions {missing_required}")
+    _check_profile_registration(profile, steps)
     steps = dict(sorted(steps.items()))
     declarations = dict(sorted(declarations.items()))
     if set(declarations) != set(steps):
@@ -1498,7 +1532,10 @@ def _check_static() -> None:
         raise StaticCheckFailure(str(exc)) from exc
     reference_functions = _check_reference_shape(stats)
     try:
-        registry = _load_step_registry()
+        # The §8.1 static preflight is the frozen G1 profile view.  Loading it
+        # explicitly keeps every G1 invariant byte-identical even when the live
+        # tree also registers later-gate versions (for example G2 version 7).
+        registry = _load_step_registry(profile="g1")
         _validate_g1_acl_lineage_constants(registry)
     except MigrationConfigurationError as exc:
         raise StaticCheckFailure(str(exc)) from exc
@@ -1952,13 +1989,61 @@ def _apply_registered_steps(
 
 
 def _scrubbed_environment() -> dict[str, str]:
-    env = dict(os.environ)
-    for key in list(env):
-        upper = key.upper()
-        if key.startswith("PG") or upper.endswith("_API_KEY") or upper.endswith("_TOKEN") or "PROVIDER" in upper:
-            env.pop(key, None)
-    env["PGCONNECT_TIMEOUT"] = "5"
+    env, _proof = child_environment(os.environ)
     return env
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _tree_file_statistics(root: Path) -> tuple[int, int]:
+    count = 0
+    total = 0
+    for base, _dirs, files in os.walk(root):
+        for name in files:
+            path = Path(base) / name
+            if path.is_file() and not path.is_symlink():
+                count += 1
+                total += path.stat().st_size
+    return count, total
+
+
+def _verify_copied_postgresql_toolchain(source: Path, copied: Path) -> dict[str, Any]:
+    required = ("initdb", "postgres", "pg_ctl", "createdb")
+    binary_digests: dict[str, str] = {}
+    for name in required:
+        source_bin = source / "bin" / name
+        copied_bin = copied / "bin" / name
+        if not source_bin.is_file() or not copied_bin.is_file() or not os.access(copied_bin, os.X_OK):
+            raise PostgreSQLUnavailable("copied PostgreSQL toolchain is incomplete")
+        source_digest = _sha256_file(source_bin)
+        copied_digest = _sha256_file(copied_bin)
+        if source_digest != copied_digest:
+            raise PostgreSQLUnavailable("copied PostgreSQL binary digest mismatch")
+        binary_digests[name] = copied_digest
+    for relative in ("lib/postgresql", "share/postgresql"):
+        if not (copied / relative).is_dir():
+            raise PostgreSQLUnavailable("copied PostgreSQL runtime linkage directory is incomplete")
+    source_count, source_bytes = _tree_file_statistics(source)
+    copied_count, copied_bytes = _tree_file_statistics(copied)
+    if (source_count, source_bytes) != (copied_count, copied_bytes):
+        raise PostgreSQLUnavailable("copied PostgreSQL tree file statistics differ from digest-bound source")
+    version_probe = _run_copied_binary([str(copied / "bin" / "postgres"), "--version"], timeout=15)
+    if "18" not in version_probe.stdout:
+        raise PostgreSQLUnavailable("copied PostgreSQL runtime version probe did not report major version 18")
+    return {
+        "installation_mode": "copied_tree_verified",
+        "binary_digests": binary_digests,
+        "tree_file_count": copied_count,
+        "tree_regular_file_bytes": copied_bytes,
+        "copy_identity_state": "binary_digests_and_tree_statistics_match_source",
+        "runtime_linkage_state": "version_probe_passed",
+    }
 
 
 def _run_copied_binary(command: list[str], *, timeout: int = 60) -> subprocess.CompletedProcess:
@@ -1993,6 +2078,7 @@ class ScratchCluster:
         "root_removed": False,
         "destroyed": False,
     })
+    toolchain_proof: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self._closed = False
@@ -2016,6 +2102,7 @@ class ScratchCluster:
                 if directory.exists():
                     os.chmod(directory, 0o700)
             shutil.copytree(source, install_dir, symlinks=True)
+            toolchain_proof = _verify_copied_postgresql_toolchain(source, install_dir)
             socket_dir.mkdir(mode=0o700)
             os.chmod(socket_dir, 0o700)
             binaries = {name: install_dir / "bin" / name for name in required}
@@ -2057,7 +2144,7 @@ class ScratchCluster:
                 BOOTSTRAP_USER,
                 database,
             ])
-            return cls(root=root, data_dir=data_dir, socket_dir=socket_dir, install_dir=install_dir, port=port, database=database)
+            return cls(root=root, data_dir=data_dir, socket_dir=socket_dir, install_dir=install_dir, port=port, database=database, toolchain_proof=toolchain_proof)
         except BaseException as original:
             cleanup_error: BaseException | None = None
             try:
@@ -2529,7 +2616,10 @@ def _parse_index_inventory(statement: str) -> tuple[tuple[str, str], dict[str, A
     }
 
 
-def _expected_live_inventory(registry: StepRegistry) -> dict[str, Any]:
+def _expected_live_inventory(
+    registry: StepRegistry,
+    versions: Iterable[int] = G1_REQUIRED_VERSIONS,
+) -> dict[str, Any]:
     inventory: dict[str, Any] = {
         "schemas": {},
         "roles": set(),
@@ -2543,7 +2633,7 @@ def _expected_live_inventory(registry: StepRegistry) -> dict[str, Any]:
     }
     default_acl_revokes: list[DefaultAclRevoke] = []
     tables_seen: dict[str, None] = {}
-    for version in range(1, 6):
+    for version in versions:
         for statement in _split_sql_statements(registry.steps[version].buffer):
             normalized = _normalize_sql(statement)
             upper = normalized.upper()
@@ -4760,10 +4850,17 @@ def _execute_guarded_owner_function_ddl(
 
 
 
-def _validate_live_catalog(connection, registry: StepRegistry, fresh_connection_factory: Callable[[], Any]) -> LiveValidationResult:
+def _validate_live_catalog(
+    connection,
+    registry: StepRegistry,
+    fresh_connection_factory: Callable[[], Any],
+    *,
+    inventory_versions: Iterable[int] = G1_REQUIRED_VERSIONS,
+    ledger_versions: Iterable[int] | None = None,
+) -> LiveValidationResult:
     result = LiveValidationResult()
     try:
-        inventory = _expected_live_inventory(registry)
+        inventory = _expected_live_inventory(registry, inventory_versions)
     except MigrationConfigurationError as exc:
         _record_live_failure(result, str(exc))
         return result
@@ -4772,7 +4869,8 @@ def _validate_live_catalog(connection, registry: StepRegistry, fresh_connection_
     forbidden_schema_ok = True
     with connection.cursor() as cursor:
         rows = _ledger_rows(cursor)
-        expected_rows = [(version, STEP_NAMES[version], registry.steps[version].digest) for version in range(1, 6)]
+        expected_versions = tuple(ledger_versions) if ledger_versions is not None else tuple(inventory_versions)
+        expected_rows = [(version, STEP_NAMES[version], registry.steps[version].digest) for version in expected_versions]
         if rows != expected_rows:
             ledger_ok = False
             _record_live_failure(result, "ledger rows do not equal the five executable versions, names, and digests")
@@ -4809,6 +4907,38 @@ def _validate_live_catalog(connection, registry: StepRegistry, fresh_connection_
         connection.rollback()
     result.stub_call_ok = stub_calls_ok and stub_definitions_ok
     return result
+
+
+def _validate_g2_additions(connection, registry: StepRegistry) -> None:
+    """Validate the sparse-registry facts that only exist for the G2 profile.
+
+    Versions 1..5 keep every G1 exact-inventory, surface, ACL and search_path
+    invariant through `_validate_live_catalog`.  This function adds only what the
+    sparse policy introduces: the version-7 marker, the unmarked reserved hole at
+    version 6 and the explicit dependency edge from 7 to the 1..5 prefix.
+    """
+    try:
+        with connection.cursor() as cursor:
+            rows = _ledger_rows(cursor)
+    finally:
+        connection.rollback()
+    versions = [row[0] for row in rows]
+    expected = list(G2_REQUIRED_VERSIONS)
+    if versions != expected:
+        raise MigrationApplyError("g2_ledger_shape", f"G2 ledger versions {versions} are not {expected}")
+    marked_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in versions)
+    if marked_holes:
+        raise MigrationApplyError("reserved_hole_marked", f"reserved-hole versions were marked {marked_holes}")
+    entry = MIGRATION_CATALOG[7]
+    if entry.deferred:
+        raise MigrationApplyError("g2_deferred", "version 7 is marked deferred but G2 requires it executable")
+    step = registry.steps[7]
+    row = next(row for row in rows if row[0] == 7)
+    if row[1] != step.name or row[2] != step.digest:
+        raise MigrationApplyError("digest_mismatch", "G2 version 7 ledger row does not match the executable step")
+    missing_dependencies = [dependency for dependency in entry.depends_on if dependency not in versions]
+    if missing_dependencies:
+        raise MigrationApplyError("missing_dependency", f"G2 version 7 misses dependency markers {missing_dependencies}")
 
 
 def _expect_apply_failure(connection, registry: StepRegistry, reason: str, **kwargs) -> bool:
@@ -5432,10 +5562,80 @@ def _receipt_document(
     return document
 
 
+def _accept_g2_registry() -> int:
+    """Live acceptance for the G2 sparse-registry profile.
+
+    This path proves the Stage-0 unfreeze on a real scratch PostgreSQL 18.4:
+    versions 1..5 apply exactly as before, version 7 applies on top of an
+    explicit dependency edge, version 6 stays an unmarked reserved hole, replay
+    is idempotent, cleanup is proven, and every G1 catalog invariant still holds
+    for the 1..5 prefix.  It intentionally emits no receipt: the G1 receipt and
+    coverage validators are version- and partition-specific, and a G2 receipt
+    schema is its own gate change.
+    """
+    started_at = _utc_now()
+    run_id = str(uuid.uuid4())
+    try:
+        _check_static()
+    except Exception as exc:
+        print(f"static_preflight=fail reason={type(exc).__name__}")
+        return 1
+    try:
+        registry = _load_step_registry(profile="g2")
+    except MigrationConfigurationError as exc:
+        print(f"static_preflight=fail reason=registry:{exc}")
+        return 1
+    expected = list(G2_REQUIRED_VERSIONS)
+    cleanup_ok = False
+    applied: list[int] = []
+    try:
+        with ScratchCluster.create(run_id, "g2-registry") as cluster:
+            connection = cluster.connect()
+            try:
+                _check_server_version(connection)
+                applied = _apply_registered_steps(connection, registry)
+                if applied != expected:
+                    raise MigrationApplyError("apply_incomplete", f"applied versions were {applied}")
+                if _apply_registered_steps(connection, registry) != []:
+                    raise MigrationApplyError("replay_not_idempotent", "replay applied versions beyond the first pass")
+                live_result = _validate_live_catalog(
+                    connection,
+                    registry,
+                    cluster.connect,
+                    inventory_versions=G1_REQUIRED_VERSIONS,
+                    ledger_versions=G2_REQUIRED_VERSIONS,
+                )
+                if not live_result.all_ok:
+                    raise MigrationApplyError("live_catalog", "G1 catalog validation failed for the 1..5 prefix")
+                _validate_g2_additions(connection, registry)
+            finally:
+                connection.close()
+        cleanup_ok = _cleanup_proof_ok(cluster.cleanup_proof)
+        if not cleanup_ok:
+            raise MigrationApplyError("cleanup_incomplete", "scratch cluster cleanup proof is incomplete")
+    except PostgreSQLUnavailable as exc:
+        print(f"g2_accept=not_run reason={exc}")
+        return 2
+    except (MigrationApplyError, psycopg2.Error, OSError) as exc:
+        print(f"g2_accept=fail {_failure_evidence(exc)}")
+        return 1
+    print(
+        "g2_accept=pass applied={applied} reserved_hole={hole} cleanup={cleanup} started={started}".format(
+            applied=",".join(str(version) for version in expected),
+            hole=",".join(str(version) for version in sorted(G2_RESERVED_HOLE_VERSIONS)),
+            cleanup="pass" if cleanup_ok else "fail",
+            started=started_at,
+        )
+    )
+    return 0
+
+
 def accept(profile: str = "g1") -> int:
     """Run the migration conformance acceptance path.  This is never invoked on import."""
+    if profile == "g2":
+        return _accept_g2_registry()
     if profile not in {"g1", "g1-r"}:
-        print("usage: python -m v29.migrations accept [--profile g1-r]", file=sys.stderr)
+        print("usage: python -m v29.migrations accept [--profile g1-r|g2]", file=sys.stderr)
         return 2
     started_at = _utc_now()
     try:
@@ -5625,7 +5825,9 @@ def main(argv: list[str] | None = None) -> int:
         return accept()
     if args == ["accept", "--profile", "g1-r"] or args == ["accept", "--profile=g1-r"]:
         return accept("g1-r")
-    print("usage: python -m v29.migrations accept [--profile g1-r]", file=sys.stderr)
+    if args == ["accept", "--profile", "g2"] or args == ["accept", "--profile=g2"]:
+        return accept("g2")
+    print("usage: python -m v29.migrations accept [--profile g1-r|g2]", file=sys.stderr)
     return 2
 
 

@@ -1,0 +1,15 @@
+-- v29-migration-step: 0007_cordis_kernel
+-- G2 slice-0 scaffold: this step deliberately creates no catalog objects.
+--
+-- Its only job is to register the spare version-7 slot so that the migration
+-- ledger, the explicit dependency edges and the acceptance profiles can be
+-- exercised on a sparse registry (1..5 plus 7, with 6 reserved for wasm) before
+-- the Cordis command API lands.  Because the step adds no objects, every G1
+-- exact-inventory, function-surface, ACL and search_path validator continues to
+-- hold unchanged for versions 1..5.
+--
+-- Replacing this comment with real G2 DDL is a gate change, not a refactor: it
+-- MUST extend `_validate_g2_additions` and the expected live inventory in the
+-- same change, and it MUST keep version 6 unregistered.
+COMMENT ON SCHEMA v29_cordis IS 'v29 cordis kernel schema; G2 additive command API owner (schema_v2)';
+-- v29-migration-step-end: 0007_cordis_kernel

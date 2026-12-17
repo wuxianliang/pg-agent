@@ -74,7 +74,10 @@ uv run --frozen python v29/tests/test_session.py --profile g1-r
 uv run --frozen python v29/tests/test_v25_port_conformance.py
 uv run --frozen python v29/tests/test_evidence_store.py
 uv run --frozen python v29/tests/test_artifact_paths.py
+uv run --frozen python v29/tests/test_g2_registry.py
 ```
+
+`v29/tests/test_g2_registry.py` is the G2 Stage-0 gate for the sparse migration registry. Its static half asserts the profile shapes, the reserved hole and the dependency edges; its live half runs `accept --profile g2` against a scratch PostgreSQL 18.4 cluster the same way `test_contracts.py` runs the G1 acceptance. A missing or wrong-major PostgreSQL is reported as `not_run`, not as a pass.
 
 `uv run --frozen python v29/tests/test_contracts.py` first performs the contract/receipt/coverage static checks and then enters migration acceptance. `uv run --frozen python -m v29.migrations accept` is the default G1 public apply entry; `--profile g1-r` selects the explicit G1-R v3 evidence profile. Both use the same orchestrator and ScratchCluster. Do not substitute another runner, environment switch, or database driver.
 
@@ -103,3 +106,30 @@ The independent vector-runner gate and the forward-correction acceptance entry a
 In §11 acceptance semantics, exit `0` is the command-specific pass, exit `1` is `fail_red` or a static failure, and exit `2` is `not_run` because PostgreSQL 18 is unavailable or has the wrong major version. Exit `2` leaves the live half `not_run` and blocks green closeout; a static failure is exit `1`, not exit `2`.
 
 The migration acceptance runner and vector evidence runner use private scratch PostgreSQL 18 clusters. Scratch data directories are runtime output, are not committed, and are destroyed with verified shutdown/cleanup proof. Receipt and coverage files under `v29/.scratch/receipts/` are private mode-`0600` evidence and remain untracked.
+
+## G2 Stage 0: sparse migration registry
+
+The migration registry is a **registered set plus explicit dependency edges**, not a contiguous `1..5` sequence. The reserved-hole policy keeps `0006_wasm` (version 6) reserved and never a prerequisite of a later gate; G2 registers version 7 (`0007_cordis_kernel`, `v29/cordis/schema_v2.sql`, `cordis` domain, `depends_on=(1,2,3,4,5)`) on top of the prefix.
+
+Two registry profiles exist and are independent:
+
+| profile | required versions | purpose |
+|---|---|---|
+| `g1` | `1,2,3,4,5` | frozen §8.1 static preflight and G1 baseline view; never includes version 7 |
+| `g2` | `1,2,3,4,5,7` | sparse acceptance: version 6 stays an unmarked hole, version 7 applies on an explicit dependency edge |
+
+`python -m v29.migrations accept` and `accept --profile g1-r` are unchanged: they load the `g1` registry view, so every signed G1 artifact, digest and closed-vector result is byte-identical.
+
+```bash
+uv run --frozen python -m v29.migrations accept --profile g2
+```
+
+`accept --profile g2` runs on a private scratch PostgreSQL 18.4 cluster and reports:
+
+- `g2_accept=pass applied=1,2,3,4,5,7 reserved_hole=6 cleanup=pass` on success;
+- `g2_accept=not_run` (exit `2`) when the relocatable PostgreSQL 18 tree from `pgembed` is absent or is not major 18;
+- `g2_accept=fail` (exit `1`) with a public-safe `error_type`/`reason` on any static, apply, replay, catalog or cleanup failure.
+
+It emits **no receipt**. The G1 receipt/coverage validators are version- and partition-specific (`48` vectors, `5/8/35` partition, five migration steps), and a G2 receipt schema is its own gate change rather than a silent parameterization. The G2 Stage-0 evidence is the gate test plus the live command output recorded in `docs/reviews/v29-g2-conformance-matrix.md`.
+
+The Stage-0 version 7 step creates **no catalog objects** (it is a `COMMENT ON SCHEMA` marker). That is deliberate: every G1 exact-inventory, function-surface, ACL, `search_path` and stub validator keeps holding for the `1..5` prefix without an exemption. Replacing it with real G2 DDL is a gate change that must extend `_validate_g2_additions` and the expected live inventory in the same commit.

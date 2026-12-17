@@ -1162,7 +1162,7 @@ def check_positive_documents_v3() -> tuple[dict[str, Any], dict[str, Any]]:
 def check_artifact_digest_file_binding_sync() -> None:
     from v29.migrations import _artifact_digests, _load_step_registry  # noqa: E402
 
-    artifact_digests = _artifact_digests(_load_step_registry())
+    artifact_digests = _artifact_digests(_load_step_registry(profile="g1"))
     non_file_keys = {"v29/migrations.py#0005_runtime_projection", SECTION10_SCHEMA_ARTIFACT_KEY}
     file_paths = tuple(key for key in artifact_digests if key not in non_file_keys)
     check(file_paths == EXECUTABLE_FILE_DIGEST_PATHS, "migrations artifact digest file bindings exactly match contract validator")
@@ -1171,8 +1171,8 @@ def check_artifact_digest_file_binding_sync() -> None:
 def check_migration_registry_baseline() -> None:
     import v29.migrations as migrations  # noqa: E402
 
-    registry = migrations._load_step_registry()
-    check(tuple(sorted(registry.steps)) == (1, 2, 3, 4, 5), "default registry remains exactly versions 1 through 5")
+    registry = migrations._load_step_registry(profile="g1")
+    check(tuple(sorted(registry.steps)) == (1, 2, 3, 4, 5), "frozen G1 registry profile remains exactly versions 1 through 5")
     check(
         {version: registry.steps[version].digest for version in registry.steps} == migrations.G1_EXECUTABLE_SHA256_BY_VERSION,
         "registry executable digests equal the signed G1 baseline",
@@ -1190,7 +1190,7 @@ def check_migration_registry_baseline() -> None:
     check(migrations.MIGRATION_CATALOG[6].sparse and migrations.MIGRATION_CATALOG[6].deferred, "catalog keeps 0006 sparse deferred semantics")
     check(migrations.MIGRATION_CATALOG[7].step_name == "0007_cordis_kernel", "catalog recognizes future sparse Cordis kernel version")
     check(migrations.MIGRATION_CATALOG[7].depends_on == (1, 2, 3, 4, 5), "catalog version 7 depends on the G1 versions and not on deferred 0006")
-    check(6 not in registry.steps and 7 not in registry.steps, "default registry does not manufacture sparse future SQL")
+    check(6 not in registry.steps and 7 not in registry.steps, "frozen G1 registry profile does not manufacture sparse future SQL")
     check(migrations._application_order(registry) == (1, 2, 3, 4, 5), "default topological application order remains 1 through 5")
 
 
@@ -1599,7 +1599,7 @@ def check_versioned_stub_policy() -> None:
 
     import v29.migrations as migrations  # noqa: E402
 
-    registry = migrations._load_step_registry()
+    registry = migrations._load_step_registry(profile="g1")
     policy = migrations.G1_FAIL_CLOSED_STUB_POLICY
     check(policy.versions == (1, 2, 3, 4), "G1 stub policy is explicitly versioned to steps 1 through 4")
     items = []
