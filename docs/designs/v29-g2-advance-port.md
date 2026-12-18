@@ -12,7 +12,8 @@ migration_version: 7
 
 | 项 | 值 |
 |---|---|
-| 状态 | **draft rev 2**；EGM structural round 7 的 9 条事实 blocker 已修正；未冻结 |
+| 状态 | **draft rev 3**；EGM structural round 7 的 9 条事实 blocker 已修正；可达闭包已实测；未冻结 |
+| 移植台账 | `docs/plans/v29-g2-port-ledger.json`（172 条逐函数记录） |
 | 结论 | **G2 不是从零设计一套命令 API，而是把已经验证过的 `v24/cordis` 内核移植到 `v29_cordis`。** |
 | 权威来源 | `v24/cordis/sql/{40_advance,41_lifecycle,42_teardown,44_events,30_triggers,50_permissions}.sql`（事实基准）；`docs/designs/v29-multilang-cordis-agent-2026-12-09.md` §5（语义）；`docs/designs/v29-g0/sql/{0001,0002}.sql`（v29 表） |
 | 撤回 | `docs/designs/v29-cordis-command-contract.md`（28-method 合同）**已撤回**，理由见 §1 |
@@ -28,7 +29,18 @@ v24 的真实形态是：
 - 命令不是"方法调用"，而是**一个声明式 payload → seed 出需要加锁的既有行 → admit_and_apply → 产出 effect 树 → 由 claim/success/failure/unknown 类推进**；
 - 正确性由 **40 条串行 gate**（dp1–dp5 的 39 条 + `test_boundaries.py`）保证，dp6 的 `CDP6-S/R/U-H/B` 在 `v24/cordis/dp6/README.md` 记录为通过。
 
-所以 G2 的设计工作量接近零，实现工作量是把 172 个函数、8 个触发器、角色矩阵和 40 条 gate 移植到 v29 的表名、canonical bytea 信封和 `v29_cordis` 上。
+所以 G2 的设计工作量接近零，实现工作量是把内核移植到 v29 的表名、canonical bytea 信封和 `v29_cordis` 上。
+
+**实测规模**（`docs/plans/v29-g2-port-ledger.json`，按 `v24_cordis.<fn>(` 文本调用的传递闭包计算）：
+
+| 项 | 值 |
+|---|---|
+| 函数定义总数 | 172 |
+| 可从 `v24_cordis.advance` 到达 | **159** |
+| 不可达 | 13（其中 8 个是挂在表上的 trigger guard，仍必须移植；其余 5 个在任何 SQL 文本中都没有调用点） |
+| 源 SQL 总行数 | 6278 |
+
+这个数字否掉了"按文件切 G2/G4"的旧假设：**`43_loop` 的 27 个函数全部可从 `advance` 到达**，因为 claim/settlement 协议本身就在 `advance` 里。G4 不是"v24 的 loop"，而是 v29 自己的六动词 session/terminal barrier（来自 v27，见 §7）。
 
 ## 2. v24 的真实合同（逐项冻结）
 
@@ -175,12 +187,12 @@ v24 的 INSERT 直写 `v24_cordis.*` 时不需要下面这些列；v29 的 DDL �
 | `sql/30_triggers.sql` | 8 triggers | `schema_v2.sql` 的 trigger 段 | G2 |
 | `sql/50_permissions.sql` | ACL | `schema_v2.sql` 的 ACL 段 | G2 |
 | `sql/20_relations.sql` | 0 | 视图/索引 | G2 |
-| `sql/43_loop.sql` | 27 | 其中 `settlement_seed`、`claim_contract`、`claim_execution`（及它们的可达依赖）→ `schema_v2.sql`；run/model/tool loop 本体 → G4 | **按可达性切分**，见下 |
+| `sql/43_loop.sql` | 27 | 全部 → `schema_v2.sql` | **G2**（27/27 可达） |
 | `dp6/driver.py` | — | `v29/cordis/driver.py`（scanner/Executor） | 部分 G2（scanner 只读）、执行归 G3 |
 
 移植不是"复制文本"：v24 的物理表名、列名、`jsonb` 用法、`search_path`、错误码位置都要改。**但语义不重新设计。**
 
-**G2/G4 切分规则（唯一判据）**：`40_advance.sql` 直接调用的函数，无论定义在哪个文件，都属于 G2——包括 `43_loop.sql` 里的 `settlement_seed`（`40_advance.sql:1604,1610`）、`claim_contract`（`:1627`）、`claim_execution`（`:1647`）。只有当某函数**不可从 `advance` 到达**时才归 G4。这条规则替代先前"按文件归属"的切分。
+**G2/G4 切分规则（唯一判据）**：`advance` 的传递调用闭包全部属于 G2，与文件归属无关。实测 159/172 可达，因此 G2 覆盖 `40_advance`+`41_lifecycle`+`42_teardown`+`43_loop`+`44_events` 的绝大部分。不可达的 5 个函数（`lifecycle_step`、`event_policy`、`fiber_lineage_open`、`activation_successors`、`dispatch_progress`）经核查在任何 SQL 文本中都没有调用点，按 `retire` 处置；8 个 trigger guard 通过 `CREATE TRIGGER` 挂表，仍属 G2。
 
 ## 5. G2 交付物（重定义）
 
