@@ -93,6 +93,18 @@ All commands were run from the repository root with `.venv/bin/python` (the `uv 
 | live evidence | `v29/tests/test_cordis_advance.py` (18 cases): `invalid_args` surface, canonical-parity proof (Python encoder accepted by the SQL serializer), `unauthorized` for a session with no authorization group, `error_v1` unknown-code rejection |
 | G1 regression | unchanged (`migration_accept=pass_green`, `vectors_pass=5`, `execution_sha256=f931811e…`) |
 
+## 4c. G2 slice B3 — the ported v24 kernel
+
+| item | value |
+|---|---|
+| landed | step `0007_cordis_kernel` now creates **174 functions** (6,362-line SQL file); live scratch inventory is **190 `v29_cordis` functions** (16 G1 baseline + 174 declared) and 208 across `v29_cordis`+`v29_exec` |
+| port method | `tools/port_v24_cordis.py` (table-aware rewriter) + `tools/compose_schema_v2.py` (deterministic compose + manifest regeneration). Hand-porting was rejected: the reachable closure is 150 functions / 5,495 lines |
+| rewrite rules | schema rename; `<alias>.id` → `<alias>.<pk>` with per-function alias maps; `%ROWTYPE` variables treated as aliases; explicit PK/column rename tables; `NEW.`/`OLD.` handling for the six single-table trigger guards; topological ordering; unresolved references are reported, never guessed |
+| body validation | the step sets `check_function_bodies = off` because ported helpers reference each other in cycles that `LANGUAGE sql` would reject at creation time |
+| admission | the guarded manifest now binds 174 function signatures plus the exact step digest; `_validate_g2_function_inventory` still fails closed on any undeclared function |
+| live evidence | `g2_accept=pass applied=1,2,3,4,5,7 reserved_hole=6 cleanup=pass`; 14/14 aggregate gates exit 0; G1 `execution_sha256=f931811e…` unchanged |
+| known gap | the ported `install_payload_valid` still enforces the v24 exact key set, so the Q7 `artifact_kind` extension is **not yet applied**; the ported INSERT paths do not yet fill `manifest_digest` / `contracts_digest` / `logical_artifact_id` / `artifact_kind`. The first end-to-end `command_install` therefore fails closed rather than committing |
+
 ## 5. Next authoritative action
 
 G2 Stage 1 was re-scoped after EGM review: G2 is a **port of the validated `v24_cordis.advance` kernel**, not a new command API.
