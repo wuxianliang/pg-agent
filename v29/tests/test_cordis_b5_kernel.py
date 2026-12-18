@@ -1,0 +1,241 @@
+"""V29 G2 B5.3 kernel gate: proves the composed cordis kernel baseline.
+
+Covers the plan's kernel smoke surface: static inventory/ACL audits, root
+install and activation, owned install with child contribution digests,
+provider/consumer pin creation, empty-episode teardown, one normal inverse,
+one in_db event dispatch, and the login/authorization boundary.  It does not
+claim run, external or unsupported service capabilities.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sys
+import uuid
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+import cordis_b5_fixture as fx  # noqa: E402
+
+CASES = 0
+
+
+def check(condition: bool, label: str) -> None:
+    global CASES
+    CASES += 1
+    if not condition:
+        raise AssertionError(label)
+
+
+def canonical_bytes(value) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def sha256_hex(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _step_interior() -> str:
+    text = (ROOT / "v29/cordis/schema_v2.sql").read_text()
+    begin = "-- v29-migration-step: 0007_cordis_kernel\n"
+    end = "-- v29-migration-step-end: 0007_cordis_kernel\n"
+    check(text.count(begin) == 1 and text.count(end) == 1, "step markers unique")
+    return text.split(begin, 1)[1].split(end, 1)[0]
+
+
+def _static_audits() -> None:
+    interior = _step_interior()
+    names = re.findall(r"CREATE FUNCTION v29_cordis\.(\w+)\(", interior)
+    check(len(names) == 174, f"inventory count {len(names)}")
+    check(len(set(names)) == 174, "inventory names distinct")
+    owners = re.findall(r"ALTER FUNCTION v29_cordis\.\w+\([^\n]*\) OWNER TO v29_cordis_executor;", interior)
+    revokes = re.findall(r"REVOKE ALL ON FUNCTION v29_cordis\.\w+\([^\n]*\) FROM PUBLIC;", interior)
+    check(len(owners) == 174, f"owner lines {len(owners)}")
+    check(len(revokes) == 174, f"revoke lines {len(revokes)}")
+    check(interior.count("search_path=pg_catalog,v29_cordis,pg_temp") == 174, "search path uniform")
+    check(len(re.findall(r"LANGUAGE \w+ SECURITY DEFINER", interior)) == 1, "unique SECURITY DEFINER")
+    check(re.search(r"CREATE FUNCTION v29_cordis\.advance\([^\n]*\nLANGUAGE plpgsql SECURITY DEFINER", interior) is not None,
+          "the single SECURITY DEFINER is advance")
+    grants = re.findall(r"GRANT EXECUTE ON FUNCTION v29_cordis\.advance\(uuid,bytea\) TO (\w+);", interior)
+    check(sorted(grants) == ["v29_loader_admin", "v29_runtime"], f"advance grants {sorted(grants)}")
+    other_grants = re.findall(r"GRANT [^\n]+ ON (?!FUNCTION v29_cordis\.advance)[^\n]+;", interior)
+    check(not other_grants, "no other grants")
+    manifest = json.loads((ROOT / "v29/cordis/guarded_ddl_manifest.json").read_text())
+    check(manifest["function_count"] == 174 if "function_count" in manifest else len(manifest["functions"]) == 174,
+          "manifest function count")
+    check(len({f["name"] for f in manifest["functions"]}) == 174, "manifest names distinct")
+
+
+def _one(query_conn, sql, params=()):
+    rows = fx._read_dicts(query_conn, sql, params)
+    return rows[0] if rows else None
+
+
+def _live() -> None:
+    with fx.scratch_chain("kernel") as chain:
+        conn = chain.login_connection
+        obs = chain.bootstrap
+
+        # -- authorization boundary on real logins --------------------------
+        row = _one(obs, "SELECT v29_cordis.role_allowed(%s::name,'command','command_install','admit_and_apply') AS cmd,"
+                        " v29_cordis.role_allowed(%s::name,'claim','listener_call','claim') AS claim", (chain.login, chain.login))
+        check(row["cmd"] is True, "loader login may admit commands")
+        check(row["claim"] is False, "loader login may not settle")
+        runtime_handle = fx.open_login(chain.cluster, "v29_runtime")
+        try:
+            rrow = _one(obs, "SELECT v29_cordis.role_allowed(%s::name,'success','listener_call','success') AS svc,"
+                             " v29_cordis.role_allowed(%s::name,'command','command_install','admit_and_apply') AS cmd",
+                        (runtime_handle.login, runtime_handle.login))
+            check(rrow["svc"] is True, "runtime login may settle listener_call")
+            # The ported v24 policy lets any single-member family login admit commands;
+            # settlement classes are the restricted surface.
+            check(rrow["cmd"] is True, "runtime family login admits commands per ported policy")
+            orow = _one(obs, "SELECT v29_cordis.role_allowed(%s::name,'unknown','host_io','unknown') AS settle",
+                        (chain.login,))
+            check(orow["settle"] is False, "loader login may not settle host_io")
+        finally:
+            runtime_handle.connection.close()
+
+        # -- root install -> activation --------------------------------------
+        install = fx.install_root(conn, commit=True, label="kernel root")
+        fiber = _one(obs, "SELECT fiber_id, scope_id FROM v29_cordis.fibers")
+        activation = fx.activate(conn, obs, fiber["fiber_id"], label="kernel activation")
+        owner = activation.owner
+        ep = _one(obs, "SELECT state, epoch FROM v29_cordis.episodes WHERE episode_id=%s::uuid", (owner.episode_id,))
+        check(ep["state"] == "active", "root episode active")
+
+        # -- owned install -> child contribution digests ----------------------
+        fx.install_owned(conn, obs, owner, label="kernel owned")
+        child = _one(obs, "SELECT * FROM v29_cordis.contributions WHERE kind='child'")
+        check(child is not None and child["state"] == "active", "child contribution active")
+        check(child["descriptor_digest"] == sha256_hex(canonical_bytes(child["descriptor"])), "descriptor digest recomputed")
+        check(child["inverse_digest"] == sha256_hex(canonical_bytes(child["inverse"])), "inverse digest recomputed")
+        contract_input = json.dumps(child["contract_version"], ensure_ascii=False).encode("utf-8")
+        check(child["contract_digest"] == sha256_hex(contract_input), "contract digest is json string value sha256")
+
+        # -- provider activation + consumer pin --------------------------------
+        fx.install_owned(conn, obs, owner, provides=["svc.alpha"], label="kernel provider install")
+        provider_child = _one(obs, "SELECT (descriptor->>'child_fiber_id') AS fid FROM v29_cordis.contributions"
+                                   " WHERE kind='child' AND descriptor ? 'child_fiber_id'"
+                                   " ORDER BY seq DESC")
+        # every child install creates one child contribution; find the provider fiber by its install
+        prov_fiber = _one(obs, "SELECT f.fiber_id FROM v29_cordis.fibers f JOIN v29_cordis.installs i"
+                               " ON i.install_id=f.install_id WHERE i.owner_fiber_id=%s::uuid"
+                               " AND (i.manifest->'provides')::text LIKE %s ORDER BY f.control_seq DESC LIMIT 1",
+                          (owner.fiber_id, "%svc.alpha%"))
+        check(prov_fiber is not None, "provider fiber exists")
+        prov_activation = fx.activate(conn, obs, prov_fiber["fiber_id"], label="kernel provider activation")
+        svc = _one(obs, "SELECT * FROM v29_cordis.contributions WHERE kind='service' AND key='svc.alpha'")
+        check(svc is not None and svc["state"] == "active", "provider service live")
+
+        fx.install_owned(conn, obs, owner, requires=["svc.alpha"], label="kernel consumer install")
+        cons_fiber = _one(obs, "SELECT f.fiber_id FROM v29_cordis.fibers f JOIN v29_cordis.installs i"
+                               " ON i.install_id=f.install_id WHERE i.owner_fiber_id=%s::uuid"
+                               " AND (i.manifest->'requires')::text LIKE %s ORDER BY f.control_seq DESC LIMIT 1",
+                          (owner.fiber_id, "%svc.alpha%"))
+        check(cons_fiber is not None, "consumer fiber exists")
+        cons_activation = fx.activate(conn, obs, cons_fiber["fiber_id"], label="kernel consumer activation")
+        pin = _one(obs, "SELECT * FROM v29_cordis.pins WHERE consumer_fiber_id=%s::uuid AND key='svc.alpha'",
+                   (cons_fiber["fiber_id"],))
+        check(pin is not None, "consumer pin exists")
+        check(pin["provider_fiber_id"] == svc["fiber_id"] and pin["provider_episode_id"] == svc["episode_id"],
+              "pin provider identity frozen")
+        check(str(pin["contribution_id"]) == str(svc["contribution_id"]), "pin contribution")
+        check(pin["contract_digest"] == svc["contract_digest"], "pin contract digest copied")
+        check(pin["frozen_descriptor"] == svc["descriptor"], "pin frozen descriptor copied")
+        epoch_row = _one(obs, "SELECT epoch FROM v29_cordis.episodes WHERE episode_id=%s::uuid", (svc["episode_id"],))
+        check(pin["provider_epoch"] == epoch_row["epoch"], "pin provider epoch")
+
+        # -- in_db event dispatch ----------------------------------------------
+        listener = {
+            "listener_id": "kernel.emit", "event": "fiber.activated", "mode": "parallel",
+            "priority": 0, "filter": None, "sync_reads": False, "contract_version": "in_db_v1",
+            "exec": {"type": "in_db", "op": "const", "value": {"echo": 1}},
+        }
+        fx.install_owned(conn, obs, owner, listeners=[listener], label="kernel listener install")
+        lis_fiber = _one(obs, "SELECT f.fiber_id FROM v29_cordis.fibers f JOIN v29_cordis.installs i"
+                              " ON i.install_id=f.install_id WHERE i.owner_fiber_id=%s::uuid"
+                              " AND i.manifest ? 'listeners' ORDER BY f.control_seq DESC LIMIT 1",
+                         (owner.fiber_id,))
+        # The fiber.activated fan-out is emitted as a dispatch-kind continuation, which
+        # the frozen fixture does not drive (host settlement is B5.4-E territory).  Drive
+        # the reconcile chain and stop at the dispatch continuation; in_db listeners have
+        # already settled synchronously inside the activation delta.
+        control = None
+        first = fx.reconcile(conn, lis_fiber["fiber_id"], "on", 0, label="kernel listener on")
+        parent = first
+        for _ in range(96):
+            row = fx._continuation_row(obs, parent.effect_id, 0)
+            if row is None:
+                break
+            if row["kind"] != "command_reconcile":
+                check(row["kind"] == "dispatch", "listener activation emits dispatch continuation")
+                break
+            continuation = fx.advance_child(parent, conn, obs)
+            parent = fx.apply_child(conn, continuation, label="kernel listener continuation")
+        lis_ep = _one(obs, "SELECT state FROM v29_cordis.episodes WHERE fiber_id=%s::uuid"
+                           " ORDER BY epoch DESC LIMIT 1", (lis_fiber["fiber_id"],))
+        check(lis_ep["state"] == "active", "listener episode active")
+        dispatch = _one(obs, "SELECT status, outcome FROM v29_cordis.effects WHERE kind='dispatch'"
+                             " ORDER BY created_at DESC LIMIT 1")
+        check(dispatch is not None and dispatch["status"] == "succeeded", "dispatch settled")
+        result = dispatch["outcome"]["body"]["result"]
+        check(result.get("classification") == "complete", f"dispatch classification {result.get('classification')!r}")
+        check(result.get("joined") == 1, "dispatch joined one terminal in_db child")
+        child_call = _one(obs, "SELECT status FROM v29_cordis.effects WHERE kind='listener_call'"
+                               " ORDER BY created_at DESC LIMIT 1")
+        check(child_call is not None and child_call["status"] == "succeeded", "in_db listener child succeeded")
+
+        # -- empty episode teardown to closed -----------------------------------
+        empty_fiber = cons_fiber["fiber_id"]
+        control = fx.enter_closing(conn, obs, empty_fiber, label="kernel empty closing")
+        fx.drain(conn, obs, empty_fiber, control, label="kernel empty drain")
+        closed = _one(obs, "SELECT e.state, e.closed_at, e.outcome FROM v29_cordis.episodes e"
+                           " JOIN v29_cordis.fibers f ON f.current_episode_id IS NULL OR true"
+                           " WHERE e.fiber_id=%s::uuid ORDER BY e.epoch DESC LIMIT 1", (empty_fiber,))
+        check(closed["state"] == "closed" and closed["closed_at"] is not None, "empty episode closed")
+        check(closed["outcome"] == "ok", "retire outcome projected to ok")
+        fiber_row = _one(obs, "SELECT current_episode_id FROM v29_cordis.fibers WHERE fiber_id=%s::uuid", (empty_fiber,))
+        check(fiber_row["current_episode_id"] is None, "fiber current episode cleared")
+
+        # -- one normal inverse ---------------------------------------------------
+        control = fx.enter_closing(conn, obs, prov_fiber["fiber_id"], label="kernel provider closing")
+        fx.drain(conn, obs, prov_fiber["fiber_id"], control, label="kernel provider drain")
+        released = _one(obs, "SELECT state, withdrawn_at, released_at FROM v29_cordis.contributions"
+                             " WHERE contribution_id=%s::uuid", (svc["contribution_id"],))
+        check(released["state"] == "released", "inverse released the service contribution")
+        check(released["withdrawn_at"] is not None and released["released_at"] is not None
+              and released["released_at"] >= released["withdrawn_at"], "inverse timestamp ordering")
+        prov_ep = _one(obs, "SELECT state FROM v29_cordis.episodes WHERE fiber_id=%s::uuid"
+                            " ORDER BY epoch DESC LIMIT 1", (prov_fiber["fiber_id"],))
+        check(prov_ep["state"] == "closed", "provider episode closed after inverse")
+
+
+def main() -> int:
+    global CASES
+    CASES = 0
+    try:
+        _static_audits()
+        import v29.migrations as migrations  # noqa: F401
+        try:
+            _live()
+        except migrations.PostgreSQLUnavailable:
+            print("[not_run] v29 g2 b5 kernel; reason=postgresql_unavailable; vectors_pass=0")
+            return 2
+    except (AssertionError, ValueError, TypeError, KeyError) as exc:
+        import traceback; traceback.print_exc()
+        print(f"[failed] v29 g2 b5 kernel cases={CASES}; error={exc}")
+        return 1
+    print(f"[passed] v29 g2 b5 kernel; cases={CASES}; vectors_pass=0")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

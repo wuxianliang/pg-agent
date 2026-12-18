@@ -480,6 +480,292 @@ def _apply_replacements(text: str, replacements: list[tuple[int, int, str]]) -> 
     return result
 
 
+def _split_top_level_commas(text: str) -> list[str]:
+    masked = mask_noncode(text)
+    parts: list[str] = []
+    depth = 0
+    start = 0
+    for index, ch in enumerate(masked):
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        elif ch == "," and depth == 0:
+            parts.append(text[start:index])
+            start = index + 1
+    parts.append(text[start:])
+    return parts
+
+
+def _select_list_text(query: str) -> str | None:
+    masked = mask_noncode(query)
+    match = re.match(r"\s*SELECT\b(?:\s+DISTINCT\b)?", masked, re.I)
+    if match is None:
+        return None
+    depth = 0
+    end = len(query)
+    pos = match.end()
+    terminators = {
+        "INTO", "FROM", "WHERE", "GROUP", "ORDER", "LIMIT", "OFFSET",
+        "UNION", "EXCEPT", "INTERSECT", "FETCH", "LOOP",
+    }
+    while pos < len(masked):
+        ch = masked[pos]
+        if ch == "(":
+            depth += 1
+            pos += 1
+            continue
+        if ch == ")":
+            depth = max(0, depth - 1)
+            pos += 1
+            continue
+        if depth == 0 and (ch.isalpha() or ch == "_"):
+            word = re.match(r"[A-Za-z_][A-Za-z0-9_]*", masked[pos:])
+            if word is not None:
+                token = word.group(0).upper()
+                if token in terminators:
+                    end = pos
+                    break
+                pos += len(word.group(0))
+                continue
+        pos += 1
+    return query[match.end() : end]
+
+
+def _simple_column_reference(expression: str) -> tuple[str | None, str, str] | None:
+    core = expression.strip()
+    output: str | None = None
+    explicit = re.search(r"\bAS\s+([A-Za-z_][A-Za-z0-9_]*)\s*$", core, re.I)
+    if explicit is not None:
+        output = explicit.group(1).lower()
+        core = core[: explicit.start()].strip()
+    else:
+        pieces = core.rsplit(None, 1)
+        if (
+            len(pieces) == 2
+            and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", pieces[1])
+            and re.search(r"[A-Za-z0-9_)\]]$", pieces[0].strip())
+        ):
+            candidate = pieces[0].strip()
+            if re.fullmatch(r"(?:[A-Za-z_][A-Za-z0-9_]*\.)?[A-Za-z_][A-Za-z0-9_]*", candidate):
+                output = pieces[1].lower()
+                core = candidate
+    match = re.fullmatch(
+        r"(?:([A-Za-z_][A-Za-z0-9_]*)\.)?([A-Za-z_][A-Za-z0-9_]*)", core
+    )
+    if match is None:
+        return None
+    qualifier = match.group(1).lower() if match.group(1) is not None else None
+    column = match.group(2).lower()
+    return qualifier, column, (output or column).lower()
+
+
+def _relation_aliases(query: str) -> dict[str, str]:
+    masked = mask_noncode(query)
+    aliases: dict[str, str] = {}
+    pattern = re.compile(r"\b(?:FROM|JOIN|UPDATE|INTO)\s+v29_cordis\.(\w+)\b", re.I)
+    for match in pattern.finditer(masked):
+        table = match.group(1).lower()
+        if table not in PHYSICAL_TABLES:
+            continue
+        aliases.setdefault(table, table)
+        pos = _skip_space(masked, match.end(1))
+        maybe = _read_word(masked, pos)
+        if maybe is None:
+            continue
+        word, _start, word_end = maybe
+        alias: str | None = None
+        if word.upper() == "AS":
+            maybe_alias = _read_word(masked, word_end)
+            if maybe_alias is not None and maybe_alias[0].upper() not in ALIAS_STOP_WORDS:
+                alias = maybe_alias[0].lower()
+        elif word.upper() not in ALIAS_STOP_WORDS:
+            alias = word.lower()
+        if alias is not None:
+            aliases.setdefault(alias, table)
+    return aliases
+
+
+def _proven_projection_source(query: str) -> tuple[str, str] | None:
+    select_list = _select_list_text(query)
+    if select_list is None:
+        return None
+    items = _split_top_level_commas(select_list)
+    if len(items) != 1 and not items[0].strip():
+        return None
+    reference = _simple_column_reference(items[0])
+    if reference is None:
+        return None
+    qualifier, column, output = reference
+    aliases = _relation_aliases(query)
+    if qualifier is not None:
+        table = aliases.get(qualifier)
+    else:
+        tables = set(aliases.values())
+        table = next(iter(tables)) if len(tables) == 1 else None
+    if table is None:
+        return None
+    for source, renamed in TABLE_COLUMN_RENAMES.get(table, {}).items():
+        if renamed == column and output != source:
+            return output, source
+    return None
+
+
+def _statement_spans(text: str) -> list[tuple[int, int]]:
+    masked = mask_noncode(text)
+    spans: list[tuple[int, int]] = []
+    start = 0
+    for index, ch in enumerate(masked):
+        if ch == ";":
+            spans.append((start, index + 1))
+            start = index + 1
+    if text[start:].strip():
+        spans.append((start, len(text)))
+    return spans
+
+
+def _rewrite_cte_projection_consumers(text: str) -> str:
+    replacements: list[tuple[int, int, str]] = []
+    for span_start, span_end in _statement_spans(text):
+        fragment = text[span_start:span_end]
+        masked = mask_noncode(fragment)
+        root = parenthesis_tree(masked)
+        for cte in parse_ctes(masked, root):
+            if cte.columns:
+                continue
+            query = fragment[cte.query_start + 1 : cte.query_end - 1]
+            proof = _proven_projection_source(query)
+            if proof is None:
+                continue
+            output, source = proof
+            qualifiers = {cte.name}
+            use_pattern = re.compile(rf"\b(?:FROM|JOIN)\s+{re.escape(cte.name)}\b", re.I)
+            for use in use_pattern.finditer(masked, cte.query_end):
+                pos = _skip_space(masked, use.end())
+                maybe = _read_word(masked, pos)
+                if maybe is None:
+                    continue
+                word, _word_start, word_end = maybe
+                if word.upper() == "AS":
+                    maybe_alias = _read_word(masked, word_end)
+                    if maybe_alias is not None and maybe_alias[0].upper() not in ALIAS_STOP_WORDS:
+                        qualifiers.add(maybe_alias[0].lower())
+                elif word.upper() not in ALIAS_STOP_WORDS:
+                    qualifiers.add(word.lower())
+            qualifier_pattern = "|".join(re.escape(item) for item in sorted(qualifiers))
+            consumer_re = re.compile(
+                rf"\b({qualifier_pattern})\.({re.escape(source)})(?![A-Za-z0-9_])", re.I
+            )
+            for match in consumer_re.finditer(masked, cte.query_end):
+                replacements.append(
+                    (span_start + match.start(2), span_start + match.end(2), output)
+                )
+    return _apply_replacements(text, replacements)
+
+
+def _rewrite_derived_projection_consumers(text: str) -> str:
+    replacements: list[tuple[int, int, str]] = []
+    for span_start, span_end in _statement_spans(text):
+        fragment = text[span_start:span_end]
+        masked = mask_noncode(fragment)
+        root = parenthesis_tree(masked)
+        for from_match in re.finditer(r"\bFROM\s*\(", masked, re.I):
+            open_pos = masked.find("(", from_match.start(), from_match.end())
+            node = _matching_paren(root, open_pos)
+            if node is None:
+                continue
+            inner = fragment[open_pos + 1 : node.end - 1]
+            proof = _proven_projection_source(inner)
+            if proof is None:
+                continue
+            output, source = proof
+            outer_node = node.parent
+            if outer_node is None:
+                continue
+            select_candidates = [
+                match.start()
+                for match in re.finditer(r"\bSELECT\b", masked[: from_match.start()], re.I)
+                if node_for(root, match.start()) is outer_node
+            ]
+            if not select_candidates:
+                continue
+            ranges = [(select_candidates[-1], open_pos), (node.end, len(fragment))]
+            for range_start, range_end in ranges:
+                bare = re.compile(
+                    rf"(?<![A-Za-z0-9_$.]){re.escape(source)}(?![A-Za-z0-9_])", re.I
+                )
+                for match in bare.finditer(masked, range_start, range_end):
+                    if _previous_word(masked, match.start()) == "as":
+                        continue
+                    replacements.append(
+                        (span_start + match.start(), span_start + match.end(), output)
+                    )
+    return _apply_replacements(text, replacements)
+
+
+def _rewrite_record_projection_consumers(text: str) -> str:
+    masked = mask_noncode(text)
+    record_vars = {
+        match.group(1).lower()
+        for match in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_]*)\s+record\b", masked, re.I)
+    }
+    events: list[tuple[int, str, str | None, str | None]] = []
+    loop_re = re.compile(
+        r"\bFOR\s+([A-Za-z_][A-Za-z0-9_]*)\s+IN\s+(SELECT\b.*?)\bLOOP\b", re.I | re.S
+    )
+    for match in loop_re.finditer(masked):
+        variable = match.group(1).lower()
+        if variable not in record_vars:
+            continue
+        proof = _proven_projection_source(text[match.start(2) : match.end(2)])
+        if proof is None:
+            events.append((match.end(), variable, None, None))
+        else:
+            output, source = proof
+            events.append((match.end(), variable, output, source))
+    into_re = re.compile(
+        r"\bSELECT\s+([^;]*?)\bINTO\s+([A-Za-z_][A-Za-z0-9_]*)\b", re.I | re.S
+    )
+    for match in into_re.finditer(masked):
+        variable = match.group(2).lower()
+        if variable not in record_vars:
+            continue
+        pos = _skip_space(masked, match.end(2))
+        if pos < len(masked) and masked[pos] == ",":
+            continue
+        semicolon = masked.find(";", match.end(2))
+        statement_end = len(text) if semicolon == -1 else semicolon
+        event_pos = len(text) if semicolon == -1 else semicolon + 1
+        proof = _proven_projection_source(text[match.start() : statement_end])
+        if proof is None:
+            events.append((event_pos, variable, None, None))
+        else:
+            output, source = proof
+            events.append((event_pos, variable, output, source))
+    replacements: list[tuple[int, int, str]] = []
+    by_variable: dict[str, list[tuple[int, str | None, str | None]]] = {}
+    for pos, variable, output, source in events:
+        by_variable.setdefault(variable, []).append((pos, output, source))
+    for variable, items in by_variable.items():
+        items.sort(key=lambda item: item[0])
+        for index, (start, output, source) in enumerate(items):
+            if output is None or source is None:
+                continue
+            end = items[index + 1][0] if index + 1 < len(items) else len(text)
+            pattern = re.compile(
+                rf"\b{re.escape(variable)}\.({re.escape(source)})(?![A-Za-z0-9_])", re.I
+            )
+            for match in pattern.finditer(masked, start, end):
+                replacements.append((match.start(1), match.end(1), output))
+    return _apply_replacements(text, replacements)
+
+
+def rewrite_projection_consumers(text: str) -> str:
+    text = _rewrite_cte_projection_consumers(text)
+    text = _rewrite_derived_projection_consumers(text)
+    return _rewrite_record_projection_consumers(text)
+
+
 def rewrite_statement(statement: str, records: dict[str, str], function: str) -> RewriteResult:
     """Rewrite one lexical statement fragment using local relation ownership."""
     diagnostics: list[Diagnostic] = []
@@ -617,7 +903,8 @@ def rewrite_function(definition: str, name: str) -> RewriteResult:
         tail_result = rewrite_statement(tail, records, name)
         diagnostics.extend(header_result.diagnostics)
         diagnostics.extend(tail_result.diagnostics)
-        return RewriteResult(header_result.text + "".join(rewritten_parts) + tail_result.text, tuple(diagnostics))
+        combined = header_result.text + "".join(rewritten_parts) + tail_result.text
+        return RewriteResult(rewrite_projection_consumers(combined), tuple(diagnostics))
 
     atomic_match = re.search(r"\bBEGIN\s+ATOMIC\b", definition, re.I)
     if atomic_match is not None:
@@ -633,14 +920,15 @@ def rewrite_function(definition: str, name: str) -> RewriteResult:
             diagnostics.extend(header_result.diagnostics)
             diagnostics.extend(body_result.diagnostics)
             diagnostics.extend(tail_result.diagnostics)
-            return RewriteResult(header_result.text + body_result.text + tail_result.text, tuple(diagnostics))
+            combined = header_result.text + body_result.text + tail_result.text
+            return RewriteResult(rewrite_projection_consumers(combined), tuple(diagnostics))
 
     # A malformed or unfamiliar function is still schema-ported, but the lack
     # of a recognized body boundary is reported rather than silently accepted.
     result = rewrite_statement(definition, records, name)
     diagnostics.extend(result.diagnostics)
     diagnostics.append(Diagnostic(name, "unrecognized_function_body", "no dollar or BEGIN ATOMIC boundary"))
-    return RewriteResult(result.text, tuple(diagnostics))
+    return RewriteResult(rewrite_projection_consumers(result.text), tuple(diagnostics))
 
 
 def load_functions() -> dict[str, dict]:

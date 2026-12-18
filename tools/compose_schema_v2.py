@@ -46,7 +46,7 @@ STEP_END = "-- v29-migration-step-end: 0007_cordis_kernel\n"
 GENERATED_MARKER = "-- ==== generated ports from v24/cordis (tools/port_v24_cordis.py) ====\n"
 ACL_MARKER = "-- generated ports: ownership and PUBLIC revocation\n"
 EXPECTED_FUNCTION_COUNT = 174
-EXPECTED_INSERT_COUNT = 16
+EXPECTED_INSERT_COUNT = 18
 
 ROOT_PATH_FUNCTIONS = (
     "install_admission",
@@ -501,6 +501,10 @@ def render() -> tuple[str, dict, dict[str, object]]:
     acl = acl_lines(all_blocks)
     if adaptations:
         acl += "GRANT EXECUTE ON FUNCTION v29_cordis.advance(uuid,bytea) TO v29_loader_admin;\n"
+        # B5.3 ACL adaptation: role_allowed already maps v29_runtime members onto the
+        # claim/success/failure/unknown settlement classes, so the service login needs
+        # the same single advance entry point.  No helper EXECUTE, no table DML.
+        acl += "GRANT EXECUTE ON FUNCTION v29_cordis.advance(uuid,bytea) TO v29_runtime;\n"
     interior = pre_acl.rstrip("\n") + "\n\n" + acl
     interior = interior.rstrip("\n") + "\n"
     composed = prefix + STEP_BEGIN + interior + STEP_END + suffix
@@ -515,7 +519,12 @@ def render() -> tuple[str, dict, dict[str, object]]:
     if "v24_cordis" in masked_interior:
         fail("executable v24_cordis reference remains outside string literals/comments")
     literal_report = validate_literal_preservation(original_defs, ordered, generated_blocks)
-    validate_writer_inserts(generated_blocks["validate_and_apply_delta"])
+    # The writer projection contract applies to the effective (post-adaptation)
+    # writer: B5.3 adds the two deterministic debt INSERT sites on top of the
+    # mechanical 16.
+    validate_writer_inserts(
+        adaptations.get("validate_and_apply_delta", generated_blocks["validate_and_apply_delta"])
+    )
     validate_root_path(generated_blocks)
 
     functions = [
