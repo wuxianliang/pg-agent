@@ -90,6 +90,25 @@ than being settled by an agent.
 Accepted B5.4 state at this point: **C accepted (493 cases), I accepted (405 cases)**; P, E, D
 parked on K-1/K-2/K-3; the RepoPrompt agent ceiling is **1 concurrent agent**.
 
+## 1d. K-1 / K-2 / K-3 closed (2026-12-19)
+
+The three kernel defects recorded in §1c are repaired, and the design-owner decision on K-3 is
+implemented (option A: forgery must be zero-write).
+
+| id | repair | evidence |
+|---|---|---|
+| K-1 | `settlement_seed` seed shape corrected for the v29 column names; a settlement path now reaches its terminal state | kernel gate grew 43 → 72 cases (`701cca2`) |
+| K-2 | `dispose_plan` references corrected against `dispose_subtree`'s actual result columns; an unresolved unknown inverse now blocks dispose | `[evidence] K-2 dispose_blocked unresolved_inverse=blocked_unknown reason=inverse zero_write=true` (`701cca2`) |
+| K-3 | the branch planner now rejects a tampered provider epoch / frozen descriptor before any delta commit, while legitimate recovery still commits | `[evidence] K-3 tamper_rejected axis=provider_epoch,frozen_descriptor code=receipt_conflict reason=pin_drift zero_write=true` and `[evidence] K-3 legitimate_recovery consistent_pin=true provider_withdrawn=true recovery_committed=true outcome=divert` (`7ab3b1e`); kernel gate 95 cases |
+
+Regression after all three: `test_cordis_inverse.py` 405, `test_cordis_concurrency.py` 493,
+`test_cordis_install.py` 185, `accept --profile g2` pass, G1 `migration_accept=pass_green`,
+`vectors_pass=5`, `execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`
+unchanged.
+
+B5.4 owed gates then went green: C 493, I 405, P 82, E 1162, D 125. The debt gate keeps explicit
+`[park]` lines for axes with no G2 authority (see matrix §4e.1) instead of faking them.
+
 | D-G2-08 | C | **28-method 合同已撤回。** `docs/designs/v29-cordis-command-contract.md` 曾把 G2 设计成 28 个独立 SQL 方法，经 EGM Stage 7 四轮评审（blocker 28 → 36 → 21 → 15）仍未收敛。**这不是评审太严，是分解方式错了**：v24 的 Cordis 内核是单个 `advance(p_effect_id, p_outcome)` SECURITY DEFINER 写口 + 172 个 private helper，没有方法级 API；上一版的"不可达路径""无写者"等问题全部来自把它拆成方法。 | 改用 `docs/designs/v29-g2-advance-port.md` 的移植规格。 | 文件已删除；G2 的合同权威是 `v29-g2-advance-port.md`。 |
 | D-G2-09 | C | 合同的 method 数为 28，但 `debt_resolve` 是既有 stub 的替换，因此 version 7 delta 是"27 个新函数 + 2 个替换"，target 函数总数 61。 | 用 method 个数推算函数个数会造成 catalog 断言差一。 | Permanent。 |
 
