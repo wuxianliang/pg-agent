@@ -104,11 +104,14 @@ def check_schema_v2_step_shape() -> None:
     declared = sorted((e["name"].lower(), e["signature"].lower()) for e in manifest["functions"])
     observed = sorted(migrations._scan_guarded_step_functions(step.buffer))
     check(observed == declared, "step function set equals the manifest inventory")
-    check(len(declared) == 14, "B1 declares the 14 preflight helpers")
+    check(len(declared) >= 14, "step 7 declares at least the 14 B1 preflight helpers")
+    for name in ("v29_cordis.principal_id", "v29_cordis.effect_id_for", "v29_cordis.role_allowed",
+                 "v29_cordis.error_v1", "v29_cordis.advance"):
+        check(name in {entry[0].lower() for entry in declared}, f"step 7 declares {name}")
     objects = migrations._object_names(step)
     check(
-        len(objects["functions"]) == 14,
-        "B1 lands exactly the declared functions as catalog objects",
+        len(objects["functions"]) == len(declared),
+        "step 7 lands exactly the declared functions as catalog objects",
     )
     check(
         migrations._post_g1_payload_requires_guard(step.buffer) is True,

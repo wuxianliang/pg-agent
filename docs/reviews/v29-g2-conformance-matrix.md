@@ -81,6 +81,18 @@ All commands were run from the repository root with `.venv/bin/python` (the `uv 
 | G1 regression | `migration_accept=pass_green`, `vectors_pass=5`, `execution_sha256=f931811e…` unchanged |
 | not yet landed | `advance()` itself, command seeds, claim/settlement, events, triggers, ACL grants (slices B2–B5) |
 
+## 4b. G2 slice B2 — the `advance` entry point
+
+| item | value |
+|---|---|
+| landed | `v29_cordis.advance(p_effect_id uuid, p_request bytea) RETURNS bytea`, ported from `v24/cordis/sql/40_advance.sql:1484–1690`; step 7 now declares **17 functions** |
+| canonical JSON | new `v29_cordis.canonical_text(jsonb)` sorts object keys by **UTF-8 bytes**, because `jsonb::text` sorts by length first and does not match `v29.contracts.envelope.canonical_json_bytes`; `canonical_json` and the new `respond(jsonb) → bytea` build on it |
+| protocol coverage | request size ceiling, UTF-8/JSON parse, **canonical round-trip byte equality**, class closed set, claim-token shape, `unknown` body exclusions, command body closed keys, base64 `canonical_bytes` re-derivation, lease range, advisory lock, first `role_allowed` check, `effect_id_for` binding, `(principal, request_key)` replay/conflict, reserved key pairing, per-kind preflights, `continuation_state`, closure/lock/closure-drift, claim versus settlement dispatch |
+| replay | returns the **re-encoded canonical bytes** of the stored `response_envelope` (the column is `jsonb`, so byte equality is defined on the canonical form) |
+| deferred to B3/B4 | `command_seed`, `command_closure`, `discover_closure`, `lock_closure`, `continuation_state`, `settlement_seed`, `interpret_command`, `interpret_settlement`, `validate_and_apply_delta`, `barrier_ready`, `claim_contract`, `claim_execution`, `install_preflight`, `reconcile_preflight`, `dispose_preflight`, `reconcile_payload_valid`. `advance` is created but any command or claim that reaches them will fail at runtime until B3/B4 land |
+| live evidence | `v29/tests/test_cordis_advance.py` (18 cases): `invalid_args` surface, canonical-parity proof (Python encoder accepted by the SQL serializer), `unauthorized` for a session with no authorization group, `error_v1` unknown-code rejection |
+| G1 regression | unchanged (`migration_accept=pass_green`, `vectors_pass=5`, `execution_sha256=f931811e…`) |
+
 ## 5. Next authoritative action
 
 G2 Stage 1 was re-scoped after EGM review: G2 is a **port of the validated `v24_cordis.advance` kernel**, not a new command API.
