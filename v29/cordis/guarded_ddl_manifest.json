@@ -2,79 +2,707 @@
  "schema": "v29-g2-guarded-ddl-manifest-v1",
  "version": 7,
  "step_name": "0007_cordis_kernel",
- "step_sha256": "1630b1cd01923c4621122728d9c95f3a36786a72cb52bc453b4d3b171448a0f6",
- "buffer_lines": 468,
+ "step_sha256": "b6edaae86869eb5d025d7ad261aa9f65b5231f20a04620dc850154fefd9d4546",
+ "buffer_lines": 6360,
  "owner": "v29_cordis_executor",
  "search_path": "pg_catalog, v29_cordis, pg_temp",
- "function_count": 17,
+ "function_count": 174,
  "functions": [
   {
-   "name": "v29_cordis.principal_id",
-   "signature": "principal_id(name)"
+   "name": "v29_cordis.activation_admission",
+   "signature": "activation_admission(uuid, boolean)"
   },
   {
-   "name": "v29_cordis.canonical_text",
-   "signature": "canonical_text(jsonb)"
+   "name": "v29_cordis.activation_bindings",
+   "signature": "activation_bindings(uuid, uuid, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.activation_bubble",
+   "signature": "activation_bubble(jsonb)"
+  },
+  {
+   "name": "v29_cordis.activation_candidate_refs",
+   "signature": "activation_candidate_refs(uuid)"
+  },
+  {
+   "name": "v29_cordis.activation_candidates",
+   "signature": "activation_candidates(uuid)"
+  },
+  {
+   "name": "v29_cordis.activation_consistent",
+   "signature": "activation_consistent(uuid)"
+  },
+  {
+   "name": "v29_cordis.activation_dag",
+   "signature": "activation_dag(uuid, uuid[])"
+  },
+  {
+   "name": "v29_cordis.activation_event_plan",
+   "signature": "activation_event_plan(uuid, uuid, text)"
+  },
+  {
+   "name": "v29_cordis.activation_fail",
+   "signature": "activation_fail(text)"
+  },
+  {
+   "name": "v29_cordis.activation_scope_chain",
+   "signature": "activation_scope_chain(uuid)"
+  },
+  {
+   "name": "v29_cordis.activation_successors",
+   "signature": "activation_successors(uuid, uuid, text)"
+  },
+  {
+   "name": "v29_cordis.activation_total",
+   "signature": "activation_total(uuid)"
+  },
+  {
+   "name": "v29_cordis.advance",
+   "signature": "advance(uuid, bytea)"
+  },
+  {
+   "name": "v29_cordis.assert_delta_applied",
+   "signature": "assert_delta_applied(jsonb)"
+  },
+  {
+   "name": "v29_cordis.barrier_ready",
+   "signature": "barrier_ready(uuid, jsonb)"
+  },
+  {
+   "name": "v29_cordis.branch_divert",
+   "signature": "branch_divert(v29_cordis.episodes, text, boolean)"
+  },
+  {
+   "name": "v29_cordis.branch_error",
+   "signature": "branch_error(text, text, text)"
+  },
+  {
+   "name": "v29_cordis.branch_raise",
+   "signature": "branch_raise(v29_cordis.episodes, text, text, text, text, boolean)"
   },
   {
    "name": "v29_cordis.canonical_json",
    "signature": "canonical_json(jsonb)"
   },
   {
-   "name": "v29_cordis.respond",
-   "signature": "respond(jsonb)"
+   "name": "v29_cordis.canonical_text",
+   "signature": "canonical_text(jsonb)"
+  },
+  {
+   "name": "v29_cordis.chat_tool_schema",
+   "signature": "chat_tool_schema()"
+  },
+  {
+   "name": "v29_cordis.check_policy_ok",
+   "signature": "check_policy_ok(jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.check_policy_valid",
+   "signature": "check_policy_valid(jsonb)"
+  },
+  {
+   "name": "v29_cordis.claim_contract",
+   "signature": "claim_contract(v29_cordis.effects)"
+  },
+  {
+   "name": "v29_cordis.claim_execution",
+   "signature": "claim_execution(v29_cordis.effects)"
+  },
+  {
+   "name": "v29_cordis.closing_delta",
+   "signature": "closing_delta(uuid, jsonb)"
+  },
+  {
+   "name": "v29_cordis.command_barrier",
+   "signature": "command_barrier(uuid, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.command_binding",
+   "signature": "command_binding(jsonb)"
+  },
+  {
+   "name": "v29_cordis.command_closure",
+   "signature": "command_closure(text, jsonb)"
+  },
+  {
+   "name": "v29_cordis.command_control",
+   "signature": "command_control(text, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.command_seed",
+   "signature": "command_seed(text, jsonb)"
+  },
+  {
+   "name": "v29_cordis.continuation_state",
+   "signature": "continuation_state(uuid, uuid, jsonb)"
+  },
+  {
+   "name": "v29_cordis.contracts_valid",
+   "signature": "contracts_valid(jsonb)"
+  },
+  {
+   "name": "v29_cordis.delta_write_closure_ok",
+   "signature": "delta_write_closure_ok(jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.descriptor_depth",
+   "signature": "descriptor_depth(jsonb)"
+  },
+  {
+   "name": "v29_cordis.descriptor_effective",
+   "signature": "descriptor_effective(uuid, text, text, jsonb, text)"
+  },
+  {
+   "name": "v29_cordis.descriptor_merge",
+   "signature": "descriptor_merge(jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.descriptor_patch_ok",
+   "signature": "descriptor_patch_ok(jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.discover_closure",
+   "signature": "discover_closure(jsonb)"
+  },
+  {
+   "name": "v29_cordis.dispatch_fold",
+   "signature": "dispatch_fold(jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.dispatch_progress",
+   "signature": "dispatch_progress(uuid, jsonb)"
+  },
+  {
+   "name": "v29_cordis.dispose_ancestor_sealed",
+   "signature": "dispose_ancestor_sealed(uuid)"
+  },
+  {
+   "name": "v29_cordis.dispose_block_kind",
+   "signature": "dispose_block_kind(text)"
+  },
+  {
+   "name": "v29_cordis.dispose_block_reason",
+   "signature": "dispose_block_reason(uuid)"
+  },
+  {
+   "name": "v29_cordis.dispose_command_seed",
+   "signature": "dispose_command_seed(jsonb)"
+  },
+  {
+   "name": "v29_cordis.dispose_delta",
+   "signature": "dispose_delta(uuid)"
+  },
+  {
+   "name": "v29_cordis.dispose_fiber_next",
+   "signature": "dispose_fiber_next(uuid, uuid)"
+  },
+  {
+   "name": "v29_cordis.dispose_plan",
+   "signature": "dispose_plan(uuid)"
+  },
+  {
+   "name": "v29_cordis.dispose_preflight",
+   "signature": "dispose_preflight(jsonb)"
+  },
+  {
+   "name": "v29_cordis.dispose_subtree",
+   "signature": "dispose_subtree(uuid)"
   },
   {
    "name": "v29_cordis.effect_id_for",
    "signature": "effect_id_for(uuid, text, text)"
   },
   {
+   "name": "v29_cordis.empty_success",
+   "signature": "empty_success()"
+  },
+  {
+   "name": "v29_cordis.ensure_branch",
+   "signature": "ensure_branch(uuid, bigint)"
+  },
+  {
+   "name": "v29_cordis.ensure_emission_missing",
+   "signature": "ensure_emission_missing(uuid)"
+  },
+  {
    "name": "v29_cordis.error_v1",
    "signature": "error_v1(text, jsonb)"
+  },
+  {
+   "name": "v29_cordis.event_apply_postconditions",
+   "signature": "event_apply_postconditions(jsonb)"
+  },
+  {
+   "name": "v29_cordis.event_delta",
+   "signature": "event_delta(uuid, jsonb)"
+  },
+  {
+   "name": "v29_cordis.event_payload_valid",
+   "signature": "event_payload_valid(text, jsonb)"
+  },
+  {
+   "name": "v29_cordis.event_policy",
+   "signature": "event_policy()"
   },
   {
    "name": "v29_cordis.exact_keys",
    "signature": "exact_keys(jsonb, text[])"
   },
   {
-   "name": "v29_cordis.json_uuid",
-   "signature": "json_uuid(jsonb)"
+   "name": "v29_cordis.failure_v1",
+   "signature": "failure_v1(bigint, uuid, text, text, text, text)"
   },
   {
-   "name": "v29_cordis.json_int",
-   "signature": "json_int(jsonb, bigint, bigint)"
+   "name": "v29_cordis.failure_v1_valid",
+   "signature": "failure_v1_valid(jsonb)"
   },
   {
-   "name": "v29_cordis.json_text",
-   "signature": "json_text(jsonb)"
+   "name": "v29_cordis.fiber_chain",
+   "signature": "fiber_chain(uuid)"
   },
   {
-   "name": "v29_cordis.json_hex64",
-   "signature": "json_hex64(jsonb)"
+   "name": "v29_cordis.fiber_in_install_subtree",
+   "signature": "fiber_in_install_subtree(uuid, uuid)"
+  },
+  {
+   "name": "v29_cordis.fiber_lineage_open",
+   "signature": "fiber_lineage_open(uuid)"
+  },
+  {
+   "name": "v29_cordis.fiber_live_resolve_ok",
+   "signature": "fiber_live_resolve_ok(uuid, uuid)"
+  },
+  {
+   "name": "v29_cordis.fiber_live_state",
+   "signature": "fiber_live_state(uuid, uuid)"
+  },
+  {
+   "name": "v29_cordis.guard_contribution_release",
+   "signature": "guard_contribution_release()"
+  },
+  {
+   "name": "v29_cordis.guard_current_episode",
+   "signature": "guard_current_episode()"
+  },
+  {
+   "name": "v29_cordis.guard_failure",
+   "signature": "guard_failure()"
+  },
+  {
+   "name": "v29_cordis.guard_fiber_graph",
+   "signature": "guard_fiber_graph()"
+  },
+  {
+   "name": "v29_cordis.guard_immutable",
+   "signature": "guard_immutable()"
+  },
+  {
+   "name": "v29_cordis.guard_pin_epoch",
+   "signature": "guard_pin_epoch()"
+  },
+  {
+   "name": "v29_cordis.guard_scope_tree",
+   "signature": "guard_scope_tree()"
+  },
+  {
+   "name": "v29_cordis.install_admission",
+   "signature": "install_admission(jsonb)"
+  },
+  {
+   "name": "v29_cordis.install_command_seed",
+   "signature": "install_command_seed(jsonb)"
+  },
+  {
+   "name": "v29_cordis.install_delta",
+   "signature": "install_delta(jsonb)"
+  },
+  {
+   "name": "v29_cordis.install_overlay_valid",
+   "signature": "install_overlay_valid(jsonb, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.install_payload_valid",
+   "signature": "install_payload_valid(jsonb)"
+  },
+  {
+   "name": "v29_cordis.install_preflight",
+   "signature": "install_preflight(jsonb)"
+  },
+  {
+   "name": "v29_cordis.install_references",
+   "signature": "install_references(jsonb)"
+  },
+  {
+   "name": "v29_cordis.intercept_for",
+   "signature": "intercept_for(uuid, text, text)"
+  },
+  {
+   "name": "v29_cordis.interpret_command",
+   "signature": "interpret_command(uuid, uuid, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.interpret_dispose",
+   "signature": "interpret_dispose(uuid, uuid, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.interpret_install",
+   "signature": "interpret_install(uuid, uuid, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.interpret_reconcile",
+   "signature": "interpret_reconcile(uuid, uuid, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.interpret_settlement",
+   "signature": "interpret_settlement(uuid, uuid, jsonb, jsonb)"
   },
   {
    "name": "v29_cordis.json_array_valid",
    "signature": "json_array_valid(jsonb, text, int)"
   },
   {
+   "name": "v29_cordis.json_bool",
+   "signature": "json_bool(jsonb)"
+  },
+  {
+   "name": "v29_cordis.json_hex64",
+   "signature": "json_hex64(jsonb)"
+  },
+  {
+   "name": "v29_cordis.json_int",
+   "signature": "json_int(jsonb, bigint, bigint)"
+  },
+  {
+   "name": "v29_cordis.json_key",
+   "signature": "json_key(jsonb)"
+  },
+  {
+   "name": "v29_cordis.json_text",
+   "signature": "json_text(jsonb)"
+  },
+  {
+   "name": "v29_cordis.json_text_map",
+   "signature": "json_text_map(jsonb)"
+  },
+  {
+   "name": "v29_cordis.json_uuid",
+   "signature": "json_uuid(jsonb)"
+  },
+  {
    "name": "v29_cordis.json_uuid_set",
    "signature": "json_uuid_set(jsonb, int)"
   },
   {
-   "name": "v29_cordis.role_family",
-   "signature": "role_family()"
+   "name": "v29_cordis.lifecycle_step",
+   "signature": "lifecycle_step(uuid, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.lineage_fault",
+   "signature": "lineage_fault(uuid)"
+  },
+  {
+   "name": "v29_cordis.listener_available",
+   "signature": "listener_available(jsonb)"
+  },
+  {
+   "name": "v29_cordis.listener_call_input",
+   "signature": "listener_call_input(jsonb, jsonb, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.listener_call_readable",
+   "signature": "listener_call_readable(jsonb)"
+  },
+  {
+   "name": "v29_cordis.listener_contract",
+   "signature": "listener_contract(jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.listener_decl_valid",
+   "signature": "listener_decl_valid(jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.listener_desc_shape",
+   "signature": "listener_desc_shape(jsonb)"
+  },
+  {
+   "name": "v29_cordis.listener_desc_valid",
+   "signature": "listener_desc_valid(jsonb, jsonb, text)"
+  },
+  {
+   "name": "v29_cordis.listener_exec",
+   "signature": "listener_exec(jsonb, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.listener_exec_valid",
+   "signature": "listener_exec_valid(jsonb)"
+  },
+  {
+   "name": "v29_cordis.listener_facts",
+   "signature": "listener_facts(uuid)"
+  },
+  {
+   "name": "v29_cordis.listener_patch_ok",
+   "signature": "listener_patch_ok(jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.live_node_fault",
+   "signature": "live_node_fault(uuid, uuid)"
+  },
+  {
+   "name": "v29_cordis.lock_closure",
+   "signature": "lock_closure(jsonb)"
+  },
+  {
+   "name": "v29_cordis.manifest_shape_valid",
+   "signature": "manifest_shape_valid(jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.model_receipt_valid",
+   "signature": "model_receipt_valid(text, jsonb)"
+  },
+  {
+   "name": "v29_cordis.overlay_apply",
+   "signature": "overlay_apply(jsonb, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.owner_shape_valid",
+   "signature": "owner_shape_valid(jsonb)"
+  },
+  {
+   "name": "v29_cordis.p0_delta",
+   "signature": "p0_delta(uuid, jsonb)"
+  },
+  {
+   "name": "v29_cordis.p6_delta",
+   "signature": "p6_delta(uuid, uuid)"
+  },
+  {
+   "name": "v29_cordis.p6_plan",
+   "signature": "p6_plan(uuid, uuid)"
+  },
+  {
+   "name": "v29_cordis.pin_readable",
+   "signature": "pin_readable(uuid)"
+  },
+  {
+   "name": "v29_cordis.principal_id",
+   "signature": "principal_id(name)"
+  },
+  {
+   "name": "v29_cordis.provider_closure_ok",
+   "signature": "provider_closure_ok(uuid, uuid)"
+  },
+  {
+   "name": "v29_cordis.reconcile_branch",
+   "signature": "reconcile_branch(uuid, text, bigint)"
+  },
+  {
+   "name": "v29_cordis.reconcile_command_seed",
+   "signature": "reconcile_command_seed(jsonb)"
+  },
+  {
+   "name": "v29_cordis.reconcile_payload_valid",
+   "signature": "reconcile_payload_valid(jsonb)"
+  },
+  {
+   "name": "v29_cordis.reconcile_preflight",
+   "signature": "reconcile_preflight(jsonb)"
+  },
+  {
+   "name": "v29_cordis.reconcile_slot_open",
+   "signature": "reconcile_slot_open(uuid)"
+  },
+  {
+   "name": "v29_cordis.reconcile_successor",
+   "signature": "reconcile_successor(uuid, bigint)"
+  },
+  {
+   "name": "v29_cordis.reduce_chat_tool",
+   "signature": "reduce_chat_tool(jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.registration_plan",
+   "signature": "registration_plan(v29_cordis.installs)"
+  },
+  {
+   "name": "v29_cordis.reject_append_only_change",
+   "signature": "reject_append_only_change()"
+  },
+  {
+   "name": "v29_cordis.require_key",
+   "signature": "require_key(jsonb)"
+  },
+  {
+   "name": "v29_cordis.resolve",
+   "signature": "resolve(uuid, text[])"
+  },
+  {
+   "name": "v29_cordis.respond",
+   "signature": "respond(jsonb)"
   },
   {
    "name": "v29_cordis.role_allowed",
    "signature": "role_allowed(name, text, text, text)"
   },
   {
+   "name": "v29_cordis.role_family",
+   "signature": "role_family()"
+  },
+  {
+   "name": "v29_cordis.run_binding_desc",
+   "signature": "run_binding_desc(uuid, uuid, text)"
+  },
+  {
+   "name": "v29_cordis.run_bindings",
+   "signature": "run_bindings(uuid)"
+  },
+  {
+   "name": "v29_cordis.run_bindings_valid",
+   "signature": "run_bindings_valid(jsonb)"
+  },
+  {
+   "name": "v29_cordis.run_delta",
+   "signature": "run_delta(uuid, jsonb)"
+  },
+  {
+   "name": "v29_cordis.run_digests",
+   "signature": "run_digests(uuid)"
+  },
+  {
+   "name": "v29_cordis.run_digests_of",
+   "signature": "run_digests_of(jsonb)"
+  },
+  {
+   "name": "v29_cordis.run_id_for",
+   "signature": "run_id_for(uuid)"
+  },
+  {
+   "name": "v29_cordis.run_pin_id_for",
+   "signature": "run_pin_id_for(uuid, text)"
+  },
+  {
+   "name": "v29_cordis.run_pin_release_delta",
+   "signature": "run_pin_release_delta(uuid)"
+  },
+  {
+   "name": "v29_cordis.run_policy",
+   "signature": "run_policy()"
+  },
+  {
+   "name": "v29_cordis.run_progress",
+   "signature": "run_progress(uuid, uuid, text, int, int, text, boolean, text)"
+  },
+  {
+   "name": "v29_cordis.run_refused",
+   "signature": "run_refused(uuid, text)"
+  },
+  {
+   "name": "v29_cordis.run_seal_result",
+   "signature": "run_seal_result(jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.run_settle_facts",
+   "signature": "run_settle_facts(v29_cordis.effects, v29_cordis.runs, jsonb)"
+  },
+  {
+   "name": "v29_cordis.run_start_successor",
+   "signature": "run_start_successor(uuid)"
+  },
+  {
+   "name": "v29_cordis.run_state_valid",
+   "signature": "run_state_valid(jsonb)"
+  },
+  {
+   "name": "v29_cordis.run_successor_binding",
+   "signature": "run_successor_binding(uuid, text, text)"
+  },
+  {
+   "name": "v29_cordis.run_successors",
+   "signature": "run_successors(v29_cordis.effects, jsonb)"
+  },
+  {
+   "name": "v29_cordis.scope_intercept_valid",
+   "signature": "scope_intercept_valid(jsonb)"
+  },
+  {
+   "name": "v29_cordis.scope_lineage_open",
+   "signature": "scope_lineage_open(uuid)"
+  },
+  {
+   "name": "v29_cordis.scope_live_fault",
+   "signature": "scope_live_fault(uuid)"
+  },
+  {
+   "name": "v29_cordis.scope_shape_valid",
+   "signature": "scope_shape_valid(jsonb)"
+  },
+  {
+   "name": "v29_cordis.service_realm",
+   "signature": "service_realm(uuid, text)"
+  },
+  {
+   "name": "v29_cordis.settlement_seed",
+   "signature": "settlement_seed(uuid)"
+  },
+  {
+   "name": "v29_cordis.successor_effect_id",
+   "signature": "successor_effect_id(text, uuid, int, text)"
+  },
+  {
+   "name": "v29_cordis.successor_request_key",
+   "signature": "successor_request_key(uuid, int)"
+  },
+  {
+   "name": "v29_cordis.target_refs",
+   "signature": "target_refs(text, uuid)"
+  },
+  {
+   "name": "v29_cordis.tool_receipt_valid",
+   "signature": "tool_receipt_valid(text, jsonb)"
+  },
+  {
+   "name": "v29_cordis.unknown_body_valid",
+   "signature": "unknown_body_valid(text, jsonb)"
+  },
+  {
+   "name": "v29_cordis.unknown_delta",
+   "signature": "unknown_delta()"
+  },
+  {
    "name": "v29_cordis.valid_body",
    "signature": "valid_body(jsonb)"
   },
   {
-   "name": "v29_cordis.advance",
-   "signature": "advance(uuid, bytea)"
+   "name": "v29_cordis.validate_activation_event",
+   "signature": "validate_activation_event(uuid, uuid, jsonb, text)"
+  },
+  {
+   "name": "v29_cordis.validate_and_apply_delta",
+   "signature": "validate_and_apply_delta(uuid, uuid, jsonb, jsonb, jsonb, text)"
+  },
+  {
+   "name": "v29_cordis.validate_delta",
+   "signature": "validate_delta(jsonb, text, boolean, text)"
+  },
+  {
+   "name": "v29_cordis.validate_domain",
+   "signature": "validate_domain(uuid, uuid, jsonb, jsonb, jsonb, text)"
+  },
+  {
+   "name": "v29_cordis.validate_event_domain",
+   "signature": "validate_event_domain(uuid, uuid, jsonb, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.validate_install_domain",
+   "signature": "validate_install_domain(jsonb, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.validate_run_domain",
+   "signature": "validate_run_domain(uuid, uuid, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.withdraw_ids",
+   "signature": "withdraw_ids(uuid, uuid)"
   }
  ]
 }

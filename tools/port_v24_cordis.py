@@ -109,9 +109,55 @@ def aliases_in(statement: str) -> dict[str, str]:
     return mapping
 
 
-def rewrite_statement(statement: str, notes: list[str]) -> str:
+# Trigger guard -> table it runs on (from v24/cordis/sql/30_triggers.sql).
+TRIGGER_TABLES = {
+    "guard_scope_tree": "scopes",
+    "guard_pin_epoch": "pins",
+    "guard_contribution_release": "contributions",
+    "guard_fiber_graph": "fibers",
+    "guard_current_episode": "episodes",
+    "guard_failure": "installs",
+}
+
+
+ROWTYPE_RE = re.compile(r"([a-z_][a-z0-9_]*)\s+v24_cordis\.(\w+)%ROWTYPE", re.I)
+
+
+def body_alias_map(body: str, notes: list[str], function: str) -> dict[str, str]:
+    """Union of every alias/table pair in the function body.
+
+    plpgsql bodies cannot be split reliably on `;` (IF/END IF), so aliases are
+    resolved once per function.  A conflicting reuse of the same alias for two
+    different tables is reported and that alias is left untouched.
+    """
+    mapping: dict[str, str] = {}
+    conflicts: set[str] = set()
+    for match in STMT_RE.finditer(body):
+        table, alias = match.group(1), match.group(2)
+        if alias is None:
+            continue
+        if alias.upper() in {"WHERE", "SET", "ON", "USING", "SELECT", "GROUP", "ORDER",
+                             "RETURNING", "VALUES", "AND", "OR", "AS", "LOOP", "BEGIN"}:
+            continue
+        if alias in mapping and mapping[alias] != table:
+            conflicts.add(alias)
+        mapping[alias] = table
+    # %ROWTYPE variables behave exactly like aliases in the ported SQL.
+    for match in ROWTYPE_RE.finditer(body):
+        var, table = match.group(1), match.group(2)
+        if var in mapping and mapping[var] != table:
+            conflicts.add(var)
+        mapping[var] = table
+    for alias in sorted(conflicts):
+        notes.append(f"{function}: alias {alias} maps to more than one table")
+        mapping.pop(alias, None)
+    return mapping
+
+
+def rewrite_statement(statement: str, notes: list[str], mapping: dict[str, str] | None = None, function: str = "") -> str:
     text = statement
-    mapping = aliases_in(text)
+    if mapping is None:
+        mapping = aliases_in(text)
     single = next(iter(set(mapping.values()))) if len(set(mapping.values())) == 1 else None
 
     def pk_for(alias: str) -> str | None:
@@ -133,7 +179,7 @@ def rewrite_statement(statement: str, notes: list[str]) -> str:
         pk = PK_COLUMNS[single]
         text = re.sub(r"(INSERT\s+INTO\s+v24_cordis\.\w+\s*\(\s*)id\b", r"\g<1>" + pk, text, flags=re.I)
         text = re.sub(r"(RETURNING\s+)id\b", r"\g<1>" + pk, text, flags=re.I)
-        text = re.sub(r"(?<![A-Za-z0-9_.])id(?=\s*(?:=|IS\b|,))", pk, text)
+        text = re.sub(r"(?<![A-Za-z0-9_.])id(?=\s*(?:=|IS\b|,|\)))", pk, text)
 
     # qualified column renames
     for alias, table in mapping.items():
@@ -153,7 +199,26 @@ def rewrite_statement(statement: str, notes: list[str]) -> str:
             text = re.sub(rf"(?<![A-Za-z0-9_]){re.escape(prefix)}seq(?![A-Za-z0-9_])",
                           f"{prefix}entity_seq", text)
 
+    table = TRIGGER_TABLES.get(function)
+    if table is not None:
+        for rec in ("NEW", "OLD"):
+            if table in PARENT_PK:
+                text = re.sub(rf"\b{rec}\.parent_id\b", f"{rec}.{PARENT_PK[table]}", text)
+            if table == "fibers":
+                text = re.sub(rf"\b{rec}\.owner_id\b", f"{rec}.owner_fiber_id", text)
+            if table in PK_COLUMNS:
+                text = re.sub(rf"\b{rec}\.id\b", f"{rec}.{PK_COLUMNS[table]}", text)
+    # A bare parent_id/seq inside a function whose only parent-bearing table is
+    # known can be resolved safely; otherwise it is reported, never guessed.
+    tables = set(mapping.values())
+    parent_tables = {t for t in tables if t in PARENT_PK}
+    if len(parent_tables) == 1:
+        only = next(iter(parent_tables))
+        text = re.sub(r"(?<![A-Za-z0-9_.])parent_id(?![A-Za-z0-9_])", PARENT_PK[only], text)
+    elif re.search(r"(?<![A-Za-z0-9_.])parent_id(?![A-Za-z0-9_])", text):
+        notes.append(f"{function}: bare parent_id with ambiguous table {sorted(parent_tables)}")
     text = text.replace("v24_cordis.", "v29_cordis.")
+    text = text.replace("v24_cordis,", "v29_cordis,")
     if "__DROP__" in text:
         notes.append("prev_contribution_id has no v29 equivalent")
     return text
@@ -165,8 +230,16 @@ def load_functions() -> dict[str, dict]:
         text = path.read_text()
         for match in re.finditer(r"CREATE FUNCTION v24_cordis\.(\w+)\s*\(", text):
             start = match.start()
-            nxt = text.find("CREATE FUNCTION", match.end())
-            defs[match.group(1)] = {"file": path.name, "body": text[start: nxt if nxt != -1 else len(text)]}
+            open_at = text.find("$$", match.end())
+            if open_at == -1:
+                end = text.find("CREATE FUNCTION", match.end())
+                end = len(text) if end == -1 else end
+            else:
+                close_at = text.find("$$;", open_at + 2)
+                end = len(text) if close_at == -1 else close_at + 3
+            # Slice to the function's own terminator so top-level statements that
+            # follow it (CREATE TRIGGER, then CREATE FUNCTION) never leak in.
+            defs[match.group(1)] = {"file": path.name, "body": text[start:end]}
     return defs
 
 
@@ -175,6 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--only", help="comma separated function names")
     parser.add_argument("--out", required=True)
     parser.add_argument("--report", required=True)
+    parser.add_argument("--emit-acl", action="store_true")
     args = parser.parse_args(argv)
 
     defs = load_functions()
@@ -204,17 +278,32 @@ def main(argv: list[str] | None = None) -> int:
             notes.append(f"missing definition: {name}")
             continue
         body = entry["body"]
+        mapping = body_alias_map(body, notes, name)
         # The SQL body lives inside a dollar-quoted block; rewrite the statements
         # inside it one at a time so each gets its own alias map.
         start = body.find("$$")
         if start == -1:
-            chunks.append(rewrite_statement(body, notes))
+            chunks.append(rewrite_statement(body, notes, {}))
             continue
         end = body.rfind("$$")
         header, inner, tail = body[: start + 2], body[start + 2 : end], body[end:]
-        rewritten = "".join(rewrite_statement(stmt, notes) for stmt in split_statements(inner))
-        chunks.append(rewrite_statement(header, notes) + rewritten + rewrite_statement(tail, notes))
-    Path(args.out).write_text("".join(chunks))
+        rewritten = "".join(rewrite_statement(stmt, notes, mapping, name) for stmt in split_statements(inner))
+        chunks.append(rewrite_statement(header, notes, {}) + rewritten + rewrite_statement(tail, notes, {}))
+    text = "".join(chunks)
+    if args.emit_acl:
+        names = re.findall(r"CREATE FUNCTION (v29_cordis\.\w+)\(([^)]*)\)", text)
+        lines = ["\n-- generated ports: ownership and PUBLIC revocation\n"]
+        for fname, argsrc in names:
+            types = []
+            for part in argsrc.split(","):
+                part = part.strip()
+                if part:
+                    types.append(part.split()[1].lower())
+            sig = f"{fname}({', '.join(types)})"
+            lines.append(f"ALTER FUNCTION {sig} OWNER TO v29_cordis_executor;\n")
+            lines.append(f"REVOKE ALL ON FUNCTION {sig} FROM PUBLIC;\n")
+        text += "".join(lines)
+    Path(args.out).write_text(text)
     Path(args.report).write_text(json.dumps({
         "functions": len(names),
         "statements": len(chunks),
