@@ -70,15 +70,16 @@ All commands were run from the repository root with `.venv/bin/python` (the `uv 
 
 ## 5. Next authoritative action
 
-G2 Stage 1 contract note exists and is under review:
+G2 Stage 1 was re-scoped after EGM review: G2 is a **port of the validated `v24_cordis.advance` kernel**, not a new command API.
 
 | item | value |
 |---|---|
-| path | `docs/designs/v29-cordis-command-contract.md` (revision 5) |
-| scope | 28-method version-7 closed set, 32 acceptance vectors, single migration version |
-| EGM Stage 7 rounds | 3, 4, 5, 6 — blocker counts 28 → 36 → 21 → 15 |
-| reviewer status | `egm-structural` **approved** (round 6, 0 findings); `egm-comprehension` 5 blockers; `egm-design` 10 blockers |
-| reports | `.egm/reports/7/egm-{design,structural,comprehension}-{3,4,5,6}.md` |
-| freeze status | **not frozen** (deviation D-G2-08) |
+| authority | `docs/designs/v29-g2-advance-port.md` (draft rev 1) |
+| withdrawn | the 28-method contract (`v29-cordis-command-contract.md`) — EGM rounds 3–6 found 28 → 36 → 21 → 15 blockers; almost all were artifacts of decomposing a single-writer state machine into a method API |
+| v24 kernel facts | `advance(p_effect_id, p_outcome)` is the only SECURITY DEFINER writer; 172 private helpers across `40_advance`(32), `41_lifecycle`(58), `42_teardown`(29), `43_loop`(27), `44_events`(18), `30_triggers`(8); 40 serial gates |
+| frozen surface to port | 5 request classes, 3 command kinds, 5 reconcile actions, 24 error codes, 6 dispositions, 1-group-membership role matrix |
+| G2 deliverable | `schema_v2.sql` step `0007_cordis_kernel` (advance + helpers + triggers + ACL), `v29/cordis/advance.py`, 40 ported gates, envelope negative suite |
+| not G2 | `43_loop` (G4), `host_io`/V25 execution (G3), wasm (G5) |
+| DDL landing | manifest-bound single-transaction guarded seam, unchanged from the G1 rule |
 
-No real `schema_v2.sql` DDL may land until either both remaining reviewers clear their blockers, or the user accepts them as known risk. Stage-0's `COMMENT ON SCHEMA` scaffold remains the only content of step `0007_cordis_kernel`.
+No real `schema_v2.sql` DDL may land until the port spec is reviewed. Stage-0's `COMMENT ON SCHEMA` scaffold remains the only content of step `0007_cordis_kernel`.
