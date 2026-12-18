@@ -2196,7 +2196,13 @@ class ScratchCluster:
                 raise PostgreSQLUnavailable("scratch creation cleanup failed") from cleanup_error
             raise original
 
-    def connect(self):
+    def connect(self, login: str | None = None):
+        """Open a scratch connection, optionally as a specific login principal.
+
+        The single psycopg2 loader lives here, so gate tests that need to act as a
+        non-bootstrap login must ask the cluster for the connection instead of
+        importing psycopg2 themselves.
+        """
         host = str(self.socket_dir)
         if not host.startswith("/") or "," in host:
             raise PostgreSQLUnavailable("scratch connection host is not a single unix socket directory")
@@ -2204,9 +2210,12 @@ class ScratchCluster:
             self.socket_dir.resolve(strict=True).relative_to(self.root.resolve(strict=True))
         except ValueError as exc:
             raise PostgreSQLUnavailable("scratch socket directory escapes scratch root") from exc
+        user = BOOTSTRAP_USER if login is None else login
+        if type(user) is not str or not user or not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", user):
+            raise PostgreSQLUnavailable("scratch connection login is malformed")
         return psycopg2.connect(
             dbname=self.database,
-            user=BOOTSTRAP_USER,
+            user=user,
             host=host,
             port=self.port,
             connect_timeout=5,
@@ -4761,6 +4770,19 @@ def _guarded_function_acl_ok(cursor, schema: str, function_name: str, owner_role
             return False
         owner_entries += 1
     return owner_entries == 1
+
+
+def _STATIC_SQL(template: str) -> Any:
+    """Identifier-safe SQL composition for gate tests without importing psycopg2."""
+    from psycopg2 import sql
+
+    return sql.SQL(template)
+
+
+def _STATIC_IDENT(name: str) -> Any:
+    from psycopg2 import sql
+
+    return sql.Identifier(name)
 
 
 def _load_g2_guarded_ddl_manifest() -> dict[str, Any]:
