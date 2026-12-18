@@ -78,6 +78,55 @@ def _one(query_conn, sql, params=()):
     return rows[0] if rows else None
 
 
+def _json_text(value) -> str:
+    return canonical_bytes(value).decode("utf-8")
+
+
+def _mutate_bootstrap(conn, statements) -> None:
+    conn.rollback()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SET ROLE v29_cordis_executor")
+            for sql, params in statements:
+                cur.execute(sql, params)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.rollback()
+
+
+def _insert_contribution(conn, *, fiber_id, episode_id, seq, key) -> str:
+    descriptor = {"kind": "fixture-service"}
+    inverse = {"op": "unknown"}
+    contribution_id = str(uuid.uuid4())
+    statements = [(
+        "INSERT INTO v29_cordis.contributions (contribution_id,fiber_id,episode_id,seq,kind,realm,key,"
+        " descriptor,descriptor_digest,inverse,inverse_digest,contract_version,contract_digest)"
+        " VALUES (%s::uuid,%s::uuid,%s::uuid,%s,'service','kernel',%s,%s::jsonb,%s,%s::jsonb,%s,'kernel_v1',%s)",
+        (contribution_id, str(fiber_id), str(episode_id), seq, key,
+         _json_text(descriptor), sha256_hex(canonical_bytes(descriptor)),
+         _json_text(inverse), sha256_hex(canonical_bytes(inverse)), "b" * 64),
+    )]
+    _mutate_bootstrap(conn, statements)
+    return contribution_id
+
+
+def _drive_to_kind(conn, obs, fiber_id, expected_kind, label):
+    first = fx.reconcile(conn, fiber_id, "on", 0, label=f"{label} on")
+    parent = first
+    for _ in range(96):
+        row = fx._continuation_row(obs, parent.effect_id, 0)
+        check(row is not None, f"{label} continuation exists")
+        if row["kind"] == expected_kind:
+            return row
+        check(row["kind"] == "command_reconcile", f"{label} reconcile continuation kind")
+        continuation = fx.advance_child(parent, conn, obs)
+        parent = fx.apply_child(conn, continuation, label=f"{label} continuation")
+    raise AssertionError(f"{label} did not reach {expected_kind}")
+
+
 def _live() -> None:
     with fx.scratch_chain("kernel") as chain:
         conn = chain.login_connection
@@ -193,6 +242,52 @@ def _live() -> None:
                                " ORDER BY created_at DESC LIMIT 1")
         check(child_call is not None and child_call["status"] == "succeeded", "in_db listener child succeeded")
 
+        # -- host listener settlement reaches the listener terminal path ---------
+        host_listener = {
+            "listener_id": "kernel.host", "event": "fiber.activated", "mode": "parallel",
+            "priority": 0, "filter": None, "sync_reads": False, "contract_version": "host_v1",
+            "exec": {"type": "host", "capability": "listener_call"},
+        }
+        fx.install_owned(conn, obs, owner, listeners=[host_listener], label="kernel host listener install")
+        host_fiber = _one(obs, "SELECT f.fiber_id FROM v29_cordis.fibers f JOIN v29_cordis.installs i"
+                               " ON i.install_id=f.install_id WHERE i.owner_fiber_id=%s::uuid"
+                               " AND (i.manifest->'listeners')::text LIKE %s ORDER BY f.control_seq DESC LIMIT 1",
+                          (owner.fiber_id, "%kernel.host%"))
+        check(host_fiber is not None, "host listener fiber exists")
+        host_dispatch_row = _drive_to_kind(conn, obs, host_fiber["fiber_id"], "dispatch", "kernel host activation")
+        host_child = _one(obs, "SELECT effect_id,status FROM v29_cordis.effects"
+                               " WHERE parent_effect_id=%s::uuid AND kind='listener_call'"
+                               " AND input->>'listener_id'='kernel.host'",
+                          (host_dispatch_row["effect_id"],))
+        check(host_child is not None and host_child["status"] == "ready", "host listener child ready")
+        runtime_handle = fx.open_login(chain.cluster, "v29_runtime")
+        runtime_conn = runtime_handle.connection
+        try:
+            _, claim_response, _ = fx.advance(runtime_conn, host_child["effect_id"], fx.claim(1000),
+                                              label="kernel host listener claim")
+            check(claim_response.get("disposition") == "claimed" and claim_response.get("error") is None,
+                  f"host listener claim response {claim_response!r}")
+            success_envelope = fx.success(
+                {"kind": "listener_call", "result": {"value": {"host_echo": 1}}},
+                claim_response["claim"],
+            )
+            _, success_response, _ = fx.advance(runtime_conn, host_child["effect_id"], success_envelope,
+                                                label="kernel host listener success")
+            check(success_response.get("disposition") == "committed" and success_response.get("error") is None,
+                  f"host listener success response {success_response!r}")
+        finally:
+            runtime_conn.close()
+        terminal_child = _one(obs, "SELECT status FROM v29_cordis.effects WHERE effect_id=%s::uuid",
+                              (host_child["effect_id"],))
+        terminal_dispatch = _one(obs, "SELECT status,outcome FROM v29_cordis.effects WHERE effect_id=%s::uuid",
+                                 (host_dispatch_row["effect_id"],))
+        check(terminal_child["status"] == "succeeded", "host listener child terminal")
+        check(terminal_dispatch is not None and terminal_dispatch["status"] == "succeeded",
+              "host dispatch terminal after listener settlement")
+        host_result = terminal_dispatch["outcome"]["body"]["result"]
+        check(host_result.get("classification") == "complete", "host dispatch classification complete")
+        print("[evidence] K-1 settlement_terminal listener_call=succeeded dispatch=succeeded classification=complete")
+
         # -- empty episode teardown to closed -----------------------------------
         empty_fiber = cons_fiber["fiber_id"]
         control = fx.enter_closing(conn, obs, empty_fiber, label="kernel empty closing")
@@ -216,6 +311,43 @@ def _live() -> None:
         prov_ep = _one(obs, "SELECT state FROM v29_cordis.episodes WHERE fiber_id=%s::uuid"
                             " ORDER BY epoch DESC LIMIT 1", (prov_fiber["fiber_id"],))
         check(prov_ep["state"] == "closed", "provider episode closed after inverse")
+
+        # -- unresolved unknown inverse blocks a repeated dispose ----------------
+        fx.install_owned(conn, obs, owner, provides=["svc.inverse"], label="kernel inverse install")
+        inv_fiber = _one(obs, "SELECT f.fiber_id FROM v29_cordis.fibers f JOIN v29_cordis.installs i"
+                              " ON i.install_id=f.install_id WHERE i.owner_fiber_id=%s::uuid"
+                              " AND (i.manifest->'provides')::text LIKE %s ORDER BY f.control_seq DESC LIMIT 1",
+                         (owner.fiber_id, "%svc.inverse%"))
+        check(inv_fiber is not None, "inverse fixture fiber exists")
+        _drive_to_kind(conn, obs, inv_fiber["fiber_id"], "dispatch", "kernel inverse activation")
+        inv_episode = _one(obs, "SELECT episode_id FROM v29_cordis.episodes WHERE fiber_id=%s::uuid"
+                                " AND state='active' ORDER BY epoch DESC LIMIT 1", (inv_fiber["fiber_id"],))
+        check(inv_episode is not None, "inverse fixture episode active")
+        _insert_contribution(obs, fiber_id=inv_fiber["fiber_id"], episode_id=inv_episode["episode_id"],
+                             seq=20, key="svc.inverse.unknown")
+        install_row = _one(obs, "SELECT i.install_id,i.state FROM v29_cordis.installs i"
+                                " JOIN v29_cordis.fibers f ON f.install_id=i.install_id"
+                                " WHERE f.fiber_id=%s::uuid", (inv_fiber["fiber_id"],))
+        check(install_row["state"] == "installed", "inverse install initially installed")
+        first_dispose = fx.dispose(conn, install_row["install_id"], request_key=f"kernel/dispose/inverse/{uuid.uuid4().hex}",
+                          label="kernel inverse first dispose")
+        check(first_dispose.response.get("disposition") == "committed" and first_dispose.response.get("error") is None,
+              "first inverse dispose accepted")
+        counts_before = _one(obs, "SELECT (SELECT count(*) FROM v29_cordis.effects) AS effects,"
+                                  "(SELECT count(*) FROM v29_cordis.events) AS events,"
+                                  "(SELECT count(*) FROM v29_cordis.installs) AS installs")
+        second_dispose = fx.dispose(conn, install_row["install_id"], request_key=f"kernel/dispose/inverse/{uuid.uuid4().hex}",
+                           label="kernel inverse repeat dispose")
+        check(second_dispose.response.get("error") is not None, "repeat inverse dispose rejected")
+        check(second_dispose.response["error"]["code"] == "blocked_unknown",
+              f"repeat inverse dispose code {second_dispose.response['error']['code']!r}")
+        check(second_dispose.response["error"]["detail"]["reason"] == "inverse",
+              "repeat inverse dispose reason inverse")
+        counts_after = _one(obs, "SELECT (SELECT count(*) FROM v29_cordis.effects) AS effects,"
+                                 "(SELECT count(*) FROM v29_cordis.events) AS events,"
+                                 "(SELECT count(*) FROM v29_cordis.installs) AS installs")
+        check(counts_after == counts_before, "repeat inverse dispose is zero-write")
+        print("[evidence] K-2 dispose_blocked unresolved_inverse=blocked_unknown reason=inverse zero_write=true")
 
 
 def main() -> int:

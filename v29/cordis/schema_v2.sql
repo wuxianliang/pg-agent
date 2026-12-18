@@ -2048,36 +2048,36 @@ BEGIN
   RETURN jsonb_build_object('kind','unsupported','reason','state'); END IF;
  -- Conservatively block the whole sealed subtree on non-disposable external IO or unknown runs.
  IF EXISTS(SELECT 1 FROM v29_cordis.effects x WHERE x.kind='host_io' AND (
-  x.fiber_id IN (SELECT effect_id FROM v29_cordis.dispose_subtree(p_install))
+  x.fiber_id IN (SELECT id FROM v29_cordis.dispose_subtree(p_install))
   OR x.episode_id IN (SELECT e.episode_id FROM v29_cordis.episodes e
-   WHERE e.fiber_id IN (SELECT episode_id FROM v29_cordis.dispose_subtree(p_install)))
+   WHERE e.fiber_id IN (SELECT id FROM v29_cordis.dispose_subtree(p_install)))
   OR x.run_id IN (SELECT r.run_id FROM v29_cordis.runs r
-   WHERE r.owner_fiber_id IN (SELECT run_id FROM v29_cordis.dispose_subtree(p_install))))) THEN
+   WHERE r.owner_fiber_id IN (SELECT id FROM v29_cordis.dispose_subtree(p_install))))) THEN
   RETURN jsonb_build_object('kind','unsupported','reason','host_io'); END IF;
  IF EXISTS(SELECT 1 FROM v29_cordis.effects x WHERE x.kind<>'host_io' AND x.status='unknown' AND (
-  x.fiber_id IN (SELECT effect_id FROM v29_cordis.dispose_subtree(p_install))
+  x.fiber_id IN (SELECT id FROM v29_cordis.dispose_subtree(p_install))
   OR x.episode_id IN (SELECT e.episode_id FROM v29_cordis.episodes e
-   WHERE e.fiber_id IN (SELECT episode_id FROM v29_cordis.dispose_subtree(p_install)))
+   WHERE e.fiber_id IN (SELECT id FROM v29_cordis.dispose_subtree(p_install)))
   OR x.run_id IN (SELECT r.run_id FROM v29_cordis.runs r
-   WHERE r.owner_fiber_id IN (SELECT run_id FROM v29_cordis.dispose_subtree(p_install))))) THEN
+   WHERE r.owner_fiber_id IN (SELECT id FROM v29_cordis.dispose_subtree(p_install))))) THEN
   RETURN jsonb_build_object('kind','blocked_unknown','reason','effect'); END IF;
  -- An unverifiable external inverse is the same terminal debt for the sealed subtree:
  -- no tombstone can be honest while it is unreleased, so block before any progress
  -- write instead of re-scheduling a successor that P6 must reject forever.
  IF EXISTS(SELECT 1 FROM v29_cordis.contributions c WHERE c.released_at IS NULL
   AND c.inverse->>'op'='unknown'
-  AND c.fiber_id IN (SELECT contribution_id FROM v29_cordis.dispose_subtree(p_install))) THEN
+  AND c.fiber_id IN (SELECT id FROM v29_cordis.dispose_subtree(p_install))) THEN
   RETURN jsonb_build_object('kind','blocked_unknown','reason','inverse'); END IF;
  IF EXISTS(SELECT 1 FROM v29_cordis.effects x WHERE x.status IN ('ready','claimed')
   AND x.kind<>'command_reconcile' AND (
-  x.fiber_id IN (SELECT effect_id FROM v29_cordis.dispose_subtree(p_install))
+  x.fiber_id IN (SELECT id FROM v29_cordis.dispose_subtree(p_install))
   OR x.episode_id IN (SELECT e.episode_id FROM v29_cordis.episodes e
-   WHERE e.fiber_id IN (SELECT episode_id FROM v29_cordis.dispose_subtree(p_install)))
+   WHERE e.fiber_id IN (SELECT id FROM v29_cordis.dispose_subtree(p_install)))
   OR x.run_id IN (SELECT r.run_id FROM v29_cordis.runs r
-   WHERE r.owner_fiber_id IN (SELECT run_id FROM v29_cordis.dispose_subtree(p_install))))) THEN
+   WHERE r.owner_fiber_id IN (SELECT id FROM v29_cordis.dispose_subtree(p_install))))) THEN
   RETURN jsonb_build_object('kind','deferred','reason','effect'); END IF;
  IF EXISTS(SELECT 1 FROM v29_cordis.runs r WHERE r.ended_at IS NULL
-  AND r.owner_fiber_id IN (SELECT run_id FROM v29_cordis.dispose_subtree(p_install))) THEN
+  AND r.owner_fiber_id IN (SELECT id FROM v29_cordis.dispose_subtree(p_install))) THEN
   RETURN jsonb_build_object('kind','deferred','reason','run'); END IF;
  FOR rec IN
   SELECT t.id FROM v29_cordis.dispose_subtree(p_install) t
@@ -3126,12 +3126,12 @@ LANGUAGE sql STABLE SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
    JOIN v29_cordis.contributions c ON c.contribution_id=p.contribution_id
    WHERE eff.kind IN ('model_call','tool_call') AND eff.run_id IS NOT NULL),
  lc AS (SELECT d.effect_id AS disp,jsonb_array_elements(d.input->'listeners') AS item
-   FROM eff JOIN v29_cordis.effects d ON d.effect_id=eff.parent_id AND d.kind='dispatch'
+   FROM eff JOIN v29_cordis.effects d ON d.effect_id=eff.parent_effect_id AND d.kind='dispatch'
    WHERE eff.kind='listener_call'), seed AS (
   SELECT 'effects'::text AS t,p_effect_id::text AS id
-  UNION ALL SELECT 'effects',eff.parent_id::text FROM eff WHERE eff.kind='listener_call'
+  UNION ALL SELECT 'effects',eff.parent_effect_id::text FROM eff WHERE eff.kind='listener_call'
   UNION ALL SELECT 'effects',x.effect_id::text FROM eff JOIN v29_cordis.effects x
-   ON x.parent_effect_id=eff.parent_id AND x.kind='listener_call' WHERE eff.kind='listener_call'
+   ON x.parent_effect_id=eff.parent_effect_id AND x.kind='listener_call' WHERE eff.kind='listener_call'
   UNION ALL SELECT 'contributions',item->>'contribution_id' FROM lc
   UNION ALL SELECT 'fibers',item->>'provider_fiber_id' FROM lc
   UNION ALL SELECT 'episodes',item->>'provider_episode_id' FROM lc

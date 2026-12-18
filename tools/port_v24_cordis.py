@@ -586,6 +586,21 @@ def _relation_aliases(query: str) -> dict[str, str]:
     return aliases
 
 
+def _cte_row_projection_table(query: str) -> str | None:
+    select_list = _select_list_text(query)
+    if select_list is None or select_list.strip() != "*":
+        return None
+    masked = mask_noncode(query)
+    row_tokens = list(re.finditer(r"\b(?:FROM|JOIN)\b", masked, re.I))
+    if len(row_tokens) != 1 or row_tokens[0].group(0).upper() != "FROM":
+        return None
+    match = re.match(r"\s*SELECT\s+\*\s+FROM\s+v24_cordis\.(\w+)\b", masked, re.I)
+    if match is None:
+        return None
+    table = match.group(1).lower()
+    return table if table in PHYSICAL_TABLES else None
+
+
 def _proven_projection_source(query: str) -> tuple[str, str] | None:
     select_list = _select_list_text(query)
     if select_list is None:
@@ -773,10 +788,21 @@ def rewrite_statement(statement: str, records: dict[str, str], function: str) ->
     root = parenthesis_tree(masked)
     uses = relation_uses(masked, root)
     ctes = parse_ctes(masked, root)
+    cte_row_tables: dict[str, str] = {}
+    for cte in ctes:
+        table = _cte_row_projection_table(statement[cte.query_start + 1 : cte.query_end - 1])
+        if table is not None:
+            cte_row_tables[cte.name] = table
     replacements: list[tuple[int, int, str]] = []
 
     def uses_in_scope(scope: ScopeNode, *, include_insert: bool) -> list[RelationUse]:
         return [use for use in uses if use.node is scope and (include_insert or use.context != "insert")]
+
+    def has_logical_row_source(scope: ScopeNode) -> bool:
+        for match in re.finditer(r"\b(?:FROM|JOIN)\s+v24_cordis\.dispose_subtree\b", masked, re.I):
+            if node_for(root, match.start()) is scope:
+                return True
+        return False
 
     def visible_relation_for_qualifier(pos: int, qualifier: str) -> str | None:
         occurrence_scope = node_for(root, pos)
@@ -795,6 +821,8 @@ def rewrite_statement(statement: str, records: dict[str, str], function: str) ->
                     Diagnostic(function, "ambiguous_alias", f"{qualifier} maps to {sorted(tables)}")
                 )
                 return None
+        if qualifier in cte_row_tables:
+            return cte_row_tables[qualifier]
         return records.get(qualifier)
 
     def visible_relation_for_bare(pos: int) -> tuple[str | None, str | None]:
@@ -802,6 +830,8 @@ def rewrite_statement(statement: str, records: dict[str, str], function: str) ->
         occurrence_scope = node_for(root, pos)
         for scope in scope_chain(occurrence_scope):
             sources = uses_in_scope(scope, include_insert=False)
+            if has_logical_row_source(scope):
+                return None, None
             if not sources:
                 continue
             tables = {use.table for use in sources}
