@@ -12,7 +12,7 @@ migration_version: 7
 
 | 项 | 值 |
 |---|---|
-| 状态 | **draft rev 1**；未过 EGM；未冻结 |
+| 状态 | **draft rev 2**；EGM structural round 7 的 9 条事实 blocker 已修正；未冻结 |
 | 结论 | **G2 不是从零设计一套命令 API，而是把已经验证过的 `v24/cordis` 内核移植到 `v29_cordis`。** |
 | 权威来源 | `v24/cordis/sql/{40_advance,41_lifecycle,42_teardown,44_events,30_triggers,50_permissions}.sql`（事实基准）；`docs/designs/v29-multilang-cordis-agent-2026-12-09.md` §5（语义）；`docs/designs/v29-g0/sql/{0001,0002}.sql`（v29 表） |
 | 撤回 | `docs/designs/v29-cordis-command-contract.md`（28-method 合同）**已撤回**，理由见 §1 |
@@ -24,7 +24,7 @@ migration_version: 7
 v24 的真实形态是：
 
 - **`v24_cordis.advance(p_effect_id uuid, p_outcome jsonb) RETURNS jsonb` 是唯一的 `SECURITY DEFINER` 写口**，也是唯一的领域写者；
-- 其余 **172 个函数**（`40_advance` 32 + `41_lifecycle` 58 + `42_teardown` 29 + `43_loop` 27 + `44_events` 18 + `30_triggers` 8）全部是 private INVOKER helper；
+- 其余 **172 个** = `40_advance` 32 + `41_lifecycle` 58 + `42_teardown` 29 + `43_loop` 27 + `44_events` 18（共 164 个函数）+ `30_triggers` 的 8 个 trigger guard；全部是 private INVOKER；
 - 命令不是"方法调用"，而是**一个声明式 payload → seed 出需要加锁的既有行 → admit_and_apply → 产出 effect 树 → 由 claim/success/failure/unknown 类推进**；
 - 正确性由 **40 条串行 gate**（dp1–dp5 的 39 条 + `test_boundaries.py`）保证，dp6 的 `CDP6-S/R/U-H/B` 在 `v24/cordis/dp6/README.md` 记录为通过。
 
@@ -66,7 +66,7 @@ v24 的真实形态是：
 {"v": 1, "error": {"code": "...", "detail": {...}}}
 ```
 
-`disposition ∈ {committed, claimed, replay, deferred, blocked_unknown, unsupported}`（6 个，来自 `40_advance` 与 `42_teardown` 的实际字面量）。
+`disposition ∈ {committed, claimed, replay, deferred}`（**4 个**）。`blocked_unknown` 是错误码不是 disposition；`unsupported` 在 `42_teardown` 的 `command_control` 内部使用并以 SQLSTATE `0A000` 抛出，不进入响应 disposition 闭集。
 
 ### 2.3 错误码闭集（24 个，逐字来自 `v24_cordis.error_v1`）
 
@@ -90,6 +90,8 @@ v24 的真实形态是：
 | service | 上述 **加** `class ∈ {claim, success, failure, unknown}` + `kind ∈ {host_io, run_start, model_call, tool_call, listener_call}` 且 `action = class` |
 
 不满足 → `unauthorized`（不是 403，是响应体里的 error）。
+
+**实际调用顺序（移植时必须保持）**：`40_advance.sql:1532` 在取目标行锁**之前**，用信封里的 `kind`（缺失时取 `'host_io'`）调一次 `role_allowed`；只有 `class='command'` 才继续校验 command kind 闭集。非 command 类在 `:1584–1587` 先 `SELECT effect FOR UPDATE`，再用**数据库里 effect 的真实 kind** 重新鉴权一次。两次鉴权都要移植，不能合并成一次。
 
 ### 2.6 事务纪律
 
@@ -120,11 +122,14 @@ CREATE FUNCTION v29_cordis.advance(request_canonical bytea) RETURNS bytea
 | `events.seq` | `events.entity_seq`；`events.global_seq` 新增 | v29 把实体内序与全局序拆开 |
 | `requests.principal_id` | `requests.principal` | |
 | `requests.kind` | `requests.verb` | |
-| `requests.request_bytes` | `requests.request_canonical_bytes` | |
+| `requests.request_bytes` = `canonical_json(payload)` | `requests.request_canonical_bytes` | **列名有误导**：存的是 payload 的 canonical bytes，不是整个信封。v24 的 replay 相等判据建在这上面（`40_advance.sql:1477–1480, 1540`），移植必须保持同一对象，只换列名。 |
 | `requests.response` | `requests.response_envelope` | |
-| `installs.artifact_digest` | `installs.manifest_digest` / `contracts_digest` / `artifact_bytes_digest` | v29 把单一 digest 拆成三个，移植时按 v24 的 `artifact_kind` 分派 |
+| `installs.artifact_digest` | `installs.artifact_bytes_digest`（同值） | v24 **没有** `artifact_kind`，也没有另外两个 digest。拆分见 §3.3。`installs` 的 `policy_ref` / `overlay` 在 v29 无对应列，见 §3.3。 |
 | `contributions.prev_contribution_id` | `contributions` 无对应列 | v29 用 `(fiber_id, episode_id, seq)` 表达次序；移植时确认 v24 该列的所有读点 |
 | `runs.status` / `driving_generation` / `cancel_*` | v29 新增列 | v24 run 语义属 G4，G2 只保证列存在 |
+
+| `events.seq` = `coalesce(max(seq),-1)+1`（从 0 起） | `events.entity_seq`（CHECK `>= 1`） | **必须 `entity_seq = v24 seq + 1`**；`global_seq` 由 `event_allocator` 在写事务内分配，不复用 v24 的 sequence。 |
+| `episodes.outcome ∈ {ok, error, divert, retire}` | v29 `episodes.outcome` 闭集不含 `retire` | `retire` 投影为 v29 的 `fiber.retire_started_at` 路径：`episode_close_start` 同步置 fiber 退役状态，`episodes.outcome` 落 `ok`；事件 payload、`validate_delta`、postcondition 的期望值同步改。 |
 
 `debts` 在 v24 **不存在**（债务是 dp6 驱动层的诊断对象）；v29 已有 `debts` 表。G2 移植时把 v24 的 `unknown_effect_debt` / `inverse_unknown_debt` 诊断降级为 `v29_cordis.debts` 的写入，**语义不变、载体改变**。
 
@@ -139,6 +144,26 @@ CREATE FUNCTION v29_cordis.advance(request_canonical bytea) RETURNS bytea
 | `event_policy` / `disp` 折叠 | `44_events` | 事件模式与 listener 快照排序 |
 | `role_family` 单组成员规则 | `40_advance` | 授权面的全部 |
 
+### 3.3 v29 必填列的填充规则（v24 没有这些列）
+
+v24 的 INSERT 直写 `v24_cordis.*` 时不需要下面这些列；v29 的 DDL 要求它们非空或有闭集。逐项冻结：
+
+| v29 列 | 来源 | 规则 |
+|---|---|---|
+| `installs.artifact_kind` | **新增 payload 字段** | install payload 闭集增加**必填** `artifact_kind ∈ {wasm_component, process_invoke}`（Q7）。v24 无此字段，不能推断 |
+| `installs.artifact_bytes_digest` | `payload.artifact_digest` | 同值直填；`artifact_kind='process_invoke'` 时 v29 CHECK 要求非空，已满足 |
+| `installs.manifest_digest` | `sha256_hex(canonical_json(payload.manifest))` | 在 `advance` 内计算 |
+| `installs.contracts_digest` | `sha256_hex(canonical_json(payload.contracts))` | 同上 |
+| `installs.logical_artifact_id` | `sha256_hex("v29.artifact.v1\0" || canonical_json({artifact_kind, artifact_digest, manifest_digest, contracts_digest}))` | **v29 投影**，不是设计 §5.2 的完整公式；wasm 的完整公式（含 `abi_version`/`world_version`/`language`/`build_policy_digest`）留到 G5 |
+| `installs.build_id` | NULL | G5 之前不填 |
+| `installs.policy_ref` / `overlay` | 丢失 | v24 有、v29 无；`policy_ref` 的语义并入 `compensation_policies`（G3），`overlay` 不入库。移植时确认无状态判定依赖 `overlay` |
+| `contributions.descriptor_digest` / `inverse_digest` / `contract_digest` | 对应 jsonb 列的 canonical digest | 每列都在写入后重算一次并断言相等 |
+| `pins.provider_fiber_id` / `provider_episode_id` / `contract_digest` / `frozen_descriptor` | 从 provider contribution 行复制 | 同事务复制，之后不可变 |
+| `effects.input_digest` / `outcome_digest` | `sha256_hex(canonical_json(input))` / `(outcome)` | 写入时计算 |
+| `events.global_seq` | `event_allocator` 锁内递增 | 不复用 v24 的 `max(seq)+1` |
+| `events.payload_digest` | `sha256_hex(canonical_json(payload))` | 写入时计算 |
+| `runs.status` / `driving_generation` / `cancel_*` | G4 语义 | G2 只保证列存在并给默认；`runs` 的插入在 v24 `:1262–1264`，v29 需补 `status` 默认值 |
+
 ## 4. 文件级移植映射
 
 | v24 源 | 函数数 | v29 目标 | G2 归属 |
@@ -150,10 +175,12 @@ CREATE FUNCTION v29_cordis.advance(request_canonical bytea) RETURNS bytea
 | `sql/30_triggers.sql` | 8 triggers | `schema_v2.sql` 的 trigger 段 | G2 |
 | `sql/50_permissions.sql` | ACL | `schema_v2.sql` 的 ACL 段 | G2 |
 | `sql/20_relations.sql` | 0 | 视图/索引 | G2 |
-| `sql/43_loop.sql` | 27 | — | **G4**（run/model/tool loop） |
+| `sql/43_loop.sql` | 27 | 其中 `settlement_seed`、`claim_contract`、`claim_execution`（及它们的可达依赖）→ `schema_v2.sql`；run/model/tool loop 本体 → G4 | **按可达性切分**，见下 |
 | `dp6/driver.py` | — | `v29/cordis/driver.py`（scanner/Executor） | 部分 G2（scanner 只读）、执行归 G3 |
 
 移植不是"复制文本"：v24 的物理表名、列名、`jsonb` 用法、`search_path`、错误码位置都要改。**但语义不重新设计。**
+
+**G2/G4 切分规则（唯一判据）**：`40_advance.sql` 直接调用的函数，无论定义在哪个文件，都属于 G2——包括 `43_loop.sql` 里的 `settlement_seed`（`40_advance.sql:1604,1610`）、`claim_contract`（`:1627`）、`claim_execution`（`:1647`）。只有当某函数**不可从 `advance` 到达**时才归 G4。这条规则替代先前"按文件归属"的切分。
 
 ## 5. G2 交付物（重定义）
 
@@ -184,6 +211,7 @@ CREATE FUNCTION v29_cordis.advance(request_canonical bytea) RETURNS bytea
 |---|---|---|
 | Q1 | 接受"G2 = advance 移植"，撤回 28-method 合同 | 接受 |
 | Q2 | v29 保留 `canonical_bytes` 字段（虽冗余）以兼容 v24 调用方 | 接受；S2 可选移除 |
+| Q7 | install payload 增加必填 `artifact_kind` | 接受；v29 的 `installs` 三列是 NOT NULL + 闭集，v24 无对应字段，只能扩 payload。v24 的 gate payload 构造器要同步加字段 |
 | Q3 | `events.seq` → `entity_seq` + 新 `global_seq` 的拆分 | 接受；v29 DDL 已如此 |
 | Q4 | `debts` 由诊断对象升级为表；v24 诊断逻辑改为写表 | 接受；需在 conformance matrix 记录载体变化 |
 | Q5 | `43_loop` 不移植 | 接受 |
