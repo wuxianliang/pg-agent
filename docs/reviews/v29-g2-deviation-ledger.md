@@ -68,6 +68,28 @@ Status of B5.4 at this point: C accepted (493 cases), I accepted (405 cases), P 
 E and D not yet executed (the RepoPrompt agent ceiling measured at **1 concurrent agent**: batches of
 2 and of 5 both lost all but one session before any file was written).
 
+## 1c. B5.4-E and B5.4-D park — three kernel defects to repair before those gates can run (2026-12-18)
+
+Both gates parked on defects in the **ported kernel**, not in the tests. Neither test file was
+integrated; a red gate must not land.
+
+| id | defect | who found it | what it blocks |
+|---|---|---|---|
+| K-1 | `v29_cordis.settlement_seed` fails at runtime: `SELECT DISTINCT t,id FROM seed` no longer matches the seed shape after the v29 column rename (`SQL function "settlement_seed" statement 1`, raised from `advance` line ~137) | Pair E (and Pair D hit the same failure) | every settlement-dependent event case; the `execution/open` and `inverse/open` debt projections in the debt gate |
+| K-2 | `v29_cordis.dispose_plan` reads `contribution_id`, `effect_id`, `episode_id`, `run_id` from `dispose_subtree`, whose actual result columns are `id, install_id, depth`. The inverse branch therefore never blocks dispose: a second dispose commits and emits a reconcile successor instead of `blocked_unknown / inverse` | Pair D | the §5.7 dispose boundary and the "no lost inverse" criterion |
+| K-3 | the forgery axes (P06 provider_epoch tamper, P09) are **not zero-write**: the request diverts into a branch that commits side effects. Genuine recovery and forgery rejection are currently indistinguishable to the branch planner | Pair P | the pin-freeze forgery criterion; see §1b |
+
+K-1 and K-2 are mechanical rewrite residuals (both are "the ported SQL still names a pre-rename
+shape"). K-3 is a semantic gap: either the branch planner must reject before committing the
+delta, or the criterion itself must be re-decided by the design owner.
+
+Decision taken: repair K-1 and K-2 in the rewriter/adaptations (Pair K, sole SQL owner), then
+re-run E and D; for K-3 the design question is recorded and left for the design owner rather
+than being settled by an agent.
+
+Accepted B5.4 state at this point: **C accepted (493 cases), I accepted (405 cases)**; P, E, D
+parked on K-1/K-2/K-3; the RepoPrompt agent ceiling is **1 concurrent agent**.
+
 | D-G2-08 | C | **28-method 合同已撤回。** `docs/designs/v29-cordis-command-contract.md` 曾把 G2 设计成 28 个独立 SQL 方法，经 EGM Stage 7 四轮评审（blocker 28 → 36 → 21 → 15）仍未收敛。**这不是评审太严，是分解方式错了**：v24 的 Cordis 内核是单个 `advance(p_effect_id, p_outcome)` SECURITY DEFINER 写口 + 172 个 private helper，没有方法级 API；上一版的"不可达路径""无写者"等问题全部来自把它拆成方法。 | 改用 `docs/designs/v29-g2-advance-port.md` 的移植规格。 | 文件已删除；G2 的合同权威是 `v29-g2-advance-port.md`。 |
 | D-G2-09 | C | 合同的 method 数为 28，但 `debt_resolve` 是既有 stub 的替换，因此 version 7 delta 是"27 个新函数 + 2 个替换"，target 函数总数 61。 | 用 method 个数推算函数个数会造成 catalog 断言差一。 | Permanent。 |
 
