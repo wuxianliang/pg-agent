@@ -37,6 +37,37 @@ Mechanics that make this fail-closed:
 
 Verification after closure: `g2_accept=pass applied=1,2,3,4,5,7`, `test_cordis_install.py` 185 cases, G1 `migration_accept=pass_green`, `vectors_pass=5`, `execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`.
 
+## 1b. B5.4-P park — pin forgery axes are not zero-write (2026-12-18)
+
+Pair P's gate `v29/tests/test_cordis_pin.py` stops at **P06** (provider_epoch tamper) with
+
+```
+P06 provider_epoch tamper zero-write: persisted state changed in
+['effects','episodes','event_allocator','events','fibers','requests']
+```
+
+What this means, precisely:
+
+- The positive axes of B5.4-P (activation pin freeze, provider withdrawal, frozen teardown,
+  receipt-based command replay) reached green before P06, so the pin machinery itself works.
+- The **forgery axes** (P06 provider_epoch tamper, P09) do **not** produce a zero-write refusal.
+  The ported kernel diverts the request into a branch that commits side effects instead of
+  rejecting it.
+- Pair P's own analysis: "genuine recovery and forgery rejection are currently
+  indistinguishable to the branch planner." That is a kernel-semantics gap, not a test defect.
+
+Consequence: the gate file was **not** integrated (a deliberately red test must not land), and
+the criterion itself is now under question. Two ways forward, and the second is not a test fix:
+
+| option | what changes | owner |
+|---|---|---|
+| A. Repair the kernel | make the tampered axes reach the `invalid_args`/`receipt_conflict`/`stale_claim` branch before any delta commit, so the refusal is genuinely zero-write | Pair K (sole SQL owner) |
+| B. Re-decide the criterion | if divert-and-commit is the intended v24 semantic for these axes, the plan's P06/P09 zero-write requirement must be re-decided by the design owner, and the matrix row must say so | design owner, not an agent |
+
+Status of B5.4 at this point: C accepted (493 cases), I accepted (405 cases), P parked on P06/P09,
+E and D not yet executed (the RepoPrompt agent ceiling measured at **1 concurrent agent**: batches of
+2 and of 5 both lost all but one session before any file was written).
+
 | D-G2-08 | C | **28-method 合同已撤回。** `docs/designs/v29-cordis-command-contract.md` 曾把 G2 设计成 28 个独立 SQL 方法，经 EGM Stage 7 四轮评审（blocker 28 → 36 → 21 → 15）仍未收敛。**这不是评审太严，是分解方式错了**：v24 的 Cordis 内核是单个 `advance(p_effect_id, p_outcome)` SECURITY DEFINER 写口 + 172 个 private helper，没有方法级 API；上一版的"不可达路径""无写者"等问题全部来自把它拆成方法。 | 改用 `docs/designs/v29-g2-advance-port.md` 的移植规格。 | 文件已删除；G2 的合同权威是 `v29-g2-advance-port.md`。 |
 | D-G2-09 | C | 合同的 method 数为 28，但 `debt_resolve` 是既有 stub 的替换，因此 version 7 delta 是"27 个新函数 + 2 个替换"，target 函数总数 61。 | 用 method 个数推算函数个数会造成 catalog 断言差一。 | Permanent。 |
 
