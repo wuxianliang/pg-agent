@@ -138,6 +138,12 @@ ADVISORY_LOCK_KEY = 829051001
 PGINSTALL_SOURCE = Path("/Users/wxl/Projects/pgembed/src/pgembed/pginstall")
 G2_GUARDED_DDL_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "guarded_ddl_manifest.json"
 SCRATCH_ROOT = PACKAGE_ROOT / ".scratch"
+# PostgreSQL refuses a Unix socket path longer than 103 bytes.  A checkout under a
+# RepoPrompt worktree easily exceeds that, so sockets live in a short, per-run
+# directory outside the checkout while the data directory and the relocatable
+# install stay under SCRATCH_ROOT.
+SCRATCH_SOCKET_CANDIDATES = (Path("/tmp"), Path("/var/tmp"))
+SCRATCH_SOCKET_PREFIX = "v29s-"
 SCRATCH_NAME_HEX_LENGTH = 16
 BOOTSTRAP_USER = "v29_bootstrap"
 DATABASE_NAME_PREFIX = "v29_g1_"
@@ -2084,6 +2090,24 @@ def _free_port() -> int:
         return int(probe.getsockname()[1])
 
 
+def _scratch_socket_root() -> Path:
+    for candidate in SCRATCH_SOCKET_CANDIDATES:
+        try:
+            if candidate.is_dir() and len(str(candidate)) <= 20:
+                probe = candidate / (SCRATCH_SOCKET_PREFIX + "probe")
+                probe.mkdir(mode=0o700)
+                probe.rmdir()
+                return candidate
+        except OSError:
+            continue
+    raise PostgreSQLUnavailable("no short-path directory is available for the scratch socket")
+
+
+def _scratch_socket_dir(run_id: str, label: str) -> Path:
+    """Return a short, unique socket directory for one scratch cluster."""
+    return _scratch_socket_root() / (SCRATCH_SOCKET_PREFIX + _scratch_root_name(run_id, label)[:12])
+
+
 def _scratch_root_name(run_id: str, label: str) -> str:
     key = json.dumps([run_id, label], ensure_ascii=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(key).hexdigest()[:SCRATCH_NAME_HEX_LENGTH]
@@ -2101,6 +2125,7 @@ class ScratchCluster:
         "pg_ctl_returncode": None,
         "postmaster_pid_absent": False,
         "root_removed": False,
+        "socket_removed": False,
         "destroyed": False,
     })
     toolchain_proof: dict[str, Any] = field(default_factory=dict)
@@ -2121,7 +2146,9 @@ class ScratchCluster:
         root.mkdir(mode=0o700, parents=True, exist_ok=False)
         install_dir = root / "pginstall"
         data_dir = root / "data"
-        socket_dir = root / "socket"
+        socket_dir = _scratch_socket_dir(run_id, label)
+        if socket_dir.exists():
+            raise PostgreSQLUnavailable(f"scratch socket path already exists for {run_id}-{label}")
         try:
             for directory in (SCRATCH_ROOT, SCRATCH_ROOT / "pg", root):
                 if directory.exists():
@@ -2207,9 +2234,13 @@ class ScratchCluster:
         if not host.startswith("/") or "," in host:
             raise PostgreSQLUnavailable("scratch connection host is not a single unix socket directory")
         try:
-            self.socket_dir.resolve(strict=True).relative_to(self.root.resolve(strict=True))
-        except ValueError as exc:
-            raise PostgreSQLUnavailable("scratch socket directory escapes scratch root") from exc
+            resolved = self.socket_dir.resolve(strict=True)
+        except OSError as exc:
+            raise PostgreSQLUnavailable("scratch socket directory is absent") from exc
+        if not resolved.name.startswith(SCRATCH_SOCKET_PREFIX):
+            raise PostgreSQLUnavailable("scratch socket directory has an unexpected name")
+        if len(str(resolved)) > 96:
+            raise PostgreSQLUnavailable("scratch socket directory is too long for PostgreSQL")
         user = BOOTSTRAP_USER if login is None else login
         if type(user) is not str or not user or not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", user):
             raise PostgreSQLUnavailable("scratch connection login is malformed")
@@ -2253,10 +2284,15 @@ class ScratchCluster:
             return bool(self.cleanup_proof["destroyed"])
         self.close()
         shutil.rmtree(self.root)
+        shutil.rmtree(self.socket_dir, ignore_errors=True)
         root_removed = not self.root.exists()
+        socket_removed = not self.socket_dir.exists()
         self.cleanup_proof["root_removed"] = root_removed
+        self.cleanup_proof["socket_removed"] = socket_removed
         if not root_removed:
             raise PostgreSQLUnavailable("scratch root remains after cleanup")
+        if not socket_removed:
+            raise PostgreSQLUnavailable("scratch socket directory remains after cleanup")
         self._destroyed = True
         self.cleanup_proof["destroyed"] = True
         return True
@@ -2273,6 +2309,7 @@ def _cleanup_proof_ok(proof: Mapping[str, Any]) -> bool:
         proof.get("pg_ctl_returncode") == 0
         and proof.get("postmaster_pid_absent") is True
         and proof.get("root_removed") is True
+        and proof.get("socket_removed") is True
         and proof.get("destroyed") is True
     )
 
@@ -5302,15 +5339,42 @@ def _cleanup_entry_ok(entry: Mapping[str, Any]) -> bool:
         proof.get("pg_ctl_returncode") == 0
         and proof.get("postmaster_pid_absent") is True
         and proof.get("root_removed") is True
+        and proof.get("socket_removed") is True
+        and proof.get("destroyed") is True
+    )
+
+
+def _receipt_cleanup_entry(entry: Mapping[str, Any]) -> dict[str, Any]:
+    """Strip v29-only proof keys so the frozen G1 receipt shape stays byte-compatible.
+
+    `socket_removed` is checked by `_cleanup_entry_ok` before the receipt is built;
+    it is not part of the signed G1 cleanup-proof schema.
+    """
+    proof = dict(entry.get("proof", {}))
+    proof.pop("socket_removed", None)
+    return {**entry, "proof": proof}
+
+
+def _receipt_cleanup_entry_ok(entry: Mapping[str, Any]) -> bool:
+    proof = entry.get("proof", {})
+    return (
+        proof.get("pg_ctl_returncode") == 0
+        and proof.get("postmaster_pid_absent") is True
+        and proof.get("root_removed") is True
         and proof.get("destroyed") is True
     )
 
 
 def _cleanup_proof_document(accept_entries: list[dict[str, Any]], vector_entries: list[dict[str, Any]]) -> dict[str, Any]:
+    accept_entries = [_receipt_cleanup_entry(entry) for entry in accept_entries]
+    vector_entries = [_receipt_cleanup_entry(entry) for entry in vector_entries]
+    entries = accept_entries + vector_entries
     document = {
         "accept_entries": accept_entries,
         "vector_entries": vector_entries,
-        "scratch_destroyed": bool(accept_entries + vector_entries) and all(_cleanup_entry_ok(entry) for entry in accept_entries + vector_entries),
+        # Computed from the frozen key set so the G1 receipt validator can
+        # recompute it; the stricter socket check gates the verdict separately.
+        "scratch_destroyed": bool(entries) and all(_receipt_cleanup_entry_ok(entry) for entry in entries),
     }
     document["proof_digest"] = _domain_digest(b"v29.g1.cleanup-proof.v2", document, "proof_digest")
     return document
