@@ -12,6 +12,7 @@ The live half runs the same orchestrator entry as the public command
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -93,23 +94,39 @@ def check_schema_v2_step_shape() -> None:
     check(step.name == "0007_cordis_kernel", "version 7 step name is the catalog name")
     check(len(step.digest) == 64, "version 7 carries a sha256 digest")
     check(step.source.endswith("#0007_cordis_kernel"), "version 7 records its schema source")
-    # The Stage-0 step must create no catalog objects, so every G1 exact-inventory
-    # validator keeps holding for the 1..5 prefix without an exemption.
+
+    manifest = migrations._load_g2_guarded_ddl_manifest()
+    check(manifest["version"] == 7, "guarded manifest is bound to version 7")
+    check(
+        manifest["step_sha256"] == migrations._sha256_text(step.buffer),
+        "guarded manifest digest covers the exact step buffer",
+    )
+    declared = sorted((e["name"].lower(), e["signature"].lower()) for e in manifest["functions"])
+    observed = sorted(migrations._scan_guarded_step_functions(step.buffer))
+    check(observed == declared, "step function set equals the manifest inventory")
+    check(len(declared) == 14, "B1 declares the 14 preflight helpers")
     objects = migrations._object_names(step)
     check(
-        all(not names for names in objects.values()),
-        "Stage-0 version 7 step creates no catalog objects",
-    )
-    statements = [s for s in migrations._split_sql_statements(step.buffer) if migrations._normalize_sql(s)]
-    check(len(statements) == 1, "Stage-0 version 7 step holds exactly one statement")
-    check(
-        migrations._normalize_sql(statements[0]).upper().startswith("COMMENT ON SCHEMA "),
-        "Stage-0 version 7 step is a schema marker comment",
+        len(objects["functions"]) == 14,
+        "B1 lands exactly the declared functions as catalog objects",
     )
     check(
-        migrations._post_g1_payload_requires_guard(step.buffer) is False,
-        "Stage-0 version 7 step is admitted by the post-G1 guard policy",
+        migrations._post_g1_payload_requires_guard(step.buffer) is True,
+        "the B1 payload is admitted only through the guarded manifest",
     )
+
+
+def check_error_code_closed_set() -> None:
+    source = (ROOT / "v29/cordis/schema_v2.sql").read_text(encoding="utf-8")
+    match = re.search(r"p_code<>ALL\(ARRAY\[(.*?)\]\)", source, re.S)
+    if match is None:
+        raise AssertionError("error_v1 closed set not found")
+    codes = re.findall(r"'([a-z_]+)'", match.group(1))
+    check(len(codes) == 24, "error_v1 freezes exactly 24 codes")
+    check(len(set(codes)) == 24, "error_v1 codes are unique")
+    for required in ("invalid_args", "unauthorized", "request_conflict", "stale_generation",
+                     "blocked_unknown", "retry_with_closure", "spawn_key_conflict"):
+        check(required in codes, f"error_v1 keeps the {required} code")
 
 
 def check_live_acceptance() -> None:
@@ -139,6 +156,7 @@ def run_checks() -> None:
     check_reserved_hole_policy()
     check_application_order()
     check_schema_v2_step_shape()
+    check_error_code_closed_set()
     check_live_acceptance()
 
 

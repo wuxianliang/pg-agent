@@ -68,6 +68,19 @@ All commands were run from the repository root with `.venv/bin/python` (the `uv 
 | concurrency: no write path bypasses the single writer; replay/conflict semantics | not_run |
 | G2 conformance of the four `CordisCommandPort` / `CordisQueryPort` / `CordisDriverPort` / `CordisSessionCommandPort` protocols | not_run |
 
+## 4a. G2 slice B1 — preflight / identity / authorization layer
+
+| item | value |
+|---|---|
+| landed | `v29/cordis/schema_v2.sql` step `0007_cordis_kernel` now creates **14 real functions** (ported from `v24/cordis/sql/40_advance.sql`): `principal_id`, `canonical_json`, `effect_id_for`, `error_v1`, `exact_keys`, `json_uuid`, `json_int`, `json_text`, `json_hex64`, `json_array_valid`, `json_uuid_set`, `role_family`, `role_allowed`, `valid_body` |
+| admission | `v29/cordis/guarded_ddl_manifest.json` binds the exact step bytes plus the name/signature inventory; `_validate_g2_guarded_step` admits only a byte-identical payload whose function set equals the manifest |
+| fail-closed inventory | `_validate_g2_function_inventory` asserts the live `v29_cordis`+`v29_exec` function set equals the frozen G1 baseline plus exactly the manifest-declared functions, each owned by `v29_cordis_executor` with the documented `search_path` |
+| ported semantics | `error_v1` keeps the 24-code closed set verbatim; `effect_id_for` keeps `sha256(principal:kind:request_key)[:32]::uuid`; `role_allowed` keeps the one-grant / no-superuser / class×kind×action allowlist |
+| adaptations | A1: `role_family()` checks the fixed `v29_cordis_executor` owner instead of a per-install family. A2: admin/service/operator map onto `v29_loader_admin` / `v29_runtime` / `v29_operator`. Both are recorded in the step's header comment |
+| live evidence | `g2_accept=pass applied=1,2,3,4,5,7 reserved_hole=6 cleanup=pass` |
+| G1 regression | `migration_accept=pass_green`, `vectors_pass=5`, `execution_sha256=f931811e…` unchanged |
+| not yet landed | `advance()` itself, command seeds, claim/settlement, events, triggers, ACL grants (slices B2–B5) |
+
 ## 5. Next authoritative action
 
 G2 Stage 1 was re-scoped after EGM review: G2 is a **port of the validated `v24_cordis.advance` kernel**, not a new command API.

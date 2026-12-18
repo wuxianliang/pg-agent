@@ -136,6 +136,7 @@ VALIDATION_SUMMARY_SHA256 = "cc7c21adc3c668b34e4a03a2321ea733d398171240ed113e8a8
 
 ADVISORY_LOCK_KEY = 829051001
 PGINSTALL_SOURCE = Path("/Users/wxl/Projects/pgembed/src/pgembed/pginstall")
+G2_GUARDED_DDL_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "guarded_ddl_manifest.json"
 SCRATCH_ROOT = PACKAGE_ROOT / ".scratch"
 SCRATCH_NAME_HEX_LENGTH = 16
 BOOTSTRAP_USER = "v29_bootstrap"
@@ -1723,7 +1724,23 @@ def _target_pseudonym(cursor) -> str:
     return hashlib.sha256(b"v29.g1.target-pseudonym.v1\x00" + database_name.encode("utf-8")).hexdigest()
 
 
-def _objects_present(cursor, objects: Mapping[str, tuple[str, ...]]) -> bool:
+_FUNCTION_NAME_PRESENT_SQL = (
+    "SELECT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+    "WHERE n.nspname = split_part(%s, '.', 1) AND p.proname = split_part(%s, '.', 2))"
+)
+
+
+def _function_present(cursor, function: str, *, loose_signature: bool) -> bool:
+    cursor.execute("SELECT to_regprocedure(%s)", (function + "(bytea)",))
+    if cursor.fetchone()[0] is not None:
+        return True
+    if not loose_signature:
+        return False
+    cursor.execute(_FUNCTION_NAME_PRESENT_SQL, (function, function))
+    return bool(cursor.fetchone()[0])
+
+
+def _objects_present(cursor, objects: Mapping[str, tuple[str, ...]], *, loose_function_signature: bool = False) -> bool:
     for schema in objects["schemas"]:
         cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = %s)", (schema,))
         if cursor.fetchone()[0]:
@@ -1737,13 +1754,17 @@ def _objects_present(cursor, objects: Mapping[str, tuple[str, ...]]) -> bool:
         if cursor.fetchone()[0] is not None:
             return True
     for function in objects["functions"]:
-        cursor.execute("SELECT to_regprocedure(%s)", (function + "(bytea)",))
-        if cursor.fetchone()[0] is not None:
+        if _function_present(cursor, function, loose_signature=loose_function_signature):
             return True
     return False
 
 
-def _required_objects_missing(cursor, objects: Mapping[str, tuple[str, ...]]) -> list[str]:
+def _required_objects_missing(
+    cursor,
+    objects: Mapping[str, tuple[str, ...]],
+    *,
+    loose_function_signature: bool = False,
+) -> list[str]:
     missing: list[str] = []
     for schema in objects["schemas"]:
         cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = %s)", (schema,))
@@ -1758,8 +1779,7 @@ def _required_objects_missing(cursor, objects: Mapping[str, tuple[str, ...]]) ->
         if cursor.fetchone()[0] is None:
             missing.append("table:" + table)
     for function in objects["functions"]:
-        cursor.execute("SELECT to_regprocedure(%s)", (function + "(bytea)",))
-        if cursor.fetchone()[0] is None:
+        if not _function_present(cursor, function, loose_signature=loose_function_signature):
             missing.append("function:" + function)
     return missing
 
@@ -1840,12 +1860,20 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
             )
     for version in sorted(marked):
         if version in registry.steps:
-            missing = _required_objects_missing(cursor, _object_names(registry.steps[version]))
+            missing = _required_objects_missing(
+                cursor,
+                _object_names(registry.steps[version]),
+                loose_function_signature=version > 5,
+            )
             if missing:
                 raise MigrationApplyError("object_missing", f"marked version {version} lacks required objects {missing[:3]}")
     for version in sorted(registry.steps):
         if version not in marked:
-            if _objects_present(cursor, _object_names(registry.steps[version])):
+            if _objects_present(
+                cursor,
+                _object_names(registry.steps[version]),
+                loose_function_signature=version > 5,
+            ):
                 raise MigrationApplyError("object_without_marker", f"objects for unmarked version {version} are already present")
     return rows
 
@@ -1924,10 +1952,7 @@ def _apply_one_step(
             if step.version not in committed:
                 _validate_cross_schema_dependency(cursor, step.version)
                 if step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
-                    raise MigrationApplyError(
-                        "unguarded_post_g1_function_ddl",
-                        "post-G1 function-creating or opaque SQL payloads must use the guarded owner-role DDL seam",
-                    )
+                    _validate_g2_guarded_step(step)
                 cursor.execute(step.buffer)
                 if before_marker_insert is not None:
                     before_marker_insert(cursor, step)
@@ -2925,13 +2950,18 @@ def _read_function_surface(cursor, schema_names: list[str]) -> dict[str, dict[st
     return rows
 
 
-def _validate_function_surface(connection, inventory: Mapping[str, Any], result: LiveValidationResult) -> tuple[bool, bool, dict[str, dict[str, Any]]]:
+def _validate_function_surface(
+    connection,
+    inventory: Mapping[str, Any],
+    result: LiveValidationResult,
+    ignore_functions: frozenset[str] = frozenset(),
+) -> tuple[bool, bool, dict[str, dict[str, Any]]]:
     failures: list[str] = []
     definition_failures: list[str] = []
     with connection.cursor() as cursor:
         rows = _read_function_surface(cursor, sorted(inventory["schemas"]))
     expected_names = set(inventory["functions"])
-    actual_names = set(rows)
+    actual_names = set(rows) - set(ignore_functions)
     if actual_names != expected_names:
         failures.append("live function set mismatch")
     for name in sorted(expected_names & actual_names):
@@ -4733,6 +4763,86 @@ def _guarded_function_acl_ok(cursor, schema: str, function_name: str, owner_role
     return owner_entries == 1
 
 
+def _load_g2_guarded_ddl_manifest() -> dict[str, Any]:
+    """Load the reviewed inventory that admits post-G1 function DDL for step 7.
+
+    The manifest is the only thing that lets version 7 create or replace
+    functions.  It binds the exact step bytes plus the name/signature set, so a
+    function that is not listed -- or any byte of the payload -- fails closed.
+    """
+    try:
+        raw = G2_GUARDED_DDL_MANIFEST_PATH.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise MigrationConfigurationError("G2 guarded DDL manifest is absent") from exc
+    try:
+        manifest = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise MigrationConfigurationError("G2 guarded DDL manifest is not valid JSON") from exc
+    if not isinstance(manifest, dict) or manifest.get("schema") != "v29-g2-guarded-ddl-manifest-v1":
+        raise MigrationConfigurationError("G2 guarded DDL manifest schema is unsupported")
+    if type(manifest.get("version")) is not int or manifest["version"] <= 5:
+        raise MigrationConfigurationError("G2 guarded DDL manifest version is not post-G1")
+    if not isinstance(manifest.get("step_sha256"), str) or len(manifest["step_sha256"]) != 64:
+        raise MigrationConfigurationError("G2 guarded DDL manifest step digest is malformed")
+    functions = manifest.get("functions")
+    if not isinstance(functions, list) or not functions:
+        raise MigrationConfigurationError("G2 guarded DDL manifest declares no functions")
+    names = []
+    for entry in functions:
+        if not isinstance(entry, dict) or not isinstance(entry.get("name"), str) or not isinstance(entry.get("signature"), str):
+            raise MigrationConfigurationError("G2 guarded DDL manifest function entry is malformed")
+        names.append(entry["name"])
+    if len(set(names)) != len(names):
+        raise MigrationConfigurationError("G2 guarded DDL manifest repeats a function")
+    return manifest
+
+
+_GUARDED_FUNCTION_RE = re.compile(r"CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(v29_\w+\.\w+)\s*\(([^)]*)\)", re.IGNORECASE)
+
+
+def _scan_guarded_step_functions(buffer: str) -> list[tuple[str, str]]:
+    found: list[tuple[str, str]] = []
+    for match in _GUARDED_FUNCTION_RE.finditer(buffer):
+        name = match.group(1).lower()
+        args = match.group(2)
+        types = []
+        for part in args.split(","):
+            part = part.strip()
+            if not part:
+                continue
+            pieces = part.split()
+            if len(pieces) < 2:
+                raise MigrationConfigurationError("guarded step function argument is malformed")
+            types.append(pieces[1].lower())
+        found.append((name, f"{name.split('.')[1]}({', '.join(types)})"))
+    return found
+
+
+def _validate_g2_guarded_step(step: ExecutableStep) -> None:
+    """Admit a post-G1 function-bearing step only when it matches the manifest exactly."""
+    manifest = _load_g2_guarded_ddl_manifest()
+    if step.version != manifest["version"]:
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            f"guarded step version {step.version} has no matching manifest version {manifest['version']}",
+        )
+    if step.name != manifest.get("step_name"):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded step name does not match the manifest")
+    actual = _sha256_text(step.buffer)
+    if actual != manifest["step_sha256"]:
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            "guarded step bytes differ from the manifest digest",
+        )
+    expected = sorted((entry["name"].lower(), entry["signature"].lower()) for entry in manifest["functions"])
+    observed = sorted(_scan_guarded_step_functions(step.buffer))
+    if observed != expected:
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            f"guarded step function set differs from the manifest: {len(observed)} observed vs {len(expected)} declared",
+        )
+
+
 def _validate_guarded_function_artifact(artifact: object, expected_ddl: str) -> ExecutableStep:
     if not isinstance(artifact, ExecutableStep):
         raise MigrationApplyError("guard_artifact_invalid", "guarded function DDL requires an executable-step artifact")
@@ -4857,6 +4967,7 @@ def _validate_live_catalog(
     *,
     inventory_versions: Iterable[int] = G1_REQUIRED_VERSIONS,
     ledger_versions: Iterable[int] | None = None,
+    ignore_functions: frozenset[str] = frozenset(),
 ) -> LiveValidationResult:
     result = LiveValidationResult()
     try:
@@ -4879,7 +4990,9 @@ def _validate_live_catalog(
             forbidden_schema_ok = False
             _record_live_failure(result, "forbidden pgagent_wasm or v29_session schema exists")
 
-    surface_ok, stub_definitions_ok, _function_rows = _validate_function_surface(connection, inventory, result)
+    surface_ok, stub_definitions_ok, _function_rows = _validate_function_surface(
+        connection, inventory, result, ignore_functions
+    )
     result.parse_apply_ok = ledger_ok and forbidden_schema_ok and stub_definitions_ok
     try:
         exact_inventory_ok = _validate_exact_inventory(connection, inventory, result)
@@ -4939,6 +5052,53 @@ def _validate_g2_additions(connection, registry: StepRegistry) -> None:
     missing_dependencies = [dependency for dependency in entry.depends_on if dependency not in versions]
     if missing_dependencies:
         raise MigrationApplyError("missing_dependency", f"G2 version 7 misses dependency markers {missing_dependencies}")
+    _validate_g2_function_inventory(connection)
+
+
+def _validate_g2_function_inventory(connection) -> None:
+    """Fail closed on any function the manifest does not declare.
+
+    The live ``v29_cordis``/``v29_exec`` function set must be exactly the frozen
+    G1 baseline plus the manifest-declared G2 functions, each owned by the
+    executor role with the documented ``search_path``.  This is what makes the
+    manifest an inventory rather than a digest formality.
+    """
+    manifest = _load_g2_guarded_ddl_manifest()
+    declared = {entry["name"].lower() for entry in manifest["functions"]}
+    baseline = set(ALL_FUNCTION_NAMES)
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT n.nspname || '.' || p.proname, r.rolname, p.proconfig "
+                "FROM pg_proc p "
+                "JOIN pg_namespace n ON n.oid = p.pronamespace "
+                "JOIN pg_roles r ON r.oid = p.proowner "
+                "WHERE n.nspname IN ('v29_cordis', 'v29_exec')"
+            )
+            rows = cursor.fetchall()
+    finally:
+        connection.rollback()
+    actual = {str(row[0]).lower(): (str(row[1]), row[2]) for row in rows}
+    expected = {name.lower() for name in baseline} | declared
+    undeclared = sorted(set(actual) - expected)
+    if undeclared:
+        raise MigrationApplyError(
+            "undeclared_g2_function",
+            f"live function set has {len(undeclared)} undeclared entries, first {undeclared[:3]}",
+        )
+    missing = sorted(expected - set(actual))
+    if missing:
+        raise MigrationApplyError(
+            "missing_g2_function",
+            f"live function set is missing {len(missing)} expected entries, first {missing[:3]}",
+        )
+    for name in sorted(declared):
+        owner, config = actual[name]
+        if owner != "v29_cordis_executor":
+            raise MigrationApplyError("g2_function_owner", f"declared function {name} is owned by {owner}")
+        joined = ",".join(config or ())
+        if "search_path=pg_catalog, v29_cordis, pg_temp" not in joined:
+            raise MigrationApplyError("g2_function_search_path", f"declared function {name} has an unexpected search_path")
 
 
 def _expect_apply_failure(connection, registry: StepRegistry, reason: str, **kwargs) -> bool:
@@ -5598,12 +5758,14 @@ def _accept_g2_registry() -> int:
                     raise MigrationApplyError("apply_incomplete", f"applied versions were {applied}")
                 if _apply_registered_steps(connection, registry) != []:
                     raise MigrationApplyError("replay_not_idempotent", "replay applied versions beyond the first pass")
+                g2_manifest = _load_g2_guarded_ddl_manifest()
                 live_result = _validate_live_catalog(
                     connection,
                     registry,
                     cluster.connect,
                     inventory_versions=G1_REQUIRED_VERSIONS,
                     ledger_versions=G2_REQUIRED_VERSIONS,
+                    ignore_functions=frozenset(entry["name"] for entry in g2_manifest["functions"]),
                 )
                 if not live_result.all_ok:
                     raise MigrationApplyError("live_catalog", "G1 catalog validation failed for the 1..5 prefix")

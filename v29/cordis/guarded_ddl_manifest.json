@@ -1,0 +1,68 @@
+{
+ "schema": "v29-g2-guarded-ddl-manifest-v1",
+ "version": 7,
+ "step_name": "0007_cordis_kernel",
+ "step_sha256": "5d832ac4d31c13c4eadfd9eadcb6e835233669302b83a0d1108f1046eb133887",
+ "buffer_lines": 201,
+ "owner": "v29_cordis_executor",
+ "search_path": "pg_catalog, v29_cordis, pg_temp",
+ "function_count": 14,
+ "functions": [
+  {
+   "name": "v29_cordis.principal_id",
+   "signature": "principal_id(name)"
+  },
+  {
+   "name": "v29_cordis.canonical_json",
+   "signature": "canonical_json(jsonb)"
+  },
+  {
+   "name": "v29_cordis.effect_id_for",
+   "signature": "effect_id_for(uuid, text, text)"
+  },
+  {
+   "name": "v29_cordis.error_v1",
+   "signature": "error_v1(text, jsonb)"
+  },
+  {
+   "name": "v29_cordis.exact_keys",
+   "signature": "exact_keys(jsonb, text[])"
+  },
+  {
+   "name": "v29_cordis.json_uuid",
+   "signature": "json_uuid(jsonb)"
+  },
+  {
+   "name": "v29_cordis.json_int",
+   "signature": "json_int(jsonb, bigint, bigint)"
+  },
+  {
+   "name": "v29_cordis.json_text",
+   "signature": "json_text(jsonb)"
+  },
+  {
+   "name": "v29_cordis.json_hex64",
+   "signature": "json_hex64(jsonb)"
+  },
+  {
+   "name": "v29_cordis.json_array_valid",
+   "signature": "json_array_valid(jsonb, text, int)"
+  },
+  {
+   "name": "v29_cordis.json_uuid_set",
+   "signature": "json_uuid_set(jsonb, int)"
+  },
+  {
+   "name": "v29_cordis.role_family",
+   "signature": "role_family()"
+  },
+  {
+   "name": "v29_cordis.role_allowed",
+   "signature": "role_allowed(name, text, text, text)"
+  },
+  {
+   "name": "v29_cordis.valid_body",
+   "signature": "valid_body(jsonb)"
+  }
+ ]
+}
