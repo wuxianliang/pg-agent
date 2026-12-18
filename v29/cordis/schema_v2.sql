@@ -6244,6 +6244,22 @@ BEGIN
  RETURN NULL;
 END $$;
 
+-- ==== declared DDL delta (v29 additive columns/constraints) ====
+ALTER TABLE v29_cordis.installs
+  ADD COLUMN policy_ref text,
+  ADD COLUMN overlay jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE v29_cordis.installs
+  ADD CONSTRAINT installs_overlay_object CHECK (jsonb_typeof(overlay) = 'object'),
+  ADD CONSTRAINT installs_policy_ref_closed CHECK (policy_ref IS NULL OR policy_ref = 'chat_tool');
+ALTER TABLE v29_cordis.contributions
+  ADD COLUMN prev_contribution_id uuid;
+ALTER TABLE v29_cordis.contributions
+  ADD CONSTRAINT contributions_prev_contribution_fk
+  FOREIGN KEY (prev_contribution_id) REFERENCES v29_cordis.contributions (contribution_id)
+  ON UPDATE RESTRICT ON DELETE RESTRICT;
+ALTER TABLE v29_cordis.installs OWNER TO v29_cordis_executor;
+ALTER TABLE v29_cordis.contributions OWNER TO v29_cordis_executor;
+
 -- generated ports: ownership and PUBLIC revocation
 ALTER FUNCTION v29_cordis.activation_admission(uuid,boolean) OWNER TO v29_cordis_executor;
 REVOKE ALL ON FUNCTION v29_cordis.activation_admission(uuid,boolean) FROM PUBLIC;

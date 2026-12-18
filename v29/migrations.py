@@ -3030,7 +3030,14 @@ def _validate_exact_inventory(
     inventory: Mapping[str, Any],
     result: LiveValidationResult,
     ignore_functions: frozenset[str] = frozenset(),
+    ddl_delta: Mapping[str, Any] | None = None,
 ) -> bool:
+    delta_columns = {
+        (str(entry.get("table", "")).split(".")[-1], entry.get("column"))
+        for entry in ((ddl_delta or {}).get("columns") or [])
+        if isinstance(entry, dict)
+    }
+    delta_constraints = set((ddl_delta or {}).get("constraints") or [])
     failures: list[str] = []
     stats: dict[str, Any] = {}
     probes = _create_catalog_probes(connection, inventory)
@@ -3108,7 +3115,11 @@ def _validate_exact_inventory(
             live_columns[table] = live_column_rows
             live_attnum_names[table] = {int(attnum): str(name) for attnum, name, _type, _not_null, _default in live_column_rows}
             column_compare_count += len(probe_columns)
-            if live_column_rows != probe_columns:
+            # Later-gate additive columns are validated by the G2 additions check,
+            # so the G1 baseline compares only the columns it declares.
+            expected_column_names = {row[1] for row in probe_columns}
+            comparable = [row for row in live_column_rows if row[1] in expected_column_names]
+            if comparable != probe_columns:
                 failures.append(f"column/type/default/nullability mismatch {table}")
         stats["columns_compared"] = column_compare_count
 
@@ -3141,6 +3152,8 @@ def _validate_exact_inventory(
                 "definition": str(definition),
                 "index_oid": int(index_oid),
             }
+        declared_constraints = {key for key in live_constraints if key[1] in delta_constraints}
+        live_constraints = {k: v for k, v in live_constraints.items() if k not in declared_constraints}
         if set(live_constraints) != set(inventory["constraints"]):
             failures.append("named constraint set mismatch")
         action_names = {"a": "NO ACTION", "r": "RESTRICT", "c": "CASCADE", "n": "SET NULL", "d": "SET DEFAULT"}
@@ -3196,6 +3209,9 @@ def _validate_exact_inventory(
             for _attnum, name, _type, not_null, _default in columns
             if not_null
         }
+        actual_notnull = {
+            row for row in actual_notnull if (row[0].split(".")[-1], row[1]) not in delta_columns
+        }
         if actual_notnull != expected_notnull:
             failures.append("NOT NULL column constraint set mismatch")
         cursor.execute(
@@ -3216,6 +3232,9 @@ def _validate_exact_inventory(
                 column = live_attnum_names.get(table_fq, {}).get(key[0])
                 if column:
                     catalog_notnull.add((table_fq, column))
+        catalog_notnull = {
+            row for row in catalog_notnull if (row[0].split(".")[-1], row[1]) not in delta_columns
+        }
         if catalog_notnull != expected_notnull:
             failures.append("pg_constraint NOT NULL inventory mismatch")
         stats["notnull_constraints_exact"] = len(catalog_notnull & expected_notnull)
@@ -5036,6 +5055,7 @@ def _validate_live_catalog(
     inventory_versions: Iterable[int] = G1_REQUIRED_VERSIONS,
     ledger_versions: Iterable[int] | None = None,
     ignore_functions: frozenset[str] = frozenset(),
+    ddl_delta: Mapping[str, Any] | None = None,
 ) -> LiveValidationResult:
     result = LiveValidationResult()
     try:
@@ -5063,7 +5083,9 @@ def _validate_live_catalog(
     )
     result.parse_apply_ok = ledger_ok and forbidden_schema_ok and stub_definitions_ok
     try:
-        exact_inventory_ok = _validate_exact_inventory(connection, inventory, result, ignore_functions)
+        exact_inventory_ok = _validate_exact_inventory(
+            connection, inventory, result, ignore_functions, ddl_delta
+        )
     except MigrationApplyError as exc:
         _record_live_failure(result, exc.reason)
         exact_inventory_ok = False
@@ -5160,6 +5182,27 @@ def _validate_g2_function_inventory(connection) -> None:
             "missing_g2_function",
             f"live function set is missing {len(missing)} expected entries, first {missing[:3]}",
         )
+    delta_columns = manifest.get("ddl_delta_columns") or []
+    if not isinstance(delta_columns, list):
+        raise MigrationApplyError("g2_ddl_delta", "manifest ddl_delta_columns is malformed")
+    if delta_columns:
+        try:
+            with connection.cursor() as cursor:
+                for entry in delta_columns:
+                    if not isinstance(entry, dict) or not entry.get("table") or not entry.get("column"):
+                        raise MigrationApplyError("g2_ddl_delta", "manifest ddl_delta_columns entry is malformed")
+                    cursor.execute(
+                        "SELECT 1 FROM information_schema.columns "
+                        "WHERE table_schema = 'v29_cordis' AND table_name = %s AND column_name = %s",
+                        (entry["table"], entry["column"]),
+                    )
+                    if cursor.fetchone() is None:
+                        raise MigrationApplyError(
+                            "g2_ddl_delta",
+                            f"declared delta column {entry['table']}.{entry['column']} is absent",
+                        )
+        finally:
+            connection.rollback()
     for name in sorted(declared):
         owner, config = actual[name]
         if owner != "v29_cordis_executor":
@@ -5854,6 +5897,10 @@ def _accept_g2_registry() -> int:
                 if _apply_registered_steps(connection, registry) != []:
                     raise MigrationApplyError("replay_not_idempotent", "replay applied versions beyond the first pass")
                 g2_manifest = _load_g2_guarded_ddl_manifest()
+                g2_delta = {
+                    "columns": g2_manifest.get("ddl_delta_columns") or [],
+                    "constraints": g2_manifest.get("ddl_delta_constraints") or [],
+                }
                 live_result = _validate_live_catalog(
                     connection,
                     registry,
@@ -5861,6 +5908,7 @@ def _accept_g2_registry() -> int:
                     inventory_versions=G1_REQUIRED_VERSIONS,
                     ledger_versions=G2_REQUIRED_VERSIONS,
                     ignore_functions=frozenset(entry["name"] for entry in g2_manifest["functions"]),
+                    ddl_delta=g2_delta,
                 )
                 if not live_result.all_ok:
                     raise MigrationApplyError("live_catalog", "G1 catalog validation failed for the 1..5 prefix")

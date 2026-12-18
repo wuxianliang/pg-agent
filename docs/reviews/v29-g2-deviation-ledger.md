@@ -16,6 +16,27 @@ Severity: **A** = blocks the G2 gate closing; **B** = blocks a specific later ga
 | D-G2-06 | C | G1 assertions in `v29/tests/test_contracts.py` that inspected the **default** registry now inspect the `g1` **profile** view (three call sites). | The intent of those assertions is "the signed G1 baseline is exactly `1..5`", not "no later gate may ever register SQL". Retargeting preserves the intent and the exact expected values (`(1,2,3,4,5)`, `G1_EXECUTABLE_SHA256_BY_VERSION`, five application-order entries). | Permanent. |
 | D-G2-07 | C | `v29/environment_policy.py` (already present, previously untracked) is committed together with this milestone. | `v29/migrations.py` already imported it at the time of this milestone; leaving it untracked would make the committed tree unimportable. The module is a fail-closed child-process environment scrubber with no secrets and no I/O beyond `os.environ`. | Permanent. |
 
+## 1a. B5.1 deviation closure (2026-12-18)
+
+Three B4 deviations are closed by restoring the v24 persistence columns on the
+v29 schema rather than by rewriting the ported code. All three were immutability
+/ storage surfaces only — no state machine read them, which is why adding the
+columns is the faithful port and dropping them would have been a redesign.
+
+| closed id | previous deviation | closure | evidence |
+|---|---|---|---|
+| D-G2-11 | `contributions.prev_contribution_id` had no v29 column | `ALTER TABLE v29_cordis.contributions ADD COLUMN prev_contribution_id uuid` plus a self-referencing FK `contributions_prev_contribution_fk` | declared in `v29/cordis/schema_v2_adaptations.sql`; the composer emits it as a declared DDL delta and the manifest records it under `ddl_delta_columns` / `ddl_delta_constraints` |
+| D-G2-12 | `installs.policy_ref` had no v29 column | `ADD COLUMN policy_ref text` + closed CHECK `(policy_ref IS NULL OR policy_ref = 'chat_tool')` | same DDL delta |
+| D-G2-13 | `installs.overlay` had no v29 column | `ADD COLUMN overlay jsonb NOT NULL DEFAULT '{}'::jsonb` + `installs_overlay_object` CHECK | same DDL delta |
+
+Mechanics that make this fail-closed:
+
+- The composer only admits `ALTER TABLE v29_cordis.<t> ADD COLUMN|ADD CONSTRAINT`, `OWNER TO` and table-level `GRANT`/`REVOKE` in the declared delta section; any other executable residue still aborts the compose.
+- The manifest records the declared columns and constraints; `_validate_g2_additions` asserts each one actually exists in the live catalog.
+- The G1 baseline validator now excludes exactly those declared columns/constraints from its exact inventory and ACL comparisons, so the signed `1..5` shape is still compared unchanged for everything else.
+
+Verification after closure: `g2_accept=pass applied=1,2,3,4,5,7`, `test_cordis_install.py` 185 cases, G1 `migration_accept=pass_green`, `vectors_pass=5`, `execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`.
+
 | D-G2-08 | C | **28-method 合同已撤回。** `docs/designs/v29-cordis-command-contract.md` 曾把 G2 设计成 28 个独立 SQL 方法，经 EGM Stage 7 四轮评审（blocker 28 → 36 → 21 → 15）仍未收敛。**这不是评审太严，是分解方式错了**：v24 的 Cordis 内核是单个 `advance(p_effect_id, p_outcome)` SECURITY DEFINER 写口 + 172 个 private helper，没有方法级 API；上一版的"不可达路径""无写者"等问题全部来自把它拆成方法。 | 改用 `docs/designs/v29-g2-advance-port.md` 的移植规格。 | 文件已删除；G2 的合同权威是 `v29-g2-advance-port.md`。 |
 | D-G2-09 | C | 合同的 method 数为 28，但 `debt_resolve` 是既有 stub 的替换，因此 version 7 delta 是"27 个新函数 + 2 个替换"，target 函数总数 61。 | 用 method 个数推算函数个数会造成 catalog 断言差一。 | Permanent。 |
 

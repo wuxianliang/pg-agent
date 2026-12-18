@@ -221,10 +221,24 @@ def remove_function_blocks(text: str, blocks: list[FunctionBlock]) -> str:
     return "".join(pieces)
 
 
-def load_adaptations(existing_names: set[str]) -> dict[str, str]:
+DDL_DELTA_MARKER = "-- ==== declared DDL delta (v29 additive columns/constraints) ====\n"
+DDL_DELTA_RE = re.compile(
+    r"^(?:ALTER\s+TABLE\s+v29_cordis\.\w+\s+(?:ADD\s+COLUMN\b|ADD\s+CONSTRAINT\b|OWNER\s+TO\b)"
+    r"|REVOKE\s+ALL\s+ON\s+TABLE\b"
+    r"|GRANT\s+.+\s+ON\s+TABLE\b)",
+    re.IGNORECASE,
+)
+
+
+def split_statements(text: str) -> list[str]:
+    """Split on top-level semicolons; dollar-quoted bodies are not present here."""
+    return [part for part in re.split(r";\s*", text) if part.strip()]
+
+
+def load_adaptations(existing_names: set[str]) -> tuple[dict[str, str], list[str]]:
     """Load exact reviewed replacement blocks; absent file means no adaptations."""
     if not ADAPTATIONS.exists():
-        return {}
+        return {}, []
     text = ADAPTATIONS.read_text()
     blocks = scan_functions(text, str(ADAPTATIONS.relative_to(ROOT)))
     replacements: dict[str, str] = {}
@@ -238,8 +252,19 @@ def load_adaptations(existing_names: set[str]) -> dict[str, str]:
     residue = remove_function_blocks(text, blocks)
     residue = ACL_LINE_RE.sub("", residue)
     residue = re.sub(r"(?m)^\s*--[^\n]*(?:\n|$)", "", residue)
+    # A declared DDL delta section may append additive column/constraint changes.
+    # Only the exact shapes v29 needs are admitted; anything else still fails.
+    ddl: list[str] = []
     if residue.strip():
-        fail("adaptations contain non-function, non-ACL executable SQL")
+        for statement in split_statements(residue):
+            normalized = " ".join(statement.split())
+            if not normalized:
+                continue
+            if DDL_DELTA_RE.match(normalized):
+                ddl.append(statement.strip())
+            else:
+                fail(f"adaptations contain unsupported executable SQL: {normalized[:80]}")
+    return replacements, ddl
     return replacements
 
 
@@ -428,7 +453,7 @@ def render() -> tuple[str, dict, dict[str, object]]:
     if overlap:
         fail(f"generated selection overlaps hand-ported base: {overlap}")
 
-    adaptations = load_adaptations(base_names | set(names))
+    adaptations, ddl_delta = load_adaptations(base_names | set(names))
     base_adaptations = {name: text for name, text in adaptations.items() if name in base_names}
     base_section = replace_definitions(base_interior, base_adaptations, str(BASE.relative_to(ROOT)))
 
@@ -443,6 +468,8 @@ def render() -> tuple[str, dict, dict[str, object]]:
     )
 
     pre_acl = base_section.rstrip("\n") + "\n\n" + GENERATED_MARKER + generated_text
+    if ddl_delta:
+        pre_acl += "\n" + DDL_DELTA_MARKER + "\n".join(statement + ";" for statement in ddl_delta) + "\n"
     all_blocks = scan_functions(pre_acl, "composed function inventory")
     if len(all_blocks) != EXPECTED_FUNCTION_COUNT:
         fail(f"composed inventory has {len(all_blocks)} functions, expected {EXPECTED_FUNCTION_COUNT}")
@@ -505,6 +532,11 @@ def render() -> tuple[str, dict, dict[str, object]]:
         "search_path": "pg_catalog, v29_cordis, pg_temp",
         "function_count": len(final_blocks),
         "functions": functions,
+        "ddl_delta_columns": [
+            {"table": table, "column": column}
+            for (table, column) in _delta_columns(ddl_delta)
+        ],
+        "ddl_delta_constraints": _delta_constraints(ddl_delta),
     }
     report = {
         "functions": len(final_blocks),
@@ -518,6 +550,26 @@ def render() -> tuple[str, dict, dict[str, object]]:
         "literal_report": literal_report,
     }
     return composed, manifest, report
+
+
+def _delta_columns(ddl_delta: list[str]) -> list[tuple[str, str]]:
+    """Every ADD COLUMN in the declared delta, including multi-column ALTERs."""
+    found: list[tuple[str, str]] = []
+    for statement in ddl_delta:
+        table_match = re.match(r"ALTER\s+TABLE\s+v29_cordis\.(\w+)", statement, re.IGNORECASE)
+        if table_match is None:
+            continue
+        for match in re.finditer(r"ADD\s+COLUMN\s+(\w+)", statement, re.IGNORECASE):
+            found.append((table_match.group(1), match.group(1)))
+    return found
+
+
+def _delta_constraints(ddl_delta: list[str]) -> list[str]:
+    return [
+        match.group(1)
+        for statement in ddl_delta
+        for match in re.finditer(r"ADD\s+CONSTRAINT\s+(\w+)", statement, re.IGNORECASE)
+    ]
 
 
 def main(argv: list[str] | None = None) -> int:

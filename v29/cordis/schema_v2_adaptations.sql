@@ -1592,3 +1592,27 @@ BEGIN
    RAISE EXCEPTION 'domain postcondition failed: %',item->>'op' USING ERRCODE='23514'; END IF;
  END LOOP;
 END $$;
+
+-- ============================================================================
+-- B5.1 deviation closure: restore the three v24 persistence columns that v29
+-- did not carry.  They are immutability / storage surfaces only — no state
+-- machine reads them — so the ported v24 code keeps working unchanged.
+-- ============================================================================
+ALTER TABLE v29_cordis.installs
+  ADD COLUMN policy_ref text,
+  ADD COLUMN overlay jsonb NOT NULL DEFAULT '{}'::jsonb;
+
+ALTER TABLE v29_cordis.installs
+  ADD CONSTRAINT installs_overlay_object CHECK (jsonb_typeof(overlay) = 'object'),
+  ADD CONSTRAINT installs_policy_ref_closed CHECK (policy_ref IS NULL OR policy_ref = 'chat_tool');
+
+ALTER TABLE v29_cordis.contributions
+  ADD COLUMN prev_contribution_id uuid;
+
+ALTER TABLE v29_cordis.contributions
+  ADD CONSTRAINT contributions_prev_contribution_fk
+  FOREIGN KEY (prev_contribution_id) REFERENCES v29_cordis.contributions (contribution_id)
+  ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+ALTER TABLE v29_cordis.installs OWNER TO v29_cordis_executor;
+ALTER TABLE v29_cordis.contributions OWNER TO v29_cordis_executor;
