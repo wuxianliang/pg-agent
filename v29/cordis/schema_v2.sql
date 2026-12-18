@@ -148,7 +148,7 @@ BEGIN
  FOREACH suffix IN ARRAY ARRAY['v29_cordis_executor','v29_loader_admin','v29_runtime','v29_operator','v29_readonly'] LOOP
   SELECT * INTO r FROM pg_roles WHERE rolname=suffix;
   IF NOT FOUND OR r.rolcanlogin OR r.rolsuper OR r.rolcreatedb OR r.rolcreaterole
-    OR r.rolreplication OR r.rolbypassrls OR r.rolinherit
+    OR r.rolreplication OR r.rolbypassrls OR NOT r.rolinherit
     OR EXISTS(SELECT 1 FROM pg_auth_members WHERE member=r.oid) THEN
    RETURN NULL;
   END IF;
@@ -220,7 +220,7 @@ END $$;
 -- claim_execution, and the per-kind preflights).
 CREATE FUNCTION v29_cordis.advance(p_effect_id uuid, p_request bytea) RETURNS bytea
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
-DECLARE p_outcome jsonb; cls text; body jsonb; token jsonb; kind text; principal uuid; bytes bytea; canonical bytea;
+DECLARE p_outcome jsonb; cls text; body jsonb; token jsonb; kind text; v_principal uuid; bytes bytea; canonical bytea;
  req v29_cordis.requests%ROWTYPE; eff v29_cordis.effects%ROWTYPE; closure jsonb; seed jsonb;
  delta jsonb; contract jsonb; binding jsonb; reclaim boolean; error_code text; lease int; allowed boolean;
  reserved boolean; cont boolean; action text; state jsonb; preflight jsonb; execution jsonb;
@@ -276,17 +276,20 @@ BEGIN
   IF lease NOT BETWEEN 1 AND 300000 THEN RETURN v29_cordis.respond(v29_cordis.error_v1('invalid_args')); END IF;
  END IF;
  PERFORM pg_advisory_xact_lock(24,1);
- principal:=v29_cordis.principal_id(session_user);
+ v_principal:=v29_cordis.principal_id(session_user);
  IF NOT v29_cordis.role_allowed(session_user,cls,coalesce(kind,'host_io'),CASE WHEN cls='command' THEN 'admit_and_apply' ELSE cls END) THEN
   RETURN v29_cordis.respond(v29_cordis.error_v1('unauthorized')); END IF;
  IF cls='command' THEN
-  IF p_effect_id<>v29_cordis.effect_id_for(principal,body->>'request_key',kind) THEN
+  IF p_effect_id<>v29_cordis.effect_id_for(v_principal,body->>'request_key',kind) THEN
    RETURN v29_cordis.respond(v29_cordis.error_v1('effect_id_conflict')); END IF;
-  SELECT * INTO req FROM v29_cordis.requests
-   WHERE principal=principal::text AND request_key=body->>'request_key' FOR UPDATE;
+  SELECT * INTO req FROM v29_cordis.requests request_row
+   WHERE request_row.principal=v_principal::text AND request_row.request_key=body->>'request_key' FOR UPDATE;
   IF FOUND THEN
    IF req.verb=kind AND req.effect_id=p_effect_id AND req.request_canonical_bytes=bytes
     AND req.request_digest=encode(sha256(bytes),'hex') THEN
+    IF kind='command_install' AND req.request_state='committed' AND jsonb_typeof(req.response_envelope)='object' THEN
+     RETURN convert_to(v29_cordis.canonical_json(req.response_envelope||jsonb_build_object('disposition','replay')),'UTF8');
+    END IF;
     RETURN convert_to(v29_cordis.canonical_json(req.response_envelope),'UTF8'); END IF;
    RETURN v29_cordis.respond(v29_cordis.error_v1('request_conflict'));
   END IF;
@@ -315,7 +318,7 @@ BEGIN
   END IF;
   IF reserved THEN
    cont:=true;
-   state:=v29_cordis.continuation_state(p_effect_id,principal,body);
+   state:=v29_cordis.continuation_state(p_effect_id,v_principal,body);
    IF state->>'class'='control' THEN state:=NULL; END IF;
    IF state IS NOT NULL THEN
     IF state->>'code'='0A000' THEN RAISE EXCEPTION '%',state->>'reason' USING ERRCODE='0A000'; END IF;
@@ -364,7 +367,7 @@ BEGIN
   RETURN v29_cordis.respond(v29_cordis.error_v1('retry_with_closure'));
  END IF;
  IF cls='command' AND cont THEN
-  state:=v29_cordis.continuation_state(p_effect_id,principal,body);
+  state:=v29_cordis.continuation_state(p_effect_id,v_principal,body);
   IF state IS NOT NULL AND state->>'class' IS DISTINCT FROM 'control' THEN
    RETURN v29_cordis.respond(v29_cordis.error_v1('retry_with_closure')); END IF;
  END IF;
@@ -408,9 +411,9 @@ BEGIN
   IF eff.status<>'claimed' OR eff.attempt<>(token->>'attempt')::bigint OR eff.fence<>(token->>'fence')::bigint
     OR eff.claim_owner IS DISTINCT FROM token->>'owner' THEN
    RETURN v29_cordis.respond(v29_cordis.error_v1('stale_claim')); END IF;
-  delta:=v29_cordis.interpret_settlement(p_effect_id,principal,p_outcome,closure);
+  delta:=v29_cordis.interpret_settlement(p_effect_id,v_principal,p_outcome,closure);
  ELSE
-  delta:=v29_cordis.interpret_command(p_effect_id,principal,p_outcome,closure);
+  delta:=v29_cordis.interpret_command(p_effect_id,v_principal,p_outcome,closure);
  END IF;
  IF delta IS NULL OR jsonb_typeof(delta)<>'object' THEN
   RAISE EXCEPTION 'interpreter returned no delta' USING ERRCODE='0A000'; END IF;
@@ -433,7 +436,7 @@ BEGIN
    RAISE EXCEPTION 'command control result' USING ERRCODE='0A000';
   END IF;
  END IF;
- RETURN v29_cordis.respond(v29_cordis.validate_and_apply_delta(p_effect_id,principal,p_outcome,delta,closure));
+ RETURN v29_cordis.respond(v29_cordis.validate_and_apply_delta(p_effect_id,v_principal,p_outcome,delta,closure));
 END $$;
 
 -- ==== generated ports from v24/cordis (tools/port_v24_cordis.py) ====
@@ -623,7 +626,7 @@ BEGIN
 END $$;
 CREATE FUNCTION v29_cordis.delta_write_closure_ok(p_delta jsonb,p_closure jsonb) RETURNS boolean
 LANGUAGE plpgsql STABLE SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
-DECLARE item jsonb; ref jsonb; pair record; refs jsonb; target uuid; present boolean;
+DECLARE item jsonb; ref jsonb; pair record; refs jsonb; target uuid; present boolean; v_pk text;
 BEGIN
  IF jsonb_typeof(p_closure)<>'array' OR jsonb_array_length(p_closure)>512 THEN RETURN false; END IF;
  FOR item IN SELECT value FROM jsonb_array_elements(p_delta->'domain') LOOP
@@ -657,7 +660,18 @@ BEGIN
   END IF;
   FOR ref IN SELECT value FROM jsonb_array_elements(refs) LOOP
    target:=(ref->>'id')::uuid;
-   EXECUTE format('SELECT EXISTS(SELECT 1 FROM v24_cordis.%I WHERE id=$1)',ref->>'t') INTO present USING target;
+   CASE ref->>'t'
+    WHEN 'scopes' THEN v_pk:='scope_id';
+    WHEN 'runs' THEN v_pk:='run_id';
+    WHEN 'effects' THEN v_pk:='effect_id';
+    WHEN 'installs' THEN v_pk:='install_id';
+    WHEN 'fibers' THEN v_pk:='fiber_id';
+    WHEN 'episodes' THEN v_pk:='episode_id';
+    WHEN 'contributions' THEN v_pk:='contribution_id';
+    WHEN 'pins' THEN v_pk:='pin_id';
+    ELSE RETURN false;
+   END CASE;
+   EXECUTE format('SELECT EXISTS(SELECT 1 FROM v29_cordis.%I WHERE %I=$1)',ref->>'t',v_pk) INTO present USING target;
    IF present AND NOT (p_closure @> jsonb_build_array(ref)) THEN RETURN false; END IF;
   END LOOP;
  END LOOP;
@@ -1337,7 +1351,7 @@ BEGIN
   'owner_episode_id',CASE WHEN v_owner='null'::jsonb THEN 'null'::jsonb ELSE to_jsonb(v_owner_ep) END,
   'identity',p_payload->>'identity','version',p_payload->>'version',
   'manifest',p_payload->'manifest','artifact_digest',p_payload->>'artifact_digest',
-  'contracts',p_payload->'contracts','policy_ref',p_payload->'policy_ref','overlay',p_payload->'overlay'));
+  'artifact_kind',p_payload->>'artifact_kind','contracts',p_payload->'contracts','policy_ref',p_payload->'policy_ref','overlay',p_payload->'overlay'));
  v_domain:=v_domain||jsonb_build_array(jsonb_build_object('op','fiber_create',
   'id',v_fiber,'install_id',v_install,
   'owner_id',CASE WHEN v_owner='null'::jsonb THEN 'null'::jsonb ELSE to_jsonb(v_owner_fiber) END,
@@ -1474,10 +1488,13 @@ LANGUAGE sql STABLE SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
 $$;
 CREATE FUNCTION v29_cordis.lock_closure(p_targets jsonb) RETURNS boolean
 LANGUAGE plpgsql SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
-DECLARE target record; parent uuid; seen uuid[]; depth int; ordered jsonb:='[]'; item jsonb; got uuid;
+DECLARE target record; parent uuid; seen uuid[]; depth int; ordered jsonb:='[]'; item jsonb; got uuid; v_pk text;
 BEGIN
  FOR item IN SELECT value FROM jsonb_array_elements(p_targets) LOOP
   depth:=0;
+  IF item->>'t' IS NULL OR item->>'t'<>ALL(ARRAY['scopes','runs','effects','installs','fibers','episodes','contributions','pins']) THEN
+   RETURN false;
+  END IF;
   IF item->>'t'='scopes' THEN
    parent:=(item->>'id')::uuid; seen:=ARRAY[]::uuid[];
    WHILE parent IS NOT NULL LOOP
@@ -1492,7 +1509,17 @@ BEGIN
  FOR target IN SELECT x->>'t' AS t,(x->>'id')::uuid AS id FROM jsonb_array_elements(ordered) x
   ORDER BY array_position(ARRAY['scopes','runs','effects','installs','fibers','episodes','contributions','pins'],x->>'t'),
            (x->>'depth')::int,(x->>'id')::uuid LOOP
-  EXECUTE format('SELECT id FROM v24_cordis.%I WHERE id=$1 FOR UPDATE',target.t) INTO got USING target.id;
+  CASE target.t
+   WHEN 'scopes' THEN v_pk:='scope_id';
+   WHEN 'runs' THEN v_pk:='run_id';
+   WHEN 'effects' THEN v_pk:='effect_id';
+   WHEN 'installs' THEN v_pk:='install_id';
+   WHEN 'fibers' THEN v_pk:='fiber_id';
+   WHEN 'episodes' THEN v_pk:='episode_id';
+   WHEN 'contributions' THEN v_pk:='contribution_id';
+   WHEN 'pins' THEN v_pk:='pin_id';
+  END CASE;
+  EXECUTE format('SELECT %I FROM v29_cordis.%I WHERE %I=$1 FOR UPDATE',v_pk,target.t,v_pk) INTO got USING target.id;
   IF got IS NULL THEN RETURN false; END IF;
  END LOOP;
  RETURN true;
@@ -1759,21 +1786,31 @@ LANGUAGE sql IMMUTABLE STRICT SET search_path=pg_catalog,v29_cordis,pg_temp AS $
 $$;
 CREATE FUNCTION v29_cordis.target_refs(p_table text,p_id uuid) RETURNS jsonb
 LANGUAGE plpgsql SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
-DECLARE rowdata jsonb; result jsonb:='[]'; ref record;
+DECLARE rowdata jsonb; result jsonb:='[]'; ref record; v_pk text;
 BEGIN
- IF p_table<>ALL(ARRAY['scopes','runs','effects','installs','fibers','episodes','contributions','pins']) THEN
+ IF p_table IS NULL OR p_table<>ALL(ARRAY['scopes','runs','effects','installs','fibers','episodes','contributions','pins']) THEN
   RAISE EXCEPTION 'invalid typed target' USING ERRCODE='22023';
  END IF;
- EXECUTE format('SELECT to_jsonb(t) FROM v24_cordis.%I t WHERE id=$1',p_table) INTO rowdata USING p_id;
+ CASE p_table
+  WHEN 'scopes' THEN v_pk:='scope_id';
+  WHEN 'runs' THEN v_pk:='run_id';
+  WHEN 'effects' THEN v_pk:='effect_id';
+  WHEN 'installs' THEN v_pk:='install_id';
+  WHEN 'fibers' THEN v_pk:='fiber_id';
+  WHEN 'episodes' THEN v_pk:='episode_id';
+  WHEN 'contributions' THEN v_pk:='contribution_id';
+  WHEN 'pins' THEN v_pk:='pin_id';
+ END CASE;
+ EXECUTE format('SELECT to_jsonb(t) FROM v29_cordis.%I t WHERE %I=$1',p_table,v_pk) INTO rowdata USING p_id;
  IF rowdata IS NULL THEN RETURN NULL; END IF;
  IF p_table='effects' AND rowdata->>'status' IN ('succeeded','failed','unknown','cancelled') THEN
   RETURN '[]'::jsonb; END IF;
  FOR ref IN SELECT * FROM (VALUES
-  ('scopes','parent_id','scopes'),
+  ('scopes','parent_scope_id','scopes'),
   ('runs','owner_fiber_id','fibers'),('runs','owner_episode_id','episodes'),('runs','scope_id','scopes'),('runs','parent_run_id','runs'),
-  ('effects','parent_id','effects'),('effects','fiber_id','fibers'),('effects','episode_id','episodes'),('effects','run_id','runs'),
+  ('effects','parent_effect_id','effects'),('effects','fiber_id','fibers'),('effects','episode_id','episodes'),('effects','run_id','runs'),
   ('installs','scope_id','scopes'),('installs','owner_fiber_id','fibers'),('installs','owner_episode_id','episodes'),
-  ('fibers','install_id','installs'),('fibers','owner_id','fibers'),('fibers','owner_episode_id','episodes'),('fibers','scope_id','scopes'),('fibers','current_episode_id','episodes'),
+  ('fibers','install_id','installs'),('fibers','owner_fiber_id','fibers'),('fibers','owner_episode_id','episodes'),('fibers','scope_id','scopes'),('fibers','current_episode_id','episodes'),
   ('episodes','fiber_id','fibers'),
   ('contributions','fiber_id','fibers'),('contributions','episode_id','episodes'),
   ('pins','consumer_fiber_id','fibers'),('pins','consumer_episode_id','episodes'),('pins','consumer_run_id','runs'),('pins','contribution_id','contributions')
@@ -3201,12 +3238,14 @@ BEGIN
   ELSIF op='install_create' THEN
    n_install:=n_install+1;
    IF n_install>1 OR NOT coalesce(v29_cordis.exact_keys(item,ARRAY['op','id','scope_id','owner_fiber_id',
-     'owner_episode_id','identity','version','manifest','artifact_digest','contracts','policy_ref','overlay']),false)
+     'owner_episode_id','identity','version','manifest','artifact_digest','artifact_kind','contracts','policy_ref','overlay']),false)
     OR NOT v29_cordis.json_uuid(item->'id') OR NOT v29_cordis.json_uuid(item->'scope_id')
     OR NOT ((item->'owner_fiber_id'='null'::jsonb AND item->'owner_episode_id'='null'::jsonb)
          OR (v29_cordis.json_uuid(item->'owner_fiber_id') AND v29_cordis.json_uuid(item->'owner_episode_id')))
     OR NOT v29_cordis.json_text(item->'identity') OR NOT v29_cordis.json_text(item->'version')
     OR jsonb_typeof(item->'manifest')<>'object' OR NOT v29_cordis.json_hex64(item->'artifact_digest')
+    OR jsonb_typeof(item->'artifact_kind')<>'string'
+    OR item->>'artifact_kind' NOT IN ('wasm_component','process_invoke')
     OR jsonb_typeof(item->'contracts')<>'object' OR jsonb_typeof(item->'overlay')<>'object'
     OR v29_cordis.install_overlay_valid(item->'manifest',item->'overlay',item->'contracts') IS NOT NULL
     OR NOT (item->'policy_ref'='null'::jsonb
@@ -3650,7 +3689,7 @@ LANGUAGE sql IMMUTABLE SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
    AND v29_cordis.json_hex64(p_payload->'expected_digest')
   ELSE
    v29_cordis.exact_keys(p_payload,ARRAY['install_id','fiber_id','scope','owner','identity','version',
-    'manifest','artifact_digest','contracts','policy_ref','overlay'])
+    'manifest','artifact_digest','artifact_kind','contracts','policy_ref','overlay'])
    AND v29_cordis.json_uuid(p_payload->'install_id')
    AND v29_cordis.json_uuid(p_payload->'fiber_id')
    AND v29_cordis.scope_shape_valid(p_payload->'scope')
@@ -3659,6 +3698,8 @@ LANGUAGE sql IMMUTABLE SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
    AND v29_cordis.json_text(p_payload->'version')
    AND jsonb_typeof(p_payload->'manifest')='object'
    AND v29_cordis.json_hex64(p_payload->'artifact_digest')
+   AND jsonb_typeof(p_payload->'artifact_kind')='string'
+   AND p_payload->>'artifact_kind' IN ('wasm_component','process_invoke')
    AND jsonb_typeof(p_payload->'contracts')='object'
    AND (p_payload->'policy_ref'='null'::jsonb OR p_payload->'policy_ref'='"chat_tool"'::jsonb)
    AND jsonb_typeof(p_payload->'overlay')='object'
@@ -3672,6 +3713,11 @@ DECLARE ref text; inst v29_cordis.installs%ROWTYPE;
 BEGIN
  IF NOT coalesce(v29_cordis.install_payload_valid(p_payload),false) THEN
   RETURN jsonb_build_object('code','invalid_args','reason','install_payload');
+ END IF;
+ IF NOT (p_payload ? 'mode')
+  AND (p_payload->'policy_ref' IS DISTINCT FROM 'null'::jsonb
+   OR p_payload->'overlay' IS DISTINCT FROM '{}'::jsonb) THEN
+  RETURN jsonb_build_object('code','invalid_args','reason','install_policy_overlay');
  END IF;
  IF p_payload ? 'mode' THEN
   SELECT * INTO inst FROM v29_cordis.installs WHERE install_id=(p_payload->>'install_id')::uuid;
@@ -4468,6 +4514,7 @@ BEGIN
   OR v_item->>'version' IS DISTINCT FROM payload->>'version'
   OR v_item->'manifest' IS DISTINCT FROM payload->'manifest'
   OR v_item->>'artifact_digest' IS DISTINCT FROM payload->>'artifact_digest'
+  OR v_item->>'artifact_kind' IS DISTINCT FROM payload->>'artifact_kind'
   OR v_item->'contracts' IS DISTINCT FROM payload->'contracts'
   OR v_item->'policy_ref' IS DISTINCT FROM payload->'policy_ref'
   OR v_item->'overlay' IS DISTINCT FROM payload->'overlay' THEN
@@ -4798,10 +4845,33 @@ BEGIN
     AND intercept=coalesce(item->'intercept','{}'::jsonb) INTO ok
     FROM v29_cordis.scopes WHERE scope_id=(item->>'id')::uuid;
   WHEN 'install_create' THEN
-   SELECT state='installed' AND scope_id=(item->>'scope_id')::uuid
-    AND manifest=item->'manifest' AND contracts=item->'contracts'
-    AND overlay=item->'overlay' INTO ok
-    FROM v29_cordis.installs WHERE install_id=(item->>'id')::uuid;
+   SELECT i.state='installed' AND i.scope_id=(item->>'scope_id')::uuid
+    AND i.owner_fiber_id IS NOT DISTINCT FROM CASE WHEN item->'owner_fiber_id'='null'::jsonb
+      THEN NULL ELSE (item->>'owner_fiber_id')::uuid END
+    AND i.owner_episode_id IS NOT DISTINCT FROM CASE WHEN item->'owner_episode_id'='null'::jsonb
+      THEN NULL ELSE (item->>'owner_episode_id')::uuid END
+    AND i.identity=item->>'identity' AND i.version=item->>'version'
+    AND i.manifest=item->'manifest' AND i.contracts=item->'contracts'
+    AND i.artifact_kind=item->>'artifact_kind'
+    AND i.artifact_bytes_digest=item->>'artifact_digest'
+    AND i.manifest_digest=digests.manifest_digest
+    AND i.contracts_digest=digests.contracts_digest
+    AND i.logical_artifact_id=artifact_identity.logical_artifact_id
+    AND i.build_id IS NULL AND i.approval_id IS NULL AND i.attestation_id IS NULL INTO ok
+    FROM v29_cordis.installs i
+    CROSS JOIN LATERAL (
+     SELECT encode(sha256(convert_to(v29_cordis.canonical_json(item->'manifest'),'UTF8')),'hex') AS manifest_digest,
+      encode(sha256(convert_to(v29_cordis.canonical_json(item->'contracts'),'UTF8')),'hex') AS contracts_digest
+    ) digests
+    CROSS JOIN LATERAL (
+     SELECT encode(sha256(convert_to('v29.artifact.v1','UTF8') || '\x00'::bytea ||
+       convert_to(v29_cordis.canonical_json(jsonb_build_object(
+        'artifact_kind',item->>'artifact_kind',
+        'artifact_digest',item->>'artifact_digest',
+        'manifest_digest',digests.manifest_digest,
+        'contracts_digest',digests.contracts_digest)),'UTF8')),'hex') AS logical_artifact_id
+    ) artifact_identity
+    WHERE i.install_id=(item->>'id')::uuid;
   WHEN 'fiber_create' THEN
    SELECT install_id=(item->>'install_id')::uuid AND scope_id=(item->>'scope_id')::uuid
     AND owner_fiber_id IS NOT DISTINCT FROM (item->>'owner_id')::uuid AND NOT want_on AND control_seq=0 INTO ok
@@ -5489,6 +5559,8 @@ DECLARE err jsonb; response jsonb; body jsonb:=p_outcome->'body'; item jsonb; v_
  v_constraint text; v_conflict_key text; v_branch jsonb; v_failure_ep v29_cordis.episodes%ROWTYPE;
  v_cid uuid; v_ok boolean; v_kind text; v_run v29_cordis.runs%ROWTYPE;
  v_ready jsonb; v_dispatch_actor text; v_child uuid; v_event boolean:=false; v_n int; v_dispatch uuid;
+ v_manifest_digest text; v_contracts_digest text; v_logical_artifact_id text; v_outcome jsonb;
+ v_global_seq bigint; v_allocator_rows int; v_allocator_table_rows int;
 BEGIN
  SELECT EXISTS(SELECT 1 FROM v29_cordis.effects WHERE effect_id=p_effect_id) INTO v_cont;
  IF v_cont THEN
@@ -5550,14 +5622,22 @@ BEGIN
       CASE WHEN item->'parent_id'='null'::jsonb THEN NULL ELSE (item->>'parent_id')::uuid END,
       item->'realm_overrides',coalesce(item->'intercept','{}'::jsonb));
    ELSIF v_op='install_create' THEN
+    v_manifest_digest:=encode(sha256(convert_to(v29_cordis.canonical_json(item->'manifest'),'UTF8')),'hex');
+    v_contracts_digest:=encode(sha256(convert_to(v29_cordis.canonical_json(item->'contracts'),'UTF8')),'hex');
+    v_logical_artifact_id:=encode(sha256(convert_to('v29.artifact.v1','UTF8') || '\x00'::bytea ||
+     convert_to(v29_cordis.canonical_json(jsonb_build_object(
+      'artifact_kind',item->>'artifact_kind',
+      'artifact_digest',item->>'artifact_digest',
+      'manifest_digest',v_manifest_digest,
+      'contracts_digest',v_contracts_digest)),'UTF8')),'hex');
     INSERT INTO v29_cordis.installs(install_id,scope_id,owner_fiber_id,owner_episode_id,identity,version,
-      manifest,artifact_bytes_digest,contracts,policy_ref,overlay,state)
+      manifest,manifest_digest,contracts,contracts_digest,logical_artifact_id,artifact_kind,artifact_bytes_digest,state)
      VALUES((item->>'id')::uuid,(item->>'scope_id')::uuid,
       CASE WHEN item->'owner_fiber_id'='null'::jsonb THEN NULL ELSE (item->>'owner_fiber_id')::uuid END,
       CASE WHEN item->'owner_episode_id'='null'::jsonb THEN NULL ELSE (item->>'owner_episode_id')::uuid END,
-      item->>'identity',item->>'version',item->'manifest',item->>'artifact_digest',
-      item->'contracts',CASE WHEN item->'policy_ref'='null'::jsonb THEN NULL ELSE item->>'policy_ref' END,
-      item->'overlay','installed');
+      item->>'identity',item->>'version',item->'manifest',v_manifest_digest,
+      item->'contracts',v_contracts_digest,v_logical_artifact_id,item->>'artifact_kind',
+      item->>'artifact_digest','installed');
    ELSIF v_op='fiber_create' THEN
     INSERT INTO v29_cordis.fibers(fiber_id,install_id,owner_fiber_id,owner_episode_id,scope_id,want_on,control_seq)
      VALUES((item->>'id')::uuid,(item->>'install_id')::uuid,
@@ -5696,22 +5776,34 @@ BEGIN
  IF p_outcome->>'class'='command' THEN
   IF v_cont THEN
    UPDATE v29_cordis.effects SET status='succeeded',outcome=p_outcome-'receipt_key',
+    outcome_digest=encode(sha256(convert_to(v29_cordis.canonical_json(p_outcome-'receipt_key'),'UTF8')),'hex'),
     claim_owner=NULL,lease_until=NULL,settled_at=clock_timestamp() WHERE effect_id=p_effect_id;
   ELSE
-   INSERT INTO v29_cordis.effects(effect_id,kind,status,fiber_id,episode_id,input,request_actor,outcome,settled_at)
-    VALUES(p_effect_id,body->>'kind','succeeded',v_new_fiber,v_new_ep,body->'payload',session_user,
-     p_outcome-'receipt_key',clock_timestamp());
+   INSERT INTO v29_cordis.effects(effect_id,kind,status,fiber_id,episode_id,input,input_digest,request_actor,outcome,outcome_digest,settled_at)
+    VALUES(p_effect_id,body->>'kind','succeeded',v_new_fiber,v_new_ep,body->'payload',
+     encode(sha256(convert_to(v29_cordis.canonical_json(body->'payload'),'UTF8')),'hex'),session_user,
+     p_outcome-'receipt_key',
+     encode(sha256(convert_to(v29_cordis.canonical_json(p_outcome-'receipt_key'),'UTF8')),'hex'),clock_timestamp());
   END IF;
  ELSE
   UPDATE v29_cordis.effects SET status=p_delta->'receipt'->>'status',outcome=p_outcome-'receipt_key',
+   outcome_digest=encode(sha256(convert_to(v29_cordis.canonical_json(p_outcome-'receipt_key'),'UTF8')),'hex'),
    claim_owner=NULL,lease_until=NULL,settled_at=clock_timestamp() WHERE effect_id=p_effect_id;
  END IF;
  FOR item IN SELECT value FROM jsonb_array_elements(p_delta->'events') LOOP
-  SELECT coalesce(max(entity_seq),-1)+1 INTO sequence FROM v29_cordis.events
+  SELECT coalesce(max(entity_seq),0)+1 INTO sequence FROM v29_cordis.events
    WHERE entity_type=item->>'entity_type' AND entity_id=(item->>'entity_id')::uuid;
-  INSERT INTO v29_cordis.events(event_id,effect_id,entity_seq,entity_type,entity_id,event_kind,payload)
-   VALUES(gen_random_uuid(),p_effect_id,sequence,item->>'entity_type',(item->>'entity_id')::uuid,
-    item->>'event_kind',item->'payload');
+  UPDATE v29_cordis.event_allocator SET next_global_seq=next_global_seq+1
+   WHERE singleton=true RETURNING next_global_seq-1 INTO v_global_seq;
+  GET DIAGNOSTICS v_allocator_rows=ROW_COUNT;
+  SELECT count(*) INTO v_allocator_table_rows FROM v29_cordis.event_allocator;
+  IF v_allocator_rows<>1 OR v_allocator_table_rows<>1 OR v_global_seq IS NULL THEN
+   RAISE EXCEPTION 'event allocator state' USING ERRCODE='23514';
+  END IF;
+  INSERT INTO v29_cordis.events(event_id,global_seq,effect_id,entity_seq,entity_type,entity_id,event_kind,payload,payload_digest)
+   VALUES(gen_random_uuid(),v_global_seq,p_effect_id,sequence,item->>'entity_type',(item->>'entity_id')::uuid,
+    item->>'event_kind',item->'payload',
+    encode(sha256(convert_to(v29_cordis.canonical_json(item->'payload'),'UTF8')),'hex'));
  END LOOP;
  FOR item IN SELECT value FROM jsonb_array_elements(p_delta->'successors') x
   ORDER BY (x.value->>'ordinal')::int LOOP
@@ -5719,28 +5811,28 @@ BEGIN
   IF item->>'kind'='command_reconcile' THEN
    v_fiber:=(item->'input'->>'fiber_id')::uuid;
    SELECT current_episode_id INTO v_ep FROM v29_cordis.fibers WHERE fiber_id=v_fiber;
-   INSERT INTO v29_cordis.effects(effect_id,parent_effect_id,ordinal,fiber_id,episode_id,kind,status,input,request_actor)
+   INSERT INTO v29_cordis.effects(effect_id,parent_effect_id,ordinal,fiber_id,episode_id,kind,status,input,input_digest,request_actor)
     VALUES(v29_cordis.successor_effect_id(v_actor,p_effect_id,v_ord,'command_reconcile'),
-     p_effect_id,v_ord,v_fiber,v_ep,'command_reconcile','ready',item->'input',v_actor);
+     p_effect_id,v_ord,v_fiber,v_ep,'command_reconcile','ready',item->'input',encode(sha256(convert_to(v29_cordis.canonical_json(item->'input'),'UTF8')),'hex'),v_actor);
   ELSIF item->>'kind'='run_start' THEN
    v_fiber:=(item->'input'->>'fiber_id')::uuid; v_ep:=(item->'input'->>'episode_id')::uuid;
-   INSERT INTO v29_cordis.effects(effect_id,parent_effect_id,ordinal,fiber_id,episode_id,kind,status,input,request_actor)
+   INSERT INTO v29_cordis.effects(effect_id,parent_effect_id,ordinal,fiber_id,episode_id,kind,status,input,input_digest,request_actor)
     VALUES(v29_cordis.successor_effect_id(v_actor,p_effect_id,v_ord,'run_start'),
-     p_effect_id,v_ord,v_fiber,v_ep,'run_start','ready',item->'input',v_actor);
+     p_effect_id,v_ord,v_fiber,v_ep,'run_start','ready',item->'input',encode(sha256(convert_to(v29_cordis.canonical_json(item->'input'),'UTF8')),'hex'),v_actor);
   ELSIF item->>'kind' IN ('model_call','tool_call') THEN
    SELECT * INTO v_run FROM v29_cordis.runs WHERE run_id=(item->'input'->>'run_id')::uuid;
    IF NOT FOUND THEN RAISE EXCEPTION 'run successor target' USING ERRCODE='23514'; END IF;
-   INSERT INTO v29_cordis.effects(effect_id,parent_effect_id,ordinal,fiber_id,episode_id,run_id,kind,status,input,request_actor)
+   INSERT INTO v29_cordis.effects(effect_id,parent_effect_id,ordinal,fiber_id,episode_id,run_id,kind,status,input,input_digest,request_actor)
     VALUES(v29_cordis.successor_effect_id(v_actor,p_effect_id,v_ord,item->>'kind'),
      p_effect_id,v_ord,v_run.owner_fiber_id,v_run.owner_episode_id,v_run.run_id,
-     item->>'kind','ready',item->'input',v_actor);
+     item->>'kind','ready',item->'input',encode(sha256(convert_to(v29_cordis.canonical_json(item->'input'),'UTF8')),'hex'),v_actor);
   ELSIF item->>'kind'='dispatch' THEN
    SELECT fiber_id,episode_id INTO v_fiber,v_ep FROM v29_cordis.effects WHERE effect_id=p_effect_id;
    v_dispatch:=(item->'input'->>'dispatch_id')::uuid;
    IF v_dispatch<>v29_cordis.successor_effect_id(v_actor,p_effect_id,v_ord,'dispatch') THEN
     RAISE EXCEPTION 'dispatch successor identity' USING ERRCODE='23514'; END IF;
-   INSERT INTO v29_cordis.effects(effect_id,parent_effect_id,ordinal,fiber_id,episode_id,kind,status,input,request_actor)
-    VALUES(v_dispatch,p_effect_id,v_ord,v_fiber,v_ep,'dispatch','ready',item->'input',v_actor);
+   INSERT INTO v29_cordis.effects(effect_id,parent_effect_id,ordinal,fiber_id,episode_id,kind,status,input,input_digest,request_actor)
+    VALUES(v_dispatch,p_effect_id,v_ord,v_fiber,v_ep,'dispatch','ready',item->'input',encode(sha256(convert_to(v29_cordis.canonical_json(item->'input'),'UTF8')),'hex'),v_actor);
   ELSE
    RAISE EXCEPTION 'unsupported lifecycle successor kind' USING ERRCODE='0A000';
   END IF;
@@ -5757,21 +5849,25 @@ BEGIN
     IF NOT FOUND THEN RAISE EXCEPTION 'listener append parent' USING ERRCODE='23514'; END IF;
     v_child:=v29_cordis.successor_effect_id(v_dispatch_actor,(item->>'dispatch_id')::uuid,
      (item->>'ordinal')::int,'listener_call');
-    INSERT INTO v29_cordis.effects(effect_id,parent_effect_id,ordinal,fiber_id,episode_id,kind,status,input,request_actor)
+    INSERT INTO v29_cordis.effects(effect_id,parent_effect_id,ordinal,fiber_id,episode_id,kind,status,input,input_digest,request_actor)
      VALUES(v_child,(item->>'dispatch_id')::uuid,(item->>'ordinal')::int,
       (item->'input'->>'provider_fiber_id')::uuid,(item->'input'->>'provider_episode_id')::uuid,
-      'listener_call','ready',item->'input',v_dispatch_actor);
+      'listener_call','ready',item->'input',encode(sha256(convert_to(v29_cordis.canonical_json(item->'input'),'UTF8')),'hex'),v_dispatch_actor);
    ELSIF v_op='listener_settle' THEN
     UPDATE v29_cordis.effects SET status=CASE item->'outcome'->>'class'
       WHEN 'success' THEN 'succeeded' ELSE 'failed' END,outcome=item->'outcome',
+      outcome_digest=encode(sha256(convert_to(v29_cordis.canonical_json(item->'outcome'),'UTF8')),'hex'),
       claim_owner=NULL,lease_until=NULL,settled_at=clock_timestamp()
      WHERE effect_id=(item->>'effect_id')::uuid AND kind='listener_call' AND status='ready'
       AND attempt=0 AND fence=0 AND claim_owner IS NULL AND lease_until IS NULL;
     IF NOT FOUND THEN RAISE EXCEPTION 'listener settle target' USING ERRCODE='23514'; END IF;
    ELSE
-    UPDATE v29_cordis.effects SET status='succeeded',outcome=jsonb_build_object('v',1,
+    v_outcome:=jsonb_build_object('v',1,
       'class','success','claim','null'::jsonb,'body',jsonb_build_object('kind','dispatch',
-      'result',item->'result')),claim_owner=NULL,lease_until=NULL,settled_at=clock_timestamp()
+      'result',item->'result'));
+    UPDATE v29_cordis.effects SET status='succeeded',outcome=v_outcome,
+      outcome_digest=encode(sha256(convert_to(v29_cordis.canonical_json(v_outcome),'UTF8')),'hex'),
+      claim_owner=NULL,lease_until=NULL,settled_at=clock_timestamp()
      WHERE effect_id=(item->>'dispatch_id')::uuid AND kind='dispatch' AND status='ready'
       AND attempt=0 AND fence=0;
     IF NOT FOUND THEN RAISE EXCEPTION 'dispatch settle target' USING ERRCODE='23514'; END IF;
@@ -5793,7 +5889,7 @@ BEGIN
  IF p_outcome->>'class'='command' THEN
   bytes:=convert_to(v29_cordis.canonical_json(body->'payload'),'UTF8');
   INSERT INTO v29_cordis.requests(principal,request_key,verb,request_canonical_bytes,request_digest,effect_id,response_envelope)
-   VALUES(p_principal,body->>'request_key',body->>'kind',bytes,sha256(bytes),p_effect_id,response);
+   VALUES(p_principal::text,body->>'request_key',body->>'kind',bytes,encode(sha256(bytes),'hex'),p_effect_id,response);
  END IF;
  RETURN response;
 END $$;
@@ -6497,4 +6593,5 @@ ALTER FUNCTION v29_cordis.validate_run_domain(uuid,uuid,jsonb,jsonb) OWNER TO v2
 REVOKE ALL ON FUNCTION v29_cordis.validate_run_domain(uuid,uuid,jsonb,jsonb) FROM PUBLIC;
 ALTER FUNCTION v29_cordis.withdraw_ids(uuid,uuid) OWNER TO v29_cordis_executor;
 REVOKE ALL ON FUNCTION v29_cordis.withdraw_ids(uuid,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION v29_cordis.advance(uuid,bytea) TO v29_loader_admin;
 -- v29-migration-step-end: 0007_cordis_kernel

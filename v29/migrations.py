@@ -3025,7 +3025,12 @@ def _validate_function_surface(
     return not failures, not definition_failures, rows
 
 
-def _validate_exact_inventory(connection, inventory: Mapping[str, Any], result: LiveValidationResult) -> bool:
+def _validate_exact_inventory(
+    connection,
+    inventory: Mapping[str, Any],
+    result: LiveValidationResult,
+    ignore_functions: frozenset[str] = frozenset(),
+) -> bool:
     failures: list[str] = []
     stats: dict[str, Any] = {}
     probes = _create_catalog_probes(connection, inventory)
@@ -3346,6 +3351,10 @@ def _validate_exact_inventory(connection, inventory: Mapping[str, Any], result: 
         actual_grants: set[tuple[str, str, str, str]] = set()
         grant_options: list[tuple[str, str, str, str]] = []
         for object_type, object_name, owner, grantee_oid, privilege, grantable in acl_rows:
+            if object_type == "function" and object_name in ignore_functions:
+                # Later-gate functions carry their own authorization surface and
+                # are validated by the G2 additions check, not by the G1 baseline.
+                continue
             grantee = "PUBLIC" if grantee_oid == 0 else role_oid_names.get(grantee_oid, "<oid:" + str(grantee_oid) + ">")
             if grantee == owner:
                 continue
@@ -5054,7 +5063,7 @@ def _validate_live_catalog(
     )
     result.parse_apply_ok = ledger_ok and forbidden_schema_ok and stub_definitions_ok
     try:
-        exact_inventory_ok = _validate_exact_inventory(connection, inventory, result)
+        exact_inventory_ok = _validate_exact_inventory(connection, inventory, result, ignore_functions)
     except MigrationApplyError as exc:
         _record_live_failure(result, exc.reason)
         exact_inventory_ok = False
