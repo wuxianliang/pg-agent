@@ -1,16 +1,16 @@
 # V29 G2 Conformance Matrix
 
-Status: **G2 is not closed.** This matrix currently records only **Stage 0 (registry unfreeze)**, the prerequisite that lets the G2 gate start at all. Every G2 gate row in §4 is `not_run`, and no row here awards vector credit.
+Status: **G2 is not closed.** This matrix records **Stage 0 (registry unfreeze)** and ported-kernel slices B1–B4. B4 partially exercises exactly one root `command_install` commit/replay path; pin, inverse, event-mode, concurrency, protocol and G2 receipt conformance remain `not_run`, and no row here awards vector credit.
 
 ## 1. Scope and authority
 
 | item | value |
 |---|---|
-| Stage | G2 Stage 0 — sparse migration registry unfreeze |
+| Stage | G2 Stage 0 — sparse migration registry unfreeze, plus slice evidence for B1–B4 |
 | Date | 2026-12-18 |
 | Strategy authority | `docs/plans/v29-development-strategy-2026-12-18.md` §3.3 |
-| Blocking findings closed | `docs/plans/v29-g2-foundation-adaptation-2026-12-13.md` §4 F1, F2, F3, F6 (partially), F7 (partially), F8 |
-| Blocking findings still open | F4, F5, F9, F10, F11, F12, F13, F14, F15 (amended, see deviation D-G2-04), F16 |
+| Stage-0 blocking findings closed | `docs/plans/v29-g2-foundation-adaptation-2026-12-13.md` §4 F1, F2, F3, F6 (partially), F7 (partially), F8 |
+| Blocking findings still open | F4, F5, F9, F10, F11, F12, F13, F14, F15 (amended, see deviation D-G2-04), F16; B4 also leaves the slice-specific deviations D-G2-10 through D-G2-19 open |
 | Gate verdict | **not a G2 gate pass** |
 
 ## 2. Stage 0 rows
@@ -51,45 +51,49 @@ All commands were run from the repository root with `.venv/bin/python` (the `uv 
 ## 3. Explicit non-claims
 
 - Stage 0 is **not** a G2 gate pass, not a G2 receipt, and not vector execution. `vectors_pass` stays `0` for every Stage-0 row.
-- The Stage-0 version 7 step creates no Cordis tables, functions or grants. No lifecycle, pin, inverse, event, scanner or reentrancy behaviour is implemented or claimed.
-- `accept --profile g2` emits no receipt artifact. Receipt/coverage evidence remains G1-only until a G2 receipt schema is designed (deviation D-G2-02).
-- Passing S0 rows does not close the open F-findings listed in §1.
+- At the Stage-0 baseline, version 7 created no Cordis tables, functions or grants. That statement is historical: B1–B4 have since landed real step-7 DDL. The later DDL does not retroactively make Stage 0 a lifecycle proof.
+- B4 establishes only one ownerless root `process_invoke` installation, its scope/fiber, one succeeded command effect, one ordered `install_created` event, receipt persistence, rollback, identical replay and same-key conflict rejection through `v29_cordis.advance`.
+- B4 does **not** establish owner/reuse/child installation, episode/run/contribution/pin writes, lifecycle or disposal, pin/coeffect semantics, inverse or debt handling, event-mode conformance, concurrent-writer exclusion, scanner behaviour, the four Cordis port protocols, or G2 receipt/coverage conformance. Those rows remain `not_run`; `vectors_pass=0` for B4.
+- The existing G1 table grants are not inventoried away by B4: the successful `advance` write is not proof that every direct table-write bypass is impossible.
+- `accept --profile g2` emits no receipt artifact. Receipt/coverage evidence remains G1-only until a G2 receipt schema is designed (deviation D-G2-02). The `requests` row verified by B4 is a domain command receipt, not a migration acceptance receipt.
+- Passing S0 or B4 rows does not close the open F-findings listed in §1.
 
 ## 4. G2 gate rows still to cover
 
 | criterion (source) | row status |
 |---|---|
-| install / scope / fiber / episode / contribution command API on version 7 (`docs/designs/v29-multilang-cordis-agent-2026-12-09.md` §5.1) | not_run |
+| install / scope / fiber / episode / contribution command API on version 7 (`docs/designs/v29-multilang-cordis-agent-2026-12-09.md` §5.1) | **partially_exercised** by B4: ownerless root install/scope/fiber only; episode and contribution writes remain unexercised |
 | pin / coeffect semantics and forged pin-digest rejection (§5.4) | not_run |
 | inverse / compensation and teardown ordering (§5.5) | not_run |
 | event modes, `seq DESC` roster and unknown-listener termination bound (§5.6) | not_run |
 | run lifecycle and debt ledger (§5.7 / §5.8) | not_run |
 | keyset scanner and upgrade/dispose switch driver (ported from `v24/cordis/dp6/driver.py`) | not_run |
-| concurrency: no write path bypasses the single writer; replay/conflict semantics | not_run |
+| concurrency: no write path bypasses the single writer; replay/conflict semantics | not_run (B4 proves only single-connection root replay/conflict, not concurrency or bypass exclusion) |
+| G2 receipt/coverage conformance (deviation D-G2-02) | not_run |
 | G2 conformance of the four `CordisCommandPort` / `CordisQueryPort` / `CordisDriverPort` / `CordisSessionCommandPort` protocols | not_run |
 
 ## 4a. G2 slice B1 — preflight / identity / authorization layer
 
 | item | value |
 |---|---|
-| landed | `v29/cordis/schema_v2.sql` step `0007_cordis_kernel` now creates **14 real functions** (ported from `v24/cordis/sql/40_advance.sql`): `principal_id`, `canonical_json`, `effect_id_for`, `error_v1`, `exact_keys`, `json_uuid`, `json_int`, `json_text`, `json_hex64`, `json_array_valid`, `json_uuid_set`, `role_family`, `role_allowed`, `valid_body` |
+| landed | at B1, `v29/cordis/schema_v2.sql` step `0007_cordis_kernel` created **14 real functions** (ported from `v24/cordis/sql/40_advance.sql`): `principal_id`, `canonical_json`, `effect_id_for`, `error_v1`, `exact_keys`, `json_uuid`, `json_int`, `json_text`, `json_hex64`, `json_array_valid`, `json_uuid_set`, `role_family`, `role_allowed`, `valid_body` |
 | admission | `v29/cordis/guarded_ddl_manifest.json` binds the exact step bytes plus the name/signature inventory; `_validate_g2_guarded_step` admits only a byte-identical payload whose function set equals the manifest |
 | fail-closed inventory | `_validate_g2_function_inventory` asserts the live `v29_cordis`+`v29_exec` function set equals the frozen G1 baseline plus exactly the manifest-declared functions, each owned by `v29_cordis_executor` with the documented `search_path` |
 | ported semantics | `error_v1` keeps the 24-code closed set verbatim; `effect_id_for` keeps `sha256(principal:kind:request_key)[:32]::uuid`; `role_allowed` keeps the one-grant / no-superuser / class×kind×action allowlist |
 | adaptations | A1: `role_family()` checks the fixed `v29_cordis_executor` owner instead of a per-install family. A2: admin/service/operator map onto `v29_loader_admin` / `v29_runtime` / `v29_operator`. Both are recorded in the step's header comment |
 | live evidence | `g2_accept=pass applied=1,2,3,4,5,7 reserved_hole=6 cleanup=pass` |
 | G1 regression | `migration_accept=pass_green`, `vectors_pass=5`, `execution_sha256=f931811e…` unchanged |
-| not yet landed | `advance()` itself, command seeds, claim/settlement, events, triggers, ACL grants (slices B2–B5) |
+| not yet landed at B1 | `advance()` itself, command seeds, claim/settlement, events, triggers, ACL grants (slices B2–B5) |
 
 ## 4b. G2 slice B2 — the `advance` entry point
 
 | item | value |
 |---|---|
-| landed | `v29_cordis.advance(p_effect_id uuid, p_request bytea) RETURNS bytea`, ported from `v24/cordis/sql/40_advance.sql:1484–1690`; step 7 now declares **17 functions** |
+| landed | at B2, `v29_cordis.advance(p_effect_id uuid, p_request bytea) RETURNS bytea` was ported from `v24/cordis/sql/40_advance.sql:1484–1690`; step 7 then declared **17 functions** |
 | canonical JSON | new `v29_cordis.canonical_text(jsonb)` sorts object keys by **UTF-8 bytes**, because `jsonb::text` sorts by length first and does not match `v29.contracts.envelope.canonical_json_bytes`; `canonical_json` and the new `respond(jsonb) → bytea` build on it |
 | protocol coverage | request size ceiling, UTF-8/JSON parse, **canonical round-trip byte equality**, class closed set, claim-token shape, `unknown` body exclusions, command body closed keys, base64 `canonical_bytes` re-derivation, lease range, advisory lock, first `role_allowed` check, `effect_id_for` binding, `(principal, request_key)` replay/conflict, reserved key pairing, per-kind preflights, `continuation_state`, closure/lock/closure-drift, claim versus settlement dispatch |
-| replay | returns the **re-encoded canonical bytes** of the stored `response_envelope` (the column is `jsonb`, so byte equality is defined on the canonical form) |
-| deferred to B3/B4 | `command_seed`, `command_closure`, `discover_closure`, `lock_closure`, `continuation_state`, `settlement_seed`, `interpret_command`, `interpret_settlement`, `validate_and_apply_delta`, `barrier_ready`, `claim_contract`, `claim_execution`, `install_preflight`, `reconcile_preflight`, `dispose_preflight`, `reconcile_payload_valid`. `advance` is created but any command or claim that reaches them will fail at runtime until B3/B4 land |
+| replay | at B2, returned the **re-encoded canonical bytes** of the stored `response_envelope` (the column is `jsonb`, so byte equality is defined on the canonical form). B4 narrowly amends this for an identical committed `command_install`: the returned bytes keep the stored response fields but project `disposition` to `replay`; see §4d and D-G2-10 |
+| deferred to B3/B4 at B2 | `command_seed`, `command_closure`, `discover_closure`, `lock_closure`, `continuation_state`, `settlement_seed`, `interpret_command`, `interpret_settlement`, `validate_and_apply_delta`, `barrier_ready`, `claim_contract`, `claim_execution`, `install_preflight`, `reconcile_preflight`, `dispose_preflight`, `reconcile_payload_valid`. At the B2 baseline, `advance` was created but any command or claim that reached those missing helpers would fail at runtime; B3/B4 later landed them, while §4d proves only the root-install path |
 | live evidence | `v29/tests/test_cordis_advance.py` (18 cases): `invalid_args` surface, canonical-parity proof (Python encoder accepted by the SQL serializer), `unauthorized` for a session with no authorization group, `error_v1` unknown-code rejection |
 | G1 regression | unchanged (`migration_accept=pass_green`, `vectors_pass=5`, `execution_sha256=f931811e…`) |
 
@@ -97,16 +101,110 @@ All commands were run from the repository root with `.venv/bin/python` (the `uv 
 
 | item | value |
 |---|---|
-| landed | step `0007_cordis_kernel` now creates **174 functions** (6,362-line SQL file); live scratch inventory is **190 `v29_cordis` functions** (16 G1 baseline + 174 declared) and 208 across `v29_cordis`+`v29_exec` |
-| port method | `tools/port_v24_cordis.py` (table-aware rewriter) + `tools/compose_schema_v2.py` (deterministic compose + manifest regeneration). Hand-porting was rejected: the reachable closure is 150 functions / 5,495 lines |
+| landed | historical B3 measurement: step `0007_cordis_kernel` created **174 functions** (6,362-line SQL file); live scratch inventory was **190 `v29_cordis` functions** (16 G1 baseline + 174 declared) and 208 across `v29_cordis`+`v29_exec` |
+| port method at B3 | `tools/port_v24_cordis.py` (table-aware rewriter) + `tools/compose_schema_v2.py` (deterministic compose + manifest regeneration). Hand-porting was rejected: the reachable closure is 150 functions / 5,495 lines |
 | rewrite rules | schema rename; `<alias>.id` → `<alias>.<pk>` with per-function alias maps; `%ROWTYPE` variables treated as aliases; explicit PK/column rename tables; `NEW.`/`OLD.` handling for the six single-table trigger guards; topological ordering; unresolved references are reported, never guessed |
 | body validation | the step sets `check_function_bodies = off` because ported helpers reference each other in cycles that `LANGUAGE sql` would reject at creation time |
 | admission | the guarded manifest now binds 174 function signatures plus the exact step digest; `_validate_g2_function_inventory` still fails closed on any undeclared function |
-| live evidence | `g2_accept=pass applied=1,2,3,4,5,7 reserved_hole=6 cleanup=pass`; 14/14 aggregate gates exit 0; G1 `execution_sha256=f931811e…` unchanged |
-| known gap (B4 scope, measured) | The kernel compiles and installs, but the **write vocabulary is still v24**. Concretely: (a) `install_payload_valid` enforces the v24 exact key set, so the Q7 `artifact_kind` extension is not applied; (b) there are **16 `INSERT` sites** whose column lists and `item->>'…'` JSON keys still use v24 names (`installs(id,…)`, `fibers(owner_id,…)`, `requests(principal_id,…)`, `effects(parent_id,…)`, `events(seq,…)`); (c) tables that gained NOT NULL columns in v29 (`installs.manifest_digest`, `contracts_digest`, `logical_artifact_id`, `artifact_kind`) have no producer yet. The first `command_install` therefore fails closed instead of committing |
-| B4 plan | 1) teach the rewriter the `INSERT INTO <table>(…)` column list and the matching `item->>'col'` keys; 2) hand-write the v29 adaptation for `installs` (compute the three digests and require `artifact_kind`) in a dedicated adaptations block that the compose step appends after the generated ports; 3) live smoke with a `v29_loader_admin`-only login asserting `disposition=committed` |
+| live evidence at B3 | `g2_accept=pass applied=1,2,3,4,5,7 reserved_hole=6 cleanup=pass`; 14/14 aggregate gates exit 0; G1 `execution_sha256=f931811e…` unchanged |
+| known gap at the B3 baseline | The B3 kernel compiled and installed, but the **write vocabulary was still v24**. Concretely: (a) `install_payload_valid` enforced the v24 exact key set, so the Q7 `artifact_kind` extension was not applied; (b) there were **16 `INSERT` sites** whose column lists and `item->>'…'` JSON keys still used v24 names (`installs(id,…)`, `fibers(owner_id,…)`, `requests(principal_id,…)`, `effects(parent_id,…)`, `events(seq,…)`); (c) tables that gained NOT NULL columns in v29 (`installs.manifest_digest`, `contracts_digest`, `logical_artifact_id`, `artifact_kind`) had no producer yet. At that baseline the first `command_install` failed closed instead of committing. This is superseded **only for the tested B4 root-install slice** by §4d; unexercised lifecycle paths are not thereby proven |
+| B4 outcome | The mechanical rewrite, semantic adaptations, real loader-admin login and commit/replay oracle landed in accepted revision `5029dd911ead60ffa18ea5bb8c14e59fcc85c648`; see §4d. The remaining write-vocabulary and producer debt is recorded in D-G2-11 through D-G2-14 and D-G2-18 |
 
-## 5. Next authoritative action
+## 4d. G2 slice B4 — root `command_install` commit and replay
+
+Evidence provenance: this section records the orchestrator-captured bundle `prompt-exports/b4-evidence-2026-12-18.txt` from the main checkout at accepted revision `5029dd911ead60ffa18ea5bb8c14e59fcc85c648` (`v29: B4.2 commit the first root install through the ported cordis kernel`). Pair D did **not** rerun the gates. Before recording them, the bundle's factual claims were checked against the tracked sources in this checkout.
+
+### 4d.1 Artifact and inventory identity
+
+| item | verified value |
+|---|---|
+| accepted revision | `5029dd911ead60ffa18ea5bb8c14e59fcc85c648` |
+| generation inputs | `v29/cordis/schema_v2_base.sql` (17 base functions), `tools/cordis_v2_ports.txt` (157 selected v24 functions), `v24/cordis/sql/*.sql`, and `v29/cordis/schema_v2_adaptations.sql` (12 exact replacements), composed by `tools/port_v24_cordis.py` + `tools/compose_schema_v2.py` |
+| step digest | `step_sha256=5856be1a7cd10bd473331c1381e99aabfcd3d24d434809d459c78ede300e05db` |
+| whole generated SQL digest | `schema_v2_sha256=059864c5f0b5ec4686f9cfdaab20fdb314261ef40ba6f5909a2714b90f516438` (distinct from the step digest) |
+| step interior size | `buffer_lines=6595` |
+| manifest binding | `v29/cordis/guarded_ddl_manifest.json` declares exactly 174 function entries and `function_count=174` |
+| live step-7 inventory in the gate | `rows=174`, no duplicate names, all owned by `v29_cordis_executor`, all pinned to `search_path=pg_catalog,v29_cordis,pg_temp` |
+| writer/ACL shape | `security_definer=1`, and the sole SECURITY DEFINER function is `v29_cordis.advance`; `public_execute=0`; `v29_loader_admin` has exactly one step-7 EXECUTE grant, on `advance(uuid,bytea)`; private helpers executable by the login: 0 |
+| runtime | PostgreSQL `server_version_num=180004`; applied versions `1,2,3,4,5,7`; version 6 remains the reserved hole |
+
+The adaptation source carries exactly these 12 replacement definitions: `role_family`, `advance`, `install_payload_valid`, `install_preflight`, `install_delta`, `validate_delta`, `validate_install_domain`, `target_refs`, `lock_closure`, `delta_write_closure_ok`, `validate_and_apply_delta`, and `assert_delta_applied`. The final `role_family` accepts the measured fixed-role shape (`NOLOGIN`, unprivileged, memberless group roles with `rolinherit=true`); `role_allowed` retains the LOGIN+INHERIT, exactly-one-membership policy. The adaptation source documents the single loader-admin grant, and the composer emits it once.
+
+### 4d.2 Commands represented by the evidence bundle
+
+The evidence was captured by the orchestrator from the main checkout; command spellings are repository-root-relative. The fifteen aggregate commands are the rows explicitly marked `exit=0` in the bundle; the composer check is additional and its JSON report is the successful `--check` output.
+
+| command | exit | captured result |
+|---|---:|---|
+| `python tools/compose_schema_v2.py --check` | 0 | `mode=check`, `base_functions=17`, `generated_functions=157`, `functions=174`, `buffer_lines=6595`, the two digests in §4d.1 |
+| `python v29/tests/test_g2_registry.py` | 0 | aggregate line `g2_registry exit=0` |
+| `python v29/tests/test_cordis_advance.py` | 0 | aggregate line `g2_advance exit=0` |
+| `python v29/tests/test_cordis_install.py` | 0 | `[passed] v29 g2 root command_install commit/replay; cases=185; vectors_pass=0` |
+| `python -m v29.migrations accept --profile g2` | 0 | `g2_accept=pass applied=1,2,3,4,5,7 reserved_hole=6 cleanup=pass started=2026-12-18T07:23:33Z` |
+| `python v29/tests/test_g1_vector_runner.py` | 0 | `[passed] v29 g1 vector runner checks; cases=37; vectors_pass=5; execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978` |
+| `python -m v29.migrations accept` | 0 | `migration_accept=pass_green exit_code=0 vectors_pass=5` |
+| `python3 docs/designs/v29-g0/validate_g0_artifacts.py` | 0 | aggregate line `validate_g0 exit=0` |
+| `python -m v29.cli doctor` | 0 | aggregate line `doctor exit=0` |
+| `python v29/tests/test_contracts.py` | 0 | aggregate line `contracts exit=0` |
+| `python v29/tests/test_seam.py` | 0 | aggregate line `seam exit=0` |
+| `python v29/tests/test_session.py` | 0 | aggregate line `session_g1 exit=0` |
+| `python v29/tests/test_session.py --profile g1-r` | 0 | aggregate line `session_g1r exit=0` |
+| `python v29/tests/test_v25_port_conformance.py` | 0 | aggregate line `v25_port exit=0` |
+| `python v29/tests/test_evidence_store.py` | 0 | aggregate line `evidence_store exit=0` |
+| `python v29/tests/test_artifact_paths.py` | 0 | aggregate line `artifact_paths exit=0` |
+
+The bundle ends with `ALL DONE`; its aggregate claim is exactly **15/15 commands exit 0**, not any broader vector or receipt claim. Static and hygiene lines in the same bundle are `policy=pass stubs=34 dollar_quotes=34 step5_tables=4 step6_buffers=0 forbidden_steps=5` and `hygiene=pass path_steps=5 digest_steps=5 secret_documents=5 single_loader_hits=1 vectors_pass=0`. The bundle does not contain a separate composer `--write` pass or a `git diff --check` result, so those plan-step items are not claimed as orchestrator evidence here.
+
+### 4d.3 Login, fixture and authorization surface
+
+| item | verified result |
+|---|---|
+| fixed roles | five fixed roles present; evidence reports `rolinherit` true for `v29_cordis_executor`, `v29_loader_admin`, `v29_operator`, `v29_readonly`, and `v29_runtime` |
+| authorization probes | `role_family=v29`, `role_allowed=true`, loader schema USAGE true, loader `advance` EXECUTE true, login schema USAGE true, login `advance` EXECUTE true, `private_helpers_executable=0` |
+| real login | scratch-only `v29c_33f9555f73a54223a589`; `session_user` is that login; exactly one membership, `v29_loader_admin`; `pg_has_role=true` |
+| derived identities | principal `1791b60e-7ba0-eee8-d559-7ca21044488b`; effect `e3afffe9-0a0c-cc9f-31df-cbaf24bdf471` for the root request key |
+| root payload shape | exactly 12 keys: `install_id`, `fiber_id`, `scope`, `owner`, `identity`, `version`, `manifest`, `artifact_digest`, `artifact_kind`, `contracts`, `policy_ref`, `overlay` |
+| root fixture values | `scope.mode=root`, `owner=null`, `artifact_kind=process_invoke`, minimal v24 root manifest `{"requires":[],"provides":[],"priority":0,"check":{}}`, `contracts={}`, `policy_ref=null`, `overlay={}` |
+| frozen payload digests | canonical payload SHA-256 `f3f8c4eb78d88a87ac3a91acc23c60f4a517fdacf0f676084e1520bfbdd79fa8`; logical artifact id `287bee96f80c6e8b1b9ac310d34da24cb7905205937f20f532dd90a7d4a4feb4` |
+| validator state | `install_payload_valid_current=true` for the frozen Q7 fixture |
+
+### 4d.4 Committed root-install slice
+
+The successful real commit through `v29_cordis.advance` produced `disposition=committed` for one canonical root `command_install`. The gate verifies these properties by independent SQL readback:
+
+- Q7 projection: on a fresh install declaration, `artifact_kind` is required, must be `wasm_component` or `process_invoke`, and is carried from payload to delta to `installs.artifact_kind`.
+- Required v29 install fields: `manifest_digest`, `contracts_digest`, `logical_artifact_id` and `artifact_kind` match independently recomputed frozen values; `artifact_bytes_digest` equals the payload `artifact_digest`; `build_id`, `approval_id` and `attestation_id` remain NULL; state is `installed`.
+- Domain rows: exactly one root scope (`parent_scope_id=NULL`), one install and one ownerless fiber (`want_on=false`, `control_seq=0`, no current episode) exist; episodes, runs, contributions and pins remain count zero.
+- Effect rows: exactly one `command_install` effect exists, with the deterministic effect id, `status=succeeded`, the login as `request_actor`, independently recomputed input/outcome digests, no lease/claim owner, and `emitted=[]`; no successor effect was fabricated.
+- Event ordering: exactly one `install_created` event exists with the command effect id, install entity id, expected payload, valid payload digest, `entity_seq=1` and `global_seq=1`; the singleton allocator advanced exactly once to `next_global_seq=2`.
+- Receipt: exactly one `requests` row stores the principal text, request key, `verb=command_install`, canonical payload bytes, lowercase hex digest, effect id, committed response envelope and `request_state=committed`.
+
+Negative and transaction behaviour verified by the same 185-case gate:
+
+- Missing, null or unknown `artifact_kind` returns `invalid_args` without mutation.
+- Non-neutral `policy_ref` or non-empty `overlay` returns `invalid_args` before mutation; this restriction is open deviation D-G2-11, not proof of policy/overlay persistence semantics.
+- A wrong effect id returns `effect_id_conflict` without mutation.
+- A valid install observed as committed inside a transaction and then rolled back leaves no domain, effect, event or request rows and leaves allocator state unchanged.
+- Replaying identical bytes and effect id returns canonical bytes equal to the original committed response except `disposition=replay`; committing that replay leaves the persisted snapshot unchanged. The stored receipt still contains the original committed response (D-G2-10).
+- Changing the payload while retaining request key and effect id returns `request_conflict` and leaves the persisted snapshot unchanged.
+- A second populated-closure install using the existing root scope is rejected with `invalid_args` / `reason=unique_root` and leaves the snapshot unchanged.
+- Snapshot comparison covers `counts`, `effects`, `event_allocator`, `events`, `fibers`, `installs`, `requests` and `scopes`.
+
+### 4d.5 Regeneration, deferrals and G1 invariance
+
+- The successful composer `--check` report proves that the in-memory deterministic render matched both tracked outputs byte-for-byte at the captured revision. Pair D did not perform an additional `--write`/clean-tree regeneration pass, so this section does not claim one beyond the orchestrator's captured check evidence.
+- The composer reports the exact classified semantic deferrals `contributions.prev_contribution_id=true`, `installs.policy_ref=true` and `installs.overlay=true` for the mechanical writer. Those are open v29 semantic gaps, not silently dropped fields; see D-G2-11 and D-G2-12.
+- The step contains exactly one `SET LOCAL check_function_bodies = off;` because ported helpers reference one another cyclically; the composer ordering note names the cycle among `command_closure`, `command_seed`, `ensure_branch`, `interpret_command` and `interpret_reconcile`. This is open deviation D-G2-17.
+- G1 remains byte-identical in evidence: `migration_accept=pass_green`, `vectors_pass=5`, and `execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`.
+- Harness/receipt compatibility: scratch sockets use the short `/tmp/v29s-<12 hex>` shape (with the implementation's `/var/tmp` fallback); `socket_removed` is checked during cleanup but stripped from the frozen G1 receipt shape. This is open deviation D-G2-19.
+- Profile validation boundary: the G1 ACL check ignores later-gate functions named in the guarded manifest while the G2 inventory fails closed on undeclared functions; this is not a complete step-7 authorization audit. This is open deviation D-G2-16.
+- B4 vector credit remains `vectors_pass=0`; its 185 assertions are gate cases, not G1/G2 vectors.
+
+Slice-specific ledger references: D-G2-10 through D-G2-19, with D-G2-02 still open for migration acceptance receipts.
+
+> **G2 is not closed.** B4 establishes one committed root installation, its V29 projections and its replay behavior through the existing single writer. It does not establish complete lifecycle, execution, concurrency or G2 receipt conformance. `vectors_pass=0` for B4.
+
+## 5. Authoritative port context and remaining action
 
 G2 Stage 1 was re-scoped after EGM review: G2 is a **port of the validated `v24_cordis.advance` kernel**, not a new command API.
 
@@ -114,10 +212,10 @@ G2 Stage 1 was re-scoped after EGM review: G2 is a **port of the validated `v24_
 |---|---|
 | authority | `docs/designs/v29-g2-advance-port.md` (draft rev 1) |
 | withdrawn | the 28-method contract (`v29-cordis-command-contract.md`) — EGM rounds 3–6 found 28 → 36 → 21 → 15 blockers; almost all were artifacts of decomposing a single-writer state machine into a method API |
-| v24 kernel facts | `advance(p_effect_id, p_outcome)` is the only SECURITY DEFINER writer; 172 private helpers across `40_advance`(32), `41_lifecycle`(58), `42_teardown`(29), `43_loop`(27), `44_events`(18), `30_triggers`(8); 40 serial gates |
+| v24 kernel facts | `advance(p_effect_id uuid, p_request bytea)` is the only SECURITY DEFINER writer; 172 private helpers across `40_advance`(32), `41_lifecycle`(58), `42_teardown`(29), `43_loop`(27), `44_events`(18), `30_triggers`(8); 40 serial gates |
 | frozen surface to port | 5 request classes, 3 command kinds, 5 reconcile actions, 24 error codes, 6 dispositions, 1-group-membership role matrix |
 | G2 deliverable | `schema_v2.sql` step `0007_cordis_kernel` (advance + helpers + triggers + ACL), `v29/cordis/advance.py`, 40 ported gates, envelope negative suite |
 | not G2 | `43_loop` (G4), `host_io`/V25 execution (G3), wasm (G5) |
 | DDL landing | manifest-bound single-transaction guarded seam, unchanged from the G1 rule |
 
-No real `schema_v2.sql` DDL may land until the port spec is reviewed. Stage-0's `COMMENT ON SCHEMA` scaffold remains the only content of step `0007_cordis_kernel`.
+The pre-port caution above is historical, not current state. Real reviewed DDL has now landed: as of B4, step `0007_cordis_kernel` is a manifest-bound 174-function port rather than Stage-0's comment-only scaffold. The next conformance work is the unclosed post-B4 surface: owner/reuse/child installs, contribution/pin/run projections, lifecycle and debt behaviour, event modes, concurrency/write-bypass proof, scanner/protocol conformance and a G2 receipt contract. B4's root-install evidence must not be generalized beyond §4d.
