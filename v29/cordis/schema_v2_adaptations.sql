@@ -2275,6 +2275,361 @@ LANGUAGE sql IMMUTABLE SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
   ELSE false END,false)
 $$;
 
+
+-- ============================================================================
+-- K-3 pin-forgery boundary.  The branch planner must distinguish a frozen pin
+-- that remains internally authoritative but is no longer live-resolvable
+-- (legitimate recovery) from a mismatch among pin ownership, provider episode
+-- identity/epoch, contract digest/version, or frozen descriptor (forgery).
+-- Forgery is rejected zero-write before divert planning; resolution mismatch
+-- after this authentication remains ordinary drift and can still recover.
+-- ============================================================================
+
+CREATE FUNCTION v29_cordis.fiber_live_state(p_fiber uuid,p_episode uuid) RETURNS jsonb
+LANGUAGE plpgsql STABLE SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
+DECLARE sf uuid[]:=ARRAY[p_fiber]; se uuid[]:=ARRAY[p_episode]; st int[]:=ARRAY[0];
+ gray jsonb:='{}'::jsonb; seen jsonb:='{}'::jsonb; node uuid; ep uuid; stage int; token text;
+ n int:=0; fault text; pin record; view jsonb; digest text; have int; want int; eff jsonb; frozen_eff jsonb;
+BEGIN
+ IF p_fiber IS NULL OR p_episode IS NULL THEN
+  RETURN jsonb_build_object('live',false,'reason','missing','visited_count',0,'closure_overflow',false,'cycle',false);
+ END IF;
+ WHILE coalesce(cardinality(sf),0)>0 LOOP
+  node:=sf[cardinality(sf)]; ep:=se[cardinality(se)]; stage:=st[cardinality(st)];
+  sf:=sf[1:cardinality(sf)-1]; se:=se[1:cardinality(se)-1]; st:=st[1:cardinality(st)-1];
+  token:=node::text||'/'||ep::text;
+  IF stage=1 THEN gray:=gray-token; CONTINUE; END IF;
+  IF gray ? token THEN
+   RETURN jsonb_build_object('live',false,'reason','cycle','visited_count',n,'closure_overflow',false,'cycle',true);
+  END IF;
+  IF seen ? token THEN CONTINUE; END IF;
+  n:=n+1;
+  IF n>512 THEN
+   RETURN jsonb_build_object('live',false,'reason','closure_overflow','visited_count',n,'closure_overflow',true,'cycle',false);
+  END IF;
+  seen:=seen||jsonb_build_object(token,true); gray:=gray||jsonb_build_object(token,true);
+  sf:=array_append(sf,node); se:=array_append(se,ep); st:=array_append(st,1);
+  fault:=v29_cordis.live_node_fault(node,ep);
+  IF fault IS NOT NULL THEN
+   RETURN jsonb_build_object('live',false,'reason',fault,'visited_count',n,'closure_overflow',fault='closure_overflow','cycle',fault='cycle');
+  END IF;
+  SELECT e.committed_view INTO view FROM v29_cordis.episodes e WHERE e.episode_id=ep AND e.fiber_id=node;
+  SELECT count(*) INTO have FROM v29_cordis.pins p
+   WHERE p.consumer_fiber_id=node AND p.consumer_episode_id=ep AND p.released_at IS NULL;
+  SELECT count(*) INTO want FROM jsonb_object_keys(coalesce(view,'{}'::jsonb));
+  IF jsonb_typeof(view)<>'object' OR want<>(SELECT jsonb_array_length(i.manifest->'requires')
+    FROM v29_cordis.fibers f JOIN v29_cordis.installs i ON i.install_id=f.install_id WHERE f.fiber_id=node)
+    OR have<>want OR EXISTS(
+     SELECT 1 FROM v29_cordis.fibers f JOIN v29_cordis.installs i ON i.install_id=f.install_id
+      CROSS JOIN LATERAL jsonb_array_elements(i.manifest->'requires') r(value)
+      WHERE f.fiber_id=node AND (v29_cordis.require_key(r.value) IS NULL
+       OR NOT (view ? v29_cordis.require_key(r.value)))) THEN
+   RETURN jsonb_build_object('live',false,'reason','pin_mismatch','visited_count',n,'closure_overflow',false,'cycle',false);
+  END IF;
+  FOR pin IN
+   SELECT p.key,p.provider_epoch,p.provider_fiber_id,p.provider_episode_id,p.contract_digest,p.frozen_descriptor,
+    c.contribution_id AS contribution_id,c.fiber_id,c.episode_id,c.kind,
+    c.withdrawn_at,c.released_at,c.descriptor,c.contract_digest AS contribution_contract_digest,
+    c.contract_version,e.epoch,c.key AS contribution_key,c.realm,
+    (SELECT scope_id FROM v29_cordis.fibers WHERE fiber_id=node) AS consumer_scope
+    FROM v29_cordis.pins p JOIN v29_cordis.contributions c ON c.contribution_id=p.contribution_id
+    JOIN v29_cordis.episodes e ON e.episode_id=c.episode_id AND e.fiber_id=c.fiber_id
+    WHERE p.consumer_fiber_id=node AND p.consumer_episode_id=ep AND p.released_at IS NULL
+  LOOP
+   IF pin.provider_fiber_id IS DISTINCT FROM pin.fiber_id
+    OR pin.provider_episode_id IS DISTINCT FROM pin.episode_id
+    OR pin.provider_epoch IS DISTINCT FROM pin.epoch
+    OR pin.contract_digest IS DISTINCT FROM pin.contribution_contract_digest
+    OR pin.frozen_descriptor IS DISTINCT FROM pin.descriptor
+    OR pin.contract_digest IS DISTINCT FROM encode(sha256(convert_to(
+      v29_cordis.canonical_json(to_jsonb(pin.contract_version)),'UTF8')),'hex')
+    OR pin.contribution_id::text IS DISTINCT FROM view->pin.key->>'contribution_id'
+    OR pin.provider_fiber_id::text IS DISTINCT FROM view->pin.key->>'provider_fiber_id'
+    OR pin.provider_episode_id::text IS DISTINCT FROM view->pin.key->>'provider_episode_id'
+    OR pin.provider_epoch IS DISTINCT FROM (view->pin.key->>'provider_epoch')::int
+    OR pin.contract_version IS DISTINCT FROM view->pin.key->>'contract_version' THEN
+    RETURN jsonb_build_object('live',false,'reason','pin_forgery','visited_count',n,'closure_overflow',false,'cycle',false);
+   END IF;
+   frozen_eff:=v29_cordis.descriptor_effective(pin.consumer_scope,pin.realm,pin.key,
+    pin.frozen_descriptor,pin.contract_version);
+   IF NOT coalesce((frozen_eff->>'available')::boolean,false)
+    OR (frozen_eff->>'descriptor_digest') IS DISTINCT FROM view->pin.key->>'descriptor_digest' THEN
+    RETURN jsonb_build_object('live',false,'reason','pin_forgery','visited_count',n,'closure_overflow',false,'cycle',false);
+   END IF;
+   IF pin.kind<>'service' OR pin.contribution_key IS DISTINCT FROM pin.key
+    OR pin.realm IS DISTINCT FROM v29_cordis.service_realm(pin.consumer_scope,pin.key)
+    OR pin.withdrawn_at IS NOT NULL OR pin.released_at IS NOT NULL
+    OR pin.epoch IS DISTINCT FROM pin.provider_epoch OR NOT (view ? pin.key) THEN
+    RETURN jsonb_build_object('live',false,'reason',CASE WHEN pin.withdrawn_at IS NOT NULL THEN 'pin_withdrawn' ELSE 'pin_mismatch' END,
+     'visited_count',n,'closure_overflow',false,'cycle',false); END IF;
+   eff:=v29_cordis.descriptor_effective(pin.consumer_scope,pin.realm,pin.key,
+    pin.descriptor,pin.contract_version);
+   digest:=eff->>'descriptor_digest';
+   IF NOT coalesce((eff->>'available')::boolean,false)
+    OR pin.contribution_id::text IS DISTINCT FROM view->pin.key->>'contribution_id'
+    OR pin.provider_epoch IS DISTINCT FROM (view->pin.key->>'provider_epoch')::int
+    OR pin.contract_version IS DISTINCT FROM view->pin.key->>'contract_version'
+    OR digest IS DISTINCT FROM view->pin.key->>'descriptor_digest'
+    OR pin.fiber_id::text IS DISTINCT FROM view->pin.key->>'provider_fiber_id'
+    OR pin.episode_id::text IS DISTINCT FROM view->pin.key->>'provider_episode_id' THEN
+    RETURN jsonb_build_object('live',false,'reason','pin_mismatch','visited_count',n,'closure_overflow',false,'cycle',false);
+   END IF;
+   IF NOT v29_cordis.check_policy_ok(coalesce((SELECT i.manifest->'check'->pin.key FROM v29_cordis.fibers f
+     JOIN v29_cordis.installs i ON i.install_id=f.install_id WHERE f.fiber_id=node),'null'::jsonb),
+     eff->'descriptor') THEN
+    RETURN jsonb_build_object('live',false,'reason','check_failed','visited_count',n,'closure_overflow',false,'cycle',false);
+   END IF;
+   sf:=array_append(sf,pin.fiber_id); se:=array_append(se,pin.episode_id); st:=array_append(st,0);
+  END LOOP;
+  -- Owned fibers depend on their frozen owner activation as well as their direct pins.
+  SELECT f.owner_fiber_id,f.owner_episode_id INTO pin FROM v29_cordis.fibers f
+   WHERE f.fiber_id=node AND f.owner_fiber_id IS NOT NULL;
+  IF FOUND THEN sf:=array_append(sf,pin.owner_fiber_id); se:=array_append(se,pin.owner_episode_id); st:=array_append(st,0); END IF;
+ END LOOP;
+ RETURN jsonb_build_object('live',true,'reason','ok','visited_count',n,'closure_overflow',false,'cycle',false);
+END $$;
+
+CREATE FUNCTION v29_cordis.reconcile_branch(p_fiber uuid,p_action text,p_expected bigint) RETURNS jsonb
+LANGUAGE plpgsql STABLE SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
+DECLARE f v29_cordis.fibers%ROWTYPE; ep v29_cordis.episodes%ROWTYPE; inst v29_cordis.installs%ROWTYPE;
+ err jsonb; item jsonb; bind jsonb; row record; live jsonb; ids jsonb; k text; v_realm text; plan jsonb; v_kind text;
+ pinrec record; frozen_eff jsonb;
+ v_i int; v_next int; v_len int; seen text[]:=ARRAY[]::text[]; retire boolean; slot boolean;
+BEGIN
+ IF p_action NOT IN ('on','off','retry','advance','ensure') THEN
+  RETURN v29_cordis.branch_error('invalid_args','reconcile_action',NULL); END IF;
+ SELECT * INTO f FROM v29_cordis.fibers WHERE fiber_id=p_fiber;
+ IF NOT FOUND THEN RETURN v29_cordis.branch_error('not_found_or_denied','reconcile_fiber',NULL); END IF;
+ IF p_action='ensure' THEN RETURN v29_cordis.ensure_branch(f.fiber_id,p_expected); END IF;
+ SELECT * INTO inst FROM v29_cordis.installs WHERE install_id=f.install_id;
+ IF p_action IN ('on','off','retry') AND p_expected IS DISTINCT FROM f.control_seq THEN
+  RETURN v29_cordis.branch_error('stale_generation','reconcile_generation',NULL); END IF;
+ IF p_action IN ('on','off','retry') AND (f.disposed_at IS NOT NULL OR inst.state='disposed') THEN
+  RETURN v29_cordis.branch_error('already_terminal','reconcile_terminal',NULL); END IF;
+ IF p_action IN ('on','off','retry') AND (f.dispose_requested_at IS NOT NULL OR inst.state='dispose_pending') THEN
+  RETURN v29_cordis.branch_error('owner_closing','reconcile_dispose',NULL); END IF;
+ slot:=v29_cordis.reconcile_slot_open(f.fiber_id);
+ IF f.current_episode_id IS NOT NULL THEN
+  SELECT * INTO ep FROM v29_cordis.episodes WHERE episode_id=f.current_episode_id AND fiber_id=f.fiber_id;
+ END IF;
+ retire:=f.current_episode_id IS NOT NULL AND f.retire_started_at IS NULL;
+ IF p_action='on' THEN
+  IF f.want_on THEN RETURN jsonb_build_object('kind','p0','mode','noop'); END IF;
+  err:=v29_cordis.activation_admission(f.fiber_id,true);
+  IF err IS NOT NULL THEN
+   IF err->>'code'='0A000' THEN RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason',err->>'reason'); END IF;
+   RETURN v29_cordis.branch_error(err->>'code',err->>'reason',NULL); END IF;
+  IF f.control_seq=9223372036854775807 THEN RETURN v29_cordis.branch_error('budget_exceeded','control_seq',NULL); END IF;
+  RETURN jsonb_build_object('kind','p0','mode','on','want_on',true,'control_seq',to_jsonb(f.control_seq+1),
+   'coalesce',slot,'retire',false);
+ END IF;
+ IF p_action='off' THEN
+  IF f.want_on THEN
+   IF f.control_seq=9223372036854775807 THEN RETURN v29_cordis.branch_error('budget_exceeded','control_seq',NULL); END IF;
+   RETURN jsonb_build_object('kind','p0','mode','off','want_on',false,'control_seq',to_jsonb(f.control_seq+1),
+    'coalesce',slot,'retire',retire,'episode_id',to_jsonb(f.current_episode_id));
+  END IF;
+  IF NOT slot AND f.current_episode_id IS NOT NULL AND ep.closed_at IS NULL THEN
+   RETURN jsonb_build_object('kind','p0','mode','schedule','control_seq',to_jsonb(f.control_seq));
+  END IF;
+  RETURN jsonb_build_object('kind','p0','mode','noop');
+ END IF;
+ IF p_action='retry' THEN
+  err:=v29_cordis.activation_admission(f.fiber_id,true);
+  IF err IS NOT NULL THEN
+   IF err->>'code'='0A000' THEN RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason',err->>'reason'); END IF;
+   RETURN v29_cordis.branch_error(err->>'code',err->>'reason',NULL); END IF;
+  IF NOT f.want_on OR NOT (
+    (jsonb_typeof(f.failure)='object' AND v29_cordis.json_int(f.failure->'control_seq',0,9223372036854775807)
+     AND (f.failure->>'control_seq')::bigint=f.control_seq)
+    OR (f.current_episode_id IS NOT NULL AND ep.state='closing')) THEN
+   RETURN v29_cordis.branch_error('stale_generation','retry_generation',NULL); END IF;
+  IF f.control_seq=9223372036854775807 THEN RETURN v29_cordis.branch_error('budget_exceeded','control_seq',NULL); END IF;
+  RETURN jsonb_build_object('kind','p0','mode','retry','want_on',true,'control_seq',to_jsonb(f.control_seq+1),
+   'coalesce',slot,'retire',retire AND ep.state IS DISTINCT FROM 'closing','episode_id',to_jsonb(f.current_episode_id));
+ END IF;
+ IF f.current_episode_id IS NOT NULL AND (NOT FOUND OR ep.closed_at IS NOT NULL) THEN
+  RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason','phase_drift'); END IF;
+ IF f.current_episode_id IS NOT NULL AND ep.state='closing' THEN
+  RETURN jsonb_build_object('kind','p6'); END IF;
+ IF f.current_episode_id IS NULL THEN
+  IF EXISTS(SELECT 1 FROM v29_cordis.episodes WHERE fiber_id=f.fiber_id AND closed_at IS NULL) THEN
+   RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason','phase_drift'); END IF;
+  IF f.disposed_at IS NOT NULL OR inst.state='disposed' THEN
+   RETURN v29_cordis.branch_error('already_terminal','reconcile_terminal',NULL); END IF;
+  -- Settle an obsolete NULL-fence slot without letting its frozen input begin a new generation.
+  IF p_expected IS DISTINCT FROM f.control_seq OR NOT f.want_on THEN
+   RETURN jsonb_build_object('kind','idle_noop'); END IF;
+  err:=v29_cordis.activation_admission(f.fiber_id);
+  IF err IS NOT NULL THEN
+   IF err->>'code'='0A000' THEN RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason',err->>'reason'); END IF;
+   RETURN v29_cordis.branch_error(err->>'code',err->>'reason',NULL); END IF;
+  IF NOT v29_cordis.manifest_shape_valid(inst.manifest,inst.contracts) THEN
+   RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason','manifest_drift'); END IF;
+  IF jsonb_typeof(inst.manifest->'requires')<>'array' THEN
+   RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason','requires_shape'); END IF;
+  FOR v_i IN 0..jsonb_array_length(inst.manifest->'requires')-1 LOOP
+   k:=v29_cordis.require_key(inst.manifest->'requires'->v_i);
+   IF k IS NULL OR length(k) NOT BETWEEN 1 AND 128 THEN
+    RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason','require_key'); END IF;
+   BEGIN
+    SELECT * INTO row FROM v29_cordis.resolve(f.scope_id,ARRAY[k]);
+   EXCEPTION WHEN SQLSTATE 'P0401' THEN
+    RETURN v29_cordis.branch_error('retry_with_closure','provider_closure',NULL);
+   END;
+   IF NOT FOUND OR NOT row.available THEN
+    RETURN v29_cordis.branch_error('dependency_unresolved','dependency_missing',k); END IF;
+   IF NOT v29_cordis.check_policy_ok(coalesce(inst.manifest->'check'->k,'null'::jsonb),row.descriptor) THEN
+    RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason','check_failed'); END IF;
+  END LOOP;
+  RETURN jsonb_build_object('kind','p1');
+ END IF;
+ IF ep.state='active' THEN
+  live:=v29_cordis.fiber_live_state(f.fiber_id,ep.episode_id);
+  IF coalesce((live->>'closure_overflow')::boolean,false) OR coalesce((live->>'cycle')::boolean,false) THEN
+   RETURN v29_cordis.branch_error('retry_with_closure','provider_closure',NULL); END IF;
+  IF live->>'reason'='pin_forgery' THEN
+   RETURN v29_cordis.branch_error('receipt_conflict','pin_drift',NULL); END IF;
+  IF coalesce((live->>'live')::boolean,false) THEN RETURN jsonb_build_object('kind','active_noop'); END IF;
+  ids:=v29_cordis.withdraw_ids(f.fiber_id,ep.episode_id);
+  IF jsonb_array_length(ids)>256 THEN RETURN v29_cordis.branch_error('retry_with_closure','withdraw_budget',NULL); END IF;
+  RETURN jsonb_build_object('kind','leave','outcome','retire','reason',CASE
+    WHEN NOT f.want_on THEN 'target_drift'
+    WHEN f.retire_started_at IS NOT NULL THEN 'control_drift'
+    WHEN f.dispose_requested_at IS NOT NULL OR f.disposed_at IS NOT NULL THEN 'dispose'
+    WHEN live->>'reason'='failure' THEN 'failure' ELSE 'dependency_lost' END,
+   'episode_id',to_jsonb(ep.episode_id),'epoch',to_jsonb(ep.epoch),
+   'control_seq',to_jsonb((ep.iterator->>'control_seq')::bigint),'retire',f.retire_started_at IS NULL,
+   'withdraw_ids',ids,'failure','null'::jsonb);
+ END IF;
+ IF ep.state<>'reloading' THEN RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason','phase_drift'); END IF;
+ IF jsonb_typeof(ep.iterator)<>'object' OR NOT v29_cordis.json_int(ep.iterator->'control_seq',0,9223372036854775807) THEN
+  RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason','iterator_drift'); END IF;
+ IF NOT f.want_on THEN RETURN v29_cordis.branch_divert(ep,'target_drift',retire); END IF;
+ IF p_expected IS DISTINCT FROM f.control_seq
+  OR (ep.iterator->>'control_seq')::bigint IS DISTINCT FROM f.control_seq THEN
+  RETURN v29_cordis.branch_divert(ep,'control_drift',retire); END IF;
+ err:=v29_cordis.activation_admission(f.fiber_id);
+ IF err IS NOT NULL THEN
+  IF err->>'code'='retry_with_closure' THEN RETURN v29_cordis.branch_error('retry_with_closure','provider_closure'); END IF;
+  RETURN v29_cordis.branch_divert(ep,CASE WHEN err->>'reason' LIKE '%dispose%' OR f.dispose_requested_at IS NOT NULL
+   THEN 'dispose' ELSE 'control_drift' END,retire); END IF;
+ IF jsonb_typeof(ep.committed_view)<>'object' OR jsonb_typeof(inst.manifest->'requires')<>'array'
+  OR (SELECT count(*) FROM jsonb_object_keys(ep.committed_view))<>jsonb_array_length(inst.manifest->'requires') THEN
+  RETURN v29_cordis.branch_divert(ep,'target_drift',retire); END IF;
+ IF (SELECT count(*) FROM v29_cordis.pins WHERE consumer_fiber_id=f.fiber_id AND consumer_episode_id=ep.episode_id
+   AND released_at IS NULL)<>jsonb_array_length(inst.manifest->'requires') THEN
+  RETURN v29_cordis.branch_error('receipt_conflict','pin_drift',NULL); END IF;
+ IF jsonb_typeof(inst.manifest->'requires')='array' AND jsonb_typeof(ep.committed_view)='object' THEN
+  FOR v_i IN 0..jsonb_array_length(inst.manifest->'requires')-1 LOOP
+   k:=v29_cordis.require_key(inst.manifest->'requires'->v_i);
+   bind:=ep.committed_view->k;
+   IF k IS NULL OR bind IS NULL THEN RETURN v29_cordis.branch_divert(ep,'target_drift',retire); END IF;
+   SELECT p.contribution_id,p.provider_fiber_id,p.provider_episode_id,p.provider_epoch,p.contract_digest,
+    p.frozen_descriptor,c.fiber_id AS contribution_fiber_id,c.episode_id AS contribution_episode_id,
+    c.kind AS contribution_kind,c.key AS contribution_key,c.realm AS contribution_realm,
+    c.descriptor AS contribution_descriptor,c.contract_digest AS contribution_contract_digest,
+    c.contract_version AS contribution_contract_version,c.released_at AS contribution_released_at,
+    pe.epoch AS contribution_epoch
+    INTO pinrec
+    FROM v29_cordis.pins p JOIN v29_cordis.contributions c ON c.contribution_id=p.contribution_id
+    JOIN v29_cordis.episodes pe ON pe.episode_id=c.episode_id AND pe.fiber_id=c.fiber_id
+    WHERE p.consumer_fiber_id=f.fiber_id AND p.consumer_episode_id=ep.episode_id
+     AND p.key=k AND p.released_at IS NULL;
+   IF NOT FOUND
+    OR pinrec.contribution_kind<>'service'
+    OR pinrec.contribution_key IS DISTINCT FROM k
+    OR pinrec.contribution_realm IS DISTINCT FROM v29_cordis.service_realm(f.scope_id,k)
+    OR pinrec.provider_fiber_id IS DISTINCT FROM pinrec.contribution_fiber_id
+    OR pinrec.provider_episode_id IS DISTINCT FROM pinrec.contribution_episode_id
+    OR pinrec.provider_epoch IS DISTINCT FROM pinrec.contribution_epoch
+    OR pinrec.contract_digest IS DISTINCT FROM pinrec.contribution_contract_digest
+    OR pinrec.frozen_descriptor IS DISTINCT FROM pinrec.contribution_descriptor
+    OR pinrec.contribution_released_at IS NOT NULL
+    OR pinrec.contract_digest IS DISTINCT FROM encode(sha256(convert_to(
+     v29_cordis.canonical_json(to_jsonb(pinrec.contribution_contract_version)),'UTF8')),'hex')
+    OR pinrec.contribution_id IS DISTINCT FROM (bind->>'contribution_id')::uuid
+    OR pinrec.provider_fiber_id IS DISTINCT FROM (bind->>'provider_fiber_id')::uuid
+    OR pinrec.provider_episode_id IS DISTINCT FROM (bind->>'provider_episode_id')::uuid
+    OR pinrec.provider_epoch IS DISTINCT FROM (bind->>'provider_epoch')::int
+    OR pinrec.contribution_contract_version IS DISTINCT FROM bind->>'contract_version' THEN
+    RETURN v29_cordis.branch_error('receipt_conflict','pin_drift',k);
+   END IF;
+   frozen_eff:=v29_cordis.descriptor_effective(f.scope_id,pinrec.contribution_realm,k,
+    pinrec.frozen_descriptor,pinrec.contribution_contract_version);
+   IF NOT coalesce((frozen_eff->>'available')::boolean,false)
+    OR (frozen_eff->>'descriptor_digest') IS DISTINCT FROM bind->>'descriptor_digest' THEN
+    RETURN v29_cordis.branch_error('receipt_conflict','pin_drift',k);
+   END IF;
+   BEGIN
+    SELECT * INTO row FROM v29_cordis.resolve(f.scope_id,ARRAY[k]);
+   EXCEPTION WHEN SQLSTATE 'P0401' THEN
+    RETURN v29_cordis.branch_error('retry_with_closure','provider_closure',NULL);
+   END;
+   IF NOT FOUND OR NOT row.available
+    OR row.contribution_id IS DISTINCT FROM (bind->>'contribution_id')::uuid
+    OR row.provider_fiber_id IS DISTINCT FROM (bind->>'provider_fiber_id')::uuid
+    OR row.provider_episode_id IS DISTINCT FROM (bind->>'provider_episode_id')::uuid
+    OR row.provider_epoch IS DISTINCT FROM (bind->>'provider_epoch')::int
+    OR row.descriptor_digest IS DISTINCT FROM bind->>'descriptor_digest'
+    OR row.contract_version IS DISTINCT FROM bind->>'contract_version' THEN
+    RETURN v29_cordis.branch_divert(ep,'target_drift',retire); END IF;
+   IF NOT EXISTS(SELECT 1 FROM v29_cordis.pins p WHERE p.consumer_fiber_id=f.fiber_id
+     AND p.consumer_episode_id=ep.episode_id AND p.key=k AND p.released_at IS NULL
+     AND p.contribution_id=row.contribution_id AND p.provider_epoch=row.provider_epoch) THEN
+    RETURN v29_cordis.branch_divert(ep,'target_drift',retire); END IF;
+   IF NOT v29_cordis.check_policy_ok(coalesce(inst.manifest->'check'->k,'null'::jsonb),row.descriptor) THEN
+    RETURN v29_cordis.branch_raise(ep,'p3','provider_unavailable','check_failed',k,retire); END IF;
+   IF jsonb_typeof(inst.manifest->'requires'->v_i)='object'
+    AND inst.manifest->'requires'->v_i->>'contract_version' IS NOT NULL
+    AND inst.manifest->'requires'->v_i->>'contract_version' IS DISTINCT FROM row.contract_version THEN
+    RETURN v29_cordis.branch_raise(ep,'p3','registration_stale','contract_drift',k,retire); END IF;
+  END LOOP;
+ END IF;
+ plan:=v29_cordis.registration_plan(inst);
+ IF plan IS NULL THEN
+  RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason','manifest_drift'); END IF;
+ v_next:=(ep.iterator->>'next_index')::int; v_len:=jsonb_array_length(plan);
+ IF v_next<v_len THEN
+  FOR v_i IN 0..least(32,v_len-v_next)-1 LOOP
+   item:=plan->(v_next+v_i); k:=item->>'key'; v_kind:=item->>'kind';
+   IF v_kind='service' THEN
+    v_realm:=v29_cordis.service_realm(f.scope_id,k);
+    IF k IS NULL OR length(k) NOT BETWEEN 1 AND 128 OR v_realm IS NULL THEN
+     RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason','realm_unavailable'); END IF;
+    IF (v_realm||'/'||k)=ANY(seen) OR EXISTS(SELECT 1 FROM v29_cordis.contributions c WHERE c.kind='service'
+     AND c.realm=v_realm AND c.key=k AND c.released_at IS NULL) THEN
+     RETURN v29_cordis.branch_raise(ep,'p2','provide_conflict','address_conflict',k,retire); END IF;
+    seen:=array_append(seen,v_realm||'/'||k);
+    IF NOT coalesce(v29_cordis.contracts_valid(inst.contracts),false)
+     OR item->'descriptor' IS NULL OR inst.contracts->(item->'descriptor'->>'capability')->>'contract_version'
+     IS DISTINCT FROM item->>'contract_version' THEN
+     RETURN v29_cordis.branch_raise(ep,'p2','registration_stale','contract_drift',k,retire); END IF;
+   ELSIF NOT v29_cordis.contracts_valid(inst.contracts)
+    OR NOT v29_cordis.listener_desc_valid(item->'descriptor',inst.contracts,item->>'contract_version') THEN
+    RETURN v29_cordis.branch_raise(ep,'p2','registration_stale','contract_drift',k,retire); END IF;
+  END LOOP;
+  RETURN jsonb_build_object('kind','p2');
+ END IF;
+ IF v29_cordis.activation_total(f.fiber_id) IS NOT NULL THEN
+  FOR v_i IN 0..v_len-1 LOOP
+   item:=plan->v_i; k:=item->>'key'; v_kind:=item->>'kind';
+   IF NOT EXISTS(SELECT 1 FROM v29_cordis.contributions c WHERE c.fiber_id=f.fiber_id AND c.episode_id=ep.episode_id
+    AND c.seq=v_i AND c.kind=v_kind AND c.withdrawn_at IS NULL AND c.released_at IS NULL
+    AND c.key IS NOT DISTINCT FROM CASE WHEN v_kind='service' THEN k END
+    AND c.realm IS NOT DISTINCT FROM CASE WHEN v_kind='service'
+     THEN v29_cordis.service_realm(f.scope_id,k) END
+    AND c.descriptor IS NOT DISTINCT FROM item->'descriptor'
+    AND c.contract_version IS NOT DISTINCT FROM item->>'contract_version'
+    AND c.prev_contribution_id IS NULL AND c.inverse='{"op":"delete_row"}'::jsonb) THEN
+    IF k IS NULL OR length(k) NOT BETWEEN 1 AND 128 THEN
+     RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason','totality'); END IF;
+    RETURN v29_cordis.branch_raise(ep,'p4','registration_stale','totality_failed',k,retire); END IF;
+  END LOOP;
+  RETURN jsonb_build_object('kind','error','sqlstate','0A000','reason','totality'); END IF;
+ RETURN jsonb_build_object('kind','p4');
+END $$;
+
 -- ============================================================================
 -- B5.1 deviation closure: restore the three v24 persistence columns that v29
 -- did not carry.  They are immutability / storage surfaces only — no state

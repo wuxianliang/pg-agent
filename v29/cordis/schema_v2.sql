@@ -3832,7 +3832,7 @@ CREATE FUNCTION v29_cordis.fiber_live_state(p_fiber uuid,p_episode uuid) RETURNS
 LANGUAGE plpgsql STABLE SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
 DECLARE sf uuid[]:=ARRAY[p_fiber]; se uuid[]:=ARRAY[p_episode]; st int[]:=ARRAY[0];
  gray jsonb:='{}'::jsonb; seen jsonb:='{}'::jsonb; node uuid; ep uuid; stage int; token text;
- n int:=0; fault text; pin record; view jsonb; digest text; have int; want int; eff jsonb;
+ n int:=0; fault text; pin record; view jsonb; digest text; have int; want int; eff jsonb; frozen_eff jsonb;
 BEGIN
  IF p_fiber IS NULL OR p_episode IS NULL THEN
   RETURN jsonb_build_object('live',false,'reason','missing','visited_count',0,'closure_overflow',false,'cycle',false);
@@ -3870,13 +3870,35 @@ BEGIN
    RETURN jsonb_build_object('live',false,'reason','pin_mismatch','visited_count',n,'closure_overflow',false,'cycle',false);
   END IF;
   FOR pin IN
-   SELECT p.key,p.provider_epoch,c.contribution_id AS contribution_id,c.fiber_id,c.episode_id,c.kind,
-    c.withdrawn_at,c.released_at,c.descriptor,c.contract_version,e.epoch,c.key AS contribution_key,c.realm,
+   SELECT p.key,p.provider_epoch,p.provider_fiber_id,p.provider_episode_id,p.contract_digest,p.frozen_descriptor,
+    c.contribution_id AS contribution_id,c.fiber_id,c.episode_id,c.kind,
+    c.withdrawn_at,c.released_at,c.descriptor,c.contract_digest AS contribution_contract_digest,
+    c.contract_version,e.epoch,c.key AS contribution_key,c.realm,
     (SELECT scope_id FROM v29_cordis.fibers WHERE fiber_id=node) AS consumer_scope
     FROM v29_cordis.pins p JOIN v29_cordis.contributions c ON c.contribution_id=p.contribution_id
     JOIN v29_cordis.episodes e ON e.episode_id=c.episode_id AND e.fiber_id=c.fiber_id
     WHERE p.consumer_fiber_id=node AND p.consumer_episode_id=ep AND p.released_at IS NULL
   LOOP
+   IF pin.provider_fiber_id IS DISTINCT FROM pin.fiber_id
+    OR pin.provider_episode_id IS DISTINCT FROM pin.episode_id
+    OR pin.provider_epoch IS DISTINCT FROM pin.epoch
+    OR pin.contract_digest IS DISTINCT FROM pin.contribution_contract_digest
+    OR pin.frozen_descriptor IS DISTINCT FROM pin.descriptor
+    OR pin.contract_digest IS DISTINCT FROM encode(sha256(convert_to(
+      v29_cordis.canonical_json(to_jsonb(pin.contract_version)),'UTF8')),'hex')
+    OR pin.contribution_id::text IS DISTINCT FROM view->pin.key->>'contribution_id'
+    OR pin.provider_fiber_id::text IS DISTINCT FROM view->pin.key->>'provider_fiber_id'
+    OR pin.provider_episode_id::text IS DISTINCT FROM view->pin.key->>'provider_episode_id'
+    OR pin.provider_epoch IS DISTINCT FROM (view->pin.key->>'provider_epoch')::int
+    OR pin.contract_version IS DISTINCT FROM view->pin.key->>'contract_version' THEN
+    RETURN jsonb_build_object('live',false,'reason','pin_forgery','visited_count',n,'closure_overflow',false,'cycle',false);
+   END IF;
+   frozen_eff:=v29_cordis.descriptor_effective(pin.consumer_scope,pin.realm,pin.key,
+    pin.frozen_descriptor,pin.contract_version);
+   IF NOT coalesce((frozen_eff->>'available')::boolean,false)
+    OR (frozen_eff->>'descriptor_digest') IS DISTINCT FROM view->pin.key->>'descriptor_digest' THEN
+    RETURN jsonb_build_object('live',false,'reason','pin_forgery','visited_count',n,'closure_overflow',false,'cycle',false);
+   END IF;
    IF pin.kind<>'service' OR pin.contribution_key IS DISTINCT FROM pin.key
     OR pin.realm IS DISTINCT FROM v29_cordis.service_realm(pin.consumer_scope,pin.key)
     OR pin.withdrawn_at IS NOT NULL OR pin.released_at IS NOT NULL
@@ -5318,6 +5340,7 @@ CREATE FUNCTION v29_cordis.reconcile_branch(p_fiber uuid,p_action text,p_expecte
 LANGUAGE plpgsql STABLE SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
 DECLARE f v29_cordis.fibers%ROWTYPE; ep v29_cordis.episodes%ROWTYPE; inst v29_cordis.installs%ROWTYPE;
  err jsonb; item jsonb; bind jsonb; row record; live jsonb; ids jsonb; k text; v_realm text; plan jsonb; v_kind text;
+ pinrec record; frozen_eff jsonb;
  v_i int; v_next int; v_len int; seen text[]:=ARRAY[]::text[]; retire boolean; slot boolean;
 BEGIN
  IF p_action NOT IN ('on','off','retry','advance','ensure') THEN
@@ -5412,6 +5435,8 @@ BEGIN
   live:=v29_cordis.fiber_live_state(f.fiber_id,ep.episode_id);
   IF coalesce((live->>'closure_overflow')::boolean,false) OR coalesce((live->>'cycle')::boolean,false) THEN
    RETURN v29_cordis.branch_error('retry_with_closure','provider_closure',NULL); END IF;
+  IF live->>'reason'='pin_forgery' THEN
+   RETURN v29_cordis.branch_error('receipt_conflict','pin_drift',NULL); END IF;
   IF coalesce((live->>'live')::boolean,false) THEN RETURN jsonb_build_object('kind','active_noop'); END IF;
   ids:=v29_cordis.withdraw_ids(f.fiber_id,ep.episode_id);
   IF jsonb_array_length(ids)>256 THEN RETURN v29_cordis.branch_error('retry_with_closure','withdraw_budget',NULL); END IF;
@@ -5437,15 +5462,52 @@ BEGIN
   RETURN v29_cordis.branch_divert(ep,CASE WHEN err->>'reason' LIKE '%dispose%' OR f.dispose_requested_at IS NOT NULL
    THEN 'dispose' ELSE 'control_drift' END,retire); END IF;
  IF jsonb_typeof(ep.committed_view)<>'object' OR jsonb_typeof(inst.manifest->'requires')<>'array'
-  OR (SELECT count(*) FROM jsonb_object_keys(ep.committed_view))<>jsonb_array_length(inst.manifest->'requires')
-  OR (SELECT count(*) FROM v29_cordis.pins WHERE consumer_fiber_id=f.fiber_id AND consumer_episode_id=ep.episode_id
-    AND released_at IS NULL)<>jsonb_array_length(inst.manifest->'requires') THEN
+  OR (SELECT count(*) FROM jsonb_object_keys(ep.committed_view))<>jsonb_array_length(inst.manifest->'requires') THEN
   RETURN v29_cordis.branch_divert(ep,'target_drift',retire); END IF;
+ IF (SELECT count(*) FROM v29_cordis.pins WHERE consumer_fiber_id=f.fiber_id AND consumer_episode_id=ep.episode_id
+   AND released_at IS NULL)<>jsonb_array_length(inst.manifest->'requires') THEN
+  RETURN v29_cordis.branch_error('receipt_conflict','pin_drift',NULL); END IF;
  IF jsonb_typeof(inst.manifest->'requires')='array' AND jsonb_typeof(ep.committed_view)='object' THEN
   FOR v_i IN 0..jsonb_array_length(inst.manifest->'requires')-1 LOOP
    k:=v29_cordis.require_key(inst.manifest->'requires'->v_i);
    bind:=ep.committed_view->k;
    IF k IS NULL OR bind IS NULL THEN RETURN v29_cordis.branch_divert(ep,'target_drift',retire); END IF;
+   SELECT p.contribution_id,p.provider_fiber_id,p.provider_episode_id,p.provider_epoch,p.contract_digest,
+    p.frozen_descriptor,c.fiber_id AS contribution_fiber_id,c.episode_id AS contribution_episode_id,
+    c.kind AS contribution_kind,c.key AS contribution_key,c.realm AS contribution_realm,
+    c.descriptor AS contribution_descriptor,c.contract_digest AS contribution_contract_digest,
+    c.contract_version AS contribution_contract_version,c.released_at AS contribution_released_at,
+    pe.epoch AS contribution_epoch
+    INTO pinrec
+    FROM v29_cordis.pins p JOIN v29_cordis.contributions c ON c.contribution_id=p.contribution_id
+    JOIN v29_cordis.episodes pe ON pe.episode_id=c.episode_id AND pe.fiber_id=c.fiber_id
+    WHERE p.consumer_fiber_id=f.fiber_id AND p.consumer_episode_id=ep.episode_id
+     AND p.key=k AND p.released_at IS NULL;
+   IF NOT FOUND
+    OR pinrec.contribution_kind<>'service'
+    OR pinrec.contribution_key IS DISTINCT FROM k
+    OR pinrec.contribution_realm IS DISTINCT FROM v29_cordis.service_realm(f.scope_id,k)
+    OR pinrec.provider_fiber_id IS DISTINCT FROM pinrec.contribution_fiber_id
+    OR pinrec.provider_episode_id IS DISTINCT FROM pinrec.contribution_episode_id
+    OR pinrec.provider_epoch IS DISTINCT FROM pinrec.contribution_epoch
+    OR pinrec.contract_digest IS DISTINCT FROM pinrec.contribution_contract_digest
+    OR pinrec.frozen_descriptor IS DISTINCT FROM pinrec.contribution_descriptor
+    OR pinrec.contribution_released_at IS NOT NULL
+    OR pinrec.contract_digest IS DISTINCT FROM encode(sha256(convert_to(
+     v29_cordis.canonical_json(to_jsonb(pinrec.contribution_contract_version)),'UTF8')),'hex')
+    OR pinrec.contribution_id IS DISTINCT FROM (bind->>'contribution_id')::uuid
+    OR pinrec.provider_fiber_id IS DISTINCT FROM (bind->>'provider_fiber_id')::uuid
+    OR pinrec.provider_episode_id IS DISTINCT FROM (bind->>'provider_episode_id')::uuid
+    OR pinrec.provider_epoch IS DISTINCT FROM (bind->>'provider_epoch')::int
+    OR pinrec.contribution_contract_version IS DISTINCT FROM bind->>'contract_version' THEN
+    RETURN v29_cordis.branch_error('receipt_conflict','pin_drift',k);
+   END IF;
+   frozen_eff:=v29_cordis.descriptor_effective(f.scope_id,pinrec.contribution_realm,k,
+    pinrec.frozen_descriptor,pinrec.contribution_contract_version);
+   IF NOT coalesce((frozen_eff->>'available')::boolean,false)
+    OR (frozen_eff->>'descriptor_digest') IS DISTINCT FROM bind->>'descriptor_digest' THEN
+    RETURN v29_cordis.branch_error('receipt_conflict','pin_drift',k);
+   END IF;
    BEGIN
     SELECT * INTO row FROM v29_cordis.resolve(f.scope_id,ARRAY[k]);
    EXCEPTION WHEN SQLSTATE 'P0401' THEN

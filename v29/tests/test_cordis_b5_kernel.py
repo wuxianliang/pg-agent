@@ -127,6 +127,40 @@ def _drive_to_kind(conn, obs, fiber_id, expected_kind, label):
     raise AssertionError(f"{label} did not reach {expected_kind}")
 
 
+def _drive_consumer_to_pin(conn, obs, fiber_id, key, label):
+    first = fx.reconcile(conn, fiber_id, "on", 0, label=f"{label} on")
+    parent = first
+    for _ in range(96):
+        row = fx._continuation_row(obs, parent.effect_id, 0)
+        check(row is not None, f"{label} continuation exists")
+        check(row["kind"] == "command_reconcile", f"{label} continuation kind")
+        continuation = fx.advance_child(parent, conn, obs)
+        parent = fx.apply_child(conn, continuation, label=f"{label} continuation")
+        check(parent.response.get("disposition") == "committed" and parent.response.get("error") is None,
+              f"{label} continuation committed")
+        pin = _one(obs, "SELECT * FROM v29_cordis.pins WHERE consumer_fiber_id=%s::uuid AND key=%s",
+                   (fiber_id, key))
+        if pin is not None:
+            check(fx._continuation_row(obs, parent.effect_id, 0) is not None,
+                  f"{label} pin continuation still open")
+            return parent, pin
+    raise AssertionError(f"{label} did not create pin")
+
+
+def _drive_reconcile_chain(conn, obs, first, label):
+    parent = first
+    for _ in range(96):
+        row = fx._continuation_row(obs, parent.effect_id, 0)
+        if row is None:
+            return parent
+        check(row["kind"] == "command_reconcile", f"{label} continuation kind")
+        continuation = fx.advance_child(parent, conn, obs)
+        parent = fx.apply_child(conn, continuation, label=f"{label} continuation")
+        check(parent.response.get("disposition") == "committed" and parent.response.get("error") is None,
+              f"{label} continuation committed")
+    raise AssertionError(f"{label} did not finish")
+
+
 def _live() -> None:
     with fx.scratch_chain("kernel") as chain:
         conn = chain.login_connection
@@ -311,6 +345,79 @@ def _live() -> None:
         prov_ep = _one(obs, "SELECT state FROM v29_cordis.episodes WHERE fiber_id=%s::uuid"
                             " ORDER BY epoch DESC LIMIT 1", (prov_fiber["fiber_id"],))
         check(prov_ep["state"] == "closed", "provider episode closed after inverse")
+
+        # -- K-3: pin forgery is rejected zero-write; legitimate recovery succeeds
+        fx.install_owned(conn, obs, owner, provides=["svc.recover"], label="kernel recovery provider install")
+        rec_prov = _one(obs, "SELECT f.fiber_id FROM v29_cordis.fibers f JOIN v29_cordis.installs i"
+                             " ON i.install_id=f.install_id WHERE i.owner_fiber_id=%s::uuid"
+                             " AND (i.manifest->'provides')::text LIKE %s ORDER BY f.control_seq DESC LIMIT 1",
+                        (owner.fiber_id, "%svc.recover%"))
+        check(rec_prov is not None, "recovery provider fiber exists")
+        _drive_to_kind(conn, obs, rec_prov["fiber_id"], "dispatch", "kernel recovery provider activation")
+        rec_svc = _one(obs, "SELECT * FROM v29_cordis.contributions WHERE kind='service' AND key='svc.recover'")
+        check(rec_svc is not None and rec_svc["state"] == "active", "recovery service live")
+        fx.install_owned(conn, obs, owner, requires=["svc.recover"], label="kernel recovery consumer install")
+        rec_cons = _one(obs, "SELECT f.fiber_id FROM v29_cordis.fibers f JOIN v29_cordis.installs i"
+                             " ON i.install_id=f.install_id WHERE i.owner_fiber_id=%s::uuid"
+                             " AND (i.manifest->'requires')::text LIKE %s ORDER BY f.control_seq DESC LIMIT 1",
+                        (owner.fiber_id, "%svc.recover%"))
+        check(rec_cons is not None, "recovery consumer fiber exists")
+        rec_parent, rec_pin = _drive_consumer_to_pin(conn, obs, rec_cons["fiber_id"], "svc.recover",
+                                                       "kernel recovery consumer activation")
+        check(rec_pin["released_at"] is None, "recovery pin active")
+
+        def recovery_ensure(label):
+            continuation = fx.advance_child(rec_parent, conn, obs)
+            return fx.apply_child(conn, continuation, label=label)
+
+        _mutate_bootstrap(obs, [(
+            "UPDATE v29_cordis.episodes SET epoch=epoch+100 WHERE episode_id=%s::uuid",
+            (str(rec_svc["episode_id"]),),
+        )])
+        epoch_reject = fx.assert_zero_write(obs, lambda: recovery_ensure("kernel K-3 epoch tamper"),
+                                            label="kernel K-3 epoch tamper zero-write")
+        check(epoch_reject.response.get("error") is not None, "epoch tamper rejected")
+        check(epoch_reject.response["error"]["code"] == "receipt_conflict",
+              f"epoch tamper response {epoch_reject.response!r}")
+        check(epoch_reject.response["error"]["detail"]["reason"] == "pin_drift", "epoch tamper reason pin_drift")
+        _mutate_bootstrap(obs, [(
+            "UPDATE v29_cordis.episodes SET epoch=epoch-100 WHERE episode_id=%s::uuid",
+            (str(rec_svc["episode_id"]),),
+        )])
+
+        _mutate_bootstrap(obs, [(
+            "UPDATE v29_cordis.contributions SET descriptor=descriptor||'{\"tampered\":true}'::jsonb"
+            " WHERE contribution_id=%s::uuid",
+            (str(rec_svc["contribution_id"]),),
+        )])
+        descriptor_reject = fx.assert_zero_write(obs, lambda: recovery_ensure("kernel K-3 descriptor tamper"),
+                                                 label="kernel K-3 descriptor tamper zero-write")
+        check(descriptor_reject.response.get("error") is not None, "descriptor tamper rejected")
+        check(descriptor_reject.response["error"]["code"] == "receipt_conflict",
+              f"descriptor tamper code {descriptor_reject.response['error']['code']!r}")
+        check(descriptor_reject.response["error"]["detail"]["reason"] == "pin_drift",
+              "descriptor tamper reason pin_drift")
+        _mutate_bootstrap(obs, [(
+            "UPDATE v29_cordis.contributions SET descriptor=descriptor-'tampered'"
+            " WHERE contribution_id=%s::uuid",
+            (str(rec_svc["contribution_id"]),),
+        )])
+        print("[evidence] K-3 tamper_rejected axis=provider_epoch,frozen_descriptor code=receipt_conflict reason=pin_drift zero_write=true")
+
+        _mutate_bootstrap(obs, [(
+            "UPDATE v29_cordis.contributions SET state='withdrawn',withdrawn_at=now() WHERE contribution_id=%s::uuid",
+            (str(rec_svc["contribution_id"]),),
+        )])
+        recovery_first = recovery_ensure("kernel K-3 legitimate recovery ensure")
+        check(recovery_first.response.get("disposition") == "committed" and recovery_first.response.get("error") is None,
+              f"legitimate recovery accepted {recovery_first.response!r}")
+        _drive_reconcile_chain(conn, obs, recovery_first, "kernel K-3 legitimate recovery")
+        rec_closed = _one(obs, "SELECT state,closed_at,outcome FROM v29_cordis.episodes"
+                               " WHERE fiber_id=%s::uuid ORDER BY epoch DESC LIMIT 1",
+                          (rec_cons["fiber_id"],))
+        check(rec_closed["state"] in ("closing", "closed") and rec_closed["outcome"] == "divert",
+              f"legitimate recovery committed divert {rec_closed!r}")
+        print("[evidence] K-3 legitimate_recovery consistent_pin=true provider_withdrawn=true recovery_committed=true outcome=divert")
 
         # -- unresolved unknown inverse blocks a repeated dispose ----------------
         fx.install_owned(conn, obs, owner, provides=["svc.inverse"], label="kernel inverse install")
