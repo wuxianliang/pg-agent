@@ -45,3 +45,23 @@ guard's recommendation unambiguous and settlement deterministic.
 
 Recreating the goal so the frontier can start as a single item is destructive (it removes
 the current goal state), so it is held for explicit confirmation.
+
+## Second finding: turn closeout needs two receipts
+
+A stage settles cleanly only when, in one turn, the agent runs the guard, claims, does the
+work, authors the successor, **writes state back** (`refresh-state`), and *then* completes
+with the same `turn_instance_id`. Skipping the writeback leaves the turn owing
+`durable_writeback_receipt` + `quota_spend_receipt`, and every later turn then replays that
+recovery instead of binding itself:
+
+```
+an earlier Turn owes its closeout (turn_instance_id turn-s2-…, todo …, missing
+durable_writeback_receipt, quota_spend_receipt), so the guard replays that recovery
+instead of binding this turn
+```
+
+The engineering record (commits, gates, evidence) stays authoritative; the settlement is
+bookkeeping that has to be repaired separately. Do not let it block stage progress.
+
+**Working ritual per stage:** guard (with TI) → claim → work → commit → author successor →
+`refresh-state --next-action …` → `todo complete --turn-instance-id TI`.
