@@ -53,7 +53,7 @@ ROOT_INSTALL_LOGICAL_ARTIFACT_ID = "287bee96f80c6e8b1b9ac310d34da24cb7905205937f
 ROOT_REQUEST_KEY = "b4/root-command-install"
 COMMAND_KINDS = frozenset({"command_install", "command_reconcile", "command_dispose"})
 SETTLEMENT_CLASSES = frozenset({"success", "failure", "unknown"})
-LOGIN_GROUPS = frozenset({"v29_loader_admin", "v29_runtime", "v29_operator"})
+LOGIN_GROUPS = frozenset({"v29_loader_admin", "v29_runtime", "v29_operator", "v29_readonly"})
 FIXED_ROLES = (
     "v29_migration_admin",
     "v29_cordis_executor",
@@ -422,7 +422,7 @@ def open_login(cluster: Any, group: str) -> LoginHandle:
         f"{login}: login attributes do not match the frozen shape",
     )
     _require(int(shape["membership_count"]) == 1, f"{login}: login must have exactly one direct membership")
-    _require(shape["install_allowed"] is True, f"{login}: role_allowed rejected command admission")
+    _require(shape["install_allowed"] is (group != "v29_readonly"), f"{login}: role_allowed admission shape mismatch")
 
     connection = cluster.connect(login=login)
     try:

@@ -109,6 +109,41 @@ unchanged.
 B5.4 owed gates then went green: C 493, I 405, P 82, E 1162, D 125. The debt gate keeps explicit
 `[park]` lines for axes with no G2 authority (see matrix §4e.1) instead of faking them.
 
+## 1e. D-G2-16 audit result: the closure claim fails (2026-12-19)
+
+`v29/tests/test_cordis_role_audit.py` (4,553 cases, 3 parks) audits the authorization surface
+under the real 1,2,3,4,5,7 chain. The audit does **not** close D-G2-16; it produces the evidence
+that the closure condition is not met.
+
+| parked axis | measured fact | consequence |
+|---|---|---|
+| `strict loader negative INSERT` | a `v29_loader_admin` login **can** INSERT into `v29_cordis.installs` and `v29_cordis.compensation_policies` under the frozen matrix | the "no direct table write" claim is false for at least those two relations |
+| `strict legacy-stub non-execution` | `v29_runtime` and `v29_operator` retain EXECUTE on the legacy G1 stubs; every stub is behaviourally fail-closed (`P0001`) but still executable | executable surface is broader than the declared allowlist |
+| `trigger-guard enforcement` | **0 non-internal triggers are attached to `v29_cordis` relations**, while 7 `guard*` functions are defined | the v24 immutability and append-only guards are **not enforced at all** |
+
+### Root cause of the trigger gap
+
+The port pipeline (`tools/port_v24_cordis.py`) ports `CREATE FUNCTION` bodies only. The
+`CREATE TRIGGER` statements in `v24/cordis/sql/30_triggers.sql` are top-level DDL, so they were
+never carried across — and an earlier fix that stopped trigger DDL leaking into function bodies
+removed the accidental remainder. The guard functions exist and are callable, but nothing invokes
+them.
+
+Verified independently of the agent: `SELECT count(*) FROM pg_trigger ... WHERE nspname='v29_cordis'
+AND NOT tgisinternal` returns **0**, and `pg_proc` has **7** `guard%` functions.
+
+### Status
+
+- **D-G2-16 stays open.** Its closing condition ("full role matrix, trigger inventory and negative
+  direct-write tests pass") is now partially measured and explicitly **fails** on all three axes.
+- New deviation **D-G2-21 (severity A)**: the ported guard functions are not attached as triggers,
+  so `installs`/`fibers`/`episodes`/`contributions`/`effects`/`pins`/`requests`/`scopes` immutability
+  and `events` append-only behaviour are unenforced. Closing condition: the `CREATE TRIGGER`
+  statements are ported through a declared composer section, a trigger-inventory assertion exists,
+  and a negative case proves each guard actually fires.
+- The audit gate is accepted because it reports the measured truth and parks the three axes; it is
+  not evidence that the surface is closed.
+
 | D-G2-08 | C | **28-method 合同已撤回。** `docs/designs/v29-cordis-command-contract.md` 曾把 G2 设计成 28 个独立 SQL 方法，经 EGM Stage 7 四轮评审（blocker 28 → 36 → 21 → 15）仍未收敛。**这不是评审太严，是分解方式错了**：v24 的 Cordis 内核是单个 `advance(p_effect_id, p_outcome)` SECURITY DEFINER 写口 + 172 个 private helper，没有方法级 API；上一版的"不可达路径""无写者"等问题全部来自把它拆成方法。 | 改用 `docs/designs/v29-g2-advance-port.md` 的移植规格。 | 文件已删除；G2 的合同权威是 `v29-g2-advance-port.md`。 |
 | D-G2-09 | C | 合同的 method 数为 28，但 `debt_resolve` 是既有 stub 的替换，因此 version 7 delta 是"27 个新函数 + 2 个替换"，target 函数总数 61。 | 用 method 个数推算函数个数会造成 catalog 断言差一。 | Permanent。 |
 
