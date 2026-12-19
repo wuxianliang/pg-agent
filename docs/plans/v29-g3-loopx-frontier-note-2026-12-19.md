@@ -65,3 +65,52 @@ bookkeeping that has to be repaired separately. Do not let it block stage progre
 
 **Working ritual per stage:** guard (with TI) → claim → work → commit → author successor →
 `refresh-state --next-action …` → `todo complete --turn-instance-id TI`.
+
+## Resolution: two working settlement paths
+
+Measured, both confirmed live on S0–S4:
+
+**Path A — bound turn (the normal one).** Run these in this exact order inside one stage:
+
+```
+quota should-run … --turn-instance-id TI          # binds the turn's receipt
+todo claim … --claim-operation-id OP              # must report changed: true
+<work, commit>
+refresh-state … --turn-instance-id TI --delivery-outcome outcome_progress
+quota spend-slot … --turn-instance-id TI --todo-id TODO --slots 1 --execute
+todo complete … --turn-instance-id TI --claim-operation-id OP --evidence '…'
+```
+
+Then, and only then, author the successor todo. Authoring it earlier makes it the
+frontier (the guard orders by `todo_id`), and the current stage can no longer bind a
+turn.
+
+**Path B — recovery closeout.** When a todo is already `done` but its turn still owes
+receipts, or when the bound path refuses a stale claim:
+
+```
+todo complete … --recover-execution --evidence '…'      # omit --claim-operation-id
+```
+
+`--recover-execution` accepts only an *omitted* execution proof; passing a
+`--claim-operation-id` with it is rejected.
+
+**Clearing an owed turn** (the "earlier Turn owes its closeout" loop) needs both receipts
+for that turn's own `turn_instance_id`:
+
+```
+refresh-state … --turn-instance-id OLD_TI --delivery-outcome outcome_progress
+quota spend-slot … --turn-instance-id OLD_TI --todo-id TODO --slots 1 --execute
+```
+
+**Deferring a blocking successor** (when it sorts before the current stage):
+
+```
+todo update … --status deferred --recover-execution \
+  --reason "…" --resume-when "todo_done:<current todo>"
+```
+
+Reopening it afterwards takes `--status open --recover-execution`.
+
+`posterior` note: `refresh-state` with `--next-action` is rejected for a turn-scoped
+writeback; drop the flag when closing an older turn.
