@@ -5313,6 +5313,35 @@ def _validate_g2_function_inventory(connection) -> None:
             raise MigrationApplyError("g2_stub_replacement", f"{qualified} has an unexpected search_path")
         if "v29.g1.not_implemented" in (prosrc or ""):
             raise MigrationApplyError("g2_stub_replacement", f"{qualified} is still the G1 fail-closed stub")
+    declared_triggers = {
+        (str(entry.get("name")), str(entry.get("table")))
+        for entry in (manifest.get("trigger_attachments") or [])
+        if isinstance(entry, dict)
+    }
+    if declared_triggers:
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT t.tgname, c.relname FROM pg_trigger t "
+                    "JOIN pg_class c ON c.oid = t.tgrelid "
+                    "JOIN pg_namespace n ON n.oid = c.relnamespace "
+                    "WHERE n.nspname = 'v29_cordis' AND NOT t.tgisinternal"
+                )
+                live_triggers = {(str(name), str(table)) for name, table in cursor.fetchall()}
+        finally:
+            connection.rollback()
+        missing = sorted(declared_triggers - live_triggers)
+        undeclared = sorted(live_triggers - declared_triggers)
+        if missing:
+            raise MigrationApplyError(
+                "g2_trigger_missing",
+                f"{len(missing)} declared trigger attachments are absent, first {missing[:3]}",
+            )
+        if undeclared:
+            raise MigrationApplyError(
+                "g2_trigger_undeclared",
+                f"{len(undeclared)} unexpected trigger attachments exist, first {undeclared[:3]}",
+            )
     delta_columns = manifest.get("ddl_delta_columns") or []
     if not isinstance(delta_columns, list):
         raise MigrationApplyError("g2_ddl_delta", "manifest ddl_delta_columns is malformed")

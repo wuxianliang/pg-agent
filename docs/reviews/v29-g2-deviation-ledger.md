@@ -209,6 +209,36 @@ literal allowlist). Closing D-G2-21 now needs one bounded sweep: update those th
 direct mutation either is expected to raise the guard or goes through the writer, then re-enable the
 attachments and assert the full trigger inventory (22 attachments) in the G2 additions check.
 
+## 1h. D-G2-21 closed — the guards are attached and asserted (2026-12-19)
+
+The sweep is done and the 22 trigger attachments are enabled. Live catalog now reports
+**22 non-internal triggers on `v29_cordis`** (was 0), and `_validate_g2_additions` fails closed on
+both a missing declared attachment (`g2_trigger_missing`) and an undeclared one
+(`g2_trigger_undeclared`), using the manifest's `trigger_attachments` inventory.
+
+**What the sweep changed.** Three gates planted out-of-band facts by writing immutable columns
+directly; with the guards attached those writes are refused (correctly). Their `_mutate_bootstrap`
+helpers now switch trigger firing off for the fixture session and restore it afterwards:
+
+```sql
+RESET ROLE;                                  -- session_replication_role needs the superuser session user
+SET session_replication_role = replica;
+SET ROLE v29_cordis_executor;                -- fixture writes as the owner
+... fixture statements ...
+SET session_replication_role = DEFAULT;      -- restored in a finally block
+```
+
+That is the honest simulation of an out-of-band tamper: the fixture still plants the fact, and the
+guards are only bypassed for that deliberately-labelled fixture, not for the accepted paths.
+
+**Evidence.** 8/8 gates green with the guards attached (kernel 96, install 188, pin 82, inverse 405,
+events 1162, debt 136, concurrency 493, operator 23 = 2,585), `g2_accept=pass`,
+`g2_evidence=pass`, aggregate 15/15, and the G1 regression unchanged
+(`migration_accept=pass_green`, `vectors_pass=5`,
+`execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`).
+
+The one predicate adaptation (episode close completion) remains recorded in §1g.
+
 | D-G2-08 | C | **28-method 合同已撤回。** `docs/designs/v29-cordis-command-contract.md` 曾把 G2 设计成 28 个独立 SQL 方法，经 EGM Stage 7 四轮评审（blocker 28 → 36 → 21 → 15）仍未收敛。**这不是评审太严，是分解方式错了**：v24 的 Cordis 内核是单个 `advance(p_effect_id, p_outcome)` SECURITY DEFINER 写口 + 172 个 private helper，没有方法级 API；上一版的"不可达路径""无写者"等问题全部来自把它拆成方法。 | 改用 `docs/designs/v29-g2-advance-port.md` 的移植规格。 | 文件已删除；G2 的合同权威是 `v29-g2-advance-port.md`。 |
 | D-G2-09 | C | 合同的 method 数为 28，但 `debt_resolve` 是既有 stub 的替换，因此 version 7 delta 是"27 个新函数 + 2 个替换"，target 函数总数 61。 | 用 method 个数推算函数个数会造成 catalog 断言差一。 | Permanent。 |
 

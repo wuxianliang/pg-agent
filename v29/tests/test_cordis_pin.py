@@ -137,12 +137,27 @@ def _install_active(
 
 
 def _mutate_bootstrap(connection: Any, statements: list[tuple[str, tuple[Any, ...]]]) -> None:
+    """Apply one labelled fixture-only fact under the fixture bootstrap lock.
+
+    The v29 immutability guards are attached to the relations, so a fixture that
+    plants an out-of-band fact has to switch trigger firing off for the session and
+    restore it afterwards; otherwise the guard would refuse the fixture write.
+    """
     connection.rollback()
-    with connection.cursor() as cursor:
-        cursor.execute("SELECT pg_advisory_xact_lock(24,1)")
-        for statement, params in statements:
-            cursor.execute(statement, params)
-    connection.commit()
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("RESET ROLE")
+            cursor.execute("SET session_replication_role = replica")
+            cursor.execute("SELECT pg_advisory_xact_lock(24,1)")
+            for statement, params in statements:
+                cursor.execute(statement, params)
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute("SET session_replication_role = DEFAULT")
 
 
 def _start_activation_capture_begin(

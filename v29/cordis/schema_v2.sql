@@ -6454,6 +6454,30 @@ ALTER TABLE v29_cordis.installs OWNER TO v29_cordis_executor;
 ALTER TABLE v29_cordis.contributions OWNER TO v29_cordis_executor;
 GRANT EXECUTE ON FUNCTION v29_cordis.debt_resolve(bytea) TO v29_operator;
 
+-- ==== declared trigger attachments ====
+CREATE TRIGGER installs_immutable BEFORE UPDATE ON v29_cordis.installs FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_immutable();
+CREATE TRIGGER fibers_immutable BEFORE UPDATE ON v29_cordis.fibers FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_immutable();
+CREATE TRIGGER episodes_immutable BEFORE UPDATE ON v29_cordis.episodes FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_immutable();
+CREATE TRIGGER contributions_immutable BEFORE UPDATE ON v29_cordis.contributions FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_immutable();
+CREATE TRIGGER effects_immutable BEFORE UPDATE ON v29_cordis.effects FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_immutable();
+CREATE TRIGGER runs_immutable BEFORE UPDATE ON v29_cordis.runs FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_immutable();
+CREATE TRIGGER pins_immutable BEFORE UPDATE ON v29_cordis.pins FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_immutable();
+CREATE TRIGGER scopes_immutable BEFORE UPDATE ON v29_cordis.scopes FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_immutable();
+CREATE TRIGGER requests_immutable BEFORE UPDATE ON v29_cordis.requests FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_immutable();
+CREATE CONSTRAINT TRIGGER fibers_failure AFTER INSERT OR UPDATE OF failure ON v29_cordis.fibers DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_failure();
+CREATE CONSTRAINT TRIGGER scopes_acyclic AFTER INSERT OR UPDATE OF parent_scope_id ON v29_cordis.scopes DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_scope_tree();
+CREATE CONSTRAINT TRIGGER fibers_current_open AFTER INSERT OR UPDATE OF current_episode_id ON v29_cordis.fibers DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_current_episode();
+CREATE CONSTRAINT TRIGGER episodes_current_open AFTER UPDATE OF closed_at ON v29_cordis.episodes DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_current_episode();
+CREATE CONSTRAINT TRIGGER pins_provider_epoch AFTER INSERT OR UPDATE ON v29_cordis.pins DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_pin_epoch();
+CREATE CONSTRAINT TRIGGER contributions_pin_release AFTER UPDATE OF released_at ON v29_cordis.contributions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_contribution_release();
+CREATE CONSTRAINT TRIGGER fibers_graph AFTER INSERT OR UPDATE OR DELETE ON v29_cordis.fibers DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_fiber_graph();
+CREATE CONSTRAINT TRIGGER pins_graph AFTER INSERT OR UPDATE OR DELETE ON v29_cordis.pins DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_fiber_graph();
+CREATE CONSTRAINT TRIGGER runs_graph AFTER INSERT OR UPDATE OR DELETE ON v29_cordis.runs DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_fiber_graph();
+CREATE TRIGGER events_no_update BEFORE UPDATE ON v29_cordis.events FOR EACH STATEMENT EXECUTE FUNCTION v29_cordis.reject_append_only_change();
+CREATE TRIGGER events_no_delete BEFORE DELETE ON v29_cordis.events FOR EACH STATEMENT EXECUTE FUNCTION v29_cordis.reject_append_only_change();
+CREATE TRIGGER events_no_truncate BEFORE TRUNCATE ON v29_cordis.events FOR EACH STATEMENT EXECUTE FUNCTION v29_cordis.reject_append_only_change();
+CREATE TRIGGER requests_no_delete BEFORE DELETE ON v29_cordis.requests FOR EACH STATEMENT EXECUTE FUNCTION v29_cordis.reject_append_only_change();
+
 -- ==== declared G1 stub replacements ====
 CREATE OR REPLACE FUNCTION v29_cordis.debt_resolve(request_canonical bytea)
 RETURNS bytea

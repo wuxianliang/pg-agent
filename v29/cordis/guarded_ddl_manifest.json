@@ -2,8 +2,8 @@
  "schema": "v29-g2-guarded-ddl-manifest-v1",
  "version": 7,
  "step_name": "0007_cordis_kernel",
- "step_sha256": "7551266ce5debde8c1f503dcdfa0e719e9c7d4f9df5dd3e099eb54ac9ea5c62f",
- "buffer_lines": 6890,
+ "step_sha256": "65c0242c610eecbe468170d59f4e088569e9e4ddd3a1688a46540f80e087ff11",
+ "buffer_lines": 6914,
  "owner": "v29_cordis_executor",
  "search_path": "pg_catalog, v29_cordis, pg_temp",
  "function_count": 175,
@@ -708,7 +708,96 @@
  "stub_replacements": [
   "debt_resolve"
  ],
- "trigger_attachments": [],
+ "trigger_attachments": [
+  {
+   "name": "installs_immutable",
+   "table": "installs"
+  },
+  {
+   "name": "fibers_immutable",
+   "table": "fibers"
+  },
+  {
+   "name": "episodes_immutable",
+   "table": "episodes"
+  },
+  {
+   "name": "contributions_immutable",
+   "table": "contributions"
+  },
+  {
+   "name": "effects_immutable",
+   "table": "effects"
+  },
+  {
+   "name": "runs_immutable",
+   "table": "runs"
+  },
+  {
+   "name": "pins_immutable",
+   "table": "pins"
+  },
+  {
+   "name": "scopes_immutable",
+   "table": "scopes"
+  },
+  {
+   "name": "requests_immutable",
+   "table": "requests"
+  },
+  {
+   "name": "fibers_failure",
+   "table": "fibers"
+  },
+  {
+   "name": "scopes_acyclic",
+   "table": "scopes"
+  },
+  {
+   "name": "fibers_current_open",
+   "table": "fibers"
+  },
+  {
+   "name": "episodes_current_open",
+   "table": "episodes"
+  },
+  {
+   "name": "pins_provider_epoch",
+   "table": "pins"
+  },
+  {
+   "name": "contributions_pin_release",
+   "table": "contributions"
+  },
+  {
+   "name": "fibers_graph",
+   "table": "fibers"
+  },
+  {
+   "name": "pins_graph",
+   "table": "pins"
+  },
+  {
+   "name": "runs_graph",
+   "table": "runs"
+  },
+  {
+   "name": "events_no_update",
+   "table": "events"
+  },
+  {
+   "name": "events_no_delete",
+   "table": "events"
+  },
+  {
+   "name": "events_no_truncate",
+   "table": "events"
+  },
+  {
+   "name": "requests_no_delete",
+   "table": "requests"
+  }
+ ],
  "stub_replacement_contracts": {
   "debt_resolve": {
    "arguments": "request_canonical bytea",

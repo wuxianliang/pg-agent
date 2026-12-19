@@ -92,9 +92,19 @@ def _json_text(value) -> str:
 
 
 def _mutate_bootstrap(conn, statements) -> None:
+    """Simulate an out-of-band tamper.
+
+    The immutability guards are attached to the v29 relations, so a tamper fixture
+    has to switch trigger firing off for the session; otherwise the guard refuses
+    the write and the fixture would be testing the guard instead of the reader.
+    """
     conn.rollback()
     try:
         with conn.cursor() as cur:
+            # session_replication_role needs the superuser session user, so drop any
+            # inherited role first and restore it afterwards.
+            cur.execute("RESET ROLE")
+            cur.execute("SET session_replication_role = replica")
             cur.execute("SET ROLE v29_cordis_executor")
             for sql, params in statements:
                 cur.execute(sql, params)
@@ -104,6 +114,9 @@ def _mutate_bootstrap(conn, statements) -> None:
         raise
     finally:
         conn.rollback()
+        with conn.cursor() as cur:
+            cur.execute("RESET ROLE")
+            cur.execute("SET session_replication_role = DEFAULT")
 
 
 def _insert_contribution(conn, *, fiber_id, episode_id, seq, key) -> str:
