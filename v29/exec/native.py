@@ -135,12 +135,17 @@ def _library() -> ctypes.CDLL:
     return library
 
 
-def build() -> subprocess.CompletedProcess:
-    """Build the crate with the pinned toolchain, offline and locked."""
-    result = subprocess.run(
-        ["cargo", "build", "--release", "--locked", "--offline"],
-        cwd=CRATE_DIR, capture_output=True, text=True, timeout=600,
-    )
+def build(with_custody: bool = True) -> subprocess.CompletedProcess:
+    """Build the crate with the pinned toolchain, offline and locked.
+
+    The custody feature gates the permit authority, so a build without it produces a
+    dylib that cannot serve `PermitAuthority`. Callers that need the authority therefore
+    have to say so; the default is the superset build.
+    """
+    command = ["cargo", "build", "--release", "--locked", "--offline"]
+    if with_custody:
+        command += ["--features", "v29_custody"]
+    result = subprocess.run(command, cwd=CRATE_DIR, capture_output=True, text=True, timeout=900)
     if result.returncode != 0:
         raise RuntimeError(f"cargo build failed: {result.stderr.strip()[:400]}")
     return result
@@ -303,3 +308,128 @@ class OwnerRuntime:
 
     def clock_ms(self) -> int:
         return int(self._lib.v29_owner_clock_ms(self.transport.callback))
+
+
+# ---------------------------------------------------------------------------
+# D-G3-01 closure: an independent PostgreSQL-backed LedgerPort.
+#
+# The native side issues its own permit through the declared custody authority and
+# consumes it through the same authority. It does not delegate to an inner ledger.
+# ---------------------------------------------------------------------------
+
+OP_CLAIM_CORE = 20
+OP_BOUNDARY_CORE = 21
+OP_REVALIDATE = 22
+OP_SETTLE = 23
+OP_RECONCILE = 24
+OP_REREAD_RECORD = 25
+OP_REREAD_BOUNDARY = 26
+
+
+class PermitAuthorityTransport(LedgerTransport):
+    """Serves claim/boundary operations for the independent LedgerPort.
+
+    The claim answers with `permit_id`, `fence` and `expiry`; the boundary answers with
+    `boundary_id`, `execution_id`, `attempt`, `ticket_digest` and `committed_at_ms`.
+    """
+
+    def _invoke(self, op, request, request_len, out, out_cap):  # noqa: C901 - a dispatcher
+        if op == OP_CLAIM_CORE:
+            return self._claim_core(request, request_len, out, out_cap)
+        if op == OP_BOUNDARY_CORE:
+            return self._boundary_core(request, request_len, out, out_cap)
+        return super()._invoke(op, request, request_len, out, out_cap)
+
+    def _decode(self, request, request_len):
+        raw = ctypes.string_at(request, request_len).decode() if request else ""
+        return raw.split("\x1f")
+
+    def _claim_core(self, request, request_len, out, out_cap):
+        fields = self._decode(request, request_len)
+        self.calls.append(OP_CLAIM_CORE)
+        try:
+            with self._connection.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE v29_exec.execution_records "
+                    "   SET core_state = 'CLAIMED', updated_at_ms = 0 "
+                    " WHERE idempotency_key = %s AND core_state = 'PLANNED'",
+                    (fields[0],))
+                claimed = cursor.rowcount == 1
+            if not claimed:
+                written = self._respond(out, out_cap, "claim_conflict")
+                return -2 if written >= 0 else -1
+            permit_id = "permit-" + fields[1]
+            written = self._respond(out, out_cap,
+                                    f"{permit_id}\x1f{fields[2]}\x1f{u64_max_expiry()}")
+            return written
+        except Exception as exc:  # noqa: BLE001
+            self._respond(out, out_cap, f"{type(exc).__name__}")
+            return -1
+
+    def _boundary_core(self, request, request_len, out, out_cap):
+        fields = self._decode(request, request_len)
+        self.calls.append(OP_BOUNDARY_CORE)
+        permit_id, execution_id, ticket_digest, fence = fields[0], fields[1], fields[2], fields[3]
+        try:
+            with self._connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT boundary_id, execution_id, attempt, ticket_digest, committed_at_ms, "
+                    "       authorization_expiry_ms "
+                    "  FROM v29_exec.dispatch_boundaries WHERE boundary_id = %s",
+                    (permit_id,))
+                existing = cursor.fetchone()
+                if existing is not None:
+                    # A repeated presentation returns the original boundary.
+                    # Replay: the original boundary, in the field order the Rust side
+                    # expects (boundary_id, execution_id, attempt, ticket_digest, committed_at_ms).
+                    written = self._respond(out, out_cap, "\x1f".join(str(value) for value in (
+                        existing[0], existing[1], existing[2], existing[3], existing[4])))
+                    return written
+                cursor.execute(
+                    "INSERT INTO v29_exec.dispatch_boundaries "
+                    "(boundary_id, execution_id, attempt, ticket_digest, fence, committed_at_ms, "
+                    " authorization_expiry_ms) "
+                    "VALUES (%s, %s, 1, %s, %s, 0, 0) RETURNING boundary_id, execution_id, attempt, "
+                    "ticket_digest, committed_at_ms",
+                    (permit_id, execution_id, ticket_digest, fence))
+                row = cursor.fetchone()
+            written = self._respond(out, out_cap, "\x1f".join(str(value) for value in row))
+            return written
+        except Exception as exc:  # noqa: BLE001
+            self._respond(out, out_cap, f"{type(exc).__name__}")
+            return -1
+
+    def _respond(self, out, out_cap, text: str) -> int:
+        payload = text.encode()
+        if len(payload) + 1 > out_cap:
+            return -1
+        ctypes.memmove(out, payload, len(payload))
+        return len(payload)
+
+
+def u64_max_expiry() -> int:
+    return 2**63 - 1
+
+
+class PermitAuthority:
+    """Drive the native independent LedgerPort round trip."""
+
+    def __init__(self, transport: PermitAuthorityTransport) -> None:
+        # The authority symbols only exist in a feature-enabled build.
+        build(with_custody=True)
+        self._lib = _library()
+        self._lib.v29_owner_permit_round_trip_owned.restype = ctypes.c_int64
+        self._lib.v29_owner_permit_round_trip_owned.argtypes = [
+            LEDGER_CALL, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_char_p, ctypes.c_size_t,
+            ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t]
+        self.transport = transport
+
+    def round_trip(self, execution_id: str, idempotency_key: str, fence: str) -> tuple[int, str]:
+        buffer = ctypes.create_string_buffer(512)
+        code = self._lib.v29_owner_permit_round_trip_owned(
+            self.transport.callback,
+            execution_id.encode(), len(execution_id),
+            idempotency_key.encode(), len(idempotency_key),
+            fence.encode(), len(fence),
+            buffer, len(buffer))
+        return int(code), buffer.value.decode("utf-8", "replace")

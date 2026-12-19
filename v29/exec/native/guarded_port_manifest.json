@@ -1,10 +1,12 @@
 {
  "asset_count": 25,
  "declared_patch": {
+  "authority_functions": 2,
   "feature": "v29_custody",
   "module": "src/core_custody.rs",
-  "module_sha256": "5f5192ab3f77767b1b5b9680cc30bb5353169b7f734eb744311300b085e69333",
-  "public_functions": 2
+  "module_sha256": "f1bbe2e25eecd07a0dd85a90e8caec042201d8324ef788b8e457cf8091208063",
+  "public_functions": 4,
+  "read_only_functions": 2
  },
  "files": [
   {
@@ -48,9 +50,9 @@
    "sha256": "ffa50e51e0e12dfe0d633e5450ad7e668185146a117abf72357b3cf4d08d0d3c"
   },
   {
-   "bytes": 3440,
+   "bytes": 5351,
    "path": "v29/exec/native/v25-core/src/core_custody.rs",
-   "sha256": "5f5192ab3f77767b1b5b9680cc30bb5353169b7f734eb744311300b085e69333"
+   "sha256": "f1bbe2e25eecd07a0dd85a90e8caec042201d8324ef788b8e457cf8091208063"
   },
   {
    "bytes": 9380,
@@ -121,6 +123,6 @@
  "package": "v25/core",
  "schema": "v29-g3-guarded-port-manifest-v1",
  "target_root": "v29/exec/native/v25-core",
- "tree_sha256": "03d039ea67f76f53c3accfaa409ba94aa7bed71b508626b1be9e6d2b2fc54bab",
+ "tree_sha256": "ce744322c6facda3c4544cf8c591c465e60243b9dc0f3b8d42a9c993259bc12d",
  "vendored_count": 21
 }

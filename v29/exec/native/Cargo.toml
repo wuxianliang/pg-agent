@@ -8,8 +8,13 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 path = "src/lib.rs"
 
+[dependencies]
+# The vendored core, by path: the probe crate proves the independent LedgerPort against
+# the same crate the reference conformance evidence covers.
+v25-core = { path = "v25-core", optional = true, features = ["v29_custody"] }
+
 [features]
-v29_custody = []
+v29_custody = ["dep:v25-core"]
 
 [profile.release]
 panic = "unwind"

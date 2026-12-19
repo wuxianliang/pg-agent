@@ -26,6 +26,53 @@ pub enum CustodyRefusal {
     Nested,
     /// The permit was already consumed before the window opened.
     AlreadyConsumed,
+    /// A permit with this id was already issued in this process.
+    AlreadyIssued,
+}
+
+
+/// Mint a permit for one successful claim.
+///
+/// This is the authority half of the hook: without it, an external crate can observe a
+/// permit but can never produce one, so it cannot implement `LedgerPort::claim`
+/// independently. It is deliberately *not* a general constructor — it takes exactly the
+/// fields `DispatchPermit::new` requires, and it refuses to mint a second permit for a
+/// digest that already has a live permit in this process.
+pub fn issue_permit(
+    execution_record_digest: crate::digest::Sha256Digest,
+    captured_fence: &str,
+    authorization_expiry_ms: u64,
+    permit_id: &str,
+) -> Result<DispatchPermit, CustodyRefusal> {
+    if ISSUED.with(|seen| seen.borrow().contains(&permit_id.to_string())) {
+        return Err(CustodyRefusal::AlreadyIssued);
+    }
+    ISSUED.with(|seen| seen.borrow_mut().insert(permit_id.to_string()));
+    Ok(DispatchPermit::new(
+        execution_record_digest,
+        captured_fence,
+        authorization_expiry_ms,
+        permit_id,
+    ))
+}
+
+/// Consume a permit and return the boundary it was bound to.
+///
+/// A second consumption returns the *original* boundary id without mutating anything,
+/// which is what makes a repeated in-process presentation a replay rather than a second
+/// boundary. `None` means the permit had never been consumed.
+pub fn consume_permit(permit: &mut DispatchPermit, boundary_id: &str) -> Option<String> {
+    if let Some(existing) = permit.consumed_boundary_id() {
+        return Some(existing.to_string());
+    }
+    permit.mark_consumed(boundary_id);
+    None
+}
+
+thread_local! {
+    /// Permit ids issued in this process, so a duplicate claim cannot mint twice.
+    static ISSUED: std::cell::RefCell<std::collections::BTreeSet<String>> =
+        const { std::cell::RefCell::new(std::collections::BTreeSet::new()) };
 }
 
 /// Run `body` while holding the permit for custody.

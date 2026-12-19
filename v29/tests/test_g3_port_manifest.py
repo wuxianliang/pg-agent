@@ -57,10 +57,14 @@ def main() -> int:
     patch = manifest["declared_patch"]
     check(patch["feature"] == "v29_custody", "the patch feature is named")
     check(patch["module"] == "src/core_custody.rs", "the patch module is named")
-    check(patch["public_functions"] == 2, "the hook exposes exactly two functions")
+    # D-G3-01 closure: the patch now carries four functions — two observers and the
+    # mint/consume authority pair — and the manifest must say so.
+    check(patch["public_functions"] == 4, "the hook exposes exactly four functions")
+    check(patch["read_only_functions"] == 2 and patch["authority_functions"] == 2,
+          "two observers and two authority functions")
     module = (ROOT / "v29/exec/native/v25-core/src/core_custody.rs").read_text()
     public = [line for line in module.splitlines() if line.startswith("pub fn ")]
-    check(len(public) == 2, f"the module declares exactly two public functions, saw {len(public)}")
+    check(len(public) == 4, f"the module declares exactly four public functions, saw {len(public)}")
     lib = (ROOT / "v29/exec/native/v25-core/src/lib.rs").read_text()
     check('pub mod core_custody;' in lib, "the module is linked from lib.rs")
     check('#[cfg(feature = "v29_custody")]' in lib, "the module is feature-gated")

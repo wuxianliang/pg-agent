@@ -66,10 +66,17 @@ def main() -> int:
     check(result.returncode == 0, f"cargo build --locked --offline succeeds: {result.stderr.strip()[:200]}")
     check((CRATE / "target/release/libv29_exec_native.dylib").is_file(), "the cdylib exists after the build")
 
-    # No dependency may be added to the probe crate: it must stay dependency-free.
+    # The crate may depend on the vendored core (D-G3-01 closure) and nothing else. A
+    # database or network crate in this list would break the single-loader rule.
     lock = (CRATE / "Cargo.lock").read_text()
-    packages = re.findall(r'^name = "([^"]+)"', lock, re.MULTILINE)
-    check(packages == ["v29_exec_native"], f"the crate has no dependencies, saw {packages}")
+    packages = set(re.findall(r'^name = "([^"]+)"', lock, re.MULTILINE))
+    check("v25-core" in packages, "the probe crate depends on the vendored core")
+    for forbidden in ("postgres", "postgresql", "sqlx", "tokio-postgres", "reqwest", "hyper"):
+        check(forbidden not in packages, f"the crate has no {forbidden} dependency")
+    allowed = {"v29_exec_native", "v25-core", "sha2", "digest", "block-buffer", "crypto-common",
+               "generic-array", "typenum", "cfg-if", "cpufeatures", "libc", "version_check"}
+    unexpected = sorted(packages - allowed)
+    check(unexpected == [], f"no undeclared dependency appeared, saw {unexpected}")
 
     print(f"[passed] v29 g3 native toolchain; cases={CASES}; stage=G3-S1")
     return 0

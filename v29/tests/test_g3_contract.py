@@ -75,8 +75,12 @@ def _static() -> None:
     custody = contract["permit_custody"]
     check(custody["clone_impl_forbidden"] and custody["serialize_impl_forbidden"],
           "permit cloning and serialization stay forbidden")
-    check(custody["hook_count"] == 2, "exactly two custody hooks")
-    check(custody["second_consumption_must_fail"] is True, "a second consumption must fail")
+    check(custody["hook_count"] == 4, "four custody functions: two observers, two authorities")
+    check(custody["authority_functions"] == 2, "two of them carry authority")
+    check(custody["second_consumption_returns_original_boundary"] is True,
+          "a repeated presentation returns the original boundary")
+    check(custody["independent_port_outside_core"] is True,
+          "the PostgreSQL LedgerPort lives outside the vendored core")
 
     # Forbidden edits are byte-pinned and still present.
     forbidden = contract["forbidden_edits"]

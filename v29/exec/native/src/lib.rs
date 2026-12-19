@@ -8,6 +8,8 @@
 pub mod ffi;
 pub mod evidence_store;
 pub mod pg_ledger;
+#[cfg(feature = "v29_custody")]
+pub mod pg_owner_ledger;
 pub mod process_security;
 pub mod tool_result;
 
@@ -176,4 +178,132 @@ pub unsafe extern "C" fn v29_evidence_close(store: *mut std::ffi::c_void) {
     if !store.is_null() {
         drop(Box::from_raw(store as *mut evidence_store::EvidenceStore));
     }
+}
+
+/// Prove the independent `LedgerPort`: claim, then commit one boundary.
+///
+/// Returns `0` when a permit was issued and exactly one boundary was committed, `1` when
+/// the claim was refused, `2` when the boundary conflicted, `3` when the outcome is
+/// unknown, and `4` when a replay returned the original boundary instead of a new one.
+///
+/// # Safety
+/// `callback` must be a valid function pointer; `out` must be writable for `out_cap`.
+#[cfg(feature = "v29_custody")]
+#[no_mangle]
+pub unsafe extern "C" fn v29_owner_permit_round_trip(
+    callback: pg_ledger::LedgerCall,
+    record: *mut v25_core::types::ExecutionRecord,
+    auth: *mut v25_core::types::CurrentAuth,
+    out: *mut u8,
+    out_cap: usize,
+) -> i64 {
+    use v25_core::ports::{BoundaryCommitResult, ClaimResult, LedgerPort};
+
+    if callback as usize == 0 || record.is_null() || auth.is_null() {
+        return 1;
+    }
+    let record = &*record;
+    let auth = &*auth;
+    let mut port = pg_owner_ledger::PgOwnerLedger::new(callback);
+
+    let mut permit = match port.claim(record, auth) {
+        ClaimResult::Claimed(permit) => permit,
+        ClaimResult::Invalid(reason) => {
+            let bytes = reason.as_bytes();
+            let length = bytes.len().min(out_cap);
+            std::ptr::copy_nonoverlapping(bytes.as_ptr(), out, length);
+            return 1;
+        }
+        ClaimResult::Unknown(reason) => {
+            let bytes = reason.as_bytes();
+            let length = bytes.len().min(out_cap);
+            std::ptr::copy_nonoverlapping(bytes.as_ptr(), out, length);
+            return 3;
+        }
+    };
+
+    let first = port.commit_boundary(&mut permit);
+    let boundary = match first {
+        BoundaryCommitResult::Committed(receipt) => receipt,
+        BoundaryCommitResult::Conflict(_) => return 2,
+        BoundaryCommitResult::Unknown(_) => return 3,
+        BoundaryCommitResult::Replay(receipt) => receipt,
+    };
+    let bytes = boundary.boundary_id.as_bytes();
+    let length = bytes.len().min(out_cap);
+    std::ptr::copy_nonoverlapping(bytes.as_ptr(), out, length);
+
+    // A second presentation must replay the original boundary, never mint a second one.
+    match port.commit_boundary(&mut permit) {
+        BoundaryCommitResult::Replay(replay) if replay.boundary_id == boundary.boundary_id => 4,
+        _ => 0,
+    }
+}
+
+/// Build a record and an auth from plain strings, then run the permit round trip.
+///
+/// The C ABI cannot construct Rust structs, so this entry point owns the construction:
+/// it takes the minimum identity a caller can legitimately supply and fills the rest
+/// with the v1 defaults the reference ledger also uses.
+///
+/// Returns the same codes as `v29_owner_permit_round_trip`.
+///
+/// # Safety
+/// All pointers must be valid for their stated lengths; `out` must be writable.
+#[cfg(feature = "v29_custody")]
+#[no_mangle]
+pub unsafe extern "C" fn v29_owner_permit_round_trip_owned(
+    callback: pg_ledger::LedgerCall,
+    execution_id: *const u8,
+    execution_id_len: usize,
+    idempotency_key: *const u8,
+    idempotency_key_len: usize,
+    fence: *const u8,
+    fence_len: usize,
+    out: *mut u8,
+    out_cap: usize,
+) -> i64 {
+    use std::collections::BTreeMap;
+    use v25_core::strict_json::JsonValue;
+    use v25_core::types::{
+        ArtifactMode, ArtifactRef, CurrentAuth, ExecutionRecord, LeaseObservation, LedgerTimeSample,
+        RetryPolicy,
+    };
+
+    if callback as usize == 0 || execution_id.is_null() || idempotency_key.is_null() || fence.is_null() {
+        return 1;
+    }
+    let slice = |ptr: *const u8, len: usize| std::str::from_utf8_unchecked(std::slice::from_raw_parts(ptr, len));
+    let execution_id = slice(execution_id, execution_id_len);
+    let idempotency_key = slice(idempotency_key, idempotency_key_len);
+    let fence = slice(fence, fence_len);
+
+    let artifact = match ArtifactRef::new("a".repeat(64), ArtifactMode::Script, "b".repeat(64),
+                                         "no-approval", "c".repeat(64)) {
+        Ok(artifact) => artifact,
+        Err(_) => return 1,
+    };
+    let empty = JsonValue::Object(BTreeMap::new());
+    let record = match ExecutionRecord::new(execution_id, 1, idempotency_key, fence, "owner-1",
+                                            artifact, "d".repeat(64), empty.clone(), empty,
+                                            RetryPolicy::v1()) {
+        Ok(record) => record,
+        Err(_) => return 1,
+    };
+    let auth = CurrentAuth {
+        owner: "owner-1".to_string(),
+        current_fence: fence.to_string(),
+        lease: LeaseObservation {
+            lease_until_ms: u64::MAX,
+            sample: LedgerTimeSample {
+                ledger_time_upper_bound_ms: 0,
+                captured_at_mono_ms: 0,
+                rtt_upper_bound_ms: None,
+                valid_until_mono_ms: u64::MAX,
+            },
+        },
+    };
+    let mut record = record;
+    let mut auth = auth;
+    v29_owner_permit_round_trip(callback, &mut record, &mut auth, out, out_cap)
 }

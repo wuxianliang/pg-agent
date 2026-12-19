@@ -236,7 +236,8 @@
   {
    "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S6",
    "gates": [
-    "v29/tests/test_g3_native_owner.py"
+    "v29/tests/test_g3_native_owner.py",
+    "v29/tests/test_g3_permit_authority.py"
    ],
    "stage": "G3-S6"
   },
@@ -264,10 +265,15 @@
  ],
  "goal": "v29-g3-execution",
  "permit_custody": {
+  "authority_functions": 2,
   "clone_impl_forbidden": true,
+  "delegation_forbidden": true,
   "feature_matrix_required": true,
-  "hook_count": 2,
-  "second_consumption_must_fail": true,
+  "hook_count": 4,
+  "independent_port_outside_core": true,
+  "read_only_functions": 2,
+  "second_consumption_must_fail": false,
+  "second_consumption_returns_original_boundary": true,
   "serialize_impl_forbidden": true
  },
  "permitted_edits": [

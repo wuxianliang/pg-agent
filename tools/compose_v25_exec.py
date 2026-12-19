@@ -174,7 +174,11 @@ def compose(package: dict) -> tuple[dict[str, bytes], dict]:
             "feature": feature["name"],
             "module": patch["path"],
             "module_sha256": sha256_bytes(custody_source),
-            "public_functions": 2,
+            # Declared authority surface. G3 originally shipped two read-only
+            # observers; closing D-G3-01 adds the mint/consume pair (four in total).
+            "public_functions": 4,
+            "read_only_functions": 2,
+            "authority_functions": 2,
         },
         "files": [
             {"path": path, "sha256": sha256_bytes(files[path]), "bytes": len(files[path])}
