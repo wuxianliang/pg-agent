@@ -219,14 +219,14 @@ AS $$
 DECLARE
   request jsonb;
   payload jsonb;
-  principal text;
-  request_key text;
+  v_principal text;
+  v_request_key text;
   digest text;
   stored record;
   obligation record;
   target_state text;
   expected_version bigint;
-  obligation_id uuid;
+  v_obligation_id uuid;
   boundary_ref text;
   evidence_ref text;
   refusal text;
@@ -258,10 +258,10 @@ BEGIN
   END IF;
 
   -- The declared principal is advisory; attribution comes from session_user.
-  principal := session_user;
-  request_key := request->>'request_key';
+  v_principal := session_user;
+  v_request_key := request->>'request_key';
   payload := request->'payload';
-  IF request_key IS NULL OR request_key !~ '[^[:space:]]' THEN
+  IF v_request_key IS NULL OR v_request_key !~ '[^[:space:]]' THEN
     RETURN v29_exec.respond('invalid', '{}'::jsonb, v29_exec.error_v1('invalid_args',
                             jsonb_build_object('detail', 'request_key required')));
   END IF;
@@ -269,12 +269,12 @@ BEGIN
 
   IF p_method = 'get' THEN
     BEGIN
-      obligation_id := (payload->>'obligation_id')::uuid;
+      v_obligation_id := (payload->>'obligation_id')::uuid;
     EXCEPTION WHEN others THEN
       RETURN v29_exec.respond('invalid', '{}'::jsonb, v29_exec.error_v1('invalid_args',
                               jsonb_build_object('detail', 'obligation_id required')));
     END;
-    SELECT * INTO obligation FROM v29_exec.external_obligations WHERE obligation_id = obligation_id;
+    SELECT * INTO obligation FROM v29_exec.external_obligations WHERE obligation_id = v_obligation_id;
     IF NOT FOUND THEN
       RETURN v29_exec.respond('invalid', '{}'::jsonb, v29_exec.error_v1('not_found_or_denied',
                               jsonb_build_object('detail', 'obligation not found')));
@@ -288,8 +288,8 @@ BEGIN
   END IF;
 
   -- Replay surface: same principal, same key, same payload returns the stored result.
-  SELECT * INTO stored FROM v29_exec.obligation_receipts
-   WHERE principal = session_user AND request_key = request_key
+  SELECT * INTO stored FROM v29_exec.obligation_receipts AS receipt
+   WHERE receipt.principal = session_user AND receipt.request_key = v_request_key
    FOR UPDATE;
   IF FOUND THEN
     IF stored.payload_digest <> digest OR stored.method <> p_method THEN
@@ -301,13 +301,13 @@ BEGIN
 
   IF p_method = 'create' THEN
     BEGIN
-      obligation_id := coalesce((payload->>'obligation_id')::uuid, gen_random_uuid());
+      v_obligation_id := coalesce((payload->>'obligation_id')::uuid, gen_random_uuid());
       INSERT INTO v29_exec.external_obligations (
         obligation_id, external_execution_id, origin_execution_id, effect_id, run_id,
         episode_id, fiber_id, attribution_state, state, generation,
         compensation_policy_id, compensation_parameters)
       VALUES (
-        obligation_id, payload->>'external_execution_id', payload->>'origin_execution_id',
+        v_obligation_id, payload->>'external_execution_id', payload->>'origin_execution_id',
         (payload->>'effect_id')::uuid, (payload->>'run_id')::uuid, (payload->>'episode_id')::uuid,
         (payload->>'fiber_id')::uuid, 'unattributed', 'planned', 1,
         payload->>'compensation_policy_id', coalesce(payload->'compensation_parameters', '{}'::jsonb));
@@ -315,15 +315,15 @@ BEGIN
       RETURN v29_exec.respond('invalid', '{}'::jsonb, v29_exec.error_v1('invalid_args',
                               jsonb_build_object('detail', 'create payload rejected')));
     END;
-    result := jsonb_build_object('generation', 1, 'obligation_id', obligation_id, 'state', 'planned');
+    result := jsonb_build_object('generation', 1, 'obligation_id', v_obligation_id, 'state', 'planned');
     INSERT INTO v29_exec.obligation_receipts (obligation_id, principal, request_key, method,
-      payload_digest, disposition, error_code, generation, result)
-    VALUES (obligation_id, session_user, request_key, p_method, digest, 'committed', NULL, 1, result);
+    payload_digest, disposition, error_code, generation, result)
+  VALUES (v_obligation_id, session_user, v_request_key, p_method, digest, 'committed', NULL, 1, result);
     RETURN v29_exec.respond('committed', result, NULL);
   END IF;
 
   BEGIN
-    obligation_id := (payload->>'obligation_id')::uuid;
+    v_obligation_id := (payload->>'obligation_id')::uuid;
   EXCEPTION WHEN others THEN
     RETURN v29_exec.respond('invalid', '{}'::jsonb, v29_exec.error_v1('invalid_args',
                             jsonb_build_object('detail', 'obligation_id required')));
@@ -336,7 +336,7 @@ BEGIN
   evidence_ref := payload->>'evidence_ref';
 
   SELECT * INTO obligation FROM v29_exec.external_obligations
-   WHERE obligation_id = obligation_id FOR UPDATE;
+   WHERE obligation_id = v_obligation_id FOR UPDATE;
   IF NOT FOUND THEN
     RETURN v29_exec.respond('invalid', '{}'::jsonb, v29_exec.error_v1('not_found_or_denied',
                             jsonb_build_object('detail', 'obligation not found')));
@@ -389,8 +389,8 @@ BEGIN
       coalesce(payload->>'compensation_execution_id', obligation.external_execution_id || '/comp'),
       obligation.obligation_id,
       coalesce((SELECT max(attempt) + 1 FROM v29_exec.compensation_attempts
-                 WHERE obligation_id = obligation.obligation_id), 1),
-      'admitted', session_user, request_key, digest);
+                 WHERE obligation_id = v_obligation_id), 1),
+      'admitted', session_user, v_request_key, digest);
   END IF;
 
   next_generation := obligation.generation + 1;
@@ -400,7 +400,7 @@ BEGIN
          updated_at = now(),
          resolved_at = CASE WHEN target_state IN ('resolved', 'resolved_not_sent') THEN now()
                             ELSE resolved_at END
-   WHERE obligation_id = obligation.obligation_id;
+   WHERE obligation_id = v_obligation_id;
 
   result := jsonb_build_object(
     'generation', next_generation,
@@ -408,13 +408,20 @@ BEGIN
     'state', target_state);
   INSERT INTO v29_exec.obligation_receipts (obligation_id, principal, request_key, method,
     payload_digest, disposition, error_code, generation, result)
-  VALUES (obligation.obligation_id, session_user, request_key, p_method, digest, 'committed',
+  VALUES (obligation.obligation_id, session_user, v_request_key, p_method, digest, 'committed',
           NULL, next_generation, result);
   RETURN v29_exec.respond('committed', result, NULL);
 END $$;
 
 ALTER FUNCTION v29_exec.apply_obligation(text, bytea) OWNER TO v29_exec_owner;
 REVOKE ALL ON FUNCTION v29_exec.apply_obligation(text, bytea) FROM PUBLIC;
+
+-- The frozen baseline let v29_obligation_service write obligation rows directly.
+-- G3 makes the SECURITY DEFINER entrypoints the only writer, so that bypass is
+-- revoked and the caller instead receives EXECUTE on the service surface.  This is
+-- the same write-boundary closure the Cordis kernel needed (D-G2-16).
+REVOKE INSERT, UPDATE, DELETE ON TABLE v29_exec.external_obligations FROM v29_obligation_service;
+REVOKE INSERT, UPDATE, DELETE ON TABLE v29_exec.compensation_attempts FROM v29_obligation_service;
 
 -- The sixteen service entrypoints. Each keeps the frozen signature, owner and
 -- search_path, and does nothing but name its method.
@@ -437,6 +444,7 @@ BEGIN
     $f$, method);
     EXECUTE format('ALTER FUNCTION v29_exec.%I(bytea) OWNER TO v29_exec_owner', 'obligation_' || method);
     EXECUTE format('REVOKE ALL ON FUNCTION v29_exec.%I(bytea) FROM PUBLIC', 'obligation_' || method);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION v29_exec.%I(bytea) TO v29_obligation_service', 'obligation_' || method);
   END LOOP;
 END $$;
 
