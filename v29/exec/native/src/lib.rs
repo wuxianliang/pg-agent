@@ -6,7 +6,10 @@
 //! be added here early.
 
 pub mod ffi;
+pub mod evidence_store;
 pub mod pg_ledger;
+pub mod process_security;
+pub mod tool_result;
 
 #[cfg(feature = "v29_custody")]
 pub mod idle_guard;
@@ -73,5 +76,104 @@ pub unsafe extern "C" fn v29_owner_clock_ms(callback: pg_ledger::LedgerCall) -> 
     match pg_ledger::clock_ms(callback) {
         Ok(value) => value as i64,
         Err(code) => code,
+    }
+}
+
+/// Admit a script against the declared trusted roots.
+///
+/// Writes the refusal code into `out` and returns `0` when admitted, `1` when refused.
+///
+/// # Safety
+/// `path` must point to `path_len` readable bytes and `out` must be writable for
+/// `out_cap` bytes.
+#[no_mangle]
+pub unsafe extern "C" fn v29_process_admit(
+    path: *const u8,
+    path_len: usize,
+    roots: *const u8,
+    roots_len: usize,
+    out: *mut u8,
+    out_cap: usize,
+) -> i64 {
+    if path.is_null() || roots.is_null() {
+        return 1;
+    }
+    let script = std::str::from_utf8_unchecked(std::slice::from_raw_parts(path, path_len));
+    let root_text = std::str::from_utf8_unchecked(std::slice::from_raw_parts(roots, roots_len));
+    let mut trusted = Vec::new();
+    for entry in root_text.split('\n').filter(|line| !line.is_empty()) {
+        // Each entry is "<path>\t<uid>".
+        let mut parts = entry.split('\t');
+        let root_path = parts.next().unwrap_or("");
+        let uid: u32 = parts.next().and_then(|value| value.parse().ok()).unwrap_or(0);
+        match process_security::TrustedRoot::new(root_path, uid) {
+            Ok(root) => trusted.push(root),
+            Err(refusal) => {
+                let message = refusal.code().as_bytes();
+                let length = message.len().min(out_cap);
+                std::ptr::copy_nonoverlapping(message.as_ptr(), out, length);
+                return 1;
+            }
+        }
+    }
+    let admission = process_security::admit(script, &trusted);
+    let code = admission.code().as_bytes();
+    let length = code.len().min(out_cap);
+    std::ptr::copy_nonoverlapping(code.as_ptr(), out, length);
+    if admission.admitted() { 0 } else { 1 }
+}
+
+/// Append one evidence entry and fsync it. Returns the byte length, or a negative code.
+///
+/// # Safety
+/// `store` must come from `v29_evidence_open`; `reference` and `payload` must be
+/// readable for their stated lengths.
+#[no_mangle]
+pub unsafe extern "C" fn v29_evidence_append(
+    store: *mut std::ffi::c_void,
+    reference: *const u8,
+    reference_len: usize,
+    payload: *const u8,
+    payload_len: usize,
+) -> i64 {
+    if store.is_null() || reference.is_null() {
+        return -1;
+    }
+    let store = &mut *(store as *mut evidence_store::EvidenceStore);
+    let reference = std::str::from_utf8_unchecked(std::slice::from_raw_parts(reference, reference_len));
+    let bytes = if payload_len == 0 {
+        &[][..]
+    } else {
+        std::slice::from_raw_parts(payload, payload_len)
+    };
+    match store.append(reference, bytes) {
+        Ok(length) => length as i64,
+        Err(evidence_store::StoreError::Duplicate) => -2,
+        Err(evidence_store::StoreError::Io(_)) => -3,
+    }
+}
+
+/// Open an evidence store rooted at `directory`.
+///
+/// # Safety
+/// `directory` must be valid UTF-8 of `length` bytes.
+#[no_mangle]
+pub unsafe extern "C" fn v29_evidence_open(directory: *const u8, length: usize) -> *mut std::ffi::c_void {
+    if directory.is_null() {
+        return std::ptr::null_mut();
+    }
+    let path = std::str::from_utf8_unchecked(std::slice::from_raw_parts(directory, length));
+    match evidence_store::EvidenceStore::open(path) {
+        Ok(store) => Box::into_raw(Box::new(store)) as *mut std::ffi::c_void,
+        Err(_) => std::ptr::null_mut(),
+    }
+}
+
+/// # Safety
+/// `store` must come from `v29_evidence_open`.
+#[no_mangle]
+pub unsafe extern "C" fn v29_evidence_close(store: *mut std::ffi::c_void) {
+    if !store.is_null() {
+        drop(Box::from_raw(store as *mut evidence_store::EvidenceStore));
     }
 }
