@@ -1125,7 +1125,9 @@ def live() -> None:
     case_e12_terminal_variants()
     case_e13_budget_zero_write()
     case_e14_projection_ordering()
-    print("[passed] v29 g2 b5 events axes E01-E14")
+    # Informative, not a terminal claim: the gate contract requires exactly one
+    # `[passed]` line, which main() prints with the case count.
+    print("[axes] v29 g2 b5 events E01-E14 covered")
 
 
 def main() -> int:
