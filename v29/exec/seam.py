@@ -1,6 +1,7 @@
 """Closed parser and in-memory fixture seam surface for v29-exec-seam/v1."""
 
 from __future__ import annotations
+import json
 from dataclasses import dataclass
 from typing import Any
 
@@ -325,26 +326,28 @@ __all__ = [
     "encode_request",
     "parse_response",
     "encode_response",
+    # G3 translator
+    "SCHEMA",
+    "VERSION",
+    "METHODS",
+    "REQUIRED",
+    "SeamRefusal",
+    "CoreRequest",
+    "translate",
+    "to_sql_call",
 ]
 
 # ---------------------------------------------------------------------------
 # G3 translator
 # ---------------------------------------------------------------------------
 
-
-import json
-from dataclasses import dataclass
-
 SCHEMA = "v29-exec-seam/v1"
 VERSION = 1
 
-# The closed method set the seam will translate. Clients may not invent a name.
-METHODS = (
-    "create", "mark_boundary_committed", "mark_executing", "mark_evidence_ready",
-    "mark_settled", "mark_visibility_unknown", "mark_unknown", "start_compensation",
-    "mark_compensated", "mark_compensation_failed", "mark_compensation_not_sent",
-    "mark_not_sent", "resolve", "classify_visibility", "reconcile_orphan", "get",
-)
+# The closed method set the seam will translate. It is derived from the frozen G1
+# constant rather than restated, so the two cannot drift apart. `sorted` keeps the
+# order deterministic for callers that iterate it.
+METHODS = tuple(sorted(EXTERNAL_OBLIGATION_SERVICE_METHODS))
 
 # Payload keys each method requires. A missing key is refused at the seam so the
 # service never has to guess.
@@ -410,10 +413,13 @@ def translate(envelope: bytes | dict, *, session_user: str) -> CoreRequest:
     if missing:
         raise SeamRefusal("invalid_args", f"{method} requires {', '.join(missing)}")
 
+    # Copy before rewriting: the caller's envelope must not be mutated.
     declared = value.get("principal")
     if declared is not None and declared != session_user:
         # A mismatch is recorded but never trusted; attribution follows session_user.
         value = dict(value, declared_principal=declared)
+    else:
+        value = dict(value)
     value["principal"] = session_user
 
     canonical = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
