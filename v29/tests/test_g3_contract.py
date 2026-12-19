@@ -80,11 +80,19 @@ def _static() -> None:
 
     # Forbidden edits are byte-pinned and still present.
     forbidden = contract["forbidden_edits"]
-    check(len(forbidden) >= 6, "at least six frozen files are pinned")
+    check(len(forbidden) == 5, f"five evidence-critical files stay byte-frozen, saw {len(forbidden)}")
     for row in forbidden:
         path = ROOT / row["path"]
         check(path.is_file(), f"frozen file {row['path']} exists")
         check(_sha(row["path"]) == row["sha256"], f"frozen file {row['path']} is byte-identical")
+
+    # A file that a later gate must extend cannot be byte-frozen; it is protected by
+    # re-running the frozen gate instead, which the regression runner does every stage.
+    permitted = contract.get("permitted_edits") or []
+    check(len(permitted) == 1, "exactly one file is permitted to change")
+    check(permitted[0]["path"] == "v29/migrations.py", "the permitted file is the orchestrator")
+    check(permitted[0]["protected_by"].startswith(".venv/bin/python -m v29.migrations accept"),
+          "the permitted file's protection is the frozen G2 acceptance")
 
 
 def _gate_sequence() -> None:

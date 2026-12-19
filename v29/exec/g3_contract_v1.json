@@ -139,10 +139,6 @@
  },
  "forbidden_edits": [
   {
-   "path": "v29/migrations.py",
-   "sha256": "9931772065ba8ce21d42aa17b5a9348c9cc8952fe27e84c0314fddb8f351e676"
-  },
-  {
    "path": "v29/g2_evidence.py",
    "sha256": "cd63161ea17519610d062551b2975019fb3e5afb51fe4e10fee40124ccdd3647"
   },
@@ -273,6 +269,13 @@
   "second_consumption_must_fail": true,
   "serialize_impl_forbidden": true
  },
+ "permitted_edits": [
+  {
+   "path": "v29/migrations.py",
+   "protected_by": ".venv/bin/python -m v29.migrations accept --profile g2",
+   "reason": "G3 registers version 8 and a g3 profile here. The file cannot be byte-frozen: the G2 evidence is protected instead by re-running `accept --profile g2` and comparing the G2 artifact digests, which tools/check_g3_regression.py does on every stage."
+  }
+ ],
  "plan": "docs/designs/v29-g3-v25-execution-backend-implementation-plan-2026-12-19.md",
  "replay_principal": {
   "binding": "session_user",

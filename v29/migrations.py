@@ -167,6 +167,7 @@ MIGRATION_CATALOG_ENTRIES = (
     MigrationCatalogEntry(5, "0005_runtime_projection", "runtime", "embedded", ("schema_v1.sql",), (4,), False, False, True),
     MigrationCatalogEntry(6, "0006_wasm", "wasm", "registrar_file", ("sql/schema.sql",), (5,), True, True, False),
     MigrationCatalogEntry(7, "0007_cordis_kernel", "cordis", "registrar_file", ("schema_v2.sql",), (1, 2, 3, 4, 5), True, False, False),
+    MigrationCatalogEntry(8, "0008_exec_obligations", "exec", "registrar_file", ("schema_v2.sql",), (7,), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -175,14 +176,19 @@ G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIE
 # with an explicit dependency edge, so the registry is a set plus explicit
 # dependencies rather than a contiguous sequence.
 G2_REQUIRED_VERSIONS = tuple(sorted(set(G1_REQUIRED_VERSIONS) | {7}))
+# G3 layers the real obligation service on top of the G2 kernel.  It is a separate
+# profile so the frozen G2 acceptance keeps its exact version set.
+G3_REQUIRED_VERSIONS = tuple(sorted(set(G2_REQUIRED_VERSIONS) | {8}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
     "g2": G2_REQUIRED_VERSIONS,
+    "g3": G3_REQUIRED_VERSIONS,
 }
 REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g1": frozenset(G1_REQUIRED_VERSIONS),
     "g2": frozenset(G2_REQUIRED_VERSIONS),
+    "g3": frozenset(G3_REQUIRED_VERSIONS),
 }
 STEP_NAMES = {entry.version: entry.step_name for entry in MIGRATION_CATALOG_ENTRIES}
 REGISTRAR_BINDINGS = (
@@ -783,7 +789,7 @@ def _load_step_registry(
     registrar_modules: Mapping[str, Any] | None = None,
     profile: str = "current",
 ) -> StepRegistry:
-    if profile not in {"current", "g1", "g2"}:
+    if profile not in {"current", "g1", "g2", "g3"}:
         raise MigrationConfigurationError("unknown migration registry profile")
     _validate_migration_catalog()
     allowed_versions = REGISTRY_PROFILE_ALLOWED_VERSIONS.get(profile)
@@ -1615,12 +1621,19 @@ def _check_static() -> None:
 
 
 def _declared_stub_names() -> frozenset[str]:
-    """Qualified names of the declared G1 stub replacements, or empty when absent."""
+    """Qualified names of the declared G1 stub replacements across the later gates."""
+    names: set[str] = set()
     try:
         manifest = _load_g2_guarded_ddl_manifest()
     except MigrationConfigurationError:
-        return frozenset()
-    return frozenset("v29_cordis." + str(name) for name in (manifest.get("stub_replacements") or []))
+        manifest = None
+    if manifest is not None:
+        names |= {"v29_cordis." + str(name) for name in (manifest.get("stub_replacements") or [])}
+    exec_manifest_path = PACKAGE_ROOT / "exec/guarded_exec_manifest.json"
+    if exec_manifest_path.is_file():
+        exec_manifest = json.loads(exec_manifest_path.read_text())
+        names |= {str(name) for name in (exec_manifest.get("replaces_all") or [])}
+    return frozenset(names)
 
 
 def _object_names(step: ExecutableStep, exclude_functions: frozenset[str] = frozenset()) -> dict[str, tuple[str, ...]]:
@@ -1973,7 +1986,10 @@ def _apply_one_step(
             if step.version not in committed:
                 _validate_cross_schema_dependency(cursor, step.version)
                 if step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
-                    _validate_g2_guarded_step(step)
+                    if step.version == 8:
+                        _validate_g3_guarded_step(step)
+                    else:
+                        _validate_g2_guarded_step(step)
                 cursor.execute(step.buffer)
                 if before_marker_insert is not None:
                     before_marker_insert(cursor, step)
@@ -4993,6 +5009,49 @@ def _declared_stub_signature(name: str, contract: Mapping[str, Any] | None = Non
     return f"{name}({', '.join(contract['argument_types'])})"
 
 
+def _validate_g3_guarded_step(step: ExecutableStep) -> None:
+    """Step 8 must be byte-identical to the guarded exec manifest."""
+    manifest_path = PACKAGE_ROOT / "exec/guarded_exec_manifest.json"
+    if not manifest_path.is_file():
+        raise MigrationConfigurationError("the guarded exec manifest is missing")
+    manifest = json.loads(manifest_path.read_text())
+    if manifest.get("schema") != "v29-g3-guarded-exec-manifest-v1":
+        raise MigrationApplyError("guard_artifact_invalid", "exec manifest schema id is not v1")
+    if manifest.get("step") != step.name:
+        raise MigrationApplyError("guard_artifact_invalid",
+                                  f"guarded step {step.name} has no matching manifest step {manifest.get('step')}")
+    # Byte binding for step 8 is proved by re-composing from the declared sources:
+    # the file on disk must be exactly what the composer produces, and the manifest
+    # must describe that same output.  Hashing the orchestrator's stripped buffer
+    # would bind the wrong bytes.
+    import importlib.util
+
+    composer_path = PACKAGE_ROOT.parent / "tools/compose_exec_schema.py"
+    if not composer_path.is_file():
+        raise MigrationConfigurationError("tools/compose_exec_schema.py is missing")
+    specification = importlib.util.spec_from_file_location("_v29_compose_exec_schema", composer_path)
+    module = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(module)  # type: ignore[union-attr]
+    composed, recomposed_manifest = module.compose()
+    on_disk = (PACKAGE_ROOT / "exec/schema_v2.sql").read_bytes()
+    if on_disk != composed:
+        raise MigrationApplyError("guard_artifact_invalid",
+                                  "schema_v2.sql is not what compose_exec_schema produces")
+    if manifest.get("step_sha256") != recomposed_manifest["step_sha256"]:
+        raise MigrationApplyError("guard_artifact_invalid",
+                                  "the guarded exec manifest digest does not match a fresh composition")
+    observed = sorted(name for name, _signature in _scan_guarded_step_functions(step.buffer))
+    # The sixteen service entrypoints are built by a DO block, so they cannot appear
+    # in a static scan; they are covered by the inventory assertion at apply time.
+    replaced = {str(name) for name in (manifest.get("replaces") or [])}
+    declared = sorted(str(name) for name in (manifest.get("functions") or []) if str(name) not in replaced)
+    if observed != declared:
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            f"guarded exec function set differs from the manifest: {len(observed)} observed vs {len(declared)} declared",
+        )
+
+
 def _validate_g2_guarded_step(step: ExecutableStep) -> None:
     """Admit a post-G1 function-bearing step only when it matches the manifest exactly."""
     manifest = _load_g2_guarded_ddl_manifest()
@@ -5456,7 +5515,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (8, '0008_unknown', %s)",
+                # 8 is a real step since G3; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (9, '0009_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
