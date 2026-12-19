@@ -107,10 +107,12 @@ non-matching or non-waiting run.
 
 ## Inherited G3 qualifier (mandatory when restating the baseline)
 
-G3 is closed with 22 gates / 632 cases and the 15/15 aggregate, and D-G3-01 is
-closed; this does **not** claim a general-purpose PostgreSQL `LedgerPort` that
-proves `revalidate`, `settle` and `reconcile_original` end-to-end. G4 does not
-change that qualifier and does not consume dispatch permits.
+The G3 gates are green at 22 gates / 632 cases with the 15/15 aggregate, but
+D-G3-01 is **reopened** on this tree by commits `3f04df8` and `6650f97`
+(2026-12-20), after an independent review rejected the prior closure. G4 does
+not claim G3 closure, does not consume dispatch permits, and does not claim a
+general-purpose PostgreSQL `LedgerPort` that proves `revalidate`, `settle` and
+`reconcile_original` end-to-end. G4 does not change those qualifiers.
 
 ## Non-claims shared with the matrix
 

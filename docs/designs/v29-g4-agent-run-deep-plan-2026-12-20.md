@@ -13,10 +13,14 @@ The implementation is judged against the tree, not against memory.
 - G3: 22 gates / 632 cases green; repository-wide aggregate 15/15; G1
   `execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`.
 - G3s: static `63` cases and live `277` cases green on the G3 chain.
-- G3 closure includes D-G3-01 (native permit mint/consume authority), but the
-  general-purpose `LedgerPort` remains a non-claim (`revalidate`/`settle`/
-  `reconcile_original` are not proven end-to-end against live PostgreSQL).
-  Every G4 document that restates the G3 baseline carries that qualifier.
+- At the measured start (`c4bae2c`) G3 closure included D-G3-01, while the
+  general-purpose `LedgerPort` remained a non-claim (`revalidate`/`settle`/
+  `reconcile_original` not proven end-to-end against live PostgreSQL).
+  Concurrent independent-review commits `3f04df8` and `6650f97` (2026-12-20)
+  subsequently reopened D-G3-01. This plan and the G4 closeout therefore report
+  the G3 gates as green but do not restate G3 closure or a permit lifecycle;
+  every G4 document that restates the G3 baseline keeps the `LedgerPort`
+  qualifier.
 - G4 must not modify the frozen `v29/cordis/schema_v2.sql`,
   `v29/cordis/guarded_ddl_manifest.json`, `v29/exec/schema_v1.sql`, the G1/G2
   receipt and manifest artifacts, or generated `v29/exec/native/v25-core/**`.
@@ -456,4 +460,7 @@ remains 22 gates / 632 cases with its 15-item aggregate green. The plan's
 original stage file sets were adjusted only for the G1 version-probe
 maintenance (D-G4-02) and the necessary G4 test additions; the substantive
 scope limits are recorded as D-G4-01 and D-G4-03 through D-G4-08 in the G4
-deviation ledger. No frozen G3 artifact was rewritten.
+deviation ledger. G4 did not rewrite a frozen G3 artifact. Concurrent independent-review commits
+`3f04df8` and `6650f97` changed G3 deviation/status documents and native custody
+metadata after the G4 baseline; those commits are recorded here rather than
+silently treated as a closed G3.

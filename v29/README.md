@@ -201,11 +201,13 @@ blocked debts, teardown uncertainty, terminal successor linearization and the
 event-mode/barrier boundary. The G3 regression must also stay green on every
 G4 stage; it includes the 15-item aggregate and the frozen G1/G2 evidence.
 
-**G3 baseline qualifier.** Restating the baseline must keep this sentence: G3
-is closed at 22 gates / 632 cases with the 15/15 aggregate and D-G3-01 closed,
-but it still does not claim a general-purpose PostgreSQL `LedgerPort`
-(`revalidate`, `settle`, `reconcile_original` end-to-end). G4 does not change
-that qualifier.
+**G3 baseline qualifier.** Restating the baseline must keep this sentence:
+the G3 gates are green at 22 gates / 632 cases with the 15/15 aggregate and the
+G1 `execution_sha256` unchanged, but D-G3-01 was reopened on 2026-12-20 by
+independent-review commits `3f04df8` and `6650f97`; G3 closure and a permit
+lifecycle are not claimed, and the general-purpose PostgreSQL `LedgerPort`
+(`revalidate`, `settle`, `reconcile_original` end-to-end) remains a non-claim.
+G4 does not change that qualifier and consumes no dispatch permits.
 
 **G4 non-claims.** No live provider IO, no wasm/host import, no general-purpose
 `LedgerPort`, no model-originated waiting interaction or active-steer

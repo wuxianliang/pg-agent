@@ -6,13 +6,15 @@ the deviation ledger.** G4 closes one session → one run → model/tool → ter
 and the batch/terminal/unknown/blocked_unknown matrix. It does not claim live
 provider IO, wasm, a general-purpose PostgreSQL `LedgerPort`, or G5–G8.
 
-The G3 baseline is unchanged: **G3 has 22 gates / 632 cases green**, the
-full aggregate is **15/15**, G1
+The G3 **gates** remain green: **22 gates / 632 cases**, the full aggregate is
+**15/15**, and G1
 `execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`
-is unchanged, and D-G3-01 is closed. The D-G3-01 closure still carries its
-qualifier: the general-purpose PostgreSQL `LedgerPort` (`revalidate`, `settle`,
-`reconcile_original` end-to-end) remains a non-claim. G3s remains 63 static +
-277 live cases green.
+is unchanged. D-G3-01 is **not closed on this tree**: commits `3f04df8` and
+`6650f97` (2026-12-20) reopened it after an independent review rejected the
+earlier closure. G4 does not consume dispatch permits and does not restate G3
+closure. The D-G3-01 qualifier still stands: the general-purpose PostgreSQL
+`LedgerPort` (`revalidate`, `settle`, `reconcile_original` end-to-end) remains a
+non-claim. G3s remains 63 static + 277 live cases green.
 
 | item | value |
 |---|---|
@@ -80,7 +82,8 @@ These are also recorded as deviations/non-claims in
   imports the V25 outcome vocabulary; no test opens a provider socket.
 - **No wasm and no version 6 registration.** The reserved hole stays unmarked.
 - **No general-purpose PostgreSQL `LedgerPort`.** The D-G3-01 qualifier remains
-  in force even though G3 is closed.
+  in force; D-G3-01 is reopened on this tree after independent review, so G4
+  also does not claim a permit lifecycle or G3 closure.
 - **No new `v29_cordis` table or second receipt store.** G4 reuses
   `session_bindings`, `requests`, `successor_readiness`, `runs`, `effects`,
   `events`, `pins` and `debts`, adding only V24-compatible additive `runs`
