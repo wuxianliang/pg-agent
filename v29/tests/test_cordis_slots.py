@@ -7,6 +7,7 @@ the explicit opt-in gate for the scratch PostgreSQL 18.4 vectors (M3).
 from __future__ import annotations
 
 import argparse
+import contextlib
 import copy
 import json
 import sys
@@ -208,19 +209,28 @@ def _slot_013_014_capability_and_reserved() -> None:
         lambda: slots.build_slot_provide_entry("model", capability="tool_call"),
         "SLOT-013: model capability mismatch",
     )
-    manifest = {
-        "requires": [],
-        "provides": [
-            {"key": "slot:model:main", "descriptor": {"capability": "tool_call"}, "contract_version": "1"}
-        ],
-        "priority": 0,
-        "check": {},
-    }
     _expect_error(
         "capability_mismatch",
-        lambda: slots.validate_manifest_slot_keys(manifest),
-        "SLOT-013: manifest capability mismatch",
+        lambda: slots.build_slot_provide_entry("tools", capability="model_call"),
+        "SLOT-013: tools capability mismatch",
     )
+    for phase, key, capability in (
+        ("model", "slot:model:main", "tool_call"),
+        ("tools", "slot:tools:main", "model_call"),
+    ):
+        manifest = {
+            "requires": [],
+            "provides": [
+                {"key": key, "descriptor": {"capability": capability}, "contract_version": "1"}
+            ],
+            "priority": 0,
+            "check": {},
+        }
+        _expect_error(
+            "capability_mismatch",
+            lambda manifest=manifest: slots.validate_manifest_slot_keys(manifest),
+            f"SLOT-013: manifest {phase} capability mismatch",
+        )
 
 
 def _slot_builtin_marker() -> None:
@@ -230,6 +240,41 @@ def _slot_builtin_marker() -> None:
     builtin_manifest = _manifest(provides=[entry])
     slots.validate_manifest_slot_keys(builtin_manifest)
     check(True, "SLOT-004: builtin manifest accepted")
+    _expect_error(
+        "builtin_stack",
+        lambda: slots.build_slot_provide_entry("model", "cheap", builtin=True),
+        "SLOT-004: builtin default outside main",
+    )
+    _expect_error(
+        "builtin_stack",
+        lambda: slots.validate_manifest_slot_keys(
+            _manifest(
+                provides=[
+                    {
+                        "key": "slot:model:cheap",
+                        "descriptor": {"capability": "model_call", "builtin": True},
+                        "contract_version": "1",
+                    }
+                ]
+            )
+        ),
+        "SLOT-004: manifest builtin default outside main",
+    )
+    _expect_error(
+        "invalid_builtin",
+        lambda: slots.validate_manifest_slot_keys(
+            _manifest(
+                provides=[
+                    {
+                        "key": "slot:model:main",
+                        "descriptor": {"capability": "model_call", "builtin": "true"},
+                        "contract_version": "1",
+                    }
+                ]
+            )
+        ),
+        "SLOT-004: manifest builtin must be a boolean",
+    )
 
 
 STATIC_CASES = (
@@ -310,10 +355,92 @@ def _assert_untouched_continuation(connection: Any, continuation: fx.Continuatio
     check(int(children["count"]) == 0, f"{label}: deferred barrier wrote a successor")
 
 
+@contextlib.contextmanager
+def _scratch_g3_chain(label: str):
+    """Scratch PostgreSQL 18.4 with the G3 profile (version 8 applied)."""
+    from v29 import migrations
+
+    cluster = migrations.ScratchCluster.create(str(uuid.uuid4()), f"g3s-{label}")
+    bootstrap = None
+    login_connection = None
+    try:
+        bootstrap = cluster.connect()
+        version, version_num = migrations._check_server_version(bootstrap)
+        bootstrap.rollback()
+        registry = migrations._load_step_registry(profile="g3")
+        applied = migrations._apply_registered_steps(bootstrap, registry)
+        bootstrap.rollback()
+        check(tuple(applied) == migrations.G3_REQUIRED_VERSIONS, f"unexpected G3 applied chain {applied}")
+        handle = fx.open_login(cluster, "v29_loader_admin")
+        login_connection = handle.connection
+        yield fx.ScratchChain(
+            cluster=cluster,
+            bootstrap=bootstrap,
+            login_connection=login_connection,
+            login=handle.login,
+            group=handle.group,
+            principal=handle.principal,
+            registry=registry,
+            applied=tuple(applied),
+            postgresql_version=version,
+            postgresql_version_num=version_num,
+        )
+    finally:
+        if login_connection is not None:
+            login_connection.close()
+        if bootstrap is not None:
+            bootstrap.close()
+        cluster.destroy()
+        check(migrations._cleanup_proof_ok(cluster.cleanup_proof), f"scratch cleanup proof is incomplete: {cluster.cleanup_proof}")
+
+
 def _world(chain: fx.ScratchChain) -> fx.OwnerRef:
     root = fx.install_root(chain.login_connection, label="slots root")
     activation = fx.activate(chain.login_connection, chain.bootstrap, root.payload["fiber_id"], label="slots root activation")
     return activation.owner
+
+
+def _manifest_for(
+    *,
+    provides: list[Any] | tuple[Any, ...] = (),
+    requires: list[Any] | tuple[Any, ...] = (),
+) -> dict[str, Any]:
+    provided, _contracts = fx._provided_entries(tuple(provides))
+    return {
+        "requires": list(requires),
+        "provides": provided,
+        "priority": 0,
+        "check": {},
+    }
+
+
+def _validate_slot_manifest(
+    *,
+    provides: list[Any] | tuple[Any, ...] = (),
+    requires: list[Any] | tuple[Any, ...] = (),
+) -> None:
+    slots.validate_manifest_slot_keys(_manifest_for(provides=provides, requires=requires))
+
+
+def _install_owned_validated(
+    chain: fx.ScratchChain,
+    owner: fx.OwnerRef,
+    *,
+    provides: list[Any] | tuple[Any, ...] = (),
+    requires: list[Any] | tuple[Any, ...] = (),
+    label: str,
+    commit: bool = True,
+) -> fx.CommandResult:
+    _validate_slot_manifest(provides=provides, requires=requires)
+    return fx.install_owned(
+        chain.login_connection,
+        chain.bootstrap,
+        owner,
+        provides=list(provides),
+        requires=list(requires),
+        commit=commit,
+        label=f"{label} install",
+    )
 
 
 def _install_active(
@@ -324,13 +451,12 @@ def _install_active(
     requires: list[Any] | tuple[Any, ...] = (),
     label: str,
 ) -> tuple[fx.CommandResult, fx.OwnerRef]:
-    install = fx.install_owned(
-        chain.login_connection,
-        chain.bootstrap,
+    install = _install_owned_validated(
+        chain,
         owner,
-        provides=list(provides),
-        requires=list(requires),
-        label=f"{label} install",
+        provides=provides,
+        requires=requires,
+        label=label,
     )
     fiber_id = install.payload["fiber_id"]
     fx.activate(chain.login_connection, chain.bootstrap, fiber_id, max_steps=128, label=label)
@@ -436,12 +562,11 @@ def _resolve_one(connection: Any, scope_id: str, key: str) -> dict[str, Any] | N
 
 
 def _assert_new_admission_refused(chain: fx.ScratchChain, owner: fx.OwnerRef, key: str, label: str) -> None:
-    install = fx.install_owned(
-        chain.login_connection,
-        chain.bootstrap,
+    install = _install_owned_validated(
+        chain,
         owner,
         requires=[key],
-        label=f"{label} late consumer install",
+        label=f"{label} late consumer",
     )
     fiber_id = install.payload["fiber_id"]
     first = fx.reconcile(chain.login_connection, fiber_id, "on", 0, label=f"{label} late on")
@@ -599,8 +724,9 @@ def _live_slot_007(chain: fx.ScratchChain, owner: fx.OwnerRef) -> None:
         set(projected) == {row["contribution_id"] for row in db_contributions},
         "SLOT-007: projection contribution rows do not match contributions",
     )
-    check(bool(projected), "SLOT-007: projection is empty")
-    contribution_id = next(iter(projected))
+    pin = _pin_for(chain.bootstrap, consumer.payload["fiber_id"], key)
+    contribution_id = pin["contribution_id"]
+    check(contribution_id in projected, "SLOT-007: live pin contribution is missing from the projection")
     phase_name, stack_name, projected_contribution = projected[contribution_id]
     row = next(row for row in db_contributions if row["contribution_id"] == contribution_id)
     check(phase_name == "model" and stack_name == "main", "SLOT-007: phase/stack mismatch")
@@ -608,7 +734,6 @@ def _live_slot_007(chain: fx.ScratchChain, owner: fx.OwnerRef) -> None:
     check(projected_contribution["contract_digest"] == row["contract_digest"], "SLOT-007: contract digest mismatch")
     check(projected_contribution["state"] == row["state"], "SLOT-007: state mismatch")
     check(projected_contribution["builtin"] is bool(row["builtin"]), "SLOT-007: builtin mismatch")
-    pin = _pin_for(chain.bootstrap, consumer.payload["fiber_id"], key)
     db_pins = fx._read_dicts(
         chain.bootstrap,
         """
@@ -621,11 +746,18 @@ def _live_slot_007(chain: fx.ScratchChain, owner: fx.OwnerRef) -> None:
         (contribution_id,),
     )
     projected_pins = projected_contribution["pins"]
+    check(len(projected_pins) >= 1, "SLOT-007: projection dropped the live pin")
     check([row["pin_id"] for row in db_pins] == [row["pin_id"] for row in projected_pins], "SLOT-007: pin row ids mismatch")
     for db_pin, projected_pin in zip(db_pins, projected_pins):
         for field in ("key", "consumer_fiber_id", "consumer_episode_id", "consumer_run_id", "provider_fiber_id", "provider_episode_id", "provider_epoch", "contract_digest", "released_at"):
             check(db_pin[field] == projected_pin[field], f"SLOT-007: pin field {field} mismatch")
-        check(projected_pin["pin_id"] == pin["pin_id"], "SLOT-007: projected pin is not the live pin")
+    check(
+        any(
+            projected_pin["pin_id"] == pin["pin_id"] and projected_pin["released_at"] is None
+            for projected_pin in projected_pins
+        ),
+        "SLOT-007: projection does not expose the live pin",
+    )
     _close_fiber(chain, consumer.payload["fiber_id"], "SLOT-007 consumer")
     _close_fiber(chain, provider_fiber, "SLOT-007 provider")
 
@@ -638,12 +770,11 @@ def _live_slot_002(chain: fx.ScratchChain, owner: fx.OwnerRef) -> None:
         label="SLOT-002 provider A",
     )
     fiber_a = provider_a.payload["fiber_id"]
-    duplicate = fx.install_owned(
-        chain.login_connection,
-        chain.bootstrap,
+    duplicate = _install_owned_validated(
+        chain,
         owner,
         provides=[_provide("model", "main")],
-        label="SLOT-002 provider B install",
+        label="SLOT-002 provider B",
     )
     fiber_b = duplicate.payload["fiber_id"]
     first = fx.reconcile(chain.login_connection, fiber_b, "on", 0, label="SLOT-002 provider B on")
@@ -894,12 +1025,11 @@ def _live_slot_009(chain: fx.ScratchChain, owner: fx.OwnerRef) -> None:
     check(withdrawn["state"] == "withdrawn" and withdrawn["released_at"] is None, "SLOT-009: replace did not start with withdraw/drain")
     check(_resolve_one(chain.bootstrap, provider_install.payload["scope"]["id"], key)["available"] is False, "SLOT-009: replaced key still resolves")
 
-    replacement = fx.install_owned(
-        chain.login_connection,
-        chain.bootstrap,
+    replacement = _install_owned_validated(
+        chain,
         owner,
         provides=[_provide("model", "main")],
-        label="SLOT-009 replacement install",
+        label="SLOT-009 replacement",
     )
     replacement_fiber = replacement.payload["fiber_id"]
     first = fx.reconcile(chain.login_connection, replacement_fiber, "on", 0, label="SLOT-009 replacement on")
@@ -1063,6 +1193,39 @@ def _live_slot_011b(chain: fx.ScratchChain, owner: fx.OwnerRef) -> None:
         lambda: slots.assert_live_slot_realm_root(chain.bootstrap, non_root_child, key),
         "SLOT-011B: non-root effective realm",
     )
+    malformed_intercepts = (
+        ({"v": 1, "rules": []}, "empty rules"),
+        ({"v": 1, "rules": [{"realm": "root", "key": "ordinary"}]}, "missing action"),
+        (
+            {
+                "v": 1,
+                "rules": [
+                    {
+                        "realm": "root",
+                        "key": "ordinary",
+                        "action": "replace",
+                        "descriptor": {"capability": "cap"},
+                        "descriptor_digest": "0" * 64,
+                        "contract_version": "1",
+                    }
+                ],
+            },
+            "digest mismatch",
+        ),
+    )
+    for malformed, label in malformed_intercepts:
+        bad_scope = _insert_scope(chain, owner.scope_id, intercept=malformed)
+        _expect_error(
+            "slot_scope_unavailable",
+            lambda bad_scope=bad_scope: slots.assert_live_slot_realm_root(chain.bootstrap, bad_scope, key),
+            f"SLOT-011B: malformed intercept ({label})",
+        )
+    bad_override = _insert_scope(chain, owner.scope_id, realm_overrides={key: 3})
+    _expect_error(
+        "slot_scope_unavailable",
+        lambda: slots.assert_live_slot_realm_root(chain.bootstrap, bad_override, key),
+        "SLOT-011B: malformed realm override value",
+    )
 
 
 def _live_slot_012b(chain: fx.ScratchChain, owner: fx.OwnerRef) -> None:
@@ -1083,9 +1246,8 @@ def _live_slot_012b(chain: fx.ScratchChain, owner: fx.OwnerRef) -> None:
     check(shape_ok(legal_manifest) is True, "SLOT-012B: frozen manifest shape rejects the legal slot manifest")
     check(shape_ok(negative_manifest) is False, "SLOT-012B: frozen manifest shape accepts uses/exports/extra")
 
-    base = fx.install_owned(
-        chain.login_connection,
-        chain.bootstrap,
+    base = _install_owned_validated(
+        chain,
         owner,
         provides=provides,
         commit=False,
@@ -1093,6 +1255,7 @@ def _live_slot_012b(chain: fx.ScratchChain, owner: fx.OwnerRef) -> None:
     )
     negative_payload = copy.deepcopy(base.payload)
     chain.login_connection.rollback()
+    before_negative = fx.snapshot(chain.bootstrap)
     negative_payload["manifest"] = negative_manifest
     negative = fx._advance_command(
         chain.login_connection,
@@ -1107,7 +1270,16 @@ def _live_slot_012b(chain: fx.ScratchChain, owner: fx.OwnerRef) -> None:
         and negative.response.get("error", {}).get("code") == "invalid_args",
         f"SLOT-012B: normal install entry did not reject the negative manifest: {negative.response}",
     )
+    with chain.login_connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT count(*) FROM v29_cordis.installs WHERE install_id = %s::uuid",
+            (negative_payload["install_id"],),
+        )
+        in_transaction_count = int(cursor.fetchone()[0])
+    check(in_transaction_count == 0, "SLOT-012B: rejected install left an install row in the transaction")
     chain.login_connection.rollback()
+    after_negative = fx.snapshot(chain.bootstrap)
+    check(before_negative == after_negative, "SLOT-012B: rejected install changed committed state")
     gone = _one(
         chain.bootstrap,
         "SELECT count(*) AS count FROM v29_cordis.installs WHERE install_id = %s::uuid",
@@ -1120,15 +1292,55 @@ def _live_slot_012b(chain: fx.ScratchChain, owner: fx.OwnerRef) -> None:
     _close_fiber(chain, positive.payload["fiber_id"], "SLOT-012B legal provider")
 
 
+def _live_slot_014(chain: fx.ScratchChain) -> None:
+    before = fx.snapshot(chain.bootstrap)
+    for phase in slots.RESERVED_PHASES:
+        manifest = _manifest_for(
+            provides=[
+                {
+                    "key": slots.slot_key(phase, "main"),
+                    "descriptor": {"capability": f"{phase}_call"},
+                    "contract_version": "1",
+                }
+            ]
+        )
+        _expect_error(
+            "reserved_phase",
+            lambda manifest=manifest: slots.validate_manifest_slot_keys(manifest),
+            f"SLOT-014 live host boundary: reserved phase {phase}",
+        )
+    for phase, capability in (("model", "tool_call"), ("tools", "model_call")):
+        manifest = _manifest_for(
+            provides=[
+                {
+                    "key": slots.slot_key(phase, "main"),
+                    "descriptor": {"capability": capability},
+                    "contract_version": "1",
+                }
+            ]
+        )
+        _expect_error(
+            "capability_mismatch",
+            lambda manifest=manifest: slots.validate_manifest_slot_keys(manifest),
+            f"SLOT-013 live host boundary: {phase} with {capability}",
+        )
+    after = fx.snapshot(chain.bootstrap)
+    check(before == after, "SLOT-014: rejected host constructions wrote database state")
+
+
 def _run_live() -> int:
     global CASES
     CASES = 0
     try:
         for case in STATIC_CASES:
             case()
-        from v29 import migrations
+    except (AssertionError, ValueError, TypeError) as exc:
+        print(f"[failed] v29 g3s slots live cases={CASES}; error={exc}")
+        return 1
+    from v29 import migrations
 
-        with fx.scratch_chain("g3s-slots") as chain:
+    try:
+        with _scratch_g3_chain("slots") as chain:
             owner = _world(chain)
             _live_slot_006(chain, owner)
             _live_slot_007(chain, owner)
@@ -1142,6 +1354,7 @@ def _run_live() -> int:
             _live_slot_009b(chain, owner)
             _live_slot_011b(chain, owner)
             _live_slot_012b(chain, owner)
+            _live_slot_014(chain)
     except migrations.PostgreSQLUnavailable:
         print(f"[not_run] v29 g3s slots live; reason=postgresql_unavailable; cases={CASES}; vectors_pass=0")
         return 2

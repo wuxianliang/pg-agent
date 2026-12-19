@@ -35,6 +35,25 @@ POSTGRES_URI_PREFIXES = (
     "postgresql+psycopg2://",
 )
 
+LIBPQ_TARGET_ENV = frozenset({
+    "PGHOST",
+    "PGHOSTADDR",
+    "PGPORT",
+    "PGDATABASE",
+    "PGUSER",
+    "PGSERVICE",
+    "PGSERVICEFILE",
+})
+
+
+class SlotsFailure(Exception):
+    """A bounded public-safe failure code for the slots CLI."""
+
+    def __init__(self, code: str) -> None:
+        self.code = code
+        super().__init__(code)
+
+
 PROVIDER_EXACT_NAMES = frozenset({
     "API_KEY",
     "AUTHORIZATION",
@@ -210,18 +229,32 @@ def _specified_pg_dsn() -> str | None:
     return None
 
 
+def _verify_slots_profile(connection, profile: str, migrations) -> None:
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT version FROM v29_migrations.schema_migrations ORDER BY version")
+            versions = tuple(int(row[0]) for row in cursor.fetchall())
+    except Exception as exc:
+        raise SlotsFailure("profile_mismatch") from exc
+    expected = tuple(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS[profile])
+    if versions != expected:
+        raise SlotsFailure("profile_mismatch")
+
+
 def _slots_live(profile: str) -> dict:
     from v29 import migrations
     from v29.cordis import slots
 
     def read_connection(connection) -> dict:
+        connection.set_session(readonly=True)
+        _verify_slots_profile(connection, profile, migrations)
         projection = slots.project_slots(connection)
         projection["profile"] = profile
         projection["live"] = True
         return projection
 
     dsn = _specified_pg_dsn()
-    uses_libpq_env = any(name.startswith("PG") for name in os.environ)
+    uses_libpq_env = any(name in LIBPQ_TARGET_ENV for name in os.environ)
     if dsn is not None or uses_libpq_env:
         connector = getattr(migrations, "psycopg2")
         connection = connector.connect(dsn) if dsn is not None else connector.connect()
@@ -238,7 +271,7 @@ def _slots_live(profile: str) -> dict:
             connection.rollback()
             expected = tuple(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS[profile])
             if tuple(applied) != expected:
-                raise RuntimeError(f"applied migration chain {applied} != {expected}")
+                raise SlotsFailure("profile_mismatch")
             return read_connection(connection)
         finally:
             connection.close()
@@ -256,6 +289,9 @@ def slots_command(profile: str, live: bool) -> int:
     except migrations.PostgreSQLUnavailable:
         print("slots=not_run reason=postgresql_unavailable")
         return 2
+    except SlotsFailure as exc:
+        print(f"slots=fail reason={exc.code}")
+        return 1
     except slots.SlotValidationError as exc:
         print(f"slots=fail reason={exc.code}")
         return 1

@@ -14,6 +14,8 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Any
 
+from v29.contracts.envelope import canonical_digest
+
 PHASES: tuple[str, ...] = (
     "driver",
     "input",
@@ -172,7 +174,17 @@ def validate_manifest_slot_keys(manifest: Mapping[str, Any]) -> None:
             raise SlotValidationError("duplicate_provide_key", f"duplicate provide key {key!r}")
         provided.add(key)
         if key.startswith(SLOT_PREFIX):
-            phase, _stack = parse_slot_key(key)
+            phase, stack = parse_slot_key(key)
+            if "builtin" in descriptor and type(descriptor["builtin"]) is not bool:
+                raise SlotValidationError(
+                    "invalid_builtin",
+                    "provide descriptor builtin must be a JSON boolean",
+                )
+            if descriptor.get("builtin") is True and stack != "main":
+                raise SlotValidationError(
+                    "builtin_stack",
+                    "a builtin default must use stack 'main'",
+                )
             expected = expected_slot_capability(phase)
             if expected is None:
                 raise SlotValidationError(
@@ -268,6 +280,86 @@ def _mapping_value(value: Any, label: str) -> Mapping[str, Any]:
     raise SlotValidationError("slot_scope_unavailable", f"{label} is not an object")
 
 
+def _json_text(value: Any) -> bool:
+    return isinstance(value, str) and 1 <= len(value) <= 128
+
+
+def _descriptor_depth(value: Any) -> int:
+    if isinstance(value, Mapping):
+        return 1 + max((_descriptor_depth(item) for item in value.values()), default=0)
+    if isinstance(value, (list, tuple)):
+        return 1 + max((_descriptor_depth(item) for item in value), default=0)
+    return 0
+
+
+def _validate_realm_overrides(overrides: Mapping[str, Any]) -> None:
+    for name, value in overrides.items():
+        if not isinstance(name, str) or not _json_text(value):
+            raise SlotValidationError(
+                "slot_scope_unavailable",
+                "scope realm_overrides contains an invalid text map entry",
+            )
+
+
+def _validate_intercept(intercept: Mapping[str, Any]) -> None:
+    if not intercept:
+        return
+    if set(intercept) != {"v", "rules"}:
+        raise SlotValidationError("slot_scope_unavailable", "scope intercept envelope is not exact")
+    if type(intercept.get("v")) is not int or intercept.get("v") != 1:
+        raise SlotValidationError("slot_scope_unavailable", "scope intercept version is invalid")
+    rules = intercept.get("rules")
+    if not isinstance(rules, list) or not 1 <= len(rules) <= 16:
+        raise SlotValidationError("slot_scope_unavailable", "scope intercept rules are invalid")
+    seen: set[tuple[str, str]] = set()
+    for rule in rules:
+        if not isinstance(rule, Mapping):
+            raise SlotValidationError("slot_scope_unavailable", "scope intercept rule is not an object")
+        realm = rule.get("realm")
+        key = rule.get("key")
+        action = rule.get("action")
+        if not _json_text(realm) or not _json_text(key):
+            raise SlotValidationError("slot_scope_unavailable", "scope intercept rule realm/key is invalid")
+        pair = (realm, key)
+        if pair in seen:
+            raise SlotValidationError("slot_scope_unavailable", "scope intercept rule is duplicated")
+        seen.add(pair)
+        if action == "reject":
+            if set(rule) != {"realm", "key", "action"}:
+                raise SlotValidationError("slot_scope_unavailable", "scope reject rule is not exact")
+        elif action == "replace":
+            if set(rule) != {
+                "realm",
+                "key",
+                "action",
+                "descriptor",
+                "descriptor_digest",
+                "contract_version",
+            }:
+                raise SlotValidationError("slot_scope_unavailable", "scope replace rule is not exact")
+            descriptor = rule.get("descriptor")
+            if not isinstance(descriptor, Mapping) or not _json_text(descriptor.get("capability")):
+                raise SlotValidationError("slot_scope_unavailable", "scope replace descriptor is invalid")
+            if _descriptor_depth(descriptor) > 4:
+                raise SlotValidationError("slot_scope_unavailable", "scope replace descriptor is too deep")
+            if not _json_text(rule.get("contract_version")):
+                raise SlotValidationError("slot_scope_unavailable", "scope replace contract_version is invalid")
+            digest = rule.get("descriptor_digest")
+            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                raise SlotValidationError("slot_scope_unavailable", "scope replace descriptor_digest is invalid")
+            try:
+                expected = canonical_digest(descriptor)
+            except Exception as exc:
+                raise SlotValidationError(
+                    "slot_scope_unavailable",
+                    "scope replace descriptor is not canonical JSON",
+                ) from exc
+            if digest != expected:
+                raise SlotValidationError("slot_scope_unavailable", "scope replace descriptor_digest does not match")
+        else:
+            raise SlotValidationError("slot_scope_unavailable", "scope intercept action is invalid")
+
+
 def assert_live_slot_realm_root(conn: Any, scope_id: Any, key: str) -> None:
     """Fail-closed live check: the slot key resolves from root, with no slot hook.
 
@@ -321,23 +413,20 @@ def assert_live_slot_realm_root(conn: Any, scope_id: Any, key: str) -> None:
         raise SlotValidationError("slot_scope_cycle", "scope ancestry contains a cycle")
     if max(int(row["depth"]) for row in rows) >= 512:
         raise SlotValidationError("slot_scope_depth", "scope ancestry exceeds the 512-node bound")
+    if rows[-1]["parent_scope_id"] is not None:
+        raise SlotValidationError("slot_scope_unavailable", "scope ancestry does not terminate at a root")
 
     for row in rows:
         overrides = _mapping_value(row["realm_overrides"], "scope realm_overrides")
+        _validate_realm_overrides(overrides)
         if any(isinstance(name, str) and name.startswith(SLOT_PREFIX) for name in overrides):
             raise SlotValidationError(
                 "slot_realm_override",
                 "scope ancestry contains a slot:* realm override",
             )
         intercept = _mapping_value(row["intercept"], "scope intercept")
-        rules = intercept.get("rules", [])
-        if rules is None:
-            rules = []
-        if not isinstance(rules, list):
-            raise SlotValidationError("slot_scope_unavailable", "scope intercept rules are not an array")
-        for rule in rules:
-            if not isinstance(rule, Mapping):
-                raise SlotValidationError("slot_scope_unavailable", "scope intercept rule is not an object")
+        _validate_intercept(intercept)
+        for rule in intercept.get("rules", []):
             for field in ("key", "realm"):
                 value = rule.get(field)
                 if isinstance(value, str) and value.startswith(SLOT_PREFIX):
@@ -351,64 +440,54 @@ PROJECTION_SCHEMA_VERSION = "v29_g3s_slot_projection_v0"
 
 
 def project_slots(conn: Any) -> dict[str, Any]:
-    """Read-only phase → stack → contribution@digest → builtin → pins projection."""
+    """Read-only phase → stack → contribution@digest → builtin → pins projection.
+
+    Contributions and pins are read by one SQL statement, so the projection is
+    a single statement snapshot under the caller's isolation level.
+    """
     try:
         with conn.cursor() as cursor:
             cursor.execute(
                 """
-                SELECT contribution_id::text AS contribution_id,
-                       fiber_id::text AS fiber_id,
-                       episode_id::text AS episode_id,
-                       seq, kind, realm, key,
-                       descriptor->>'capability' AS capability,
-                       descriptor->'builtin' AS builtin,
-                       descriptor_digest,
-                       contract_version,
-                       contract_digest,
-                       state,
-                       withdrawn_at::text AS withdrawn_at,
-                       released_at::text AS released_at,
-                       created_at::text AS created_at
-                  FROM v29_cordis.contributions
-                 WHERE kind = 'service' AND left(key, 5) = 'slot:'
-                 ORDER BY key, created_at, contribution_id
+                SELECT c.contribution_id::text AS contribution_id,
+                       c.fiber_id::text AS fiber_id,
+                       c.episode_id::text AS episode_id,
+                       c.seq, c.kind, c.realm, c.key,
+                       c.descriptor->>'capability' AS capability,
+                       c.descriptor->'builtin' AS builtin,
+                       c.descriptor_digest,
+                       c.contract_version,
+                       c.contract_digest,
+                       c.state,
+                       c.withdrawn_at::text AS withdrawn_at,
+                       c.released_at::text AS released_at,
+                       c.created_at::text AS created_at,
+                       coalesce(p.pins, '[]'::jsonb) AS pins
+                  FROM v29_cordis.contributions c
+                  LEFT JOIN LATERAL (
+                    SELECT jsonb_agg(jsonb_build_object(
+                             'pin_id', p.pin_id::text,
+                             'key', p.key,
+                             'consumer_fiber_id', p.consumer_fiber_id::text,
+                             'consumer_episode_id', p.consumer_episode_id::text,
+                             'consumer_run_id', p.consumer_run_id::text,
+                             'provider_fiber_id', p.provider_fiber_id::text,
+                             'provider_episode_id', p.provider_episode_id::text,
+                             'provider_epoch', p.provider_epoch,
+                             'contract_digest', p.contract_digest,
+                             'released_at', p.released_at::text,
+                             'created_at', p.created_at::text
+                           ) ORDER BY p.pin_id) AS pins
+                      FROM v29_cordis.pins p
+                     WHERE p.contribution_id = c.contribution_id
+                  ) p ON true
+                 WHERE c.kind = 'service' AND left(c.key, 5) = 'slot:'
+                 ORDER BY c.key, c.created_at, c.contribution_id
                 """
             )
             contributions = _cursor_dicts(cursor)
-            cursor.execute(
-                """
-                SELECT pin_id::text AS pin_id, key, contribution_id::text AS contribution_id,
-                       provider_fiber_id::text AS provider_fiber_id,
-                       provider_episode_id::text AS provider_episode_id,
-                       provider_epoch, contract_digest,
-                       consumer_fiber_id::text AS consumer_fiber_id,
-                       consumer_episode_id::text AS consumer_episode_id,
-                       consumer_run_id::text AS consumer_run_id,
-                       released_at::text AS released_at,
-                       created_at::text AS created_at
-                  FROM v29_cordis.pins
-                 ORDER BY pin_id::text
-                """
-            )
-            pins = _cursor_dicts(cursor)
     except Exception as exc:
         raise SlotValidationError("slot_projection_unreadable", "slot projection could not read contributions/pins") from exc
-
-    pins_by_contribution: dict[str, list[dict[str, Any]]] = {}
-    for pin in pins:
-        pins_by_contribution.setdefault(pin["contribution_id"], []).append({
-            "pin_id": pin["pin_id"],
-            "key": pin["key"],
-            "consumer_fiber_id": pin["consumer_fiber_id"],
-            "consumer_episode_id": pin["consumer_episode_id"],
-            "consumer_run_id": pin["consumer_run_id"],
-            "provider_fiber_id": pin["provider_fiber_id"],
-            "provider_episode_id": pin["provider_episode_id"],
-            "provider_epoch": pin["provider_epoch"],
-            "contract_digest": pin["contract_digest"],
-            "released_at": pin["released_at"],
-            "created_at": pin["created_at"],
-        })
 
     grouped: dict[str, dict[str, list[dict[str, Any]]]] = {}
     for row in contributions:
@@ -421,6 +500,16 @@ def project_slots(conn: Any) -> dict[str, Any]:
             phase, stack = parse_slot_key(key)
         except SlotValidationError:
             continue
+        pins = row.get("pins")
+        if isinstance(pins, str):
+            try:
+                pins = json.loads(pins)
+            except ValueError as exc:
+                raise SlotValidationError("slot_projection_unreadable", "projected pins are not readable") from exc
+        if pins is None:
+            pins = []
+        if not isinstance(pins, list):
+            raise SlotValidationError("slot_projection_unreadable", "projected pins are not an array")
         entry = {
             "contribution_id": row["contribution_id"],
             "fiber_id": row["fiber_id"],
@@ -430,12 +519,12 @@ def project_slots(conn: Any) -> dict[str, Any]:
             "descriptor_digest": row["descriptor_digest"],
             "contract_version": row["contract_version"],
             "contract_digest": row["contract_digest"],
-            "builtin": bool(row["builtin"]),
+            "builtin": row["builtin"] is True,
             "state": row["state"],
             "withdrawn_at": row["withdrawn_at"],
             "released_at": row["released_at"],
             "created_at": row["created_at"],
-            "pins": pins_by_contribution.get(row["contribution_id"], []),
+            "pins": pins,
         }
         grouped.setdefault(phase, {}).setdefault(stack, []).append(entry)
 
@@ -486,6 +575,10 @@ def build_slot_provide_entry(
         )
     if not isinstance(contract_version, str) or not contract_version.strip():
         raise SlotValidationError("invalid_provide_entry", "contract_version must be non-empty")
+    if type(builtin) is not bool:
+        raise SlotValidationError("invalid_builtin", "builtin must be a JSON boolean")
+    if builtin and stack != "main":
+        raise SlotValidationError("builtin_stack", "a builtin default must use stack 'main'")
     descriptor: dict[str, Any] = {"capability": capability}
     if builtin:
         descriptor["builtin"] = True

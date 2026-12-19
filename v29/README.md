@@ -150,6 +150,6 @@ uv run --frozen python -m v29.cli slots --profile g3
 uv run --frozen python -m v29.cli slots --profile g3 --live
 ```
 
-The static CLI mode does not import a database driver or connect. `--live` is explicitly opt-in and read-only: it reads standard libpq environment variables or a PostgreSQL DSN environment variable when supplied, otherwise it creates a temporary scratch PostgreSQL 18.4 cluster, applies the selected registry profile, projects existing `contributions/pins`, and destroys the cluster with cleanup proof. It prints a stable JSON projection and never prints a DSN, socket path or credential.
+The live slot gate runs on the G3 scratch chain (`1,2,3,4,5,7,8`); the frozen kernel and registry profiles are unchanged. The static CLI mode does not connect to PostgreSQL. `--live` is explicitly opt-in and read-only: it reads target-selecting libpq environment variables or a PostgreSQL DSN environment variable when supplied, otherwise it creates a temporary scratch PostgreSQL 18.4 cluster, applies the selected registry profile, projects existing `contributions/pins`, and destroys the cluster with cleanup proof. Before projecting it verifies that the target migration ledger matches the requested profile and uses a read-only session. It prints a stable JSON projection and never prints a DSN, socket path or credential.
 
 The G3s contract note is `docs/reviews/v29-g3s-contract-note.md`; the acceptance matrix and accepted scope limits are `docs/reviews/v29-g3s-conformance-matrix.md` and `docs/reviews/v29-g3s-deviation-ledger.md`.

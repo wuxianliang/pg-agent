@@ -32,9 +32,9 @@ A future runtime call surface that wants `teardown_safe` semantics must implemen
 
 **Status:** implementation clarification, closed.
 
-`slots --profile g3 --live` uses an explicitly specified PostgreSQL target when one is supplied through standard libpq environment variables (`PG*`) or a PostgreSQL DSN environment variable (`DATABASE_URL`/`POSTGRES_DSN`/equivalent). With no such target it creates a temporary scratch PostgreSQL 18.4 cluster, applies the selected registry profile, reads the projection, and destroys the cluster with cleanup proof.
+`slots --profile g3 --live` uses an explicitly specified PostgreSQL target when one is supplied through target-selecting libpq environment variables (`PGHOST`, `PGHOSTADDR`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGSERVICE`, `PGSERVICEFILE`) or a PostgreSQL DSN environment variable (`DATABASE_URL`/`POSTGRES_DSN`/equivalent). Non-target variables such as `PGDATA` do not switch the command out of scratch mode. With no such target it creates a temporary scratch PostgreSQL 18.4 cluster, applies the selected registry profile, reads the projection, and destroys the cluster with cleanup proof.
 
-The command never prints a DSN, socket path, credential, or raw connection error, and it never writes authority. The static mode does not import a database driver or connect. The gate command in the plan is therefore runnable without external setup while still supporting a specified scratch/project database.
+Before projecting, the command verifies that the target's `v29_migrations.schema_migrations` ledger exactly matches the requested profile (so a G2 target is not mislabeled G3), and it opens the projection inside a read-only session. It never prints a DSN, socket path, credential, or raw connection error, and it never writes authority. The static mode does not connect to PostgreSQL; it does import the migration constants, so the accurate claim is "no connection", not "no driver import". The gate command in the plan is therefore runnable without external setup while still supporting a specified scratch/project database.
 
 ## D-G3S-04 (severity C, closed): projection boundary for illegal rows
 

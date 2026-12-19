@@ -9,8 +9,8 @@
 | contract note | `docs/reviews/v29-g3s-contract-note.md` |
 | type layer | `v29/cordis/slots.py` |
 | gate | `v29/tests/test_cordis_slots.py` |
-| static gate | `.venv/bin/python v29/tests/test_cordis_slots.py` — 58 cases, exit 0 |
-| live gate | `.venv/bin/python v29/tests/test_cordis_slots.py --live` — 245 cases, exit 0 on scratch PostgreSQL 18.4 |
+| static gate | `.venv/bin/python v29/tests/test_cordis_slots.py` — 63 cases, exit 0 |
+| live gate | `.venv/bin/python v29/tests/test_cordis_slots.py --live` — 277 cases, exit 0 on the G3 scratch PostgreSQL 18.4 chain |
 | CLI | `python -m v29.cli slots --profile g3` (static) and `--live` (read-only projection) |
 | applied chain (live) | `1,2,3,4,5,7,8`; version 6 remains the reserved wasm hole |
 | G3 closure precondition | G3-S8 completion evidence in LoopX records `g3_accept=pass`; G3s did not modify `v29/exec/**` and did not rerun G3 acceptance |
@@ -21,9 +21,10 @@
 | milestone | result | evidence |
 |---|---|---|
 | M1 | pass | `5f9e984`: plan status active; `v29-g3s-contract-note.md` freezes D1–D7, failure semantics, drain-and-cutover and the explicit G3s path matrix; design §5.1 adds the phase derivation; G0 validator pass |
-| M2 | pass | `e8295c6`: static type layer and vectors; `test_cordis_slots.py` 58 cases; no PostgreSQL and no DDL |
-| M3 | pass | `2f9777c`: live fixture and default lifecycle; install/pin/inverse/g2-registry/g3-registry regressions green; M4 later added the live projection vector, bringing the final live run to 245 cases |
+| M2 | pass | `e8295c6`: static type layer and vectors; M2 ran 58 cases; no PostgreSQL and no DDL |
+| M3 | pass | `2f9777c`: live fixture and default lifecycle; install/pin/inverse/g2-registry/g3-registry regressions green; M4 and review fixes later added the live projection and boundary vectors, bringing the final live run to 277 cases |
 | M4 | pass | CLI projection, conformance matrix, deviation ledger and README increment; all stage gates rerun on the final tree and pushed |
+| Review fixes | pass | Review verdict `accept-with-fixes`; all must-fix findings and suggestions were addressed in the follow-up tree, with the live gate moved to the G3 chain, SLOT-007 bound to the live pin, SLOT-014 proved at the host boundary, and malformed intercepts rejected |
 
 ## 2. Vector results
 
@@ -37,17 +38,17 @@
 | SLOT-004 | pass | live: a withdrawn and then released cheap provider is unresolvable; the live main provider remains resolvable and is never used as a fallback |
 | SLOT-005 | pass | live: a default provider withdrawn under a live pin keeps the pin's contribution, episode, epoch, contract digest and frozen descriptor; provider P6 is deferred; consumer teardown releases the original pin; the provider inverse follows the original contribution. See D-G3S-02 for the call-classification limit |
 | SLOT-006 | pass | live: one manifest exports model and tools; both contributions register and both phases project |
-| SLOT-007 | pass | live: `project_slots()` is zero-write and matches contribution and pin rows; the CLI live run against a seeded scratch cluster matched the same projection |
+| SLOT-007 | pass | live: `project_slots()` is zero-write and matches contribution and pin rows; the test selects the contribution referenced by the live pin and asserts the projected pin list contains that live pin; the CLI live run against a seeded G3 scratch cluster matched the same projection |
 | SLOT-008 | pass | live: `slot:tools:cheap` is one full pin key with frozen provider epoch, contract digest and descriptor |
 | SLOT-009 | pass | live: replace starts with withdraw/drain, replacement activation fails while the old pin is live, no inverse occurs early, and replacement succeeds after pin release |
 | SLOT-009B | pass | live: a two-phase provider is held at the pin barrier in both pinned-high and pinned-low layouts; after release, inverse follows strict `seq DESC`; no partial release is assumed |
 | SLOT-010 | pass | static: `workspace`, `memory` and `event` are unknown phases and rejected |
 | SLOT-011A | pass | static: local scope `slot:*` realm overrides and intercept rules are rejected |
-| SLOT-011B | pass | live: inherited `slot:*` override/intercept, a closed scope, a missing scope and a non-root effective realm all fail closed |
+| SLOT-011B | pass | live: inherited `slot:*` override/intercept, a closed scope, a missing scope, a non-root effective realm, malformed intercept envelopes/rules and malformed override values all fail closed |
 | SLOT-012A | pass | static: `uses`, `exports` and any extra manifest top-level field are rejected |
-| SLOT-012B | pass | live: `manifest_shape_valid()` rejects the negative manifest and accepts the legal slot manifest; the normal install entry rejects the negative and accepts the legal one |
-| SLOT-013 | pass | static host constructor: `slot:model:*` with non-`model_call`, and `slot:tools:*` with non-`tool_call`, are rejected |
-| SLOT-014 | pass | static host constructor: reserved phases are rejected as live provides/requires; the live gate runs these constructor checks too. The kernel itself has no phase vocabulary (see D-G3S-01) |
+| SLOT-012B | pass | live: `manifest_shape_valid()` rejects the negative manifest and accepts the legal slot manifest; the normal install entry rejects the negative and accepts the legal one; the negative transaction is inspected before rollback and the committed snapshot is unchanged |
+| SLOT-013 | pass | static and live host constructor: `slot:model:*` with non-`model_call`, and `slot:tools:*` with non-`tool_call`, are rejected symmetrically |
+| SLOT-014 | pass | live host boundary: reserved phases are rejected by the validated install/manifest path before DB submission, with a zero-write snapshot; positive installs also run through the same validator. The frozen kernel itself has no phase vocabulary (see D-G3S-01) |
 
 ## 3. Regression evidence
 
@@ -65,7 +66,7 @@ uv run --frozen python -m v29.cli slots --profile g3
 uv run --frozen python -m v29.cli slots --profile g3 --live
 ```
 
-Recorded results: slots static `58` cases; slots live `245` cases; install `188`; pin `82`; inverse `405`; g2 registry `48`; g3 registry `100`; CLI static exit `0`; CLI live exit `0` (temporary scratch cluster, empty projection; a separately seeded scratch cluster produced model/tools rows and matched `project_slots()`). G0 artifact validation remains pass.
+Recorded results: slots static `63` cases; slots live `277` cases on the G3 chain; install `188`; pin `82`; inverse `405`; g2 registry `48`; g3 registry `100`; CLI static exit `0` and stable; CLI live exit `0` (temporary scratch cluster, empty projection; a separately seeded G3 scratch cluster produced model/tools rows and matched `project_slots()`). The CLI verifies that the requested profile's migration ledger matches the target before projecting, uses a read-only session, and recognizes only target-selecting libpq variables. G0 artifact validation remains pass.
 
 ## 4. What G3s adds and does not add
 
@@ -87,4 +88,14 @@ G3s does not add:
 
 ## 5. Evidence boundary
 
-The live gate uses the repository's scratch PostgreSQL 18.4 path and destroys the cluster with cleanup proof. It does not use a provider network, credentials or production database. The CLI live path is read-only; when no explicit PostgreSQL target is supplied it creates a temporary scratch cluster only to exercise the read path, and it never prints a DSN, socket path or credential. The projection filters to legal slot rows (service contribution, root realm, parseable slot key); direct SQL or a hand-built envelope that bypasses the host constructor is outside the G3s trust boundary.
+The live gate uses the repository's scratch PostgreSQL 18.4 path on the G3 profile (`1,2,3,4,5,7,8`) and destroys the cluster with cleanup proof. It does not use a provider network, credentials or production database. The CLI live path is read-only; when no explicit PostgreSQL target is supplied it creates a temporary scratch cluster only to exercise the read path, and it never prints a DSN, socket path or credential. The projection filters to legal slot rows (service contribution, root realm, parseable slot key); direct SQL or a hand-built envelope that bypasses the host constructor is outside the G3s trust boundary.
+
+## 6. Review record
+
+The post-implementation Review workflow ran in a clean RepoPrompt workspace:
+
+- workspace `3E7DA36C-A206-423C-AFC7-5E5ED58BAE11`, window `8`, context `A3C1B2E8-CBBF-4B04-9C88-438C76167CD6`
+- session `85582F79-CDE9-4F23-AA5E-E18C7BB30C76`, workflow `Review`, scope `d794dfc..fec089b`
+- verdict `accept-with-fixes`
+
+The review identified five must-fix items: SLOT-014's live host boundary was not wired, the matrix claimed a G3 chain while the live fixture used G2, SLOT-007 could inspect a released contribution and skip the live pin, malformed intercept envelopes were not rejected fail-closed, and the projection used two statements rather than one snapshot. The follow-up tree addresses all five and the suggestions: builtin stack/type checks, narrowed CLI target variables with profile verification and a read-only session, a stronger SLOT-012B no-write assertion, symmetric SLOT-013 coverage, no unbound migration name on early failure, and accurate "does not connect" CLI wording. The final static and live gates above were rerun after those fixes; no review finding is left open in this tree.
