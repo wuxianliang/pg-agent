@@ -30,7 +30,7 @@ Normative authorities, in order for their respective surfaces:
 4. the executable G1 fixture contracts in `v29/tests/test_seam.py` and `v29/tests/test_v25_port_conformance.py`;
 5. the G2 composer/guarded-manifest pattern in `tools/port_v24_cordis.py` and `tools/compose_schema_v2.py`.
 
-If two contract texts permit different public behavior, the affected stage parks under §14; an implementer does not choose a convenient reading. In particular, G1 already proves that `invalid` is **not** a wire disposition. G3 must not add it merely because an older obligation-API paragraph uses that word.
+If two contract texts permit different public behavior, the affected stage parks under §10; an implementer does not choose a convenient reading. In particular, G1 already proves that `invalid` is **not** a wire disposition. G3 must not add it merely because an older obligation-API paragraph uses that word.
 
 ## 1. Fixed implementation decisions
 
@@ -230,7 +230,7 @@ A green fake-only E1/E2/E3 port gate proves preservation of reference semantics,
 
 ## 5. Stage table
 
-Each stage acceptance command runs the new stage gates **and the complete §11 regression block through that stage**. `--through` is an explicit progress selector, never a final-pass claim; omission runs every stage. Exit 2 is `not_run`, not green. The S0-created `tools/check_g3_regression.py` contains the frozen command/case manifest, uses `.venv/bin/python` for new commands, executes serially with finite timeouts and no retries, and never imports a DB driver.
+Each stage acceptance command runs the new stage gates through that stage **and the complete §8.2 regression block**. `--through` is an explicit progress selector, never a final-pass claim; omission runs every stage. Exit 2 is `not_run`, not green. The S0-created `tools/check_g3_regression.py` contains the frozen command/case manifest, uses `.venv/bin/python` for new commands, executes serially with finite timeouts and no retries, and never imports a DB driver.
 
 | stage | goal | exact files the owner may create/modify | literal acceptance command | dependencies | owner |
 |---|---|---|---|---|---|
@@ -260,7 +260,7 @@ A cross-boundary defect follows `discoverer -> coordinator -> owning agent -> fu
 
 ## 7. Handoff contract
 
-Every handoff contains: exact files changed; the literal stage command and exit; each new gate's actual status/count lines; the §11 G1/G2 regression result including the full G1 SHA; composer `--check` result; open investigation/deviation IDs; and an explicit “no git mutation” statement. Placeholders, skipped live halves, unexecuted commands, and pasted private evidence are incomplete handoffs.
+Every handoff contains: exact files changed; the literal stage command and exit; each new gate's actual status/count lines; the §8.2 G1/G2 regression result including the full G1 SHA; composer `--check` result once the composer is introduced in S2; open investigation/deviation IDs; and an explicit “no git mutation” statement. Placeholders, skipped live halves, unexecuted commands, and pasted private evidence are incomplete handoffs.
 
 | handoff | additional required artifacts and entry condition for the next stage |
 |---|---|
@@ -300,6 +300,7 @@ python3 docs/designs/v29-g0/validate_g0_artifacts.py
 .venv/bin/python v29/tests/test_session.py
 .venv/bin/python v29/tests/test_session.py --profile g1-r
 .venv/bin/python v29/tests/test_v25_port_conformance.py
+.venv/bin/python v29/tests/test_g1_vector_runner.py
 .venv/bin/python v29/tests/test_evidence_store.py
 .venv/bin/python v29/tests/test_artifact_paths.py
 .venv/bin/python v29/tests/test_g2_registry.py
@@ -320,7 +321,7 @@ python3 docs/designs/v29-g0/validate_g0_artifacts.py
 .venv/bin/python -m v29.migrations accept --profile g2
 ```
 
-It separately captures the G1 vector output and requires both substrings:
+It requires a successful exit from `test_g1_vector_runner.py` and both substrings in that command's own output:
 
 ```text
 vectors_pass=5
@@ -714,3 +715,34 @@ These files remain untouched in `v25/**`. `consult` means a developer may read t
 - Runtime evidence remains private and untracked. Public docs contain only commands, statuses, counts, platform identity, and hashes.
 - G3 is done only when every S0–S8 handoff is complete, all new and frozen regression gates are green on the required native/live lane, G1's full execution SHA is unchanged, G2 remains `8/2585` with role audit `4565` and unchanged bound sources, all 18 replacements and native production behaviors are proved, final G3 evidence validates after re-reading, and the matrix/ledger/README match the actual result.
 - G3 does not claim production provider access, exactly-once external effects, a general sandbox, multi-host/multi-active-owner support, Windows, G4+ behavior, or permission to commit/push. Any missing item leaves G3 parked, not narrated as complete.
+
+## Review findings awaiting owner decision
+
+These findings record unresolved design or gate-specification questions; they do not change stage ownership, proof requirements, or the parking rule. Review A refers to the load-bearing-claims review; review B refers to the stage-executability review.
+
+| Review finding | Decision or clarification needed |
+|---|---|
+| A1 / B4 — permit custody | Specify the declared composer input or deterministic transformation for generated `tests/permit_custody.rs` and how S2 verifies generation **and execution**. Define the proof of exclusive custody and two-hook sufficiency across feature combinations and failure/replay/restart paths. The serialization hard stop remains unchanged. |
+| A2 / B3 — S1 callback proof | Decide whether S1 proves transaction lifecycle with an actual-bridge protocol harness followed by live confirmation, or needs a live PostgreSQL prerequisite itself. Specify observable negatives for nested/wrong-thread calls, Rust panic and Python exception, buffer cleanup, COMMIT/ROLLBACK, IDLE, and unknown commit. A handshake alone is not proof; a protocol harness is not live PostgreSQL evidence. |
+| A3 — G3 acceptance profile | Prove that the thin profile runs the G3 checks rather than delegating to green G2, and resolve any conflict with the historical sole-public-apply wording without changing the frozen G2 runner. G2's byte binding does not itself prescribe a unique entrypoint design. |
+| A4 — stub replacement proof | Decide how S5 will independently reconcile the full symbol/ACL inventory and method-to-behavior coverage, including operator and restore behavior, so removing stub markers or returning unconditional success cannot count as implementation. |
+| B2 / B7 — regression runner closure | Specify how S0 rejects empty/incomplete selected-prefix gate inventories, skipped mandatory gates and false green results without requiring future artifacts, and how governance of the frozen runner/plan is handled if a later stage finds a defect. Require observable proof rather than exit codes alone for conformance counts, faults and regeneration; real PG and real-process coverage; and final receipt/inventory reconciliation. |
+| B5 — S7/S8 evidence test ownership | Both stages list `v29/tests/test_g3_evidence.py`, but §6 forbids S from changing prior stages. Decide whether to separate the files or explicitly transfer ownership. Serial execution alone does not resolve the conflict. |
+| B6 — S4→S5 composer handoff | Specify the demonstrated SQL generation/check interface, exact replacement set and input/output handoff that lets L regenerate without editing the generator or manually editing generated bytes. |
+| B6 — S1→S6 adapter handoff | Decide whether S1 must freeze and demonstrate the complete Python native binding used by S6, or S6 needs explicit continuation authority for `v29/exec/native.py`. |
+
+## Review decisions (orchestrator, 2026-12-19)
+
+These resolve the findings above. They change no stage ownership and relax no rule; each one makes an
+existing proof obligation concrete.
+
+| finding | decision |
+|---|---|
+| A1 / B4 — permit custody | `tests/permit_custody.rs` is **generated** by the S2 composer from a declared input, so S2 both regenerates-and-compares it and executes it. Exclusivity is proved by three negatives: a compile-fail assertion that neither `Clone` nor `Serialize` is implemented, a second-consumption attempt that must fail, and a feature-matrix run proving exactly two hooks across every combination. The serialization hard stop is unchanged. |
+| A2 / B3 — S1 callback proof | Split the evidence: **S1 proves the protocol in-process with no database** (reentrancy, thread affinity, panic containment, Python exception, buffer cleanup, COMMIT/ROLLBACK, IDLE, unknown commit), and **S6 proves the live PostgreSQL lifecycle**. S1 must never claim live evidence, and S6 must not re-prove the protocol. |
+| A3 — G3 acceptance profile | `v29/exec/accept.py` runs the G3 checks itself and prints its own per-gate lines; it fails if any declared G3 gate is missing from its inventory. It does not delegate to G2 and the frozen G2 runner is untouched. |
+| A4 — stub replacement proof | S5 reconciles the **full symbol and ACL inventory** and runs a per-method behaviour vector for all 18 entrypoints, including the operator wrapper and the restore writer. Removing a stub marker, or returning unconditional success, fails the gate. |
+| B2 / B7 — regression runner closure | The S0 runner rejects an empty prefix inventory, a missing mandatory gate, and any gate whose evidence is an exit code without a terminal evidence line. After S0 the runner is frozen; a later defect is handled by a declared amendment stage, never by editing it in place. |
+| B5 — S7/S8 evidence test ownership | Split the file: S7 owns `v29/tests/test_g3_evidence_units.py`, S8 owns `v29/tests/test_g3_evidence.py`. Ownership transfers explicitly, so serial execution is no longer the only thing separating them. |
+| B6 — S4→S5 composer handoff | S4 delivers a demonstrated `compose_v25_exec.py --write` / `--check` interface plus the exact replacement set and its input/output files, so L regenerates step 8 without editing the generator or touching generated bytes. |
+| B6 — S1→S6 adapter handoff | S1 freezes `v29/exec/native.py` and S6 holds explicit continuation authority for that file, named in both stages' ownership lists. |
