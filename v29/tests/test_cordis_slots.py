@@ -548,7 +548,86 @@ def _live_slot_006(chain: fx.ScratchChain, owner: fx.OwnerRef) -> None:
         check(row["descriptor"]["capability"] == capability, f"SLOT-006: {key} capability")
     check(by_key["slot:model:main"]["descriptor"].get("builtin") is True, "SLOT-006: default builtin marker")
     check("builtin" not in by_key["slot:tools:main"]["descriptor"], "SLOT-006: non-default has no builtin marker")
+    projection = slots.project_slots(chain.bootstrap)
+    projected_phases = {
+        phase["phase"]: {stack["stack"]: stack for stack in phase["stacks"]}
+        for phase in projection["phases"]
+    }
+    check(set(projected_phases) == {"model", "tools"}, "SLOT-006: projection did not cover both phases")
+    for phase, key in (("model", "slot:model:main"), ("tools", "slot:tools:main")):
+        stack = projected_phases[phase].get("main")
+        check(stack is not None and stack["key"] == key, f"SLOT-006: {phase} stack projection")
+        check(len(stack["contributions"]) == 1, f"SLOT-006: {phase} contribution projection")
+        check(
+            stack["contributions"][0]["contribution_id"] == by_key[key]["contribution_id"],
+            f"SLOT-006: {phase} projected contribution id",
+        )
     _close_fiber(chain, fiber_id, "SLOT-006 provider")
+
+
+def _live_slot_007(chain: fx.ScratchChain, owner: fx.OwnerRef) -> None:
+    key = "slot:model:main"
+    provider, _provider_active = _install_active(
+        chain,
+        owner,
+        provides=[_provide("model", "main", builtin=True)],
+        label="SLOT-007 provider",
+    )
+    consumer, _consumer_active = _install_active(chain, owner, requires=[key], label="SLOT-007 consumer")
+    provider_fiber = provider.payload["fiber_id"]
+    projection = fx.assert_zero_write(
+        chain.bootstrap,
+        lambda: slots.project_slots(chain.bootstrap),
+        label="SLOT-007 projection zero-write",
+    )
+    db_contributions = fx._read_dicts(
+        chain.bootstrap,
+        """
+        SELECT contribution_id::text AS contribution_id, key, descriptor->'builtin' AS builtin,
+               descriptor_digest, contract_digest, state
+        FROM v29_cordis.contributions
+        WHERE kind = 'service' AND left(key, 5) = 'slot:'
+        ORDER BY key, created_at, contribution_id
+        """,
+    )
+    projected: dict[str, tuple[str, str, dict[str, Any]]] = {}
+    for phase in projection["phases"]:
+        for stack in phase["stacks"]:
+            for contribution in stack["contributions"]:
+                projected[contribution["contribution_id"]] = (phase["phase"], stack["stack"], contribution)
+    check(
+        set(projected) == {row["contribution_id"] for row in db_contributions},
+        "SLOT-007: projection contribution rows do not match contributions",
+    )
+    check(bool(projected), "SLOT-007: projection is empty")
+    contribution_id = next(iter(projected))
+    phase_name, stack_name, projected_contribution = projected[contribution_id]
+    row = next(row for row in db_contributions if row["contribution_id"] == contribution_id)
+    check(phase_name == "model" and stack_name == "main", "SLOT-007: phase/stack mismatch")
+    check(projected_contribution["descriptor_digest"] == row["descriptor_digest"], "SLOT-007: descriptor digest mismatch")
+    check(projected_contribution["contract_digest"] == row["contract_digest"], "SLOT-007: contract digest mismatch")
+    check(projected_contribution["state"] == row["state"], "SLOT-007: state mismatch")
+    check(projected_contribution["builtin"] is bool(row["builtin"]), "SLOT-007: builtin mismatch")
+    pin = _pin_for(chain.bootstrap, consumer.payload["fiber_id"], key)
+    db_pins = fx._read_dicts(
+        chain.bootstrap,
+        """
+        SELECT pin_id::text AS pin_id, key, consumer_fiber_id::text AS consumer_fiber_id,
+               consumer_episode_id::text AS consumer_episode_id, consumer_run_id::text AS consumer_run_id,
+               provider_fiber_id::text AS provider_fiber_id, provider_episode_id::text AS provider_episode_id,
+               provider_epoch, contract_digest, released_at::text AS released_at
+        FROM v29_cordis.pins WHERE contribution_id = %s::uuid ORDER BY pin_id::text
+        """,
+        (contribution_id,),
+    )
+    projected_pins = projected_contribution["pins"]
+    check([row["pin_id"] for row in db_pins] == [row["pin_id"] for row in projected_pins], "SLOT-007: pin row ids mismatch")
+    for db_pin, projected_pin in zip(db_pins, projected_pins):
+        for field in ("key", "consumer_fiber_id", "consumer_episode_id", "consumer_run_id", "provider_fiber_id", "provider_episode_id", "provider_epoch", "contract_digest", "released_at"):
+            check(db_pin[field] == projected_pin[field], f"SLOT-007: pin field {field} mismatch")
+        check(projected_pin["pin_id"] == pin["pin_id"], "SLOT-007: projected pin is not the live pin")
+    _close_fiber(chain, consumer.payload["fiber_id"], "SLOT-007 consumer")
+    _close_fiber(chain, provider_fiber, "SLOT-007 provider")
 
 
 def _live_slot_002(chain: fx.ScratchChain, owner: fx.OwnerRef) -> None:
@@ -1052,6 +1131,7 @@ def _run_live() -> int:
         with fx.scratch_chain("g3s-slots") as chain:
             owner = _world(chain)
             _live_slot_006(chain, owner)
+            _live_slot_007(chain, owner)
             _live_slot_002(chain, owner)
             _live_slot_003b(chain, owner)
             _live_slot_003c(chain)

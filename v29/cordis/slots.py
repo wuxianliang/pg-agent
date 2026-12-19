@@ -347,6 +347,120 @@ def assert_live_slot_realm_root(conn: Any, scope_id: Any, key: str) -> None:
                     )
 
 
+PROJECTION_SCHEMA_VERSION = "v29_g3s_slot_projection_v0"
+
+
+def project_slots(conn: Any) -> dict[str, Any]:
+    """Read-only phase → stack → contribution@digest → builtin → pins projection."""
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT contribution_id::text AS contribution_id,
+                       fiber_id::text AS fiber_id,
+                       episode_id::text AS episode_id,
+                       seq, kind, realm, key,
+                       descriptor->>'capability' AS capability,
+                       descriptor->'builtin' AS builtin,
+                       descriptor_digest,
+                       contract_version,
+                       contract_digest,
+                       state,
+                       withdrawn_at::text AS withdrawn_at,
+                       released_at::text AS released_at,
+                       created_at::text AS created_at
+                  FROM v29_cordis.contributions
+                 WHERE kind = 'service' AND left(key, 5) = 'slot:'
+                 ORDER BY key, created_at, contribution_id
+                """
+            )
+            contributions = _cursor_dicts(cursor)
+            cursor.execute(
+                """
+                SELECT pin_id::text AS pin_id, key, contribution_id::text AS contribution_id,
+                       provider_fiber_id::text AS provider_fiber_id,
+                       provider_episode_id::text AS provider_episode_id,
+                       provider_epoch, contract_digest,
+                       consumer_fiber_id::text AS consumer_fiber_id,
+                       consumer_episode_id::text AS consumer_episode_id,
+                       consumer_run_id::text AS consumer_run_id,
+                       released_at::text AS released_at,
+                       created_at::text AS created_at
+                  FROM v29_cordis.pins
+                 ORDER BY pin_id::text
+                """
+            )
+            pins = _cursor_dicts(cursor)
+    except Exception as exc:
+        raise SlotValidationError("slot_projection_unreadable", "slot projection could not read contributions/pins") from exc
+
+    pins_by_contribution: dict[str, list[dict[str, Any]]] = {}
+    for pin in pins:
+        pins_by_contribution.setdefault(pin["contribution_id"], []).append({
+            "pin_id": pin["pin_id"],
+            "key": pin["key"],
+            "consumer_fiber_id": pin["consumer_fiber_id"],
+            "consumer_episode_id": pin["consumer_episode_id"],
+            "consumer_run_id": pin["consumer_run_id"],
+            "provider_fiber_id": pin["provider_fiber_id"],
+            "provider_episode_id": pin["provider_episode_id"],
+            "provider_epoch": pin["provider_epoch"],
+            "contract_digest": pin["contract_digest"],
+            "released_at": pin["released_at"],
+            "created_at": pin["created_at"],
+        })
+
+    grouped: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    for row in contributions:
+        key = row.get("key")
+        if not isinstance(key, str) or not key.startswith(SLOT_PREFIX):
+            continue
+        if row.get("realm") != "root":
+            continue
+        try:
+            phase, stack = parse_slot_key(key)
+        except SlotValidationError:
+            continue
+        entry = {
+            "contribution_id": row["contribution_id"],
+            "fiber_id": row["fiber_id"],
+            "episode_id": row["episode_id"],
+            "seq": row["seq"],
+            "capability": row["capability"],
+            "descriptor_digest": row["descriptor_digest"],
+            "contract_version": row["contract_version"],
+            "contract_digest": row["contract_digest"],
+            "builtin": bool(row["builtin"]),
+            "state": row["state"],
+            "withdrawn_at": row["withdrawn_at"],
+            "released_at": row["released_at"],
+            "created_at": row["created_at"],
+            "pins": pins_by_contribution.get(row["contribution_id"], []),
+        }
+        grouped.setdefault(phase, {}).setdefault(stack, []).append(entry)
+
+    phases: list[dict[str, Any]] = []
+    for phase in PHASES:
+        stacks = grouped.get(phase)
+        if not stacks:
+            continue
+        phases.append({
+            "phase": phase,
+            "stacks": [
+                {
+                    "stack": stack,
+                    "key": slot_key(phase, stack),
+                    "contributions": stacks[stack],
+                }
+                for stack in sorted(stacks)
+            ],
+        })
+    return {
+        "schema_version": PROJECTION_SCHEMA_VERSION,
+        "phases": phases,
+    }
+
+
 def build_slot_provide_entry(
     phase: str,
     stack: str = "main",
@@ -394,6 +508,7 @@ __all__ = [
     "build_slot_provide_entry",
     "expected_slot_capability",
     "parse_slot_key",
+    "project_slots",
     "slot_key",
     "validate_contribution_kind",
     "validate_manifest_slot_keys",

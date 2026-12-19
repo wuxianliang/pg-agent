@@ -134,3 +134,22 @@ uv run --frozen python -m v29.migrations accept --profile g2
 The G2 artifacts use the distinct schema IDs `v29-g2-receipt-v1` and `v29-g2-coverage-v1` under their own digest domains; the G1 validators are not parameterized. Both documents are validated in memory before any write, written only through the existing private JSON writer as new mode-`0600` files in a mode-`0700` untracked `v29/.scratch/receipts/` directory, then re-read and revalidated. Raw gate stdout/stderr, DSNs, socket paths, credentials and model payloads are not copied into the artifacts. Coverage binds only the marked matrix row-set digest, not the whole matrix file, so evidence prose cannot create a digest cycle.
 
 The Stage-0 statement that version 7 was a comment-only marker is historical. Current version 7 is the manifest-bound 174-function Cordis port plus the frozen `debt_resolve` replacement. A green B7 receipt proves migration acceptance and evidence generation only; matrix-derived coverage still contains `partial` and `not_run` rows, all §4e.1 parks remain visible, and **G2 is not closed**.
+
+## G3s slot/phase type layer
+
+G3s is an appended gate segment after G3. It adds **zero DDL**: `v29/cordis/slots.py` is a host-side type layer over the frozen kernel, not a new contribution kind or a new migration. It provides the seven-value phase vocabulary (`driver/input/context/model/tools/gate/output`), the full `slot:<phase>:<stack>` key grammar, manifest/scope constructor checks, fail-closed live ancestry validation, and a read-only projection. `model → model_call` and `tools → tool_call` are the only live mappings in M1–M4; the other five phases are vocabulary-only until G4 freezes their host contract capability.
+
+The frozen kernel remains the authority for contribution addresses, pin freeze, provider retire/drain, inverse and audit. G3s does not implement middleware stacking, dynamic `uses` routing, a reload classifier, a guest `ask` API, or production default runtime components. Direct SQL and hand-built envelopes remain outside the host constructor's trust boundary; a future SQL-enforced layer requires an additive migration (M5).
+
+Gate commands:
+
+```bash
+uv run --frozen python v29/tests/test_cordis_slots.py
+uv run --frozen python v29/tests/test_cordis_slots.py --live
+uv run --frozen python -m v29.cli slots --profile g3
+uv run --frozen python -m v29.cli slots --profile g3 --live
+```
+
+The static CLI mode does not import a database driver or connect. `--live` is explicitly opt-in and read-only: it reads standard libpq environment variables or a PostgreSQL DSN environment variable when supplied, otherwise it creates a temporary scratch PostgreSQL 18.4 cluster, applies the selected registry profile, projects existing `contributions/pins`, and destroys the cluster with cleanup proof. It prints a stable JSON projection and never prints a DSN, socket path or credential.
+
+The G3s contract note is `docs/reviews/v29-g3s-contract-note.md`; the acceptance matrix and accepted scope limits are `docs/reviews/v29-g3s-conformance-matrix.md` and `docs/reviews/v29-g3s-deviation-ledger.md`.

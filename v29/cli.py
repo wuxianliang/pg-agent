@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import json
 import os
+import uuid
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 
@@ -179,10 +181,105 @@ def doctor() -> int:
     return 0 if ok else 1
 
 
+def _slots_static(profile: str) -> dict:
+    from v29 import migrations
+    from v29.cordis import slots
+
+    required = list(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS[profile])
+    return {
+        "schema_version": "v29_g3s_slots_static_v0",
+        "profile": profile,
+        "live": False,
+        "phases": list(slots.PHASES),
+        "live_capabilities": dict(slots.LIVE_SLOT_CAPABILITIES),
+        "reserved_phases": list(slots.RESERVED_PHASES),
+        "slot_key": "slot:<phase>:<stack>",
+        "stack_pattern": "^[a-z][a-z0-9_-]{0,63}$",
+        "reserved_prefix": slots.SLOT_PREFIX,
+        "required_versions": required,
+        "reserved_hole_versions": [version for version in (6,) if version not in required],
+        "migration_boundary": "zero_ddl; no new migration; 0007_cordis_kernel byte-frozen",
+    }
+
+
+def _specified_pg_dsn() -> str | None:
+    for name in ("DATABASE_URL", "POSTGRES_DSN", "POSTGRES_URL", "POSTGRESQL_DSN", "POSTGRESQL_URL"):
+        value = os.environ.get(name)
+        if value:
+            return value
+    return None
+
+
+def _slots_live(profile: str) -> dict:
+    from v29 import migrations
+    from v29.cordis import slots
+
+    def read_connection(connection) -> dict:
+        projection = slots.project_slots(connection)
+        projection["profile"] = profile
+        projection["live"] = True
+        return projection
+
+    dsn = _specified_pg_dsn()
+    uses_libpq_env = any(name.startswith("PG") for name in os.environ)
+    if dsn is not None or uses_libpq_env:
+        connector = getattr(migrations, "psycopg2")
+        connection = connector.connect(dsn) if dsn is not None else connector.connect()
+        try:
+            return read_connection(connection)
+        finally:
+            connection.close()
+
+    with migrations.ScratchCluster.create(f"g3s-slots-{uuid.uuid4().hex[:8]}", "cli") as cluster:
+        connection = cluster.connect()
+        try:
+            registry = migrations._load_step_registry(profile=profile)
+            applied = migrations._apply_registered_steps(connection, registry)
+            connection.rollback()
+            expected = tuple(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS[profile])
+            if tuple(applied) != expected:
+                raise RuntimeError(f"applied migration chain {applied} != {expected}")
+            return read_connection(connection)
+        finally:
+            connection.close()
+
+
+def slots_command(profile: str, live: bool) -> int:
+    try:
+        from v29 import migrations
+        from v29.cordis import slots
+    except Exception as exc:
+        print(f"slots=fail reason={type(exc).__name__}")
+        return 1
+    try:
+        document = _slots_live(profile) if live else _slots_static(profile)
+    except migrations.PostgreSQLUnavailable:
+        print("slots=not_run reason=postgresql_unavailable")
+        return 2
+    except slots.SlotValidationError as exc:
+        print(f"slots=fail reason={exc.code}")
+        return 1
+    except Exception as exc:
+        print(f"slots=fail reason={type(exc).__name__}")
+        return 1
+    print(json.dumps(document, ensure_ascii=False, sort_keys=True, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m v29.cli")
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("doctor", help="run non-connecting G1 environment and freeze checks")
+    slots_parser = subparsers.add_parser(
+        "slots",
+        help="print the G3s slot vocabulary or a read-only live projection",
+    )
+    slots_parser.add_argument("--profile", choices=("g1", "g2", "g3"), default="g3")
+    slots_parser.add_argument(
+        "--live",
+        action="store_true",
+        help="read contributions/pins from the scratch/specified PostgreSQL (read-only)",
+    )
     return parser
 
 
@@ -190,6 +287,8 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "doctor":
         return doctor()
+    if args.command == "slots":
+        return slots_command(args.profile, args.live)
     raise AssertionError("unreachable command dispatch")
 
 
