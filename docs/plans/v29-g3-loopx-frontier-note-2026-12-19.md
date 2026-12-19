@@ -1,0 +1,47 @@
+# G3 LoopX frontier note (2026-12-19)
+
+Recorded while settling `G3-S0` under goal `v29-g3-execution`. This is a control-plane
+observation, not a change to the G3 plan.
+
+## Symptom
+
+`loopx todo complete` for an authored, claimed todo returns:
+
+```
+reason_code: claim_execution_unavailable
+error: The claim reference does not name this actor's managed task execution
+error: the quota should-run receipt for this turn carries no settlement binding yet
+```
+
+## Measured behaviour
+
+1. `todo add --claimed-by lead` creates a todo that is **born claimed**, so a later
+   `todo claim` reports `changed: false` / `status: no_change` and records **no managed
+   execution**. `todo complete` then has no execution to settle.
+2. Releasing the lease (`task-lease release --idempotency-key … --expected-version …`)
+   and re-claiming makes `claim` report `changed: true`, but `complete` still fails with
+   `claim_execution_unavailable`.
+3. `todo complete --turn-instance-id …` requires a matching `quota should-run` heartbeat
+   receipt for the same turn, and that receipt only binds to the todo the guard itself
+   recommends.
+4. The guard's recommendation is **lexicographic by `todo_id`**, not by plan order and not
+   by priority: with S0 at `P0` and every other stage demoted to `P3`, the guard still
+   recommended `G3-S5` (`todo_11926f…` sorts before `todo_a9553c…`).
+5. Pushing a non-frontier todo out of the frontier is not possible either: `todo update
+   --status deferred` requires the todo's own lease execution proof (`actor_required` →
+   `Todo update requires the current active lease execution proof`).
+
+So a plan-ordered multi-item queue cannot be settled in plan order, and a todo that is not
+the guard's recommendation cannot be settled at all.
+
+## Working pattern this implies
+
+**One open todo at a time.** Author the next stage only after the current one is settled.
+The nine-stage decomposition then lives in the plan document and in the goal's archive,
+while LoopX's live frontier is always exactly the stage being executed — which makes the
+guard's recommendation unambiguous and settlement deterministic.
+
+## Decision needed
+
+Recreating the goal so the frontier can start as a single item is destructive (it removes
+the current goal state), so it is held for explicit confirmation.
