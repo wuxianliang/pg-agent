@@ -1,0 +1,18 @@
+{
+ "schema": "v29-g3-native-rewrites-v1",
+ "note": "Declared deltas for the vendored V25 owner crate.",
+ "file_rewrites": [
+  {
+   "target": "v29/exec/native/v25-owner/Cargo.toml",
+   "from": "v25-core = { path = \"../core\" }",
+   "to": "v25-core = { path = \"../v25-core\" }",
+   "reason": "The vendored core lives beside the vendored owner crate."
+  },
+  {
+   "target": "v29/exec/native/v25-owner/Cargo.toml",
+   "from": "v25-process = { path = \"../process\" }",
+   "to": "v25-process = { path = \"../v25-process\" }",
+   "reason": "The vendored process crate lives beside the vendored owner crate."
+  }
+ ]
+}

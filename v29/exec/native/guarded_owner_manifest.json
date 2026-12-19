@@ -1,0 +1,70 @@
+{
+ "asset_count": 17,
+ "files": [
+  {
+   "bytes": 9,
+   "path": "v29/exec/native/v25-owner/.gitignore",
+   "sha256": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368"
+  },
+  {
+   "bytes": 2582,
+   "path": "v29/exec/native/v25-owner/Cargo.lock",
+   "sha256": "1c8aadcd3cce07a82afb379bd9bfcfd21c064db35a2027adc0ea4a0e7ff0fd78"
+  },
+  {
+   "bytes": 198,
+   "path": "v29/exec/native/v25-owner/Cargo.toml",
+   "sha256": "4371c929c0329d1748879ca5d02abc8b78cc97e3ef81dd5bd645bd98ffba1dcf"
+  },
+  {
+   "bytes": 111402,
+   "path": "v29/exec/native/v25-owner/src/bin/v25_owner_conformance.rs",
+   "sha256": "187d8267a0aba0597086e387737e5f1c6f1569cf19c5d8cfb4cd69df328367fb"
+  },
+  {
+   "bytes": 7404,
+   "path": "v29/exec/native/v25-owner/src/failover.rs",
+   "sha256": "19b48958eb56c3bd99a6c3a7ae19573b323fcb668daad2e97c7f55ff2c62a235"
+  },
+  {
+   "bytes": 7386,
+   "path": "v29/exec/native/v25-owner/src/faults.rs",
+   "sha256": "7402c5cf48c51fba5248064c56288e511676aaced63059cdd344df4528f431f1"
+  },
+  {
+   "bytes": 1780,
+   "path": "v29/exec/native/v25-owner/src/harness.rs",
+   "sha256": "170c6702ad7e4fc0fb951d990d381f8de380f23dcf93c48481c482b312d09445"
+  },
+  {
+   "bytes": 674,
+   "path": "v29/exec/native/v25-owner/src/lib.rs",
+   "sha256": "fda7fc0f3222e1e33d2d3097c3c9629af998464bd43c4db15496214be37974ce"
+  },
+  {
+   "bytes": 42529,
+   "path": "v29/exec/native/v25-owner/src/owner.rs",
+   "sha256": "e74beb9b4efb94399df2f745a83319598d4bbd7b498d1f5a9a7031130dc71572"
+  },
+  {
+   "bytes": 19070,
+   "path": "v29/exec/native/v25-owner/src/recovery.rs",
+   "sha256": "dd4048e6205da514ce55135b373b75ea0f67f7b8a6264eea1742cb66844f027b"
+  },
+  {
+   "bytes": 52739,
+   "path": "v29/exec/native/v25-owner/tests/state_machine.rs",
+   "sha256": "bc662b1fc3757ea3f2952a712ed3e178afb0b4332147698fe303d8dd4df9aa2c"
+  },
+  {
+   "bytes": 14107,
+   "path": "v29/exec/native/v25-owner/vectors/e3_vectors.json",
+   "sha256": "9fede93ab72651b332995b6fe4642973516c4d02ccb5fefd7f25a94093998413"
+  }
+ ],
+ "package": "v25/owner",
+ "schema": "v29-g3-guarded-port-manifest-v1",
+ "target_root": "v29/exec/native/v25-owner",
+ "tree_sha256": "8798d9ebff997ac88f5528e44d405030cc6a6a88a950498a48fe4992b10d80ec",
+ "vendored_count": 12
+}

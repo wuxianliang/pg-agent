@@ -30,6 +30,14 @@ PACKAGES = (
         "custody_patch": True,
     },
     {
+        "ports": ROOT / "tools/v25_exec_owner_ports.json",
+        "rewrites": ROOT / "v29/exec/native/adaptations/owner_rewrites.json",
+        "target_root": "v29/exec/native/v25-owner",
+        "manifest": ROOT / "v29/exec/native/guarded_owner_manifest.json",
+        "ledger": ROOT / "docs/plans/v29-g3-owner-port-ledger.json",
+        "custody_patch": False,
+    },
+    {
         "ports": ROOT / "tools/v25_exec_process_ports.json",
         "rewrites": ROOT / "v29/exec/native/adaptations/process_rewrites.json",
         "target_root": "v29/exec/native/v25-process",

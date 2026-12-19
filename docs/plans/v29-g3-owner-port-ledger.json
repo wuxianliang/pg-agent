@@ -1,0 +1,125 @@
+{
+ "assets": [
+  {
+   "mode": "vendor",
+   "source": "v25/owner/.gitignore",
+   "source_sha256": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368",
+   "target": "v29/exec/native/v25-owner/.gitignore",
+   "target_sha256": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368"
+  },
+  {
+   "mode": "vendor",
+   "source": "v25/owner/Cargo.lock",
+   "source_sha256": "1c8aadcd3cce07a82afb379bd9bfcfd21c064db35a2027adc0ea4a0e7ff0fd78",
+   "target": "v29/exec/native/v25-owner/Cargo.lock",
+   "target_sha256": "1c8aadcd3cce07a82afb379bd9bfcfd21c064db35a2027adc0ea4a0e7ff0fd78"
+  },
+  {
+   "mode": "vendor",
+   "source": "v25/owner/Cargo.toml",
+   "source_sha256": "a276066027dd4d96eafd01203262c8eb2f271cad81728d4d732d97fce725410e",
+   "target": "v29/exec/native/v25-owner/Cargo.toml",
+   "target_sha256": "a276066027dd4d96eafd01203262c8eb2f271cad81728d4d732d97fce725410e"
+  },
+  {
+   "mode": "consult",
+   "source": "v25/owner/README.md",
+   "source_sha256": "c34e3630a92c514efb7bcfcd3fff6c4940bf2fccb5ab09de86b69f9345d798ea",
+   "target": null,
+   "target_sha256": null
+  },
+  {
+   "mode": "consult",
+   "source": "v25/owner/conformance/e3_coverage.json",
+   "source_sha256": "7c4ba0ee216edc75f5981e7b4e07f1a3da4463a9e5095616c8dcfe2a07b665e5",
+   "target": null,
+   "target_sha256": null
+  },
+  {
+   "mode": "consult",
+   "source": "v25/owner/conformance/e3_fault_injection_report.json",
+   "source_sha256": "d8e166cb85537b1a939cb56032c44c5fe4b1383073e0186afb482789d83c158d",
+   "target": null,
+   "target_sha256": null
+  },
+  {
+   "mode": "consult",
+   "source": "v25/owner/conformance/e3_manifest.json",
+   "source_sha256": "08d8658b2b8956af26cfba5714b574f818af9011a17bb010f58640b26e2a876f",
+   "target": null,
+   "target_sha256": null
+  },
+  {
+   "mode": "consult",
+   "source": "v25/owner/conformance/e3_receipt.json",
+   "source_sha256": "b72c3f0759061f79487c43bf2d5369eadced42b2a518f02f1de620e390e4ba00",
+   "target": null,
+   "target_sha256": null
+  },
+  {
+   "mode": "vendor",
+   "source": "v25/owner/src/bin/v25_owner_conformance.rs",
+   "source_sha256": "187d8267a0aba0597086e387737e5f1c6f1569cf19c5d8cfb4cd69df328367fb",
+   "target": "v29/exec/native/v25-owner/src/bin/v25_owner_conformance.rs",
+   "target_sha256": "187d8267a0aba0597086e387737e5f1c6f1569cf19c5d8cfb4cd69df328367fb"
+  },
+  {
+   "mode": "vendor",
+   "source": "v25/owner/src/failover.rs",
+   "source_sha256": "19b48958eb56c3bd99a6c3a7ae19573b323fcb668daad2e97c7f55ff2c62a235",
+   "target": "v29/exec/native/v25-owner/src/failover.rs",
+   "target_sha256": "19b48958eb56c3bd99a6c3a7ae19573b323fcb668daad2e97c7f55ff2c62a235"
+  },
+  {
+   "mode": "vendor",
+   "source": "v25/owner/src/faults.rs",
+   "source_sha256": "7402c5cf48c51fba5248064c56288e511676aaced63059cdd344df4528f431f1",
+   "target": "v29/exec/native/v25-owner/src/faults.rs",
+   "target_sha256": "7402c5cf48c51fba5248064c56288e511676aaced63059cdd344df4528f431f1"
+  },
+  {
+   "mode": "vendor",
+   "source": "v25/owner/src/harness.rs",
+   "source_sha256": "170c6702ad7e4fc0fb951d990d381f8de380f23dcf93c48481c482b312d09445",
+   "target": "v29/exec/native/v25-owner/src/harness.rs",
+   "target_sha256": "170c6702ad7e4fc0fb951d990d381f8de380f23dcf93c48481c482b312d09445"
+  },
+  {
+   "mode": "vendor",
+   "source": "v25/owner/src/lib.rs",
+   "source_sha256": "fda7fc0f3222e1e33d2d3097c3c9629af998464bd43c4db15496214be37974ce",
+   "target": "v29/exec/native/v25-owner/src/lib.rs",
+   "target_sha256": "fda7fc0f3222e1e33d2d3097c3c9629af998464bd43c4db15496214be37974ce"
+  },
+  {
+   "mode": "vendor",
+   "source": "v25/owner/src/owner.rs",
+   "source_sha256": "e74beb9b4efb94399df2f745a83319598d4bbd7b498d1f5a9a7031130dc71572",
+   "target": "v29/exec/native/v25-owner/src/owner.rs",
+   "target_sha256": "e74beb9b4efb94399df2f745a83319598d4bbd7b498d1f5a9a7031130dc71572"
+  },
+  {
+   "mode": "vendor",
+   "source": "v25/owner/src/recovery.rs",
+   "source_sha256": "dd4048e6205da514ce55135b373b75ea0f67f7b8a6264eea1742cb66844f027b",
+   "target": "v29/exec/native/v25-owner/src/recovery.rs",
+   "target_sha256": "dd4048e6205da514ce55135b373b75ea0f67f7b8a6264eea1742cb66844f027b"
+  },
+  {
+   "mode": "vendor",
+   "source": "v25/owner/tests/state_machine.rs",
+   "source_sha256": "bc662b1fc3757ea3f2952a712ed3e178afb0b4332147698fe303d8dd4df9aa2c",
+   "target": "v29/exec/native/v25-owner/tests/state_machine.rs",
+   "target_sha256": "bc662b1fc3757ea3f2952a712ed3e178afb0b4332147698fe303d8dd4df9aa2c"
+  },
+  {
+   "mode": "vendor",
+   "source": "v25/owner/vectors/e3_vectors.json",
+   "source_sha256": "9fede93ab72651b332995b6fe4642973516c4d02ccb5fefd7f25a94093998413",
+   "target": "v29/exec/native/v25-owner/vectors/e3_vectors.json",
+   "target_sha256": "9fede93ab72651b332995b6fe4642973516c4d02ccb5fefd7f25a94093998413"
+  }
+ ],
+ "package": "v25/owner",
+ "schema": "v29-g3-port-ledger-v1"
+}
