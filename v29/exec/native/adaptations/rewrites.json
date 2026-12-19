@@ -15,6 +15,6 @@
   "path": "src/core_custody.rs",
   "source": "v29/exec/native/core_custody.rs",
   "lib_rs_line": "#[cfg(feature = \"v29_custody\")]\npub mod core_custody;",
-  "reason": "One feature-gated module, two public functions, no other surface."
+  "reason": "One feature-gated module: two read-only observers plus, since the D-G3-01 attempt, two authority functions. The authority semantics are still under D-G3-01."
  }
 }

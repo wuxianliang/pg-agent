@@ -5,7 +5,8 @@ frozen G1 and G2 evidence unchanged — but the stage plan is not fully satisfie
 records that S2 shipped an *observational* custody hook rather than the mint/consume pair
 the plan's I-G3-02 implies, and that an Oracle ruling requires S2's narrowing to be
 recorded explicitly. Read this matrix as "the gates are green and the deviation is named",
-not as "the plan was delivered as written". G3 does not claim G4.
+not as "the plan was delivered as written". **D-G3-01 was reopened on 2026-12-20: the
+closure attempt was rejected by adversarial review.** G3 does not claim G4.
 
 | item | value |
 |---|---|
@@ -54,7 +55,8 @@ scope by the frozen contract.
 - **Wasm / version 6**: the reserved hole stays unmarked.
 - **A full PostgreSQL-backed `LedgerPort` implementation, or an end-to-end permit
   lifecycle through that backend.** Vendored V25 conformance exercises permit-bearing
-  Rust flows; S6 exercises the permit-free PostgreSQL callback protocol.
+  Rust flows; S6 exercises the permit-free PostgreSQL callback protocol; the native
+  authority added on 2026-12-20 is scaffolding whose semantics failed review (D-G3-01).
 - **Live provider IO**: no test opens a provider socket.
 - **Cross-process crash recovery**: S6 proves the protocol and the reread; a real kill
   matrix is not part of G3.

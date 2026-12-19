@@ -1,6 +1,8 @@
 //! V29 custody hook for the vendored V25 core.
 //!
-//! Exactly two public functions, compiled only under the `v29_custody` feature. The
+//! Four public functions — two observers and two that carry authority — compiled only
+//! under the `v29_custody` feature. The authority pair is scaffolding: its semantics are
+//! still under D-G3-01 and the first closure attempt was rejected by review. The
 //! rest of the crate stays byte-identical to the reference source, so the V25
 //! conformance evidence keeps applying to the vendored copy.
 //!
