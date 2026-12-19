@@ -69,3 +69,6 @@ v26/z1a/probes/artifacts/host_probe
 
 # Rust build output for the G3 native crate
 v29/exec/native/target/
+
+# Vendored V25 core build output
+v29/exec/native/v25-core/target/

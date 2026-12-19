@@ -1,0 +1,249 @@
+{
+  "$id": "https://pg-agent.local/v25/core/schema/conformance-receipt-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "command": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "counts": {
+      "additionalProperties": false,
+      "description": "Manual checker enforces total == pass + fail + missing + not_applicable.",
+      "properties": {
+        "fail": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "missing": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "not_applicable": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pass": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "pass",
+        "fail",
+        "missing",
+        "not_applicable"
+      ],
+      "type": "object"
+    },
+    "environment": {
+      "additionalProperties": false,
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "cargo": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "python": {
+          "type": "string"
+        },
+        "rustc": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "os",
+        "arch",
+        "rustc",
+        "cargo"
+      ],
+      "type": "object"
+    },
+    "finished_at": {
+      "format": "date-time",
+      "pattern": "^.*Z$",
+      "type": "string"
+    },
+    "manifest": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "milestone": {
+      "enum": [
+        "E1",
+        "E2",
+        "E3",
+        "E4a",
+        "E4b"
+      ]
+    },
+    "redaction": {
+      "additionalProperties": false,
+      "properties": {
+        "provider_content": {
+          "const": "excluded"
+        },
+        "raw_prompt": {
+          "const": "excluded"
+        },
+        "secrets": {
+          "const": "excluded"
+        }
+      },
+      "required": [
+        "secrets",
+        "provider_content",
+        "raw_prompt"
+      ],
+      "type": "object"
+    },
+    "results": {
+      "description": "Manual checker enforces vector_id sorting, count equality, and pass_green consistency.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "elapsed_ms": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "error": {
+            "description": "Bounded safe classification only; raw stderr, prompts, provider content and secrets are forbidden.",
+            "maxLength": 256,
+            "pattern": "^[^\\u0000-\\u001f]*$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "external_io_count": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "retry_count": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail",
+              "missing",
+              "not_applicable"
+            ]
+          },
+          "vector_id": {
+            "pattern": "^E[1234][AB]?-[A-Z0-9]+-[0-9]{3}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vector_id",
+          "status",
+          "elapsed_ms",
+          "external_io_count",
+          "retry_count",
+          "evidence_refs",
+          "error"
+        ],
+        "type": "object"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "run_id": {
+      "pattern": "^E[1234][AB]?-[0-9]{8}T[0-9]{6}Z-[a-z0-9][a-z0-9-]{0,63}$",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "v25-conformance-receipt-v1"
+    },
+    "started_at": {
+      "format": "date-time",
+      "pattern": "^.*Z$",
+      "type": "string"
+    },
+    "vector_file": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "verdict": {
+      "enum": [
+        "pass_green",
+        "fail",
+        "incomplete"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "milestone",
+    "run_id",
+    "started_at",
+    "finished_at",
+    "manifest",
+    "vector_file",
+    "command",
+    "environment",
+    "counts",
+    "results",
+    "verdict",
+    "redaction"
+  ],
+  "title": "ConformanceReceiptV1",
+  "type": "object"
+}

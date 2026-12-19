@@ -1,0 +1,126 @@
+{
+ "asset_count": 25,
+ "declared_patch": {
+  "feature": "v29_custody",
+  "module": "src/core_custody.rs",
+  "module_sha256": "5f5192ab3f77767b1b5b9680cc30bb5353169b7f734eb744311300b085e69333",
+  "public_functions": 2
+ },
+ "files": [
+  {
+   "bytes": 9,
+   "path": "v29/exec/native/v25-core/.gitignore",
+   "sha256": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368"
+  },
+  {
+   "bytes": 2391,
+   "path": "v29/exec/native/v25-core/Cargo.lock",
+   "sha256": "5c1104cd41413d88f3f0bd336bc939bc5aa7a2c40d7b7884147d6a99ff8185e0"
+  },
+  {
+   "bytes": 165,
+   "path": "v29/exec/native/v25-core/Cargo.toml",
+   "sha256": "d174f8db5780ccfaeb4a31954174f48c3dcbc7543a237b2057a3e6772af9f257"
+  },
+  {
+   "bytes": 3422,
+   "path": "v29/exec/native/v25-core/schema/conformance-coverage-v1.schema.json",
+   "sha256": "21a782a11009c68f42ed701c4e3fecaaab95f39ad38b6d23870a565ca3fbc960"
+  },
+  {
+   "bytes": 5338,
+   "path": "v29/exec/native/v25-core/schema/conformance-manifest-v1.schema.json",
+   "sha256": "6e3af1b024479888d93142e1ec0b9c1c12d166f2f1840197f61c730ea3fcc797"
+  },
+  {
+   "bytes": 5528,
+   "path": "v29/exec/native/v25-core/schema/conformance-receipt-v1.schema.json",
+   "sha256": "f2f31c3fdd6d81db4ec8f99f5bbb472401f7ecd0d5b2381888676607d4150a51"
+  },
+  {
+   "bytes": 64557,
+   "path": "v29/exec/native/v25-core/src/bin/v25_core_conformance.rs",
+   "sha256": "ea2029fd0f30f5b538608f7b174b0bfd2fbf6db9abeafb673628170a53eff0a5"
+  },
+  {
+   "bytes": 37753,
+   "path": "v29/exec/native/v25-core/src/conformance.rs",
+   "sha256": "ffa50e51e0e12dfe0d633e5450ad7e668185146a117abf72357b3cf4d08d0d3c"
+  },
+  {
+   "bytes": 3440,
+   "path": "v29/exec/native/v25-core/src/core_custody.rs",
+   "sha256": "5f5192ab3f77767b1b5b9680cc30bb5353169b7f734eb744311300b085e69333"
+  },
+  {
+   "bytes": 9380,
+   "path": "v29/exec/native/v25-core/src/digest.rs",
+   "sha256": "c207630cb08fe1318a6efc8b1330e5d9d086f229c88bfa804a5b219ce481b534"
+  },
+  {
+   "bytes": 87,
+   "path": "v29/exec/native/v25-core/src/fake.rs",
+   "sha256": "322724d3ab4c39c5f4005b3f7c1206bfd65c410092363fd34f88379906828cda"
+  },
+  {
+   "bytes": 6612,
+   "path": "v29/exec/native/v25-core/src/fake/clock.rs",
+   "sha256": "528a8f86b31e5e6b74db6421d6b6e8e270d85253b996692cd08177d3ac26e75e"
+  },
+  {
+   "bytes": 28971,
+   "path": "v29/exec/native/v25-core/src/fake/evidence.rs",
+   "sha256": "4a691c42228737ed876e51fc91156b8aeaeba3466d5951111d8702f608b06e40"
+  },
+  {
+   "bytes": 9401,
+   "path": "v29/exec/native/v25-core/src/fake/executor.rs",
+   "sha256": "1a4d9b1a4624c67be7c6d5aa6ca745d15d224a10bcfe15eafab1a0d586b54e48"
+  },
+  {
+   "bytes": 5032,
+   "path": "v29/exec/native/v25-core/src/fake/idle_guard.rs",
+   "sha256": "7fa732f3279b367aac8ce5b90540d014d6e174fc966778b335104ed0a4c2c269"
+  },
+  {
+   "bytes": 43790,
+   "path": "v29/exec/native/v25-core/src/fake/ledger.rs",
+   "sha256": "503d5435bcf5a63dbbb02d0c24cd44b896f9a3584cc237ac7c10cd4a03059977"
+  },
+  {
+   "bytes": 172,
+   "path": "v29/exec/native/v25-core/src/lib.rs",
+   "sha256": "ce740a3db9fdcbb28a410be6bfbcfdb0daaa32f94e3c2ed58cf02ee5296ea774"
+  },
+  {
+   "bytes": 8201,
+   "path": "v29/exec/native/v25-core/src/ports.rs",
+   "sha256": "b22faae2eca175a9bedd0c9820c82604294551803889e9d002393eb0ce424ca0"
+  },
+  {
+   "bytes": 9337,
+   "path": "v29/exec/native/v25-core/src/state.rs",
+   "sha256": "e93bc15dfdc07a96cc4cf9fa17026c127d84516a6ebff1d9ce173aa6844f0b89"
+  },
+  {
+   "bytes": 30064,
+   "path": "v29/exec/native/v25-core/src/strict_json.rs",
+   "sha256": "3d99fbe24e50a94f7cf9c8944c52d14b66794a0210a16357c406c0867bb9c53f"
+  },
+  {
+   "bytes": 27788,
+   "path": "v29/exec/native/v25-core/src/types.rs",
+   "sha256": "93b17eb97e4e342af13f1cdfe6d58c623628586055b24889d35d67d90a57d560"
+  },
+  {
+   "bytes": 19784,
+   "path": "v29/exec/native/v25-core/vectors/e1_vectors.json",
+   "sha256": "f998edb5b97219dcf37f0bd015371a6de6e0e684a46530a4360a9e9a91b9eee0"
+  }
+ ],
+ "package": "v25/core",
+ "schema": "v29-g3-guarded-port-manifest-v1",
+ "target_root": "v29/exec/native/v25-core",
+ "tree_sha256": "03d039ea67f76f53c3accfaa409ba94aa7bed71b508626b1be9e6d2b2fc54bab",
+ "vendored_count": 21
+}

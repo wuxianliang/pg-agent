@@ -1,0 +1,20 @@
+{
+ "schema": "v29-g3-native-rewrites-v1",
+ "note": "Declared, reviewed deltas applied on top of the verbatim vendored crate. Anything not listed here must survive byte-identical.",
+ "package_rename": {
+  "from": "name = \"v25-core\"",
+  "to": "name = \"v25-core\"",
+  "reason": "The vendored crate keeps its original package name so its own tests and vectors keep working unchanged."
+ },
+ "feature": {
+  "name": "v29_custody",
+  "cargo_line": "v29_custody = []",
+  "reason": "The custody hook is opt-in: without the feature the crate is byte-equivalent to the reference build."
+ },
+ "module": {
+  "path": "src/core_custody.rs",
+  "source": "v29/exec/native/core_custody.rs",
+  "lib_rs_line": "#[cfg(feature = \"v29_custody\")]\npub mod core_custody;",
+  "reason": "One feature-gated module, two public functions, no other surface."
+ }
+}

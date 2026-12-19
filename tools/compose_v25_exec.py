@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Compose the vendored V25 core for V29 G3-S2.
+
+The vendored tree is produced, never hand-edited:
+
+    source assets  ->  declared rewrites  ->  v29/exec/native/v25-core/**
+                                             guarded_port_manifest.json
+                                             docs/plans/v29-g3-port-ledger.json
+
+`--check` recomposes in memory and fails when the tree on disk differs, so a manual
+edit to a generated file is a build error rather than a silent divergence.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PORTS = ROOT / "tools/v25_exec_ports.json"
+REWRITES = ROOT / "v29/exec/native/adaptations/rewrites.json"
+TARGET_ROOT = "v29/exec/native/v25-core"
+MANIFEST = ROOT / "v29/exec/native/guarded_port_manifest.json"
+LEDGER = ROOT / "docs/plans/v29-g3-port-ledger.json"
+
+
+class PortError(RuntimeError):
+    pass
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def load_ports() -> dict:
+    return json.loads(PORTS.read_text())
+
+
+def load_rewrites() -> dict:
+    return json.loads(REWRITES.read_text())
+
+
+def tracked_core_files() -> list[str]:
+    result = subprocess.run(["git", "ls-files", "v25/core"], cwd=ROOT, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise PortError(f"git ls-files failed: {result.stderr.strip()[:200]}")
+    return sorted(result.stdout.split())
+
+
+def compose() -> tuple[dict[str, bytes], dict]:
+    """Return {relative target path: bytes} plus the manifest payload."""
+    ports = load_ports()
+    rewrites = load_rewrites()
+    if ports.get("schema") != "v29-g3-v25-exec-port-set-v1":
+        raise PortError("port set schema id is not v1")
+
+    assets = ports["assets"]
+    declared_sources = {row["source"] for row in assets}
+    tracked = set(tracked_core_files())
+    missing = sorted(tracked - declared_sources)
+    if missing:
+        raise PortError(f"undeclared tracked source files: {missing[:3]}")
+    extra = sorted(declared_sources - tracked)
+    if extra:
+        raise PortError(f"port set declares untracked sources: {extra[:3]}")
+
+    files: dict[str, bytes] = {}
+    ledger_rows = []
+    for row in assets:
+        source = row["source"]
+        data = (ROOT / source).read_bytes()
+        digest = sha256_bytes(data)
+        if row.get("source_sha256") and row["source_sha256"] != digest:
+            raise PortError(f"{source} changed since the port set was recorded")
+        mode = row["mode"]
+        if mode == "vendor":
+            target = row["target"]
+            if not target.startswith(TARGET_ROOT + "/"):
+                raise PortError(f"{source} targets {target}, outside {TARGET_ROOT}")
+            if target in files:
+                raise PortError(f"two sources target {target}")
+            files[target] = data
+            ledger_rows.append({"source": source, "target": target, "mode": mode,
+                                "source_sha256": digest, "target_sha256": digest})
+        else:
+            ledger_rows.append({"source": source, "target": None, "mode": mode,
+                                "source_sha256": digest, "target_sha256": None})
+
+    # The one declared patch: a feature-gated custody module.
+    patch = rewrites["module"]
+    custody_source = (ROOT / patch["source"]).read_bytes()
+    files[f"{TARGET_ROOT}/{patch['path']}"] = custody_source
+
+    cargo_path = f"{TARGET_ROOT}/Cargo.toml"
+    cargo = files.get(cargo_path)
+    if cargo is None:
+        raise PortError("the vendored Cargo.toml is missing from the port set")
+    cargo_text = cargo.decode()
+    feature = rewrites["feature"]
+    if "[features]" in cargo_text:
+        raise PortError("the reference Cargo.toml already declares features; the patch must be reviewed")
+    cargo_text = cargo_text.rstrip() + f"\n\n[features]\n{feature['cargo_line']}\n"
+    files[cargo_path] = cargo_text.encode()
+
+    lib_path = f"{TARGET_ROOT}/src/lib.rs"
+    lib = files.get(lib_path)
+    if lib is None:
+        raise PortError("the vendored lib.rs is missing from the port set")
+    lib_text = lib.decode().rstrip() + "\n\n" + patch["lib_rs_line"] + "\n"
+    files[lib_path] = lib_text.encode()
+
+    manifest = {
+        "schema": "v29-g3-guarded-port-manifest-v1",
+        "package": ports["package"],
+        "target_root": TARGET_ROOT,
+        "asset_count": len(assets),
+        "vendored_count": sum(1 for row in ledger_rows if row["mode"] == "vendor"),
+        "declared_patch": {
+            "feature": feature["name"],
+            "module": patch["path"],
+            "module_sha256": sha256_bytes(custody_source),
+            "public_functions": 2,
+        },
+        "files": [
+            {"path": path, "sha256": sha256_bytes(files[path]), "bytes": len(files[path])}
+            for path in sorted(files)
+        ],
+        "tree_sha256": sha256_bytes(
+            "\n".join(f"{path}:{sha256_bytes(files[path])}" for path in sorted(files)).encode()
+        ),
+    }
+    return files, {"manifest": manifest, "ledger": {"schema": "v29-g3-port-ledger-v1",
+                                                    "package": ports["package"], "assets": ledger_rows}}
+
+
+def write(files: dict[str, bytes], payload: dict) -> None:
+    for path, data in files.items():
+        destination = ROOT / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(data)
+    MANIFEST.write_text(json.dumps(payload["manifest"], indent=1, sort_keys=True) + "\n")
+    LEDGER.write_text(json.dumps(payload["ledger"], indent=1, sort_keys=True) + "\n")
+
+
+def check(files: dict[str, bytes], payload: dict) -> list[str]:
+    problems: list[str] = []
+    for path, data in files.items():
+        destination = ROOT / path
+        if not destination.is_file():
+            problems.append(f"missing {path}")
+        elif destination.read_bytes() != data:
+            problems.append(f"drifted {path}")
+    if not MANIFEST.is_file():
+        problems.append("missing guarded_port_manifest.json")
+    elif json.loads(MANIFEST.read_text()) != payload["manifest"]:
+        problems.append("manifest differs")
+    if not LEDGER.is_file():
+        problems.append("missing port ledger")
+    return problems
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    arguments = parser.parse_args()
+    if not (arguments.write or arguments.check):
+        parser.error("one of --write or --check is required")
+    try:
+        files, payload = compose()
+    except PortError as exc:
+        print(f"compose_v25_exec: error: {exc}", file=sys.stderr)
+        return 1
+    if arguments.write:
+        write(files, payload)
+        print(json.dumps({"mode": "write", "files": len(files),
+                          "tree_sha256": payload["manifest"]["tree_sha256"]}))
+        return 0
+    problems = check(files, payload)
+    if problems:
+        print(f"compose_v25_exec: error: {len(problems)} problems, first {problems[:3]}", file=sys.stderr)
+        return 1
+    print(json.dumps({"mode": "check", "files": len(files),
+                      "tree_sha256": payload["manifest"]["tree_sha256"]}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
