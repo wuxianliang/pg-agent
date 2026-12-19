@@ -6505,9 +6505,6 @@ BEGIN
   IF NOT FOUND THEN
     RETURN v29_cordis.respond(v29_cordis.error_v1('not_found_or_denied'));
   END IF;
-  IF d.state = 'resolved' THEN
-    RETURN v29_cordis.respond(v29_cordis.error_v1('already_terminal'));
-  END IF;
   SELECT * INTO r FROM v29_cordis.debt_resolutions
     WHERE debt_id = d.debt_id AND resolution_ref = ref;
   IF FOUND THEN
@@ -6516,6 +6513,9 @@ BEGIN
       'result',jsonb_build_object('debt_id', d.debt_id, 'state', r.resolution_kind,
                                   'resolution_id', r.resolution_id),
       'error',null));
+  END IF;
+  IF d.state = 'resolved' THEN
+    RETURN v29_cordis.respond(v29_cordis.error_v1('already_terminal'));
   END IF;
   rid := gen_random_uuid();
   payload := jsonb_build_object('resolution_kind', res, 'resolution_ref', ref, 'evidence_ref', ev);

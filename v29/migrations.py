@@ -4900,7 +4900,68 @@ def _load_g2_guarded_ddl_manifest() -> dict[str, Any]:
         names.append(entry["name"])
     if len(set(names)) != len(names):
         raise MigrationConfigurationError("G2 guarded DDL manifest repeats a function")
+    _stub_replacement_contracts(manifest)
     return manifest
+
+
+def _stub_replacement_contracts(manifest: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """Return validated per-stub callable contracts recorded by the composer."""
+    raw_names = manifest.get("stub_replacements") or []
+    if not isinstance(raw_names, list) or any(not isinstance(name, str) for name in raw_names):
+        raise MigrationConfigurationError("G2 guarded DDL manifest stub replacement names are malformed")
+    if len(set(raw_names)) != len(raw_names):
+        raise MigrationConfigurationError("G2 guarded DDL manifest repeats a stub replacement")
+    for name in raw_names:
+        if re.fullmatch(r"[a-z_][a-z0-9_]*", name) is None:
+            raise MigrationConfigurationError("G2 guarded DDL manifest stub replacement name is malformed")
+    raw_contracts = manifest.get("stub_replacement_contracts")
+    if not raw_names:
+        if raw_contracts not in (None, {}):
+            raise MigrationConfigurationError("G2 guarded DDL manifest has contracts without stub replacements")
+        return {}
+    if not isinstance(raw_contracts, dict) or set(raw_contracts) != set(raw_names):
+        raise MigrationConfigurationError("G2 guarded DDL manifest stub contracts do not match the replacement set")
+    required_keys = {"arguments", "argument_types", "return_type", "security_definer", "search_path"}
+    contracts: dict[str, dict[str, Any]] = {}
+    for name in sorted(raw_names):
+        entry = raw_contracts[name]
+        if not isinstance(entry, dict) or set(entry) != required_keys:
+            raise MigrationConfigurationError("G2 guarded DDL manifest stub contract keys are malformed")
+        arguments = entry["arguments"]
+        argument_types = entry["argument_types"]
+        return_type = entry["return_type"]
+        security_definer = entry["security_definer"]
+        search_path = entry["search_path"]
+        if not isinstance(arguments, str) or not arguments.strip():
+            raise MigrationConfigurationError("G2 guarded DDL manifest stub contract arguments are malformed")
+        normalized_arguments = " ".join(arguments.split())
+        derived_types: list[str] = []
+        for part in normalized_arguments.split(","):
+            pieces = part.strip().split()
+            if len(pieces) < 2:
+                raise MigrationConfigurationError("G2 guarded DDL manifest stub contract argument is malformed")
+            derived_types.append(pieces[-1].lower())
+        if (
+            not isinstance(argument_types, list)
+            or not argument_types
+            or any(not isinstance(item, str) or not item for item in argument_types)
+            or [item.lower() for item in argument_types] != derived_types
+        ):
+            raise MigrationConfigurationError("G2 guarded DDL manifest stub contract argument types are malformed")
+        if not isinstance(return_type, str) or not return_type.strip():
+            raise MigrationConfigurationError("G2 guarded DDL manifest stub contract return type is malformed")
+        if type(security_definer) is not bool:
+            raise MigrationConfigurationError("G2 guarded DDL manifest stub contract security_definer is malformed")
+        if not isinstance(search_path, str) or not search_path.strip():
+            raise MigrationConfigurationError("G2 guarded DDL manifest stub contract search_path is malformed")
+        contracts[name] = {
+            "arguments": normalized_arguments,
+            "argument_types": [item.lower() for item in argument_types],
+            "return_type": " ".join(return_type.split()).lower(),
+            "security_definer": security_definer,
+            "search_path": " ".join(search_path.split()),
+        }
+    return contracts
 
 
 _GUARDED_FUNCTION_RE = re.compile(r"CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(v29_\w+\.\w+)\s*\(([^)]*)\)", re.IGNORECASE)
@@ -4924,9 +4985,11 @@ def _scan_guarded_step_functions(buffer: str) -> list[tuple[str, str]]:
     return found
 
 
-def _declared_stub_signature(name: str) -> str:
-    """G1 stub entrypoints are all `(request_canonical bytea) RETURNS bytea`."""
-    return f"{name}(bytea)"
+def _declared_stub_signature(name: str, contract: Mapping[str, Any] | None = None) -> str:
+    """Signature used for a declared G1 stub replacement in the guarded inventory."""
+    if contract is None:
+        return f"{name}(bytea)"
+    return f"{name}({', '.join(contract['argument_types'])})"
 
 
 def _validate_g2_guarded_step(step: ExecutableStep) -> None:
@@ -4946,9 +5009,10 @@ def _validate_g2_guarded_step(step: ExecutableStep) -> None:
             "guarded step bytes differ from the manifest digest",
         )
     expected = sorted((entry["name"].lower(), entry["signature"].lower()) for entry in manifest["functions"])
+    stub_contracts = _stub_replacement_contracts(manifest)
     expected += sorted(
-        (f"v29_cordis.{name}".lower(), _declared_stub_signature(name).lower())
-        for name in (manifest.get("stub_replacements") or [])
+        (f"v29_cordis.{name}".lower(), _declared_stub_signature(name, contract).lower())
+        for name, contract in sorted(stub_contracts.items())
     )
     observed = sorted(_scan_guarded_step_functions(step.buffer))
     if set(observed) != set(expected) or len(observed) != len(expected):
@@ -5217,28 +5281,34 @@ def _validate_g2_function_inventory(connection) -> None:
             "missing_g2_function",
             f"live function set is missing {len(missing)} expected entries, first {missing[:3]}",
         )
-    for name in (manifest.get("stub_replacements") or []):
-        qualified = "v29_cordis." + str(name)
+    for name, contract in sorted(_stub_replacement_contracts(manifest).items()):
+        qualified = "v29_cordis." + name
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "SELECT r.rolname, p.proconfig, p.prosrc "
+                    "SELECT r.rolname, p.proconfig, p.prosrc, p.prosecdef, "
+                    "pg_get_function_identity_arguments(p.oid), pg_get_function_result(p.oid) "
                     "FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                     "JOIN pg_roles r ON r.oid = p.proowner "
-                    "WHERE n.nspname = 'v29_cordis' AND p.proname = %s AND p.pronargs = 1",
-                    (name,),
+                    "WHERE n.nspname = 'v29_cordis' AND p.proname = %s AND p.pronargs = %s",
+                    (name, len(contract["argument_types"])),
                 )
                 row = cursor.fetchone()
         finally:
             connection.rollback()
         if row is None:
             raise MigrationApplyError("g2_stub_replacement", f"declared stub replacement {qualified} is absent")
-        owner, config, prosrc = row
+        owner, config, prosrc, security_definer, arguments, result_type = row
         if owner != "v29_cordis_executor":
             raise MigrationApplyError("g2_stub_replacement", f"{qualified} is owned by {owner}")
-        # The frozen G0 reference pins the stub entrypoints to
-        # `SET search_path = v29_cordis, v29_exec, pg_catalog`.
-        if "search_path=v29_cordis, v29_exec, pg_catalog" not in ",".join(config or ()):
+        if str(arguments) != contract["arguments"]:
+            raise MigrationApplyError("g2_stub_replacement", f"{qualified} has arguments {arguments}")
+        if str(result_type).lower() != contract["return_type"]:
+            raise MigrationApplyError("g2_stub_replacement", f"{qualified} returns {result_type}")
+        if bool(security_definer) is not contract["security_definer"]:
+            raise MigrationApplyError("g2_stub_replacement", f"{qualified} has the wrong security mode")
+        expected_proconfig = ["search_path=" + " ".join(contract["search_path"].split())]
+        if _normalized_proconfig_entries(config or ()) != expected_proconfig:
             raise MigrationApplyError("g2_stub_replacement", f"{qualified} has an unexpected search_path")
         if "v29.g1.not_implemented" in (prosrc or ""):
             raise MigrationApplyError("g2_stub_replacement", f"{qualified} is still the G1 fail-closed stub")

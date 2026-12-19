@@ -78,6 +78,12 @@ def check_live() -> None:
                     "RETURNING debt_id"
                 )
                 debt_id = cursor.fetchone()[0]
+                cursor.execute(
+                    "INSERT INTO v29_cordis.debts (debt_id, kind, state, principal, reason_code) "
+                    "VALUES (gen_random_uuid(), 'inverse', 'open', 'fixture', 'inverse_unknown') "
+                    "RETURNING debt_id"
+                )
+                resolved_debt_id = cursor.fetchone()[0]
             bootstrap.commit()
 
             op = cluster.connect(login=operator)
@@ -112,6 +118,45 @@ def check_live() -> None:
                     second = json.loads(bytes(cursor.fetchone()[0]).decode())
                 op.commit()
                 check(second["disposition"] == "replay", "the same resolution_ref replays")
+
+                with bootstrap.cursor() as cursor:
+                    cursor.execute("SELECT count(*) FROM v29_cordis.debt_resolutions")
+                    resolutions_before_resolved = cursor.fetchone()[0]
+                resolved_request = _request(str(resolved_debt_id), "resolved", "s1")
+                with op.cursor() as cursor:
+                    cursor.execute("SELECT v29_cordis.debt_resolve(%s::bytea)", (resolved_request,))
+                    resolved_first = json.loads(bytes(cursor.fetchone()[0]).decode())
+                op.commit()
+                check(resolved_first["disposition"] == "committed", "a resolved resolution commits")
+                check(resolved_first["result"]["state"] == "resolved", "the second debt moves to resolved")
+
+                with bootstrap.cursor() as cursor:
+                    cursor.execute("SELECT count(*) FROM v29_cordis.debt_resolutions")
+                    resolved_count_before = cursor.fetchone()[0]
+                check(resolved_count_before == resolutions_before_resolved + 1,
+                      "the resolved commit appends one history row")
+                with op.cursor() as cursor:
+                    cursor.execute("SELECT v29_cordis.debt_resolve(%s::bytea)", (resolved_request,))
+                    resolved_second = json.loads(bytes(cursor.fetchone()[0]).decode())
+                op.commit()
+                check(resolved_second["disposition"] == "replay",
+                      "an exact retry of a resolved resolution replays")
+                check(resolved_second["result"]["resolution_id"] == resolved_first["result"]["resolution_id"],
+                      "the resolved replay returns the original resolution_id")
+                with bootstrap.cursor() as cursor:
+                    cursor.execute("SELECT count(*) FROM v29_cordis.debt_resolutions")
+                    check(cursor.fetchone()[0] == resolved_count_before,
+                          "the resolved exact retry leaves debt_resolutions unchanged")
+
+                with op.cursor() as cursor:
+                    cursor.execute(
+                        "SELECT v29_cordis.debt_resolve(%s::bytea)",
+                        (_request(str(resolved_debt_id), "resolved", "s2"),),
+                    )
+                    new_terminal = json.loads(bytes(cursor.fetchone()[0]).decode())
+                op.commit()
+                check(new_terminal.get("error", {}).get("code") == "already_terminal",
+                      "a new resolution_ref against a resolved debt remains terminal")
             finally:
                 op.close()
 
@@ -130,6 +175,14 @@ def check_live() -> None:
                 check(kind == "accepted_unknown", "the history row carries the accepted_unknown kind")
                 cursor.execute("SELECT md5(%s::text)::uuid::text", (operator,))
                 check(principal == cursor.fetchone()[0], "the history row records the acting principal")
+                cursor.execute("SELECT state, resolution_ref FROM v29_cordis.debts WHERE debt_id = %s",
+                               (resolved_debt_id,))
+                resolved_state, resolved_ref = cursor.fetchone()
+                check((resolved_state, resolved_ref) == ("resolved", "s1"),
+                      "the resolved debt keeps its terminal resolution")
+                cursor.execute("SELECT count(*) FROM v29_cordis.debt_resolutions WHERE debt_id = %s",
+                               (resolved_debt_id,))
+                check(cursor.fetchone()[0] == 1, "the resolved retry and terminal refusal append no history")
             bootstrap.rollback()
 
             rt = cluster.connect(login=other)

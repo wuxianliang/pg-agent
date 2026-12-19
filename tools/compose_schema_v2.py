@@ -224,18 +224,51 @@ def remove_function_blocks(text: str, blocks: list[FunctionBlock]) -> str:
 
 # G1 shipped these two SECURITY DEFINER entrypoints as fail-closed stubs. They are
 # not part of step 7's function inventory, so replacing them is an explicit
-# allowlist rather than a general escape hatch.
-FROZEN_STUB_REPLACEMENTS = frozenset({"debt_resolve", "allocate_event_global_seq"})
+# allowlist rather than a general escape hatch.  Each allowlisted name has a
+# frozen callable contract; substitution never gets to invent a surface.
+@dataclass(frozen=True)
+class FrozenStubContract:
+    arguments: str
+    argument_types: tuple[str, ...]
+    return_type: str
+    security_definer: bool
+    search_path: str
+
+
+FROZEN_STUB_CONTRACTS = {
+    "debt_resolve": FrozenStubContract(
+        arguments="request_canonical bytea",
+        argument_types=("bytea",),
+        return_type="bytea",
+        security_definer=True,
+        search_path="v29_cordis, v29_exec, pg_catalog",
+    ),
+    "allocate_event_global_seq": FrozenStubContract(
+        arguments="request_canonical bytea",
+        argument_types=("bytea",),
+        return_type="bytea",
+        security_definer=True,
+        search_path="v29_cordis, pg_catalog",
+    ),
+}
+FROZEN_STUB_REPLACEMENTS = frozenset(FROZEN_STUB_CONTRACTS)
 
 DDL_DELTA_MARKER = "-- ==== declared DDL delta (v29 additive columns/constraints) ====\n"
 STUB_REPLACEMENT_MARKER = "-- ==== declared G1 stub replacements ====\n"
+STUB_ACL_LINE_RE = re.compile(
+    r"(?m)^(?:ALTER FUNCTION v29_cordis\.debt_resolve\(bytea\) OWNER TO v29_cordis_executor;|"
+    r"REVOKE ALL ON FUNCTION v29_cordis\.debt_resolve\(bytea\) FROM PUBLIC;)\n?"
+)
 DDL_DELTA_RE = re.compile(
     r"^(?:ALTER\s+TABLE\s+v29_cordis\.\w+\s+(?:ADD\s+COLUMN\b|ADD\s+CONSTRAINT\b|OWNER\s+TO\b)"
     r"|REVOKE\s+ALL\s+ON\s+TABLE\b"
-    r"|GRANT\s+.+\s+ON\s+TABLE\b"
-    r"|GRANT\s+EXECUTE\s+ON\s+FUNCTION\s+v29_cordis\.\w+\(bytea\)\s+TO\s+\w+"
-    r"|REVOKE\s+ALL\s+ON\s+FUNCTION\s+v29_cordis\.\w+\([^)]*\)\s+FROM\s+PUBLIC"
-    r"|ALTER\s+FUNCTION\s+v29_cordis\.\w+\([^)]*\)\s+OWNER\s+TO\s+\w+)",
+    r"|GRANT\s+.+\s+ON\s+TABLE\b)",
+    re.IGNORECASE,
+)
+STUB_ACL_STATEMENT_RE = re.compile(
+    r"(?:ALTER\s+FUNCTION\s+v29_cordis\.debt_resolve\(bytea\)\s+OWNER\s+TO\s+v29_cordis_executor"
+    r"|REVOKE\s+ALL\s+ON\s+FUNCTION\s+v29_cordis\.debt_resolve\(bytea\)\s+FROM\s+PUBLIC"
+    r"|GRANT\s+EXECUTE\s+ON\s+FUNCTION\s+v29_cordis\.debt_resolve\(bytea\)\s+TO\s+v29_operator)",
     re.IGNORECASE,
 )
 
@@ -260,7 +293,7 @@ def load_adaptations(existing_names: set[str]) -> tuple[dict[str, str], list[str
             fail(f"adaptation {key} is duplicated")
         replacements[key] = block.text
     residue = remove_function_blocks(text, blocks)
-    residue = ACL_LINE_RE.sub("", residue)
+    residue = STUB_ACL_LINE_RE.sub("", residue)
     residue = re.sub(r"(?m)^\s*--[^\n]*(?:\n|$)", "", residue)
     # A declared DDL delta section may append additive column/constraint changes.
     # Only the exact shapes v29 needs are admitted; anything else still fails.
@@ -270,12 +303,11 @@ def load_adaptations(existing_names: set[str]) -> tuple[dict[str, str], list[str
             normalized = " ".join(statement.split())
             if not normalized:
                 continue
-            if DDL_DELTA_RE.match(normalized):
+            if DDL_DELTA_RE.match(normalized) or STUB_ACL_STATEMENT_RE.fullmatch(normalized):
                 ddl.append(statement.strip())
             else:
                 fail(f"adaptations contain unsupported executable SQL: {normalized[:80]}")
     return replacements, ddl
-    return replacements
 
 
 def replace_definitions(section: str, replacements: dict[str, str], source: str) -> str:
@@ -295,6 +327,46 @@ def replace_definitions(section: str, replacements: dict[str, str], source: str)
 
 def compatibility_key(block: FunctionBlock) -> tuple[str, tuple[str, ...], str]:
     return (block.unqualified, normalize_type_list(block.args), block.return_type)
+
+
+def normalized_sql_phrase(text: str) -> str:
+    return " ".join(text.split()).lower()
+
+
+def validate_frozen_stub_replacement(name: str, block: FunctionBlock) -> None:
+    contract = FROZEN_STUB_CONTRACTS.get(name)
+    if contract is None:
+        fail(f"adaptation {name} is not a declared frozen stub replacement")
+    dollar = _dollar_open(block.text, 0)
+    if dollar is None:
+        fail(f"frozen stub replacement {name} lacks a dollar-quoted header boundary")
+    header = mask_noncode(block.text[: dollar.start()])
+    problems: list[str] = []
+    if normalized_sql_phrase(block.args) != contract.arguments:
+        problems.append("arguments")
+    if normalize_type_list(block.args) != contract.argument_types:
+        problems.append("argument types")
+    if block.return_type != contract.return_type:
+        problems.append("return type")
+    security_definer = re.search(r"\bSECURITY\s+DEFINER\b", header, re.IGNORECASE) is not None
+    if security_definer is not contract.security_definer:
+        problems.append("SECURITY DEFINER")
+    search = re.search(r"\bSET\s+search_path\s*=\s*(.*?)\s*AS\s*$", header, re.IGNORECASE | re.DOTALL)
+    search_path = normalized_sql_phrase(search.group(1)) if search is not None else ""
+    if search_path != contract.search_path:
+        problems.append("search_path")
+    if problems:
+        fail(f"frozen stub replacement {name} violates its contract: {', '.join(problems)}")
+
+
+def frozen_stub_contract_manifest(contract: FrozenStubContract) -> dict[str, object]:
+    return {
+        "arguments": contract.arguments,
+        "argument_types": list(contract.argument_types),
+        "return_type": contract.return_type,
+        "security_definer": contract.security_definer,
+        "search_path": contract.search_path,
+    }
 
 
 def string_literals(text: str) -> list[str]:
@@ -525,6 +597,7 @@ def render() -> tuple[str, dict, dict[str, object]]:
                 # compatibility contract is the frozen G0 signature instead.
                 if name not in FROZEN_STUB_REPLACEMENTS:
                     fail(f"adaptation {name} has no original to compare against")
+                validate_frozen_stub_replacement(name, replacement_block)
                 continue
             if compatibility_key(replacement_block) != compatibility_key(original):
                 fail(f"adaptation {name} changes argument or return compatibility")
@@ -575,6 +648,10 @@ def render() -> tuple[str, dict, dict[str, object]]:
         "function_count": len(final_blocks),
         "functions": functions,
         "stub_replacements": replaced_stubs,
+        "stub_replacement_contracts": {
+            name: frozen_stub_contract_manifest(FROZEN_STUB_CONTRACTS[name])
+            for name in replaced_stubs
+        },
         "ddl_delta_columns": [
             {"table": table, "column": column}
             for (table, column) in _delta_columns(ddl_delta)
