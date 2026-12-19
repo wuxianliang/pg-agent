@@ -100,9 +100,10 @@ def _gate_sequence() -> None:
     stages = [row["stage"] for row in contract["gate_sequence"]]
     check(stages == [f"G3-S{index}" for index in range(9)], "the gate sequence is exactly S0..S8")
     for row in contract["gate_sequence"]:
-        check(row["acceptance"].startswith(".venv/bin/python tools/check_g3_regression.py --through "),
-              f"{row['stage']} acceptance is the regression runner")
-        check(row["acceptance"].endswith(row["stage"]), f"{row['stage']} acceptance targets itself")
+        expected = ".venv/bin/python tools/check_g3_regression.py --through " + row["stage"]
+        if row["stage"] == "G3-S8":
+            expected += " --full"
+        check(row["acceptance"] == expected, f"{row['stage']} acceptance is the exact regression runner command")
         for gate in row["gates"]:
             # A stage may only name gates it will own; S0 owns none.
             check(gate.startswith("v29/tests/test_g3_"), f"{row['stage']} names a G3 gate: {gate}")
@@ -110,6 +111,8 @@ def _gate_sequence() -> None:
           "S0 owns exactly its own contract gate")
     declared_gates = [gate for row in contract["gate_sequence"] for gate in row["gates"]]
     check(len(declared_gates) == len(set(declared_gates)), "no gate is declared by two stages")
+    check("v29/tests/test_g3_registry_catalog.py" in contract["gate_sequence"][8]["gates"],
+          "S8 declares the registry-catalog anti-drift gate")
 
     # The frozen G1/G2 evidence the runner must re-check is named.
     frozen = contract["frozen_evidence"]

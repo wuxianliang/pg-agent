@@ -41,7 +41,9 @@ def main() -> int:
         for gate in gates:
             check((ROOT / gate).is_file(), f"{stage} gate exists: {gate}")
     total = sum(len(gates) for gates in accept.GATES.values())
-    check(total == 20, f"20 gates across the profile, saw {total}")
+    check(total == 21, f"21 gates across the profile, saw {total}")
+    check("v29/tests/test_g3_registry_catalog.py" in accept.GATES["G3-S8"],
+          "S8 includes the registry-catalog anti-drift gate")
 
     # 2. No gate is declared by two stages.
     flat = [gate for gates in accept.GATES.values() for gate in gates]

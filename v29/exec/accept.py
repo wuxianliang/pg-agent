@@ -31,8 +31,9 @@ GATES = {
     "G3-S6": ["v29/tests/test_g3_native_owner.py"],
     "G3-S7": ["v29/tests/test_g3_process_wire.py", "v29/tests/test_g3_process_security.py",
               "v29/tests/test_g3_evidence_units.py", "v29/tests/test_g3_tool_result.py"],
-    "G3-S8": ["v29/tests/test_g3_seam.py", "v29/tests/test_g3_end_to_end.py",
-              "v29/tests/test_g3_evidence.py", "v29/tests/test_g3_accept.py"],
+    "G3-S8": ["v29/tests/test_g3_registry_catalog.py", "v29/tests/test_g3_seam.py",
+              "v29/tests/test_g3_end_to_end.py", "v29/tests/test_g3_evidence.py",
+              "v29/tests/test_g3_accept.py"],
 }
 FROZEN_G1_SHA = "f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978"
 PASSED = re.compile(r"^\[passed\][^\n]*cases=(\d+)", re.MULTILINE)

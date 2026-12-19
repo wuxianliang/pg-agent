@@ -251,8 +251,9 @@
    "stage": "G3-S7"
   },
   {
-   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S8",
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S8 --full",
    "gates": [
+    "v29/tests/test_g3_registry_catalog.py",
     "v29/tests/test_g3_seam.py",
     "v29/tests/test_g3_end_to_end.py",
     "v29/tests/test_g3_evidence.py",

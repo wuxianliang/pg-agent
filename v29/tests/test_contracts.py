@@ -1504,7 +1504,7 @@ def check_sparse_migration_registry_policy() -> None:
         expect_config_rejection(
             "unknown sparse step name rejected",
             "step name mismatch",
-            lambda: load_with((step7._replace(step_name="0007_unknown"),) + base_cordis[1:]),
+            lambda: load_with((step7._replace(step_name="0007_wrong_name"),) + base_cordis[1:]),
         )
         expect_config_rejection(
             "unknown sparse schema filename rejected",
