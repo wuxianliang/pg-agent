@@ -199,6 +199,8 @@ policy: mutability / independence / teardown_safe
 
 未知字段拒绝；manifest 与 contracts  canonical bytes 和 digest 必须可独立重算。
 
+`phase` 是 host 侧的 service contribution 类型标签，不是新增的 manifest 顶层字段：它由 `provides[].key = 'slot:<phase>:<stack>'` 派生。G3s v1 的闭集为 `driver/input/context/model/tools/gate/output`；`prompt` 与未知值不得进入词表。v1 只有 `model → model_call` 与 `tools → tool_call` 可 live 注册，其余相位保留到 G4 冻结对应 host contract capability；manifest 仍只有 `requires/provides/priority/check`（可含 `listeners`）。
+
 ### 5.2 Body 描述符
 
 ```text
