@@ -606,6 +606,104 @@ def _case_matrix_non_claims(chain: fx.ScratchChain) -> None:
     # live pass for absent authorities.
 
 
+
+def _case_operator_resolution(chain: fx.ScratchChain) -> None:
+    """D06: the operator debt_resolve surface closes the three parked state matrices."""
+    from v29.contracts.envelope import canonical_json_bytes
+
+    operator = fx.open_login(chain.cluster, "v29_operator")
+    runtime = fx.open_login(chain.cluster, "v29_runtime")
+
+    def request(debt_id, kind, ref):
+        return canonical_json_bytes({
+            "schema": "v29-cordis-command-request/v1",
+            "v": 1,
+            "principal": operator.login,
+            "request_key": "dr-" + ref,
+            "method": "debt_resolve",
+            "payload": {"debt_id": str(debt_id), "resolution_kind": kind,
+                        "resolution_ref": ref, "evidence_ref": "ev-" + ref},
+        })
+
+    def seed(state: str) -> str:
+        with chain.bootstrap.cursor() as cursor:
+            cursor.execute("SET ROLE v29_cordis_executor")
+            cursor.execute(
+                "INSERT INTO v29_cordis.debts (debt_id, kind, state, principal, reason_code) "
+                "VALUES (gen_random_uuid(), 'inverse', %s, 'fixture', 'inverse_unknown') RETURNING debt_id",
+                (state,),
+            )
+            debt_id = cursor.fetchone()[0]
+            if state in ("accepted_unknown", "resolved"):
+                cursor.execute(
+                    "UPDATE v29_cordis.debts SET resolution_ref = 'seed', resolved_at = now() WHERE debt_id = %s",
+                    (debt_id,),
+                )
+        chain.bootstrap.commit()
+        return str(debt_id)
+
+    def call(conn, debt_id, kind, ref):
+        import json
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT v29_cordis.debt_resolve(%s::bytea)", (request(debt_id, kind, ref),))
+            return json.loads(bytes(cursor.fetchone()[0]).decode())
+
+    debt = seed("open")
+    first = call(operator.connection, debt, "accepted_unknown", "r1")
+    operator.connection.commit()
+    check(first["disposition"] == "committed", "D06: open -> accepted_unknown commits")
+    check(first["result"]["state"] == "accepted_unknown", "D06: accepted_unknown state applied")
+    replay = call(operator.connection, debt, "accepted_unknown", "r1")
+    operator.connection.commit()
+    check(replay["disposition"] == "replay", "D06: the same resolution_ref replays")
+    with chain.bootstrap.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM v29_cordis.debt_resolutions WHERE debt_id = %s", (debt,))
+        check(cursor.fetchone()[0] == 1, "D06: replay appended no second history row")
+    chain.bootstrap.rollback()
+    again = call(operator.connection, debt, "resolved", "r2")
+    operator.connection.commit()
+    check(again["disposition"] == "committed" and again["result"]["state"] == "resolved",
+          "D06: accepted_unknown -> resolved re-resolution commits")
+    with chain.bootstrap.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM v29_cordis.debt_resolutions WHERE debt_id = %s", (debt,))
+        check(cursor.fetchone()[0] == 2, "D06: the re-resolution appended one more history row")
+    chain.bootstrap.rollback()
+
+    terminal = call(operator.connection, debt, "resolved", "r3")
+    operator.connection.rollback()
+    check(terminal.get("error", {}).get("code") == "already_terminal",
+          "D06: a resolved debt refuses further resolution")
+
+    reconciling = seed("reconciling")
+    moved = call(operator.connection, reconciling, "resolved", "r4")
+    operator.connection.commit()
+    check(moved["disposition"] == "committed" and moved["result"]["state"] == "resolved",
+          "D06: reconciling -> resolved commits")
+
+    # The grant is the authorization boundary: a runtime-only login cannot even
+    # call the entrypoint, so the refusal is a privilege error rather than a
+    # canonical response.
+    try:
+        denied = call(runtime.connection, seed("open"), "resolved", "r5")
+        check(denied.get("disposition") != "committed",
+              "D06: a runtime-only login cannot resolve debts")
+    except Exception as exc:
+        check("permission denied" in str(exc).lower(),
+              "D06: a runtime-only login is refused by the function grant")
+    finally:
+        runtime.connection.rollback()
+
+    pending = seed("open")
+    call(operator.connection, pending, "resolved", "r6")
+    operator.connection.rollback()
+    with chain.bootstrap.cursor() as cursor:
+        cursor.execute("SELECT state FROM v29_cordis.debts WHERE debt_id = %s", (pending,))
+        check(cursor.fetchone()[0] == "open", "D06: an uncommitted resolution leaves the debt open")
+        cursor.execute("SELECT count(*) FROM v29_cordis.debt_resolutions WHERE debt_id = %s", (pending,))
+        check(cursor.fetchone()[0] == 0, "D06: an uncommitted resolution appends no history row")
+    chain.bootstrap.rollback()
+
+
 def _world(chain: fx.ScratchChain) -> fx.OwnerRef:
     install = fx.install_root(chain.login_connection, label="debt root")
     activation = fx.activate(chain.login_connection, chain.bootstrap, install.payload["fiber_id"], max_steps=64, label="debt root activation")
@@ -625,6 +723,9 @@ def _live() -> None:
         _case_inverse_dispose_block(chain, owner)
         _case_dispatch_unknown(chain, owner)
         _case_matrix_non_claims(chain)
+        # Runs last: it legitimately creates debt resolutions, which the
+        # non-claim matrix above asserts do not exist without operator authority.
+        _case_operator_resolution(chain)
         print("[park] v29 g2 b5 debt execution_fresh_install_admission; reason=chat_tool_policy_rejected_by_b5_preflight")
         print("[park] v29 g2 b5 debt successor_ready_matrix; reason=no_g4_successor_readiness_authority")
         print("[park] v29 g2 b5 debt successor_creation_matrix; reason=no_g4_successor_creation_lock_authority")
@@ -633,9 +734,6 @@ def _live() -> None:
         print("[park] v29 g2 b5 debt compensation_debt_matrix; reason=no_b5_compensation_debt_producer")
         print("[park] v29 g2 b5 debt settlement_debt_matrix; reason=no_b5_settlement_debt_producer")
         print("[park] v29 g2 b5 debt delivery_debt_matrix; reason=no_b5_delivery_debt_producer")
-        print("[park] v29 g2 b5 debt reconciling_state_matrix; reason=no_operator_reconcile_authority")
-        print("[park] v29 g2 b5 debt accepted_unknown_matrix; reason=no_operator_debt_resolve_authority")
-        print("[park] v29 g2 b5 debt resolved_state_matrix; reason=no_operator_debt_resolve_authority")
         print("[park] v29 g2 b5 debt external_inverse_link; reason=no_trusted_effect_observation_attempt_receipt_binding")
 
 
