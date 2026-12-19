@@ -144,3 +144,162 @@ def build() -> subprocess.CompletedProcess:
     if result.returncode != 0:
         raise RuntimeError(f"cargo build failed: {result.stderr.strip()[:400]}")
     return result
+
+
+# ---------------------------------------------------------------------------
+# G3-S6: the owner runtime's ledger transport.
+#
+# The dylib never links a database driver. Every ledger operation arrives here as a
+# callback, and this module runs it on the caller's connection.
+# ---------------------------------------------------------------------------
+
+OP_CREATE = 1
+OP_CLAIM = 2
+OP_READ_STATE = 3
+OP_APPEND_EVIDENCE = 4
+OP_RECONCILE_READ = 5
+OP_CLOCK_MS = 6
+OP_TXN_OPEN = 7
+
+LEDGER_CALL = ctypes.CFUNCTYPE(
+    ctypes.c_int64, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_size_t,
+    ctypes.c_void_p, ctypes.c_size_t,
+)
+
+
+class LedgerTransport:
+    """Serves the native owner runtime's ledger operations from Python.
+
+    `connection` is supplied by the caller and is never committed here: the caller
+    owns the transaction boundary. `txn_open` lets the idle guard answer honestly
+    instead of assuming.
+    """
+
+    def __init__(self, connection, txn_open: bool = False) -> None:
+        self._connection = connection
+        self._txn_open = txn_open
+        self.calls: list[int] = []
+        self._callback = LEDGER_CALL(self._invoke)
+
+    @property
+    def callback(self):
+        return self._callback
+
+    def set_txn_open(self, value: bool) -> None:
+        self._txn_open = value
+
+    def _respond(self, out, out_cap, text: str) -> int:
+        payload = text.encode()
+        if len(payload) + 1 > out_cap:
+            return -1
+        ctypes.memmove(out, payload, len(payload))
+        return len(payload)
+
+    def _invoke(self, op: int, request, request_len: int, out, out_cap: int) -> int:
+        self.calls.append(int(op))
+        if op == OP_TXN_OPEN:
+            return 0 if not self._txn_open else 1
+        if op == OP_CLOCK_MS:
+            import time
+            return self._respond(out, out_cap, str(int(time.time() * 1000)))
+        raw = ctypes.string_at(request, request_len).decode() if request else ""
+        fields = raw.split("\x1f")
+        try:
+            if op == OP_CREATE:
+                status, text = self._create(fields[0])
+            elif op == OP_CLAIM:
+                status, text = self._claim(fields[0], int(fields[1]))
+            elif op in (OP_READ_STATE, OP_RECONCILE_READ):
+                status, text = self._read_state(fields[0])
+            elif op == OP_APPEND_EVIDENCE:
+                status, text = self._append_evidence(fields[0], fields[1])
+            else:
+                return -1
+        except Exception as exc:  # noqa: BLE001 - the boundary must return a code
+            self._respond(out, out_cap, f"{type(exc).__name__}: {exc}")
+            return -1
+        written = self._respond(out, out_cap, text)
+        if written < 0:
+            return -1
+        # The Rust contract: a non-negative return is the response length, a negative
+        # one is a status. Success therefore returns the length, not zero.
+        return written if status == 0 else status
+
+    # -- operations ---------------------------------------------------------
+    def _create(self, external_execution_id: str) -> str:
+        with self._connection.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO v29_exec.external_obligations "
+                "(obligation_id, external_execution_id, origin_execution_id, effect_id, run_id, "
+                " episode_id, fiber_id, attribution_state, state, generation, "
+                " compensation_policy_id, compensation_parameters) "
+                "VALUES (gen_random_uuid(), %s, %s, gen_random_uuid(), gen_random_uuid(), "
+                "        gen_random_uuid(), gen_random_uuid(), 'unattributed', 'planned', 1, %s, '{}'::jsonb) "
+                "ON CONFLICT (external_execution_id) DO NOTHING",
+                (external_execution_id, "origin-" + external_execution_id, self.policy))
+        return 0, "created"
+
+    def _claim(self, external_execution_id: str, expected_generation: int) -> str:
+        with self._connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE v29_exec.external_obligations "
+                "   SET state = 'executing', generation = generation + 1, updated_at = now() "
+                " WHERE external_execution_id = %s AND generation = %s AND state = 'planned'",
+                (external_execution_id, expected_generation))
+            if cursor.rowcount == 0:
+                return -2, "conflict"
+        return 0, "claimed"
+
+    def _read_state(self, external_execution_id: str) -> str:
+        with self._connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT state, generation FROM v29_exec.external_obligations "
+                " WHERE external_execution_id = %s", (external_execution_id,))
+            row = cursor.fetchone()
+        if row is None:
+            return -1, "missing"
+        return 0, f"{row[0]}:{row[1]}"
+
+    def _append_evidence(self, execution_id: str, evidence_ref: str) -> str:
+        import uuid as _uuid
+        with self._connection.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO v29_exec.outcome_receipts "
+                "(outcome_receipt_id, execution_id, attempt, outcome, outcome_digest, "
+                " evidence_refs, visible, committed_at_ms) "
+                "VALUES (%s, %s, 1, 'responded_ok', %s, %s::jsonb, true, %s) "
+                "ON CONFLICT (execution_id, attempt) DO NOTHING",
+                (str(_uuid.uuid4()), execution_id, "a" * 64,
+                 '["' + evidence_ref.replace('"', "") + '"]', 1700000000000))
+        return 0, "appended"
+
+    policy = "a" * 64
+
+
+class OwnerRuntime:
+    """The native owner runtime, driven through its exported C entry points."""
+
+    def __init__(self, transport: LedgerTransport) -> None:
+        self._lib = _library()
+        self._lib.v29_owner_dispatch.restype = ctypes.c_int64
+        self._lib.v29_owner_dispatch.argtypes = [
+            LEDGER_CALL, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_uint64,
+            ctypes.c_void_p, ctypes.c_size_t]
+        self._lib.v29_owner_is_idle.restype = ctypes.c_int64
+        self._lib.v29_owner_is_idle.argtypes = [LEDGER_CALL]
+        self._lib.v29_owner_clock_ms.restype = ctypes.c_int64
+        self._lib.v29_owner_clock_ms.argtypes = [LEDGER_CALL]
+        self.transport = transport
+
+    def dispatch(self, external_execution_id: str, expected_generation: int = 1) -> tuple[int, str]:
+        buffer = ctypes.create_string_buffer(1024)
+        code = self._lib.v29_owner_dispatch(
+            self.transport.callback, external_execution_id.encode(), len(external_execution_id),
+            expected_generation, buffer, len(buffer))
+        return int(code), buffer.value.decode("utf-8", "replace")
+
+    def is_idle(self) -> int:
+        return int(self._lib.v29_owner_is_idle(self.transport.callback))
+
+    def clock_ms(self) -> int:
+        return int(self._lib.v29_owner_clock_ms(self.transport.callback))

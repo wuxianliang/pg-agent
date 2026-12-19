@@ -8,6 +8,9 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 path = "src/lib.rs"
 
+[features]
+v29_custody = []
+
 [profile.release]
 panic = "unwind"
 opt-level = 2
