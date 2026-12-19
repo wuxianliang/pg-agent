@@ -1,6 +1,6 @@
 """Closed parser and in-memory fixture seam surface for v29-exec-seam/v1."""
-from __future__ import annotations
 
+from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
@@ -326,3 +326,103 @@ __all__ = [
     "parse_response",
     "encode_response",
 ]
+
+# ---------------------------------------------------------------------------
+# G3 translator
+# ---------------------------------------------------------------------------
+
+
+import json
+from dataclasses import dataclass
+
+SCHEMA = "v29-exec-seam/v1"
+VERSION = 1
+
+# The closed method set the seam will translate. Clients may not invent a name.
+METHODS = (
+    "create", "mark_boundary_committed", "mark_executing", "mark_evidence_ready",
+    "mark_settled", "mark_visibility_unknown", "mark_unknown", "start_compensation",
+    "mark_compensated", "mark_compensation_failed", "mark_compensation_not_sent",
+    "mark_not_sent", "resolve", "classify_visibility", "reconcile_orphan", "get",
+)
+
+# Payload keys each method requires. A missing key is refused at the seam so the
+# service never has to guess.
+REQUIRED = {
+    "create": ("external_execution_id", "origin_execution_id", "compensation_policy_id"),
+    "get": ("obligation_id",),
+}
+DEFAULT_REQUIRED = ("obligation_id",)
+
+
+class SeamRefusal(ValueError):
+    """A refusal raised before the service is invoked."""
+
+    def __init__(self, code: str, detail: str) -> None:
+        super().__init__(f"{code}: {detail}")
+        self.code = code
+        self.detail = detail
+
+
+@dataclass(frozen=True)
+class CoreRequest:
+    """What the V25 core receives."""
+
+    method: str
+    principal: str
+    request_key: str
+    payload: dict
+    canonical: bytes
+
+
+def translate(envelope: bytes | dict, *, session_user: str) -> CoreRequest:
+    """Validate an envelope and translate it.
+
+    `session_user` is taken from the connection, never from the envelope: a client may
+    declare a principal but the seam refuses to believe it.
+    """
+    if isinstance(envelope, (bytes, bytearray)):
+        try:
+            value = json.loads(bytes(envelope).decode())
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise SeamRefusal("invalid_args", f"envelope is not canonical json: {exc}") from exc
+    else:
+        value = envelope
+
+    if not isinstance(value, dict):
+        raise SeamRefusal("invalid_args", "envelope must be an object")
+    if value.get("schema") != SCHEMA:
+        raise SeamRefusal("invalid_args", f"schema must be {SCHEMA}")
+    if value.get("v") != VERSION:
+        raise SeamRefusal("invalid_args", f"version must be {VERSION}")
+    method = value.get("method")
+    if method not in METHODS:
+        raise SeamRefusal("invalid_args", f"method {method!r} is not in the closed set")
+    request_key = value.get("request_key")
+    if not isinstance(request_key, str) or not request_key.strip():
+        raise SeamRefusal("invalid_args", "request_key is required")
+    payload = value.get("payload")
+    if not isinstance(payload, dict):
+        raise SeamRefusal("invalid_args", "payload must be an object")
+
+    required = REQUIRED.get(method, DEFAULT_REQUIRED)
+    missing = [key for key in required if key not in payload]
+    if missing:
+        raise SeamRefusal("invalid_args", f"{method} requires {', '.join(missing)}")
+
+    declared = value.get("principal")
+    if declared is not None and declared != session_user:
+        # A mismatch is recorded but never trusted; attribution follows session_user.
+        value = dict(value, declared_principal=declared)
+    value["principal"] = session_user
+
+    canonical = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    return CoreRequest(method=method, principal=session_user, request_key=request_key,
+                       payload=payload, canonical=canonical)
+
+
+def to_sql_call(request: CoreRequest) -> tuple[str, bytes]:
+    """The function name and argument the dispatcher expects."""
+    if request.method not in METHODS:
+        raise SeamRefusal("invalid_args", "untranslated method")
+    return f"v29_exec.obligation_{request.method}", request.canonical
