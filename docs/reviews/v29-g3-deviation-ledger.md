@@ -29,9 +29,42 @@ and triggers a reconcile reread, that the idle guard flips with the transaction,
 that no native module links a driver or opens a socket.
 
 **Residual.** The full `LedgerPort` trait is not implemented by the probe crate, and
-cannot be. Closing this deviation would require either moving the owner runtime inside
-the core (a design decision for the owner) or adding a third custody hook (rejected by
-I-G3-02). Neither is taken here.
+cannot be: `DispatchPermit::new` and `mark_consumed` are `pub(crate)`, every other method
+is a read-only accessor, and the type derives neither `Clone` nor serde. The probe crate
+can *read* a permit it is handed, but it can neither mint one nor consume one, so
+`claim`'s `Claimed(DispatchPermit)` variant is out of reach.
+
+A third option exists and is recorded here rather than taken. The two options the
+original record named are coarser than they need to be: what is actually required is one
+**driver function** inside the core — for example a feature-gated
+`pub fn dispatch_once(ledger: &mut dyn LedgerPort, request: &Request) -> DispatchOutcome`
+— which holds the permit internally for the length of the call and never exposes it. The
+external runtime would then supply the PostgreSQL ledger through the existing callback
+bridge, and custody would be unchanged: still one permit, still one boundary, still
+neither cloneable nor serializable.
+
+It is not taken because of two measured costs, not because it is unsafe:
+
+1. I-G3-02's literal wording forbids "a third hook" as a hard stop. A driver function is
+   a different category from the two custody functions, but taking it would still be a
+   third public surface on the vendored crate, so it needs an explicit ruling rather than
+   an implementer's judgement.
+2. It moves essentially all of S6 inside the crate, which means the vendored tree stops
+   being "the reference source plus one declared patch" and becomes a fork carrying new
+   orchestration logic. That is a larger deviation than the one it closes.
+
+So the record's conclusion stands, but its *reason* is now stated precisely: the choice
+is to keep the vendored crate byte-faithful, and the price is that the permit-bearing
+flows are proved inside the crate rather than by the external runtime.
+
+**What the gate proves, and what it only checks structurally.**
+`test_g3_native_owner.py` proves by execution that create precedes claim, that a stale
+claim conflicts without advancing the generation, that a lost acknowledgement stays
+`unknown` and triggers a reconcile reread, and that the idle guard flips with the
+transaction. The "permit never crosses the boundary" axis is a **structural** check — it
+greps the non-comment lines of `pg_ledger.rs` for `DispatchPermit`, `with_custody` and
+`core_custody`. That proves the transport does not *name* the permit; it does not prove
+custody, and the gate's label should not be read as a runtime proof of it.
 
 ## D-G3-02 (severity C, closed): the G3 receipt records the composition, not the commit
 

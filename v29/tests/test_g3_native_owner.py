@@ -6,8 +6,8 @@ which owns the single permitted connection. This gate proves the ordering and th
 failure semantics that make the flow safe:
 
 * create-before-claim — a create always precedes the claim that consumes it;
-* permit custody — the permit never crosses the crate boundary (it is crate-private,
-  so no callback can carry one);
+* permit custody — *structural only*: the transport never names the permit type. This is
+  a source check, not a runtime proof of custody (see D-G3-01);
 * ACK loss — a lost acknowledgement is never treated as success;
 * unknown — an unprovable outcome stays unknown rather than becoming a success;
 * reconcile — recovery is an authoritative reread;
