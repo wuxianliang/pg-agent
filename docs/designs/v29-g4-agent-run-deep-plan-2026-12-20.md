@@ -267,6 +267,19 @@ the existing operator grant boundary. The exact names/signatures are frozen in
 the guarded manifest before apply; unlisted objects or stub replacements fail
 closed.
 
+### 3.7 Required G1 probe maintenance (planned D-G4-02)
+
+The frozen G1 profile still loads exactly versions `1..5` with the same
+digests, but two G1 checks used version 9 as an "unknown version" probe:
+`v29/tests/test_contracts.py` and the G1 negative matrix in
+`v29/migrations.py`.  Now that G4 registers version 9, those probes move to
+unregistered version 10.  The same G4 edit changes the G1 static assertion
+that later-gate runtime files must not exist into the semantic assertion that
+version 9 must not be loaded by the G1 profile; `v29/wasm` remains absent.
+These are test/profile maintenance edits, not a change to G1 schema, vectors,
+receipt format or `execution_sha256`.  They are recorded as D-G4-02 in the G4
+deviation ledger.
+
 ## 4. Stages and exclusive file sets
 
 Each stage ends only when its own gate and the full G3 regression gate are
@@ -306,9 +319,12 @@ Exclusive files:
 - Modify `v29/runtime/session.py`
 - Modify `v29/runtime/worker.py`
 - Modify `v29/runtime/gateway.py`
-- Modify `v29/migrations.py` (only version 9/profile `g4`/guard admission)
+- Modify `v29/migrations.py` (only version 9/profile `g4`/guard admission and
+  the G1 probe maintenance recorded below)
 - Modify `v29/tests/test_session.py` (G4 runtime structural profile; no
   database/provider/network import or connection shape)
+- Modify `v29/tests/test_contracts.py` (only its G1 unknown-version probe moves
+  from now-registered 9 to unregistered 10; expected G1 values are unchanged)
 
 Acceptance:
 

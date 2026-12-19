@@ -311,8 +311,12 @@ def check_cordis_port_protocols() -> None:
     check(not (imports & (DATABASE_IMPORT_ROOTS | GATEWAY_FORBIDDEN_IMPORT_ROOTS)), "Cordis ports do not import database/network/provider/process modules")
 
 
-def run_checks(profile: str = "g1") -> None:
-    if profile == "g1":
+def run_checks(profile: str = "g4") -> None:
+    # G4 implements the runtime, so the historical G1 inert AST snapshot is
+    # archived in check_static_inert_runtime_ast and the live structural profile
+    # (no database/provider/network/process imports or connection calls) is
+    # used for both the default and --profile g1-r commands.
+    if profile == "g1-inert-archive":
         check_static_inert_runtime_ast()
     else:
         check_structural_runtime_ast()
@@ -323,11 +327,15 @@ def run_checks(profile: str = "g1") -> None:
 def main() -> int:
     args = sys.argv[1:]
     if args == []:
-        profile = "g1"
-    elif args == ["--profile", "g1-r"] or args == ["--profile=g1-r"]:
+        profile = "g4"
+    elif args in (["--profile", "g1-r"], ["--profile=g1-r"]):
         profile = "g1-r"
+    elif args in (["--profile", "g4"], ["--profile=g4"]):
+        profile = "g4"
+    elif args in (["--profile", "g1-inert-archive"], ["--profile=g1-inert-archive"]):
+        profile = "g1-inert-archive"
     else:
-        print("usage: python v29/tests/test_session.py [--profile g1-r]", file=sys.stderr)
+        print("usage: python v29/tests/test_session.py [--profile g1-r|g4|g1-inert-archive]", file=sys.stderr)
         return 2
     run_checks(profile)
     print(f"[passed] v29 session {profile} checks; cases={CASES}; gateless=true; vectors_pass=0")

@@ -138,6 +138,7 @@ VALIDATION_SUMMARY_SHA256 = "cc7c21adc3c668b34e4a03a2321ea733d398171240ed113e8a8
 ADVISORY_LOCK_KEY = 829051001
 PGINSTALL_SOURCE = Path("/Users/wxl/Projects/pgembed/src/pgembed/pginstall")
 G2_GUARDED_DDL_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "guarded_ddl_manifest.json"
+G4_GUARDED_DDL_MANIFEST_PATH = PACKAGE_ROOT / "runtime" / "guarded_ddl_manifest.json"
 SCRATCH_ROOT = PACKAGE_ROOT / ".scratch"
 # PostgreSQL refuses a Unix socket path longer than 103 bytes.  A checkout under a
 # RepoPrompt worktree easily exceeds that, so sockets live in a short, per-run
@@ -168,6 +169,7 @@ MIGRATION_CATALOG_ENTRIES = (
     MigrationCatalogEntry(6, "0006_wasm", "wasm", "registrar_file", ("sql/schema.sql",), (5,), True, True, False),
     MigrationCatalogEntry(7, "0007_cordis_kernel", "cordis", "registrar_file", ("schema_v2.sql",), (1, 2, 3, 4, 5), True, False, False),
     MigrationCatalogEntry(8, "0008_exec_obligations", "exec", "registrar_file", ("schema_v2.sql",), (7,), True, False, False),
+    MigrationCatalogEntry(9, "0009_runtime_agent_run", "runtime", "registrar_file", ("schema_v1.sql",), (5, 7, 8), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -179,22 +181,27 @@ G2_REQUIRED_VERSIONS = tuple(sorted(set(G1_REQUIRED_VERSIONS) | {7}))
 # G3 layers the real obligation service on top of the G2 kernel.  It is a separate
 # profile so the frozen G2 acceptance keeps its exact version set.
 G3_REQUIRED_VERSIONS = tuple(sorted(set(G2_REQUIRED_VERSIONS) | {8}))
+# G4 layers the Agent Run runtime on the G3 chain.  Version 9 depends explicitly
+# on the runtime projection (5), the Cordis kernel (7), and the V25 backend (8).
+G4_REQUIRED_VERSIONS = tuple(sorted(set(G3_REQUIRED_VERSIONS) | {9}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
     "g2": G2_REQUIRED_VERSIONS,
     "g3": G3_REQUIRED_VERSIONS,
+    "g4": G4_REQUIRED_VERSIONS,
 }
 REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g1": frozenset(G1_REQUIRED_VERSIONS),
     "g2": frozenset(G2_REQUIRED_VERSIONS),
     "g3": frozenset(G3_REQUIRED_VERSIONS),
+    "g4": frozenset(G4_REQUIRED_VERSIONS),
 }
 STEP_NAMES = {entry.version: entry.step_name for entry in MIGRATION_CATALOG_ENTRIES}
 REGISTRAR_BINDINGS = (
     RegistrarBinding("v29.cordis.migrations", "cordis", True, "merge"),
     RegistrarBinding("v29.exec.migrations", "exec", True, "merge"),
-    RegistrarBinding("v29.runtime.migrations", "runtime", False, "embedded_mirror"),
+    RegistrarBinding("v29.runtime.migrations", "runtime", False, "merge"),
     RegistrarBinding("v29.wasm.pgagent_wasm.migrations", "wasm", False, "merge"),
 )
 
@@ -776,20 +783,29 @@ def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
     the sparse-policy negative cases directly testable without manufacturing a
     scratch database or a full fake registrar tree.
     """
-    if profile != "g2":
+    if profile == "g2":
+        present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
+        if present_holes:
+            raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
+        if 7 not in steps:
+            raise MigrationConfigurationError("G2 profile requires the version 7 cordis kernel registrar")
         return
-    present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
-    if present_holes:
-        raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
-    if 7 not in steps:
-        raise MigrationConfigurationError("G2 profile requires the version 7 cordis kernel registrar")
+    if profile == "g4":
+        present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
+        if present_holes:
+            raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
+        if 9 not in steps:
+            raise MigrationConfigurationError("G4 profile requires the version 9 runtime registrar")
+        if 7 not in steps or 8 not in steps:
+            raise MigrationConfigurationError("G4 profile requires the version 7 kernel and version 8 backend")
+        return
 
 
 def _load_step_registry(
     registrar_modules: Mapping[str, Any] | None = None,
     profile: str = "current",
 ) -> StepRegistry:
-    if profile not in {"current", "g1", "g2", "g3"}:
+    if profile not in {"current", "g1", "g2", "g3", "g4"}:
         raise MigrationConfigurationError("unknown migration registry profile")
     _validate_migration_catalog()
     allowed_versions = REGISTRY_PROFILE_ALLOWED_VERSIONS.get(profile)
@@ -838,18 +854,28 @@ def _load_step_registry(
             continue
         if binding.mode == "embedded_mirror":
             runtime_present = True
-            if tuple(sorted(module_steps)) != (5,):
-                raise MigrationConfigurationError("runtime registrar does not supply exactly the embedded step-5 mirror")
-            runtime_step5 = module_steps[5]
-            if runtime_step5.buffer != step5.buffer or runtime_step5.digest != step5.digest:
-                raise MigrationConfigurationError("runtime registrar step-5 bytes differ from embedded pin")
-            continue
+            # The embedded G1 step-5 pin is always owned by this module.  A
+            # runtime registrar may optionally mirror it, but its later-gate
+            # declarations (G4 version 9) are ordinary registrar steps.
+            mirror = module_steps.get(5)
+            if mirror is not None:
+                if mirror.buffer != step5.buffer or mirror.digest != step5.digest:
+                    raise MigrationConfigurationError("runtime registrar step-5 bytes differ from embedded pin")
+                module_steps = {version: step for version, step in module_steps.items() if version != 5}
+                module_declarations = {
+                    version: declaration for version, declaration in module_declarations.items()
+                    if version != 5
+                }
+            if not module_steps:
+                continue
 
         for version, step in module_steps.items():
             if version in steps:
                 raise MigrationConfigurationError(f"duplicate migration version {version} across registrars")
             steps[version] = step
             declarations[version] = module_declarations[version]
+        if binding.domain == "runtime":
+            runtime_present = True
         if binding.domain == "wasm":
             wasm_present = True
 
@@ -1444,8 +1470,9 @@ def _check_step5_catalog_and_step6_absence(registry: StepRegistry, stats: dict[s
         _static_check(6 not in registry.steps, "G1 registry contains step 6 while wasm registrar is absent")
     executable_text = "\n".join(step.buffer for step in registry.steps.values() if step.version <= 5)
     _static_check(not re.search(r"(?i)CREATE\s+SCHEMA\s+pgagent_wasm\b", executable_text), "G1 executable SQL creates pgagent_wasm")
-    _static_check(not (PACKAGE_ROOT / "runtime" / "schema_v1.sql").exists(), "v29/runtime/schema_v1.sql must not exist in G1")
-    _static_check(not (PACKAGE_ROOT / "runtime" / "migrations.py").exists(), "v29/runtime/migrations.py must not exist in G1")
+    # G4 adds the version-9 runtime registrar and schema file; the frozen G1
+    # profile view must still contain exactly 1..5 and must not load step 9.
+    _static_check(9 not in registry.steps, "version 9 must not be in the G1 profile registry")
     _static_check(not (PACKAGE_ROOT / "wasm").exists(), "v29/wasm must not exist in G1")
     stats["step6_executable_buffers"] = 0 if not registry.wasm_registrar_present else 1
 
@@ -1633,6 +1660,12 @@ def _declared_stub_names() -> frozenset[str]:
     if exec_manifest_path.is_file():
         exec_manifest = json.loads(exec_manifest_path.read_text())
         names |= {str(name) for name in (exec_manifest.get("replaces_all") or [])}
+    try:
+        runtime_manifest = _load_g4_guarded_ddl_manifest()
+    except MigrationConfigurationError:
+        runtime_manifest = None
+    if runtime_manifest is not None:
+        names |= {"v29_cordis." + str(name) for name in (runtime_manifest.get("stub_replacements") or [])}
     return frozenset(names)
 
 
@@ -1988,6 +2021,8 @@ def _apply_one_step(
                 if step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
                     if step.version == 8:
                         _validate_g3_guarded_step(step)
+                    elif step.version == 9:
+                        _validate_g4_guarded_step(step)
                     else:
                         _validate_g2_guarded_step(step)
                 cursor.execute(step.buffer)
@@ -4921,6 +4956,76 @@ def _load_g2_guarded_ddl_manifest() -> dict[str, Any]:
     return manifest
 
 
+def _load_g4_guarded_ddl_manifest() -> dict[str, Any]:
+    """Load the reviewed inventory that admits post-G1 G4 runtime DDL.
+
+    Step 9 adds only V24-compatible additive `runs` columns, G4 session/barrier
+    functions, and a terminal-result guard.  The manifest binds the exact step
+    bytes and the complete function inventory; an undeclared function or a stub
+    replacement not listed here fails closed.
+    """
+    try:
+        raw = G4_GUARDED_DDL_MANIFEST_PATH.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise MigrationConfigurationError("G4 guarded runtime manifest is absent") from exc
+    try:
+        manifest = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise MigrationConfigurationError("G4 guarded runtime manifest is not valid JSON") from exc
+    if not isinstance(manifest, dict) or manifest.get("schema") != "v29-g4-guarded-runtime-manifest-v1":
+        raise MigrationConfigurationError("G4 guarded runtime manifest schema is unsupported")
+    if type(manifest.get("version")) is not int or manifest["version"] != 9:
+        raise MigrationConfigurationError("G4 guarded runtime manifest version is not 9")
+    if manifest.get("step_name") != "0009_runtime_agent_run":
+        raise MigrationConfigurationError("G4 guarded runtime manifest step name is unsupported")
+    if not isinstance(manifest.get("step_sha256"), str) or len(manifest["step_sha256"]) != 64:
+        raise MigrationConfigurationError("G4 guarded runtime manifest step digest is malformed")
+    functions = manifest.get("functions")
+    if not isinstance(functions, list) or not functions:
+        raise MigrationConfigurationError("G4 guarded runtime manifest declares no functions")
+    names = []
+    for entry in functions:
+        if not isinstance(entry, dict) or not isinstance(entry.get("name"), str) or not isinstance(entry.get("signature"), str):
+            raise MigrationConfigurationError("G4 guarded runtime manifest function entry is malformed")
+        names.append(entry["name"])
+    if len(set(names)) != len(names):
+        raise MigrationConfigurationError("G4 guarded runtime manifest repeats a function")
+    replacements = manifest.get("stub_replacements") or []
+    if not isinstance(replacements, list) or any(not isinstance(name, str) for name in replacements):
+        raise MigrationConfigurationError("G4 guarded runtime manifest stub replacements are malformed")
+    if len(set(replacements)) != len(replacements):
+        raise MigrationConfigurationError("G4 guarded runtime manifest repeats a stub replacement")
+    return manifest
+
+
+def _validate_g4_guarded_step(step: ExecutableStep) -> None:
+    """Admit the G4 step only when it matches the guarded runtime manifest."""
+    manifest = _load_g4_guarded_ddl_manifest()
+    if step.version != manifest["version"]:
+        raise MigrationApplyError("guard_artifact_invalid",
+                                  f"guarded step version {step.version} has no matching G4 manifest")
+    if step.name != manifest.get("step_name"):
+        raise MigrationApplyError("guard_artifact_invalid", "guarded step name does not match the G4 manifest")
+    actual = _sha256_text(step.buffer)
+    if actual != manifest["step_sha256"]:
+        raise MigrationApplyError("guard_artifact_invalid",
+                                  "guarded G4 step bytes differ from the manifest digest")
+    expected = sorted((entry["name"].lower(), entry["signature"].lower()) for entry in manifest["functions"])
+    observed = sorted(_scan_guarded_step_functions(step.buffer))
+    if set(observed) != set(expected) or len(observed) != len(expected):
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            f"guarded G4 function set differs from the manifest: {len(observed)} observed vs {len(expected)} declared",
+        )
+    observed_names = {name.rsplit(".", 1)[-1] for name, _signature in observed}
+    missing_replacements = sorted(set(manifest.get("stub_replacements") or []) - observed_names)
+    if missing_replacements:
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            f"declared G4 stub replacements are absent: {missing_replacements}",
+        )
+
+
 def _stub_replacement_contracts(manifest: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
     """Return validated per-stub callable contracts recorded by the composer."""
     raw_names = manifest.get("stub_replacements") or []
@@ -5515,8 +5620,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # 8 is a real step since G3; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (9, '0009_unknown', %s)",
+                # 9 is a real step since G4; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (10, '0010_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",

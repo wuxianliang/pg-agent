@@ -1,0 +1,153 @@
+{
+ "columns": [
+  {
+   "column": "input",
+   "table": "v29_cordis.runs"
+  },
+  {
+   "column": "epoch_no",
+   "table": "v29_cordis.runs"
+  },
+  {
+   "column": "registration_generation",
+   "table": "v29_cordis.runs"
+  },
+  {
+   "column": "revision",
+   "table": "v29_cordis.runs"
+  },
+  {
+   "column": "interaction",
+   "table": "v29_cordis.runs"
+  },
+  {
+   "column": "pending_steer",
+   "table": "v29_cordis.runs"
+  }
+ ],
+ "function_count": 26,
+ "functions": [
+  {
+   "name": "v29_cordis.barrier_stage",
+   "signature": "barrier_stage(uuid, text)"
+  },
+  {
+   "name": "v29_cordis.g4_barrier_blocking_debts",
+   "signature": "g4_barrier_blocking_debts(uuid)"
+  },
+  {
+   "name": "v29_cordis.g4_barrier_effect_id",
+   "signature": "g4_barrier_effect_id(uuid, text, text)"
+  },
+  {
+   "name": "v29_cordis.g4_barrier_stage_input",
+   "signature": "g4_barrier_stage_input(uuid, text)"
+  },
+  {
+   "name": "v29_cordis.g4_barrier_stage_response",
+   "signature": "g4_barrier_stage_response(uuid, text, int, uuid, jsonb, text, text, text, text, jsonb, jsonb, boolean, text)"
+  },
+  {
+   "name": "v29_cordis.g4_guard_run_runtime",
+   "signature": "g4_guard_run_runtime()"
+  },
+  {
+   "name": "v29_cordis.g4_insert_model_effect",
+   "signature": "g4_insert_model_effect(uuid, uuid)"
+  },
+  {
+   "name": "v29_cordis.g4_model_effect_id",
+   "signature": "g4_model_effect_id(uuid, bigint)"
+  },
+  {
+   "name": "v29_cordis.g4_parse_session_request",
+   "signature": "g4_parse_session_request(bytea, text)"
+  },
+  {
+   "name": "v29_cordis.g4_run_create",
+   "signature": "g4_run_create(uuid, text, uuid, jsonb, jsonb, text)"
+  },
+  {
+   "name": "v29_cordis.g4_session_control",
+   "signature": "g4_session_control(text, jsonb)"
+  },
+  {
+   "name": "v29_cordis.g4_session_cursor",
+   "signature": "g4_session_cursor(uuid, uuid, bigint, bigint, bigint, bigint, bigint, text)"
+  },
+  {
+   "name": "v29_cordis.g4_session_debt",
+   "signature": "g4_session_debt(uuid)"
+  },
+  {
+   "name": "v29_cordis.g4_session_envelope",
+   "signature": "g4_session_envelope(boolean, text, uuid, uuid, bigint, jsonb, jsonb, jsonb, jsonb, text, jsonb, jsonb, jsonb)"
+  },
+  {
+   "name": "v29_cordis.g4_session_error",
+   "signature": "g4_session_error(text, boolean, jsonb)"
+  },
+  {
+   "name": "v29_cordis.g4_session_read",
+   "signature": "g4_session_read(jsonb, boolean)"
+  },
+  {
+   "name": "v29_cordis.g4_session_replay",
+   "signature": "g4_session_replay(text, text, text, bytea)"
+  },
+  {
+   "name": "v29_cordis.g4_session_snapshot",
+   "signature": "g4_session_snapshot(text, uuid, bigint, jsonb)"
+  },
+  {
+   "name": "v29_cordis.g4_write_session_request",
+   "signature": "g4_write_session_request(text, text, text, bytea, jsonb)"
+  },
+  {
+   "name": "v29_cordis.session_cancel",
+   "signature": "session_cancel(bytea)"
+  },
+  {
+   "name": "v29_cordis.session_poll",
+   "signature": "session_poll(bytea)"
+  },
+  {
+   "name": "v29_cordis.session_refresh_run",
+   "signature": "session_refresh_run(uuid)"
+  },
+  {
+   "name": "v29_cordis.session_respond",
+   "signature": "session_respond(bytea)"
+  },
+  {
+   "name": "v29_cordis.session_start",
+   "signature": "session_start(bytea)"
+  },
+  {
+   "name": "v29_cordis.session_steer",
+   "signature": "session_steer(bytea)"
+  },
+  {
+   "name": "v29_cordis.session_wait",
+   "signature": "session_wait(bytea)"
+  }
+ ],
+ "schema": "v29-g4-guarded-runtime-manifest-v1",
+ "step_name": "0009_runtime_agent_run",
+ "step_sha256": "f5d9bdbfb3355b38e7f75b53b7a22c7dc1363b571ef828cd02aae38e11626990",
+ "stub_replacements": [
+  "session_start",
+  "session_poll",
+  "session_wait",
+  "session_cancel",
+  "session_steer",
+  "session_respond"
+ ],
+ "triggers": [
+  {
+   "name": "runs_g4_runtime",
+   "table": "v29_cordis.runs"
+  }
+ ],
+ "version": 9
+}
