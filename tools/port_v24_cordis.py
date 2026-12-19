@@ -979,6 +979,38 @@ def rewrite_guard_branches(body: str, notes: list[str], function: str) -> str:
     return result
 
 
+# v29 closes an episode by moving `closing -> closed` and stamping `closed_at` in one
+# statement (`episode_complete_close`).  The v24 predicate forbids any state change
+# while OLD.state='closing', which contradicts that path.  The adaptation admits
+# exactly that completion and keeps every other prohibition: no reopening, no
+# outcome/iterator rewrite, no second close stamp.
+EPISODE_GUARD_V24 = """IF (OLD.state='closing' AND (NEW.state IS DISTINCT FROM OLD.state OR NEW.outcome IS DISTINCT FROM OLD.outcome
+       OR NEW.iterator IS DISTINCT FROM OLD.iterator))
+       OR (OLD.state='active' AND NEW.state='reloading')
+       OR (OLD.closed_at IS NOT NULL AND ROW(NEW.state,NEW.outcome,NEW.iterator)
+         IS DISTINCT FROM ROW(OLD.state,OLD.outcome,OLD.iterator)) THEN"""
+EPISODE_GUARD_V29 = """IF (OLD.state='closing'
+       AND NOT (NEW.state='closed' AND OLD.closed_at IS NULL AND NEW.closed_at IS NOT NULL)
+       AND (NEW.state IS DISTINCT FROM OLD.state OR NEW.outcome IS DISTINCT FROM OLD.outcome
+         OR NEW.iterator IS DISTINCT FROM OLD.iterator))
+       OR (OLD.state='closing' AND (NEW.outcome IS DISTINCT FROM OLD.outcome
+         OR NEW.iterator IS DISTINCT FROM OLD.iterator))
+       OR (OLD.state='active' AND NEW.state='reloading')
+       OR (OLD.closed_at IS NOT NULL AND ROW(NEW.state,NEW.outcome,NEW.iterator)
+         IS DISTINCT FROM ROW(OLD.state,OLD.outcome,OLD.iterator)) THEN"""
+
+
+def adapt_guard_predicates(text: str, function: str, notes: list[str]) -> str:
+    """Apply the documented v29 predicate adaptations to a guard body."""
+    if function != "guard_immutable":
+        return text
+    if EPISODE_GUARD_V24 not in text:
+        notes.append("episode guard predicate not found; adaptation skipped")
+        return text
+    # Applied deliberately; recorded in the ledger, not as a rewriter diagnostic.
+    return text.replace(EPISODE_GUARD_V24, EPISODE_GUARD_V29)
+
+
 def rewrite_function(definition: str, name: str) -> RewriteResult:
     records = parse_record_types(definition, name)
     diagnostics: list[Diagnostic] = []
@@ -1001,6 +1033,7 @@ def rewrite_function(definition: str, name: str) -> RewriteResult:
         if "TG_TABLE_NAME" in definition:
             notes: list[str] = []
             combined = rewrite_guard_branches(combined, notes, name)
+            combined = adapt_guard_predicates(combined, name, notes)
             diagnostics.extend(Diagnostic(name, "guard_branch_note", note) for note in notes)
         return RewriteResult(rewrite_projection_consumers(combined), tuple(diagnostics))
 

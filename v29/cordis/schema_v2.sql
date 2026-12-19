@@ -1131,8 +1131,12 @@ BEGIN
     IF OLD.closed_at IS NOT NULL AND NEW.closed_at IS DISTINCT FROM OLD.closed_at THEN
       RAISE EXCEPTION 'episode close tombstone cannot change' USING ERRCODE='55000';
     END IF;
-    IF (OLD.state='closing' AND (NEW.state IS DISTINCT FROM OLD.state OR NEW.outcome IS DISTINCT FROM OLD.outcome
-       OR NEW.iterator IS DISTINCT FROM OLD.iterator))
+    IF (OLD.state='closing'
+       AND NOT (NEW.state='closed' AND OLD.closed_at IS NULL AND NEW.closed_at IS NOT NULL)
+       AND (NEW.state IS DISTINCT FROM OLD.state OR NEW.outcome IS DISTINCT FROM OLD.outcome
+         OR NEW.iterator IS DISTINCT FROM OLD.iterator))
+       OR (OLD.state='closing' AND (NEW.outcome IS DISTINCT FROM OLD.outcome
+         OR NEW.iterator IS DISTINCT FROM OLD.iterator))
        OR (OLD.state='active' AND NEW.state='reloading')
        OR (OLD.closed_at IS NOT NULL AND ROW(NEW.state,NEW.outcome,NEW.iterator)
          IS DISTINCT FROM ROW(OLD.state,OLD.outcome,OLD.iterator)) THEN

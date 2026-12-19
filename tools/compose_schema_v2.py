@@ -483,6 +483,11 @@ def validate_root_path(blocks: dict[str, str]) -> None:
             fail(f"{name}: unowned WHERE id predicate remains")
 
 
+# Guards whose v29 adaptation legitimately changes the single-quoted literal
+# sequence.  The original literals must still all survive, in order.
+LITERAL_SEQUENCE_ADAPTATIONS = frozenset({"guard_immutable"})
+
+
 def validate_literal_preservation(
     original_defs: dict[str, dict], ordered: list[str], generated: dict[str, str]
 ) -> dict[str, object]:
@@ -491,7 +496,18 @@ def validate_literal_preservation(
         before = string_literals(original_defs[name]["body"])
         after = string_literals(generated[name])
         if before != after:
-            fail(f"{name}: single-quoted literal bytes changed during mechanical rewrite")
+            if name not in LITERAL_SEQUENCE_ADAPTATIONS:
+                fail(f"{name}: single-quoted literal bytes changed during mechanical rewrite")
+            # Documented adaptation: the rewritten predicate deliberately adds the
+            # v29 close-state literal.  Every other literal must still survive, so
+            # the original sequence must be a subsequence of the new one.
+            cursor = 0
+            for literal in before:
+                try:
+                    cursor = after.index(literal, cursor) + 1
+                except ValueError:
+                    fail(f"{name}: adaptation dropped the literal {literal!r}")
+                    break
         count = sum(literal.count("v24_cordis") for literal in after)
         if count:
             deferral_counts[name] = count

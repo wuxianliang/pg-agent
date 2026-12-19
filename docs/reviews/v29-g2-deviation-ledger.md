@@ -180,6 +180,35 @@ forward, and the second is not a porting fix:
 guards on `events`, `requests_no_delete`, the scope-cycle, pin-epoch, contribution-release and
 graph guards all attached without a complaint; only the episode immutability predicate conflicts.
 
+## 1g. D-G2-21 — the guards are ported and the enablement blast radius is measured (2026-12-19)
+
+Option A was implemented. The `episodes_immutable` predicate now admits exactly one completion —
+`OLD.state='closing' AND NEW.state='closed'` with `OLD.closed_at IS NULL AND NEW.closed_at IS NOT
+NULL` — while still forbidding a reopen, an outcome/iterator rewrite during closing, a second close
+stamp, `active → reloading`, and any change once `closed_at` is set. The adaptation is applied by
+`tools/port_v24_cordis.py` (`EPISODE_GUARD_V24` → `EPISODE_GUARD_V29`) and is the one entry in the
+composer's `LITERAL_SEQUENCE_ADAPTATIONS` allowlist, where the original literals must still all
+survive in order.
+
+**With the 22 attachments enabled, 5 of the 8 gates stay green unchanged:** install 188, inverse 405,
+events 1162, concurrency 493, operator 23. Three gates fail because they deliberately mutate tables
+directly for fault injection and negative fixtures, and the guard now (correctly) refuses:
+
+| gate | observed failure | why |
+|---|---|---|
+| kernel (`test_cordis_b5_kernel.py`) | `ObjectNotInPrerequisiteState: episode identity is immutable` raised from `_mutate_bootstrap` | the gate's negative fixtures write immutable columns directly |
+| pin (`test_cordis_pin.py`) | fails | its fixtures mutate pin/contribution rows directly |
+| debt (`test_cordis_debt.py`) | fails | its fixtures seed and update debt/episode rows directly |
+
+That is the correct behaviour of the guard, not a regression: the tests were written against a
+guard-less schema.
+
+**Decision:** the attachments are parked again so the tree stays green, and the port is kept
+(branch-aware guard rewriting, the episode adaptation, the composer's declared trigger section, the
+literal allowlist). Closing D-G2-21 now needs one bounded sweep: update those three gates so every
+direct mutation either is expected to raise the guard or goes through the writer, then re-enable the
+attachments and assert the full trigger inventory (22 attachments) in the G2 additions check.
+
 | D-G2-08 | C | **28-method 合同已撤回。** `docs/designs/v29-cordis-command-contract.md` 曾把 G2 设计成 28 个独立 SQL 方法，经 EGM Stage 7 四轮评审（blocker 28 → 36 → 21 → 15）仍未收敛。**这不是评审太严，是分解方式错了**：v24 的 Cordis 内核是单个 `advance(p_effect_id, p_outcome)` SECURITY DEFINER 写口 + 172 个 private helper，没有方法级 API；上一版的"不可达路径""无写者"等问题全部来自把它拆成方法。 | 改用 `docs/designs/v29-g2-advance-port.md` 的移植规格。 | 文件已删除；G2 的合同权威是 `v29-g2-advance-port.md`。 |
 | D-G2-09 | C | 合同的 method 数为 28，但 `debt_resolve` 是既有 stub 的替换，因此 version 7 delta 是"27 个新函数 + 2 个替换"，target 函数总数 61。 | 用 method 个数推算函数个数会造成 catalog 断言差一。 | Permanent。 |
 
