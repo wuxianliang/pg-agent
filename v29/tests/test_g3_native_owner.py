@@ -6,8 +6,9 @@ which owns the single permitted connection. This gate proves the ordering and th
 failure semantics that make the flow safe:
 
 * create-before-claim — a create always precedes the claim that consumes it;
-* permit custody — *structural only*: the transport never names the permit type. This is
-  a source check, not a runtime proof of custody (see D-G3-01);
+* permit custody — *structural only*: the transport never names the permit type. A permit
+  is an opaque value that *can* cross a Rust crate boundary, so this proves the transport
+  does not handle one, not that custody is enforced (see D-G3-01);
 * ACK loss — a lost acknowledgement is never treated as success;
 * unknown — an unprovable outcome stays unknown rather than becoming a success;
 * reconcile — recovery is an authoritative reread;

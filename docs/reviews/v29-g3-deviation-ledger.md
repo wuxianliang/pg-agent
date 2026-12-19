@@ -1,70 +1,71 @@
 # V29 G3 deviation ledger
 
-## D-G3-01 (severity B): the permit cannot cross the crate boundary — S6 scoped around it
+## D-G3-01 (severity B): S6 does not independently issue or consume dispatch permits
 
-**Measured.** `DispatchPermit::new` is `pub(crate)` in the vendored core
-(`v29/exec/native/v25-core/src/types.rs`), and the type is deliberately neither `Clone`
-nor serializable. An external native owner runtime therefore **cannot** mint, receive or
-store a permit, and `v25_core::ports::LedgerPort::claim` cannot be implemented outside
-the crate: its success variant is `Claimed(DispatchPermit)`.
+**Corrected after an independent review and an Oracle ruling.** An earlier version of this
+entry claimed that a permit "cannot leave `v25-core`" and that an external crate therefore
+"cannot implement `LedgerPort`". Both statements were wrong, and both are retracted below.
 
-**Why this is not a defect.** It is the invariant the port depends on. The G3 plan
-pre-declared it as a hard stop (I-G3-02): "any need for serialization, SQL storage, a
-third hook, or a public Python permit is a hard stop."
+### The custody invariant, stated accurately
 
-**What S6 delivers instead.** The permit-bearing flows remain inside the crate, where
-permits can exist (the `v29_custody` hook from S2 plus the core's own tests). The native
-owner runtime owns everything that does *not* need a permit:
+> One permit per successful claim; one commit boundary per permit. Re-presentation may
+> return the original boundary, never create a second. `DispatchPermit` is an opaque,
+> non-cloneable, non-serializable Rust value. It may be moved, held and borrowed across
+> Rust crates in one process. Under the shipped API, only `v25-core` mints it or marks it
+> consumed. Neither the permit nor a transportable representation of it enters SQL,
+> Python, the C ABI, another process, or restart-persistent state. Recovery rereads
+> durable records and receipts, not permits.
 
-- `pg_ledger.rs` — the ledger transport; every operation is a callback into Python, so
-  the dylib links no database driver and the single-loader rule holds;
-- `idle_guard.rs` — external work is admitted only when the transport can prove no
-  transaction is open;
-- `owner_runtime.rs` (in `pg_ledger.rs`) — create-before-claim, reread-not-guess on a
-  lost acknowledgement, and an explicit assignment of `unknown`.
+### What was retracted, and why
 
-`test_g3_native_owner.py` (28 cases) proves create-precedes-claim, that a stale claim
-conflicts without advancing the generation, that a lost acknowledgement stays `unknown`
-and triggers a reconcile reread, that the idle guard flips with the transaction, and
-that no native module links a driver or opens a socket.
+- **"A permit cannot cross the crate boundary."** False. `ports.rs` returns
+  `Claimed(DispatchPermit)` **by value**, and `v25-owner/src/owner.rs` stores it in
+  `ClaimOutcome::Permit` and later passes `&mut permit` into `commit_boundary`. What is
+  `pub(crate)` is the constructor and the consume mutator, not the value.
+- **"An external crate cannot implement `LedgerPort::claim`."** False. The vendored owner
+  harness already does, **by delegation**
+  (`v25-owner/src/bin/v25_owner_conformance.rs:195-205`): its `claim` forwards to an inner
+  ledger that lives inside the crate. Implementation is possible; *independent permit
+  issuance* is what is missing.
+- **The proposed third option was circular.** A `pub fn dispatch_once(ledger: &mut dyn
+  LedgerPort, …)` added to the core does not help, because the unchanged trait still asks
+  the supplied ledger to return the permit. Any fix must change where permits are
+  *produced*, not where the caller lives.
 
-**Residual.** The full `LedgerPort` trait is not implemented by the probe crate, and
-cannot be: `DispatchPermit::new` and `mark_consumed` are `pub(crate)`, every other method
-is a read-only accessor, and the type derives neither `Clone` nor serde. The probe crate
-can *read* a permit it is handed, but it can neither mint one nor consume one, so
-`claim`'s `Claimed(DispatchPermit)` variant is out of reach.
+### What is actually unproven
 
-A third option exists and is recorded here rather than taken. The two options the
-original record named are coarser than they need to be: what is actually required is one
-**driver function** inside the core — for example a feature-gated
-`pub fn dispatch_once(ledger: &mut dyn LedgerPort, request: &Request) -> DispatchOutcome`
-— which holds the permit internally for the length of the call and never exposes it. The
-external runtime would then supply the PostgreSQL ledger through the existing callback
-bridge, and custody would be unchanged: still one permit, still one boundary, still
-neither cloneable nor serializable.
+**Independent PostgreSQL-backed issuance and consumption.** The native runtime can drive
+the ledger protocol, the idle guard, create-before-claim and reconcile-on-lost-ack
+(S6, `test_g3_native_owner.py`), but it can neither mint a permit nor commit a boundary
+with one. G3 therefore does **not** establish a full PostgreSQL-backed `LedgerPort` or an
+end-to-end permit lifecycle through that backend.
 
-It is not taken because of two measured costs, not because it is unsafe:
+### Are the shipped S2 functions adequate?
 
-1. I-G3-02's literal wording forbids "a third hook" as a hard stop. A driver function is
-   a different category from the two custody functions, but taking it would still be a
-   third public surface on the vendored crate, so it needs an explicit ruling rather than
-   an implementer's judgement.
-2. It moves essentially all of S6 inside the crate, which means the vendored tree stops
-   being "the reference source plus one declared patch" and becomes a fork carrying new
-   orchestration logic. That is a larger deviation than the one it closes.
+**As an observational hook, yes; as an implementation of I-G3-02 as written, no.** The
+shipped `with_custody` / `is_consumed` observe a permit the caller already holds; they
+neither mint nor consume. The Oracle ruling requires that this narrowing be *recorded*
+rather than inferred: the plan's I-G3-02 must be amended to say S2 ships a read-only
+observational hook, and S6's scope change must be recorded alongside it. A mint/consume
+pair would be a larger change than it looks — it would alter the declared adaptation
+delta (`v29/exec/native/adaptations/rewrites.json`), require fresh conformance evidence for
+that path, and stop the tree being the upstream pin plus one narrow patch.
 
-So the record's conclusion stands, but its *reason* is now stated precisely: the choice
-is to keep the vendored crate byte-faithful, and the price is that the permit-bearing
-flows are proved inside the crate rather than by the external runtime.
+### What the gate proves, and what it only checks structurally
 
-**What the gate proves, and what it only checks structurally.**
 `test_g3_native_owner.py` proves by execution that create precedes claim, that a stale
 claim conflicts without advancing the generation, that a lost acknowledgement stays
 `unknown` and triggers a reconcile reread, and that the idle guard flips with the
-transaction. The "permit never crosses the boundary" axis is a **structural** check — it
-greps the non-comment lines of `pg_ledger.rs` for `DispatchPermit`, `with_custody` and
-`core_custody`. That proves the transport does not *name* the permit; it does not prove
-custody, and the gate's label should not be read as a runtime proof of it.
+transaction. The "permit never crosses" axis is a **structural** grep of the non-comment
+lines of `pg_ledger.rs`; it proves the transport does not *name* the permit, not custody.
+
+### Required follow-up (open)
+
+1. Amend plan I-G3-02 to describe the shipped hook as read-only, and record S6's narrowed
+   scope in the same place.
+2. Either implement the mint/consume pair with its own conformance evidence, or accept the
+   narrowing explicitly as the G3 terminal state.
+3. Until (1) lands, the G3 conformance matrix carries a qualified verdict.
 
 ## D-G3-02 (severity C, closed): the G3 receipt records the composition, not the commit
 
