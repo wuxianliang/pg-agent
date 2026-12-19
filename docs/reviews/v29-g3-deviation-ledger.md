@@ -1,49 +1,48 @@
 # V29 G3 deviation ledger
 
-## D-G3-01 (severity B, **closed** 2026-12-20): the native runtime issues and consumes its own permits
+## D-G3-01 (severity B, **REOPENED** 2026-12-20): the native runtime still does not implement the permit semantics
 
-**History.** S2 originally shipped two read-only observers (`with_custody`, `is_consumed`)
-while plan item I-G3-02 implied a mint/consume pair, so the native runtime could observe a
-permit but never issue one. An earlier version of this entry also claimed that a permit
-"cannot leave `v25-core`" and that an external crate "cannot implement `LedgerPort`" —
-both retracted: the permit value crosses crate boundaries by value, and the vendored owner
-harness already implemented `claim` by delegation. What was missing was *independent
-issuance*, not trait implementability.
+**An earlier version of this entry declared this deviation closed. That was wrong and is
+retracted.** An adversarial review of commits `5b23a9c` and `c4bae2c` returned **reject**
+and found that the claim/boundary path does not implement the frozen permit, transaction,
+fencing, replay or identity semantics. Only three narrow claims survive.
 
-**Closure.** The declared custody patch now carries four functions — two observers and
-two authorities:
+### What is genuinely true
 
-| function | authority | purpose |
+- `v29/exec/native/core_custody.rs` declares four public functions: two observers
+  (`with_custody`, `is_consumed`) and two that carry authority (`issue_permit`,
+  `consume_permit`).
+- `v29/exec/native/src/pg_owner_ledger.rs` implements `LedgerPort` itself, with no
+  `Deref`, no `self.inner` and no delegation.
+- The vendored tree is reproducible: `tools/compose_v25_exec.py --check` passes, the
+  generated set matches the manifest, and `guarded_port_manifest.json` declares
+  `public_functions: 4`, `read_only_functions: 2`, `authority_functions: 2`.
+
+### What the review found to be wrong
+
+| # | finding | why the closure does not hold |
 |---|---|---|
-| `with_custody` | read-only | lends an existing permit for the length of a closure |
-| `is_consumed` | read-only | reports whether a permit has been consumed |
-| `issue_permit` | **mint** | mints a permit from a claimed record; refuses a second permit for an id already issued in this process |
-| `consume_permit` | **consume** | consumes once, and returns the *original* boundary on a repeat rather than creating a second |
+| 1 | the boundary is semantically invalid | `_boundary_core` inserts with `attempt = 1`, `committed_at_ms = 0` and `authorization_expiry_ms = 0`; it never checks the record is `CLAIMED`, never transitions `CLAIMED → DISPATCHED` (`v25-core/src/state.rs:86-87`), and the gate asserts the post-boundary state is still `CLAIMED`, contradicting the state machine |
+| 2 | the ticket digest is never compared | the fixture stores `sha256(execution_id)` as the database ticket digest while Rust sends `ExecutionRecord::ticket_digest()`; nothing checks equality, and the reference executor rejects exactly this mismatch (`v25-core/src/fake/executor.rs:81-85`) |
+| 3 | fencing and expiry are effectively absent | `_claim_core` echoes the caller's fence without consulting `owner_incarnations`; the permit expiry is a near-maximum constant; the stored boundary expiry is `0`; no stale-owner or expiry negative exists |
+| 4 | the port can confuse permits with executions | `self.claimed` is a single pair overwritten on each claim, is set **before** issuance succeeds, and is never matched against `permit.execution_record_digest()` at boundary time |
+| 5 | the duplicate-issuance guard is thread-local, not process-wide | the entry claimed "already issued in this process"; the guard is a `thread_local!` set, so another thread can mint the same id |
+| 6 | 12 of the 22 gate assertions are structural | manifest values, `pub fn` substrings and no-delegation greps; missing behavioural checks include cross-thread duplication, rollback/commit failure, separate claim and boundary transactions, replay after a committed boundary in a fresh transaction, ACK loss on both paths, concurrent boundary insertion, multiple attempts sharing a key, stale fence, expired authorization, canonical ticket digest and the `DISPATCHED` transition |
+| 7 | three trait methods have no transport | the entry said `revalidate`, `settle` and `reconcile_original` were implemented; the Python transport falls through to `-1` for ops 22-26 (`native.py:217-222`), and `reread_record` treats any non-empty response as `CorruptState` |
+| 8 | the composer evidence was mis-attributed | the entry credited the 22-case permit gate with vendor reconstruction; that gate never invokes `tools/compose_v25_exec.py` — the port-manifest gate does |
 
-`v29/exec/native/src/pg_owner_ledger.rs` implements `LedgerPort` **itself** — no
-`Deref`, no `self.inner`, no delegation — minting through `issue_permit` and consuming
-through `consume_permit`. `DispatchPermit::new` and `mark_consumed` remain `pub(crate)`:
-the authority is a declared, feature-gated surface, not a widened constructor.
+### Status
 
-**Evidence** (`v29/tests/test_g3_permit_authority.py`, 22 cases):
-vendor reconstruction through the composer; four-function authority surface declared in
-the manifest; the external port names no inner ledger; a clean round trip issues one
-permit and commits exactly one boundary; a second presentation replays the original
-boundary (code 4) instead of minting a second; a competing claim on the same idempotency
-key is refused; re-presenting an already-claimed record does not mint a second permit.
+**Open.** The four-function authority surface and the non-delegating port are real and
+worth keeping, but they are scaffolding: until findings 1-4 and 7 are fixed and the
+behavioural checks in finding 6 exist, this deviation stays open and G3 must not claim a
+permit lifecycle.
 
-**What remains true, and is still a non-claim.** The custody invariant is unchanged: one
-permit per successful claim, one boundary per permit, non-cloneable, non-serializable,
-never in SQL, never in Python, never across a process or restart. G3 still does not claim
-a *general-purpose* `LedgerPort` covering every trait method against a live PostgreSQL
-instance — `revalidate`, `settle` and `reconcile_original` are implemented against the
-declared callback protocol and the SQL that backs them exists in the frozen baseline, but
-only the claim/boundary path carries end-to-end permit evidence today.
+### Process note
 
-**Vendored-tree cost, as predicted.** The patch grew from two functions to four and the
-probe crate gained exactly one dependency (`v25-core` by path, whose lockfile is the
-sha2 chain). `test_g3_toolchain.py` pins the allowed dependency set so nothing else can
-appear silently.
+This is the third time in this project that an independently reviewed claim was found
+wrong where a self-review had passed it. The closure was recorded before the review
+landed; the review should have gated the writeback, not followed it.
 
 ## D-G3-02 (severity C, closed): the G3 receipt records the composition, not the commit
 
