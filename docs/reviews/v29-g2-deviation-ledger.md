@@ -144,6 +144,42 @@ AND NOT tgisinternal` returns **0**, and `pg_proc` has **7** `guard%` functions.
 - The audit gate is accepted because it reports the measured truth and parks the three axes; it is
   not evidence that the surface is closed.
 
+## 1f. D-G2-21 investigation result: the guard port reaches a semantic conflict (2026-12-19)
+
+The trigger-attachment gap was investigated to a concrete blocker rather than a guess.
+
+**What was tried.** The 22 `CREATE TRIGGER` statements in `v24/cordis/sql/30_triggers.sql` were
+ported verbatim, admitted through a new declared composer section
+(`TRIGGER_ATTACHMENT_RE`, one statement per trigger, exact `ON v29_cordis.<table>` and
+`EXECUTE FUNCTION v29_cordis.<guard>()` shape), and the mechanical rewriter gained branch-aware
+`NEW.`/`OLD.` column mapping because the multi-table guards switch on `TG_TABLE_NAME`
+(`GUARD_BRANCH_COLUMNS`, per-branch segment boundaries at `ELSIF`/`ELSE`/`END IF`, a dedicated
+ELSE map for `guard_current_episode`, and `guard_failure` bound to `fibers`).
+
+**What happened.** With the triggers actually attached, the accepted root path fails inside
+`validate_and_apply_delta`:
+
+```
+psycopg2.errors.ObjectNotInPrerequisiteState: episode lifecycle cannot reopen or rewrite closing facts
+```
+
+That message comes from `episodes_immutable`. Its v24 predicate forbids changing `state` while
+`OLD.state='closing'`, but the v29 close flow legitimately performs `closing → closed` in
+`episode_complete_close`. The ported guard therefore contradicts the ported close path.
+
+**Decision taken.** The attachment was reverted so the tree stays green
+(`g2_accept=pass`, `g2_evidence=pass`), and D-G2-21 stays open with this exact blocker. Two ways
+forward, and the second is not a porting fix:
+
+| option | work | who decides |
+|---|---|---|
+| A. Adapt the guard | `episodes_immutable` must allow the exact `closing → closed` transition (state, outcome, iterator and `closed_at` in one statement) while still forbidding reopening a closed episode and rewriting closing facts. Every other guard is likely fine and should be re-tested independently | SQL owner |
+| B. Re-decide the close path | if v24 closed episodes without changing `state` in that step, the v29 `episode_complete_close` is the deviation, and the close path must change instead | design owner |
+
+**Evidence that the rest of the port is sound.** Nine `*_immutable` guards, the three append-only
+guards on `events`, `requests_no_delete`, the scope-cycle, pin-epoch, contribution-release and
+graph guards all attached without a complaint; only the episode immutability predicate conflicts.
+
 | D-G2-08 | C | **28-method 合同已撤回。** `docs/designs/v29-cordis-command-contract.md` 曾把 G2 设计成 28 个独立 SQL 方法，经 EGM Stage 7 四轮评审（blocker 28 → 36 → 21 → 15）仍未收敛。**这不是评审太严，是分解方式错了**：v24 的 Cordis 内核是单个 `advance(p_effect_id, p_outcome)` SECURITY DEFINER 写口 + 172 个 private helper，没有方法级 API；上一版的"不可达路径""无写者"等问题全部来自把它拆成方法。 | 改用 `docs/designs/v29-g2-advance-port.md` 的移植规格。 | 文件已删除；G2 的合同权威是 `v29-g2-advance-port.md`。 |
 | D-G2-09 | C | 合同的 method 数为 28，但 `debt_resolve` 是既有 stub 的替换，因此 version 7 delta 是"27 个新函数 + 2 个替换"，target 函数总数 61。 | 用 method 个数推算函数个数会造成 catalog 断言差一。 | Permanent。 |
 

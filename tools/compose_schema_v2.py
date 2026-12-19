@@ -255,6 +255,12 @@ FROZEN_STUB_REPLACEMENTS = frozenset(FROZEN_STUB_CONTRACTS)
 
 DDL_DELTA_MARKER = "-- ==== declared DDL delta (v29 additive columns/constraints) ====\n"
 STUB_REPLACEMENT_MARKER = "-- ==== declared G1 stub replacements ====\n"
+TRIGGER_ATTACHMENT_MARKER = "-- ==== declared trigger attachments ====\n"
+TRIGGER_ATTACHMENT_RE = re.compile(
+    r"^CREATE\s+(?:CONSTRAINT\s+)?TRIGGER\s+\w+\s+.*?ON\s+v29_cordis\.\w+\s+.*?"
+    r"EXECUTE\s+FUNCTION\s+v29_cordis\.\w+\(\)$",
+    re.IGNORECASE | re.DOTALL,
+)
 STUB_ACL_LINE_RE = re.compile(
     r"(?m)^(?:ALTER FUNCTION v29_cordis\.debt_resolve\(bytea\) OWNER TO v29_cordis_executor;|"
     r"REVOKE ALL ON FUNCTION v29_cordis\.debt_resolve\(bytea\) FROM PUBLIC;)\n?"
@@ -281,7 +287,7 @@ def split_statements(text: str) -> list[str]:
 def load_adaptations(existing_names: set[str]) -> tuple[dict[str, str], list[str]]:
     """Load exact reviewed replacement blocks; absent file means no adaptations."""
     if not ADAPTATIONS.exists():
-        return {}, []
+        return {}, [], []
     text = ADAPTATIONS.read_text()
     blocks = scan_functions(text, str(ADAPTATIONS.relative_to(ROOT)))
     replacements: dict[str, str] = {}
@@ -298,16 +304,19 @@ def load_adaptations(existing_names: set[str]) -> tuple[dict[str, str], list[str
     # A declared DDL delta section may append additive column/constraint changes.
     # Only the exact shapes v29 needs are admitted; anything else still fails.
     ddl: list[str] = []
+    triggers: list[str] = []
     if residue.strip():
         for statement in split_statements(residue):
             normalized = " ".join(statement.split())
             if not normalized:
                 continue
-            if DDL_DELTA_RE.match(normalized) or STUB_ACL_STATEMENT_RE.fullmatch(normalized):
+            if TRIGGER_ATTACHMENT_RE.match(normalized):
+                triggers.append(normalized)
+            elif DDL_DELTA_RE.match(normalized) or STUB_ACL_STATEMENT_RE.fullmatch(normalized):
                 ddl.append(statement.strip())
             else:
                 fail(f"adaptations contain unsupported executable SQL: {normalized[:80]}")
-    return replacements, ddl
+    return replacements, ddl, triggers
 
 
 def replace_definitions(section: str, replacements: dict[str, str], source: str) -> str:
@@ -535,7 +544,7 @@ def render() -> tuple[str, dict, dict[str, object]]:
     if overlap:
         fail(f"generated selection overlaps hand-ported base: {overlap}")
 
-    adaptations, ddl_delta = load_adaptations(base_names | set(names))
+    adaptations, ddl_delta, trigger_attachments = load_adaptations(base_names | set(names))
     base_adaptations = {name: text for name, text in adaptations.items() if name in base_names}
     base_section = replace_definitions(base_interior, base_adaptations, str(BASE.relative_to(ROOT)))
 
@@ -560,6 +569,11 @@ def render() -> tuple[str, dict, dict[str, object]]:
     pre_acl = base_section.rstrip("\n") + "\n\n" + GENERATED_MARKER + generated_text
     if ddl_delta:
         pre_acl += "\n" + DDL_DELTA_MARKER + "\n".join(statement + ";" for statement in ddl_delta) + "\n"
+    if trigger_attachments:
+        # split_statements drops the terminator, so re-add exactly one per statement.
+        pre_acl += "\n" + TRIGGER_ATTACHMENT_MARKER + "".join(
+            st.rstrip(";") + ";\n" for st in trigger_attachments
+        )
     replaced_stubs = sorted(set(adaptations) & FROZEN_STUB_REPLACEMENTS)
     if replaced_stubs:
         pre_acl += "\n" + STUB_REPLACEMENT_MARKER + "".join(
@@ -648,6 +662,13 @@ def render() -> tuple[str, dict, dict[str, object]]:
         "function_count": len(final_blocks),
         "functions": functions,
         "stub_replacements": replaced_stubs,
+        "trigger_attachments": [
+            {
+                "name": re.match(r"CREATE\s+(?:CONSTRAINT\s+)?TRIGGER\s+(\w+)", st, re.IGNORECASE).group(1),
+                "table": re.search(r"ON\s+v29_cordis\.(\w+)", st, re.IGNORECASE).group(1),
+            }
+            for st in trigger_attachments
+        ],
         "stub_replacement_contracts": {
             name: frozen_stub_contract_manifest(FROZEN_STUB_CONTRACTS[name])
             for name in replaced_stubs

@@ -1022,7 +1022,7 @@ LANGUAGE plpgsql SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
 DECLARE fiber uuid; target uuid; closed timestamptz;
 BEGIN
   IF TG_TABLE_NAME='fibers' THEN
-    fiber:=NEW.episode_id;
+    fiber:=NEW.fiber_id;
     SELECT f.current_episode_id INTO target FROM v29_cordis.fibers f WHERE f.fiber_id=fiber;
     IF target IS NULL THEN RETURN NEW; END IF;
     SELECT e.closed_at INTO closed FROM v29_cordis.episodes e
@@ -1044,11 +1044,11 @@ CREATE FUNCTION v29_cordis.guard_failure() RETURNS trigger
 LANGUAGE plpgsql SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
 DECLARE fact jsonb;
 BEGIN
- SELECT failure INTO fact FROM v29_cordis.fibers WHERE fiber_id=NEW.install_id;
+ SELECT failure INTO fact FROM v29_cordis.fibers WHERE fiber_id=NEW.fiber_id;
  IF fact IS NOT NULL AND NOT coalesce(v29_cordis.failure_v1_valid(fact),false) THEN
   RAISE EXCEPTION 'failure must be exact v1' USING ERRCODE='23514'; END IF;
  IF fact IS NOT NULL AND NOT EXISTS(
-  SELECT 1 FROM v29_cordis.episodes e WHERE e.episode_id=(fact->>'episode_id')::uuid AND e.fiber_id=NEW.install_id
+  SELECT 1 FROM v29_cordis.episodes e WHERE e.episode_id=(fact->>'episode_id')::uuid AND e.fiber_id=NEW.fiber_id
    AND e.iterator->'control_seq'=fact->'control_seq') THEN
   RAISE EXCEPTION 'failure must identify its frozen episode generation' USING ERRCODE='23514';
  END IF;
@@ -1102,16 +1102,16 @@ CREATE FUNCTION v29_cordis.guard_immutable() RETURNS trigger
 LANGUAGE plpgsql SET search_path=pg_catalog,v29_cordis,pg_temp AS $$
 BEGIN
   IF TG_TABLE_NAME='installs' THEN
-    IF ROW(NEW.id,NEW.scope_id,NEW.owner_fiber_id,NEW.owner_episode_id,NEW.identity,
-           NEW.version,NEW.manifest,NEW.artifact_digest,NEW.contracts,NEW.policy_ref,NEW.overlay)
+    IF ROW(NEW.install_id,NEW.scope_id,NEW.owner_fiber_id,NEW.owner_episode_id,NEW.identity,
+           NEW.version,NEW.manifest,NEW.artifact_bytes_digest,NEW.contracts,NEW.policy_ref,NEW.overlay)
        IS DISTINCT FROM
-       ROW(OLD.id,OLD.scope_id,OLD.owner_fiber_id,OLD.owner_episode_id,OLD.identity,
-           OLD.version,OLD.manifest,OLD.artifact_digest,OLD.contracts,OLD.policy_ref,OLD.overlay) THEN
+       ROW(OLD.install_id,OLD.scope_id,OLD.owner_fiber_id,OLD.owner_episode_id,OLD.identity,
+           OLD.version,OLD.manifest,OLD.artifact_bytes_digest,OLD.contracts,OLD.policy_ref,OLD.overlay) THEN
       RAISE EXCEPTION 'install declaration is immutable' USING ERRCODE='55000';
     END IF;
   ELSIF TG_TABLE_NAME='fibers' THEN
-    IF ROW(NEW.id,NEW.install_id,NEW.owner_id,NEW.owner_episode_id,NEW.scope_id)
-       IS DISTINCT FROM ROW(OLD.id,OLD.install_id,OLD.owner_id,OLD.owner_episode_id,OLD.scope_id) THEN
+    IF ROW(NEW.fiber_id,NEW.install_id,NEW.owner_fiber_id,NEW.owner_episode_id,NEW.scope_id)
+       IS DISTINCT FROM ROW(OLD.fiber_id,OLD.install_id,OLD.owner_fiber_id,OLD.owner_episode_id,OLD.scope_id) THEN
       RAISE EXCEPTION 'fiber identity is immutable' USING ERRCODE='55000';
     END IF;
     IF OLD.failure IS NOT NULL AND NEW.failure IS NULL THEN
@@ -1125,7 +1125,7 @@ BEGIN
       RAISE EXCEPTION 'fiber disposal tombstone cannot change' USING ERRCODE='55000';
     END IF;
   ELSIF TG_TABLE_NAME='episodes' THEN
-    IF ROW(NEW.id,NEW.fiber_id,NEW.epoch) IS DISTINCT FROM ROW(OLD.id,OLD.fiber_id,OLD.epoch) THEN
+    IF ROW(NEW.episode_id,NEW.fiber_id,NEW.epoch) IS DISTINCT FROM ROW(OLD.episode_id,OLD.fiber_id,OLD.epoch) THEN
       RAISE EXCEPTION 'episode identity is immutable' USING ERRCODE='55000';
     END IF;
     IF OLD.closed_at IS NOT NULL AND NEW.closed_at IS DISTINCT FROM OLD.closed_at THEN
@@ -1142,10 +1142,10 @@ BEGIN
       RAISE EXCEPTION 'episode committed view is immutable' USING ERRCODE='55000';
     END IF;
   ELSIF TG_TABLE_NAME='contributions' THEN
-    IF ROW(NEW.id,NEW.fiber_id,NEW.episode_id,NEW.seq,NEW.kind,NEW.realm,NEW.key,
+    IF ROW(NEW.contribution_id,NEW.fiber_id,NEW.episode_id,NEW.seq,NEW.kind,NEW.realm,NEW.key,
            NEW.descriptor,NEW.prev_contribution_id,NEW.inverse,NEW.contract_version)
        IS DISTINCT FROM
-       ROW(OLD.id,OLD.fiber_id,OLD.episode_id,OLD.seq,OLD.kind,OLD.realm,OLD.key,
+       ROW(OLD.contribution_id,OLD.fiber_id,OLD.episode_id,OLD.seq,OLD.kind,OLD.realm,OLD.key,
            OLD.descriptor,OLD.prev_contribution_id,OLD.inverse,OLD.contract_version) THEN
       RAISE EXCEPTION 'contribution identity and inverse are immutable' USING ERRCODE='55000';
     END IF;
@@ -1154,17 +1154,17 @@ BEGIN
       RAISE EXCEPTION 'contribution tombstone cannot change' USING ERRCODE='55000';
     END IF;
   ELSIF TG_TABLE_NAME='runs' THEN
-    IF ROW(NEW.id,NEW.owner_fiber_id,NEW.owner_episode_id,NEW.scope_id,NEW.parent_run_id,NEW.spawn_key)
-       IS DISTINCT FROM ROW(OLD.id,OLD.owner_fiber_id,OLD.owner_episode_id,OLD.scope_id,OLD.parent_run_id,OLD.spawn_key) THEN
+    IF ROW(NEW.run_id,NEW.owner_fiber_id,NEW.owner_episode_id,NEW.scope_id,NEW.parent_run_id,NEW.spawn_key)
+       IS DISTINCT FROM ROW(OLD.run_id,OLD.owner_fiber_id,OLD.owner_episode_id,OLD.scope_id,OLD.parent_run_id,OLD.spawn_key) THEN
       RAISE EXCEPTION 'run identity and ownership are immutable' USING ERRCODE='55000';
     END IF;
     IF OLD.ended_at IS NOT NULL AND NEW.ended_at IS DISTINCT FROM OLD.ended_at THEN
       RAISE EXCEPTION 'run end tombstone cannot change' USING ERRCODE='55000';
     END IF;
   ELSIF TG_TABLE_NAME='pins' THEN
-    IF ROW(NEW.id,NEW.consumer_fiber_id,NEW.consumer_episode_id,NEW.consumer_run_id,NEW.key,
+    IF ROW(NEW.pin_id,NEW.consumer_fiber_id,NEW.consumer_episode_id,NEW.consumer_run_id,NEW.key,
            NEW.contribution_id,NEW.provider_epoch,NEW.created_at)
-       IS DISTINCT FROM ROW(OLD.id,OLD.consumer_fiber_id,OLD.consumer_episode_id,OLD.consumer_run_id,OLD.key,
+       IS DISTINCT FROM ROW(OLD.pin_id,OLD.consumer_fiber_id,OLD.consumer_episode_id,OLD.consumer_run_id,OLD.key,
            OLD.contribution_id,OLD.provider_epoch,OLD.created_at) THEN
       RAISE EXCEPTION 'pin identity and provider epoch are immutable' USING ERRCODE='55000';
     END IF;
@@ -1172,10 +1172,10 @@ BEGIN
       RAISE EXCEPTION 'pin release tombstone cannot change' USING ERRCODE='55000';
     END IF;
   ELSIF TG_TABLE_NAME='effects' THEN
-    IF ROW(NEW.id,NEW.parent_id,NEW.ordinal,NEW.fiber_id,NEW.episode_id,NEW.run_id,
+    IF ROW(NEW.effect_id,NEW.parent_effect_id,NEW.ordinal,NEW.fiber_id,NEW.episode_id,NEW.run_id,
            NEW.kind,NEW.input,NEW.request_actor)
        IS DISTINCT FROM
-       ROW(OLD.id,OLD.parent_id,OLD.ordinal,OLD.fiber_id,OLD.episode_id,OLD.run_id,
+       ROW(OLD.effect_id,OLD.parent_effect_id,OLD.ordinal,OLD.fiber_id,OLD.episode_id,OLD.run_id,
            OLD.kind,OLD.input,OLD.request_actor) THEN
       RAISE EXCEPTION 'effect identity and input are immutable' USING ERRCODE='55000';
     END IF;
@@ -1193,7 +1193,7 @@ BEGIN
       RAISE EXCEPTION 'effect attempt and fence cannot decrease' USING ERRCODE='23514';
     END IF;
   ELSIF TG_TABLE_NAME='scopes' THEN
-    IF NEW.id IS DISTINCT FROM OLD.id OR NEW.parent_id IS DISTINCT FROM OLD.parent_id THEN
+    IF NEW.scope_id IS DISTINCT FROM OLD.scope_id OR NEW.parent_scope_id IS DISTINCT FROM OLD.parent_scope_id THEN
       RAISE EXCEPTION 'scope identity and parent are immutable' USING ERRCODE='55000';
     END IF;
     IF NEW.realm_overrides IS DISTINCT FROM OLD.realm_overrides

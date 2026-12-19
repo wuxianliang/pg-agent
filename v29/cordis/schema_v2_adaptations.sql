@@ -2750,3 +2750,4 @@ END $$;
 ALTER FUNCTION v29_cordis.debt_resolve(bytea) OWNER TO v29_cordis_executor;
 REVOKE ALL ON FUNCTION v29_cordis.debt_resolve(bytea) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION v29_cordis.debt_resolve(bytea) TO v29_operator;
+

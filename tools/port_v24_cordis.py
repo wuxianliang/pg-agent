@@ -98,11 +98,11 @@ RENAME_CANDIDATES = {
 # Trigger guard -> table it runs on (from v24/cordis/sql/30_triggers.sql).
 TRIGGER_TABLES = {
     "guard_scope_tree": "scopes",
+    "guard_failure": "fibers",
     "guard_pin_epoch": "pins",
     "guard_contribution_release": "contributions",
     "guard_fiber_graph": "fibers",
     "guard_current_episode": "episodes",
-    "guard_failure": "installs",
 }
 
 ROWTYPE_RE = re.compile(r"\b([a-z_][a-z0-9_]*)\s+v24_cordis\.(\w+)\s*%\s*ROWTYPE\b", re.I)
@@ -450,7 +450,9 @@ def parse_record_types(function_text: str, function_name: str) -> dict[str, str]
         if table in PHYSICAL_TABLES:
             records[match.group(1).lower()] = table
     trigger_table = TRIGGER_TABLES.get(function_name)
-    if trigger_table is not None:
+    # A guard that branches on TG_TABLE_NAME is handled per branch later; a single
+    # table-wide NEW/OLD map would rewrite the other branches' columns wrongly.
+    if trigger_table is not None and "TG_TABLE_NAME" not in function_text:
         records["new"] = trigger_table
         records["old"] = trigger_table
     return records
@@ -915,6 +917,68 @@ def _find_dollar_body(definition: str) -> tuple[int, int, str] | None:
     return open_match.end(), close, tag
 
 
+
+# Multi-table trigger guards branch on TG_TABLE_NAME, so NEW./OLD. columns must be
+# rewritten per branch rather than with one table-wide map.
+GUARD_BRANCH_COLUMNS = {
+    "installs": {"id": "install_id", "artifact_digest": "artifact_bytes_digest"},
+    "fibers": {"id": "fiber_id", "owner_id": "owner_fiber_id"},
+    "episodes": {"id": "episode_id"},
+    "contributions": {"id": "contribution_id"},
+    "runs": {"id": "run_id"},
+    "pins": {"id": "pin_id"},
+    "effects": {"id": "effect_id", "parent_id": "parent_effect_id"},
+    "scopes": {"id": "scope_id", "parent_id": "parent_scope_id"},
+    "requests": {"id": "request_key"},
+}
+GUARD_BRANCH_RE = re.compile(r"TG_TABLE_NAME\s*=\s*'(\w+)'")
+
+
+# Guards whose ELSE branch is a single known table (the IF branch is the other one).
+GUARD_ELSE_COLUMNS = {
+    "guard_current_episode": {"id": "episode_id", "fiber_id": "fiber_id"},
+}
+GUARD_BRANCH_END_RE = re.compile(r"\b(ELSIF|ELSE|END\s+IF)\b", re.IGNORECASE)
+
+
+def rewrite_guard_branches(body: str, notes: list[str], function: str) -> str:
+    """Rewrite NEW./OLD. columns inside each TG_TABLE_NAME branch.
+
+    A branch runs from its `TG_TABLE_NAME='x'` marker to the next ELSIF / ELSE /
+    END IF, which keeps the ELSE (single-table) branch from inheriting the
+    preceding branch's column map.
+    """
+    marks = [(m.start(), m.group(1)) for m in GUARD_BRANCH_RE.finditer(body)]
+    if not marks:
+        return body
+    out: list[str] = []
+    cursor = 0
+    for index, (start, table) in enumerate(marks):
+        limit = marks[index + 1][0] if index + 1 < len(marks) else len(body)
+        end_match = GUARD_BRANCH_END_RE.search(body, start, limit)
+        end = end_match.start() if end_match is not None else limit
+        segment = body[cursor:end]
+        mapping = GUARD_BRANCH_COLUMNS.get(table)
+        if mapping is None:
+            notes.append(f"no column map for guard branch {table}")
+        else:
+            for old_col, new_col in mapping.items():
+                segment = re.sub(rf"\b(NEW|OLD)\.{old_col}\b", rf"\1.{new_col}", segment)
+        out.append(segment)
+        cursor = end
+    out.append(body[cursor:])
+    result = "".join(out)
+    else_map = GUARD_ELSE_COLUMNS.get(function)
+    if else_map:
+        else_match = re.search(r"\bELSE\b", result, re.IGNORECASE)
+        if else_match is not None:
+            head, tail = result[: else_match.end()], result[else_match.end():]
+            for old_col, new_col in else_map.items():
+                tail = re.sub(rf"\b(NEW|OLD)\.{old_col}\b", rf"\1.{new_col}", tail)
+            result = head + tail
+    return result
+
+
 def rewrite_function(definition: str, name: str) -> RewriteResult:
     records = parse_record_types(definition, name)
     diagnostics: list[Diagnostic] = []
@@ -934,6 +998,10 @@ def rewrite_function(definition: str, name: str) -> RewriteResult:
         diagnostics.extend(header_result.diagnostics)
         diagnostics.extend(tail_result.diagnostics)
         combined = header_result.text + "".join(rewritten_parts) + tail_result.text
+        if "TG_TABLE_NAME" in definition:
+            notes: list[str] = []
+            combined = rewrite_guard_branches(combined, notes, name)
+            diagnostics.extend(Diagnostic(name, "guard_branch_note", note) for note in notes)
         return RewriteResult(rewrite_projection_consumers(combined), tuple(diagnostics))
 
     atomic_match = re.search(r"\bBEGIN\s+ATOMIC\b", definition, re.I)
