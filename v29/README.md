@@ -13,7 +13,7 @@ The signed G1 historical result is recorded in `docs/reviews/v29-g0-signoff-pack
 - Default `python -m v29.migrations accept` remains the G1 historical profile: versions 1–5, five ledger rows, deferred `0006_wasm`, and v2 receipt/coverage.
 - `python -m v29.migrations accept --profile g1-r` runs the same scratch acceptance path but emits v3 receipt/coverage with `profile=g1-r` and v3 domain-separated digests.
 - The G1 vector runner always uses the frozen G1 registry profile; a live registrar that adds version 7 cannot change the five closed-vector results.
-- `v29/tests/test_session.py` keeps its default G1 inert-shape check and adds `--profile g1-r` for structural no-direct-DB/network/provider checks.
+- `v29/tests/test_session.py` now uses the G4 runtime structural profile by default (no direct DB/provider/network/process connection shape); `--profile g1-r` uses the same structural profile and `--profile g1-inert-archive` retains the historical inert AST check.
 - `v29/cordis/ports.py` now declares pure `CordisCommandPort`, `CordisQueryPort`, `CordisDriverPort`, and `CordisSessionCommandPort` protocols. They hold no connection and grant no table-write authority.
 
 G1-R is a candidate mechanism revision, not a new gate pass, not G2 implementation, and not authorization to modify frozen G0/G1 artifacts.
@@ -153,3 +153,67 @@ uv run --frozen python -m v29.cli slots --profile g3 --live
 The live slot gate runs on the G3 scratch chain (`1,2,3,4,5,7,8`); the frozen kernel and registry profiles are unchanged. The static CLI mode does not connect to PostgreSQL. `--live` is explicitly opt-in and read-only: it reads target-selecting libpq environment variables or a PostgreSQL DSN environment variable when supplied, otherwise it creates a temporary scratch PostgreSQL 18.4 cluster, applies the selected registry profile, projects existing `contributions/pins`, and destroys the cluster with cleanup proof. Before projecting it verifies that the target migration ledger matches the requested profile and uses a read-only session. It prints a stable JSON projection and never prints a DSN, socket path or credential.
 
 The G3s contract note is `docs/reviews/v29-g3s-contract-note.md`; the acceptance matrix and accepted scope limits are `docs/reviews/v29-g3s-conformance-matrix.md` and `docs/reviews/v29-g3s-deviation-ledger.md`.
+
+
+## G4 Agent Run
+
+G4 adds **version 9** (`0009_runtime_agent_run`, domain `runtime`, file
+`v29/runtime/schema_v1.sql`, explicit dependency edge `(5, 7, 8)`) and the
+`g4` registry profile. The applied chain is `1,2,3,4,5,7,8,9`; version 6 stays
+the unmarked wasm hole. G1/G2/G3 profiles keep their existing version sets and
+digests.
+
+The G4 implementation is a port, not a second runtime:
+
+- V24 `48_session.sql` / `47_verbs.sql` supply the outer session lock order,
+  replay-before-domain-write, binding update, terminal-successor transaction
+  and poll/wait wake shape.
+- V27 `session/models.py` / `session/api.py` supply the closed session/cursor
+  value types, exact-Unicode session-id helper and cursor decision table.
+- V27 `runtime/terminal_barrier.py` supplies the six-stage order; the durable
+  authority is the existing `v29_cordis.successor_readiness` table plus
+  `barrier` effects.
+- The model/tool loop remains the frozen G2 `v29_cordis.advance` / `run_delta`
+  implementation. G4 does not add a second loop writer.
+- `v29/runtime/gateway.py` reuses the V25 outcome vocabulary from
+  `v29/exec/seam.py::V25_OUTCOME_MAPPING`; no live provider or process is used
+  by the G4 gates.
+- G4 adds no new `v29_cordis` table and no second receipt store. It adds
+  V24-compatible additive `runs` columns and G4 functions owned by
+  `v29_cordis_executor`, guarded by
+  `v29/runtime/guarded_ddl_manifest.json`.
+
+Gate commands:
+
+```bash
+.venv/bin/python v29/tests/test_agent_loop.py
+.venv/bin/python v29/tests/test_agent_loop.py --live
+.venv/bin/python v29/tests/test_terminal_barrier.py
+.venv/bin/python v29/tests/test_terminal_barrier.py --live
+export PATH="$HOME/.cargo/bin:$PATH"
+.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full
+```
+
+The G4 gates cover the single session → run → model/tool → terminal loop,
+replay/conflict, cursor/wait, final/model-failure/budget-exhausted terminals,
+unknown and blocked_unknown, the six-stage barrier, digest recomputation,
+blocked debts, teardown uncertainty, terminal successor linearization and the
+event-mode/barrier boundary. The G3 regression must also stay green on every
+G4 stage; it includes the 15-item aggregate and the frozen G1/G2 evidence.
+
+**G3 baseline qualifier.** Restating the baseline must keep this sentence: G3
+is closed at 22 gates / 632 cases with the 15/15 aggregate and D-G3-01 closed,
+but it still does not claim a general-purpose PostgreSQL `LedgerPort`
+(`revalidate`, `settle`, `reconcile_original` end-to-end). G4 does not change
+that qualifier.
+
+**G4 non-claims.** No live provider IO, no wasm/host import, no general-purpose
+`LedgerPort`, no model-originated waiting interaction or active-steer
+consumption, no cancel-aware in-flight seal guarantee, no operator
+`barrier_resolve`/`run_reconcile`/`run_compensate`/`run_cancel`, no
+pending/unknown request-receipt history, no G2 `run_start` effect, and no
+LISTEN/NOTIFY subscription. The full list is in
+`docs/reviews/v29-g4-conformance-matrix.md` and
+`docs/reviews/v29-g4-deviation-ledger.md`. G4's DDL file boundary
+(D-G4-01) and G1 probe maintenance (D-G4-02) are recorded there and in the
+deep plan.

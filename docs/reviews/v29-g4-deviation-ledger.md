@@ -1,0 +1,124 @@
+# V29 G4 deviation ledger
+
+## D-G4-01 (severity C, recorded): G4's DDL lives in the single version-9 file under `v29_cordis`
+
+**Finding.** The design's G4 file set names `v29/runtime/schema_v1.sql` as the
+SQL artifact, while V29 §10.4 describes that filename as the `v29_obs`
+projection/outbox step. G4 nevertheless needs authoritative session/barrier
+functions and V24-compatible additive run columns.
+
+**Resolution.** Step 9 (`0009_runtime_agent_run`) is the single G4 SQL file and
+is guarded by `v29/runtime/guarded_ddl_manifest.json`. It contains only
+V24-compatible additive columns on the existing `v29_cordis.runs` table,
+G4 functions owned by `v29_cordis_executor`, and a run revision/terminal guard.
+It creates **no new `v29_cordis` table**, no second session schema and no
+second receipt store. The alternative (a second G4 SQL file outside the
+declared target set) was rejected.
+
+## D-G4-02 (severity C, recorded): G1 unknown-version probes move from 9 to 10
+
+**Finding.** Two frozen G1 checks used version 9 as an "unknown version" probe:
+`v29/tests/test_contracts.py` and the G1 negative matrix in
+`v29/migrations.py`. G4 registers version 9, so those probes are no longer
+unknown.
+
+**Resolution.** The probes move to unregistered version 10 (`0010_unknown`).
+The G1 static check that required later-gate runtime files to be absent is
+replaced by the semantic check that the `g1` profile still loads exactly
+`1..5` and never loads version 9; `v29/wasm` remains absent. The G1 schema,
+five closed vectors, receipt format and
+`execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`
+are unchanged. This is test/profile maintenance, not a G1 contract change.
+
+## D-G4-03 (severity C, open): interaction production, active-steer consumption and cancel-aware seal are not delivered
+
+**Finding.** The frozen G2 loop cannot produce the design's waiting-interaction
+output: `model_receipt_valid(success)` requires `result.interaction = null`.
+The G2 run writer also has no pending-steer consumption or cancel-aware close.
+
+**Resolution / non-claim.** G4 implements the public `respond` verb against an
+existing authoritative waiting interaction and fully implements terminal
+successor steering. Active `steer` records the V24-compatible `pending_steer`
+value and advances the run generation, but does **not** claim background
+consumption or a new model continuation. Session `cancel` records the accepted
+intent and cancels ready children; a claimed child's later success can still
+race a terminal seal. The G4 gate's cancel vector is therefore the no-claimed-
+child vector. Operator `run_cancel`, `run_reconcile` and `run_compensate` remain
+outside G4.
+
+**Why not fix in G4.** Adding interaction output, pending-steer consumption or
+cancel-aware close to G2 would require changing the frozen G2 run writer or
+introducing a second loop writer. Both violate the single-writer boundary and
+the "reuse the ported loop" rule.
+
+## D-G4-04 (severity C, open): pending/unknown request-receipt history is not implemented
+
+**Finding.** V29 §9.1 defines an append-only receipt history for pending,
+committed and linked terminal outcomes. G4 uses the existing
+`v29_cordis.requests` row for committed `start`/`cancel`/`steer`/`respond`
+replay/conflict.
+
+**Resolution / non-claim.** Same-key/same-payload replay, same-key/different-
+payload conflict, and same-client-key/new-key `session_exists` are implemented
+and tested. Pending → linked terminal history and operator `request_resolve`
+are not implemented and are not claimed. No second receipt table was added.
+
+## D-G4-05 (severity C, open): `teardown_uncertain` has no operator `barrier_resolve`
+
+**Finding.** G4's barrier emits the durable `teardown_uncertain` response and
+does not write a ready witness while the original resource is live.
+
+**Resolution / non-claim.** Recovery is proved by rechecking and releasing the
+original resource identity; the operator `barrier_resolve` verb and its
+evidence override are not implemented. This is a G4 non-claim, not a claim
+that the barrier can publish a successor while teardown is uncertain.
+
+## D-G4-06 (severity C, open): G4 starts runs directly rather than through a G2 `run_start` successor
+
+**Finding.** The frozen G2 activation path creates a `run_start` successor only
+for a `chat_tool` policy install, and fresh non-neutral policy/overlay installs
+are rejected by the B5 admission boundary.
+
+**Resolution / non-claim.** G4's `session_start` creates the first run, its run
+pins and the first model effect directly through the G2 run/binding helpers,
+then writes the session binding and receipt in the same authority transaction.
+It does not fabricate an activation-time `run_start` effect. The run/model/tool
+settlement loop itself remains the G2 writer.
+
+## D-G4-07 (severity C, open): `wait` re-reads the authority without a LISTEN/NOTIFY subscription
+
+**Finding.** V27's API and the design describe check → subscribe → authoritative
+re-read for `wait`. G4's Python façade performs bounded authoritative re-reads
+with a clock/sleep loop and validates each response; there is no PostgreSQL
+LISTEN/NOTIFY subscription.
+
+**Resolution / non-claim.** Cursor advancement, wake reason (`terminal`,
+`interaction`, `epoch`, `event`, `none`) and timeout-as-success are implemented
+and tested. Notifications never advance a cursor, and no subscription is
+claimed.
+
+## D-G4-08 (severity C, open): `respond` exists but model-originated waiting interaction is not claimed
+
+This is the public-API side of D-G4-03. The G4 gate seeds an authoritative
+waiting interaction to prove exact matching and one model continuation; it does
+not claim that the frozen G2 model receipt can create a waiting interaction.
+`interaction_mismatch` is in the closed error set and is returned for a
+non-matching or non-waiting run.
+
+## Inherited G3 qualifier (mandatory when restating the baseline)
+
+G3 is closed with 22 gates / 632 cases and the 15/15 aggregate, and D-G3-01 is
+closed; this does **not** claim a general-purpose PostgreSQL `LedgerPort` that
+proves `revalidate`, `settle` and `reconcile_original` end-to-end. G4 does not
+change that qualifier and does not consume dispatch permits.
+
+## Non-claims shared with the matrix
+
+- No live provider/network/process IO; G4's gateway is a fake and uses the
+  frozen V25 outcome vocabulary.
+- No wasm, version 6 registration, host import or multi-language backend.
+- No new `v29_cordis` table or second receipt authority.
+- No production operator surface; only existing `debt_resolve` is used for the
+  blocked-unknown matrix.
+- No delivery of G5–G8; the frozen G1/G2/G3 regression remains the regression
+  proof.

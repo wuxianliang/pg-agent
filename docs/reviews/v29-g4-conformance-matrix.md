@@ -1,0 +1,129 @@
+# V29 G4 conformance matrix
+
+**Verdict: the G4 S0–S2 gates are green on this tree, and the frozen G1/G2/G3
+regression is green — but G4 is delivered with explicit scope limits recorded in
+the deviation ledger.** G4 closes one session → one run → model/tool → terminal
+and the batch/terminal/unknown/blocked_unknown matrix. It does not claim live
+provider IO, wasm, a general-purpose PostgreSQL `LedgerPort`, or G5–G8.
+
+The G3 baseline is unchanged: **G3 has 22 gates / 632 cases green**, the
+full aggregate is **15/15**, G1
+`execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`
+is unchanged, and D-G3-01 is closed. The D-G3-01 closure still carries its
+qualifier: the general-purpose PostgreSQL `LedgerPort` (`revalidate`, `settle`,
+`reconcile_original` end-to-end) remains a non-claim. G3s remains 63 static +
+277 live cases green.
+
+| item | value |
+|---|---|
+| gate segment | G4 S0–S2 (plus closeout S3) |
+| plan | `docs/designs/v29-g4-agent-run-deep-plan-2026-12-20.md` |
+| migration | version 9 `0009_runtime_agent_run`, file `v29/runtime/schema_v1.sql` |
+| applied chain | `1,2,3,4,5,7,8,9`; version 6 stays the unmarked wasm hole |
+| dependency edge | version 9 depends explicitly on `(5, 7, 8)` |
+| G4 static gates | `test_agent_loop.py` 21, `test_terminal_barrier.py` 9 |
+| G4 live gates | `test_agent_loop.py --live` 102, `test_terminal_barrier.py --live` 43 |
+| runtime structural | `test_session.py` 44 and `test_session.py --profile g1-r` 44 |
+| frozen G1/G2/G3 regression | `tools/check_g3_regression.py --through G3-S8 --full`: 22 gates / 632 cases; aggregate 15/15 |
+| frozen artifacts | `v29/cordis/schema_v2.sql`, `v29/cordis/guarded_ddl_manifest.json`, `v29/exec/schema_v1.sql`, G1/G2 receipt/manifest artifacts, and `v29/exec/native/v25-core/**` were not edited |
+
+## 1. Stage rows
+
+| stage | commit | gate(s) | result | what it proves |
+|---|---|---|---|---|
+| G4-S0 | `8aad06f` | plan + baseline double run | pass | the deep plan is on disk; the measured baseline is G3 22/632, aggregate 15/15, G1 digest unchanged |
+| G4-S1 | `5952124` | `test_agent_loop.py` (static/live), `test_session.py`, regression | pass | version 9 applies/replays; one session starts, drives model → tool batch → model → terminal; replay/conflict, cursor/wait, unknown/blocked_unknown and the five public writes work |
+| G4-S2 | `0b18db2` | `test_terminal_barrier.py` (static/live), `test_agent_loop.py --live`, regression | pass | six durable barrier stages, digest recomputation, replay, blocking debt, teardown uncertainty, terminal successor linearization, cross-run cursor redirect, and terminal_blocked |
+| G4-S3 | this closeout commit | final double run (G4 gates + G3 regression) | pass | matrix, deviation ledger, README and final evidence are consistent with the green tree |
+
+The G4 gates are independent commands; `test_agent_loop.py` and
+`test_terminal_barrier.py` each have a static mode and a `--live` scratch
+PostgreSQL 18.4 mode. The live mode is a G4 gate, not a provider smoke or a
+production runtime claim.
+
+## 2. G4 vector map
+
+| id | stage | proof |
+|---|---|---|
+| G4-AL-001 | S1 | `session_start` writes one `session_bindings` row, one run, run pins, one receipt and the first model effect in one authority transaction; the session id is the exact UUIDv5 of `canonical_json([principal, client_session_key])` |
+| G4-AL-002 | S1 | `advance` drives model → two-slot tool batch → continuation; the second model sees both persisted tool receipts; tool results are pinned tool receipts, not event fan-out |
+| G4-AL-003 | S1 | final, model failure and budget exhaustion produce `terminal_success` / `terminal_failure` with the frozen reason and result |
+| G4-AL-004 | S1 | an unknown tool stops at `blocked_unknown`, creates one open debt, and never returns a fabricated second model success |
+| G4-AL-005 | S1 | poll/wait return authoritative same-snapshot cursor/event pages; wrong epoch is `cursor_stale`; wait timeout is a successful no-wake read; a terminal wait wakes with `terminal` |
+| G4-AL-006 | S1 | same-key/same-payload replay, same-key/different-payload conflict, and same-client-key/new-key `session_exists`; write receipts are stored in the existing `v29_cordis.requests` |
+| G4-AL-007 | S1 | cancel records an accepted intent and cancels ready children; with no claimed child the run reaches `terminal_cancelled`; respond clears only the exact waiting interaction and publishes one model continuation |
+| G4-TB-001 | S2 | the barrier commits `drain, recheck, assemble, publish, teardown, ready_for_successor` in order, with one `successor_readiness` witness and one `barrier` effect per stage |
+| G4-TB-002 | S2 | every stage digest and the barrier digest recompute from the frozen domain prefixes; replay is idempotent and writes no second stage/effect/event |
+| G4-TB-003 | S2 | an open or accepted-unknown debt blocks `ready_for_successor`; resolving it permits the ready witness; `debt_ids` freeze at ready |
+| G4-TB-004 | S2 | terminal steer before readiness is `stale/teardown_pending` with zero successor/binding writes; after readiness it creates exactly one successor and increments binding generation in one transaction |
+| G4-TB-005 | S2 | an old binding cursor returns `stale/redirected` after successor switch; resolved unknown debt permits `terminal_blocked` and the full barrier; `teardown_uncertain` completes only after the original resource is released |
+| G4-TB-006 | S2 | the five Cordis event modes remain in the frozen G2 kernel; G4 barrier stages and tool batches are disjoint from `emit/parallel/serial/bail/waterfall`, and the barrier creates no dispatch/listener children |
+| G4-CL-001 | S3 | matrix, ledger and README state all non-claims, include the D-G3-01 general-purpose `LedgerPort` qualifier, and the final double run is green |
+
+## 3. Reuse rather than rebuild
+
+| source | use in G4 | not claimed |
+|---|---|---|
+| V24 `48_session.sql`, `47_verbs.sql` | outer session lock order, replay/conflict before domain write, binding insert/update, terminal successor transaction, poll/wait wake shape | V24 physical tables and `session_commands` |
+| V27 `session/models.py`, `session/api.py` | closed response/cursor/wake shapes, cursor evaluation, deterministic session-id helper, 64-event window | V27 V24 adapters and V27's V24-bound runtime bridge |
+| V27 `runtime/terminal_barrier.py` | ordered barrier semantics, staged retry and teardown-uncertain behaviour | process-local barrier as authority; the durable witness is V29 `successor_readiness` |
+| V29 G2 `advance`, `run_delta`, `run_settle_facts`, `run_successors`, `reduce_chat_tool` | the model/tool loop, batch reducer, receipt validation, unknown debt projection and terminal seal | a second loop or second writer |
+| V29 `exec/seam.py::V25_OUTCOME_MAPPING` | the V25/G3 outcome vocabulary used by the G4 gateway | live V25/provider IO in this gate |
+| V26 | not used as an Agent Run backend | wasm/pgrx/host-mediated spike code |
+
+## 4. Explicit G4 non-claims
+
+These are also recorded as deviations/non-claims in
+`docs/reviews/v29-g4-deviation-ledger.md`.
+
+- **No live provider or process IO.** G4's gateway is a deterministic fake and
+  imports the V25 outcome vocabulary; no test opens a provider socket.
+- **No wasm and no version 6 registration.** The reserved hole stays unmarked.
+- **No general-purpose PostgreSQL `LedgerPort`.** The D-G3-01 qualifier remains
+  in force even though G3 is closed.
+- **No new `v29_cordis` table or second receipt store.** G4 reuses
+  `session_bindings`, `requests`, `successor_readiness`, `runs`, `effects`,
+  `events`, `pins` and `debts`, adding only V24-compatible additive `runs`
+  columns.
+- **No model-originated waiting interaction or active-steer consumption.**
+  The frozen G2 `model_receipt_valid` requires a null interaction and the G2 run
+  writer has no cancel/pending-steer consumption path. G4's `respond` works
+  against an authoritative waiting interaction; active `steer` records the
+  V24-compatible `pending_steer` value but does not claim background
+  consumption. Terminal successor steering is complete.
+- **No cancel-aware in-flight seal guarantee.** Session `cancel` records the
+  intent and cancels ready children; a claimed child's later successful
+  settlement can still race a terminal seal because the frozen G2 writer has no
+  cancel-aware close. The operator `run_cancel` path is not part of G4.
+- **No operator `barrier_resolve`, `run_reconcile`, `run_compensate`,
+  `run_cancel` or `request_resolve` surface.** G4 uses the existing
+  `debt_resolve` authority for the blocked-unknown matrix; `teardown_uncertain`
+  is recovered only by rechecking the original resource identity.
+- **No pending/unknown request-receipt history.** G4 uses the existing
+  `requests` row for committed replay/conflict; the design's pending → linked
+  terminal history is not implemented and not claimed.
+- **No run_start command effect.** Session start creates the run and model
+  effect through G2 run/pin helpers; it does not fabricate a G2 activation-time
+  `run_start` successor.
+- **No LISTEN/NOTIFY wait subscription.** `wait` re-reads the authority and
+  summarizes the wake reason; notifications never advance the cursor.
+
+## 5. Reproduce
+
+```bash
+export PATH="$HOME/.cargo/bin:$PATH"
+.venv/bin/python v29/tests/test_agent_loop.py
+.venv/bin/python v29/tests/test_agent_loop.py --live
+.venv/bin/python v29/tests/test_terminal_barrier.py
+.venv/bin/python v29/tests/test_terminal_barrier.py --live
+.venv/bin/python v29/tests/test_session.py
+.venv/bin/python v29/tests/test_session.py --profile g1-r
+.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full
+```
+
+The last command must remain green, including its 15-item aggregate, before
+every G4 commit. The G3 profile, G1 vector result and G2 evidence are protected
+by re-running that command; G4 does not rewrite them.
+
+The common failure mode is a missing Rust toolchain on `PATH` (G3 builds the
+native crate); export `$HOME/.cargo/bin` before the regression command.

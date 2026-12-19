@@ -2,7 +2,7 @@
 
 Date: 2026-12-20  
 Gate: G4 (Agent Run)  
-Status: active implementation plan  
+Status: implemented (G4 S0–S2); see the G4 conformance matrix and deviation ledger  
 Authoritative design: `docs/designs/v29-multilang-cordis-agent-2026-12-09.md` §5.6–§5.8, §9, §10, §13  
 Starting revision: `c4bae2c`
 
@@ -444,3 +444,16 @@ according to the repository path-by-path rule.
 - Any discovery that conflicts with a frozen contract stops the stage and is
   recorded in the G4 deviation ledger; it is not resolved by widening a guard
   allowlist or changing a historical gate.
+
+
+## 8. Final execution note
+
+The final tree delivers G4 S0–S2 with the gates recorded in
+`docs/reviews/v29-g4-conformance-matrix.md`. The measured final G4 gates are:
+`test_agent_loop.py` 21 static / 102 live cases and
+`test_terminal_barrier.py` 9 static / 43 live cases; the full G3 regression
+remains 22 gates / 632 cases with its 15-item aggregate green. The plan's
+original stage file sets were adjusted only for the G1 version-probe
+maintenance (D-G4-02) and the necessary G4 test additions; the substantive
+scope limits are recorded as D-G4-01 and D-G4-03 through D-G4-08 in the G4
+deviation ledger. No frozen G3 artifact was rewritten.
