@@ -204,6 +204,49 @@ Slice-specific ledger references: D-G2-10 through D-G2-19, with D-G2-02 still op
 
 > **G2 is not closed.** B4 establishes one committed root installation, its V29 projections and its replay behavior through the existing single writer. It does not establish complete lifecycle, execution, concurrency or G2 receipt conformance. `vectors_pass=0` for B4.
 
+## 4e. G2 slice B5 — pin / inverse / event / debt / concurrency
+
+Five B5.4 gates, each importing the frozen shared fixture `v29/tests/cordis_b5_fixture.py` and
+driving the real `v29_cordis.advance` path with a login whose only membership is
+`v29_loader_admin` or `v29_runtime`.
+
+| gate | file | cases | what it proves |
+|---|---|---|---|
+| B5.4-C concurrency | `v29/tests/test_cordis_concurrency.py` | 493 | two connections cannot both commit the same transition; the loser gets a deterministic zero-write refusal; effect idempotency; allocator lock ordering; cursor never passes an uncommitted low value |
+| B5.4-I inverse | `v29/tests/test_cordis_inverse.py` | 405 | strict `seq DESC` inverse application exactly once per published contribution, 32+1 boundary, duplicate-request receipts, pin/child barrier |
+| B5.4-P pin | `v29/tests/test_cordis_pin.py` | 82 | activation-pin freeze with recomputed canonical digests, withdrawn-provider refusal, frozen-teardown ordering, **all five forgery axes rejected zero-write**, continuation replay idempotency |
+| B5.4-E events | `v29/tests/test_cordis_events.py` | 1162 | five dispatch modes, host settlement, waterfall acc chaining, `unknown` as a terminal child that is never a success, frozen listener snapshots, `global_seq` allocation order == lock order == commit order |
+| B5.4-D debt | `v29/tests/test_cordis_debt.py` | 136 | `dispatch`/`execution`/`inverse` open-debt projections, replay idempotence, rollback atomicity, no forged resolution/evidence, §5.7 blocking matrix, dispose blocked by an unresolved unknown inverse, and the operator resolution paths |
+
+Kernel gate `v29/tests/test_cordis_b5_kernel.py` runs **96 cases** after the K-1/K-2/K-3 repairs,
+including `dispose_blocked unresolved_inverse=blocked_unknown ... zero_write=true` and
+`tamper_rejected ... code=receipt_conflict reason=pin_drift zero_write=true`.
+
+### 4e.1 Explicit parks inside the debt gate
+
+`test_cordis_debt.py` prints `[park]` for axes with no G2 authority; these are neither passes nor
+silently skipped: `successor_ready_matrix`, `successor_creation_matrix` (G4 authority),
+`delivery_completion_matrix` (no delivery declaration authority), `cleanup/compensation/settlement/
+delivery_debt_matrix` (no producer), `external_inverse_link` (no trusted effect-observation
+attempt-receipt binding), and `execution_fresh_install_admission` (chat_tool policy rejected by the
+B5 preflight).
+
+## 4f. G2 slice B6 — operator authority surface
+
+`v29_cordis.debt_resolve(bytea)` is the one frozen G0 entrypoint with **no v24 counterpart**: v24
+had no operator commands, so debts were written inline by the single writer. It is implemented in
+`v29/cordis/schema_v2_adaptations.sql` and admitted through the composer's frozen stub-replacement
+channel (`FROZEN_STUB_CONTRACTS`, exact per-statement ACL allowlist).
+
+| gate | file | cases | what it proves |
+|---|---|---|---|
+| B6.A operator | `v29/tests/test_cordis_operator.py` | 23 | the entrypoint exists with the frozen signature/owner/search_path, PUBLIC revoked, `v29_operator` granted, runtime-only logins refused; a valid resolution commits once, an identical retry replays with an unchanged history row and the original `resolution_id`, a new reference against a resolved debt returns `already_terminal`, and an uncommitted resolution leaves no trace |
+| B6.A debt integration | `v29/tests/test_cordis_debt.py` (`_case_operator_resolution`) | included above | `open → accepted_unknown`, `accepted_unknown → resolved`, `reconciling → resolved`, replay versus conflict, rollback atomicity, authorization negatives |
+
+An Oracle review of this slice found and fixed one P0 (the resolved-retry replay ordering) and two
+P1s (the generic function-GRANT pattern in the DDL delta channel; the missing frozen signature
+contract for replaced stubs).
+
 ## 5. Authoritative port context and remaining action
 
 G2 Stage 1 was re-scoped after EGM review: G2 is a **port of the validated `v24_cordis.advance` kernel**, not a new command API.
