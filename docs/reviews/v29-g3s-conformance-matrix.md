@@ -99,3 +99,23 @@ The post-implementation Review workflow ran in a clean RepoPrompt workspace:
 - verdict `accept-with-fixes`
 
 The review identified five must-fix items: SLOT-014's live host boundary was not wired, the matrix claimed a G3 chain while the live fixture used G2, SLOT-007 could inspect a released contribution and skip the live pin, malformed intercept envelopes were not rejected fail-closed, and the projection used two statements rather than one snapshot. The follow-up tree addresses all five and the suggestions: builtin stack/type checks, narrowed CLI target variables with profile verification and a read-only session, a stronger SLOT-012B no-write assertion, symmetric SLOT-013 coverage, no unbound migration name on early failure, and accurate "does not connect" CLI wording. The final static and live gates above were rerun after those fixes; no review finding is left open in this tree.
+
+## 5. Bounded exception: G3s completion is not G3 closure
+
+G3s is an appended segment. Its completion must not be read as closing G3, because
+**D-G3-01 remains open** (`v29-g3-deviation-ledger.md`): S2 shipped a read-only
+observational custody hook, so the native runtime does not issue or consume dispatch
+permits and G3 does not establish a PostgreSQL-backed `LedgerPort`.
+
+| item | value |
+|---|---|
+| open deviation | D-G3-01 (severity B), `docs/reviews/v29-g3-deviation-ledger.md` |
+| owner | the G3 remediation block (next work block after G3s), not the G3s segment |
+| exit criteria | a feature-gated mint/consume adaptation declared in `v29/exec/native/adaptations/rewrites.json`; an independent PostgreSQL-backed `LedgerPort` implementation outside the core; a D-G3-01 conformance report covering vendor reconstruction, independent claim with delegation unavailable, competing claims, one-boundary/replay behaviour and lost-ACK recovery; all of it independently reviewed before the ledger entry is updated |
+| what must not be claimed meanwhile | that G3 delivered a full PostgreSQL-backed `LedgerPort`, that the native runtime exercised a permit lifecycle, or that "G3 is closed" without the D-G3-01 qualifier |
+
+**Dependency note for G4.** G4 (Agent Run: six verbs, model/tool loop, event modes,
+terminal barrier) is Cordis-level and does **not** consume dispatch permits, so it may
+proceed while D-G3-01 is open. That is a dependency judgement, not an abandonment: the
+exit criteria above stay attached to the accounting, and any G4 document that restates
+the G3 baseline must carry the D-G3-01 qualifier rather than claiming a closed G3.
