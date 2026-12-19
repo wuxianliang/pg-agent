@@ -12,6 +12,7 @@ import re
 import shutil
 import socket
 import json
+import stat
 import subprocess
 import sys
 import uuid
@@ -5781,6 +5782,351 @@ def _write_private_json(path: Path, document: Mapping[str, Any]) -> None:
     os.chmod(path, 0o600)
 
 
+
+@dataclass(frozen=True)
+class G2StaticEvidenceContext:
+    registry: StepRegistry
+    manifest: Mapping[str, Any]
+    matrix_row_set: Any
+    migration_steps: tuple[dict[str, Any], ...]
+    generation: dict[str, Any]
+    artifact_digests: dict[str, str]
+
+
+class G2GateNotRunError(RuntimeError):
+    def __init__(self, gate: str):
+        self.gate = gate
+        super().__init__("G2 gate reported not_run")
+
+
+class G2GateExecutionError(RuntimeError):
+    def __init__(self, gate: str, reason: str, exit_code: int | None):
+        self.gate = gate
+        self.reason = reason
+        self.exit_code = exit_code
+        super().__init__("G2 gate execution failed")
+
+
+G2_GATE_TIMEOUT_SECONDS = 900
+
+
+def _g2_evidence_module() -> Any:
+    return importlib.import_module("v29.g2_evidence")
+
+
+def _run_g2_composer_check() -> None:
+    command = ["uv", "run", "--frozen", "python", "tools/compose_schema_v2.py", "--check"]
+    try:
+        completed = subprocess.run(command, cwd=ROOT, env=_scrubbed_environment(), stdin=subprocess.DEVNULL,
+                                   capture_output=True, text=True, timeout=180, check=False)
+    except subprocess.TimeoutExpired as exc:
+        raise MigrationConfigurationError("G2 composer check timed out") from exc
+    except OSError as exc:
+        raise MigrationConfigurationError("G2 composer check could not start") from exc
+    if completed.returncode != 0:
+        raise MigrationConfigurationError("G2 composer check failed")
+
+
+def _read_g2_matrix_row_set(evidence: Any) -> Any:
+    try:
+        matrix_text = (ROOT / evidence.MATRIX_PATH_G2).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise MigrationConfigurationError("G2 conformance matrix is unreadable") from exc
+    try:
+        return evidence.parse_matrix_rows_g2(matrix_text)
+    except evidence.MatrixParseError as exc:
+        raise MigrationConfigurationError("G2 conformance matrix row set is invalid") from exc
+
+
+def _g2_artifact_digests(evidence: Any) -> dict[str, str]:
+    digests: dict[str, str] = {}
+    for relative in evidence.G2_REQUIRED_ARTIFACT_PATHS:
+        try:
+            digests[relative] = _sha256_file(ROOT / relative)
+        except OSError as exc:
+            raise MigrationConfigurationError("G2 required artifact is unreadable") from exc
+    return digests
+
+
+def _g2_migration_steps(registry: StepRegistry) -> tuple[dict[str, Any], ...]:
+    return tuple({
+        "version": version,
+        "name": registry.steps[version].name,
+        "step_sha256": registry.steps[version].digest,
+        "depends_on": list(MIGRATION_CATALOG[version].depends_on),
+    } for version in G2_REQUIRED_VERSIONS)
+
+
+def _prepare_g2_static_context() -> G2StaticEvidenceContext:
+    evidence = _g2_evidence_module()
+    _check_static()
+    registry = _load_step_registry(profile="g2")
+    _run_g2_composer_check()
+    manifest = _load_g2_guarded_ddl_manifest()
+    _validate_g2_guarded_step(registry.steps[7])
+    matrix_row_set = _read_g2_matrix_row_set(evidence)
+    artifact_digests = _g2_artifact_digests(evidence)
+    generation = {
+        "command": evidence.G2_GENERATION_COMMAND,
+        "result": "pass",
+        "schema_v2_sha256": artifact_digests["v29/cordis/schema_v2.sql"],
+        "manifest_sha256": artifact_digests["v29/cordis/guarded_ddl_manifest.json"],
+        "step_sha256": manifest["step_sha256"],
+        "function_count": manifest.get("function_count"),
+        "declared_function_count": len(manifest["functions"]),
+        "stub_replacements": list(manifest.get("stub_replacements") or []),
+    }
+    if generation["function_count"] != evidence.G2_COMPOSED_FUNCTION_COUNT:
+        raise MigrationConfigurationError("G2 composed function count mismatch")
+    if generation["declared_function_count"] != evidence.G2_DECLARED_FUNCTION_COUNT:
+        raise MigrationConfigurationError("G2 declared function count mismatch")
+    if generation["stub_replacements"] != evidence.G2_STUB_REPLACEMENTS:
+        raise MigrationConfigurationError("G2 stub replacement inventory mismatch")
+    if generation["step_sha256"] != registry.steps[7].digest:
+        raise MigrationConfigurationError("G2 guarded step digest mismatch")
+    return G2StaticEvidenceContext(registry, manifest, matrix_row_set, _g2_migration_steps(registry), generation, artifact_digests)
+
+
+def _g2_step_identity_arguments(arguments: str) -> str:
+    parts: list[str] = []
+    for part in _split_top_level_commas(arguments):
+        normalized = " ".join(part.split())
+        default_match = re.search(r"\s+DEFAULT\s+", normalized, flags=re.IGNORECASE)
+        if default_match:
+            normalized = normalized[:default_match.start()]
+        pieces = normalized.split()
+        if len(pieces) >= 2 and pieces[-1].lower() in {"int", "int[]"}:
+            pieces[-1] = "integer[]" if pieces[-1].lower() == "int[]" else "integer"
+            normalized = " ".join(pieces)
+        parts.append(normalized)
+    return ", ".join(parts)
+
+
+def _expected_g2_function_identities(manifest: Mapping[str, Any], step: ExecutableStep) -> dict[str, str]:
+    expected = {name.lower(): "request_canonical bytea" for name in ALL_FUNCTION_NAMES}
+    step_identities: dict[str, str] = {}
+    for match in _GUARDED_FUNCTION_RE.finditer(step.buffer):
+        name = match.group(1).lower()
+        if name in step_identities:
+            raise MigrationConfigurationError("G2 guarded step repeats a function identity")
+        step_identities[name] = _g2_step_identity_arguments(match.group(2))
+    declared_names = {str(entry["name"]).lower() for entry in manifest["functions"]}
+    stub_names = {"v29_cordis." + name for name in _stub_replacement_contracts(manifest)}
+    if set(step_identities) != declared_names | stub_names:
+        raise MigrationConfigurationError("G2 guarded step identity scan differs from the guarded manifest")
+    for entry in manifest["functions"]:
+        name = str(entry["name"]).lower()
+        if name in expected:
+            raise MigrationConfigurationError("G2 manifest duplicates a frozen baseline function")
+        expected[name] = step_identities[name]
+    for name, contract in sorted(_stub_replacement_contracts(manifest).items()):
+        qualified = "v29_cordis." + name
+        contracted = " ".join(str(contract["arguments"]).split()).lower()
+        if expected.get(qualified) != contracted or step_identities[qualified] != contracted:
+            raise MigrationConfigurationError("G2 stub replacement does not preserve the frozen baseline identity")
+    return expected
+
+
+def _read_g2_function_inventory(connection, manifest: Mapping[str, Any], step: ExecutableStep) -> tuple[dict[str, Any], ...]:
+    _require_idle_transaction_connection(connection, "G2 function inventory evidence")
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT n.nspname || '.' || p.proname,
+                       pg_get_function_identity_arguments(p.oid),
+                       pg_get_userbyid(p.proowner), p.prosecdef, p.proconfig, p.prosrc
+                FROM pg_proc p
+                JOIN pg_namespace n ON n.oid = p.pronamespace
+                WHERE n.nspname IN ('v29_cordis', 'v29_exec')
+                """
+            )
+            observed = cursor.fetchall()
+    finally:
+        connection.rollback()
+    rows: list[dict[str, Any]] = []
+    for qualified_name, identity_arguments, owner, security_definer, proconfig, prosrc in observed:
+        rows.append({
+            "qualified_name": str(qualified_name),
+            "identity_arguments": str(identity_arguments),
+            "owner": str(owner),
+            "security_mode": "definer" if bool(security_definer) else "invoker",
+            "proconfig": sorted(set(_normalized_proconfig_entries(proconfig or ()))),
+            "prosrc_sha256": _sha256_text(str(prosrc or "")),
+        })
+    rows.sort(key=lambda row: (row["qualified_name"], row["identity_arguments"]))
+    expected = _expected_g2_function_identities(manifest, step)
+    actual_pairs = {(row["qualified_name"], row["identity_arguments"]) for row in rows}
+    if actual_pairs != set(expected.items()) or len(rows) != len(expected):
+        raise MigrationApplyError("g2_function_identity", "live function identity set differs from the frozen baseline plus guarded manifest")
+    _require_idle_transaction_connection(connection, "G2 function inventory evidence")
+    return tuple(rows)
+
+
+def _read_g2_acl_inventory(connection, function_rows: tuple[dict[str, Any], ...]) -> tuple[dict[str, Any], ...]:
+    _require_idle_transaction_connection(connection, "G2 ACL inventory evidence")
+    grantee_name = "CASE WHEN acl.grantee = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(acl.grantee) END"
+    grantor_name = "CASE WHEN acl.grantor = 0 THEN 'PUBLIC' ELSE pg_get_userbyid(acl.grantor) END"
+    queries = (
+        ("schema", f"""
+            SELECT n.nspname, NULL, pg_get_userbyid(n.nspowner), {grantor_name}, {grantee_name}, acl.privilege_type, acl.is_grantable
+            FROM pg_namespace n
+            CROSS JOIN LATERAL aclexplode(COALESCE(n.nspacl, acldefault('n', n.nspowner))) AS acl
+            WHERE n.nspname IN ('v29_cordis', 'v29_exec')
+        """),
+        ("table", f"""
+            SELECT n.nspname || '.' || c.relname, NULL, pg_get_userbyid(c.relowner), {grantor_name}, {grantee_name}, acl.privilege_type, acl.is_grantable
+            FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            CROSS JOIN LATERAL aclexplode(COALESCE(c.relacl, acldefault('r', c.relowner))) AS acl
+            WHERE c.relkind = 'r' AND n.nspname IN ('v29_cordis', 'v29_exec')
+        """),
+        ("function", f"""
+            SELECT n.nspname || '.' || p.proname, pg_get_function_identity_arguments(p.oid), pg_get_userbyid(p.proowner),
+                   {grantor_name}, {grantee_name}, acl.privilege_type, acl.is_grantable
+            FROM pg_proc p
+            JOIN pg_namespace n ON n.oid = p.pronamespace
+            CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) AS acl
+            WHERE n.nspname IN ('v29_cordis', 'v29_exec')
+        """),
+    )
+    rows: list[dict[str, Any]] = []
+    try:
+        with connection.cursor() as cursor:
+            for object_type, query in queries:
+                cursor.execute(query)
+                for qualified_name, identity_arguments, owner, grantor, grantee, privilege, grantable in cursor.fetchall():
+                    if object_type == "function" and identity_arguments is None:
+                        raise MigrationApplyError("g2_acl_identity", "function ACL row lacks identity arguments")
+                    rows.append({
+                        "object_type": object_type,
+                        "qualified_name": str(qualified_name),
+                        "identity_arguments": None if object_type != "function" else str(identity_arguments),
+                        "owner": str(owner), "grantor": str(grantor), "grantee": str(grantee),
+                        "privilege": str(privilege), "grantable": bool(grantable),
+                    })
+    finally:
+        connection.rollback()
+    rows.sort(key=lambda row: (row["object_type"], row["qualified_name"], row["identity_arguments"] or "", row["grantor"], row["grantee"], row["privilege"]))
+    expected = {(row["qualified_name"], row["identity_arguments"]) for row in function_rows}
+    actual = {(row["qualified_name"], row["identity_arguments"]) for row in rows if row["object_type"] == "function"}
+    if actual != expected:
+        raise MigrationApplyError("g2_acl_identity", "effective function ACL rows do not cover exactly the live function identities")
+    _require_idle_transaction_connection(connection, "G2 ACL inventory evidence")
+    return tuple(rows)
+
+
+def _execute_g2_gates(artifact_digests: Mapping[str, str]) -> tuple[dict[str, Any], ...]:
+    evidence = _g2_evidence_module()
+    entries: list[dict[str, Any]] = []
+    for spec in evidence.G2_GATE_SPECS:
+        command = ["uv", "run", "--frozen", "python", spec.source_path]
+        if " ".join(command) != spec.command:
+            raise MigrationConfigurationError("G2 gate argv construction differs from the literal command")
+        try:
+            completed = subprocess.run(command, cwd=ROOT, env=_scrubbed_environment(), stdin=subprocess.DEVNULL,
+                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                       timeout=G2_GATE_TIMEOUT_SECONDS, check=False)
+        except subprocess.TimeoutExpired as exc:
+            raise G2GateExecutionError(spec.name, "timeout", None) from exc
+        except OSError as exc:
+            raise G2GateExecutionError(spec.name, "spawn_failed", None) from exc
+        output = completed.stdout or ""
+        try:
+            classification = evidence.classify_gate_output_g2(spec, completed.returncode, output)
+        except evidence.G2EvidenceError as exc:
+            raise G2GateExecutionError(spec.name, "classifier_input_invalid", completed.returncode) from exc
+        if classification.result == "not_run":
+            raise G2GateNotRunError(spec.name)
+        if classification.result != "pass":
+            raise G2GateExecutionError(spec.name, classification.reason, completed.returncode)
+        entries.append({
+            "name": spec.name,
+            "command": spec.command,
+            "result": "pass",
+            "exit_code": completed.returncode,
+            "case_count": classification.case_count,
+            "source_sha256": artifact_digests[spec.source_path],
+        })
+    return tuple(entries)
+
+
+def _build_and_validate_g2_documents(static_context: G2StaticEvidenceContext, *, run_id: str, started_at: str, finished_at: str,
+    server_version_num: int, applied: list[int], replay_idempotent: bool, function_rows: tuple[dict[str, Any], ...],
+    acl_rows: tuple[dict[str, Any], ...], cleanup_proof: Mapping[str, Any], gate_entries: tuple[dict[str, Any], ...],
+) -> tuple[dict[str, Any], dict[str, Any], Mapping[str, Any]]:
+    evidence = _g2_evidence_module()
+    migrations_document = {
+        "applied_versions": list(applied),
+        "reserved_hole_versions": list(evidence.G2_RESERVED_HOLE_VERSIONS),
+        "reserved_hole_unmarked": True,
+        "topological_order": list(_application_order(static_context.registry)),
+        "ledger_rows": len(applied),
+        "replay_idempotent": replay_idempotent,
+        "steps": [dict(step) for step in static_context.migration_steps],
+    }
+    generation_expected = {key: static_context.generation[key] for key in ("schema_v2_sha256", "manifest_sha256", "step_sha256")}
+    expected_context = evidence.build_expected_context_g2(
+        migration_steps=static_context.migration_steps,
+        generation=generation_expected,
+        function_rows=function_rows,
+        function_live_count=len(function_rows),
+        acl_rows=acl_rows,
+        artifact_digests=static_context.artifact_digests,
+        matrix_row_set=static_context.matrix_row_set,
+    )
+    cleanup_input = {key: cleanup_proof.get(key) for key in ("pg_ctl_returncode", "postmaster_pid_absent", "root_removed", "socket_removed", "destroyed")}
+    receipt = evidence.build_receipt_g2(
+        run_id=run_id, started_at=started_at, finished_at=finished_at,
+        postgres={"server_version_num": server_version_num, "major_ok": 180000 <= server_version_num <= 189999,
+                  "connection": "unix_socket_scratch", "dsn_recorded": False},
+        migrations=migrations_document,
+        generation=dict(static_context.generation),
+        function_inventory={"rows": list(function_rows), "declared_count": len(static_context.manifest["functions"]),
+                            "stub_replacement_count": len(static_context.manifest.get("stub_replacements") or []), "live_count": len(function_rows)},
+        acl_inventory={"rows": list(acl_rows)},
+        cleanup_proof=cleanup_input,
+        gates=list(gate_entries),
+        artifact_digests=static_context.artifact_digests,
+        verdict="pass_green", external_io_count=0, retry_count=0,
+    )
+    coverage = evidence.build_coverage_g2(receipt=receipt, matrix_row_set=static_context.matrix_row_set,
+        gate_results={entry["name"]: entry["result"] for entry in gate_entries}, receipt_ready=True)
+    evidence.validate_receipt_g2(receipt, expected_context)
+    evidence.validate_coverage_g2(coverage, expected_context)
+    evidence.validate_receipt_coverage_consistency_g2(receipt, coverage, expected_context)
+    return receipt, coverage, expected_context
+
+
+def _read_validated_g2_private_json(path: Path) -> dict[str, Any]:
+    if path.is_symlink() or _has_symlink_component(path):
+        raise MigrationConfigurationError("persisted G2 evidence path symlink refused")
+    try:
+        payload = path.read_bytes()
+    except OSError as exc:
+        raise MigrationConfigurationError("persisted G2 evidence is unreadable") from exc
+    document = parse_canonical_json(payload)
+    if type(document) is not dict:
+        raise MigrationConfigurationError("persisted G2 evidence is not a JSON object")
+    if stat.S_IMODE(path.stat().st_mode) != 0o600:
+        raise MigrationConfigurationError("persisted G2 evidence file mode is not 0600")
+    return document
+
+
+def _validate_persisted_g2_pair(coverage_path: Path, receipt_path: Path, coverage: Mapping[str, Any], receipt: Mapping[str, Any], expected_context: Mapping[str, Any]) -> None:
+    evidence = _g2_evidence_module()
+    persisted_coverage = _read_validated_g2_private_json(coverage_path)
+    persisted_receipt = _read_validated_g2_private_json(receipt_path)
+    if stat.S_IMODE(coverage_path.parent.stat().st_mode) != 0o700:
+        raise MigrationConfigurationError("persisted G2 evidence directory mode is not 0700")
+    if persisted_coverage != coverage or persisted_receipt != receipt:
+        raise MigrationConfigurationError("persisted G2 evidence differs from the validated in-memory pair")
+    evidence.validate_receipt_g2(persisted_receipt, expected_context)
+    evidence.validate_coverage_g2(persisted_coverage, expected_context)
+    evidence.validate_receipt_coverage_consistency_g2(persisted_receipt, persisted_coverage, expected_context)
+    if persisted_coverage["receipt_digest"] != persisted_receipt["receipt_digest"]:
+        raise MigrationConfigurationError("persisted G2 coverage receipt back-link mismatch")
+
 _SAFE_FAILURE_TYPE_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _SAFE_FAILURE_REASON_RE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")
 _SAFE_FAILURE_DETAIL_RE = re.compile(r"^[A-Za-z0-9 _.,:;()\[\]{}'+\-]+$")
@@ -5991,55 +6337,42 @@ def _receipt_document(
 
 
 def _accept_g2_registry() -> int:
-    """Live acceptance for the G2 sparse-registry profile.
-
-    This path proves the Stage-0 unfreeze on a real scratch PostgreSQL 18.4:
-    versions 1..5 apply exactly as before, version 7 applies on top of an
-    explicit dependency edge, version 6 stays an unmarked reserved hole, replay
-    is idempotent, cleanup is proven, and every G1 catalog invariant still holds
-    for the 1..5 prefix.  It intentionally emits no receipt: the G1 receipt and
-    coverage validators are version- and partition-specific, and a G2 receipt
-    schema is its own gate change.
-    """
+    """Live acceptance for the G2 sparse-registry profile and B7 evidence pair."""
     started_at = _utc_now()
     run_id = str(uuid.uuid4())
     try:
-        _check_static()
+        static_context = _prepare_g2_static_context()
     except Exception as exc:
         print(f"static_preflight=fail reason={type(exc).__name__}")
         return 1
-    try:
-        registry = _load_step_registry(profile="g2")
-    except MigrationConfigurationError as exc:
-        print(f"static_preflight=fail reason=registry:{exc}")
-        return 1
+
+    registry = static_context.registry
     expected = list(G2_REQUIRED_VERSIONS)
     cleanup_ok = False
     applied: list[int] = []
+    replay_ok = False
+    server_version_num = 0
+    function_rows: tuple[dict[str, Any], ...] = ()
+    acl_rows: tuple[dict[str, Any], ...] = ()
     try:
         with ScratchCluster.create(run_id, "g2-registry") as cluster:
             connection = cluster.connect()
             try:
-                _check_server_version(connection)
+                _version_text, server_version_num = _check_server_version(connection)
                 applied = _apply_registered_steps(connection, registry)
                 if applied != expected:
                     raise MigrationApplyError("apply_incomplete", f"applied versions were {applied}")
-                if _apply_registered_steps(connection, registry) != []:
+                replay_ok = _apply_registered_steps(connection, registry) == []
+                if not replay_ok:
                     raise MigrationApplyError("replay_not_idempotent", "replay applied versions beyond the first pass")
-                g2_manifest = _load_g2_guarded_ddl_manifest()
                 g2_delta = {
-                    "columns": g2_manifest.get("ddl_delta_columns") or [],
-                    "constraints": g2_manifest.get("ddl_delta_constraints") or [],
-                    "stub_replacements": g2_manifest.get("stub_replacements") or [],
+                    "columns": static_context.manifest.get("ddl_delta_columns") or [],
+                    "constraints": static_context.manifest.get("ddl_delta_constraints") or [],
+                    "stub_replacements": static_context.manifest.get("stub_replacements") or [],
                 }
-                # Replaced G1 stubs stay part of the frozen baseline surface
-                # (name, signature, owner, search_path, grant); only their body
-                # changes, and `_validate_g2_additions` asserts the new body.
-                g2_ignored = frozenset(entry["name"] for entry in g2_manifest["functions"])
+                g2_ignored = frozenset(entry["name"] for entry in static_context.manifest["functions"])
                 live_result = _validate_live_catalog(
-                    connection,
-                    registry,
-                    cluster.connect,
+                    connection, registry, cluster.connect,
                     inventory_versions=G1_REQUIRED_VERSIONS,
                     ledger_versions=G2_REQUIRED_VERSIONS,
                     ignore_functions=g2_ignored,
@@ -6048,6 +6381,8 @@ def _accept_g2_registry() -> int:
                 if not live_result.all_ok:
                     raise MigrationApplyError("live_catalog", "G1 catalog validation failed for the 1..5 prefix")
                 _validate_g2_additions(connection, registry)
+                function_rows = _read_g2_function_inventory(connection, static_context.manifest, registry.steps[7])
+                acl_rows = _read_g2_acl_inventory(connection, function_rows)
             finally:
                 connection.close()
         cleanup_ok = _cleanup_proof_ok(cluster.cleanup_proof)
@@ -6056,15 +6391,62 @@ def _accept_g2_registry() -> int:
     except PostgreSQLUnavailable as exc:
         print(f"g2_accept=not_run reason={exc}")
         return 2
-    except (MigrationApplyError, psycopg2.Error, OSError) as exc:
+    except (MigrationApplyError, MigrationConfigurationError, psycopg2.Error, OSError) as exc:
         print(f"g2_accept=fail {_failure_evidence(exc)}")
         return 1
+
+    try:
+        gate_entries = _execute_g2_gates(static_context.artifact_digests)
+    except G2GateNotRunError as exc:
+        print(f"g2_accept=not_run reason=gate_not_run gate={exc.gate}")
+        return 2
+    except G2GateExecutionError as exc:
+        print(f"g2_accept=fail error_type=G2GateExecutionError gate={exc.gate} reason={exc.reason}")
+        return 1
+    except Exception as exc:
+        print(f"g2_accept=fail {_failure_evidence(exc)}")
+        return 1
+
+    finished_at = _utc_now()
+    try:
+        receipt, coverage, expected_context = _build_and_validate_g2_documents(
+            static_context,
+            run_id=run_id, started_at=started_at, finished_at=finished_at,
+            server_version_num=server_version_num, applied=applied, replay_idempotent=replay_ok,
+            function_rows=function_rows, acl_rows=acl_rows, cleanup_proof=cluster.cleanup_proof,
+            gate_entries=gate_entries,
+        )
+    except Exception as exc:
+        print(f"g2_accept=fail {_failure_evidence(exc)}")
+        return 1
+
+    receipt_dir = SCRATCH_ROOT / "receipts"
+    coverage_path = receipt_dir / f"{run_id}-coverage.json"
+    receipt_path = receipt_dir / f"{run_id}-receipt.json"
+    try:
+        _write_private_json(coverage_path, coverage)
+        _write_private_json(receipt_path, receipt)
+        _validate_persisted_g2_pair(coverage_path, receipt_path, coverage, receipt, expected_context)
+    except Exception as exc:
+        print(f"g2_accept=fail {_failure_evidence(exc)}")
+        return 1
+
     print(
         "g2_accept=pass applied={applied} reserved_hole={hole} cleanup={cleanup} started={started}".format(
             applied=",".join(str(version) for version in expected),
             hole=",".join(str(version) for version in sorted(G2_RESERVED_HOLE_VERSIONS)),
             cleanup="pass" if cleanup_ok else "fail",
             started=started_at,
+        )
+    )
+    print(
+        "g2_evidence=pass run_id={run_id} gates={gate_count} cases={cases} receipt_digest={receipt_digest} coverage_digest={coverage_digest} matrix_row_set_digest={matrix_digest}".format(
+            run_id=run_id,
+            gate_count=len(gate_entries),
+            cases=sum(int(entry["case_count"]) for entry in gate_entries),
+            receipt_digest=receipt["receipt_digest"],
+            coverage_digest=coverage["coverage_digest"],
+            matrix_digest=static_context.matrix_row_set.digest,
         )
     )
     return 0

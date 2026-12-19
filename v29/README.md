@@ -124,12 +124,13 @@ Two registry profiles exist and are independent:
 uv run --frozen python -m v29.migrations accept --profile g2
 ```
 
-`accept --profile g2` runs on a private scratch PostgreSQL 18.4 cluster and reports:
+`accept --profile g2` runs on a private scratch PostgreSQL 18.4 cluster. After apply/replay, catalog validation, inventory capture and cleanup proof, it serially executes the eight frozen G2 gates (kernel, install, pin, inverse, events, debt, concurrency, operator) with a scrubbed child environment, captured output, finite timeouts and no retry. It reports:
 
-- `g2_accept=pass applied=1,2,3,4,5,7 reserved_hole=6 cleanup=pass` on success;
-- `g2_accept=not_run` (exit `2`) when the relocatable PostgreSQL 18 tree from `pgembed` is absent or is not major 18;
-- `g2_accept=fail` (exit `1`) with a public-safe `error_type`/`reason` on any static, apply, replay, catalog or cleanup failure.
+- `g2_accept=pass applied=1,2,3,4,5,7 reserved_hole=6 cleanup=pass ...` on success;
+- `g2_evidence=pass run_id=<uuid> gates=8 cases=2585 receipt_digest=<digest> coverage_digest=<digest> matrix_row_set_digest=<digest>` after the validated evidence pair is written and re-read;
+- `g2_accept=not_run` (exit `2`) when PostgreSQL is unavailable before a validated green evidence set, with no remaining gate subprocess and no G2 evidence artifact;
+- `g2_accept=fail` (exit `1`) with a public-safe `error_type`/`reason` on any static, apply, replay, catalog, gate, validation, cleanup or storage failure.
 
-It emits **no receipt**. The G1 receipt/coverage validators are version- and partition-specific (`48` vectors, `5/8/35` partition, five migration steps), and a G2 receipt schema is its own gate change rather than a silent parameterization. The G2 Stage-0 evidence is the gate test plus the live command output recorded in `docs/reviews/v29-g2-conformance-matrix.md`.
+The G2 artifacts use the distinct schema IDs `v29-g2-receipt-v1` and `v29-g2-coverage-v1` under their own digest domains; the G1 validators are not parameterized. Both documents are validated in memory before any write, written only through the existing private JSON writer as new mode-`0600` files in a mode-`0700` untracked `v29/.scratch/receipts/` directory, then re-read and revalidated. Raw gate stdout/stderr, DSNs, socket paths, credentials and model payloads are not copied into the artifacts. Coverage binds only the marked matrix row-set digest, not the whole matrix file, so evidence prose cannot create a digest cycle.
 
-The Stage-0 version 7 step creates **no catalog objects** (it is a `COMMENT ON SCHEMA` marker). That is deliberate: every G1 exact-inventory, function-surface, ACL, `search_path` and stub validator keeps holding for the `1..5` prefix without an exemption. Replacing it with real G2 DDL is a gate change that must extend `_validate_g2_additions` and the expected live inventory in the same commit.
+The Stage-0 statement that version 7 was a comment-only marker is historical. Current version 7 is the manifest-bound 174-function Cordis port plus the frozen `debt_resolve` replacement. A green B7 receipt proves migration acceptance and evidence generation only; matrix-derived coverage still contains `partial` and `not_run` rows, all §4e.1 parks remain visible, and **G2 is not closed**.

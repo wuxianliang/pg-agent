@@ -50,27 +50,37 @@ All commands were run from the repository root with `.venv/bin/python` (the `uv 
 
 ## 3. Explicit non-claims
 
-- Stage 0 is **not** a G2 gate pass, not a G2 receipt, and not vector execution. `vectors_pass` stays `0` for every Stage-0 row.
-- At the Stage-0 baseline, version 7 created no Cordis tables, functions or grants. That statement is historical: B1–B4 have since landed real step-7 DDL. The later DDL does not retroactively make Stage 0 a lifecycle proof.
-- B4 establishes only one ownerless root `process_invoke` installation, its scope/fiber, one succeeded command effect, one ordered `install_created` event, receipt persistence, rollback, identical replay and same-key conflict rejection through `v29_cordis.advance`.
-- B4 does **not** establish owner/reuse/child installation, episode/run/contribution/pin writes, lifecycle or disposal, pin/coeffect semantics, inverse or debt handling, event-mode conformance, concurrent-writer exclusion, scanner behaviour, the four Cordis port protocols, or G2 receipt/coverage conformance. Those rows remain `not_run`; `vectors_pass=0` for B4.
-- The existing G1 table grants are not inventoried away by B4: the successful `advance` write is not proof that every direct table-write bypass is impossible.
-- `accept --profile g2` emits no receipt artifact. Receipt/coverage evidence remains G1-only until a G2 receipt schema is designed (deviation D-G2-02). The `requests` row verified by B4 is a domain command receipt, not a migration acceptance receipt.
-- Passing S0 or B4 rows does not close the open F-findings listed in §1.
+These rows are evidence boundaries rather than executable criteria. They are the complete machine-readable §3 non-claim set; prose elsewhere in the matrix is explanatory evidence metadata.
+
+| row_id | section | criterion | source | coverage_rule | evidence_gates | declared_result |
+|---|---|---|---|---|---|---|
+| G2-NC-01 | 3 | Stage 0 is not a G2 gate pass, receipt, or vector execution | authoritative matrix §3 non-claim | not_applicable | [] | not_applicable |
+| G2-NC-02 | 3 | The Stage-0 empty step-7 baseline is historical and not lifecycle proof | authoritative matrix §3 non-claim | not_applicable | [] | not_applicable |
+| G2-NC-03 | 3 | B4 establishes only the ownerless root install slice and its replay behavior | authoritative matrix §3 non-claim | not_applicable | [] | not_applicable |
+| G2-NC-04 | 3 | B4 does not establish the unexercised install, lifecycle, pin, inverse, event, concurrency, scanner, protocol, or receipt surface | authoritative matrix §3 non-claim | not_applicable | [] | not_applicable |
+| G2-NC-05 | 3 | A successful advance write does not inventory away direct table-write bypass risk | authoritative matrix §3 non-claim | not_applicable | [] | not_applicable |
+| G2-NC-06 | 3 | A domain command receipt is not a migration acceptance receipt | authoritative matrix §3 non-claim | not_applicable | [] | not_applicable |
+| G2-NC-07 | 3 | Passing Stage-0 or slice rows does not close the open foundation findings | authoritative matrix §3 non-claim | not_applicable | [] | not_applicable |
+
+Historical detail behind these rows: Stage 0 was not vector execution; its empty step-7 baseline is only historical. B4's ownerless root install did not generalize to owner/reuse/child installs, lifecycle, pins, inverse, events, concurrency, scanner, protocol, or receipt conformance. A successful `advance` write does not inventory away direct table-write bypass risk, and a domain command receipt is not a migration acceptance receipt. The pre-B7 statement that `accept --profile g2` emitted no receipt is historical only; §4f.1 records the current B7 evidence without making Stage 0 or B4 retroactively broader.
 
 ## 4. G2 gate rows still to cover
 
-| criterion (source) | row status |
-|---|---|
-| install / scope / fiber / episode / contribution command API on version 7 (`docs/designs/v29-multilang-cordis-agent-2026-12-09.md` §5.1) | **partially_exercised** by B4: ownerless root install/scope/fiber only; episode and contribution writes remain unexercised |
-| pin / coeffect semantics and forged pin-digest rejection (§5.4) | not_run |
-| inverse / compensation and teardown ordering (§5.5) | not_run |
-| event modes, `seq DESC` roster and unknown-listener termination bound (§5.6) | not_run |
-| run lifecycle and debt ledger (§5.7 / §5.8) | not_run |
-| keyset scanner and upgrade/dispose switch driver (ported from `v24/cordis/dp6/driver.py`) | not_run |
-| concurrency: no write path bypasses the single writer; replay/conflict semantics | not_run (B4 proves only single-connection root replay/conflict, not concurrency or bypass exclusion) |
-| G2 receipt/coverage conformance (deviation D-G2-02) | not_run |
-| G2 conformance of the four `CordisCommandPort` / `CordisQueryPort` / `CordisDriverPort` / `CordisSessionCommandPort` protocols | not_run |
+The machine-readable rows below are the complete normative §4 criterion set. Their declared results are conservative evidence boundaries: accepted gates do not upgrade unrelated or explicitly bounded residual rows.
+
+| row_id | section | criterion | source | coverage_rule | evidence_gates | declared_result |
+|---|---|---|---|---|---|---|
+| G2-COMMAND-API | 4 | install, scope, fiber, episode, and contribution command API on version 7 | design §5.1 plus the bounded root-install slice | partial | ["kernel", "install"] | partial |
+| G2-PIN-COEFFECT | 4 | pin and coeffect edge cases not covered by the accepted pin gate remain unproven | design §5.4 and the B5 pin evidence boundary | none | [] | not_run |
+| G2-INVERSE-TEARDOWN | 4 | inverse, compensation, and teardown ordering | design §5.5 and the accepted inverse gate | all | ["inverse"] | pass |
+| G2-EVENT-MODES | 4 | event-mode rows not exercised by the accepted event gate remain unproven | design §5.6 and the B5 event evidence boundary | none | [] | not_run |
+| G2-LIFECYCLE-DEBT | 4 | run lifecycle, dispose, and debt-ledger behavior beyond the bounded exercised slice | design §5.7 and §5.8 | partial | ["kernel", "debt"] | partial |
+| G2-SCANNER-DRIVER | 4 | keyset scanner and upgrade/dispose switch driver | v24/cordis/dp6/driver.py port target | none | [] | not_run |
+| G2-CONCURRENCY-BYPASS | 4 | write-path bypass exclusion beyond the exercised single-writer concurrency slice | single-writer concurrency criterion | none | [] | not_run |
+| G2-RECEIPT-COVERAGE | 4 | G2 migration receipt and matrix-derived coverage conformance for deviation D-G2-02 | deviation D-G2-02 | receipt | ["kernel", "install", "pin", "inverse", "events", "debt", "concurrency", "operator"] | pass |
+| G2-PORT-PROTOCOLS | 4 | conformance of the four Cordis command, query, driver, and session-command port protocols | Cordis port protocol boundary | none | [] | not_run |
+
+The pre-B7 prose status table is superseded by the marked rows above, but its boundaries are preserved: episode and contribution writes remain outside the ownerless root-install evidence; pin/event residuals are not upgraded merely because bounded gates exist; concurrency bypass and direct-write exclusion remain separate from single-connection replay/conflict evidence.
 
 ## 4a. G2 slice B1 — preflight / identity / authorization layer
 
@@ -224,6 +234,15 @@ including `dispose_blocked unresolved_inverse=blocked_unknown ... zero_write=tru
 
 ### 4e.1 Explicit parks inside the debt gate
 
+| row_id | section | criterion | source | coverage_rule | evidence_gates | declared_result |
+|---|---|---|---|---|---|---|
+| G2-PARK-SUCCESSOR-READY | 4e.1 | successor_ready_matrix is parked because G4 authority is absent | authoritative matrix §4e.1 park | none | [] | not_run |
+| G2-PARK-SUCCESSOR-CREATION | 4e.1 | successor_creation_matrix is parked because G4 authority is absent | authoritative matrix §4e.1 park | none | [] | not_run |
+| G2-PARK-DELIVERY-COMPLETION | 4e.1 | delivery_completion_matrix is parked because delivery declaration authority is absent | authoritative matrix §4e.1 park | none | [] | not_run |
+| G2-PARK-DEBT-MATRIX | 4e.1 | cleanup, compensation, settlement, and delivery debt matrices are parked because no producer exists | authoritative matrix §4e.1 park | none | [] | not_run |
+| G2-PARK-EXTERNAL-INVERSE | 4e.1 | external_inverse_link is parked because trusted effect-observation binding is absent | authoritative matrix §4e.1 park | none | [] | not_run |
+| G2-PARK-FRESH-INSTALL | 4e.1 | execution_fresh_install_admission is parked because chat_tool policy is rejected by preflight | authoritative matrix §4e.1 park | none | [] | not_run |
+
 `test_cordis_debt.py` prints `[park]` for axes with no G2 authority; these are neither passes nor
 silently skipped: `successor_ready_matrix`, `successor_creation_matrix` (G4 authority),
 `delivery_completion_matrix` (no delivery declaration authority), `cleanup/compensation/settlement/
@@ -247,6 +266,26 @@ An Oracle review of this slice found and fixed one P0 (the resolved-retry replay
 P1s (the generic function-GRANT pattern in the DDL delta channel; the missing frozen signature
 contract for replaced stubs).
 
+
+### 4f.1 G2 slice B7 — migration receipt and matrix-derived coverage
+
+B7 integrates the committed `v29-g2-receipt-v1` / `v29-g2-coverage-v1` evidence contract into the sole `accept --profile g2` path. The runner executes the eight frozen gates serially with a scrubbed child environment, no retry, finite timeouts, and the single-terminal-`[passed]` classifier unchanged. Raw gate output is not copied into either artifact.
+
+| item | value |
+|---|---|
+| stage acceptance command | `uv run --frozen python v29/tests/test_g2_accept.py && uv run --frozen python -m v29.migrations accept --profile g2` |
+| wiring/storage test | `[passed] v29 g2 accept evidence; cases=60 missing_pg_no_write=pass mode_0600=pass` |
+| accept status | `g2_accept=pass applied=1,2,3,4,5,7 reserved_hole=6 cleanup=pass started=2026-12-19T06:56:20Z` |
+| evidence status | `g2_evidence=pass run_id=0a57992d-4605-4af8-8fff-7a385a6301ea gates=8 cases=2585 receipt_digest=d0dc941e438bbc2c2632ae9454d05b10e8d45b60e4c5a61f41a8b02845472b50 coverage_digest=ed5c5ce98d2ea1cf384278a30d0a95fe4c233feaad4afbb2718f73deb87d3f68 matrix_row_set_digest=8c9f600cf3fbaadc12bd2c30feaa5da56a2d9b7103f177b33ae7192e8ab34350` |
+| private artifacts | `v29/.scratch/receipts/0a57992d-4605-4af8-8fff-7a385a6301ea-receipt.json` and `v29/.scratch/receipts/0a57992d-4605-4af8-8fff-7a385a6301ea-coverage.json`; mode `0600`, parent `0700`, untracked/ignored, re-read and revalidated after write |
+| observed gate cases | kernel 96, install 188, pin 82, inverse 405, events 1162, debt 136, concurrency 493, operator 23; total 2585 |
+| live identity | 208 function inventory rows; 628 effective ACL inventory rows; version `180004`; applied `1,2,3,4,5,7`; hole 6 unmarked; replay idempotent |
+| cleanup contract | `pg_ctl_returncode=0`, postmaster pid absent, root removed, socket removed, destroyed; digest revalidated |
+| coverage partition | 2 `pass`, 2 `partial`, 11 `not_run`, 7 `not_applicable`; coverage verdict `incomplete` |
+| matrix binding | only the marked §3/§4/§4e.1 row set is digested (`8c9f600cf3fbaadc12bd2c30feaa5da56a2d9b7103f177b33ae7192e8ab34350`); this evidence prose and §5 are deliberately outside that digest to avoid a digest cycle |
+
+The `pass_green` receipt proves migration acceptance and B7 evidence generation only. It does not close unrelated G2 criteria, and **G2 is not closed**.
+
 ## 5. Authoritative port context and remaining action
 
 G2 Stage 1 was re-scoped after EGM review: G2 is a **port of the validated `v24_cordis.advance` kernel**, not a new command API.
@@ -261,4 +300,4 @@ G2 Stage 1 was re-scoped after EGM review: G2 is a **port of the validated `v24_
 | not G2 | `43_loop` (G4), `host_io`/V25 execution (G3), wasm (G5) |
 | DDL landing | manifest-bound single-transaction guarded seam, unchanged from the G1 rule |
 
-The pre-port caution above is historical, not current state. Real reviewed DDL has now landed: as of B4, step `0007_cordis_kernel` is a manifest-bound 174-function port rather than Stage-0's comment-only scaffold. The next conformance work is the unclosed post-B4 surface: owner/reuse/child installs, contribution/pin/run projections, lifecycle and debt behaviour, event modes, concurrency/write-bypass proof, scanner/protocol conformance and a G2 receipt contract. B4's root-install evidence must not be generalized beyond §4d.
+The pre-port caution above is historical, not current state. Real reviewed DDL has now landed: as of B4, step `0007_cordis_kernel` is a manifest-bound 174-function port rather than Stage-0's comment-only scaffold. B7 has closed only the migration receipt/coverage contract recorded in §4f.1. The next conformance work is the unclosed post-B4 surface: owner/reuse/child installs, contribution/pin/run projections, lifecycle and debt behaviour, pin and event residuals, concurrency/write-bypass proof, scanner/driver behaviour, and the four Cordis port protocols. The marked coverage rows remain 2 `pass`, 2 `partial`, 11 `not_run`, and 7 non-claim `not_applicable`; all six §4e.1 parks remain visible. **G2 is not closed.** B4's root-install evidence must not be generalized beyond §4d.
