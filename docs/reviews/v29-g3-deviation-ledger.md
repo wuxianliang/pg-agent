@@ -32,3 +32,15 @@ that no native module links a driver or opens a socket.
 cannot be. Closing this deviation would require either moving the owner runtime inside
 the core (a design decision for the owner) or adding a third custody hook (rejected by
 I-G3-02). Neither is taken here.
+
+## D-G3-02 (severity C, closed): the G3 receipt records the composition, not the commit
+
+The G3 receipt and coverage pair is written to `v29/.scratch/receipts/` at mode 0600 and
+is deliberately **untracked**: it records one run of the profile (run id, per-stage case
+counts, digests), and committing it would turn a reproducible observation into a stale
+artifact. The stable evidence is the gate sequence and the matrix in
+`v29-g3-conformance-matrix.md`, both of which are versioned.
+
+Closed by construction: `test_g3_accept.py` asserts the pair is private and outside
+version control, and `tools/check_g3_regression.py` re-runs the frozen G1 and G2 evidence
+on every stage.
