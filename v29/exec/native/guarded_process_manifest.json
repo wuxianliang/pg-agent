@@ -1,0 +1,95 @@
+{
+ "asset_count": 22,
+ "files": [
+  {
+   "bytes": 9,
+   "path": "v29/exec/native/v25-process/.gitignore",
+   "sha256": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368"
+  },
+  {
+   "bytes": 2484,
+   "path": "v29/exec/native/v25-process/Cargo.lock",
+   "sha256": "35f357811f36ef0c6bc1afded50ed984880c9e915c3bc438f8bbfe16758e67f2"
+  },
+  {
+   "bytes": 176,
+   "path": "v29/exec/native/v25-process/Cargo.toml",
+   "sha256": "3fc528e808f67a8def2769f4df4af55530cbfcf3d557a8c67c33e203f6b3a36b"
+  },
+  {
+   "bytes": 7519,
+   "path": "v29/exec/native/v25-process/fixtures/invoke_fixture.py",
+   "sha256": "b95e5e5c365c64c288fc88de81a62402d99ebdffe86fe18a69eaf8413ab06a5b"
+  },
+  {
+   "bytes": 9734,
+   "path": "v29/exec/native/v25-process/src/artifact.rs",
+   "sha256": "33602b33efe8a1ef4426ff3e65c855bd665c4130f43b40a6c457f33a3bc216bd"
+  },
+  {
+   "bytes": 13613,
+   "path": "v29/exec/native/v25-process/src/bin/v25_process_build_vectors.rs",
+   "sha256": "d557e7326c1114a846ab5f8eb659da396032101d5019aea82c3b6f4bdc2b7882"
+  },
+  {
+   "bytes": 121092,
+   "path": "v29/exec/native/v25-process/src/bin/v25_process_conformance.rs",
+   "sha256": "413ddbc4f0385e5b7eb52eac6802dd8569e6540158239c50a004adb31b9bfc74"
+  },
+  {
+   "bytes": 16765,
+   "path": "v29/exec/native/v25-process/src/classify.rs",
+   "sha256": "04faeed7c56ecd3f4e1c8c01dac0c9e7cdffc79dc74ea15e07073edaaa503edd"
+  },
+  {
+   "bytes": 26882,
+   "path": "v29/exec/native/v25-process/src/descriptor.rs",
+   "sha256": "8c2eaad786cd82777b1f0b068f59c87464f5766975213c383c8bf85046372ede"
+  },
+  {
+   "bytes": 7093,
+   "path": "v29/exec/native/v25-process/src/execution_fd.rs",
+   "sha256": "a1daec829863812f9ba280873abee38105e1b076fe742a1a0825300cad0a2429"
+  },
+  {
+   "bytes": 33290,
+   "path": "v29/exec/native/v25-process/src/faults.rs",
+   "sha256": "36119c2c710c1e3a0d51037886ec3ac83e8b74d16d448697a96c728fe0fd1404"
+  },
+  {
+   "bytes": 5957,
+   "path": "v29/exec/native/v25-process/src/fixture.rs",
+   "sha256": "0575de1faad3bdcdfafac5a02c0c769b804359d4ff3ba3b566fc8722ccd55498"
+  },
+  {
+   "bytes": 16857,
+   "path": "v29/exec/native/v25-process/src/frame.rs",
+   "sha256": "e79891dd5a87fdf9b1abaea1065184db2c1c2f1ad078a3dd34aded616f23fc3e"
+  },
+  {
+   "bytes": 245,
+   "path": "v29/exec/native/v25-process/src/lib.rs",
+   "sha256": "8b3a860e238b371476668fc759a2f8b1ba09b485d6defc0480a0857816aed92b"
+  },
+  {
+   "bytes": 36418,
+   "path": "v29/exec/native/v25-process/src/profile.rs",
+   "sha256": "ff2ad279da68214cda602ebd46348542d8cb4c84a1b3ccc205573237b80cd30c"
+  },
+  {
+   "bytes": 35552,
+   "path": "v29/exec/native/v25-process/src/spawn_unix.rs",
+   "sha256": "088e87e60cddaee8496c47ec42edf671423043b998abdb5dd114dd19a30a833c"
+  },
+  {
+   "bytes": 17787,
+   "path": "v29/exec/native/v25-process/vectors/e2_vectors.json",
+   "sha256": "39970511ee99dbed4596f172197a978f68043c8936d861ef08fe174dcc5473db"
+  }
+ ],
+ "package": "v25/process",
+ "schema": "v29-g3-guarded-port-manifest-v1",
+ "target_root": "v29/exec/native/v25-process",
+ "tree_sha256": "c03b3c12ba171aee3dcf8cd54871d40be12c469455dcfe829e92603a80bb08dd",
+ "vendored_count": 17
+}

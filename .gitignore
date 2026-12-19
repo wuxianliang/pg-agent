@@ -72,3 +72,6 @@ v29/exec/native/target/
 
 # Vendored V25 core build output
 v29/exec/native/v25-core/target/
+
+# Vendored V25 process build output
+v29/exec/native/v25-process/target/

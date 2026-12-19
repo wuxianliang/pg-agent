@@ -1,0 +1,139 @@
+{
+ "schema": "v29-g3-v25-exec-port-set-v1",
+ "package": "v25/process",
+ "target_root": "v29/exec/native/v25-process",
+ "assets": [
+  {
+   "source": "v25/process/.gitignore",
+   "target": "v29/exec/native/v25-process/.gitignore",
+   "mode": "vendor",
+   "source_sha256": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368"
+  },
+  {
+   "source": "v25/process/Cargo.lock",
+   "target": "v29/exec/native/v25-process/Cargo.lock",
+   "mode": "vendor",
+   "source_sha256": "35f357811f36ef0c6bc1afded50ed984880c9e915c3bc438f8bbfe16758e67f2"
+  },
+  {
+   "source": "v25/process/Cargo.toml",
+   "target": "v29/exec/native/v25-process/Cargo.toml",
+   "mode": "vendor",
+   "source_sha256": "4c47371440ca7dc35b54e322fca9dc3081e3b86584510df724a05fa9e28f66c4"
+  },
+  {
+   "source": "v25/process/README.md",
+   "target": null,
+   "mode": "consult",
+   "source_sha256": "c6eda371f5c9096e6bfeca9b413c13f119c2c87aecdd4e24e47a84816e1357df"
+  },
+  {
+   "source": "v25/process/conformance/e2_coverage.json",
+   "target": null,
+   "mode": "consult",
+   "source_sha256": "d34d5de5448d87a6f33e92e407143ba47d4c2807d83fe72322115e6432fe6f87"
+  },
+  {
+   "source": "v25/process/conformance/e2_fault_injection_report.json",
+   "target": null,
+   "mode": "consult",
+   "source_sha256": "f557b53a88d39968a5c7f049b9821b622d0618410293f3b02ac632a572477e1f"
+  },
+  {
+   "source": "v25/process/conformance/e2_manifest.json",
+   "target": null,
+   "mode": "consult",
+   "source_sha256": "88b734cd2523bee70b1cebf284801ee0bbbdc3fdb1c6675d2f5a531a4f2bd4e6"
+  },
+  {
+   "source": "v25/process/conformance/e2_receipt.json",
+   "target": null,
+   "mode": "consult",
+   "source_sha256": "63c693d12aee8ea66f6686a9c8d2057c3e0eadd0bb9b2b22a5d0b9b77bde0314"
+  },
+  {
+   "source": "v25/process/fixtures/invoke_fixture.py",
+   "target": "v29/exec/native/v25-process/fixtures/invoke_fixture.py",
+   "mode": "vendor",
+   "source_sha256": "b95e5e5c365c64c288fc88de81a62402d99ebdffe86fe18a69eaf8413ab06a5b"
+  },
+  {
+   "source": "v25/process/src/artifact.rs",
+   "target": "v29/exec/native/v25-process/src/artifact.rs",
+   "mode": "vendor",
+   "source_sha256": "33602b33efe8a1ef4426ff3e65c855bd665c4130f43b40a6c457f33a3bc216bd"
+  },
+  {
+   "source": "v25/process/src/bin/v25_process_build_vectors.rs",
+   "target": "v29/exec/native/v25-process/src/bin/v25_process_build_vectors.rs",
+   "mode": "vendor",
+   "source_sha256": "d557e7326c1114a846ab5f8eb659da396032101d5019aea82c3b6f4bdc2b7882"
+  },
+  {
+   "source": "v25/process/src/bin/v25_process_conformance.rs",
+   "target": "v29/exec/native/v25-process/src/bin/v25_process_conformance.rs",
+   "mode": "vendor",
+   "source_sha256": "413ddbc4f0385e5b7eb52eac6802dd8569e6540158239c50a004adb31b9bfc74"
+  },
+  {
+   "source": "v25/process/src/classify.rs",
+   "target": "v29/exec/native/v25-process/src/classify.rs",
+   "mode": "vendor",
+   "source_sha256": "04faeed7c56ecd3f4e1c8c01dac0c9e7cdffc79dc74ea15e07073edaaa503edd"
+  },
+  {
+   "source": "v25/process/src/descriptor.rs",
+   "target": "v29/exec/native/v25-process/src/descriptor.rs",
+   "mode": "vendor",
+   "source_sha256": "8c2eaad786cd82777b1f0b068f59c87464f5766975213c383c8bf85046372ede"
+  },
+  {
+   "source": "v25/process/src/execution_fd.rs",
+   "target": "v29/exec/native/v25-process/src/execution_fd.rs",
+   "mode": "vendor",
+   "source_sha256": "a1daec829863812f9ba280873abee38105e1b076fe742a1a0825300cad0a2429"
+  },
+  {
+   "source": "v25/process/src/faults.rs",
+   "target": "v29/exec/native/v25-process/src/faults.rs",
+   "mode": "vendor",
+   "source_sha256": "36119c2c710c1e3a0d51037886ec3ac83e8b74d16d448697a96c728fe0fd1404"
+  },
+  {
+   "source": "v25/process/src/fixture.rs",
+   "target": "v29/exec/native/v25-process/src/fixture.rs",
+   "mode": "vendor",
+   "source_sha256": "0575de1faad3bdcdfafac5a02c0c769b804359d4ff3ba3b566fc8722ccd55498"
+  },
+  {
+   "source": "v25/process/src/frame.rs",
+   "target": "v29/exec/native/v25-process/src/frame.rs",
+   "mode": "vendor",
+   "source_sha256": "e79891dd5a87fdf9b1abaea1065184db2c1c2f1ad078a3dd34aded616f23fc3e"
+  },
+  {
+   "source": "v25/process/src/lib.rs",
+   "target": "v29/exec/native/v25-process/src/lib.rs",
+   "mode": "vendor",
+   "source_sha256": "8b3a860e238b371476668fc759a2f8b1ba09b485d6defc0480a0857816aed92b"
+  },
+  {
+   "source": "v25/process/src/profile.rs",
+   "target": "v29/exec/native/v25-process/src/profile.rs",
+   "mode": "vendor",
+   "source_sha256": "ff2ad279da68214cda602ebd46348542d8cb4c84a1b3ccc205573237b80cd30c"
+  },
+  {
+   "source": "v25/process/src/spawn_unix.rs",
+   "target": "v29/exec/native/v25-process/src/spawn_unix.rs",
+   "mode": "vendor",
+   "source_sha256": "088e87e60cddaee8496c47ec42edf671423043b998abdb5dd114dd19a30a833c"
+  },
+  {
+   "source": "v25/process/vectors/e2_vectors.json",
+   "target": "v29/exec/native/v25-process/vectors/e2_vectors.json",
+   "mode": "vendor",
+   "source_sha256": "39970511ee99dbed4596f172197a978f68043c8936d861ef08fe174dcc5473db"
+  }
+ ]
+}

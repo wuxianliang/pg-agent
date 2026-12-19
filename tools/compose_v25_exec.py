@@ -20,11 +20,24 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PORTS = ROOT / "tools/v25_exec_ports.json"
-REWRITES = ROOT / "v29/exec/native/adaptations/rewrites.json"
-TARGET_ROOT = "v29/exec/native/v25-core"
-MANIFEST = ROOT / "v29/exec/native/guarded_port_manifest.json"
-LEDGER = ROOT / "docs/plans/v29-g3-port-ledger.json"
+PACKAGES = (
+    {
+        "ports": ROOT / "tools/v25_exec_ports.json",
+        "rewrites": ROOT / "v29/exec/native/adaptations/rewrites.json",
+        "target_root": "v29/exec/native/v25-core",
+        "manifest": ROOT / "v29/exec/native/guarded_port_manifest.json",
+        "ledger": ROOT / "docs/plans/v29-g3-port-ledger.json",
+        "custody_patch": True,
+    },
+    {
+        "ports": ROOT / "tools/v25_exec_process_ports.json",
+        "rewrites": ROOT / "v29/exec/native/adaptations/process_rewrites.json",
+        "target_root": "v29/exec/native/v25-process",
+        "manifest": ROOT / "v29/exec/native/guarded_process_manifest.json",
+        "ledger": ROOT / "docs/plans/v29-g3-process-port-ledger.json",
+        "custody_patch": False,
+    },
+)
 
 
 class PortError(RuntimeError):
@@ -43,23 +56,25 @@ def load_rewrites() -> dict:
     return json.loads(REWRITES.read_text())
 
 
-def tracked_core_files() -> list[str]:
-    result = subprocess.run(["git", "ls-files", "v25/core"], cwd=ROOT, capture_output=True, text=True)
+def tracked_core_files(package_path: str) -> list[str]:
+    result = subprocess.run(["git", "ls-files", package_path], cwd=ROOT, capture_output=True, text=True)
     if result.returncode != 0:
         raise PortError(f"git ls-files failed: {result.stderr.strip()[:200]}")
     return sorted(result.stdout.split())
 
 
-def compose() -> tuple[dict[str, bytes], dict]:
+def compose(package: dict) -> tuple[dict[str, bytes], dict]:
     """Return {relative target path: bytes} plus the manifest payload."""
-    ports = load_ports()
-    rewrites = load_rewrites()
+    ports = json.loads(package["ports"].read_text())
+    rewrites = json.loads(package["rewrites"].read_text())
+    TARGET_ROOT = package["target_root"]
     if ports.get("schema") != "v29-g3-v25-exec-port-set-v1":
         raise PortError("port set schema id is not v1")
 
     assets = ports["assets"]
     declared_sources = {row["source"] for row in assets}
-    tracked = set(tracked_core_files())
+    package_path = ports["package"]
+    tracked = set(tracked_core_files(package_path))
     missing = sorted(tracked - declared_sources)
     if missing:
         raise PortError(f"undeclared tracked source files: {missing[:3]}")
@@ -88,6 +103,35 @@ def compose() -> tuple[dict[str, bytes], dict]:
         else:
             ledger_rows.append({"source": source, "target": None, "mode": mode,
                                 "source_sha256": digest, "target_sha256": None})
+
+    # Declared text rewrites (for example a path dependency on the vendored core).
+    for rewrite in rewrites.get("file_rewrites") or []:
+        target = rewrite["target"]
+        data = files.get(target)
+        if data is None:
+            raise PortError(f"rewrite targets an absent file: {target}")
+        text = data.decode()
+        if rewrite["from"] not in text:
+            raise PortError(f"rewrite anchor not found in {target}: {rewrite['from']}")
+        files[target] = text.replace(rewrite["from"], rewrite["to"]).encode()
+
+    if not package.get("custody_patch"):
+        manifest = {
+            "schema": "v29-g3-guarded-port-manifest-v1",
+            "package": ports["package"],
+            "target_root": TARGET_ROOT,
+            "asset_count": len(assets),
+            "vendored_count": sum(1 for row in ledger_rows if row["mode"] == "vendor"),
+            "files": [
+                {"path": path, "sha256": sha256_bytes(files[path]), "bytes": len(files[path])}
+                for path in sorted(files)
+            ],
+            "tree_sha256": sha256_bytes(
+                "\n".join(f"{path}:{sha256_bytes(files[path])}" for path in sorted(files)).encode()
+            ),
+        }
+        return files, {"manifest": manifest, "ledger": {"schema": "v29-g3-port-ledger-v1",
+                                                        "package": ports["package"], "assets": ledger_rows}}
 
     # The one declared patch: a feature-gated custody module.
     patch = rewrites["module"]
@@ -136,16 +180,16 @@ def compose() -> tuple[dict[str, bytes], dict]:
                                                     "package": ports["package"], "assets": ledger_rows}}
 
 
-def write(files: dict[str, bytes], payload: dict) -> None:
+def write(files: dict[str, bytes], payload: dict, package: dict) -> None:
     for path, data in files.items():
         destination = ROOT / path
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(data)
-    MANIFEST.write_text(json.dumps(payload["manifest"], indent=1, sort_keys=True) + "\n")
-    LEDGER.write_text(json.dumps(payload["ledger"], indent=1, sort_keys=True) + "\n")
+    package["manifest"].write_text(json.dumps(payload["manifest"], indent=1, sort_keys=True) + "\n")
+    package["ledger"].write_text(json.dumps(payload["ledger"], indent=1, sort_keys=True) + "\n")
 
 
-def check(files: dict[str, bytes], payload: dict) -> list[str]:
+def check(files: dict[str, bytes], payload: dict, package: dict) -> list[str]:
     problems: list[str] = []
     for path, data in files.items():
         destination = ROOT / path
@@ -153,11 +197,11 @@ def check(files: dict[str, bytes], payload: dict) -> list[str]:
             problems.append(f"missing {path}")
         elif destination.read_bytes() != data:
             problems.append(f"drifted {path}")
-    if not MANIFEST.is_file():
+    if not package["manifest"].is_file():
         problems.append("missing guarded_port_manifest.json")
-    elif json.loads(MANIFEST.read_text()) != payload["manifest"]:
+    elif json.loads(package["manifest"].read_text()) != payload["manifest"]:
         problems.append("manifest differs")
-    if not LEDGER.is_file():
+    if not package["ledger"].is_file():
         problems.append("missing port ledger")
     return problems
 
@@ -170,21 +214,27 @@ def main() -> int:
     if not (arguments.write or arguments.check):
         parser.error("one of --write or --check is required")
     try:
-        files, payload = compose()
+        composed = [(package, *compose(package)) for package in PACKAGES]
     except PortError as exc:
         print(f"compose_v25_exec: error: {exc}", file=sys.stderr)
         return 1
     if arguments.write:
-        write(files, payload)
-        print(json.dumps({"mode": "write", "files": len(files),
-                          "tree_sha256": payload["manifest"]["tree_sha256"]}))
+        summary = []
+        for package, files, payload in composed:
+            write(files, payload, package)
+            summary.append({"package": payload["manifest"]["package"], "files": len(files),
+                            "tree_sha256": payload["manifest"]["tree_sha256"]})
+        print(json.dumps({"mode": "write", "packages": summary}))
         return 0
-    problems = check(files, payload)
+    problems = []
+    for package, files, payload in composed:
+        problems.extend(check(files, payload, package))
     if problems:
         print(f"compose_v25_exec: error: {len(problems)} problems, first {problems[:3]}", file=sys.stderr)
         return 1
-    print(json.dumps({"mode": "check", "files": len(files),
-                      "tree_sha256": payload["manifest"]["tree_sha256"]}))
+    print(json.dumps({"mode": "check", "packages": [
+        {"package": payload["manifest"]["package"], "files": len(files),
+         "tree_sha256": payload["manifest"]["tree_sha256"]} for _, files, payload in composed]}))
     return 0
 
 
