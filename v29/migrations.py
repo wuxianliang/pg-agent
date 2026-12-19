@@ -1173,7 +1173,7 @@ def _reference_function_statements() -> list[str]:
 
 
 def _function_name(statement: str) -> str:
-    match = re.search(r"(?is)^\s*CREATE\s+FUNCTION\s+([^\s(]+)\s*\(", statement)
+    match = re.search(r"(?is)^\s*CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+([^\s(]+)\s*\(", statement)
     if match is None:
         raise StaticCheckFailure("CREATE FUNCTION statement lacks a parseable name")
     return match.group(1)
@@ -1613,7 +1613,16 @@ def _check_static() -> None:
     )
 
 
-def _object_names(step: ExecutableStep) -> dict[str, tuple[str, ...]]:
+def _declared_stub_names() -> frozenset[str]:
+    """Qualified names of the declared G1 stub replacements, or empty when absent."""
+    try:
+        manifest = _load_g2_guarded_ddl_manifest()
+    except MigrationConfigurationError:
+        return frozenset()
+    return frozenset("v29_cordis." + str(name) for name in (manifest.get("stub_replacements") or []))
+
+
+def _object_names(step: ExecutableStep, exclude_functions: frozenset[str] = frozenset()) -> dict[str, tuple[str, ...]]:
     schemas: list[str] = []
     roles: list[str] = []
     tables: list[str] = []
@@ -1633,8 +1642,13 @@ def _object_names(step: ExecutableStep) -> dict[str, tuple[str, ...]]:
             match = re.match(r"(?i)CREATE\s+TABLE\s+([^\s(]+)", normalized)
             if match:
                 tables.append(match.group(1))
-        elif upper.startswith("CREATE FUNCTION "):
-            functions.append(_function_name(statement))
+        elif upper.startswith(("CREATE FUNCTION ", "CREATE OR REPLACE FUNCTION ")):
+            name = _function_name(statement)
+            # A declared G1 stub replacement is not a new object of this version:
+            # it already exists from the baseline step, so it must not participate
+            # in the "objects present without a marker" probe.
+            if name not in exclude_functions:
+                functions.append(name)
     return {
         "schemas": tuple(sorted(set(schemas))),
         "roles": tuple(sorted(set(roles))),
@@ -1868,7 +1882,7 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
         if version in registry.steps:
             missing = _required_objects_missing(
                 cursor,
-                _object_names(registry.steps[version]),
+                _object_names(registry.steps[version], _declared_stub_names()),
                 loose_function_signature=version > 5,
             )
             if missing:
@@ -1877,7 +1891,7 @@ def _validate_ledger(cursor, registry: StepRegistry) -> list[tuple[int, str, str
         if version not in marked:
             if _objects_present(
                 cursor,
-                _object_names(registry.steps[version]),
+                _object_names(registry.steps[version], _declared_stub_names()),
                 loose_function_signature=version > 5,
             ):
                 raise MigrationApplyError("object_without_marker", f"objects for unmarked version {version} are already present")
@@ -3001,6 +3015,7 @@ def _validate_function_surface(
     inventory: Mapping[str, Any],
     result: LiveValidationResult,
     ignore_functions: frozenset[str] = frozenset(),
+    replaced_stubs: frozenset[str] = frozenset(),
 ) -> tuple[bool, bool, dict[str, dict[str, Any]]]:
     failures: list[str] = []
     definition_failures: list[str] = []
@@ -3013,6 +3028,10 @@ def _validate_function_surface(
     for name in sorted(expected_names & actual_names):
         row = rows[name]
         expected = inventory["functions"][name]
+        if name in replaced_stubs:
+            # A declared G1 stub replacement keeps name/signature/owner and gets a
+            # real body; `_validate_g2_additions` asserts that body.
+            continue
         if row["owner"] != expected["owner"] or not row["security_definer"] or row["arguments"] != "request_canonical bytea" or row["result"] != "bytea":
             failures.append(f"function surface mismatch {name}")
         expected_raise = f"RAISE EXCEPTION 'v29.g1.not_implemented: %', '{name}'"
@@ -4905,6 +4924,11 @@ def _scan_guarded_step_functions(buffer: str) -> list[tuple[str, str]]:
     return found
 
 
+def _declared_stub_signature(name: str) -> str:
+    """G1 stub entrypoints are all `(request_canonical bytea) RETURNS bytea`."""
+    return f"{name}(bytea)"
+
+
 def _validate_g2_guarded_step(step: ExecutableStep) -> None:
     """Admit a post-G1 function-bearing step only when it matches the manifest exactly."""
     manifest = _load_g2_guarded_ddl_manifest()
@@ -4922,8 +4946,12 @@ def _validate_g2_guarded_step(step: ExecutableStep) -> None:
             "guarded step bytes differ from the manifest digest",
         )
     expected = sorted((entry["name"].lower(), entry["signature"].lower()) for entry in manifest["functions"])
+    expected += sorted(
+        (f"v29_cordis.{name}".lower(), _declared_stub_signature(name).lower())
+        for name in (manifest.get("stub_replacements") or [])
+    )
     observed = sorted(_scan_guarded_step_functions(step.buffer))
-    if observed != expected:
+    if set(observed) != set(expected) or len(observed) != len(expected):
         raise MigrationApplyError(
             "guard_artifact_invalid",
             f"guarded step function set differs from the manifest: {len(observed)} observed vs {len(expected)} declared",
@@ -5079,7 +5107,14 @@ def _validate_live_catalog(
             _record_live_failure(result, "forbidden pgagent_wasm or v29_session schema exists")
 
     surface_ok, stub_definitions_ok, _function_rows = _validate_function_surface(
-        connection, inventory, result, ignore_functions
+        connection,
+        inventory,
+        result,
+        ignore_functions,
+        frozenset(
+            "v29_cordis." + name
+            for name in ((ddl_delta or {}).get("stub_replacements") or [])
+        ),
     )
     result.parse_apply_ok = ledger_ok and forbidden_schema_ok and stub_definitions_ok
     try:
@@ -5182,6 +5217,31 @@ def _validate_g2_function_inventory(connection) -> None:
             "missing_g2_function",
             f"live function set is missing {len(missing)} expected entries, first {missing[:3]}",
         )
+    for name in (manifest.get("stub_replacements") or []):
+        qualified = "v29_cordis." + str(name)
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT r.rolname, p.proconfig, p.prosrc "
+                    "FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+                    "JOIN pg_roles r ON r.oid = p.proowner "
+                    "WHERE n.nspname = 'v29_cordis' AND p.proname = %s AND p.pronargs = 1",
+                    (name,),
+                )
+                row = cursor.fetchone()
+        finally:
+            connection.rollback()
+        if row is None:
+            raise MigrationApplyError("g2_stub_replacement", f"declared stub replacement {qualified} is absent")
+        owner, config, prosrc = row
+        if owner != "v29_cordis_executor":
+            raise MigrationApplyError("g2_stub_replacement", f"{qualified} is owned by {owner}")
+        # The frozen G0 reference pins the stub entrypoints to
+        # `SET search_path = v29_cordis, v29_exec, pg_catalog`.
+        if "search_path=v29_cordis, v29_exec, pg_catalog" not in ",".join(config or ()):
+            raise MigrationApplyError("g2_stub_replacement", f"{qualified} has an unexpected search_path")
+        if "v29.g1.not_implemented" in (prosrc or ""):
+            raise MigrationApplyError("g2_stub_replacement", f"{qualified} is still the G1 fail-closed stub")
     delta_columns = manifest.get("ddl_delta_columns") or []
     if not isinstance(delta_columns, list):
         raise MigrationApplyError("g2_ddl_delta", "manifest ddl_delta_columns is malformed")
@@ -5900,14 +5960,19 @@ def _accept_g2_registry() -> int:
                 g2_delta = {
                     "columns": g2_manifest.get("ddl_delta_columns") or [],
                     "constraints": g2_manifest.get("ddl_delta_constraints") or [],
+                    "stub_replacements": g2_manifest.get("stub_replacements") or [],
                 }
+                # Replaced G1 stubs stay part of the frozen baseline surface
+                # (name, signature, owner, search_path, grant); only their body
+                # changes, and `_validate_g2_additions` asserts the new body.
+                g2_ignored = frozenset(entry["name"] for entry in g2_manifest["functions"])
                 live_result = _validate_live_catalog(
                     connection,
                     registry,
                     cluster.connect,
                     inventory_versions=G1_REQUIRED_VERSIONS,
                     ledger_versions=G2_REQUIRED_VERSIONS,
-                    ignore_functions=frozenset(entry["name"] for entry in g2_manifest["functions"]),
+                    ignore_functions=g2_ignored,
                     ddl_delta=g2_delta,
                 )
                 if not live_result.all_ok:

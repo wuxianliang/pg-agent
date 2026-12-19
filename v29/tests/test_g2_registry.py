@@ -102,8 +102,12 @@ def check_schema_v2_step_shape() -> None:
         "guarded manifest digest covers the exact step buffer",
     )
     declared = sorted((e["name"].lower(), e["signature"].lower()) for e in manifest["functions"])
-    observed = sorted(migrations._scan_guarded_step_functions(step.buffer))
-    check(observed == declared, "step function set equals the manifest inventory")
+    declared += sorted(
+        (f"v29_cordis.{name}".lower(), migrations._declared_stub_signature(name).lower())
+        for name in (manifest.get("stub_replacements") or [])
+    )
+    observed = sorted(set(migrations._scan_guarded_step_functions(step.buffer)))
+    check(sorted(set(declared)) == observed, "step function set equals the manifest inventory")
     check(len(declared) >= 14, "step 7 declares at least the 14 B1 preflight helpers")
     for name in ("v29_cordis.principal_id", "v29_cordis.effect_id_for", "v29_cordis.role_allowed",
                  "v29_cordis.error_v1", "v29_cordis.advance"):

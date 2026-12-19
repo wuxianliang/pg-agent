@@ -375,8 +375,9 @@ def check_static_fixture() -> None:
     registry = migrations._load_step_registry(profile="g2")
     step = registry.steps[7]
     manifest = migrations._load_g2_guarded_ddl_manifest()
-    check(manifest["function_count"] == 174, "guarded manifest function_count remains 174")
-    check(len(manifest["functions"]) == 174, "guarded manifest carries 174 function entries")
+    check(manifest["function_count"] == 174 + len(manifest.get("stub_replacements") or []),
+          "guarded manifest function_count covers step 7 plus declared stub replacements")
+    check(len(manifest["functions"]) == 174, "guarded manifest carries the 174 step-7 function entries")
     check(manifest["step_sha256"] == migrations._sha256_text(step.buffer), "guarded manifest digest matches the executable step buffer")
     check(type(manifest["buffer_lines"]) is int and manifest["buffer_lines"] > 0, "guarded manifest carries a positive buffer_lines count")
 
@@ -422,7 +423,18 @@ def _check_step7_inventory(connection, manifest: dict) -> dict[str, int]:
         "loader_execute_rows", "loader_execute_advance",
     )
     inventory = {name: int(value) for name, value in zip(names, row)}
+    # The inventory query is scoped to the manifest's step-7 function names; the
+    # declared G1 stub replacements are asserted separately below.
     check(inventory["rows"] == 174, "live step-7 pg_proc inventory has exactly 174 rows")
+    check(sorted(manifest.get("stub_replacements") or []) == ["debt_resolve"],
+          "the declared G1 stub replacement set is exactly debt_resolve")
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_get_functiondef(p.oid) FROM pg_proc p "
+                       "JOIN pg_namespace n ON n.oid = p.pronamespace "
+                       "WHERE n.nspname='v29_cordis' AND p.proname='debt_resolve'")
+        row = cursor.fetchone()
+    check(row is not None, "the replaced operator entrypoint exists")
+    check("v29.g1.not_implemented" not in row[0], "the operator entrypoint is no longer the G1 stub")
     check(inventory["rows"] == inventory["distinct_names"], "live step-7 pg_proc inventory has no duplicate or overloaded names")
     check(inventory["owner_mismatches"] == 0, "every live step-7 function is owned by v29_cordis_executor")
     check(inventory["search_path_mismatches"] == 0, "every live step-7 function pins the v29_cordis search path")

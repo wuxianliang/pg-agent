@@ -45,7 +45,8 @@ STEP_BEGIN = "-- v29-migration-step: 0007_cordis_kernel\n"
 STEP_END = "-- v29-migration-step-end: 0007_cordis_kernel\n"
 GENERATED_MARKER = "-- ==== generated ports from v24/cordis (tools/port_v24_cordis.py) ====\n"
 ACL_MARKER = "-- generated ports: ownership and PUBLIC revocation\n"
-EXPECTED_FUNCTION_COUNT = 174
+# 174 step functions plus the one declared G1 stub replacement (debt_resolve).
+EXPECTED_FUNCTION_COUNT = 175
 EXPECTED_INSERT_COUNT = 18
 
 ROOT_PATH_FUNCTIONS = (
@@ -221,11 +222,20 @@ def remove_function_blocks(text: str, blocks: list[FunctionBlock]) -> str:
     return "".join(pieces)
 
 
+# G1 shipped these two SECURITY DEFINER entrypoints as fail-closed stubs. They are
+# not part of step 7's function inventory, so replacing them is an explicit
+# allowlist rather than a general escape hatch.
+FROZEN_STUB_REPLACEMENTS = frozenset({"debt_resolve", "allocate_event_global_seq"})
+
 DDL_DELTA_MARKER = "-- ==== declared DDL delta (v29 additive columns/constraints) ====\n"
+STUB_REPLACEMENT_MARKER = "-- ==== declared G1 stub replacements ====\n"
 DDL_DELTA_RE = re.compile(
     r"^(?:ALTER\s+TABLE\s+v29_cordis\.\w+\s+(?:ADD\s+COLUMN\b|ADD\s+CONSTRAINT\b|OWNER\s+TO\b)"
     r"|REVOKE\s+ALL\s+ON\s+TABLE\b"
-    r"|GRANT\s+.+\s+ON\s+TABLE\b)",
+    r"|GRANT\s+.+\s+ON\s+TABLE\b"
+    r"|GRANT\s+EXECUTE\s+ON\s+FUNCTION\s+v29_cordis\.\w+\(bytea\)\s+TO\s+\w+"
+    r"|REVOKE\s+ALL\s+ON\s+FUNCTION\s+v29_cordis\.\w+\([^)]*\)\s+FROM\s+PUBLIC"
+    r"|ALTER\s+FUNCTION\s+v29_cordis\.\w+\([^)]*\)\s+OWNER\s+TO\s+\w+)",
     re.IGNORECASE,
 )
 
@@ -244,7 +254,7 @@ def load_adaptations(existing_names: set[str]) -> tuple[dict[str, str], list[str
     replacements: dict[str, str] = {}
     for block in blocks:
         key = block.unqualified
-        if key not in existing_names:
+        if key not in existing_names and key not in FROZEN_STUB_REPLACEMENTS:
             fail(f"adaptation {key} does not replace an existing step function")
         if key in replacements:
             fail(f"adaptation {key} is duplicated")
@@ -467,13 +477,26 @@ def render() -> tuple[str, dict, dict[str, object]]:
         adaptations.get(name, generated_blocks[name]).rstrip("\n") + "\n" for name in ordered
     )
 
+    # Stub replacements must not be emitted twice: drop them from the generated
+    # block, then append them once in their own declared section below.
+    step7_stub_text = {name: adaptations[name] for name in adaptations if name in FROZEN_STUB_REPLACEMENTS}
+    generated_text = "".join(
+        step7_stub_text.get(name, adaptations.get(name, generated_blocks[name])).rstrip("\n") + "\n"
+        for name in ordered
+        if name not in FROZEN_STUB_REPLACEMENTS
+    )
     pre_acl = base_section.rstrip("\n") + "\n\n" + GENERATED_MARKER + generated_text
     if ddl_delta:
         pre_acl += "\n" + DDL_DELTA_MARKER + "\n".join(statement + ";" for statement in ddl_delta) + "\n"
+    replaced_stubs = sorted(set(adaptations) & FROZEN_STUB_REPLACEMENTS)
+    if replaced_stubs:
+        pre_acl += "\n" + STUB_REPLACEMENT_MARKER + "".join(
+            adaptations[name].rstrip("\n") + "\n" for name in replaced_stubs
+        )
     all_blocks = scan_functions(pre_acl, "composed function inventory")
     if len(all_blocks) != EXPECTED_FUNCTION_COUNT:
         fail(f"composed inventory has {len(all_blocks)} functions, expected {EXPECTED_FUNCTION_COUNT}")
-    expected_names = base_names | set(names)
+    expected_names = base_names | set(names) | FROZEN_STUB_REPLACEMENTS & set(adaptations)
     observed_names = {block.unqualified for block in all_blocks}
     if observed_names != expected_names:
         fail(
@@ -496,7 +519,14 @@ def render() -> tuple[str, dict, dict[str, object]]:
     if adaptations:
         for name, replacement in adaptations.items():
             replacement_block = scan_functions(replacement, f"adaptation {name}")[0]
-            if compatibility_key(replacement_block) != compatibility_key(original_by_name[name]):
+            original = original_by_name.get(name)
+            if original is None:
+                # A declared G1 stub replacement has no step-7 original; its
+                # compatibility contract is the frozen G0 signature instead.
+                if name not in FROZEN_STUB_REPLACEMENTS:
+                    fail(f"adaptation {name} has no original to compare against")
+                continue
+            if compatibility_key(replacement_block) != compatibility_key(original):
                 fail(f"adaptation {name} changes argument or return compatibility")
     acl = acl_lines(all_blocks)
     if adaptations:
@@ -530,6 +560,9 @@ def render() -> tuple[str, dict, dict[str, object]]:
     functions = [
         {"name": block.name, "signature": manifest_signature(block)}
         for block in sorted(final_blocks, key=lambda item: item.name)
+        # Declared G1 stub replacements have their own manifest key; keeping them
+        # here would make the G2 validator ignore a function the baseline expects.
+        if block.unqualified not in FROZEN_STUB_REPLACEMENTS
     ]
     manifest = {
         "schema": "v29-g2-guarded-ddl-manifest-v1",
@@ -541,6 +574,7 @@ def render() -> tuple[str, dict, dict[str, object]]:
         "search_path": "pg_catalog, v29_cordis, pg_temp",
         "function_count": len(final_blocks),
         "functions": functions,
+        "stub_replacements": replaced_stubs,
         "ddl_delta_columns": [
             {"table": table, "column": column}
             for (table, column) in _delta_columns(ddl_delta)

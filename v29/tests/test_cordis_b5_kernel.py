@@ -52,23 +52,32 @@ def _step_interior() -> str:
 
 def _static_audits() -> None:
     interior = _step_interior()
-    names = re.findall(r"CREATE FUNCTION v29_cordis\.(\w+)\(", interior)
-    check(len(names) == 174, f"inventory count {len(names)}")
-    check(len(set(names)) == 174, "inventory names distinct")
+    manifest = json.loads((ROOT / "v29/cordis/guarded_ddl_manifest.json").read_text())
+    stubs = list(manifest.get("stub_replacements") or [])
+    expected_units = 174 + len(stubs)
+    names = re.findall(r"CREATE (?:OR REPLACE )?FUNCTION v29_cordis\.(\w+)\(", interior)
+    check(len(names) == expected_units, f"inventory count {len(names)}")
+    check(len(set(names)) == expected_units, "inventory names distinct")
     owners = re.findall(r"ALTER FUNCTION v29_cordis\.\w+\([^\n]*\) OWNER TO v29_cordis_executor;", interior)
     revokes = re.findall(r"REVOKE ALL ON FUNCTION v29_cordis\.\w+\([^\n]*\) FROM PUBLIC;", interior)
-    check(len(owners) == 174, f"owner lines {len(owners)}")
-    check(len(revokes) == 174, f"revoke lines {len(revokes)}")
-    check(interior.count("search_path=pg_catalog,v29_cordis,pg_temp") == 174, "search path uniform")
-    check(len(re.findall(r"LANGUAGE \w+ SECURITY DEFINER", interior)) == 1, "unique SECURITY DEFINER")
+    check(len(owners) == expected_units, f"owner lines {len(owners)}")
+    check(len(revokes) == expected_units, f"revoke lines {len(revokes)}")
+    check(interior.count("search_path=pg_catalog,v29_cordis,pg_temp") == 174, "step-7 search path uniform")
+    definers = re.findall(r"CREATE (?:OR REPLACE )?FUNCTION v29_cordis\.(\w+)\([^\n]*\n(?:[^\n]*\n){0,3}?LANGUAGE \w+ SECURITY DEFINER", interior)
+    check(sorted(set(definers)) == ["advance", "debt_resolve"],
+          f"SECURITY DEFINER entrypoints are exactly advance and the frozen operator surface: {sorted(set(definers))}")
     check(re.search(r"CREATE FUNCTION v29_cordis\.advance\([^\n]*\nLANGUAGE plpgsql SECURITY DEFINER", interior) is not None,
-          "the single SECURITY DEFINER is advance")
+          "advance remains a SECURITY DEFINER")
     grants = re.findall(r"GRANT EXECUTE ON FUNCTION v29_cordis\.advance\(uuid,bytea\) TO (\w+);", interior)
     check(sorted(grants) == ["v29_loader_admin", "v29_runtime"], f"advance grants {sorted(grants)}")
-    other_grants = re.findall(r"GRANT [^\n]+ ON (?!FUNCTION v29_cordis\.advance)[^\n]+;", interior)
+    operator_grants = re.findall(
+        r"GRANT EXECUTE ON FUNCTION v29_cordis\.debt_resolve\(bytea\) TO (\w+);", interior)
+    check(operator_grants == ["v29_operator"], f"debt_resolve grant {operator_grants}")
+    other_grants = re.findall(
+        r"GRANT [^\n]+ ON (?!FUNCTION v29_cordis\.advance)(?!FUNCTION v29_cordis\.debt_resolve)[^\n]+;",
+        interior)
     check(not other_grants, "no other grants")
-    manifest = json.loads((ROOT / "v29/cordis/guarded_ddl_manifest.json").read_text())
-    check(manifest["function_count"] == 174 if "function_count" in manifest else len(manifest["functions"]) == 174,
+    check(manifest["function_count"] == 174 + len(manifest.get("stub_replacements") or []),
           "manifest function count")
     check(len({f["name"] for f in manifest["functions"]}) == 174, "manifest names distinct")
 

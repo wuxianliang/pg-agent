@@ -2653,3 +2653,100 @@ ALTER TABLE v29_cordis.contributions
 
 ALTER TABLE v29_cordis.installs OWNER TO v29_cordis_executor;
 ALTER TABLE v29_cordis.contributions OWNER TO v29_cordis_executor;
+
+-- ============================================================================
+-- B6.A operator authority surface: replace the G1 fail-closed stub
+-- v29_cordis.debt_resolve(bytea) with a real implementation.
+--
+-- The frozen G0 contract (docs/designs/v29-g0/sql/security_definer_api.sql)
+-- fixes the signature, SECURITY DEFINER, search_path, owner and the
+-- `GRANT EXECUTE ... TO v29_operator`. Only the body is v29-specific: v24 had no
+-- operator commands, so this entrypoint has no v24 counterpart to port.
+--
+-- Idempotency: a repeat of the same (debt_id, resolution_ref) returns the
+-- existing resolution instead of appending a second history row.
+-- ============================================================================
+CREATE OR REPLACE FUNCTION v29_cordis.debt_resolve(request_canonical bytea)
+RETURNS bytea
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = v29_cordis, v29_exec, pg_catalog
+AS $$
+DECLARE
+  req jsonb; d v29_cordis.debts%ROWTYPE; r v29_cordis.debt_resolutions%ROWTYPE;
+  res text; ref text; ev text; rid uuid; payload jsonb; digest text;
+BEGIN
+  IF request_canonical IS NULL OR octet_length(request_canonical) = 0
+     OR octet_length(request_canonical) > 1048576 THEN
+    RETURN v29_cordis.respond(v29_cordis.error_v1('invalid_args'));
+  END IF;
+  BEGIN
+    req := convert_from(request_canonical, 'UTF8')::jsonb;
+  EXCEPTION WHEN others THEN
+    RETURN v29_cordis.respond(v29_cordis.error_v1('invalid_args'));
+  END;
+  IF jsonb_typeof(req) <> 'object'
+     OR convert_to(v29_cordis.canonical_json(req), 'UTF8') <> request_canonical THEN
+    RETURN v29_cordis.respond(v29_cordis.error_v1('invalid_args'));
+  END IF;
+  IF NOT coalesce(v29_cordis.exact_keys(req, ARRAY['schema','v','principal','request_key','method','payload']), false)
+     OR req->>'schema' IS DISTINCT FROM 'v29-cordis-command-request/v1'
+     OR req->'v' <> '1'::jsonb
+     OR req->>'method' IS DISTINCT FROM 'debt_resolve'
+     OR jsonb_typeof(req->'principal') <> 'string'
+     OR jsonb_typeof(req->'request_key') <> 'string'
+     OR jsonb_typeof(req->'payload') <> 'object' THEN
+    RETURN v29_cordis.respond(v29_cordis.error_v1('invalid_args'));
+  END IF;
+  IF NOT coalesce(v29_cordis.exact_keys(req->'payload',
+       ARRAY['debt_id','resolution_kind','resolution_ref','evidence_ref']), false)
+     OR NOT v29_cordis.json_uuid(req->'payload'->'debt_id')
+     OR jsonb_typeof(req->'payload'->'resolution_kind') <> 'string'
+     OR (req->'payload'->>'resolution_kind') NOT IN ('resolved','accepted_unknown')
+     OR jsonb_typeof(req->'payload'->'resolution_ref') <> 'string'
+     OR length(req->'payload'->>'resolution_ref') NOT BETWEEN 1 AND 128
+     OR jsonb_typeof(req->'payload'->'evidence_ref') <> 'string'
+     OR length(req->'payload'->>'evidence_ref') NOT BETWEEN 1 AND 128 THEN
+    RETURN v29_cordis.respond(v29_cordis.error_v1('invalid_args'));
+  END IF;
+  -- Authorization is the operator authority group, never the declared principal.
+  IF NOT pg_has_role(session_user, 'v29_operator'::name, 'USAGE') THEN
+    RETURN v29_cordis.respond(v29_cordis.error_v1('unauthorized'));
+  END IF;
+  res := req->'payload'->>'resolution_kind';
+  ref := req->'payload'->>'resolution_ref';
+  ev  := req->'payload'->>'evidence_ref';
+  SELECT * INTO d FROM v29_cordis.debts
+    WHERE debt_id = (req->'payload'->>'debt_id')::uuid FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN v29_cordis.respond(v29_cordis.error_v1('not_found_or_denied'));
+  END IF;
+  IF d.state = 'resolved' THEN
+    RETURN v29_cordis.respond(v29_cordis.error_v1('already_terminal'));
+  END IF;
+  SELECT * INTO r FROM v29_cordis.debt_resolutions
+    WHERE debt_id = d.debt_id AND resolution_ref = ref;
+  IF FOUND THEN
+    RETURN v29_cordis.respond(jsonb_build_object('schema','v29-cordis-response/v1','v',1,
+      'ok',true,'disposition','replay',
+      'result',jsonb_build_object('debt_id', d.debt_id, 'state', r.resolution_kind,
+                                  'resolution_id', r.resolution_id),
+      'error',null));
+  END IF;
+  rid := gen_random_uuid();
+  payload := jsonb_build_object('resolution_kind', res, 'resolution_ref', ref, 'evidence_ref', ev);
+  digest := encode(sha256(convert_to(v29_cordis.canonical_json(payload), 'UTF8')), 'hex');
+  INSERT INTO v29_cordis.debt_resolutions
+    (resolution_id, debt_id, principal, resolution_kind, resolution_ref, evidence_ref, payload, payload_digest)
+  VALUES (rid, d.debt_id, v29_cordis.principal_id(session_user)::text, res, ref, ev, payload, digest);
+  UPDATE v29_cordis.debts
+     SET state = res, resolution_ref = ref, resolved_at = clock_timestamp(), updated_at = clock_timestamp()
+   WHERE debt_id = d.debt_id;
+  RETURN v29_cordis.respond(jsonb_build_object('schema','v29-cordis-response/v1','v',1,
+    'ok',true,'disposition','committed',
+    'result',jsonb_build_object('debt_id', d.debt_id, 'state', res, 'resolution_id', rid),
+    'error',null));
+END $$;
+
+ALTER FUNCTION v29_cordis.debt_resolve(bytea) OWNER TO v29_cordis_executor;
+REVOKE ALL ON FUNCTION v29_cordis.debt_resolve(bytea) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION v29_cordis.debt_resolve(bytea) TO v29_operator;
