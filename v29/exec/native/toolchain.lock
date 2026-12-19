@@ -1,0 +1,7 @@
+{
+ "cargo": "1.96.0 (30a34c682 2026-05-25)",
+ "channel": "1.96.0",
+ "host": "aarch64-apple-darwin",
+ "rustc": "1.96.0 (ac68faa20 2026-05-25)",
+ "schema": "v29-g3-toolchain-lock-v1"
+}

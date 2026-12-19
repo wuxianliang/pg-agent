@@ -66,3 +66,6 @@ v17/lisp/quicklisp/
 v26/z1a/probes/artifacts/host_probe
 
 .loopx/
+
+# Rust build output for the G3 native crate
+v29/exec/native/target/
