@@ -7,7 +7,9 @@ the frozen kernel remains the authority for addresses, pins, inverse and audit.
 """
 from __future__ import annotations
 
+import json
 import re
+import uuid
 from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Any
@@ -246,6 +248,105 @@ def validate_scope_slot_reservation(scope: Mapping[str, Any]) -> None:
                 )
 
 
+def _cursor_dicts(cursor: Any) -> list[dict[str, Any]]:
+    names = [column.name if hasattr(column, "name") else column[0] for column in cursor.description]
+    return [dict(zip(names, row)) for row in cursor.fetchall()]
+
+
+def _mapping_value(value: Any, label: str) -> Mapping[str, Any]:
+    if value is None:
+        return {}
+    if isinstance(value, Mapping):
+        return value
+    if isinstance(value, str):
+        try:
+            decoded = json.loads(value)
+        except ValueError as exc:
+            raise SlotValidationError("slot_scope_unavailable", f"{label} is not readable") from exc
+        if isinstance(decoded, Mapping):
+            return decoded
+    raise SlotValidationError("slot_scope_unavailable", f"{label} is not an object")
+
+
+def assert_live_slot_realm_root(conn: Any, scope_id: Any, key: str) -> None:
+    """Fail-closed live check: the slot key resolves from root, with no slot hook.
+
+    The complete ancestor chain is read in one recursive query.  Any slot:*
+    override or intercept anywhere on the chain is illegal, even when its value
+    happens to be 'root'.  A missing, closed, cyclic, too-deep or unreadable
+    chain is rejected; this function never falls back to the local scope alone.
+    """
+    parse_slot_key(key)
+    try:
+        scope_uuid = str(uuid.UUID(str(scope_id)))
+    except (TypeError, ValueError, AttributeError) as exc:
+        raise SlotValidationError("slot_scope_unavailable", "scope id is not readable") from exc
+
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                WITH RECURSIVE a(scope_id, parent_scope_id, realm_overrides, intercept,
+                                 closed_at, depth, path, cycle) AS (
+                  SELECT s.scope_id, s.parent_scope_id, s.realm_overrides, s.intercept,
+                         s.closed_at, 0, ARRAY[s.scope_id], false
+                    FROM v29_cordis.scopes s
+                   WHERE s.scope_id = %s::uuid
+                  UNION ALL
+                  SELECT s.scope_id, s.parent_scope_id, s.realm_overrides, s.intercept,
+                         s.closed_at, a.depth + 1, a.path || s.scope_id,
+                         s.scope_id = ANY(a.path)
+                    FROM a
+                    JOIN v29_cordis.scopes s ON s.scope_id = a.parent_scope_id
+                   WHERE NOT a.cycle AND a.depth < 513
+                )
+                SELECT scope_id::text AS scope_id, parent_scope_id::text AS parent_scope_id,
+                       realm_overrides, intercept, closed_at, depth, cycle
+                  FROM a
+                 ORDER BY depth
+                """,
+                (scope_uuid,),
+            )
+            rows = _cursor_dicts(cursor)
+    except SlotValidationError:
+        raise
+    except Exception as exc:
+        raise SlotValidationError("slot_scope_unavailable", "scope ancestry is not readable") from exc
+
+    if not rows:
+        raise SlotValidationError("slot_scope_missing", "scope is missing or unreadable")
+    if any(row["closed_at"] is not None for row in rows):
+        raise SlotValidationError("slot_scope_closed", "scope ancestry contains a closed scope")
+    if any(bool(row["cycle"]) for row in rows):
+        raise SlotValidationError("slot_scope_cycle", "scope ancestry contains a cycle")
+    if max(int(row["depth"]) for row in rows) >= 512:
+        raise SlotValidationError("slot_scope_depth", "scope ancestry exceeds the 512-node bound")
+
+    for row in rows:
+        overrides = _mapping_value(row["realm_overrides"], "scope realm_overrides")
+        if any(isinstance(name, str) and name.startswith(SLOT_PREFIX) for name in overrides):
+            raise SlotValidationError(
+                "slot_realm_override",
+                "scope ancestry contains a slot:* realm override",
+            )
+        intercept = _mapping_value(row["intercept"], "scope intercept")
+        rules = intercept.get("rules", [])
+        if rules is None:
+            rules = []
+        if not isinstance(rules, list):
+            raise SlotValidationError("slot_scope_unavailable", "scope intercept rules are not an array")
+        for rule in rules:
+            if not isinstance(rule, Mapping):
+                raise SlotValidationError("slot_scope_unavailable", "scope intercept rule is not an object")
+            for field in ("key", "realm"):
+                value = rule.get(field)
+                if isinstance(value, str) and value.startswith(SLOT_PREFIX):
+                    raise SlotValidationError(
+                        "slot_intercept",
+                        "scope ancestry contains a slot:* intercept rule",
+                    )
+
+
 def build_slot_provide_entry(
     phase: str,
     stack: str = "main",
@@ -289,6 +390,7 @@ __all__ = [
     "RESERVED_PHASES",
     "SLOT_PREFIX",
     "SlotValidationError",
+    "assert_live_slot_realm_root",
     "build_slot_provide_entry",
     "expected_slot_capability",
     "parse_slot_key",
