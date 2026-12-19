@@ -239,6 +239,61 @@ events 1162, debt 136, concurrency 493, operator 23 = 2,585), `g2_accept=pass`,
 
 The one predicate adaptation (episode close completion) remains recorded in §1g.
 
+## 1i. D-G2-16 closed on both remaining axes (2026-12-19)
+
+Oracle-ruled, then implemented and measured.
+
+### Axis 1 — direct table `INSERT` by `v29_loader_admin`: **closed**
+
+Ruling: the grants violate G2's stated write boundary and must be revoked in a G2-owned migration;
+the revokes must be targeted `INSERT` only, must not become another validator exemption, and the
+baseline must be validated at the 1..5 state with the G2 final ACL asserted separately.
+
+Implementation:
+
+- `v29/cordis/schema_v2_adaptations.sql` carries the two targeted revokes inside the declared DDL
+  delta; the composer admits `REVOKE <priv> ON TABLE v29_cordis.<t> FROM <role>` and records them as
+  `acl_revocations` in the guarded manifest.
+- `_accept_g2_registry` now runs **baseline first**: apply 1..5, validate with the unexempted G1
+  catalogue, then apply step 7 and assert the G2 surface. The frozen G1 evidence is validated at the
+  state it describes and no exemption was added.
+- `_validate_g2_ledger_and_additions` asserts every declared revocation with
+  `has_table_privilege(...) is False` (`g2_acl_delta`).
+
+Measured: `v29_loader_admin` INSERT on `installs` and `compensation_policies` is `False`, and the
+count of table-level INSERT/UPDATE/DELETE grants to `v29_loader_admin`/`v29_runtime`/
+`v29_operator`/`v29_readonly` on `v29_cordis` relations is **0**. The audit gate proves both the
+effective privilege and that a direct INSERT as the loader login fails with SQLSTATE `42501` and
+leaves no row behind.
+
+### Axis 2 — EXECUTE on legacy G1 stubs: **accepted deviation, precisely scoped**
+
+Ruling: keep the grants, do not touch the G1 validator, and record the exact principal/signature
+pairs as placeholder callability only, with G3/G4 owning implementation authorization, privilege
+revalidation and any narrowing. The inventory stays fail-closed: any additional signature, grantee
+or operational behaviour before its owning gate must fail review.
+
+Measured and accepted: **14** fail-closed stubs — `v29_runtime`: `session_cancel`, `session_poll`,
+`session_respond`, `session_start`, `session_steer`, `session_wait`; `v29_operator`: `approval_get`,
+`approval_issue`, `approval_revoke`, `barrier_resolve`, `request_resolve`, `run_cancel`,
+`run_compensate`, `run_reconcile`. Each raises `v29.g1.not_implemented` (`P0001`).
+
+### Also closed in the same pass
+
+The trigger-guard axis: 22 attachments live, asserted as an explicit inventory in both
+`_validate_g2_additions` and the audit gate (§1h).
+
+### Final state
+
+`g2_accept=pass`, `g2_evidence=pass gates=8 cases=2585`, nine Cordis gates green
+(kernel 96, install 188, pin 82, inverse 405, debt 136, events 1162, concurrency 493, operator 23,
+role audit 4565 with 0 parks), aggregate 15/15, and the G1 regression unchanged
+(`migration_accept=pass_green`, `vectors_pass=5`,
+`execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`).
+
+**G2 is still not closed**: the §4e.1 parks owned by G3/G4, the four port protocols and the scanner
+rows remain `not_run`.
+
 | D-G2-08 | C | **28-method 合同已撤回。** `docs/designs/v29-cordis-command-contract.md` 曾把 G2 设计成 28 个独立 SQL 方法，经 EGM Stage 7 四轮评审（blocker 28 → 36 → 21 → 15）仍未收敛。**这不是评审太严，是分解方式错了**：v24 的 Cordis 内核是单个 `advance(p_effect_id, p_outcome)` SECURITY DEFINER 写口 + 172 个 private helper，没有方法级 API；上一版的"不可达路径""无写者"等问题全部来自把它拆成方法。 | 改用 `docs/designs/v29-g2-advance-port.md` 的移植规格。 | 文件已删除；G2 的合同权威是 `v29-g2-advance-port.md`。 |
 | D-G2-09 | C | 合同的 method 数为 28，但 `debt_resolve` 是既有 stub 的替换，因此 version 7 delta 是"27 个新函数 + 2 个替换"，target 函数总数 61。 | 用 method 个数推算函数个数会造成 catalog 断言差一。 | Permanent。 |
 

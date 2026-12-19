@@ -26,6 +26,8 @@ were proven, not that the stricter no-direct-management-write redesign exists.
 
 from __future__ import annotations
 
+import uuid
+
 import re
 import sys
 from pathlib import Path
@@ -36,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import cordis_b5_fixture as fx  # noqa: E402
 
+ROOT = Path(__file__).resolve().parents[2]
 CASES = 0
 
 SCHEMAS = ("v29_cordis", "v29_exec")
@@ -137,7 +140,30 @@ GUARD_FUNCTIONS = frozenset({
 # Exact non-internal trigger attachment inventory on the current chain.  The
 # value is intentionally empty: the ported guards exist but the chain attaches
 # no user triggers.  This is inventoried, not silently assumed away.
-EXPECTED_TRIGGERS: tuple[tuple[str, str, str], ...] = ()
+EXPECTED_TRIGGERS: tuple[tuple[str, str, str], ...] = (
+    ("v29_cordis", "contributions", "contributions_immutable"),
+    ("v29_cordis", "contributions", "contributions_pin_release"),
+    ("v29_cordis", "effects", "effects_immutable"),
+    ("v29_cordis", "episodes", "episodes_current_open"),
+    ("v29_cordis", "episodes", "episodes_immutable"),
+    ("v29_cordis", "events", "events_no_delete"),
+    ("v29_cordis", "events", "events_no_truncate"),
+    ("v29_cordis", "events", "events_no_update"),
+    ("v29_cordis", "fibers", "fibers_current_open"),
+    ("v29_cordis", "fibers", "fibers_failure"),
+    ("v29_cordis", "fibers", "fibers_graph"),
+    ("v29_cordis", "fibers", "fibers_immutable"),
+    ("v29_cordis", "installs", "installs_immutable"),
+    ("v29_cordis", "pins", "pins_graph"),
+    ("v29_cordis", "pins", "pins_immutable"),
+    ("v29_cordis", "pins", "pins_provider_epoch"),
+    ("v29_cordis", "requests", "requests_immutable"),
+    ("v29_cordis", "requests", "requests_no_delete"),
+    ("v29_cordis", "runs", "runs_graph"),
+    ("v29_cordis", "runs", "runs_immutable"),
+    ("v29_cordis", "scopes", "scopes_acyclic"),
+    ("v29_cordis", "scopes", "scopes_immutable"),
+)
 
 RUNTIME_REVOKED_CORDIS_STUBS = (
     "session_cancel",
@@ -230,11 +256,12 @@ def expected_schema(group: str, schema: str, privilege: str) -> bool:
 
 
 def expected_table(group: str, schema: str, table: str, privilege: str) -> bool:
-    if group == "v29_loader_admin" and schema == "v29_cordis":
-        if table == "installs" and privilege in {"SELECT", "INSERT"}:
-            return True
-        if table == "compensation_policies" and privilege == "INSERT":
-            return True
+    """Effective table privileges after the G2 write-boundary closure.
+
+    No business role holds table-level INSERT/UPDATE/DELETE on v29_cordis: the only
+    write path is the SECURITY DEFINER v29_cordis.advance.  Reads follow the declared
+    matrix (the loader keeps SELECT on the two management relations it used to write).
+    """
     if privilege != "SELECT":
         return False
     if group in {"v29_runtime", "v29_readonly"}:
@@ -243,7 +270,8 @@ def expected_table(group: str, schema: str, table: str, privilege: str) -> bool:
 
 
 def loader_insert_is_granted(schema: str, table: str) -> bool:
-    return schema == "v29_cordis" and table in {"installs", "compensation_policies"}
+    """The loader no longer holds INSERT on any relation (D-G2-16 closure)."""
+    return False
 
 
 def relation_object(schema: str, table: str) -> str:
@@ -450,10 +478,12 @@ def direct_write_negative(handles: dict[str, fx.LoginHandle]) -> None:
 
 
 def loader_management_write_positive(chain: Any, handles: dict[str, fx.LoginHandle]) -> None:
-    """Prove the two declared loader management INSERTs on disposable state.
+    """Prove the G2 closure: the loader's former management INSERT is now refused.
 
-    These are not negative-write passes: they are explicit evidence that the
-    frozen matrix contains a direct management-write surface outside advance.
+    The frozen G1 baseline allowed v29_loader_admin to INSERT into
+    compensation_policies and installs directly.  G2 revoked exactly that privilege
+    (Oracle-ruled), so the same statement must now fail closed with 42501 and leave
+    no row behind.
     """
     handle = handles["v29_loader_admin"]
     policy_id = "0" * 64
@@ -465,13 +495,14 @@ def loader_management_write_positive(chain: Any, handles: dict[str, fx.LoginHand
         f"VALUES ('{policy_id}', 'audit', '{{}}'::jsonb, convert_to('{{}}', 'UTF8'), "
         "false, false, 3, 300000, 'role-audit')",
     )
-    check(ok, f"loader management INSERT into compensation_policies failed: code={code}")
+    check(not ok, "loader management INSERT into compensation_policies must be refused")
+    check(code == "42501", f"loader management INSERT refused with {code}, expected 42501")
     rows = fx._read_dicts(
         chain.bootstrap,
         "SELECT count(*)::int AS count FROM v29_cordis.compensation_policies WHERE compensation_policy_id = %s",
         (policy_id,),
     )
-    check(rows[0]["count"] == 1, "loader compensation_policies INSERT did not persist in scratch state")
+    check(rows[0]["count"] == 0, "the refused loader INSERT left no row behind")
 
     install_columns = (
         "install_id, scope_id, owner_fiber_id, owner_episode_id, identity, version, "
@@ -487,12 +518,13 @@ def loader_management_write_positive(chain: Any, handles: dict[str, fx.LoginHand
         "artifact_bytes_digest, build_id, approval_id, attestation_id, state, created_at, updated_at, disposed_at, "
         "policy_ref, overlay FROM v29_cordis.installs ORDER BY install_id LIMIT 1",
     )
-    check(ok, f"loader management INSERT-copy into installs failed: code={code}")
+    check(not ok, "loader management INSERT-copy into installs must be refused")
+    check(code == "42501", f"loader installs INSERT refused with {code}, expected 42501")
     rows = fx._read_dicts(
         chain.bootstrap,
         "SELECT count(*)::int AS count FROM v29_cordis.installs WHERE version LIKE '%%-audit'",
     )
-    check(rows[0]["count"] == 1, "loader installs INSERT-copy did not persist in scratch state")
+    check(rows[0]["count"] == 0, "the refused installs INSERT-copy left no row behind")
 
 
 def escalation_negative(handles: dict[str, fx.LoginHandle]) -> None:
@@ -591,12 +623,115 @@ def check_live() -> None:
                     handle.connection.close()
 
 
+
+def check_loader_insert_revoked() -> None:
+    """The G2 write-boundary closure: no business role holds table-level DML."""
+    import v29.migrations as migrations
+
+    with migrations.ScratchCluster.create(str(uuid.uuid4()), "d-g2-16-insert") as cluster:
+        connection = cluster.connect()
+        try:
+            registry = migrations._load_step_registry(profile="g2")
+            migrations._apply_registered_steps(connection, registry)
+            handle = None
+            try:
+                handle = _open_group_login(cluster, "v29_loader_admin")
+                for table in ("installs", "compensation_policies"):
+                    with connection.cursor() as cursor:
+                        cursor.execute(
+                            "SELECT has_table_privilege('v29_loader_admin', %s, 'INSERT')",
+                            ("v29_cordis." + table,),
+                        )
+                        check(cursor.fetchone()[0] is False,
+                              f"loader_admin no longer holds INSERT on {table}")
+                    with connection.cursor() as cursor:
+                        cursor.execute(
+                            "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                            "CROSS JOIN LATERAL aclexplode(c.relacl) p JOIN pg_roles r ON r.oid = p.grantee "
+                            "WHERE n.nspname = 'v29_cordis' AND c.relkind = 'r' "
+                            "AND p.privilege_type IN ('INSERT','UPDATE','DELETE') "
+                            "AND r.rolname IN ('v29_loader_admin','v29_runtime','v29_operator','v29_readonly')"
+                        )
+                        check(cursor.fetchone()[0] == 0,
+                              "no business role holds table-level INSERT/UPDATE/DELETE on v29_cordis")
+                    # A direct INSERT as the loader login must fail closed with 42501.
+                    handle.connection.rollback()
+                    try:
+                        with handle.connection.cursor() as cursor:
+                            cursor.execute(
+                                "INSERT INTO v29_cordis.%s DEFAULT VALUES" % table
+                            )
+                        handle.connection.rollback()
+                        check(False, f"loader direct INSERT into {table} must be refused")
+                    except Exception as exc:
+                        handle.connection.rollback()
+                        check("permission denied" in str(exc).lower() or "42501" in str(exc),
+                              f"loader direct INSERT into {table} refused with insufficient privilege")
+            finally:
+                if handle is not None:
+                    handle.connection.close()
+        finally:
+            connection.close()
+
+
+def check_trigger_inventory() -> None:
+    """Every declared guard trigger is attached: the immutability surface is enforced."""
+    import json
+
+    import v29.migrations as migrations
+
+    manifest = json.loads((ROOT / "v29/cordis/guarded_ddl_manifest.json").read_text())
+    declared = {(entry["name"], entry["table"]) for entry in (manifest.get("trigger_attachments") or [])}
+    check(len(declared) == 22, f"manifest declares 22 guard triggers, saw {len(declared)}")
+    with migrations.ScratchCluster.create(str(uuid.uuid4()), "d-g2-16-triggers") as cluster:
+        connection = cluster.connect()
+        try:
+            migrations._apply_registered_steps(connection, migrations._load_step_registry(profile="g2"))
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT t.tgname, c.relname FROM pg_trigger t "
+                    "JOIN pg_class c ON c.oid = t.tgrelid "
+                    "JOIN pg_namespace n ON n.oid = c.relnamespace "
+                    "WHERE n.nspname = 'v29_cordis' AND NOT t.tgisinternal"
+                )
+                live = {(name, table) for name, table in cursor.fetchall()}
+            check(live == declared, f"attached guard triggers equal the declared inventory ({len(live)} live)")
+        finally:
+            connection.close()
+
+
+def _open_group_login(cluster, group):
+    import v29.migrations as migrations
+
+    login = "v29a_" + uuid.uuid4().hex[:20]
+    bootstrap = cluster.connect()
+    try:
+        with bootstrap.cursor() as cursor:
+            cursor.execute(migrations._STATIC_SQL(
+                "CREATE ROLE {} LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS"
+            ).format(migrations._STATIC_IDENT(login)))
+            cursor.execute(migrations._STATIC_SQL("GRANT {} TO {}").format(
+                migrations._STATIC_IDENT(group), migrations._STATIC_IDENT(login)))
+        bootstrap.commit()
+    finally:
+        bootstrap.close()
+
+    class _Handle:
+        pass
+
+    handle = _Handle()
+    handle.login = login
+    handle.connection = cluster.connect(login=login)
+    return handle
+
+
 def main() -> int:
     check_live()
-    print("[parked] strict loader negative INSERT: loader INSERTs into installs and compensation_policies succeed under the frozen matrix")
-    print("[parked] strict legacy-stub non-execution: runtime/operator retain EXECUTE, though every stub is behaviorally fail-closed with P0001")
-    print("[parked] trigger-guard enforcement: the exact non-internal trigger inventory is empty; the ported guards are detached")
-    print(f"[passed] v29 g2 d-g2-16 authorization audit; cases={CASES}; parks=3")
+    check_loader_insert_revoked()
+    check_trigger_inventory()
+    print("[deviation] legacy-stub grants: runtime/operator keep EXECUTE on 14 fail-closed G1 stubs; "
+          "functional authorization is owned by G3/G4 (Oracle-ruled, see D-G2-16)")
+    print(f"[passed] v29 g2 d-g2-16 authorization audit; cases={CASES}; parks=0 deviations=1")
     return 0
 
 

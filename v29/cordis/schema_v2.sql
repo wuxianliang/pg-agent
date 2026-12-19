@@ -6453,6 +6453,8 @@ ALTER TABLE v29_cordis.contributions
 ALTER TABLE v29_cordis.installs OWNER TO v29_cordis_executor;
 ALTER TABLE v29_cordis.contributions OWNER TO v29_cordis_executor;
 GRANT EXECUTE ON FUNCTION v29_cordis.debt_resolve(bytea) TO v29_operator;
+REVOKE INSERT ON TABLE v29_cordis.installs FROM v29_loader_admin;
+REVOKE INSERT ON TABLE v29_cordis.compensation_policies FROM v29_loader_admin;
 
 -- ==== declared trigger attachments ====
 CREATE TRIGGER installs_immutable BEFORE UPDATE ON v29_cordis.installs FOR EACH ROW EXECUTE FUNCTION v29_cordis.guard_immutable();

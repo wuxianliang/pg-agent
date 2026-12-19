@@ -5212,6 +5212,34 @@ def _validate_live_catalog(
     return result
 
 
+def _validate_g2_ledger_and_additions(connection, registry: StepRegistry) -> None:
+    """Post-step-7 assertions: ledger shape, inventory, delta, guards and ACL delta."""
+    _validate_g2_additions(connection, registry)
+    manifest = _load_g2_guarded_ddl_manifest()
+    revocations = [entry for entry in (manifest.get("acl_revocations") or []) if isinstance(entry, dict)]
+    if not revocations:
+        return
+    try:
+        with connection.cursor() as cursor:
+            for entry in revocations:
+                table = entry.get("table")
+                privilege = entry.get("privilege")
+                grantee = entry.get("grantee")
+                if not (table and privilege and grantee):
+                    raise MigrationApplyError("g2_acl_delta", "declared revocation is malformed")
+                cursor.execute(
+                    "SELECT has_table_privilege(%s, %s, %s)",
+                    (grantee, "v29_cordis." + str(table), str(privilege)),
+                )
+                if cursor.fetchone()[0] is not False:
+                    raise MigrationApplyError(
+                        "g2_acl_delta",
+                        f"{grantee} still holds {privilege} on v29_cordis.{table} after the G2 revocation",
+                    )
+    finally:
+        connection.rollback()
+
+
 def _validate_g2_additions(connection, registry: StepRegistry) -> None:
     """Validate the sparse-registry facts that only exist for the G2 profile.
 
@@ -6388,28 +6416,33 @@ def _accept_g2_registry() -> int:
             connection = cluster.connect()
             try:
                 _version_text, server_version_num = _check_server_version(connection)
+                # Baseline first: apply only the frozen 1..5 prefix and validate it
+                # with the unexempted G1 catalogue.  Step 7 then runs on top, and the
+                # G2-specific assertions below own the later-gate surface.
+                baseline = _g1_registry_view(registry)
+                baseline_applied = _apply_registered_steps(connection, baseline)
+                if baseline_applied != list(G1_REQUIRED_VERSIONS):
+                    raise MigrationApplyError(
+                        "apply_incomplete", f"baseline applied versions were {baseline_applied}"
+                    )
+                baseline_live = _validate_live_catalog(
+                    connection, baseline, cluster.connect,
+                    inventory_versions=G1_REQUIRED_VERSIONS,
+                )
+                if not baseline_live.all_ok:
+                    raise MigrationApplyError(
+                        "live_catalog", "frozen G1 baseline validation failed before step 7"
+                    )
                 applied = _apply_registered_steps(connection, registry)
-                if applied != expected:
+                # The 1..5 prefix is already committed by the baseline phase, so the
+                # full-registry pass must apply exactly the later-gate versions.
+                later_expected = [version for version in expected if version not in G1_REQUIRED_VERSIONS]
+                if applied != later_expected:
                     raise MigrationApplyError("apply_incomplete", f"applied versions were {applied}")
                 replay_ok = _apply_registered_steps(connection, registry) == []
                 if not replay_ok:
                     raise MigrationApplyError("replay_not_idempotent", "replay applied versions beyond the first pass")
-                g2_delta = {
-                    "columns": static_context.manifest.get("ddl_delta_columns") or [],
-                    "constraints": static_context.manifest.get("ddl_delta_constraints") or [],
-                    "stub_replacements": static_context.manifest.get("stub_replacements") or [],
-                }
-                g2_ignored = frozenset(entry["name"] for entry in static_context.manifest["functions"])
-                live_result = _validate_live_catalog(
-                    connection, registry, cluster.connect,
-                    inventory_versions=G1_REQUIRED_VERSIONS,
-                    ledger_versions=G2_REQUIRED_VERSIONS,
-                    ignore_functions=g2_ignored,
-                    ddl_delta=g2_delta,
-                )
-                if not live_result.all_ok:
-                    raise MigrationApplyError("live_catalog", "G1 catalog validation failed for the 1..5 prefix")
-                _validate_g2_additions(connection, registry)
+                _validate_g2_ledger_and_additions(connection, registry)
                 function_rows = _read_g2_function_inventory(connection, static_context.manifest, registry.steps[7])
                 acl_rows = _read_g2_acl_inventory(connection, function_rows)
             finally:
@@ -6441,7 +6474,9 @@ def _accept_g2_registry() -> int:
         receipt, coverage, expected_context = _build_and_validate_g2_documents(
             static_context,
             run_id=run_id, started_at=started_at, finished_at=finished_at,
-            server_version_num=server_version_num, applied=applied, replay_idempotent=replay_ok,
+            # The receipt records the full applied chain (1..5 + 7), not just the
+            # versions the second pass happened to apply.
+            server_version_num=server_version_num, applied=expected, replay_idempotent=replay_ok,
             function_rows=function_rows, acl_rows=acl_rows, cleanup_proof=cluster.cleanup_proof,
             gate_entries=gate_entries,
         )

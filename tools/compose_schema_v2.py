@@ -268,6 +268,7 @@ STUB_ACL_LINE_RE = re.compile(
 DDL_DELTA_RE = re.compile(
     r"^(?:ALTER\s+TABLE\s+v29_cordis\.\w+\s+(?:ADD\s+COLUMN\b|ADD\s+CONSTRAINT\b|OWNER\s+TO\b)"
     r"|REVOKE\s+ALL\s+ON\s+TABLE\b"
+    r"|REVOKE\s+(?:INSERT|UPDATE|DELETE|TRUNCATE|SELECT)\s+ON\s+TABLE\s+v29_cordis\.\w+\s+FROM\s+\w+"
     r"|GRANT\s+.+\s+ON\s+TABLE\b)",
     re.IGNORECASE,
 )
@@ -694,6 +695,7 @@ def render() -> tuple[str, dict, dict[str, object]]:
             for (table, column) in _delta_columns(ddl_delta)
         ],
         "ddl_delta_constraints": _delta_constraints(ddl_delta),
+        "acl_revocations": _delta_revocations(ddl_delta),
     }
     report = {
         "functions": len(final_blocks),
@@ -718,6 +720,18 @@ def _delta_columns(ddl_delta: list[str]) -> list[tuple[str, str]]:
             continue
         for match in re.finditer(r"ADD\s+COLUMN\s+(\w+)", statement, re.IGNORECASE):
             found.append((table_match.group(1), match.group(1)))
+    return found
+
+
+def _delta_revocations(ddl_delta: list[str]) -> list[dict[str, str]]:
+    found: list[dict[str, str]] = []
+    for statement in ddl_delta:
+        match = re.match(
+            r"REVOKE\s+(\w+)\s+ON\s+TABLE\s+v29_cordis\.(\w+)\s+FROM\s+(\w+)",
+            statement, re.IGNORECASE,
+        )
+        if match:
+            found.append({"privilege": match.group(1).upper(), "table": match.group(2), "grantee": match.group(3)})
     return found
 
 

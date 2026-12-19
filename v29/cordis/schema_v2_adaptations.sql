@@ -2776,3 +2776,10 @@ CREATE TRIGGER events_no_update BEFORE UPDATE ON v29_cordis.events FOR EACH STAT
 CREATE TRIGGER events_no_delete BEFORE DELETE ON v29_cordis.events FOR EACH STATEMENT EXECUTE FUNCTION v29_cordis.reject_append_only_change();
 CREATE TRIGGER events_no_truncate BEFORE TRUNCATE ON v29_cordis.events FOR EACH STATEMENT EXECUTE FUNCTION v29_cordis.reject_append_only_change();
 CREATE TRIGGER requests_no_delete BEFORE DELETE ON v29_cordis.requests FOR EACH STATEMENT EXECUTE FUNCTION v29_cordis.reject_append_only_change();
+
+-- ==== G2 write-boundary closure (D-G2-16, Oracle-ruled) ====
+-- The frozen G1 baseline granted v29_loader_admin table-level INSERT on these two
+-- relations, which bypassed v29_cordis.advance.  G2 revokes exactly that privilege;
+-- the SECURITY DEFINER owner keeps whatever the writer needs internally.
+REVOKE INSERT ON TABLE v29_cordis.installs FROM v29_loader_admin;
+REVOKE INSERT ON TABLE v29_cordis.compensation_policies FROM v29_loader_admin;
