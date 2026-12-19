@@ -306,9 +306,77 @@ def _static() -> None:
           "event modes and G4 barrier stages are disjoint")
 
 
+def _catalog_checks(world: World) -> None:
+    manifest = migrations._load_g4_guarded_ddl_manifest()
+    expected = {(entry["name"].lower(), entry["signature"].lower())
+                for entry in manifest["functions"]}
+    with world.bootstrap.cursor() as cursor:
+        cursor.execute(
+            "SELECT n.nspname || '.' || p.proname, p.proname, "
+            "       pg_get_function_identity_arguments(p.oid), "
+            "       r.rolname, p.prosecdef, p.proconfig "
+            "  FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
+            "  JOIN pg_roles r ON r.oid=p.proowner "
+            " WHERE n.nspname='v29_cordis' AND p.proname LIKE 'g4_%' "
+            "    OR n.nspname='v29_cordis' AND p.proname LIKE 'session_%' "
+            "    OR n.nspname='v29_cordis' AND p.proname='barrier_stage'"
+        )
+        rows = cursor.fetchall()
+        observed = set()
+        for name, proname, raw_args, owner, definer, config in rows:
+            type_only = ", ".join(
+                part.strip().split()[-1] for part in str(raw_args).split(",") if part.strip()
+            )
+            observed.add((str(name).lower(),
+                          (str(proname) + "(" + type_only + ")").lower().replace("integer", "int")))
+        for name, _proname, _raw_args, owner, definer, config in rows:
+            check(owner == "v29_cordis_executor", f"{name} is owned by the Cordis executor")
+            if name.endswith(("session_start", "session_poll", "session_wait",
+                              "session_cancel", "session_steer", "session_respond",
+                              "session_refresh_run", "barrier_stage")):
+                check(definer is True, f"{name} is SECURITY DEFINER")
+                search = ",".join(config or ())
+                check("search_path=v29_cordis, pg_catalog" in search,
+                      f"{name} keeps the fixed search path")
+        check(observed == expected,
+              "live G4 function inventory equals the guarded manifest: "
+              f"missing={sorted(expected-observed)[:4]} extra={sorted(observed-expected)[:4]}")
+        cursor.execute(
+            "SELECT count(*) FROM pg_tables WHERE schemaname='v29_cordis'"
+        )
+        check(cursor.fetchone()[0] == 18,
+              "G4 adds no new business table to v29_cordis")
+        cursor.execute(
+            "SELECT column_name FROM information_schema.columns "
+            " WHERE table_schema='v29_cordis' AND table_name='runs'"
+        )
+        columns = {row[0] for row in cursor.fetchall()}
+        check({"input", "epoch_no", "registration_generation", "revision",
+               "interaction", "pending_steer"} <= columns,
+              "G4 V24-compatible additive run columns exist")
+        cursor.execute(
+            "SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid "
+            " JOIN pg_namespace n ON n.oid=c.relnamespace "
+            " WHERE n.nspname='v29_cordis' AND t.tgname='runs_g4_runtime'"
+        )
+        check(cursor.fetchone()[0] == 1, "the G4 run revision/terminal guard is attached")
+        cursor.execute(
+            "SELECT has_function_privilege('v29_runtime', "
+            " 'v29_cordis.session_start(bytea)', 'EXECUTE')"
+        )
+        check(cursor.fetchone()[0] is True, "runtime can execute session_start")
+        cursor.execute(
+            "SELECT has_function_privilege('v29_readonly', "
+            " 'v29_cordis.session_start(bytea)', 'EXECUTE')"
+        )
+        check(cursor.fetchone()[0] is False, "readonly cannot execute session_start")
+    world.bootstrap.rollback()
+
+
 def _live() -> None:
     world = _open_world()
     try:
+        _catalog_checks(world)
         runtime = world.runtime
         api = SessionAPI(SqlSessionPort(runtime), incarnation_id="g4-incarnation")
         driver = SqlDriver(runtime, world.bootstrap)
@@ -400,6 +468,16 @@ def _live() -> None:
               "second poll at the watermark returns an empty page")
         check(empty["cursor"]["after_event_seq"] >= cursor["after_event_seq"],
               "empty page advances to the inspected watermark")
+        waited_terminal = api.wait(start["session_id"], cursor, 0)
+        check(waited_terminal["ok"] and waited_terminal["wake"]["ready"]
+              and waited_terminal["wake"]["reason"] == "terminal",
+              "wait on a terminal run wakes with reason=terminal")
+        wait_start = _start(api, world.runtime_login, world.runner_fiber, steps=1)
+        wait_cursor = api.poll(wait_start["session_id"])["cursor"]
+        timed_out = api.wait(wait_start["session_id"], wait_cursor, 0)
+        check(timed_out["ok"] and not timed_out["wake"]["ready"]
+              and timed_out["wake"]["reason"] == "none",
+              "wait timeout is an authoritative no-wake response, not an error")
 
         # 4. model failure terminal
         class ModelFailureGateway(FakeProviderGateway):
@@ -478,6 +556,53 @@ def _live() -> None:
         cancelled = driver.observe(cancel_start["run_id"])
         check(cancelled.terminal and cancelled.status == "terminal_cancelled",
               "cancel with no claimed child reaches terminal_cancelled")
+
+        # 8. respond matches only the authoritative waiting interaction.
+        interaction_id = str(uuid.uuid4())
+        respond_start = _start(api, world.runtime_login, world.runner_fiber, steps=2)
+        with world.bootstrap.cursor() as cursor_db:
+            cursor_db.execute("SET ROLE v29_cordis_executor")
+            cursor_db.execute(
+                "UPDATE v29_cordis.effects SET status='cancelled', settled_at=clock_timestamp() "
+                "WHERE run_id=%s::uuid AND kind='model_call' AND status='ready'",
+                (respond_start["run_id"],),
+            )
+            cursor_db.execute(
+                "UPDATE v29_cordis.runs SET status='waiting_interaction', interaction=%s::jsonb "
+                "WHERE run_id=%s::uuid",
+                (json.dumps({"interaction_id": interaction_id,
+                             "origin_effect_id": interaction_id, "generation": 1}),
+                 respond_start["run_id"]),
+            )
+            cursor_db.execute("RESET ROLE")
+        world.bootstrap.commit()
+        responded = api.respond(
+            session_id=respond_start["session_id"], interaction_id=interaction_id,
+            response={"answer": "yes"}, expected_run_id=respond_start["run_id"],
+            expected_generation=respond_start["snapshot"]["driving_generation"],
+            request_key="g4-respond-" + uuid.uuid4().hex,
+        )
+        check(responded["ok"] and responded["disposition"] == "committed"
+              and responded["snapshot"]["status"] == "running"
+              and responded["snapshot"]["waiting_interaction_id"] is None,
+              "respond clears the exact waiting interaction and returns to running")
+        with world.bootstrap.cursor() as cursor_db:
+            cursor_db.execute(
+                "SELECT count(*) FROM v29_cordis.effects WHERE run_id=%s::uuid "
+                "AND kind='model_call' AND status='ready'", (respond_start["run_id"],),
+            )
+            check(cursor_db.fetchone()[0] == 1,
+                  "respond publishes exactly one model continuation")
+        world.bootstrap.rollback()
+        late = api.respond(
+            session_id=respond_start["session_id"], interaction_id=interaction_id,
+            response={"answer": "no"}, expected_run_id=respond_start["run_id"],
+            expected_generation=responded["snapshot"]["driving_generation"],
+            request_key="g4-respond-late-" + uuid.uuid4().hex,
+        )
+        check(not late["ok"] and late["disposition"] == "stale"
+              and late["error"]["code"] == "interaction_mismatch",
+              "respond rejects a non-waiting run with interaction_mismatch")
     finally:
         world.close()
 

@@ -72,7 +72,7 @@ DECLARE r jsonb;
 BEGIN
   IF p_code IS NULL OR p_code <> ALL (ARRAY['invalid_args','request_conflict','policy_mismatch',
       'approval_invalid','invalid_state','not_found_or_denied','permission_denied',
-      'stale_generation','already_terminal','session_exists','interaction_pending',
+      'stale_generation','already_terminal','session_exists','interaction_pending','interaction_mismatch',
       'redirected','cursor_stale','cursor_expired','teardown_pending','teardown_uncertain',
       'blocked_unknown','config_unknown','provider_unavailable','unknown']) THEN
     RAISE EXCEPTION 'unknown session error code' USING ERRCODE = '22023';
@@ -390,7 +390,7 @@ BEGIN
        OR NOT v29_cordis.json_int(cursor_in->'after_revision', 0, 9223372036854775807)
        OR NOT v29_cordis.json_text(cursor_in->'incarnation_id') THEN
       RETURN v29_cordis.g4_session_envelope(false, 'invalid', sid, NULL, NULL,
-        NULL, NULL, NULL, NULL, v29_cordis.g4_session_error('invalid_args', false), NULL, NULL);
+        NULL, NULL, NULL, NULL, NULL, v29_cordis.g4_session_error('invalid_args', false), NULL, NULL);
     END IF;
     c_session := (cursor_in->>'session_id')::uuid;
     c_run := (cursor_in->>'run_id')::uuid;
@@ -690,8 +690,7 @@ BEGIN
     snap := v29_cordis.g4_session_snapshot(r.status, r.scope_id, r.driving_generation, r.interaction);
     RETURN v29_cordis.respond(v29_cordis.g4_session_envelope(false, 'stale', sid, r.run_id,
       b.binding_generation, snap, NULL, NULL, NULL, NULL,
-      v29_cordis.g4_session_error(CASE WHEN r.status = 'blocked_unknown' THEN 'blocked_unknown' ELSE 'invalid_state' END, true),
-      NULL, NULL));
+      v29_cordis.g4_session_error('invalid_state', true), NULL, NULL));
   END IF;
   cancel := jsonb_build_object('session_id', to_jsonb(sid), 'run_id', to_jsonb(r.run_id),
     'binding_generation', b.binding_generation, 'driving_generation', r.driving_generation,
@@ -848,7 +847,7 @@ BEGIN
     snap := v29_cordis.g4_session_snapshot(r.status, r.scope_id, r.driving_generation, r.interaction);
     RETURN v29_cordis.respond(v29_cordis.g4_session_envelope(false, 'stale', sid, r.run_id,
       b.binding_generation, snap, NULL, NULL, NULL, NULL,
-      v29_cordis.g4_session_error('blocked_unknown', true), NULL, NULL));
+      v29_cordis.g4_session_error('invalid_state', true), NULL, NULL));
   ELSIF r.status IN ('awaiting_reconciliation','compensating') THEN
     snap := v29_cordis.g4_session_snapshot(r.status, r.scope_id, r.driving_generation, r.interaction);
     RETURN v29_cordis.respond(v29_cordis.g4_session_envelope(false, 'stale', sid, r.run_id,
@@ -876,9 +875,9 @@ RETURNS bytea LANGUAGE plpgsql VOLATILE SECURITY DEFINER
 SET search_path = v29_cordis, pg_catalog AS $$
 #variable_conflict use_variable
 DECLARE parsed jsonb; payload jsonb; principal text := session_user;
-  req_key text; sid uuid; interaction uuid; response_input jsonb; expected_run uuid;
+  req_key text; sid uuid; interaction uuid; expected_run uuid;
   expected_gen bigint; replay jsonb; b v29_cordis.session_bindings%ROWTYPE;
-  r v29_cordis.runs%ROWTYPE; interaction_json jsonb; model_effect uuid;
+  r v29_cordis.runs%ROWTYPE; model_effect uuid;
   model_count bigint; result jsonb; snap jsonb; response jsonb; err jsonb;
 BEGIN
   parsed := v29_cordis.g4_parse_session_request(request_canonical, 'respond');
@@ -901,7 +900,6 @@ BEGIN
   END IF;
   req_key := payload->>'request_key'; sid := (payload->>'session_id')::uuid;
   interaction := (payload->>'interaction_id')::uuid;
-  response_input := payload->'response';
   expected_run := (payload->>'expected_run_id')::uuid;
   expected_gen := (payload->>'expected_generation')::bigint;
   IF length(req_key) NOT BETWEEN 1 AND 512 THEN
@@ -952,7 +950,6 @@ BEGIN
       b.binding_generation, snap, NULL, NULL, NULL, NULL,
       v29_cordis.g4_session_error('interaction_mismatch', true), NULL, NULL));
   END IF;
-  interaction_json := r.interaction;
   UPDATE v29_cordis.runs
      SET status = 'running', interaction = NULL,
          driving_generation = driving_generation + 1
@@ -980,7 +977,7 @@ RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER
 SET search_path = v29_cordis, pg_catalog AS $$
 #variable_conflict use_variable
 DECLARE r v29_cordis.runs%ROWTYPE; has_unknown boolean; has_active boolean;
-  open_blocking boolean; open_reconciling boolean; resolved_any boolean;
+  open_reconciling boolean; resolved_any boolean;
   debt_ids jsonb; snap jsonb; target text; result jsonb;
 BEGIN
   SELECT * INTO r FROM v29_cordis.runs rr WHERE rr.run_id = p_run FOR UPDATE;
@@ -995,9 +992,6 @@ BEGIN
     AND e.kind <> 'barrier' AND e.status = 'unknown') INTO has_unknown;
   SELECT EXISTS(SELECT 1 FROM v29_cordis.effects e WHERE e.run_id = p_run
     AND e.kind <> 'barrier' AND e.status IN ('ready','claimed')) INTO has_active;
-  SELECT EXISTS(SELECT 1 FROM v29_cordis.debts d WHERE d.run_id = p_run
-    AND d.kind IN ('dispatch','inverse','compensation','execution','settlement','cleanup')
-    AND d.state IN ('open','reconciling','accepted_unknown')) INTO open_blocking;
   SELECT EXISTS(SELECT 1 FROM v29_cordis.debts d WHERE d.run_id = p_run
     AND d.kind IN ('dispatch','inverse','compensation','execution','settlement','cleanup')
     AND d.state IN ('open','reconciling')) INTO open_reconciling;
@@ -1147,7 +1141,7 @@ BEGIN
   END IF;
   IF p_stage = 'drain' THEN
     SELECT count(*) INTO active FROM v29_cordis.effects e
-     WHERE e.run_id = p_run AND e.kind <> 'barrier' AND e.status IN ('ready','claimed','unknown');
+     WHERE e.run_id = p_run AND e.kind <> 'barrier' AND e.status IN ('ready','claimed');
     IF active > 0 THEN
       RETURN v29_cordis.respond(jsonb_build_object('v', 1, 'ok', false, 'disposition', 'deferred',
         'stage', 'drain', 'error', v29_cordis.g4_session_error('teardown_pending', true,

@@ -33,7 +33,7 @@ SNAPSHOT_STATUSES = frozenset({
 ERROR_CODES = frozenset({
     "invalid_args", "request_conflict", "policy_mismatch", "approval_invalid",
     "invalid_state", "not_found_or_denied", "permission_denied", "stale_generation",
-    "already_terminal", "session_exists", "interaction_pending", "redirected",
+    "already_terminal", "session_exists", "interaction_pending", "interaction_mismatch", "redirected",
     "cursor_stale", "cursor_expired", "teardown_pending", "teardown_uncertain",
     "blocked_unknown", "config_unknown", "provider_unavailable", "unknown",
 })
