@@ -18,6 +18,17 @@ pub mod idle_guard;
 
 pub const PROTOCOL_VERSION: &str = "v29-exec-native-probe-v1";
 
+fn write_bytes(out: *mut u8, out_cap: usize, bytes: &[u8]) -> i64 {
+    if out.is_null() || bytes.len() + 1 > out_cap {
+        return -1;
+    }
+    unsafe {
+        std::ptr::copy_nonoverlapping(bytes.as_ptr(), out, bytes.len());
+        *out.add(bytes.len()) = 0;
+    }
+    bytes.len() as i64
+}
+
 /// Run one owner dispatch step through the callback ledger.
 ///
 /// Returns a packed status: `0` committed, `1` refused, `2` conflict, `3` unknown.
@@ -41,9 +52,9 @@ pub unsafe extern "C" fn v29_owner_dispatch(
     let runtime = pg_ledger::OwnerRuntime::new(callback);
     match runtime.dispatch(id, expected_generation) {
         Ok((step, body)) => {
-            let bytes = body.as_bytes();
-            let length = bytes.len().min(out_cap);
-            std::ptr::copy_nonoverlapping(bytes.as_ptr(), out, length);
+            if write_bytes(out, out_cap, body.as_bytes()) < 0 {
+                return -1;
+            }
             match step {
                 pg_ledger::Step::Committed => 0,
                 pg_ledger::Step::Unknown => 3,
@@ -107,21 +118,25 @@ pub unsafe extern "C" fn v29_process_admit(
         // Each entry is "<path>\t<uid>".
         let mut parts = entry.split('\t');
         let root_path = parts.next().unwrap_or("");
-        let uid: u32 = parts.next().and_then(|value| value.parse().ok()).unwrap_or(0);
+        let uid: u32 = match parts.next().and_then(|value| value.parse().ok()) {
+            Some(uid) => uid,
+            None => {
+                let _ = write_bytes(out, out_cap, b"root_entry_malformed");
+                return 1;
+            }
+        };
         match process_security::TrustedRoot::new(root_path, uid) {
             Ok(root) => trusted.push(root),
             Err(refusal) => {
-                let message = refusal.code().as_bytes();
-                let length = message.len().min(out_cap);
-                std::ptr::copy_nonoverlapping(message.as_ptr(), out, length);
+                let _ = write_bytes(out, out_cap, refusal.code().as_bytes());
                 return 1;
             }
         }
     }
     let admission = process_security::admit(script, &trusted);
-    let code = admission.code().as_bytes();
-    let length = code.len().min(out_cap);
-    std::ptr::copy_nonoverlapping(code.as_ptr(), out, length);
+    if write_bytes(out, out_cap, admission.code().as_bytes()) < 0 {
+        return -1;
+    }
     if admission.admitted() { 0 } else { 1 }
 }
 
@@ -209,15 +224,15 @@ pub unsafe extern "C" fn v29_owner_permit_round_trip(
     let mut permit = match port.claim(record, auth) {
         ClaimResult::Claimed(permit) => permit,
         ClaimResult::Invalid(reason) => {
-            let bytes = reason.as_bytes();
-            let length = bytes.len().min(out_cap);
-            std::ptr::copy_nonoverlapping(bytes.as_ptr(), out, length);
+            if write_bytes(out, out_cap, reason.as_bytes()) < 0 {
+                return -1;
+            }
             return 1;
         }
         ClaimResult::Unknown(reason) => {
-            let bytes = reason.as_bytes();
-            let length = bytes.len().min(out_cap);
-            std::ptr::copy_nonoverlapping(bytes.as_ptr(), out, length);
+            if write_bytes(out, out_cap, reason.as_bytes()) < 0 {
+                return -1;
+            }
             return 3;
         }
     };
@@ -229,14 +244,20 @@ pub unsafe extern "C" fn v29_owner_permit_round_trip(
         BoundaryCommitResult::Unknown(_) => return 3,
         BoundaryCommitResult::Replay(receipt) => receipt,
     };
-    let bytes = boundary.boundary_id.as_bytes();
-    let length = bytes.len().min(out_cap);
-    std::ptr::copy_nonoverlapping(bytes.as_ptr(), out, length);
 
-    // A second presentation must replay the original boundary, never mint a second one.
+    // Publication is delayed until the second presentation validates as an exact
+    // replay of the first receipt.  Anything else — a conflict, an unknown outcome,
+    // a contradictory replay, or a fresh mint — is a failure export with nothing
+    // written, never a success code.
     match port.commit_boundary(&mut permit) {
-        BoundaryCommitResult::Replay(replay) if replay.boundary_id == boundary.boundary_id => 4,
-        _ => 0,
+        BoundaryCommitResult::Replay(replay) if replay == boundary => {
+            if write_bytes(out, out_cap, boundary.boundary_id.as_bytes()) < 0 {
+                return -1;
+            }
+            4
+        }
+        BoundaryCommitResult::Conflict(_) => 2,
+        _ => 3,
     }
 }
 
@@ -294,12 +315,12 @@ pub unsafe extern "C" fn v29_owner_permit_round_trip_owned(
         owner: "owner-1".to_string(),
         current_fence: fence.to_string(),
         lease: LeaseObservation {
-            lease_until_ms: u64::MAX,
+            lease_until_ms: 1 << 62,
             sample: LedgerTimeSample {
                 ledger_time_upper_bound_ms: 0,
                 captured_at_mono_ms: 0,
                 rtt_upper_bound_ms: None,
-                valid_until_mono_ms: u64::MAX,
+                valid_until_mono_ms: 1 << 62,
             },
         },
     };
@@ -324,61 +345,19 @@ pub struct OwnerSession {
 }
 
 #[cfg(feature = "v29_custody")]
-fn write_bytes(out: *mut u8, out_cap: usize, bytes: &[u8]) -> i64 {
-    if out.is_null() || bytes.len() + 1 > out_cap {
+fn emit_typed(op: u32, export: &pg_owner_ledger::TypedExport, out: *mut u8, out_cap: usize) -> i64 {
+    let body = export.body(op);
+    if write_bytes(out, out_cap, body.as_bytes()) < 0 {
         return -1;
     }
-    unsafe { std::ptr::copy_nonoverlapping(bytes.as_ptr(), out, bytes.len()) };
-    bytes.len() as i64
+    export.status.abi_code()
 }
 
 #[cfg(feature = "v29_custody")]
-fn synthetic_reply(op: u32, status: &str, reason: &str) -> String {
-    format!(
-        "{{\"facts\":{{}},\"op\":{op},\"reason\":\"{reason}\",\"schema\":\"{}\",\"status\":\"{status}\"}}",
-        pg_owner_ledger::WIRE_SCHEMA
-    )
-}
-
-#[cfg(feature = "v29_custody")]
-fn reply_status(body: &str) -> Option<String> {
-    let value = v25_core::strict_json::parse_bytes(body.as_bytes()).ok()?;
-    let v25_core::strict_json::JsonValue::Object(root) = value else { return None };
-    match root.get("status") {
-        Some(v25_core::strict_json::JsonValue::String(status)) => Some(status.clone()),
-        _ => None,
-    }
-}
-
-#[cfg(feature = "v29_custody")]
-fn emit_session_reply(session: &OwnerSession, op: u32, fallback_status: &str, fallback_reason: &str,
-                      out: *mut u8, out_cap: usize) -> i64 {
-    let body = session.ledger.take_last_reply();
-    let body = if body.is_empty() { synthetic_reply(op, fallback_status, fallback_reason) } else { body };
-    let status = reply_status(&body).unwrap_or_else(|| fallback_status.to_owned());
-    let length = write_bytes(out, out_cap, body.as_bytes());
-    if length < 0 {
-        return length;
-    }
-    match status.as_str() {
-        "Committed" | "Valid" | "Adopted" | "Debt" | "Missing" => 0,
-        "Replay" => 4,
-        "Invalid" | "StaleOwner" => 1,
-        "Conflict" => 2,
-        _ => 3,
-    }
-}
-
-#[cfg(feature = "v29_custody")]
-fn emit_direct(op: u32, status: &str, reason: &str, out: *mut u8, out_cap: usize) -> i64 {
-    let body = synthetic_reply(op, status, reason);
-    let length = write_bytes(out, out_cap, body.as_bytes());
-    if length < 0 { return length; }
-    match status {
-        "Invalid" | "StaleOwner" => 1,
-        "Conflict" => 2,
-        _ => 3,
-    }
+fn emit_local(op: u32, status: pg_owner_ledger::ExportStatus, reason: &'static str,
+              out: *mut u8, out_cap: usize) -> i64 {
+    let export = pg_owner_ledger::TypedExport::failure(status, reason);
+    emit_typed(op, &export, out, out_cap)
 }
 
 #[cfg(feature = "v29_custody")]
@@ -444,33 +423,25 @@ pub unsafe extern "C" fn v29_owner_session_claim(
     out: *mut u8,
     out_cap: usize,
 ) -> i64 {
-    use v25_core::ports::{ClaimResult, LedgerPort};
+    use v25_core::ports::ClaimResult;
+    let op = pg_owner_ledger::OP_CLAIM_CORE;
     let Some(session) = session_from(handle) else {
-        return emit_direct(pg_owner_ledger::OP_CLAIM_CORE, "Invalid", "thread_affinity_violated", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "thread_affinity_violated", out, out_cap);
     };
     let (Some(record_bytes), Some(auth_bytes)) = (input_bytes(record_ptr, record_len), input_bytes(auth_ptr, auth_len)) else {
-        return emit_direct(pg_owner_ledger::OP_CLAIM_CORE, "Invalid", "malformed_request", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "malformed_request", out, out_cap);
     };
     let (Some(record), Some(auth)) = (
         pg_owner_ledger::parse_execution_record_bytes(record_bytes),
         pg_owner_ledger::parse_auth_bytes(auth_bytes),
     ) else {
-        return emit_direct(pg_owner_ledger::OP_CLAIM_CORE, "Invalid", "malformed_request", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "malformed_request", out, out_cap);
     };
-    match session.ledger.claim(&record, &auth) {
-        ClaimResult::Claimed(permit) => {
-            session.permit = Some(permit);
-            emit_session_reply(session, pg_owner_ledger::OP_CLAIM_CORE, "Committed", "", out, out_cap)
-        }
-        ClaimResult::Invalid(reason) => {
-            if session.ledger.take_last_reply().is_empty() {
-                emit_direct(pg_owner_ledger::OP_CLAIM_CORE, "Invalid", reason, out, out_cap)
-            } else {
-                emit_session_reply(session, pg_owner_ledger::OP_CLAIM_CORE, "Invalid", reason, out, out_cap)
-            }
-        }
-        ClaimResult::Unknown(reason) => emit_session_reply(session, pg_owner_ledger::OP_CLAIM_CORE, "Unknown", reason, out, out_cap),
+    let (result, export) = session.ledger.claim_with_export(&record, &auth);
+    if let ClaimResult::Claimed(permit) = result {
+        session.permit = Some(permit);
     }
+    emit_typed(op, &export, out, out_cap)
 }
 
 #[cfg(feature = "v29_custody")]
@@ -480,25 +451,15 @@ pub unsafe extern "C" fn v29_owner_session_boundary(
     out: *mut u8,
     out_cap: usize,
 ) -> i64 {
-    use v25_core::ports::{BoundaryCommitResult, LedgerPort};
+    let op = pg_owner_ledger::OP_BOUNDARY_CORE;
     let Some(session) = session_from(handle) else {
-        return emit_direct(pg_owner_ledger::OP_BOUNDARY_CORE, "Invalid", "thread_affinity_violated", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "thread_affinity_violated", out, out_cap);
     };
     let Some(permit) = session.permit.as_mut() else {
-        return emit_direct(pg_owner_ledger::OP_BOUNDARY_CORE, "Conflict", "missing_rust_permit", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Conflict, "missing_rust_permit", out, out_cap);
     };
-    match session.ledger.commit_boundary(permit) {
-        BoundaryCommitResult::Committed(_) | BoundaryCommitResult::Replay(_) =>
-            emit_session_reply(session, pg_owner_ledger::OP_BOUNDARY_CORE, "Committed", "", out, out_cap),
-        BoundaryCommitResult::Conflict(reason) => {
-            if session.ledger.take_last_reply().is_empty() {
-                emit_direct(pg_owner_ledger::OP_BOUNDARY_CORE, "Conflict", reason, out, out_cap)
-            } else {
-                emit_session_reply(session, pg_owner_ledger::OP_BOUNDARY_CORE, "Conflict", reason, out, out_cap)
-            }
-        }
-        BoundaryCommitResult::Unknown(reason) => emit_session_reply(session, pg_owner_ledger::OP_BOUNDARY_CORE, "Unknown", reason, out, out_cap),
-    }
+    let (_result, export) = session.ledger.commit_boundary_with_export(permit);
+    emit_typed(op, &export, out, out_cap)
 }
 
 #[cfg(feature = "v29_custody")]
@@ -512,24 +473,21 @@ pub unsafe extern "C" fn v29_owner_session_revalidate(
     out: *mut u8,
     out_cap: usize,
 ) -> i64 {
-    use v25_core::ports::{LedgerPort, RevalidateResult};
+    let op = pg_owner_ledger::OP_REVALIDATE;
     let Some(session) = session_from(handle) else {
-        return emit_direct(pg_owner_ledger::OP_REVALIDATE, "Invalid", "thread_affinity_violated", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "thread_affinity_violated", out, out_cap);
     };
     let (Some(record_bytes), Some(auth_bytes)) = (input_bytes(record_ptr, record_len), input_bytes(auth_ptr, auth_len)) else {
-        return emit_direct(pg_owner_ledger::OP_REVALIDATE, "Invalid", "malformed_request", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "malformed_request", out, out_cap);
     };
     let (Some(record), Some(auth)) = (
         pg_owner_ledger::parse_execution_record_bytes(record_bytes),
         pg_owner_ledger::parse_auth_bytes(auth_bytes),
     ) else {
-        return emit_direct(pg_owner_ledger::OP_REVALIDATE, "Invalid", "malformed_request", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "malformed_request", out, out_cap);
     };
-    match session.ledger.revalidate(&auth, &record) {
-        RevalidateResult::Valid { .. } => emit_session_reply(session, pg_owner_ledger::OP_REVALIDATE, "Valid", "", out, out_cap),
-        RevalidateResult::Invalid(reason) => emit_session_reply(session, pg_owner_ledger::OP_REVALIDATE, "Invalid", reason, out, out_cap),
-        RevalidateResult::Unknown(reason) => emit_session_reply(session, pg_owner_ledger::OP_REVALIDATE, "Unknown", reason, out, out_cap),
-    }
+    let (_result, export) = session.ledger.revalidate_with_export(&auth, &record);
+    emit_typed(op, &export, out, out_cap)
 }
 
 #[cfg(feature = "v29_custody")]
@@ -545,16 +503,16 @@ pub unsafe extern "C" fn v29_owner_session_settle(
     out: *mut u8,
     out_cap: usize,
 ) -> i64 {
-    use v25_core::ports::{LedgerPort, SettleResult};
     use v25_core::types::ExternalOutcome;
+    let op = pg_owner_ledger::OP_SETTLE;
     let Some(session) = session_from(handle) else {
-        return emit_direct(pg_owner_ledger::OP_SETTLE, "Invalid", "thread_affinity_violated", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "thread_affinity_violated", out, out_cap);
     };
     let (Some(identity_bytes), Some(auth_bytes)) = (input_bytes(identity_ptr, identity_len), input_bytes(auth_ptr, auth_len)) else {
-        return emit_direct(pg_owner_ledger::OP_SETTLE, "Invalid", "malformed_request", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "malformed_request", out, out_cap);
     };
     if outcome_ptr.is_null() || digest_ptr.is_null() {
-        return emit_direct(pg_owner_ledger::OP_SETTLE, "Invalid", "malformed_request", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "malformed_request", out, out_cap);
     }
     let outcome_text = std::ffi::CStr::from_ptr(outcome_ptr).to_string_lossy();
     let outcome = match outcome_text.as_ref() {
@@ -562,21 +520,20 @@ pub unsafe extern "C" fn v29_owner_session_settle(
         "responded_ok" => ExternalOutcome::RespondedOk,
         "responded_error" => ExternalOutcome::RespondedError,
         "send_uncertain" => ExternalOutcome::SendUncertain,
-        _ => return emit_direct(pg_owner_ledger::OP_SETTLE, "Invalid", "invalid_outcome", out, out_cap),
+        _ => return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "invalid_outcome", out, out_cap),
     };
     let digest = std::ffi::CStr::from_ptr(digest_ptr).to_string_lossy();
+    if digest.len() != 64 || !digest.bytes().all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f')) {
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "malformed_request", out, out_cap);
+    }
     let (Some(identity), Some(auth)) = (
         pg_owner_ledger::parse_identity_bytes(identity_bytes),
         pg_owner_ledger::parse_auth_bytes(auth_bytes),
     ) else {
-        return emit_direct(pg_owner_ledger::OP_SETTLE, "Invalid", "malformed_request", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "malformed_request", out, out_cap);
     };
-    match session.ledger.settle(&identity, &auth, outcome, &digest) {
-        SettleResult::Committed(_) | SettleResult::Replay(_) => emit_session_reply(session, pg_owner_ledger::OP_SETTLE, "Committed", "", out, out_cap),
-        SettleResult::Conflict(reason) => emit_session_reply(session, pg_owner_ledger::OP_SETTLE, "Conflict", reason, out, out_cap),
-        SettleResult::StaleOwner(reason) => emit_session_reply(session, pg_owner_ledger::OP_SETTLE, "StaleOwner", reason, out, out_cap),
-        SettleResult::Unknown(reason) => emit_session_reply(session, pg_owner_ledger::OP_SETTLE, "Unknown", reason, out, out_cap),
-    }
+    let (_result, export) = session.ledger.settle_with_export(&identity, &auth, outcome, &digest);
+    emit_typed(op, &export, out, out_cap)
 }
 
 #[cfg(feature = "v29_custody")]
@@ -592,28 +549,24 @@ pub unsafe extern "C" fn v29_owner_session_reconcile(
     out: *mut u8,
     out_cap: usize,
 ) -> i64 {
-    use v25_core::ports::{LedgerPort, ReconcileResult};
+    let op = pg_owner_ledger::OP_RECONCILE;
     let Some(session) = session_from(handle) else {
-        return emit_direct(pg_owner_ledger::OP_RECONCILE, "Invalid", "thread_affinity_violated", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "thread_affinity_violated", out, out_cap);
     };
     let (Some(identity_bytes), Some(auth_bytes), Some(evidence_bytes)) = (
         input_bytes(identity_ptr, identity_len), input_bytes(auth_ptr, auth_len), input_bytes(evidence_ptr, evidence_len)
     ) else {
-        return emit_direct(pg_owner_ledger::OP_RECONCILE, "Invalid", "malformed_request", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "malformed_request", out, out_cap);
     };
     let (Some(identity), Some(auth), Some(evidence)) = (
         pg_owner_ledger::parse_identity_bytes(identity_bytes),
         pg_owner_ledger::parse_auth_bytes(auth_bytes),
         pg_owner_ledger::parse_evidence_array_bytes(evidence_bytes),
     ) else {
-        return emit_direct(pg_owner_ledger::OP_RECONCILE, "Invalid", "malformed_request", out, out_cap);
+        return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "malformed_request", out, out_cap);
     };
-    match session.ledger.reconcile_original(&identity, &auth, &evidence) {
-        ReconcileResult::Adopted | ReconcileResult::Debt(_) => emit_session_reply(session, pg_owner_ledger::OP_RECONCILE, "Adopted", "", out, out_cap),
-        ReconcileResult::Conflict(reason) => emit_session_reply(session, pg_owner_ledger::OP_RECONCILE, "Conflict", reason, out, out_cap),
-        ReconcileResult::StaleOwner(reason) => emit_session_reply(session, pg_owner_ledger::OP_RECONCILE, "StaleOwner", reason, out, out_cap),
-        ReconcileResult::Unknown(reason) => emit_session_reply(session, pg_owner_ledger::OP_RECONCILE, "Unknown", reason, out, out_cap),
-    }
+    let (_result, export) = session.ledger.reconcile_with_export(&identity, &auth, &evidence);
+    emit_typed(op, &export, out, out_cap)
 }
 
 #[cfg(feature = "v29_custody")]
@@ -626,28 +579,26 @@ fn session_reread(
     out: *mut u8,
     out_cap: usize,
 ) -> i64 {
-    use v25_core::ports::LedgerPort;
     unsafe {
         let op = if boundary { pg_owner_ledger::OP_REREAD_BOUNDARY } else { pg_owner_ledger::OP_REREAD_RECORD };
         let Some(session) = session_from(handle) else {
-            return emit_direct(op, "Invalid", "thread_affinity_violated", out, out_cap);
+            return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "thread_affinity_violated", out, out_cap);
         };
         let Some(bytes) = input_bytes(execution_ptr, execution_len) else {
-            return emit_direct(op, "Invalid", "malformed_request", out, out_cap);
+            return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "malformed_request", out, out_cap);
         };
         let Ok(execution_id) = std::str::from_utf8(bytes) else {
-            return emit_direct(op, "Invalid", "malformed_request", out, out_cap);
+            return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "malformed_request", out, out_cap);
         };
-        let result = if boundary {
-            session.ledger.reread_boundary(execution_id, attempt).map(|value| value.map(|_| ()))
-        } else {
-            session.ledger.reread_record(execution_id, attempt).map(|value| value.map(|_| ()))
-        };
-        match result {
-            Ok(_) => emit_session_reply(session, op, "Committed", "", out, out_cap),
-            Err(v25_core::ports::PortError::CorruptState) => emit_session_reply(session, op, "Corrupt", "corrupt_state", out, out_cap),
-            Err(v25_core::ports::PortError::VisibilityFailure) => emit_session_reply(session, op, "Unknown", "visibility_failure", out, out_cap),
+        if execution_id.is_empty() {
+            return emit_local(op, pg_owner_ledger::ExportStatus::Invalid, "malformed_request", out, out_cap);
         }
+        let export = if boundary {
+            session.ledger.reread_boundary_with_export(execution_id, attempt).1
+        } else {
+            session.ledger.reread_record_with_export(execution_id, attempt).1
+        };
+        emit_typed(op, &export, out, out_cap)
     }
 }
 
@@ -725,6 +676,9 @@ fn owner_envelope(op: u32, entries: Vec<(&str, v25_core::strict_json::JsonValue)
 ///
 /// Request shape: `schema=v29-owner-execute/v1`, canonical `record`, canonical `auth`,
 /// `evidence_dir`, and `obligation_envelope` for the existing obligation_create service.
+/// Every stage's continuation decision is derived from a validated typed outcome; no
+/// raw transport text is reparsed for status, and the export code is nonzero unless
+/// each validated stage succeeded in order.
 ///
 /// # Safety
 /// All input/output pointers must be valid for their stated lengths; the callback must
@@ -738,34 +692,46 @@ pub unsafe extern "C" fn v29_owner_execute(
     out: *mut u8,
     out_cap: usize,
 ) -> i64 {
-    use v25_core::ports::{BoundaryCommitResult, ClaimResult, LedgerPort, RevalidateResult, SettleResult};
+    use v25_core::ports::{BoundaryCommitResult, ClaimResult, RevalidateResult, SettleResult};
     use v25_core::strict_json::JsonValue;
     use v25_core::types::{EvidenceRecord, ExternalOutcome, OutcomeRecord};
 
-    let fail = |stage: &str, reason: &str, out: *mut u8, out_cap: usize| -> i64 {
-        let body = owner_report(stage, false, reason, vec![]);
-        if write_bytes(out, out_cap, body.as_bytes()) < 0 { -1 } else { 1 }
-    };
+    fn report(stage: &str, action_attempted: bool, reason: &str, code: i64,
+              extra: Vec<(&str, JsonValue)>, out: *mut u8, out_cap: usize) -> i64 {
+        let body = owner_report(stage, action_attempted, reason, extra);
+        if write_bytes(out, out_cap, body.as_bytes()) < 0 { -1 } else { code }
+    }
+    macro_rules! fail {
+        ($stage:expr, $reason:expr) => {
+            return report($stage, false, $reason, 1, vec![], out, out_cap)
+        };
+    }
+    macro_rules! fail_after_action {
+        ($stage:expr, $reason:expr) => {
+            return report($stage, true, $reason, 3, vec![], out, out_cap)
+        };
+    }
+
     if callback as usize == 0 || request_ptr.is_null() {
-        return fail("input", "malformed_request", out, out_cap);
+        fail!("input", "malformed_request");
     }
     let request_bytes = std::slice::from_raw_parts(request_ptr, request_len);
     let Ok(request_value) = v25_core::strict_json::parse_bytes_with_limits(
         request_bytes,
         v25_core::strict_json::ParseLimits::process_invoke_v1(),
     ) else {
-        return fail("input", "malformed_request", out, out_cap);
+        fail!("input", "malformed_request");
     };
     let JsonValue::Object(root) = request_value else {
-        return fail("input", "malformed_request", out, out_cap);
+        fail!("input", "malformed_request");
     };
     if root.len() != 5 || root.get("schema") != Some(&wire_string("v29-owner-execute/v1")) {
-        return fail("input", "malformed_request", out, out_cap);
+        fail!("input", "malformed_request");
     }
     let (Some(record_value), Some(auth_value), Some(JsonValue::String(evidence_dir)), Some(envelope_value)) = (
         root.get("record"), root.get("auth"), root.get("evidence_dir"), root.get("obligation_envelope"),
     ) else {
-        return fail("input", "malformed_request", out, out_cap);
+        fail!("input", "malformed_request");
     };
     let record_bytes = record_value.canonical_bytes();
     let auth_bytes = auth_value.canonical_bytes();
@@ -773,53 +739,95 @@ pub unsafe extern "C" fn v29_owner_execute(
         pg_owner_ledger::parse_execution_record_bytes(&record_bytes),
         pg_owner_ledger::parse_auth_bytes(&auth_bytes),
     ) else {
-        return fail("input", "malformed_record_or_auth", out, out_cap);
+        fail!("input", "malformed_record_or_auth");
     };
+
+    // The obligation create envelope is caller-supplied but must name this record's
+    // execution identity; otherwise a committed create would authorize nothing here.
+    let create_envelope_matches = match envelope_value {
+        JsonValue::Object(envelope) => {
+            envelope.get("schema") == Some(&wire_string("v29-exec-seam/v1"))
+                && envelope.get("method") == Some(&wire_string("create"))
+                && match envelope.get("payload") {
+                    Some(JsonValue::Object(payload)) => {
+                        payload.get("external_execution_id") == Some(&wire_string(record.execution_id()))
+                    }
+                    _ => false,
+                }
+        }
+        _ => false,
+    };
+    if !create_envelope_matches {
+        fail!("input", "obligation_envelope_mismatch");
+    }
 
     let action_deadline_ms = {
         let JsonValue::Object(deadline) = record.deadline() else {
-            return fail("input", "missing_action_deadline", out, out_cap);
+            fail!("input", "missing_action_deadline");
         };
         if deadline.len() != 1 {
-            return fail("input", "missing_action_deadline", out, out_cap);
+            fail!("input", "missing_action_deadline");
         }
         match deadline.get("action_deadline_ms") {
             Some(JsonValue::Integer(value)) => match u64::try_from(i64::from(*value)) {
                 Ok(number) => number,
-                Err(_) => return fail("input", "missing_action_deadline", out, out_cap),
+                Err(_) => fail!("input", "missing_action_deadline"),
             },
-            _ => return fail("input", "missing_action_deadline", out, out_cap),
+            _ => fail!("input", "missing_action_deadline"),
         }
     };
 
-    // Create-before-claim uses the existing canonical service entrypoint. A replay is
-    // not success for this invocation's action authority: the later duplicate claim
-    // will fail before any fixture action.
+    // Create-before-claim uses the existing canonical service entrypoint. Only a
+    // validated fresh commit at generation 1 in state planned authorizes continuing:
+    // a replay or a contradictory disposition carries no action authority for this
+    // invocation.
     let create_request = owner_envelope(30, vec![("envelope", envelope_value.clone())]);
     let create_reply = pg_owner_ledger::call(callback, 30, &create_request);
-    if !matches!(create_reply, Ok(ref reply) if reply.status() == "Committed") {
-        return fail("create_obligation", "obligation_create_not_committed", out, out_cap);
+    // Both dispositions are validated through the same exact-facts shape; the
+    // distinction is preserved rather than collapsed, but a replayed create is not
+    // itself authority: the downstream claim CAS chain is.  A contradictory or
+    // refused disposition fails here.
+    let create_valid = match create_reply {
+        Ok(ref reply) if matches!(reply.status(), "Committed" | "Replay") => {
+            let facts = reply.facts();
+            facts.len() == 3
+                && match (facts.get("generation"), facts.get("state"), facts.get("obligation_id")) {
+                    (Some(JsonValue::Integer(generation)), Some(JsonValue::String(state)), Some(JsonValue::String(obligation_id))) => {
+                        i64::from(*generation) == 1 && state == "planned" && !obligation_id.is_empty()
+                    }
+                    _ => false,
+                }
+        }
+        _ => false,
+    };
+    if !create_valid {
+        fail!("create_obligation", "obligation_create_not_committed");
     }
 
     let mut ledger = pg_owner_ledger::PgOwnerLedger::with_obligation(callback, Some(1));
-    let mut permit = match ledger.claim(&record, &auth) {
-        ClaimResult::Claimed(permit) => permit,
-        ClaimResult::Invalid(reason) => return fail("claim", reason, out, out_cap),
-        ClaimResult::Unknown(reason) => return fail("claim", reason, out, out_cap),
+    let (claim_result, claim_export) = ledger.claim_with_export(&record, &auth);
+    let mut permit = match claim_result {
+        ClaimResult::Claimed(permit) if claim_export.reason.is_none() => permit,
+        ClaimResult::Claimed(_) => fail!("claim", "claim_response_unvalidated"),
+        ClaimResult::Invalid(reason) => fail!("claim", reason),
+        ClaimResult::Unknown(reason) => fail!("claim", reason),
     };
-    let boundary = match ledger.commit_boundary(&mut permit) {
+    let (boundary_result, _) = ledger.commit_boundary_with_export(&mut permit);
+    let boundary = match boundary_result {
         BoundaryCommitResult::Committed(receipt) => receipt,
-        BoundaryCommitResult::Replay(_) => return fail("boundary", "boundary_replay_no_action", out, out_cap),
-        BoundaryCommitResult::Conflict(reason) => return fail("boundary", reason, out, out_cap),
-        BoundaryCommitResult::Unknown(reason) => return fail("boundary", reason, out, out_cap),
+        BoundaryCommitResult::Replay(_) => fail!("boundary", "boundary_replay_no_action"),
+        BoundaryCommitResult::Conflict(reason) => fail!("boundary", reason),
+        BoundaryCommitResult::Unknown(reason) => fail!("boundary", reason),
     };
-    match ledger.reread_boundary(record.execution_id(), record.attempt()) {
+    match ledger.reread_boundary_with_export(record.execution_id(), record.attempt()).0 {
         Ok(Some(stored)) if stored == boundary => {}
-        _ => return fail("boundary_visibility", "boundary_visibility_doubt", out, out_cap),
+        _ => fail!("boundary_visibility", "boundary_visibility_doubt"),
     }
 
     // Trusted DB clock sample, bracketed in one owner-local monotonic domain.  The
     // caller-supplied auth sample is deliberately not authority for the action edge.
+    // R2/F7: the floor semantics of this clock are a separately parked item; the
+    // interval arithmetic here is unchanged by this contract repair.
     let clock_started = std::time::Instant::now();
     let clock_request = owner_envelope(pg_owner_ledger::OP_CLOCK_SAMPLE, vec![]);
     let clock_reply = pg_owner_ledger::call(callback, pg_owner_ledger::OP_CLOCK_SAMPLE, &clock_request);
@@ -830,57 +838,60 @@ pub unsafe extern "C" fn v29_owner_execute(
         Ok(ref reply) if reply.status() == "Committed" && reply.facts().len() == 1 => {
             match reply.facts().get("db_time_upper_bound_ms") {
                 Some(JsonValue::String(value)) if !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_digit()) => {
-                    match value.parse::<u64>() { Ok(number) => number, Err(_) => return fail("clock_sample", "clock_response_unvalidated", out, out_cap) }
+                    match value.parse::<u64>() {
+                        Ok(number) if number <= i64::MAX as u64 => number,
+                        _ => fail!("clock_sample", "clock_response_unvalidated"),
+                    }
                 }
-                _ => return fail("clock_sample", "clock_response_unvalidated", out, out_cap),
+                _ => fail!("clock_sample", "clock_response_unvalidated"),
             }
         }
-        _ => return fail("clock_sample", "clock_response_unvalidated", out, out_cap),
+        _ => fail!("clock_sample", "clock_response_unvalidated"),
     };
 
-    match ledger.revalidate(&auth, &record) {
-        RevalidateResult::Valid { authorization_expiry_ms, .. }
-            if authorization_expiry_ms == boundary.authorization_expiry_ms => {}
-        RevalidateResult::Valid { .. } => return fail("revalidate", "authorization_expiry_mismatch", out, out_cap),
-        RevalidateResult::Invalid(reason) => return fail("revalidate", reason, out, out_cap),
-        RevalidateResult::Unknown(reason) => return fail("revalidate", reason, out, out_cap),
-    }
-
-    let Some((max_action_deadline_ms, cleanup_margin_ms)) = ledger.revalidate_action_limits() else {
-        return fail("revalidate", "revalidate_response_unvalidated", out, out_cap);
+    let (revalidate_result, revalidate_export) = ledger.revalidate_with_export(&auth, &record);
+    let (max_action_deadline_ms, cleanup_margin_ms) = match (&revalidate_result, &revalidate_export.facts) {
+        (RevalidateResult::Valid { authorization_expiry_ms, .. }, pg_owner_ledger::TypedFacts::Revalidate {
+            authorization_expiry_ms: fact_expiry, max_action_deadline_ms, cleanup_margin_ms, ..
+        }) if authorization_expiry_ms == fact_expiry && *fact_expiry == boundary.authorization_expiry_ms => {
+            (*max_action_deadline_ms, *cleanup_margin_ms)
+        }
+        (RevalidateResult::Valid { .. }, _) => fail!("revalidate", "authorization_expiry_mismatch"),
+        (RevalidateResult::Invalid(reason), _) => fail!("revalidate", reason),
+        (RevalidateResult::Unknown(reason), _) => fail!("revalidate", reason),
     };
     if action_deadline_ms > max_action_deadline_ms {
-        return fail("clock_check", "action_deadline_exceeds_limit", out, out_cap);
+        fail!("clock_check", "action_deadline_exceeds_limit");
     }
 
     // Actual IDLE check. The legacy callback contract returns 0 only when Python can
     // prove the controlled connection is idle.
     let idle = callback(pg_ledger::OP_TXN_OPEN, std::ptr::null(), 0, std::ptr::null_mut(), 0);
     if idle != 0 {
-        return fail("idle_guard", "non_idle_connection", out, out_cap);
+        fail!("idle_guard", "non_idle_connection");
     }
 
     let elapsed_since_sample_ms = u64::try_from((clock_finished.elapsed().as_micros() + 999) / 1000)
         .unwrap_or(u64::MAX);
     if elapsed_since_sample_ms > 1000 {
-        return fail("clock_check", "stale_clock_sample", out, out_cap);
+        fail!("clock_check", "stale_clock_sample");
     }
     let Some(conservative_now_ms) = db_time_upper_ms
         .checked_add(elapsed_since_sample_ms)
         .and_then(|value| value.checked_add(rtt_upper_ms)) else {
-        return fail("clock_check", "clock_interval_overflow", out, out_cap);
+        fail!("clock_check", "clock_interval_overflow");
     };
     let Some(action_complete_ms) = conservative_now_ms.checked_add(action_deadline_ms) else {
-        return fail("clock_check", "clock_interval_overflow", out, out_cap);
+        fail!("clock_check", "clock_interval_overflow");
     };
     if action_complete_ms > boundary.authorization_expiry_ms {
-        return fail("clock_check", "authorization_expired", out, out_cap);
+        fail!("clock_check", "authorization_expired");
     }
     let Some(required_lease_ms) = action_deadline_ms.checked_add(cleanup_margin_ms) else {
-        return fail("clock_check", "clock_interval_overflow", out, out_cap);
+        fail!("clock_check", "clock_interval_overflow");
     };
     if auth.lease.lease_until_ms.saturating_sub(conservative_now_ms) < required_lease_ms {
-        return fail("lease_check", "insufficient_lease", out, out_cap);
+        fail!("lease_check", "insufficient_lease");
     }
 
     // Exactly one deterministic offline fixture action. It is deliberately not network
@@ -924,12 +935,14 @@ pub unsafe extern "C" fn v29_owner_execute(
     let payload = evidence.canonical_bytes();
     let mut store = match evidence_store::EvidenceStore::open(evidence_dir) {
         Ok(store) => store,
-        Err(_) => return fail("evidence_store", "evidence_store_open_failed", out, out_cap),
+        Err(_) => fail!("evidence_store", "evidence_store_open_failed"),
     };
     if store.append(&evidence_id, &payload).is_err() {
-        return fail("fixture_action", "evidence_append_failed", out, out_cap);
+        fail!("fixture_action", "evidence_append_failed");
     }
 
+    // The fixture action is durable from here on: every later failure report must
+    // carry action_attempted=true.
     let outcome_record = OutcomeRecord::with_facts(ExternalOutcome::RespondedOk, Some(response_digest), false, false);
     let outcome_digest = outcome_record.digest_hex();
     let generation = ledger.outstanding_obligation_generation();
@@ -940,33 +953,51 @@ pub unsafe extern "C" fn v29_owner_execute(
         ("outcome", wire_string("responded_ok")),
     ]);
     let outcome_reply = pg_owner_ledger::call(callback, 31, &outcome_request);
-    match outcome_reply {
-        Ok(ref reply) if reply.status() == "Committed" => ledger.note_obligation_generation(reply.facts()),
-        _ => {
-            let body = owner_report("record_outcome", true, "outcome_handoff_unknown", vec![]);
-            if write_bytes(out, out_cap, body.as_bytes()) < 0 { return -1; }
-            return 3;
+    let outcome_valid = match outcome_reply {
+        Ok(ref reply) if reply.status() == "Committed" => {
+            let facts = reply.facts();
+            let generation_valid = match (generation, facts.get("obligation_generation")) {
+                (Some(before), Some(JsonValue::String(after))) => {
+                    after.parse::<u64>().ok() == before.checked_add(1)
+                }
+                (None, Some(JsonValue::Null)) => true,
+                _ => false,
+            };
+            facts.len() == 6
+                && facts.get("evidence_id") == Some(&wire_string(&evidence_id))
+                && facts.get("outcome_digest") == Some(&wire_string(&outcome_digest))
+                && facts.get("outcome") == Some(&wire_string("responded_ok"))
+                && facts.get("ticket_digest") == Some(&wire_string(&record.ticket_digest_hex()))
+                && facts.get("boundary_id") == Some(&wire_string(&boundary.boundary_id))
+                && generation_valid
+        }
+        _ => false,
+    };
+    if !outcome_valid {
+        fail_after_action!("record_outcome", "outcome_handoff_unvalidated");
+    }
+    if let Ok(ref reply) = outcome_reply {
+        if let Some(JsonValue::String(generation_text)) = reply.facts().get("obligation_generation") {
+            if let Ok(next) = generation_text.parse::<u64>() {
+                ledger.set_obligation_generation_context(Some(next));
+            }
         }
     }
 
     let identity = record.original_identity();
-    let settle_result = ledger.settle(&identity, &auth, ExternalOutcome::RespondedOk, &outcome_digest);
-    let (stage, reason, code) = match settle_result {
+    let (settle_result, _) = ledger.settle_with_export(&identity, &auth, ExternalOutcome::RespondedOk, &outcome_digest);
+    match settle_result {
         SettleResult::Committed(receipt) => {
-            let body = owner_report("settled", true, "committed", vec![
+            report("settled", true, "committed", 0, vec![
                 ("boundary_id", wire_string(&boundary.boundary_id)),
                 ("evidence_id", wire_string(&evidence_id)),
                 ("outcome_digest", wire_string(&outcome_digest)),
                 ("settle_receipt_id", wire_string(&receipt.receipt_id)),
-            ]);
-            if write_bytes(out, out_cap, body.as_bytes()) < 0 { return -1; }
-            return 0;
+            ], out, out_cap)
         }
-        SettleResult::Replay(_) => ("settle", "settle_replay_after_action", 3),
-        SettleResult::Conflict(reason) => ("settle", reason, 3),
-        SettleResult::StaleOwner(reason) => ("settle", reason, 3),
-        SettleResult::Unknown(reason) => ("settle", reason, 3),
-    };
-    let body = owner_report(stage, true, reason, vec![]);
-    if write_bytes(out, out_cap, body.as_bytes()) < 0 { -1 } else { code }
+        SettleResult::Replay(_) => fail_after_action!("settle", "settle_replay_after_action"),
+        SettleResult::Conflict(reason) => fail_after_action!("settle", reason),
+        SettleResult::StaleOwner(reason) => fail_after_action!("settle", reason),
+        SettleResult::Unknown(reason) => fail_after_action!("settle", reason),
+    }
 }

@@ -237,7 +237,8 @@
    "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S6",
    "gates": [
     "v29/tests/test_g3_native_owner.py",
-    "v29/tests/test_g3_permit_authority.py"
+    "v29/tests/test_g3_permit_authority.py",
+    "v29/tests/check_g3_d_g3_01_mutations.py"
    ],
    "stage": "G3-S6"
   },

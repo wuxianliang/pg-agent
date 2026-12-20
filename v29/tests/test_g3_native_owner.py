@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 
 import v29.migrations as migrations  # noqa: E402
 from v29.exec import native  # noqa: E402
-from v29.exec.ledger import canonical_json_bytes  # noqa: E402
+from v29.exec.ledger import canonical_json_bytes, record_ticket_digest  # noqa: E402
 
 CASES = 0
 POLICY = "a" * 64
@@ -179,6 +179,22 @@ def main() -> int:
                                   native.OP_RECORD_OUTCOME, native.OP_SETTLE]
                 check(transport.calls[:9] == expected_order,
                       f"owner callback order must be create-before-claim and gated handoffs: {transport.calls[:9]}")
+                check(transport.transactions == 8 and conn.get_transaction_status() == 0,
+                      f"positive owner path must end IDLE after eight committed typed transactions: tx={transport.transactions} status={conn.get_transaction_status()}")
+                boundary = row(conn,
+                               "SELECT boundary_id, ticket_digest, fence, committed_at_ms, authorization_expiry_ms "
+                               "FROM v29_exec.dispatch_boundaries WHERE execution_id=%s AND attempt=1", (execution_id,))
+                check(boundary is not None and boundary[0] == report.get("boundary_id")
+                      and boundary[1] == record_ticket_digest(record) and boundary[2] == fence
+                      and int(boundary[3]) > 0 and int(boundary[4]) > int(boundary[3]),
+                      f"positive boundary receipt content must bind identity/fence and SQL-derived times: {boundary} {report}")
+                receipt = row(conn,
+                              "SELECT outcome, outcome_digest, visible, evidence_refs "
+                              "FROM v29_exec.outcome_receipts WHERE execution_id=%s AND attempt=1", (execution_id,))
+                check(receipt is not None and receipt[0] == "responded_ok"
+                      and receipt[1] == report.get("outcome_digest") and receipt[2] is True
+                      and receipt[3] == [report.get("evidence_id")],
+                      f"positive outcome receipt content must bind the fixture evidence and validated digest: {receipt} {report}")
 
                 # Re-invocation is not a retryable action: create replays, claim sees the durable
                 # intent, and no second fixture action/evidence file is possible.

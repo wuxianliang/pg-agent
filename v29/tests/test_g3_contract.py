@@ -110,7 +110,10 @@ def _gate_sequence() -> None:
         check(row["acceptance"] == expected, f"{row['stage']} acceptance is the exact regression runner command")
         for gate in row["gates"]:
             # A stage may only name gates it will own; S0 owns none.
-            check(gate.startswith("v29/tests/test_g3_"), f"{row['stage']} names a G3 gate: {gate}")
+            # Gates are `test_g3_*` except the mutation audit, which is a `check_*`
+            # harness by design: it runs mutants rather than asserting behaviour.
+            check(gate.startswith(("v29/tests/test_g3_", "v29/tests/check_g3_")),
+                  f"{row['stage']} names a G3 gate: {gate}")
     check(contract["gate_sequence"][0]["gates"] == ["v29/tests/test_g3_contract.py"],
           "S0 owns exactly its own contract gate")
     declared_gates = [gate for row in contract["gate_sequence"] for gate in row["gates"]]
