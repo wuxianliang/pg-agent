@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import uuid
 from typing import Any, Protocol
 
 
@@ -199,6 +200,41 @@ def evidence_from_canonical(evidence: dict) -> dict:
     }
 
 
+def evidence_canonical_from_index_row(row) -> dict:
+    """Reconstruct the canonical typed evidence payload from one index row.
+
+    The SQL projection must use the same order as evidence_index's typed columns;
+    visibility/storage metadata stays outside the canonical payload.
+    """
+    return {
+        "artifact_digest": row[22],
+        "attempt": int(row[2]),
+        "boundary_id": row[8] or "",
+        "cleanup_status": row[19],
+        "current_fence": row[6],
+        "execution_id": row[1],
+        "exit_code": row[15],
+        "idempotency_key": row[4],
+        "ledger_time_interval": {
+            "lower_bound_ms": row[13],
+            "upper_bound_ms": int(row[14]),
+        },
+        "manual_debt": bool(row[20]),
+        "monotonic_ms": int(row[12]),
+        "observation": row[9],
+        "original_fence": row[5],
+        "residual_debt": row[21],
+        "response_digest": row[10],
+        "runtime_digest": row[23],
+        "schema_version": row[3],
+        "stderr_truncated": row[18],
+        "signal": row[16],
+        "ticket_digest": row[7],
+        "timed_out": row[17],
+        "wire_sha256": row[11],
+    }
+
+
 class PermitSqlAdapter:
     """SQL semantics for the native V25 LedgerPort.
 
@@ -213,9 +249,82 @@ class PermitSqlAdapter:
         "input_bytes_sha256, budget, deadline, retry_policy"
     )
 
+    def _record_boundary_snapshot(self, cursor, execution_id: str, attempt: int,
+                                  lock: bool = False, nowait: bool = False):
+        """Read the immutable record and its at-most-one boundary as one row.
+
+        The boundary join is deliberately internal to the same SELECT as the record
+        projection.  Callers must not validate a record against one read and a boundary
+        against another independent read: that pairing is itself authority state.
+        """
+        sql = (
+            "SELECT er." + ", er.".join(self.RECORD_COLUMNS.split(", ")) + ", "
+            "er.ticket_digest, er.core_state, er.outcome, er.outcome_digest, "
+            "er.created_at_ms, er.updated_at_ms, "
+            "b.boundary_id, b.execution_id, b.attempt, b.ticket_digest, b.fence, "
+            "b.committed_at_ms, b.authorization_expiry_ms "
+            "  FROM v29_exec.execution_records er "
+            "  LEFT JOIN v29_exec.dispatch_boundaries b "
+            "    ON b.execution_id = er.execution_id AND b.attempt = er.attempt "
+            " WHERE er.execution_id = %s AND er.attempt = %s"
+        )
+        if lock:
+            sql += " FOR UPDATE OF er" + (" NOWAIT" if nowait else "")
+        cursor.execute(sql, (execution_id, attempt))
+        return cursor.fetchone()
+
+    def _snapshot_parts(self, row, execution_id: str, attempt: int):
+        record = _record_canonical_from_row(row[:14])
+        meta = {
+            "ticket_digest": row[14], "core_state": row[15], "outcome": row[16],
+            "outcome_digest": row[17], "created_at_ms": int(row[18]), "updated_at_ms": int(row[19]),
+        }
+        boundary = None
+        if row[20] is not None:
+            boundary = {
+                "boundary_id": row[20], "execution_id": row[21], "attempt": int(row[22]),
+                "ticket_digest": row[23], "fence": row[24],
+                "committed_at_ms": int(row[25]), "authorization_expiry_ms": int(row[26]),
+            }
+        corrupt = None
+        if record["execution_id"] != execution_id or int(record["attempt"]) != int(attempt):
+            corrupt = "record_identity_mismatch"
+        elif record_ticket_digest(record) != meta["ticket_digest"]:
+            corrupt = "ticket_digest_mismatch"
+        elif boundary is not None:
+            if boundary["execution_id"] != execution_id or boundary["attempt"] != int(attempt):
+                corrupt = "boundary_record_mismatch"
+            elif boundary["ticket_digest"] != meta["ticket_digest"] or boundary["fence"] != record["original_fence"]:
+                corrupt = "boundary_association_mismatch"
+            elif boundary["committed_at_ms"] < meta["created_at_ms"] or boundary["authorization_expiry_ms"] < boundary["committed_at_ms"]:
+                corrupt = "boundary_timestamp_impossible"
+            elif meta["core_state"] in ("PLANNED", "CLAIMED"):
+                corrupt = "boundary_state_conflict"
+        elif meta["core_state"] == "DISPATCHED":
+            corrupt = "boundary_missing_for_dispatched"
+        return record, meta, boundary, corrupt
+
+    @staticmethod
+    def _boundary_facts_from_snapshot(boundary: dict):
+        return {
+            "boundary_id": boundary["boundary_id"],
+            "execution_id": boundary["execution_id"],
+            "attempt": int(boundary["attempt"]),
+            "ticket_digest": boundary["ticket_digest"],
+            "fence": boundary["fence"],
+            "committed_at_ms": str(int(boundary["committed_at_ms"])),
+            "authorization_expiry_ms": str(int(boundary["authorization_expiry_ms"])),
+        }
+
+    @staticmethod
+    def _authorization_expired(expiry_ms: int, now_ms: int) -> bool:
+        # The final authorized millisecond is inclusive.  Equality is therefore live;
+        # expiry_ms + 1 is the first expired sample.
+        return int(expiry_ms) < int(now_ms)
+
     def _active_owner(self, cursor, owner: str, fence: str, lock: str = "FOR SHARE"):
         cursor.execute(
-            "SELECT owner_id, fence, owner_generation, admit_after_ms, max_action_deadline_ms "
+            "SELECT owner_id, fence, owner_generation, admit_after_ms, max_action_deadline_ms, cleanup_margin_ms "
             "  FROM v29_exec.owner_incarnations "
             " WHERE owner_id = %s AND termination_evidence IS NULL " + lock,
             (owner,))
@@ -316,7 +425,11 @@ class PermitSqlAdapter:
                 + self.RECORD_COLUMNS.replace("input_bytes_sha256, budget", "input_bytes_sha256, budget")
                 + ", ticket_digest, core_state, outcome, outcome_digest, created_at_ms, updated_at_ms) "
                 "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,'CLAIMED',NULL,NULL,%s,%s) "
-                "ON CONFLICT (execution_id, attempt) DO NOTHING RETURNING execution_id",
+                # Bare conflict target: a concurrent duplicate can collide on EITHER
+                # (execution_id, attempt) or the canonical ticket unique constraint.
+                # Suppressing only one of them made the loser's outcome depend on the
+                # thread interleaving (Invalid vs a raised 23505 -> Conflict).
+                "ON CONFLICT DO NOTHING RETURNING execution_id",
                 (execution_id, attempt, record["idempotency_key"], record["original_fence"],
                  record["original_owner"], artifact["artifact_digest"], artifact["artifact_mode"],
                  artifact["runtime_digest"], artifact["approval_id"], artifact["descriptor_digest"],
@@ -324,6 +437,18 @@ class PermitSqlAdapter:
                  canonical_json_bytes(record["deadline"]).decode(),
                  canonical_json_bytes(record["retry_policy"]).decode(), digest, now_ms, now_ms))
             if cursor.rowcount != 1:
+                # Disambiguate deterministically: the same attempt means this claim
+                # already exists; a different attempt with the same ticket means the
+                # identity is already bound elsewhere.
+                cursor.execute(
+                    "SELECT 1 FROM v29_exec.execution_records WHERE execution_id = %s AND attempt = %s",
+                    (execution_id, attempt))
+                if cursor.fetchone() is not None:
+                    return _reply("Invalid", reason="intent_already_exists")
+                cursor.execute(
+                    "SELECT 1 FROM v29_exec.execution_records WHERE ticket_digest = %s", (digest,))
+                if cursor.fetchone() is not None:
+                    return _reply("Invalid", reason="identity_conflict")
                 return _reply("Invalid", reason="intent_already_exists")
             facts["authorization_expiry_ms"] = str(expiry)
             facts["obligation_generation"] = None if obligation_generation is None else str(obligation_generation)
@@ -333,104 +458,138 @@ class PermitSqlAdapter:
         execution_id = request["execution_id"]
         attempt = int(request["attempt"])
         digest = request["ticket_digest"]
-        write = bool(request.get("boundary_write"))
         with self_connection_cursor(self) as cursor:
-            cursor.execute(
-                "SELECT boundary_id, execution_id, attempt, ticket_digest, fence, committed_at_ms, "
-                "       authorization_expiry_ms FROM v29_exec.dispatch_boundaries "
-                " WHERE execution_id = %s AND attempt = %s", (execution_id, attempt))
-            existing = cursor.fetchone()
-            if existing is not None and str(existing[3]) == digest:
-                return _reply("Replay", self._boundary_facts(existing))
-            if not write:
+            initial_row = self._record_boundary_snapshot(cursor, execution_id, attempt)
+            if initial_row is None:
+                return _reply("Conflict", reason="missing_intent")
+            record, meta, existing_boundary, corrupt = self._snapshot_parts(initial_row, execution_id, attempt)
+            if corrupt is not None:
+                return _reply("Corrupt", reason=corrupt)
+
+            # Durable replay is exact identity replay.  It is deliberately returned before
+            # owner freshness, expiry, retirement, or write-authorization checks; a stale
+            # caller may observe but may not mutate the immutable boundary.
+            if existing_boundary is not None:
+                if digest == meta["ticket_digest"]:
+                    facts = self._boundary_facts_from_snapshot(existing_boundary)
+                    facts["obligation_generation"] = None
+                    return _reply("Replay", facts=facts)
+                return _reply("Conflict", reason="ticket_digest_mismatch")
+
+            if not bool(request["boundary_write"]):
                 return _reply("Conflict", reason="missing_outstanding_authority")
-            owner = self._active_owner(cursor, request["owner"], request["fence"], "FOR SHARE NOWAIT")
-            if owner is None:
+            if request["owner"] != record["original_owner"] or request["fence"] != record["original_fence"]:
+                return _reply("Conflict", reason="original_authority_mismatch")
+
+            # First-write authority is selected by the immutable record's original
+            # owner/fence, never by merely any currently active owner/fence pair.  Lock
+            # that exact original incarnation before locking the obligation and attempt.
+            owner = self._active_owner(cursor, record["original_owner"], record["original_fence"], "FOR SHARE NOWAIT")
+            if owner is None or owner[1] != record["original_fence"]:
                 return _reply("Conflict", reason="stale_fence")
+
             obligation_generation = None
             obligation = None
             if request.get("obligation_generation") is not None:
                 obligation = self._obligation(cursor, execution_id)
                 if obligation is None:
                     return _reply("Conflict", reason="missing_obligation")
-            cursor.execute(
-                "SELECT " + self.RECORD_COLUMNS + ", ticket_digest, core_state "
-                "  FROM v29_exec.execution_records WHERE execution_id = %s AND attempt = %s FOR UPDATE NOWAIT",
-                (execution_id, attempt))
-            row = cursor.fetchone()
+                obligation_generation = int(obligation[2])
+                if obligation_generation != int(request["obligation_generation"]):
+                    return _reply("Conflict", reason="stale_obligation_generation")
+
+            row = self._record_boundary_snapshot(cursor, execution_id, attempt, lock=True, nowait=True)
             if row is None:
                 return _reply("Conflict", reason="missing_intent")
-            if row[14] != digest:
+            record, meta, raced_boundary, corrupt = self._snapshot_parts(row, execution_id, attempt)
+            if corrupt is not None:
+                return _reply("Corrupt", reason=corrupt)
+            if raced_boundary is not None:
+                if digest == meta["ticket_digest"]:
+                    facts = self._boundary_facts_from_snapshot(raced_boundary)
+                    facts["obligation_generation"] = None if obligation_generation is None else str(obligation_generation)
+                    return _reply("Replay", facts=facts)
                 return _reply("Conflict", reason="ticket_digest_mismatch")
-            if row[15] != "CLAIMED":
-                return _reply("Conflict", reason="intent_not_claimed")
-            now_ms = _ms_now(cursor)
-            expiry = int(request["authorization_expiry_ms"])
-            if expiry < now_ms:
+            if digest != meta["ticket_digest"]:
+                return _reply("Conflict", reason="ticket_digest_mismatch")
+            if meta["core_state"] != "CLAIMED":
+                return _reply("Conflict", reason="state_conflict")
+
+            expiry_ms = int(meta["created_at_ms"]) + int(owner[4])
+            cursor.execute("SELECT floor(extract(epoch from clock_timestamp()) * 1000)::bigint")
+            now_ms = int(cursor.fetchone()[0])
+            if self._authorization_expired(expiry_ms, now_ms):
                 return _reply("Conflict", reason="authorization_expired")
+
             cursor.execute(
-                "WITH updated AS ("
-                " UPDATE v29_exec.execution_records SET core_state = 'DISPATCHED', updated_at_ms = %s "
-                " WHERE execution_id = %s AND attempt = %s AND core_state = 'CLAIMED' AND ticket_digest = %s "
-                " RETURNING execution_id, attempt, ticket_digest) "
-                "INSERT INTO v29_exec.dispatch_boundaries "
-                "(boundary_id, execution_id, attempt, ticket_digest, fence, committed_at_ms, authorization_expiry_ms) "
-                "SELECT 'boundary-' || gen_random_uuid()::text, execution_id, attempt, ticket_digest, %s, %s, %s "
-                "  FROM updated RETURNING boundary_id, execution_id, attempt, ticket_digest, fence, "
-                "committed_at_ms, authorization_expiry_ms",
-                (now_ms, execution_id, attempt, digest, request["fence"], now_ms, expiry))
-            inserted = cursor.fetchone()
-            if inserted is None:
-                return _reply("Conflict", reason="intent_not_claimed")
-            if request.get("obligation_generation") is not None:
-                expected = int(request["obligation_generation"])
+                "WITH updated AS (\n"
+                "  UPDATE v29_exec.execution_records\n"
+                "     SET core_state = 'DISPATCHED', updated_at_ms = %s\n"
+                "   WHERE execution_id = %s AND attempt = %s\n"
+                "     AND core_state = 'CLAIMED' AND original_fence = %s\n"
+                "  RETURNING 1\n"
+                "), inserted AS (\n"
+                "  INSERT INTO v29_exec.dispatch_boundaries (\n"
+                "    boundary_id, execution_id, attempt, ticket_digest, fence, committed_at_ms, authorization_expiry_ms\n"
+                "  ) SELECT %s, %s, %s, %s, %s, %s, %s\n"
+                "    WHERE EXISTS (SELECT 1 FROM updated)\n"
+                "  RETURNING boundary_id\n"
+                ")\n"
+                "SELECT (SELECT count(*) FROM updated), (SELECT boundary_id FROM inserted)",
+                (now_ms, execution_id, attempt, record["original_fence"],
+                 str(uuid.uuid5(uuid.NAMESPACE_URL, "v29-boundary/" + execution_id + "/" + str(attempt))),
+                 execution_id, attempt, digest, record["original_fence"], now_ms, expiry_ms))
+            updated_count, boundary_id = cursor.fetchone()
+            if int(updated_count) != 1 or boundary_id is None:
+                return _reply("Conflict", reason="state_conflict")
+            if obligation is not None:
                 response = self._service_call(
-                    cursor, "mark_boundary_committed", str(obligation[0]), expected,
-                    execution_id + "/boundary/" + str(attempt), {"boundary_ref": str(inserted[0])})
+                    cursor, "mark_boundary_committed", str(obligation[0]), int(request["obligation_generation"]),
+                    execution_id + "/boundary/" + str(attempt), {"boundary_ref": str(boundary_id)})
                 if not self._service_success(response):
                     raise ObligationRefusal("boundary_obligation_refused")
-                obligation_generation = str(expected + 1)
-            facts = self._boundary_facts(inserted)
-            facts["obligation_generation"] = obligation_generation
-            return _reply("Committed", facts)
-
-    def _boundary_facts(self, row):
-        return {
-            "boundary_id": str(row[0]), "execution_id": str(row[1]), "attempt": int(row[2]),
-            "ticket_digest": str(row[3]), "fence": str(row[4]),
-            "committed_at_ms": str(int(row[5])), "authorization_expiry_ms": str(int(row[6])),
-            "obligation_generation": None,
-        }
+                obligation_generation = int((response.get("result") or {}).get(
+                    "generation", int(request["obligation_generation"]) + 1))
+            facts = {
+                "boundary_id": str(boundary_id), "execution_id": execution_id, "attempt": attempt,
+                "ticket_digest": digest, "fence": record["original_fence"],
+                "committed_at_ms": str(now_ms), "authorization_expiry_ms": str(expiry_ms),
+                "obligation_generation": None if obligation_generation is None else str(obligation_generation),
+            }
+            return _reply("Committed", facts=facts)
 
     def reread_record(self, request: dict):
         execution_id = request["execution_id"]
         attempt = int(request["attempt"])
         with self_connection_cursor(self) as cursor:
-            cursor.execute(
-                "SELECT " + self.RECORD_COLUMNS + ", ticket_digest, core_state, outcome, outcome_digest "
-                "  FROM v29_exec.execution_records WHERE execution_id = %s AND attempt = %s",
-                (execution_id, attempt))
-            row = cursor.fetchone()
-        if row is None:
-            return _reply("Missing")
-        record = _record_canonical_from_row(row[:14])
-        facts = {"record": record, "core_state": row[15], "outcome": row[16], "outcome_digest": row[17],
-                 "ticket_digest": row[14]}
-        if record_ticket_digest(record) != row[14]:
-            return _reply("Corrupt", facts, reason="ticket_digest_mismatch")
-        return _reply("Committed", facts)
+            row = self._record_boundary_snapshot(cursor, execution_id, attempt)
+            if row is None:
+                return _reply("Missing")
+            record, meta, _boundary, corrupt = self._snapshot_parts(row, execution_id, attempt)
+            if corrupt is not None:
+                return _reply("Corrupt", reason=corrupt)
+            return _reply("Committed", facts={
+                "execution_id": execution_id, "attempt": attempt, "record": record,
+                "core_state": meta["core_state"], "outcome": meta["outcome"],
+                "outcome_digest": meta["outcome_digest"], "ticket_digest": meta["ticket_digest"],
+            })
 
     def reread_boundary(self, request: dict):
+        execution_id = request["execution_id"]
+        attempt = int(request["attempt"])
         with self_connection_cursor(self) as cursor:
-            cursor.execute(
-                "SELECT boundary_id, execution_id, attempt, ticket_digest, fence, committed_at_ms, "
-                "       authorization_expiry_ms FROM v29_exec.dispatch_boundaries "
-                " WHERE execution_id = %s AND attempt = %s",
-                (request["execution_id"], int(request["attempt"])))
-            row = cursor.fetchone()
-        if row is None:
-            return _reply("Missing")
-        return _reply("Committed", self._boundary_facts(row))
+            row = self._record_boundary_snapshot(cursor, execution_id, attempt)
+            if row is None:
+                return _reply("Missing")
+            record, meta, boundary, corrupt = self._snapshot_parts(row, execution_id, attempt)
+            if boundary is None:
+                return _reply("Missing")
+            if corrupt is not None:
+                return _reply("Corrupt", reason=corrupt)
+            facts = self._boundary_facts_from_snapshot(boundary)
+            facts["record"] = record
+            facts["core_state"] = meta["core_state"]
+            return _reply("Committed", facts=facts)
 
     def revalidate(self, request: dict):
         record = request["record"]
@@ -438,39 +597,47 @@ class PermitSqlAdapter:
         execution_id = record["execution_id"]
         attempt = int(record["attempt"])
         with self_connection_cursor(self) as cursor:
-            if self._active_owner(cursor, auth["owner"], auth["current_fence"]) is None:
+            owner = self._active_owner(cursor, auth["owner"], auth["current_fence"])
+            if owner is None:
                 return _reply("Invalid", reason="stale_owner")
-            cursor.execute(
-                "SELECT " + self.RECORD_COLUMNS + ", ticket_digest, core_state "
-                "  FROM v29_exec.execution_records WHERE execution_id = %s AND attempt = %s",
-                (execution_id, attempt))
-            row = cursor.fetchone()
-            if row is None:
-                return _reply("Invalid", reason="missing_record")
-            stored = _record_canonical_from_row(row[:14])
-            if stored != record or record_ticket_digest(stored) != row[14]:
-                return _reply("Invalid", reason="record_identity_conflict")
-            cursor.execute(
-                "SELECT authorization_expiry_ms FROM v29_exec.dispatch_boundaries "
-                " WHERE execution_id = %s AND attempt = %s AND ticket_digest = %s",
-                (execution_id, attempt, row[14]))
-            boundary = cursor.fetchone()
-            if boundary is None:
-                return _reply("Invalid", reason="missing_boundary")
+
             obligation_generation = None
+            obligation = None
+            expected_generation = None
             if request.get("advance_executing"):
                 obligation = self._obligation(cursor, execution_id)
                 if obligation is None:
                     return _reply("Invalid", reason="missing_obligation")
-                expected = int(request["obligation_generation"])
+                expected_generation = int(request["obligation_generation"])
+                if int(obligation[2]) != expected_generation:
+                    return _reply("Conflict", reason="stale_obligation_generation")
+
+            row = self._record_boundary_snapshot(
+                cursor, execution_id, attempt,
+                lock=obligation is not None, nowait=obligation is not None)
+            if row is None:
+                return _reply("Invalid", reason="record_missing")
+            stored, meta, boundary, corrupt = self._snapshot_parts(row, execution_id, attempt)
+            if corrupt is not None:
+                return _reply("Corrupt", reason=corrupt)
+            if stored != record or record_ticket_digest(record) != meta["ticket_digest"]:
+                return _reply("Invalid", reason="record_identity_conflict")
+            if boundary is None:
+                return _reply("Invalid", reason="missing_boundary")
+
+            if obligation is not None:
                 response = self._service_call(
-                    cursor, "mark_executing", str(obligation[0]), expected,
+                    cursor, "mark_executing", str(obligation[0]), expected_generation,
                     execution_id + "/executing/" + str(attempt))
                 if not self._service_success(response):
                     raise ObligationRefusal("executing_obligation_refused")
-                obligation_generation = str(expected + 1)
-            return _reply("Valid", {
-                "authorization_expiry_ms": str(int(boundary[0])),
+                obligation_generation = str((response.get("result") or {}).get(
+                    "generation", expected_generation + 1))
+
+            return _reply("Valid", facts={
+                "authorization_expiry_ms": str(int(boundary["authorization_expiry_ms"])),
+                "max_action_deadline_ms": str(int(owner[4])),
+                "cleanup_margin_ms": str(int(owner[5])),
                 "obligation_generation": obligation_generation,
             })
 
@@ -576,13 +743,20 @@ class PermitSqlAdapter:
             "obligation_generation": None,
         }
 
-    def record_outcome(self, request: dict):
-        """Append one typed evidence index row, one visible outcome receipt, and RECEIPTED.
+    def clock_sample(self, request: dict):
+        del request
+        with self_connection_cursor(self) as cursor:
+            cursor.execute("SELECT floor(extract(epoch from clock_timestamp()) * 1000)::bigint")
+            now_ms = int(cursor.fetchone()[0])
+        return _reply("Committed", facts={"db_time_upper_bound_ms": str(now_ms)})
 
-        This is the owner outcome handoff; it is still inside the same callback-owned
-        transaction as every other ledger fact.  A known_not_sent outcome records the
-        receipt but leaves core state CLAIMED for the Claimed+PreDispatchFailureNoAction
-        settlement path.
+    def record_outcome(self, request: dict):
+        """Append typed evidence, receipt, and RECEIPTED under the attempt lock.
+
+        Evidence publication is serialized by the same attempt row lock that reconcile
+        and settlement use.  Obligation locking, when the obligation context exists,
+        happens first; no evidence row is published before its exact record/boundary
+        binding has been validated.
         """
         evidence_input = request["evidence"]
         evidence = evidence_from_canonical(evidence_input)
@@ -591,7 +765,42 @@ class PermitSqlAdapter:
         manual = evidence["manual_debt"]
         residual = evidence["residual_debt"] is not None
         digest = outcome_digest(outcome, response_digest, manual, residual)
+        execution_id = evidence["execution_id"]
+        attempt = int(evidence["attempt"])
         with self_connection_cursor(self) as cursor:
+            obligation = None
+            if request.get("obligation_generation") is not None:
+                obligation = self._obligation(cursor, execution_id)
+                if obligation is None:
+                    return _reply("Conflict", reason="missing_obligation")
+                if int(obligation[2]) != int(request["obligation_generation"]):
+                    return _reply("Conflict", reason="stale_obligation_generation")
+
+            row = self._record_boundary_snapshot(cursor, execution_id, attempt, lock=True, nowait=True)
+            if row is None:
+                return _reply("Conflict", reason="missing_intent")
+            record, meta, boundary, corrupt = self._snapshot_parts(row, execution_id, attempt)
+            if corrupt is not None:
+                return _reply("Corrupt", reason=corrupt)
+            artifact = record["artifact_ref"]
+            bound = (
+                evidence["idempotency_key"] == record["idempotency_key"]
+                and evidence["original_fence"] == record["original_fence"]
+                and evidence["current_fence"] == record["original_fence"]
+                and evidence["ticket_digest"] == meta["ticket_digest"]
+                and evidence["artifact_digest"] == artifact["artifact_digest"]
+                and evidence["runtime_digest"] == artifact["runtime_digest"]
+            )
+            if not bound:
+                return _reply("Conflict", reason="evidence_binding_conflict")
+            if outcome == "known_not_sent":
+                if meta["core_state"] != "CLAIMED" or boundary is not None or evidence["boundary_id"] is not None:
+                    return _reply("Conflict", reason="not_settleable")
+            else:
+                if (meta["core_state"] != "DISPATCHED" or boundary is None
+                        or evidence["boundary_id"] != boundary["boundary_id"]):
+                    return _reply("Conflict", reason="not_receiptable")
+
             now_ms = _ms_now(cursor)
             cursor.execute(
                 "INSERT INTO v29_exec.evidence_index ("
@@ -600,9 +809,8 @@ class PermitSqlAdapter:
                 "ledger_time_lower_bound_ms, ledger_time_upper_bound_ms, exit_code, signal, timed_out, "
                 "stderr_truncated, cleanup_status, manual_debt, residual_debt, artifact_digest, runtime_digest, "
                 "cas_object_digest, cas_offset, cas_length, visibility, retention_class, settlement_state) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,NULL,NULL,NULL,'visible','R3 observation JSONL','pending') "
-                "ON CONFLICT (evidence_id) DO NOTHING",
-                (str(request["evidence_id"]), evidence["execution_id"], evidence["attempt"], evidence["schema_version"],
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,NULL,NULL,NULL,'visible','R3 observation JSONL','pending')",
+                (str(request["evidence_id"]), execution_id, attempt, evidence["schema_version"],
                  evidence["idempotency_key"], evidence["original_fence"], evidence["current_fence"], evidence["ticket_digest"],
                  evidence["boundary_id"], evidence["observation"], evidence["response_digest"], evidence["wire_sha256"],
                  evidence["monotonic_ms"], evidence["ledger_time_lower_bound_ms"], evidence["ledger_time_upper_bound_ms"],
@@ -613,31 +821,21 @@ class PermitSqlAdapter:
                 "INSERT INTO v29_exec.outcome_receipts "
                 "(outcome_receipt_id, execution_id, attempt, outcome, outcome_digest, response_digest, manual_debt, "
                 " residual_debt, evidence_refs, visible, committed_at_ms) "
-                "VALUES ('outcome-' || gen_random_uuid()::text, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, true, %s) "
-                "ON CONFLICT (execution_id, attempt) DO NOTHING",
-                (evidence["execution_id"], evidence["attempt"], outcome, digest, response_digest, manual, residual,
+                "VALUES ('outcome-' || gen_random_uuid()::text, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, true, %s)",
+                (execution_id, attempt, outcome, digest, response_digest, manual, residual,
                  canonical_json_bytes([str(request["evidence_id"])]).decode(), now_ms))
-            if outcome == "known_not_sent":
-                cursor.execute(
-                    "SELECT 1 FROM v29_exec.execution_records WHERE execution_id = %s AND attempt = %s AND core_state = 'CLAIMED'",
-                    (evidence["execution_id"], evidence["attempt"]))
-                if cursor.fetchone() is None:
-                    return _reply("Conflict", reason="not_settleable")
-            else:
+            if outcome != "known_not_sent":
                 cursor.execute(
                     "UPDATE v29_exec.execution_records SET core_state = 'RECEIPTED', outcome = %s, outcome_digest = %s, updated_at_ms = %s "
                     " WHERE execution_id = %s AND attempt = %s AND core_state = 'DISPATCHED'",
-                    (outcome, digest, now_ms, evidence["execution_id"], evidence["attempt"]))
+                    (outcome, digest, now_ms, execution_id, attempt))
                 if cursor.rowcount != 1:
                     return _reply("Conflict", reason="not_receiptable")
-            if request.get("obligation_generation") is not None:
-                obligation = self._obligation(cursor, evidence["execution_id"])
-                if obligation is None:
-                    return _reply("Conflict", reason="missing_obligation")
+            if obligation is not None:
                 expected = int(request["obligation_generation"])
                 response = self._service_call(
                     cursor, "mark_evidence_ready", str(obligation[0]), expected,
-                    evidence["execution_id"] + "/evidence/" + str(evidence["attempt"]),
+                    execution_id + "/evidence/" + str(attempt),
                     {"evidence_ref": str(request["evidence_id"])})
                 if not self._service_success(response):
                     raise ObligationRefusal("evidence_obligation_refused")
@@ -654,75 +852,128 @@ class PermitSqlAdapter:
         with self_connection_cursor(self) as cursor:
             if self._active_owner(cursor, auth["owner"], auth["current_fence"]) is None:
                 return _reply("StaleOwner", reason="stale_owner")
-            cursor.execute(
-                "SELECT " + self.RECORD_COLUMNS + ", ticket_digest, core_state, outcome, outcome_digest "
-                "  FROM v29_exec.execution_records WHERE execution_id = %s AND attempt = %s FOR UPDATE",
-                (execution_id, attempt))
-            row = cursor.fetchone()
+            if request.get("obligation_generation") is not None:
+                obligation = self._obligation(cursor, execution_id)
+                if obligation is None:
+                    return _reply("Conflict", reason="missing_obligation")
+                if int(obligation[2]) != int(request["obligation_generation"]):
+                    return _reply("Conflict", reason="stale_obligation_generation")
+            row = self._record_boundary_snapshot(cursor, execution_id, attempt, lock=True)
             if row is None:
                 return _reply("Conflict", reason="missing_original")
-            stored = _record_canonical_from_row(row[:14])
+            stored, meta, boundary, corrupt = self._snapshot_parts(row, execution_id, attempt)
+            if corrupt is not None:
+                return _reply("Corrupt", reason=corrupt)
             if (stored["idempotency_key"], stored["original_fence"]) != (identity["idempotency_key"], identity["original_fence"]):
                 return _reply("Conflict", reason="original_identity_conflict")
-            # Cross-check every supplied typed evidence record against the durable index.
-            for supplied in request.get("evidence", []):
-                ev = evidence_from_canonical(supplied)
-                cursor.execute(
-                    "SELECT count(*) FROM v29_exec.evidence_index WHERE execution_id=%s AND attempt=%s "
-                    " AND ticket_digest=%s AND boundary_id IS NOT DISTINCT FROM %s AND observation=%s "
-                    " AND wire_sha256=%s AND visibility='visible'",
-                    (execution_id, attempt, ev["ticket_digest"], ev["boundary_id"], ev["observation"], ev["wire_sha256"]))
-                if int(cursor.fetchone()[0]) == 0:
-                    return _reply("Conflict", reason="evidence_not_durable")
+
             cursor.execute(
-                "SELECT observation, response_digest, manual_debt, residual_debt, evidence_id FROM v29_exec.evidence_index "
-                " WHERE execution_id=%s AND attempt=%s AND visibility='visible' ORDER BY evidence_id",
+                "SELECT evidence_id, execution_id, attempt, schema_version, idempotency_key, original_fence, current_fence, "
+                "ticket_digest, boundary_id, observation, response_digest, wire_sha256, monotonic_ms, "
+                "ledger_time_lower_bound_ms, ledger_time_upper_bound_ms, exit_code, signal, timed_out, "
+                "stderr_truncated, cleanup_status, manual_debt, residual_debt, artifact_digest, runtime_digest, "
+                "cas_object_digest, cas_offset, cas_length, visibility, retention_class, settlement_state "
+                " FROM v29_exec.evidence_index WHERE execution_id=%s AND attempt=%s ORDER BY evidence_id",
                 (execution_id, attempt))
-            rows = cursor.fetchall()
-            state = row[15]
+            raw_rows = cursor.fetchall()
+            visible_rows = []
+            visible_canonical = []
+            ambiguous_visibility = False
+            for evidence_row in raw_rows:
+                canonical = evidence_canonical_from_index_row(evidence_row)
+                if evidence_row[27] == "visible":
+                    visible_rows.append((str(evidence_row[0]), canonical))
+                    visible_canonical.append(canonical)
+                else:
+                    ambiguous_visibility = True
+
+            # Caller-supplied evidence is only a lookup convenience.  Every item must
+            # be byte-equivalent as a typed canonical payload to one visible durable row;
+            # the reduction below uses only the durable snapshot, never this caller list.
+            for supplied in request.get("evidence", []):
+                if not any(supplied == canonical for canonical in visible_canonical):
+                    return _reply("Conflict", reason="evidence_not_durable")
+
+            artifact = stored["artifact_ref"]
+            for _evidence_id, canonical in visible_rows:
+                bound = (
+                    canonical["execution_id"] == execution_id and canonical["attempt"] == int(attempt)
+                    and canonical["idempotency_key"] == stored["idempotency_key"]
+                    and canonical["original_fence"] == stored["original_fence"]
+                    and canonical["ticket_digest"] == meta["ticket_digest"]
+                    and canonical["artifact_digest"] == artifact["artifact_digest"]
+                    and canonical["runtime_digest"] == artifact["runtime_digest"]
+                )
+                if not bound:
+                    return _reply("Corrupt", reason="evidence_binding_mismatch")
+                if canonical["observation"] == "known_not_sent":
+                    if canonical["boundary_id"] != "":
+                        return _reply("Corrupt", reason="evidence_binding_mismatch")
+                elif boundary is None or canonical["boundary_id"] != boundary["boundary_id"]:
+                    return _reply("Corrupt", reason="evidence_binding_mismatch")
+
+            state = meta["core_state"]
             if state == "SETTLED":
-                if rows:
-                    self._ensure_debt(cursor, execution_id, attempt, "late_evidence_annotation_only", str(rows[0][4]))
+                cursor.execute(
+                    "SELECT evidence_refs FROM v29_exec.outcome_receipts WHERE execution_id=%s AND attempt=%s AND visible=true",
+                    (execution_id, attempt))
+                receipt = cursor.fetchone()
+                referenced = set((receipt[0] or [])) if receipt is not None else set()
+                late = [evidence_id for evidence_id, _canonical in visible_rows if evidence_id not in referenced]
+                if late:
+                    self._ensure_debt(cursor, execution_id, attempt, "late_evidence_annotation_only", late[0])
                     return _reply("Debt", {"reason": "late_evidence_annotation_only"})
                 return _reply("Adopted", {"reason": "already_settled"})
-            if state in ("PLANNED",):
+            if state == "PLANNED":
                 return _reply("Conflict", reason="invalid_core_state")
-            observations = [str(item[0]) for item in rows]
-            uncertain = "send_uncertain" in observations or (state == "DISPATCHED" and not rows)
-            responded = [item for item in rows if item[0] in ("responded_ok", "responded_error")]
-            if len({item[0] for item in responded}) > 1 or (responded and uncertain):
-                outcome = "send_uncertain"
-                response_digest = None
-                residual = True
-            elif responded:
-                outcome = responded[0][0]
-                response_digest = responded[0][1]
-                residual = responded[0][3] is not None
-            elif uncertain:
-                outcome = "send_uncertain"
-                response_digest = None
-                residual = True
-            elif state == "CLAIMED" and "known_not_sent" in observations:
-                return _reply("Adopted", {"reason": "known_not_sent_recorded"})
-            else:
+            if state == "CLAIMED":
+                if any(canonical["observation"] == "known_not_sent" for _id, canonical in visible_rows):
+                    return _reply("Adopted", {"reason": "known_not_sent_recorded"})
                 return _reply("Adopted", {"reason": "no_new_evidence"})
-            manual = any(bool(item[2]) for item in rows)
+
+            observations = [canonical["observation"] for _id, canonical in visible_rows]
+            responded_payloads = {
+                (canonical["observation"], canonical["response_digest"], bool(canonical["manual_debt"]),
+                 canonical["residual_debt"] is not None)
+                for _id, canonical in visible_rows
+                if canonical["observation"] in ("responded_ok", "responded_error")
+            }
+            nonresponded = [item for item in observations if item not in ("responded_ok", "responded_error")]
+            if ambiguous_visibility or not visible_rows or "send_uncertain" in observations or len(responded_payloads) > 1 \
+                    or (responded_payloads and nonresponded):
+                outcome = "send_uncertain"
+                response_digest = None
+                manual = any(bool(canonical["manual_debt"]) for _id, canonical in visible_rows)
+                residual = True
+            elif responded_payloads:
+                outcome, response_digest, manual, residual = next(iter(responded_payloads))
+            elif observations and all(item == "known_not_sent" for item in observations):
+                outcome = "known_not_sent"
+                response_digest = None
+                manual = any(bool(canonical["manual_debt"]) for _id, canonical in visible_rows)
+                residual = any(canonical["residual_debt"] is not None for _id, canonical in visible_rows)
+            else:
+                outcome = "send_uncertain"
+                response_digest = None
+                manual = any(bool(canonical["manual_debt"]) for _id, canonical in visible_rows)
+                residual = True
             digest = outcome_digest(outcome, response_digest, manual, residual)
             if state == "RECEIPTED":
-                if row[16] == outcome and row[17] == digest:
+                if meta["outcome"] == outcome and meta["outcome_digest"] == digest:
                     return _reply("Adopted", {"reason": "outcome_already_receipted"})
                 return _reply("Conflict", reason="outcome_conflict")
             if state != "DISPATCHED":
                 return _reply("Conflict", reason="invalid_core_state")
+
             now_ms = _ms_now(cursor)
+            evidence_ids = [evidence_id for evidence_id, _canonical in visible_rows]
             cursor.execute(
                 "INSERT INTO v29_exec.outcome_receipts "
                 "(outcome_receipt_id, execution_id, attempt, outcome, outcome_digest, response_digest, manual_debt, "
                 " residual_debt, evidence_refs, visible, committed_at_ms) "
-                "VALUES ('outcome-' || gen_random_uuid()::text, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, true, %s) "
-                "ON CONFLICT (execution_id, attempt) DO NOTHING",
+                "VALUES ('outcome-' || gen_random_uuid()::text, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, true, %s)",
                 (execution_id, attempt, outcome, digest, response_digest, manual, residual,
-                 canonical_json_bytes([str(item[4]) for item in rows]).decode(), now_ms))
+                 canonical_json_bytes(evidence_ids).decode(), now_ms))
             cursor.execute(
                 "UPDATE v29_exec.execution_records SET core_state='RECEIPTED', outcome=%s, outcome_digest=%s, updated_at_ms=%s "
                 " WHERE execution_id=%s AND attempt=%s AND core_state='DISPATCHED'",
@@ -731,7 +982,7 @@ class PermitSqlAdapter:
                 return _reply("Conflict", reason="invalid_core_state")
             reason = "send_uncertain_adopted_as_debt" if outcome == "send_uncertain" else "outcome_receipted"
             if outcome == "send_uncertain":
-                self._ensure_debt(cursor, execution_id, attempt, reason, str(rows[0][4]) if rows else None)
+                self._ensure_debt(cursor, execution_id, attempt, reason, evidence_ids[0] if evidence_ids else None)
                 return _reply("Debt", {"outcome": outcome, "outcome_digest": digest, "reason": reason})
             return _reply("Adopted", {"outcome": outcome, "outcome_digest": digest, "reason": reason})
 

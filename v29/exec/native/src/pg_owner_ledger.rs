@@ -26,6 +26,7 @@ pub const OP_SETTLE: u32 = 23;
 pub const OP_RECONCILE: u32 = 24;
 pub const OP_REREAD_RECORD: u32 = 25;
 pub const OP_REREAD_BOUNDARY: u32 = 26;
+pub const OP_CLOCK_SAMPLE: u32 = 32;
 
 pub const WIRE_SCHEMA: &str = "v29-exec-owner-port/v1";
 static PERMIT_COUNTER: AtomicU64 = AtomicU64::new(1);
@@ -50,6 +51,27 @@ impl WireReply {
 impl OutstandingClaim {
     pub fn obligation_generation(&self) -> Option<u64> {
         self.obligation_generation
+    }
+}
+
+#[derive(Clone, Debug)]
+enum OutstandingState {
+    /// A genuine unconsumed permit still eligible to request the boundary's first write.
+    FirstWrite(OutstandingClaim),
+    /// The same custody binding after any uncertain/non-write first-write outcome.  It
+    /// may exact-replay a committed boundary, but it can never request another write.
+    RecoveryOnly(OutstandingClaim),
+}
+
+impl OutstandingState {
+    fn claim(&self) -> &OutstandingClaim {
+        match self {
+            Self::FirstWrite(claim) | Self::RecoveryOnly(claim) => claim,
+        }
+    }
+
+    fn first_write(&self) -> bool {
+        matches!(self, Self::FirstWrite(_))
     }
 }
 
@@ -241,11 +263,7 @@ fn exact_fact_keys(facts: &JsonObject, keys: &[&str]) -> bool {
     facts.len() == keys.len() && keys.iter().all(|key| facts.contains_key(*key))
 }
 
-fn parse_boundary_facts(facts: &JsonObject) -> Option<BoundaryReceipt> {
-    if !exact_fact_keys(facts, &[
-        "boundary_id", "execution_id", "attempt", "ticket_digest", "fence",
-        "committed_at_ms", "authorization_expiry_ms", "obligation_generation",
-    ]) { return None; }
+fn boundary_receipt_from_facts(facts: &JsonObject) -> Option<BoundaryReceipt> {
     Some(BoundaryReceipt {
         boundary_id: get_string(facts, "boundary_id")?,
         execution_id: get_string(facts, "execution_id")?,
@@ -258,6 +276,14 @@ fn parse_boundary_facts(facts: &JsonObject) -> Option<BoundaryReceipt> {
         committed_at_ms: get_u64_string(facts, "committed_at_ms")?,
         authorization_expiry_ms: get_u64_string(facts, "authorization_expiry_ms")?,
     })
+}
+
+fn parse_boundary_facts(facts: &JsonObject) -> Option<BoundaryReceipt> {
+    if !exact_fact_keys(facts, &[
+        "boundary_id", "execution_id", "attempt", "ticket_digest", "fence",
+        "committed_at_ms", "authorization_expiry_ms", "obligation_generation",
+    ]) { return None; }
+    boundary_receipt_from_facts(facts)
 }
 
 fn parse_settle_facts(facts: &JsonObject) -> Option<SettleReceipt> {
@@ -426,10 +452,11 @@ fn evidence_from_json(value: &JsonValue) -> Option<EvidenceRecord> {
 /// A `LedgerPort` that owns permit issuance and keeps exactly one outstanding claim.
 pub struct PgOwnerLedger {
     callback: LedgerCall,
-    outstanding: Option<OutstandingClaim>,
+    outstanding: Option<OutstandingState>,
     last_boundary_lookup: Option<(String, u32, String)>,
     obligation_expected_generation: Option<u64>,
     obligation_generation_context: Option<u64>,
+    revalidate_action_limits: Option<(u64, u64)>,
     last_reply: RefCell<String>,
 }
 
@@ -445,6 +472,7 @@ impl PgOwnerLedger {
             last_boundary_lookup: None,
             obligation_expected_generation: expected_generation,
             obligation_generation_context: expected_generation,
+            revalidate_action_limits: None,
             last_reply: RefCell::new(String::new()),
         }
     }
@@ -455,6 +483,10 @@ impl PgOwnerLedger {
 
     pub fn outstanding_obligation_generation(&self) -> Option<u64> {
         self.obligation_generation_context
+    }
+
+    pub fn revalidate_action_limits(&self) -> Option<(u64, u64)> {
+        self.revalidate_action_limits
     }
 
     pub(crate) fn note_obligation_generation(&mut self, facts: &JsonObject) {
@@ -530,7 +562,7 @@ impl LedgerPort for PgOwnerLedger {
                 let permit_number = PERMIT_COUNTER.fetch_add(1, Ordering::Relaxed);
                 let permit_id = format!("v29-local-permit-{permit_number}");
                 let permit = issue_permit(record.ticket_digest(), &fence, expiry, &permit_id);
-                self.outstanding = Some(OutstandingClaim {
+                self.outstanding = Some(OutstandingState::FirstWrite(OutstandingClaim {
                     execution_id: record.execution_id().to_owned(),
                     attempt: record.attempt(),
                     ticket_digest: record.ticket_digest_hex(),
@@ -539,7 +571,7 @@ impl LedgerPort for PgOwnerLedger {
                     authorization_expiry_ms: expiry,
                     permit_id,
                     obligation_generation,
-                });
+                }));
                 ClaimResult::Claimed(permit)
             }
             "Invalid" => ClaimResult::Invalid(invalid_reason(reply.reason.as_deref())),
@@ -551,7 +583,8 @@ impl LedgerPort for PgOwnerLedger {
     fn commit_boundary(&mut self, permit: &mut DispatchPermit) -> BoundaryCommitResult {
         self.last_reply.borrow_mut().clear();
         let digest = permit.execution_record_digest().to_hex();
-        let matching = self.outstanding.as_ref().is_some_and(|claim| {
+        let matching = self.outstanding.as_ref().is_some_and(|state| {
+            let claim = state.claim();
             claim.ticket_digest == digest
                 && claim.fence == permit.captured_fence()
                 && claim.authorization_expiry_ms == permit.authorization_expiry_ms()
@@ -560,23 +593,36 @@ impl LedgerPort for PgOwnerLedger {
         if self.outstanding.is_some() && !matching {
             return BoundaryCommitResult::Conflict("permit_binding_mismatch");
         }
-        let (execution_id, attempt, owner, expiry, generation) = if matching {
-            let claim = self.outstanding.as_ref().expect("matching checked");
-            (claim.execution_id.clone(), claim.attempt, claim.owner.clone(), claim.authorization_expiry_ms, claim.obligation_generation)
+        let first_write = matching && self.outstanding.as_ref().is_some_and(OutstandingState::first_write);
+        let (execution_id, attempt, owner, generation) = if matching {
+            let claim = self.outstanding.as_ref().expect("matching checked").claim();
+            (claim.execution_id.clone(), claim.attempt, claim.owner.clone(), claim.obligation_generation)
         } else if let Some((execution_id, attempt, known_digest)) = &self.last_boundary_lookup {
             if known_digest != &digest {
                 return BoundaryCommitResult::Conflict("missing_outstanding_authority");
             }
             // A genuine Rust-held permit may perform a read-only replay lookup after
             // recovery; it cannot write a first boundary without outstanding authority.
-            (execution_id.clone(), *attempt, String::new(), permit.authorization_expiry_ms(), None)
+            (execution_id.clone(), *attempt, String::new(), None)
         } else {
             return BoundaryCommitResult::Conflict("missing_outstanding_authority");
         };
+
+        // Demotion is one-way and happens before the callback. Unknown, malformed or
+        // invalid acknowledgement, receipt inconsistency, and every non-rearmable
+        // conflict therefore leave recovery-only custody even if the transport later
+        // proves rollback. The single allowlisted rearm is a verified pre-commit
+        // in-flight lock conflict on the original first-write lane.
+        let original_state = self.outstanding.clone();
+        if first_write {
+            if let Some(state) = self.outstanding.take() {
+                self.outstanding = Some(OutstandingState::RecoveryOnly(state.claim().clone()));
+            }
+        }
+
         let request = envelope(OP_BOUNDARY_CORE, vec![
             ("attempt", json_integer(u64::from(attempt))),
-            ("authorization_expiry_ms", integer_string(expiry)),
-            ("boundary_write", JsonValue::Bool(matching)),
+            ("boundary_write", JsonValue::Bool(first_write)),
             ("execution_id", string(&execution_id)),
             ("fence", string(permit.captured_fence())),
             ("obligation_generation", optional_integer_string(generation)),
@@ -588,6 +634,9 @@ impl LedgerPort for PgOwnerLedger {
         };
         match reply.status.as_str() {
             "Committed" | "Replay" => {
+                if reply.status == "Committed" && !first_write {
+                    return BoundaryCommitResult::Unknown("recovery_lane_write_reported");
+                }
                 let Some(receipt) = parse_boundary_facts(&reply.facts) else {
                     return BoundaryCommitResult::Unknown("boundary_response_unvalidated");
                 };
@@ -619,7 +668,13 @@ impl LedgerPort for PgOwnerLedger {
                     BoundaryCommitResult::Committed(receipt)
                 }
             }
-            "Conflict" => BoundaryCommitResult::Conflict(conflict_reason(reply.reason.as_deref())),
+            "Conflict" => {
+                let reason = conflict_reason(reply.reason.as_deref());
+                if first_write && reason == "boundary_in_progress" {
+                    self.outstanding = original_state;
+                }
+                BoundaryCommitResult::Conflict(reason)
+            }
             _ => BoundaryCommitResult::Unknown("boundary_unknown"),
         }
     }
@@ -638,12 +693,19 @@ impl LedgerPort for PgOwnerLedger {
         };
         match reply.status.as_str() {
             "Valid" => {
-                if !exact_fact_keys(&reply.facts, &["authorization_expiry_ms", "obligation_generation"]) {
+                if !exact_fact_keys(&reply.facts, &["authorization_expiry_ms", "max_action_deadline_ms", "cleanup_margin_ms", "obligation_generation"]) {
                     return RevalidateResult::Unknown("revalidate_response_unvalidated");
                 }
                 let Some(expiry) = get_u64_string(&reply.facts, "authorization_expiry_ms") else {
                     return RevalidateResult::Unknown("revalidate_response_unvalidated");
                 };
+                let Some(max_action) = get_u64_string(&reply.facts, "max_action_deadline_ms") else {
+                    return RevalidateResult::Unknown("revalidate_response_unvalidated");
+                };
+                let Some(cleanup_margin) = get_u64_string(&reply.facts, "cleanup_margin_ms") else {
+                    return RevalidateResult::Unknown("revalidate_response_unvalidated");
+                };
+                self.revalidate_action_limits = Some((max_action, cleanup_margin));
                 self.note_obligation_generation(&reply.facts);
                 RevalidateResult::Valid {
                     lease_observation: current_auth.lease.clone(),
@@ -762,7 +824,7 @@ impl LedgerPort for PgOwnerLedger {
         match reply.status.as_str() {
             "Missing" => Ok(None),
             "Committed" => {
-                let Some(receipt) = parse_boundary_facts(&reply.facts) else { return Err(PortError::CorruptState) };
+                let Some(receipt) = boundary_receipt_from_facts(&reply.facts) else { return Err(PortError::CorruptState) };
                 if receipt.execution_id != execution_id || receipt.attempt != attempt || receipt.boundary_id.is_empty() {
                     return Err(PortError::CorruptState);
                 }

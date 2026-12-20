@@ -10,6 +10,7 @@ from __future__ import annotations
 import ctypes
 import pathlib
 import subprocess
+import threading
 from typing import Callable
 
 CRATE_DIR = pathlib.Path(__file__).resolve().parent / "native"
@@ -340,10 +341,11 @@ OP_REREAD_RECORD = 25
 OP_REREAD_BOUNDARY = 26
 OP_CREATE_OBLIGATION = 30
 OP_RECORD_OUTCOME = 31
+OP_CLOCK_SAMPLE = 32
 
 WIRE_SCHEMA = permit_ledger.WIRE_SCHEMA
 TYPED_OPS = {OP_CLAIM_CORE, OP_BOUNDARY_CORE, OP_REVALIDATE, OP_SETTLE, OP_RECONCILE,
-             OP_REREAD_RECORD, OP_REREAD_BOUNDARY, OP_CREATE_OBLIGATION, OP_RECORD_OUTCOME}
+             OP_REREAD_RECORD, OP_REREAD_BOUNDARY, OP_CREATE_OBLIGATION, OP_RECORD_OUTCOME, OP_CLOCK_SAMPLE}
 COMMIT_STATUSES = {"Committed", "Replay", "Valid", "Adopted", "Debt"}
 
 
@@ -466,9 +468,7 @@ def validate_typed_request(op: int, request) -> None:
         validate_record(request["record"])
     elif op == OP_BOUNDARY_CORE:
         require_exact_object(request, {"schema", "op", "execution_id", "attempt", "ticket_digest", "owner",
-                                       "fence", "authorization_expiry_ms", "boundary_write",
-                                       "obligation_generation"}, "request")
-        decimal_string(request["authorization_expiry_ms"], "authorization_expiry_ms")
+                                       "fence", "boundary_write", "obligation_generation"}, "request")
         if request["obligation_generation"] is not None:
             decimal_string(request["obligation_generation"], "obligation_generation")
     elif op == OP_REVALIDATE:
@@ -495,27 +495,67 @@ def validate_typed_request(op: int, request) -> None:
         require_exact_object(request, {"schema", "op", "evidence_id", "evidence", "outcome",
                                        "obligation_generation"}, "request")
         validate_evidence(request["evidence"])
+    elif op == OP_CLOCK_SAMPLE:
+        require_exact_object(request, {"schema", "op"}, "request")
     else:
         raise ValueError("unknown_operation")
 
 
 class PermitAuthorityTransport(LedgerTransport):
-    """PostgreSQL callback implementation for the independent native LedgerPort."""
+    """PostgreSQL callback implementation for the independent native LedgerPort.
+
+    One Python-owned connection, one serialized short transaction per typed op.  The
+    transport never adopts a caller-open transaction and never rolls one back: invalid
+    preflight is a no-SQL refusal.  Commit acknowledgement is the only success edge.
+    """
 
     def __init__(self, connection, txn_open: bool = False) -> None:
         super().__init__(connection, txn_open=txn_open)
         self.adapter = permit_ledger.attach_connection(permit_ledger.PermitSqlAdapter(), connection)
         self.before_commit_hook = None
+        self.after_commit_hook = None
         self.ack_loss_ops = set()
         self.transactions = 0
         self.requests = []
         self.last_error = ""
         self.typed_responses = []
+        self.last_transaction_isolation = ""
+        self._typed_lock = threading.Lock()
+        self._validate_bind_connection()
 
-    def _invoke(self, op, request, request_len, out, out_cap):  # noqa: C901 - one transaction boundary
-        if int(op) not in TYPED_OPS:
-            return super()._invoke(op, request, request_len, out, out_cap)
+    def _validate_bind_connection(self) -> None:
+        if getattr(self._connection, "closed", 1) != 0:
+            raise ValueError("closed_connection")
+        if self._connection.autocommit is not False:
+            raise ValueError("autocommit_connection")
+        if self._connection.get_transaction_status() != 0:
+            raise ValueError("non_idle_connection")
+
+    def _driver_idle(self) -> bool:
+        try:
+            return (getattr(self._connection, "closed", 1) == 0
+                    and self._connection.autocommit is False
+                    and self._connection.get_transaction_status() == 0)
+        except Exception:
+            return False
+
+    def _invoke(self, op, request, request_len, out, out_cap):  # noqa: C901 - transaction boundary
         op = int(op)
+        if op == OP_TXN_OPEN:
+            # In the permit path the guard is the real psycopg driver state.  The legacy
+            # txn_open test override deliberately has no authority here.
+            self.calls.append(op)
+            return 0 if self._driver_idle() else 1
+        if op not in TYPED_OPS:
+            return super()._invoke(op, request, request_len, out, out_cap)
+        if not self._typed_lock.acquire(blocking=False):
+            return self._without_sql(op, out, out_cap, "Invalid", "concurrent_connection_use")
+        try:
+            return self._invoke_typed_serialized(op, request, request_len, out, out_cap)
+        finally:
+            self._typed_lock.release()
+
+    def _invoke_typed_serialized(self, op, request, request_len, out, out_cap):  # noqa: C901
         self.calls.append(op)
         try:
             raw = ctypes.string_at(request, request_len) if request else b""
@@ -524,50 +564,95 @@ class PermitAuthorityTransport(LedgerTransport):
             validate_typed_request(op, typed_request)
         except Exception:
             return self._without_sql(op, out, out_cap, "Invalid", "malformed_request")
+
+        if getattr(self._connection, "closed", 1) != 0:
+            return self._without_sql(op, out, out_cap, "Invalid", "closed_connection")
+        if self._connection.autocommit is not False:
+            return self._without_sql(op, out, out_cap, "Invalid", "autocommit_connection")
         if self._connection.get_transaction_status() != 0:
             return self._without_sql(op, out, out_cap, "Invalid", "non_idle_connection")
+
+        commit_attempted = False
         try:
             with self._connection.cursor() as cursor:
+                # psycopg opens the driver's implicit transaction before this first
+                # command.  SET TRANSACTION must therefore be first and is verified
+                # before any data access.
+                cursor.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
+                if self._connection.get_transaction_status() == 0:
+                    return self._rollback_then_typed(op, out, out_cap, "Unknown", "transaction_mode_unverified")
+                cursor.execute("SHOW transaction_isolation")
+                isolation = str(cursor.fetchone()[0]).replace("_", " ").lower()
+                self.last_transaction_isolation = isolation
+                if isolation != "read committed":
+                    return self._rollback_then_typed(op, out, out_cap, "Unknown", "transaction_mode_unverified")
                 cursor.execute("SET LOCAL lock_timeout = '250ms'")
                 cursor.execute("SET LOCAL statement_timeout = '2s'")
                 cursor.execute("SET LOCAL idle_in_transaction_session_timeout = '5s'")
+
             response = self._execute_typed(op, typed_request)
             response["op"] = op
             self.typed_responses.append((op, dict(response)))
             status = response.get("status")
             payload = canonical_response(response)
             if len(payload) + 1 > out_cap:
-                self._rollback_best_effort()
+                if not self._rollback_verified_idle():
+                    return -3
                 return -1
             if status not in COMMIT_STATUSES:
-                self._rollback_best_effort()
+                if not self._rollback_verified_idle():
+                    return self._write_typed(op, out, out_cap, "Unknown", "rollback_outcome_unknown")
                 ctypes.memmove(out, payload, len(payload))
                 return len(payload)
             if self.before_commit_hook is not None and self.before_commit_hook(op) is False:
-                self._rollback_best_effort()
+                if not self._rollback_verified_idle():
+                    return self._write_typed(op, out, out_cap, "Unknown", "rollback_outcome_unknown")
+                return self._write_typed(op, out, out_cap, "Conflict", "pre_commit_fault")
+
+            commit_attempted = True
+            try:
+                self._connection.commit()
+            except Exception as exc:  # noqa: BLE001 - committed vs rolled back is unknowable here
+                self.last_error = f"{type(exc).__name__}: {exc}"
                 return self._write_typed(op, out, out_cap, "Unknown", "commit_outcome_unknown")
-            self._connection.commit()
             self.transactions += 1
+            if not self._driver_idle():
+                return self._write_typed(op, out, out_cap, "Unknown", "commit_outcome_unknown")
+            if self.after_commit_hook is not None:
+                self.after_commit_hook(op)
             if op in self.ack_loss_ops:
                 self.ack_loss_ops.remove(op)
                 return -3
             ctypes.memmove(out, payload, len(payload))
             return len(payload)
         except permit_ledger.ObligationRefusal as exc:
-            self._rollback_best_effort()
+            if not self._rollback_verified_idle():
+                return self._write_typed(op, out, out_cap, "Unknown", "rollback_outcome_unknown")
             return self._write_typed(op, out, out_cap, "Conflict", str(exc))
         except Exception as exc:  # noqa: BLE001 - classify driver failures closed
             self.last_error = f"{type(exc).__name__}: {exc}"
+            if commit_attempted:
+                return self._write_typed(op, out, out_cap, "Unknown", "commit_outcome_unknown")
+            if not self._rollback_verified_idle():
+                return self._write_typed(op, out, out_cap, "Unknown", "rollback_outcome_unknown")
             pgcode = getattr(exc, "pgcode", None)
-            try:
-                self._connection.rollback()
-            except Exception:
-                return -3
             if pgcode == "55P03":
                 return self._write_typed(op, out, out_cap, "Conflict", "boundary_in_progress")
             if pgcode == "23505":
                 return self._write_typed(op, out, out_cap, "Conflict", "durable_identity_conflict")
             return self._write_typed(op, out, out_cap, "Unknown", "storage_outcome_unknown")
+
+    def _rollback_verified_idle(self) -> bool:
+        try:
+            self._connection.rollback()
+        except Exception:
+            return False
+        return self._driver_idle()
+
+    def _rollback_then_typed(self, op, out, out_cap, status, reason):
+        if not self._rollback_verified_idle():
+            reason = "rollback_outcome_unknown"
+        return self._write_typed(op, out, out_cap, status, reason)
 
     def _execute_typed(self, op: int, request):
         if op == OP_CLAIM_CORE:
@@ -588,6 +673,8 @@ class PermitAuthorityTransport(LedgerTransport):
             return self._create_obligation(request["envelope"])
         if op == OP_RECORD_OUTCOME:
             return self.adapter.record_outcome(request)
+        if op == OP_CLOCK_SAMPLE:
+            return self.adapter.clock_sample(request)
         raise ValueError("unknown_operation")
 
     def _create_obligation(self, envelope):
@@ -616,15 +703,8 @@ class PermitAuthorityTransport(LedgerTransport):
         ctypes.memmove(out, payload, len(payload))
         return len(payload)
 
-    def _rollback_best_effort(self):
-        try:
-            self._connection.rollback()
-        except Exception:
-            pass
-
     def lose_next_ack(self, op: int) -> None:
         self.ack_loss_ops.add(int(op))
-
 
 def u64_max_expiry() -> int:
     # Retained only so old imports fail loudly if used: a near-max expiry is not a valid authority.
@@ -663,7 +743,7 @@ def make_record(execution_id: str, attempt: int, idempotency_key: str, owner: st
         },
         "attempt": attempt,
         "budget": {"max_units": 1, "label": unicode_text} if unicode_text else {"max_units": 1},
-        "deadline": {"lease_until_ms": 10000},
+        "deadline": {"action_deadline_ms": 250},
         "execution_id": execution_id,
         "idempotency_key": idempotency_key,
         "input_bytes_sha256": digest((byte + 4) % 251),

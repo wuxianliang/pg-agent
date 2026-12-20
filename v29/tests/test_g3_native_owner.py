@@ -91,13 +91,13 @@ def main() -> int:
         def connect():
             return cluster.connect(login=login)
 
-        def activate(connection, owner: str, fence: str) -> None:
+        def activate(connection, owner: str, fence: str, deadline_ms: int = 60000) -> None:
             with connection.cursor() as cursor:
                 cursor.execute(
                     "INSERT INTO v29_exec.owner_incarnations "
                     "(owner_id, fence, owner_generation, activated_at_ms, admit_after_ms, "
-                    " max_action_deadline_ms, cleanup_margin_ms) VALUES (%s,%s,1,0,0,60000,1000)",
-                    (owner, fence))
+                    " max_action_deadline_ms, cleanup_margin_ms) VALUES (%s,%s,1,0,0,%s,1000)",
+                    (owner, fence, deadline_ms))
             connection.commit()
 
         # Positive non-superuser owner execution.
@@ -106,7 +106,8 @@ def main() -> int:
         activate(conn, owner, fence)
         execution_id = "exec-real-" + uuid.uuid4().hex[:10]
         record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
-        auth = native.make_auth(owner, fence)
+        db_now = int(scalar(conn, "SELECT floor(extract(epoch from clock_timestamp()) * 1000)::bigint"))
+        auth = native.make_auth(owner, fence, lease_until_ms=db_now + 10000)
         envelope = native.make_obligation_create_envelope(execution_id, POLICY)
         transport = native.PermitAuthorityTransport(conn)
         driver = native.NativeOwnerExecute(transport)
@@ -136,10 +137,10 @@ def main() -> int:
             check(obligation == ("settled", 6),
                   f"obligation CAS chain must end settled at generation 6, saw {obligation}")
             expected_order = [native.OP_CREATE_OBLIGATION, native.OP_CLAIM_CORE, native.OP_BOUNDARY_CORE,
-                              native.OP_REREAD_BOUNDARY, native.OP_REVALIDATE, native.OP_TXN_OPEN,
+                              native.OP_REREAD_BOUNDARY, native.OP_CLOCK_SAMPLE, native.OP_REVALIDATE, native.OP_TXN_OPEN,
                               native.OP_RECORD_OUTCOME, native.OP_SETTLE]
-            check(transport.calls[:8] == expected_order,
-                  f"owner callback order must be create-before-claim and gated handoffs: {transport.calls[:8]}")
+            check(transport.calls[:9] == expected_order,
+                  f"owner callback order must be create-before-claim and gated handoffs: {transport.calls[:9]}")
 
             # Re-invocation is not a retryable action: create replays, claim sees the durable
             # intent, and no second fixture action/evidence file is possible.
@@ -184,12 +185,18 @@ def main() -> int:
         envelope = native.make_obligation_create_envelope(execution_id, POLICY)
         transport = native.PermitAuthorityTransport(conn)
         driver = native.NativeOwnerExecute(transport)
-        transport.set_txn_open(True)
+        def open_transaction_after_revalidate(op):
+            if op == native.OP_REVALIDATE:
+                with conn.cursor() as cursor:
+                    cursor.execute("SELECT 1")
+        transport.after_commit_hook = open_transaction_after_revalidate
         with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
             code, report = driver.execute(record, auth, evidence_dir, envelope)
             check(code == 1 and report.get("stage") == "idle_guard" and report.get("action_attempted") is False
-                  and len(list(Path(evidence_dir).iterdir())) == 0,
-                  f"non-IDLE doubt must prevent fixture action: {code} {report}")
+                  and len(list(Path(evidence_dir).iterdir())) == 0
+                  and conn.get_transaction_status() != 0,
+                  f"real non-IDLE driver state must prevent fixture action: {code} {report}")
+        conn.rollback()
         conn.close()
 
         # Competing resolution of the external obligation before claim fails the generation CAS.
@@ -257,6 +264,43 @@ def main() -> int:
             check(code == 1 and report.get("stage") == "lease_check" and report.get("action_attempted") is False
                   and len(list(Path(evidence_dir).iterdir())) == 0,
                   f"insufficient lease must prevent fixture action: {code} {report}")
+        conn.close()
+
+        # A stale trusted clock sample stops before the offline fixture action.
+        conn = connect()
+        owner = "owner-stale-clock"; fence = "fence-stale-clock"
+        activate(conn, owner, fence)
+        execution_id = "exec-stale-clock-" + uuid.uuid4().hex[:10]
+        record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+        auth = native.make_auth(owner, fence)
+        envelope = native.make_obligation_create_envelope(execution_id, POLICY)
+        transport = native.PermitAuthorityTransport(conn)
+        import time
+        transport.after_commit_hook = lambda op: time.sleep(1.1) if op == native.OP_REVALIDATE else None
+        driver = native.NativeOwnerExecute(transport)
+        with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
+            code, report = driver.execute(record, auth, evidence_dir, envelope)
+            check(code == 1 and report.get("stage") == "clock_check" and report.get("reason") == "stale_clock_sample"
+                  and report.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 0,
+                  f"stale trusted clock sample must prevent fixture action: {code} {report}")
+        conn.close()
+
+        # Adequate lease does not rescue an authorization expiry reached before action.
+        conn = connect()
+        owner = "owner-expiry-clock"; fence = "fence-expiry-clock"
+        activate(conn, owner, fence, deadline_ms=250)
+        execution_id = "exec-expiry-clock-" + uuid.uuid4().hex[:10]
+        record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+        auth = native.make_auth(owner, fence)
+        envelope = native.make_obligation_create_envelope(execution_id, POLICY)
+        transport = native.PermitAuthorityTransport(conn)
+        transport.after_commit_hook = lambda op: time.sleep(0.3) if op == native.OP_BOUNDARY_CORE else None
+        driver = native.NativeOwnerExecute(transport)
+        with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
+            code, report = driver.execute(record, auth, evidence_dir, envelope)
+            check(code == 1 and report.get("stage") == "clock_check" and report.get("reason") == "authorization_expired"
+                  and report.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 0,
+                  f"expired boundary authorization must prevent fixture action despite lease: {code} {report}")
         conn.close()
 
         # The session object is thread-confined; cross-thread use is a typed refusal and no SQL.

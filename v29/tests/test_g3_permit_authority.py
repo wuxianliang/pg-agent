@@ -8,6 +8,7 @@ SQL or source-text coincidences.
 """
 from __future__ import annotations
 
+import ctypes
 import json
 import sys
 import threading
@@ -38,6 +39,28 @@ def scalar(connection, sql: str, params=()):
         value = cursor.fetchone()[0]
     connection.rollback()
     return value
+
+
+def invoke_typed(transport, op: int, request: dict, capacity: int = 65536):
+    payload = ledger.canonical_json_bytes(request)
+    source = ctypes.create_string_buffer(payload, len(payload))
+    out = ctypes.create_string_buffer(capacity)
+    code = transport.callback(int(op), source, len(payload), out, capacity)
+    raw = out.value
+    try:
+        body = json.loads(raw.decode("utf-8")) if raw else {}
+    except Exception:
+        body = {"unparsed": raw.decode("utf-8", "replace")}
+    return int(code), body
+
+
+def boundary_request(record: dict, digest: str, owner: str, fence: str, write: bool = True):
+    return {
+        "schema": native.WIRE_SCHEMA, "op": native.OP_BOUNDARY_CORE,
+        "execution_id": record["execution_id"], "attempt": record["attempt"],
+        "ticket_digest": digest, "owner": owner, "fence": fence,
+        "boundary_write": write, "obligation_generation": None,
+    }
 
 
 def activate_owner(connection, owner: str, fence: str, deadline_ms: int = 60000, admit_after_ms: int = 0) -> None:
@@ -254,6 +277,16 @@ def main() -> int:  # noqa: C901 - one ordered behavioural gate
         first_boundary = boundaries(conn, "exec-positive", 1)[0]
         check(first_boundary[3] > 0 and first_boundary[4] == int(claim_body["facts"]["authorization_expiry_ms"]),
               f"boundary must store real clock time and exact claim expiry, saw {first_boundary}")
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT created_at_ms FROM v29_exec.execution_records WHERE execution_id='exec-positive' AND attempt=1")
+            created_ms = int(cursor.fetchone()[0])
+        conn.rollback()
+        check(int(claim_body["facts"]["authorization_expiry_ms"]) == created_ms + 60000
+              and first_boundary[4] == created_ms + 60000,
+              f"expiry must be derived from original claim created_at plus original policy: created={created_ms} boundary={first_boundary}")
+        check(not ledger.PermitSqlAdapter._authorization_expired(100, 100)
+              and ledger.PermitSqlAdapter._authorization_expired(100, 101),
+              "the expiry predicate itself must accept equality and reject the first following millisecond")
 
         # B9: even after owner rotation, a fresh transaction replay of the same consumed
         # permit reads and returns the exact stored receipt; replay precedes fence/time.
@@ -380,9 +413,9 @@ def main() -> int:  # noqa: C901 - one ordered behavioural gate
         conn.commit()
         code, body = session.boundary()
         state = record_state(conn, "exec-b8", 1)
-        check(code == 2 and body.get("reason") == "ticket_digest_mismatch" and state[0] == "CLAIMED"
-              and len(boundaries(conn, "exec-b8", 1)) == 0,
-              f"B8 digest mismatch must fail closed: {code} {body} {state}")
+        check(code == 3 and body.get("status") == "Corrupt" and body.get("reason") == "ticket_digest_mismatch"
+              and state[0] == "CLAIMED" and len(boundaries(conn, "exec-b8", 1)) == 0,
+              f"B8 durable digest corruption must be distinct corruption with no write: {code} {body} {state}")
         session.close(); conn.close()
 
         # B10: DISPATCHED and the committed boundary are visible to fresh rereads.
@@ -399,8 +432,10 @@ def main() -> int:  # noqa: C901 - one ordered behavioural gate
         committed = session.boundary()[1]
         reread_record = session.reread_record("exec-b10", 1)[1]
         reread_boundary = session.reread_boundary("exec-b10", 1)[1]
+        boundary_projection = {key: reread_boundary["facts"].get(key) for key in committed["facts"]}
         check(reread_record["facts"]["core_state"] == "DISPATCHED"
-              and reread_boundary["facts"] == committed["facts"],
+              and boundary_projection == committed["facts"]
+              and reread_boundary["facts"]["record"] == record,
               f"B10 fresh rereads must expose exact DISPATCHED/boundary facts: {reread_record} {reread_boundary} {committed}")
         session.close(); conn.close()
 
@@ -435,9 +470,11 @@ def main() -> int:  # noqa: C901 - one ordered behavioural gate
         check(code == 3 and len(stored) == 1 and record_state(conn, "exec-b12", 1)[0] == "DISPATCHED",
               f"B12 lost boundary ACK must be Unknown but durable: {code} {body} {stored}")
         code, replay = session.boundary()
+        recovery_request = json.loads(transport.requests[-1])
         check(code == 4 and replay["facts"]["boundary_id"] == stored[0][0]
+              and recovery_request.get("boundary_write") is False
               and len(boundaries(conn, "exec-b12", 1)) == 1,
-              f"B12 same surviving permit must recover exact replay, saw {code} {replay}")
+              f"B12 same surviving permit must recover exact read-only replay, saw {code} {replay} {recovery_request}")
         session.close(); conn.close()
 
         # B13: hold the winner after real boundary writes but before COMMIT.  A second
@@ -515,18 +552,20 @@ def main() -> int:  # noqa: C901 - one ordered behavioural gate
         auth = native.make_auth(owner, fence)
         transport.before_commit_hook = lambda op: False if op == native.OP_CLAIM_CORE else True
         code, body = session.claim(record, auth)
-        check(code == 3 and record_state(conn, "exec-precommit", 1) is None,
-              f"pre-commit claim failure must be Unknown with zero durable rows: {code} {body}")
+        check(code == 2 and body.get("reason") == "pre_commit_fault" and record_state(conn, "exec-precommit", 1) is None,
+              f"pre-commit claim failure must be a definite no-write conflict with zero durable rows: {code} {body}")
         transport.before_commit_hook = None
         check(session.claim(record, auth)[0] == 0, "pre-commit claim retry did not succeed")
         transport.before_commit_hook = lambda op: False if op == native.OP_BOUNDARY_CORE else True
         code, body = session.boundary()
-        check(code == 3 and record_state(conn, "exec-precommit", 1)[0] == "CLAIMED"
+        check(code == 2 and body.get("reason") == "pre_commit_fault" and record_state(conn, "exec-precommit", 1)[0] == "CLAIMED"
               and len(boundaries(conn, "exec-precommit", 1)) == 0,
-              f"pre-commit boundary failure must leave CLAIMED with no boundary: {code} {body}")
+              f"pre-commit boundary failure must be a definite no-write witness: {code} {body}")
         transport.before_commit_hook = None
-        check(session.boundary()[0] == 0 and len(boundaries(conn, "exec-precommit", 1)) == 1,
-              "pre-commit boundary retry did not expose exactly one boundary")
+        code, readonly = session.boundary()
+        check(code == 2 and readonly.get("reason") == "missing_outstanding_authority"
+              and len(boundaries(conn, "exec-precommit", 1)) == 0,
+              f"after a definite pre-commit rollback the demoted permit must be recovery-only, not a rewrite: {code} {readonly}")
         session.close(); conn.close()
 
         # Revalidate positive: exact stored boundary expiry is returned for the fresh dispatch.
@@ -746,6 +785,221 @@ def main() -> int:  # noqa: C901 - one ordered behavioural gate
         check(code == 2 and body.get("reason") == "pre_dispatch_evidence_missing"
               and record_state(conn, "exec-not-sent-bad", 1)[0] == "CLAIMED",
               f"missing pre-dispatch evidence must never prove not-sent: {code} {body}")
+        session.close(); conn.close()
+
+        # T1/F2: a valid but unrelated active owner/fence pair is not first-write authority.
+        conn = connect()
+        transport, session = session_for(conn)
+        owner = "owner-authority"; fence = "fence-authority"
+        activate_owner(conn, owner, fence)
+        activate_owner(conn, "owner-unrelated", "fence-unrelated")
+        activate_owner(conn, "owner-same-fence", fence)
+        record = native.make_record("exec-authority", 1, "idem-authority", owner, fence)
+        auth = native.make_auth(owner, fence)
+        check(session.claim(record, auth)[0] == 0, "authority-confusion claim setup failed")
+        digest = ledger.record_ticket_digest(record)
+        for confused_owner, confused_fence in (("owner-unrelated", "fence-unrelated"), ("owner-same-fence", fence)):
+            request = boundary_request(record, digest, confused_owner, confused_fence, True)
+            code, body = invoke_typed(transport, native.OP_BOUNDARY_CORE, request)
+            check(code > 0 and body.get("status") == "Conflict" and body.get("reason") == "original_authority_mismatch",
+                  f"unrelated active pair must not authorize first write: {confused_owner} {code} {body}")
+        check(len(boundaries(conn, "exec-authority", 1)) == 0 and record_state(conn, "exec-authority", 1)[0] == "CLAIMED",
+              "authority-confusion probes must leave no boundary and no transition")
+
+        # F1/F2: a valid-shaped wrong digest is a logical conflict, while a wire carrying
+        # caller expiry is malformed before SQL. Neither may create or replay a boundary.
+        wrong_digest_request = boundary_request(record, digest, owner, fence, True)
+        wrong_digest_request["ticket_digest"] = "0" * 64
+        code, body = invoke_typed(transport, native.OP_BOUNDARY_CORE, wrong_digest_request)
+        check(code > 0 and body.get("status") == "Conflict" and body.get("reason") == "ticket_digest_mismatch",
+              f"wrong permit digest must be exact conflict: {code} {body}")
+        forged = boundary_request(record, digest, owner, fence, True)
+        forged["authorization_expiry_ms"] = str(2**62)
+        tx_before = transport.transactions
+        code, body = invoke_typed(transport, native.OP_BOUNDARY_CORE, forged)
+        check(code > 0 and body.get("status") == "Invalid" and body.get("reason") == "malformed_request"
+              and transport.transactions == tx_before,
+              f"caller-carried expiry must be rejected by strict wire shape before a transaction: {code} {body}")
+        check(len(boundaries(conn, "exec-authority", 1)) == 0,
+              "wrong digest/forged expiry probes must not write a boundary")
+        session.close(); conn.close()
+
+        # F8: tampering with the boundary's immutable association is corruption on both
+        # boundary reread and revalidate, distinct from an ordinary logical conflict.
+        conn = connect()
+        transport, session = session_for(conn)
+        owner = "owner-corrupt-assoc"; fence = "fence-corrupt-assoc"
+        activate_owner(conn, owner, fence)
+        record = native.make_record("exec-corrupt-assoc", 1, "idem-corrupt-assoc", owner, fence)
+        auth = native.make_auth(owner, fence)
+        check(session.claim(record, auth)[0] == 0 and session.boundary()[0] == 0, "corrupt-association setup failed")
+        with conn.cursor() as cursor:
+            cursor.execute("UPDATE v29_exec.dispatch_boundaries SET fence='wrong-fence' WHERE execution_id='exec-corrupt-assoc' AND attempt=1")
+        conn.commit()
+        code, corrupt_reread = session.reread_boundary("exec-corrupt-assoc", 1)
+        check(code == 3 and corrupt_reread.get("status") == "Corrupt"
+              and corrupt_reread.get("reason") == "boundary_association_mismatch",
+              f"wrong boundary fence must surface as shared-association corruption: {code} {corrupt_reread}")
+        code, corrupt_revalidate = session.revalidate(record, auth)
+        check(code == 3 and corrupt_revalidate.get("status") == "Corrupt"
+              and corrupt_revalidate.get("reason") == "boundary_association_mismatch",
+              f"revalidate must use the same association witness: {code} {corrupt_revalidate}")
+        session.close(); conn.close()
+
+        # T1 transaction authority: autocommit and caller-open transactions are no-SQL
+        # refusals; the caller transaction is not rolled back. A session default of
+        # repeatable-read is overridden and verified as READ COMMITTED inside the callback.
+        conn = connect()
+        owner = "owner-txn"; fence = "fence-txn"
+        activate_owner(conn, owner, fence)
+        transport = native.PermitAuthorityTransport(conn)
+        session = native.NativeOwnerSession(transport)
+        record = native.make_record("exec-txn-autocommit", 1, "idem-txn-autocommit", owner, fence)
+        auth = native.make_auth(owner, fence)
+        conn.autocommit = True
+        code, body = session.claim(record, auth)
+        check(code == 1 and body.get("reason") == "autocommit_connection"
+              and record_state(conn, "exec-txn-autocommit", 1) is None and transport.transactions == 0,
+              f"autocommit must be a no-SQL invalid refusal: {code} {body}")
+        conn.autocommit = False
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        before_status = conn.get_transaction_status()
+        record2 = native.make_record("exec-txn-open", 1, "idem-txn-open", owner, fence)
+        code, body = session.claim(record2, auth)
+        check(code == 1 and body.get("reason") == "non_idle_connection"
+              and conn.get_transaction_status() == before_status and before_status != 0,
+              f"caller-open transaction must be refused without takeover or rollback: {code} {body}")
+        conn.rollback()
+        session.close(); conn.close()
+
+        conn = connect()
+        conn.autocommit = True
+        try:
+            native.PermitAuthorityTransport(conn)
+            bind_failed = False
+        except ValueError as exc:
+            bind_failed = "autocommit" in str(exc)
+        check(bind_failed, "autocommit connection must be rejected at bind")
+        conn.close()
+
+        conn = connect()
+        with conn.cursor() as cursor:
+            cursor.execute("SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        conn.rollback()
+        transport = native.PermitAuthorityTransport(conn)
+        session = native.NativeOwnerSession(transport)
+        record = native.make_record("exec-txn-rc", 1, "idem-txn-rc", owner, fence)
+        code, body = session.claim(record, auth)
+        check(code == 0 and transport.last_transaction_isolation == "read committed",
+              f"callback must enforce and verify READ COMMITTED despite session default: {code} {body} {transport.last_transaction_isolation}")
+        session.close(); conn.close()
+
+        # Pre-encoded output-capacity failure is rollback-only: no partial boundary facts.
+        conn = connect()
+        transport = native.PermitAuthorityTransport(conn)
+        owner = "owner-capacity"; fence = "fence-capacity"
+        activate_owner(conn, owner, fence)
+        record = native.make_record("exec-capacity", 1, "idem-capacity", owner, fence)
+        auth = native.make_auth(owner, fence)
+        session = native.NativeOwnerSession(transport)
+        check(session.claim(record, auth)[0] == 0, "capacity claim setup failed")
+        digest = ledger.record_ticket_digest(record)
+        tx_before = transport.transactions
+        code, body = invoke_typed(transport, native.OP_BOUNDARY_CORE,
+                                  boundary_request(record, digest, owner, fence, True), capacity=32)
+        check(code == -1 and len(boundaries(conn, "exec-capacity", 1)) == 0
+              and record_state(conn, "exec-capacity", 1)[0] == "CLAIMED"
+              and transport.transactions == tx_before,
+              f"output-capacity failure must roll back all provisional boundary work: {code} {body}")
+        session.close(); conn.close()
+
+        # T2/F5: supplied evidence must equal the complete typed durable payload.  Mutating
+        # any authoritative typed field is not a near-match; the caller list never becomes authority.
+        conn = connect()
+        transport, session = session_for(conn)
+        owner = "owner-typed-ev"; fence = "fence-typed-ev"
+        activate_owner(conn, owner, fence)
+        record = native.make_record("exec-typed-ev", 1, "idem-typed-ev", owner, fence)
+        auth = native.make_auth(owner, fence)
+        check(session.claim(record, auth)[0] == 0 and session.boundary()[0] == 0, "typed-evidence setup failed")
+        boundary_id = boundaries(conn, "exec-typed-ev", 1)[0][0]
+        evidence = make_evidence(record, boundary_id, "responded_ok", response_digest="aa" * 32)
+        seed_durable_evidence(conn, evidence)
+        identity = {"execution_id": record["execution_id"], "attempt": 1,
+                    "original_fence": record["original_fence"], "idempotency_key": record["idempotency_key"]}
+        for field, value in (("monotonic_ms", 11), ("response_digest", "bb" * 32),
+                             ("original_fence", "wrong"), ("cleanup_status", "dirty"),
+                             ("artifact_digest", "00" * 32)):
+            mutated = json.loads(json.dumps(evidence))
+            mutated[field] = value
+            code, body = session.reconcile(identity, auth, [mutated])
+            check(code == 2 and body.get("reason") == "evidence_not_durable"
+                  and record_state(conn, "exec-typed-ev", 1)[0] == "DISPATCHED",
+                  f"typed field mismatch {field} must be zero-write evidence_not_durable: {code} {body}")
+        code, body = session.reconcile(identity, auth, [evidence])
+        check(code == 0 and body.get("status") == "Adopted" and record_state(conn, "exec-typed-ev", 1)[0] == "RECEIPTED",
+              f"exact complete typed payload must adopt: {code} {body}")
+        session.close(); conn.close()
+
+        # F5 reduction: identical responded payload with different witness timestamps is
+        # consistent; same status with a different response digest is authoritative conflict.
+        for label, second_digest, expected_outcome, expected_status in (
+            ("consistent", "cc" * 32, "responded_ok", "Adopted"),
+            ("conflicting", "dd" * 32, "send_uncertain", "Debt"),
+        ):
+            conn = connect()
+            transport, session = session_for(conn)
+            owner = "owner-reduce-" + label; fence = "fence-reduce-" + label
+            activate_owner(conn, owner, fence)
+            record = native.make_record("exec-reduce-" + label, 1, "idem-reduce-" + label, owner, fence)
+            auth = native.make_auth(owner, fence)
+            check(session.claim(record, auth)[0] == 0 and session.boundary()[0] == 0, label + " reduction setup failed")
+            boundary_id = boundaries(conn, record["execution_id"], 1)[0][0]
+            first_digest = "cc" * 32
+            ev1 = make_evidence(record, boundary_id, "responded_ok", response_digest=first_digest, outcome_label=label + "1")
+            ev2 = make_evidence(record, boundary_id, "responded_ok", response_digest=second_digest, outcome_label=label + "2")
+            ev2["monotonic_ms"] = 99
+            ev2["ledger_time_interval"] = {"lower_bound_ms": 3, "upper_bound_ms": 4}
+            seed_durable_evidence(conn, ev1); seed_durable_evidence(conn, ev2)
+            identity = {"execution_id": record["execution_id"], "attempt": 1,
+                        "original_fence": record["original_fence"], "idempotency_key": record["idempotency_key"]}
+            code, body = session.reconcile(identity, auth, [ev1, ev2])
+            state = record_state(conn, record["execution_id"], 1)
+            check(code == 0 and body.get("status") == expected_status and state[0] == "RECEIPTED",
+                  f"{label} typed reduction must produce {expected_status}: {code} {body} {state}")
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT outcome FROM v29_exec.execution_records WHERE execution_id=%s AND attempt=1",
+                               (record["execution_id"],))
+                outcome = cursor.fetchone()[0]
+            conn.rollback()
+            check(outcome == expected_outcome,
+                  f"{label} reduction outcome mismatch: {outcome} != {expected_outcome}")
+            session.close(); conn.close()
+
+        # F5 ambiguity: a non-visible index row is not admissible evidence and cannot be
+        # ignored as absence; it degrades the receipt to send_uncertain debt.
+        conn = connect()
+        transport, session = session_for(conn)
+        owner = "owner-hidden-ev"; fence = "fence-hidden-ev"
+        activate_owner(conn, owner, fence)
+        record = native.make_record("exec-hidden-ev", 1, "idem-hidden-ev", owner, fence)
+        auth = native.make_auth(owner, fence)
+        check(session.claim(record, auth)[0] == 0 and session.boundary()[0] == 0, "hidden-evidence setup failed")
+        boundary_id = boundaries(conn, "exec-hidden-ev", 1)[0][0]
+        visible = make_evidence(record, boundary_id, "responded_ok", response_digest="ee" * 32, outcome_label="visible")
+        hidden = make_evidence(record, boundary_id, "responded_ok", response_digest="ee" * 32, outcome_label="hidden")
+        seed_durable_evidence(conn, visible)
+        seed_durable_evidence(conn, hidden, visibility="unreadable")
+        identity = {"execution_id": record["execution_id"], "attempt": 1,
+                    "original_fence": record["original_fence"], "idempotency_key": record["idempotency_key"]}
+        code, body = session.reconcile(identity, auth, [visible])
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT outcome FROM v29_exec.execution_records WHERE execution_id='exec-hidden-ev' AND attempt=1")
+            outcome = cursor.fetchone()[0]
+        conn.rollback()
+        check(code == 0 and body.get("status") == "Debt" and outcome == "send_uncertain",
+              f"ambiguous non-visible evidence must degrade to uncertain debt: {code} {body} {outcome}")
         session.close(); conn.close()
 
     print(f"[passed] v29 g3 permit authority; cases={CASES}; stage=G3-S6")

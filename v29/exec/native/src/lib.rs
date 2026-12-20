@@ -776,6 +776,22 @@ pub unsafe extern "C" fn v29_owner_execute(
         return fail("input", "malformed_record_or_auth", out, out_cap);
     };
 
+    let action_deadline_ms = {
+        let JsonValue::Object(deadline) = record.deadline() else {
+            return fail("input", "missing_action_deadline", out, out_cap);
+        };
+        if deadline.len() != 1 {
+            return fail("input", "missing_action_deadline", out, out_cap);
+        }
+        match deadline.get("action_deadline_ms") {
+            Some(JsonValue::Integer(value)) => match u64::try_from(i64::from(*value)) {
+                Ok(number) => number,
+                Err(_) => return fail("input", "missing_action_deadline", out, out_cap),
+            },
+            _ => return fail("input", "missing_action_deadline", out, out_cap),
+        }
+    };
+
     // Create-before-claim uses the existing canonical service entrypoint. A replay is
     // not success for this invocation's action authority: the later duplicate claim
     // will fail before any fixture action.
@@ -801,6 +817,27 @@ pub unsafe extern "C" fn v29_owner_execute(
         Ok(Some(stored)) if stored == boundary => {}
         _ => return fail("boundary_visibility", "boundary_visibility_doubt", out, out_cap),
     }
+
+    // Trusted DB clock sample, bracketed in one owner-local monotonic domain.  The
+    // caller-supplied auth sample is deliberately not authority for the action edge.
+    let clock_started = std::time::Instant::now();
+    let clock_request = owner_envelope(pg_owner_ledger::OP_CLOCK_SAMPLE, vec![]);
+    let clock_reply = pg_owner_ledger::call(callback, pg_owner_ledger::OP_CLOCK_SAMPLE, &clock_request);
+    let clock_finished = std::time::Instant::now();
+    let rtt_upper_ms = u64::try_from((clock_finished.duration_since(clock_started).as_micros() + 999) / 1000)
+        .unwrap_or(u64::MAX);
+    let db_time_upper_ms = match clock_reply {
+        Ok(ref reply) if reply.status() == "Committed" && reply.facts().len() == 1 => {
+            match reply.facts().get("db_time_upper_bound_ms") {
+                Some(JsonValue::String(value)) if !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_digit()) => {
+                    match value.parse::<u64>() { Ok(number) => number, Err(_) => return fail("clock_sample", "clock_response_unvalidated", out, out_cap) }
+                }
+                _ => return fail("clock_sample", "clock_response_unvalidated", out, out_cap),
+            }
+        }
+        _ => return fail("clock_sample", "clock_response_unvalidated", out, out_cap),
+    };
+
     match ledger.revalidate(&auth, &record) {
         RevalidateResult::Valid { authorization_expiry_ms, .. }
             if authorization_expiry_ms == boundary.authorization_expiry_ms => {}
@@ -809,10 +846,11 @@ pub unsafe extern "C" fn v29_owner_execute(
         RevalidateResult::Unknown(reason) => return fail("revalidate", reason, out, out_cap),
     }
 
-    if auth.lease.lease_until_ms < boundary.authorization_expiry_ms
-        || auth.lease.sample.valid_until_mono_ms < auth.lease.sample.captured_at_mono_ms
-    {
-        return fail("lease_check", "insufficient_lease", out, out_cap);
+    let Some((max_action_deadline_ms, cleanup_margin_ms)) = ledger.revalidate_action_limits() else {
+        return fail("revalidate", "revalidate_response_unvalidated", out, out_cap);
+    };
+    if action_deadline_ms > max_action_deadline_ms {
+        return fail("clock_check", "action_deadline_exceeds_limit", out, out_cap);
     }
 
     // Actual IDLE check. The legacy callback contract returns 0 only when Python can
@@ -820,6 +858,29 @@ pub unsafe extern "C" fn v29_owner_execute(
     let idle = callback(pg_ledger::OP_TXN_OPEN, std::ptr::null(), 0, std::ptr::null_mut(), 0);
     if idle != 0 {
         return fail("idle_guard", "non_idle_connection", out, out_cap);
+    }
+
+    let elapsed_since_sample_ms = u64::try_from((clock_finished.elapsed().as_micros() + 999) / 1000)
+        .unwrap_or(u64::MAX);
+    if elapsed_since_sample_ms > 1000 {
+        return fail("clock_check", "stale_clock_sample", out, out_cap);
+    }
+    let Some(conservative_now_ms) = db_time_upper_ms
+        .checked_add(elapsed_since_sample_ms)
+        .and_then(|value| value.checked_add(rtt_upper_ms)) else {
+        return fail("clock_check", "clock_interval_overflow", out, out_cap);
+    };
+    let Some(action_complete_ms) = conservative_now_ms.checked_add(action_deadline_ms) else {
+        return fail("clock_check", "clock_interval_overflow", out, out_cap);
+    };
+    if action_complete_ms > boundary.authorization_expiry_ms {
+        return fail("clock_check", "authorization_expired", out, out_cap);
+    }
+    let Some(required_lease_ms) = action_deadline_ms.checked_add(cleanup_margin_ms) else {
+        return fail("clock_check", "clock_interval_overflow", out, out_cap);
+    };
+    if auth.lease.lease_until_ms.saturating_sub(conservative_now_ms) < required_lease_ms {
+        return fail("lease_check", "insufficient_lease", out, out_cap);
     }
 
     // Exactly one deterministic offline fixture action. It is deliberately not network
