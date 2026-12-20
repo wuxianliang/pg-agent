@@ -1,8 +1,15 @@
 # D-G3-01 conformance report (D4)
 
-**Status: submitted for independent adversarial review. The deviation stays OPEN until
-that review accepts this report.** This document exists because the previous closure was
-declared before review and was rejected.
+**Status: REJECTED by independent adversarial review. D-G3-01 remains OPEN.**
+
+This is the second closure attempt for this deviation, and the second to be rejected. The
+sections below are kept as submitted so the record shows what was claimed; §6 records what
+the review found and which claims are retracted.
+
+---
+
+## Original submission (retained for the record)
+
 
 ## 1. Identity of the reviewed bytes
 
@@ -117,3 +124,33 @@ minted, a second boundary can be committed, a replay returns a different boundar
 timestamp, a stale fence or an expired authorization is accepted, the state does not reach
 `DISPATCHED`, or one of the 71 cases would still pass with its behaviour removed. If any
 of that is possible, this report is wrong and the deviation stays open.
+
+---
+
+## 6. Review outcome: REJECTED
+
+The independent adversarial review returned **reject**. What it falsified, with probes
+rather than reading:
+
+| # | finding | consequence |
+|---|---|---|
+| R1 | **PostgreSQL does not decide boundary expiry** — the transport trusts a caller-supplied expiry and stores it. A hand-formed production-wire boundary request carrying `expiry + 60000` against an already-expired claim returned `Committed` and persisted the forged expiry | §2's claim that "SQL is the authority for expiry" is **retracted** |
+| R2 | **wrong owner/fence scalars are accepted** — a boundary carrying owner facts that do not match the active incarnation is not refused | §2's fencing claim is **retracted** |
+| R3 | **recovery after `Unknown` is too permissive** — the first write's authority survives, so a second presentation can still act | the recovery claim in §2 is **narrowed to "reread works", not "authority is re-established safely"** |
+| R4 | **transaction atomicity depends on an unchecked connection setting** — with an autocommit connection, a boundary the caller believes it rolled back is committed | §3's evidence does not cover this; the gate never exercises autocommit |
+| R5 | **reconcile does not require full typed-evidence equality** | the report's §2 "recovery" claim is wider than the code |
+
+### What the review confirmed as genuine progress
+
+- canonical ticket-digest comparison;
+- the `CLAIMED → DISPATCHED` transition;
+- exact committed replay, with the original boundary id and timestamp;
+- thread confinement of the custody guard;
+- opcodes 22–26 implemented rather than stubbed.
+
+### What this means
+
+D-G3-01 stays **open**. The next closure attempt must fix R1–R5 first, and the report must
+be written *after* those fixes are independently verified — not before. The two full
+regression runs recorded above were green, and they were green while R1 was exploitable;
+that is the clearest evidence available that a green suite is not a closure argument.
