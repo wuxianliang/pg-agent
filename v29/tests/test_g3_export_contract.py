@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import ctypes
 import hashlib
+import inspect
 import json
+import os
 import sys
 import threading
 import uuid
@@ -27,6 +29,30 @@ import v29.migrations as migrations  # noqa: E402
 from v29.exec import ledger, native  # noqa: E402
 
 WIRE = native.WIRE_SCHEMA
+CASES = 0
+
+
+def _witness_event(event: dict) -> None:
+    path = os.environ.get("G3_WITNESS_LOG")
+    if not path:
+        return
+    payload = {"suite": "export_contract", **event}
+    with open(path, "a", encoding="utf-8") as stream:
+        stream.write(json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n")
+
+
+def _witness_terminal(outcome: str, detail: str = "") -> None:
+    _witness_event({"event": "terminal", "outcome": outcome, "detail": detail, "cases": CASES})
+
+
+def _witness_provenance() -> None:
+    _witness_event({
+        "event": "provenance", "root": str(ROOT),
+        "ledger_file": str(Path(ledger.__file__).resolve()),
+        "native_file": str(Path(native.__file__).resolve()),
+        "native_crate_dir": str(native.CRATE_DIR.resolve()),
+        "native_library": str(native.LIBRARY.resolve()),
+    })
 
 
 def canonical(value) -> bytes:
@@ -104,7 +130,16 @@ class CaseFailure(AssertionError):
 
 
 def expect(condition: bool, detail: str) -> None:
-    if not condition:
+    global CASES
+    passed = bool(condition)
+    line = inspect.currentframe().f_back.f_lineno
+    CASES += 1
+    _witness_event({
+        "event": "assertion", "seq": CASES, "line": line,
+        "witness_id": f"export:L{line}", "label": detail, "passed": passed,
+    })
+    if not passed:
+        _witness_terminal("assertion_failure", detail)
         raise CaseFailure(detail)
 
 
@@ -1159,6 +1194,9 @@ MANIFEST = [
 
 
 def main() -> int:
+    global CASES
+    CASES = 0
+    _witness_provenance()
     native.build(with_custody=True)
     library = native.LIBRARY.resolve()
     if not library.is_file():
@@ -1190,7 +1228,15 @@ def main() -> int:
         finally:
             boot.close()
         ctx = Ctx(cluster, login)
-        for case_id, criterion, symbol, op, fn in MANIFEST:
+        selected = os.environ.get("G3_WITNESS_LANE")
+        manifest = MANIFEST
+        if selected:
+            if not os.environ.get("G3_WITNESS_LOG"):
+                raise RuntimeError("G3_WITNESS_LANE requires G3_WITNESS_LOG")
+            manifest = [item for item in MANIFEST if item[0] == selected]
+            if not manifest:
+                raise RuntimeError(f"unknown G3 witness lane: {selected}")
+        for case_id, criterion, symbol, op, fn in manifest:
             if case_id in seen:
                 print(f"row|case={case_id}|verdict=FAIL|detail=duplicate case id")
                 failures += 1
@@ -1201,9 +1247,13 @@ def main() -> int:
                 projection, durable = fn(ctx)
                 row = (case_id, criterion, symbol, op, "PASS", projection, durable, "")
             except CaseFailure as exc:
+                if selected:
+                    raise
                 failures += 1
                 row = (case_id, criterion, symbol, op, "FAIL", "", "", str(exc))
             except Exception as exc:  # noqa: BLE001 - fixture failure is not semantic rejection
+                if selected:
+                    raise
                 failures += 1
                 row = (case_id, criterion, symbol, op, "FAIL", "", "", f"fixture_error:{type(exc).__name__}:{exc}")
             rows.append(row)
@@ -1213,14 +1263,16 @@ def main() -> int:
             if r[7]:
                 line += f"|detail={r[7]}"
             print(line, flush=True)
-    missing = [case_id for case_id, _c, _s, _o, _f in MANIFEST if case_id not in seen]
+    missing = [case_id for case_id, _c, _s, _o, _f in manifest if case_id not in seen]
     if missing:
         for case_id in missing:
             print(f"row|case={case_id}|verdict=FAIL|detail=missing")
         failures += len(missing)
     if failures or not rows:
+        _witness_terminal("failed", f"cases={len(rows)} failures={failures + (0 if rows else 1)}")
         print(f"export_contract=fail cases={len(rows)} failures={failures + (0 if rows else 1)}")
         return 1
+    _witness_terminal("passed", f"cases={len(rows)}")
     print(f"[passed] v29 g3 export contract; cases={len(rows)}; stage=G3-S6")
     return 0
 

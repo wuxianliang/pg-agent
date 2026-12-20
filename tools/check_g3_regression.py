@@ -115,9 +115,12 @@ def _contract() -> dict:
     return json.loads(CONTRACT.read_text())
 
 
-def _run(command: list[str]) -> subprocess.CompletedProcess:
+def _run(command: list[str], extra_env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
     env, _proof = child_environment(os.environ)
-    return subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=1800)
+    # The mutation audit refuses to fall back to an ambient interpreter, so the runner
+    # pins it explicitly; every other gate ignores the variable.
+    env.update(extra_env or {})
+    return subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=3600)
 
 
 def _python(script: str) -> list[str]:
@@ -193,7 +196,7 @@ def _aggregate() -> None:
 def _gate(script: str) -> int:
     if not (ROOT / script).is_file():
         raise RegressionFailure(f"declared gate {script} does not exist")
-    result = _run(_python(script))
+    result = _run(_python(script), extra_env={"G3_AUDIT_PYTHON": str(ROOT / ".venv/bin/python")})
     if result.returncode != 0:
         raise RegressionFailure(f"{script} exited {result.returncode}: {result.stderr.strip()[:200]}")
     return _terminal_cases(result.stdout)

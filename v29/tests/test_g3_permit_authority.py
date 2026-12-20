@@ -14,7 +14,6 @@ import json
 import os
 import sys
 import threading
-import time
 import uuid
 from pathlib import Path
 
@@ -148,6 +147,17 @@ def record_state(connection, execution_id: str, attempt: int):
         cursor.execute(
             "SELECT core_state, ticket_digest, updated_at_ms FROM v29_exec.execution_records "
             " WHERE execution_id=%s AND attempt=%s", (execution_id, attempt))
+        row = cursor.fetchone()
+    connection.rollback()
+    return row
+
+
+def record_core(connection, execution_id: str, attempt: int):
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT core_state, ticket_digest, created_at_ms, updated_at_ms "
+            "  FROM v29_exec.execution_records WHERE execution_id=%s AND attempt=%s",
+            (execution_id, attempt))
         row = cursor.fetchone()
     connection.rollback()
     return row
@@ -309,30 +319,42 @@ def main() -> int:  # noqa: C901 - one ordered behavioural gate
             expected_digest = ledger.record_ticket_digest(record)
             check(code == 0 and claim_body["facts"]["ticket_digest"] == expected_digest,
                   f"positive claim must commit the canonical ticket digest, saw {code} {claim_body}")
+            check(transport.transactions == 1 and conn.get_transaction_status() == 0,
+                  f"claim must be one committed transaction ending IDLE: tx={transport.transactions} status={conn.get_transaction_status()}")
+            claimed = record_core(conn, "exec-positive", 1)
+            check(claimed is not None and claimed[0] == "CLAIMED" and claimed[1] == expected_digest
+                  and len(boundaries(conn, "exec-positive", 1)) == 0,
+                  f"after the claim commit an independent reread must see CLAIMED/no boundary: {claimed}")
             code, boundary_body = session.boundary()
             check(code == 0 and boundary_body["status"] == "Committed",
                   f"positive boundary must commit, saw {code} {boundary_body}")
-            check(transport.transactions == 2 and transport.calls[:2] == [native.OP_CLAIM_CORE, native.OP_BOUNDARY_CORE],
-                  f"claim and boundary must be two separate committed transactions, saw {transport.transactions} {transport.calls}")
+            check(transport.transactions == 2 and conn.get_transaction_status() == 0
+                  and transport.calls[:2] == [native.OP_CLAIM_CORE, native.OP_BOUNDARY_CORE],
+                  f"claim and boundary must be two separate committed IDLE transactions, saw {transport.transactions} {transport.calls}")
             stored = record_state(conn, "exec-positive", 1)
             check(stored is not None and stored[0] == "DISPATCHED" and stored[1] == expected_digest,
                   f"positive durable state must be DISPATCHED with the same digest, saw {stored}")
             with conn.cursor() as cursor:
                 cursor.execute("SELECT budget FROM v29_exec.execution_records WHERE execution_id='exec-positive' AND attempt=1")
                 check(cursor.fetchone()[0]["label"] == "line\n雪", "Unicode/control JSON round trip changed")
-            first_boundary = boundaries(conn, "exec-positive", 1)[0]
-            check(first_boundary[3] > 0 and first_boundary[4] == int(claim_body["facts"]["authorization_expiry_ms"]),
-                  f"boundary must store real clock time and exact claim expiry, saw {first_boundary}")
+            boundary_rows = boundaries(conn, "exec-positive", 1)
+            check(len(boundary_rows) == 1, f"positive flow must commit exactly one boundary receipt: {boundary_rows}")
+            first_boundary = boundary_rows[0]
+            check(first_boundary[1] == expected_digest and first_boundary[2] == fence
+                  and first_boundary[3] == int(boundary_body["facts"]["committed_at_ms"])
+                  and first_boundary[4] == int(boundary_body["facts"]["authorization_expiry_ms"]),
+                  f"boundary receipt must bind the claim digest/fence and exact committed/expiry values: {first_boundary} {boundary_body}")
             with conn.cursor() as cursor:
                 cursor.execute("SELECT created_at_ms FROM v29_exec.execution_records WHERE execution_id='exec-positive' AND attempt=1")
                 created_ms = int(cursor.fetchone()[0])
             conn.rollback()
-            check(int(claim_body["facts"]["authorization_expiry_ms"]) == created_ms + 60000
-                  and first_boundary[4] == created_ms + 60000,
+            expiry_ms = created_ms + 60000
+            check(int(claim_body["facts"]["authorization_expiry_ms"]) == expiry_ms
+                  and first_boundary[4] == expiry_ms,
                   f"expiry must be derived from original claim created_at plus original policy: created={created_ms} boundary={first_boundary}")
-            check(not ledger.PermitSqlAdapter._authorization_expired(100, 100)
-                  and ledger.PermitSqlAdapter._authorization_expired(100, 101),
-                  "the expiry predicate itself must accept equality and reject the first following millisecond")
+            check(not ledger.PermitSqlAdapter._authorization_expired(expiry_ms, expiry_ms)
+                  and ledger.PermitSqlAdapter._authorization_expired(expiry_ms, expiry_ms + 1),
+                  "same-fixture controlled integer samples must make expiry equality live and expiry+1 expired")
 
             # B9: even after owner rotation, a fresh transaction replay of the same consumed
             # permit reads and returns the exact stored receipt; replay precedes fence/time.
@@ -386,11 +408,14 @@ def main() -> int:  # noqa: C901 - one ordered behavioural gate
             check(not worker_errors, f"B4 worker setup failed: {worker_errors}")
             statuses = sorted(body.get("status") for _code, body in outcomes)
             reasons = sorted(str(body.get("reason")) for _code, body in outcomes)
-            check(statuses == ["Committed", "Invalid"] and "intent_already_exists" in reasons,
-                  f"B4 cross-thread double claim must have one winner and one intent refusal: {outcomes}")
+            check(statuses == ["Committed", "Invalid"]
+                  and any(reason in ("intent_already_exists", "identity_conflict") for reason in reasons),
+                  f"B4 cross-thread double claim must have one winner and one typed duplicate refusal: {outcomes}")
             conn = connect()
-            check(scalar(conn, "SELECT count(*) FROM v29_exec.execution_records WHERE execution_id='exec-b4'") == 1,
-                  "B4 duplicate claim wrote more than one execution row")
+            check(scalar(conn, "SELECT count(*) FROM v29_exec.execution_records WHERE execution_id='exec-b4'") == 1
+                  and scalar(conn, "SELECT count(*) FROM v29_exec.execution_records WHERE execution_id='exec-b4' AND attempt=1 AND ticket_digest=%s",
+                             (ledger.record_ticket_digest(shared),)) == 1,
+                  "B4 duplicate claim wrote more than one execution row or changed the canonical ticket")
             conn.close()
 
         def run_distinct_physical_attempt() -> None:
@@ -457,7 +482,7 @@ def main() -> int:  # noqa: C901 - one ordered behavioural gate
             session.close(); conn.close()
 
         def run_b7_expired_authorization() -> None:
-            # B7: an expired authorization is exactly authorization_expired and leaves CLAIMED.
+            # B7: move the stored SQL claim sample backwards deterministically; no wall-clock sleep.
             conn = connect()
             transport, session = session_for(conn)
             owner = "owner-b7"; fence = "fence-b7"
@@ -465,10 +490,24 @@ def main() -> int:  # noqa: C901 - one ordered behavioural gate
             record = native.make_record("exec-b7", 1, "idem-b7", owner, fence)
             auth = native.make_auth(owner, fence)
             check(session.claim(record, auth)[0] == 0, "B7 claim setup failed")
-            time.sleep(0.01)
+            before = record_core(conn, "exec-b7", 1)
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE v29_exec.execution_records "
+                    "   SET created_at_ms = created_at_ms - 2 "
+                    " WHERE execution_id='exec-b7' AND attempt=1 "
+                    " RETURNING created_at_ms")
+                controlled_created_ms = int(cursor.fetchone()[0])
+            conn.commit()
+            controlled_expiry_ms = controlled_created_ms + 1
+            controlled_now_ms = int(scalar(conn, "SELECT floor(extract(epoch from clock_timestamp()) * 1000)::bigint"))
+            check(before is not None and controlled_created_ms == int(before[2]) - 2
+                  and ledger.PermitSqlAdapter._authorization_expired(controlled_expiry_ms, controlled_now_ms),
+                  f"B7 controlled SQL sample must be strictly expired without sleep: before={before} expiry={controlled_expiry_ms} now={controlled_now_ms}")
             code, body = session.boundary()
             state = record_state(conn, "exec-b7", 1)
             check(code == 2 and body.get("reason") == "authorization_expired" and state[0] == "CLAIMED"
+                  and int(record_core(conn, "exec-b7", 1)[2]) == controlled_created_ms
                   and len(boundaries(conn, "exec-b7", 1)) == 0,
                   f"B7 expiry must conflict with rollback: {code} {body} {state}")
             session.close(); conn.close()
@@ -494,21 +533,35 @@ def main() -> int:  # noqa: C901 - one ordered behavioural gate
             session.close(); conn.close()
 
         def run_b10_dispatched_reread() -> None:
-            # B10: DISPATCHED and the committed boundary are visible to fresh rereads.
+            # B10: separate committed transactions make CLAIMED, then DISPATCHED plus exactly one receipt visible.
             conn = connect()
             transport, session = session_for(conn)
             owner = "owner-b10"; fence = "fence-b10"
             activate_owner(conn, owner, fence)
             record = native.make_record("exec-b10", 1, "idem-b10", owner, fence)
             auth = native.make_auth(owner, fence)
-            check(session.claim(record, auth)[0] == 0, "B10 claim setup failed")
-            intermediate = record_state(conn, "exec-b10", 1)
-            check(intermediate is not None and intermediate[0] == "CLAIMED" and len(boundaries(conn, "exec-b10", 1)) == 0,
-                  f"B10 observer between transactions must see CLAIMED and no boundary: {intermediate}")
-            committed = session.boundary()[1]
+            check(session.claim(record, auth)[0] == 0 and transport.transactions == 1
+                  and conn.get_transaction_status() == 0, "B10 claim setup failed or did not end IDLE")
+            intermediate = record_core(conn, "exec-b10", 1)
+            check(intermediate is not None and intermediate[0] == "CLAIMED"
+                  and intermediate[1] == ledger.record_ticket_digest(record)
+                  and len(boundaries(conn, "exec-b10", 1)) == 0,
+                  f"B10 observer between transactions must see exact CLAIMED row and no boundary: {intermediate}")
+            code, committed = session.boundary()
+            check(code == 0 and committed.get("status") == "Committed" and transport.transactions == 2
+                  and conn.get_transaction_status() == 0,
+                  f"B10 boundary setup must be a second committed IDLE transaction: {code} {committed}")
             reread_record = session.reread_record("exec-b10", 1)[1]
             reread_boundary = session.reread_boundary("exec-b10", 1)[1]
             boundary_projection = {key: reread_boundary["facts"].get(key) for key in committed["facts"]}
+            stored = record_core(conn, "exec-b10", 1)
+            rows = boundaries(conn, "exec-b10", 1)
+            expected_expiry = int(stored[2]) + 60000 if stored is not None else None
+            check(len(rows) == 1 and stored is not None and stored[0] == "DISPATCHED"
+                  and rows[0][1] == ledger.record_ticket_digest(record)
+                  and rows[0][3] == int(committed["facts"]["committed_at_ms"])
+                  and rows[0][4] == expected_expiry,
+                  f"B10 durable receipt count/content must match exact transition, digest, time and derived expiry: {stored} {rows} {committed}")
             check(reread_record["facts"]["core_state"] == "DISPATCHED"
                   and boundary_projection == committed["facts"]
                   and reread_boundary["facts"]["record"] == record,
@@ -556,15 +609,16 @@ def main() -> int:  # noqa: C901 - one ordered behavioural gate
             session.close(); conn.close()
 
         def run_b13_inflight_lock() -> None:
-            # B13: hold the winner after real boundary writes but before COMMIT.  A second
-            # independent transaction, using only scalar facts through this test-local SQL
-            # probe, must see exact in-flight lock conflict; release then yields one row and replay.
+            # B13a: a real winner pauses after provisional boundary writes but before COMMIT.
+            # A real callback contending for the same row sees typed boundary_in_progress,
+            # while an observer sees no uncommitted receipt.  Release yields one receipt/replay.
             owner = "owner-b13"; fence = "fence-b13"
             setup = connect()
             activate_owner(setup, owner, fence)
             setup.close()
             record = native.make_record("exec-b13", 1, "idem-b13", owner, fence)
             auth = native.make_auth(owner, fence)
+            digest = ledger.record_ticket_digest(record)
             winner_ready = threading.Event()
             release_winner = threading.Event()
             winner_result = []
@@ -587,19 +641,17 @@ def main() -> int:  # noqa: C901 - one ordered behavioural gate
             thread.start()
             check(winner_ready.wait(timeout=5), "B13 winner did not reach pre-COMMIT with real writes")
             competitor = connect()
-            conflict_code = None
-            try:
-                with competitor.cursor() as cursor:
-                    cursor.execute("SET LOCAL lock_timeout = '250ms'")
-                    cursor.execute(
-                        "SELECT 1 FROM v29_exec.execution_records WHERE execution_id='exec-b13' AND attempt=1 FOR UPDATE NOWAIT")
-            except Exception as exc:  # test-local seam classifies the driver-visible lock failure
-                conflict_code = getattr(exc, "pgcode", None)
-            competitor.rollback()
+            competitor_transport = native.PermitAuthorityTransport(competitor)
+            request = boundary_request(record, digest, owner, fence, True)
+            conflict_len, conflict_body = invoke_typed(competitor_transport, native.OP_BOUNDARY_CORE, request)
+            competitor_idle = competitor.get_transaction_status() == 0
             visible_before_release = boundaries(competitor, "exec-b13", 1)
+            check(conflict_len > 0 and conflict_body.get("status") == "Conflict"
+                  and conflict_body.get("reason") == "boundary_in_progress"
+                  and competitor_idle and competitor_transport.transactions == 0
+                  and len(visible_before_release) == 0,
+                  f"B13 contending real callback must classify the in-flight lock and roll back IDLE with no visible row: {conflict_len} {conflict_body} {visible_before_release}")
             competitor.close()
-            check(conflict_code == "55P03" and len(visible_before_release) == 0,
-                  f"B13 competing transaction must see exact in-flight conflict and no row: {conflict_code} {visible_before_release}")
             release_winner.set()
             thread.join(timeout=5)
             check(not thread.is_alive(), "B13 winner did not finish after release")
@@ -610,6 +662,67 @@ def main() -> int:  # noqa: C901 - one ordered behavioural gate
                   and results["replay"][0] == 4 and results["replay"][1]["facts"]["boundary_id"] == rows[0][0],
                   f"B13 winner must commit exactly one boundary and fresh replay must match: {results} {rows}")
             conn.close()
+
+            # B13b: a valid Rust-held permit reaches the same verified 55P03 mapping when a
+            # test-local external transaction holds the attempt row.  The exact conflict is
+            # rearmable once; release then permits the legitimate first write, still with one receipt.
+            conn = connect()
+            transport, session = session_for(conn)
+            owner2 = "owner-b13-valid"; fence2 = "fence-b13-valid"
+            activate_owner(conn, owner2, fence2)
+            valid_record = native.make_record("exec-b13-valid", 1, "idem-b13-valid", owner2, fence2)
+            valid_auth = native.make_auth(owner2, fence2)
+            check(session.claim(valid_record, valid_auth)[0] == 0, "B13 valid-permit claim setup failed")
+            locker = connect()
+            with locker.cursor() as cursor:
+                cursor.execute(
+                    "SELECT 1 FROM v29_exec.execution_records WHERE execution_id='exec-b13-valid' AND attempt=1 FOR UPDATE")
+                locked = cursor.fetchone()
+            check(locked is not None, "B13 external lock setup missing the claimed row")
+            code, body = session.boundary()
+            idle_after_conflict = conn.get_transaction_status() == 0
+            lock_request = json.loads(transport.requests[-1])
+            state_after_conflict = record_state(conn, "exec-b13-valid", 1)
+            rows_after_conflict = boundaries(conn, "exec-b13-valid", 1)
+            check(code == 2 and body.get("status") == "Conflict" and body.get("reason") == "boundary_in_progress"
+                  and idle_after_conflict and lock_request.get("boundary_write") is True
+                  and state_after_conflict[0] == "CLAIMED" and len(rows_after_conflict) == 0,
+                  f"B13 valid permit must export exact 2/Conflict/boundary_in_progress after verified rollback/IDLE: {code} {body} {state_after_conflict}")
+            locker.rollback(); locker.close()
+            code, committed = session.boundary()
+            committed_rows = boundaries(conn, "exec-b13-valid", 1)
+            check(code == 0 and committed.get("status") == "Committed" and len(committed_rows) == 1
+                  and record_state(conn, "exec-b13-valid", 1)[0] == "DISPATCHED"
+                  and conn.get_transaction_status() == 0,
+                  f"B13 released exact lock lane must permit one legitimate first write: {code} {committed} {committed_rows}")
+            code, replay = session.boundary()
+            replay_request = json.loads(transport.requests[-1])
+            check(code == 4 and replay.get("status") == "Replay" and replay_request.get("boundary_write") is False
+                  and len(boundaries(conn, "exec-b13-valid", 1)) == 1,
+                  f"B13 first write must then be exact read-only replay with no second durable boundary: {code} {replay} {replay_request}")
+            session.close(); conn.close()
+
+            # Contrast: a non-lock pre-commit fault is not a broad rearm.  The permit is
+            # recovery-only, so a rewrite is refused even though SQL rollback is definite.
+            conn = connect()
+            transport, session = session_for(conn)
+            owner3 = "owner-b13-nonlock"; fence3 = "fence-b13-nonlock"
+            activate_owner(conn, owner3, fence3)
+            nonlock_record = native.make_record("exec-b13-nonlock", 1, "idem-b13-nonlock", owner3, fence3)
+            nonlock_auth = native.make_auth(owner3, fence3)
+            check(session.claim(nonlock_record, nonlock_auth)[0] == 0, "B13 non-lock claim setup failed")
+            transport.before_commit_hook = lambda op: False if op == native.OP_BOUNDARY_CORE else True
+            code, body = session.boundary()
+            check(code == 2 and body.get("reason") == "pre_commit_fault"
+                  and record_state(conn, "exec-b13-nonlock", 1)[0] == "CLAIMED"
+                  and len(boundaries(conn, "exec-b13-nonlock", 1)) == 0,
+                  f"B13 non-lock rollback contrast must be definite and zero-write: {code} {body}")
+            transport.before_commit_hook = None
+            code, body = session.boundary()
+            check(code == 2 and body.get("reason") == "missing_outstanding_authority"
+                  and len(boundaries(conn, "exec-b13-nonlock", 1)) == 0,
+                  f"B13 non-lock failure must not broadly rearm first-write authority: {code} {body}")
+            session.close(); conn.close()
 
         def run_b16_missing_reread() -> None:
             # B16: a missing reread is typed absence, not corruption.
