@@ -10,10 +10,13 @@ not reach the fixture action.
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
+import os
 import sys
 import tempfile
 import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -28,10 +31,43 @@ CASES = 0
 POLICY = "a" * 64
 
 
+def _witness_event(event: dict) -> None:
+    path = os.environ.get("G3_WITNESS_LOG")
+    if not path:
+        return
+    payload = {"suite": "native_owner", **event}
+    try:
+        with open(path, "a", encoding="utf-8") as stream:
+            stream.write(json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n")
+    except OSError as exc:
+        raise RuntimeError(f"witness log write failed: {exc}") from exc
+
+
+def _witness_terminal(outcome: str, detail: str = "") -> None:
+    _witness_event({"event": "terminal", "outcome": outcome, "detail": detail, "cases": CASES})
+
+
+def _witness_provenance() -> None:
+    _witness_event({
+        "event": "provenance",
+        "root": str(ROOT),
+        "native_file": str(Path(native.__file__).resolve()), "ledger_file": str(Path(sys.modules["v29.exec.ledger"].__file__).resolve()),
+        "native_crate_dir": str(native.CRATE_DIR.resolve()),
+        "native_library": str(native.LIBRARY.resolve()),
+    })
+
+
 def check(condition: bool, label: str) -> None:
     global CASES
+    passed = bool(condition)
+    line = inspect.currentframe().f_back.f_lineno
     CASES += 1
-    if not condition:
+    _witness_event({
+        "event": "assertion", "seq": CASES, "line": line,
+        "witness_id": f"native:L{line}", "label": label, "passed": passed,
+    })
+    if not passed:
+        _witness_terminal("assertion_failure", label)
         raise AssertionError(label)
 
 
@@ -54,6 +90,7 @@ def row(connection, sql: str, params=()):
 def main() -> int:
     global CASES
     CASES = 0
+    _witness_provenance()
 
     # The callback transport still never names permit material, and the native crate
     # carries no database/network client coupling.
@@ -100,226 +137,265 @@ def main() -> int:
                     (owner, fence, deadline_ms))
             connection.commit()
 
-        # Positive non-superuser owner execution.
-        conn = connect()
-        owner = "owner-real"; fence = "fence-real"
-        activate(conn, owner, fence)
-        execution_id = "exec-real-" + uuid.uuid4().hex[:10]
-        record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
-        db_now = int(scalar(conn, "SELECT floor(extract(epoch from clock_timestamp()) * 1000)::bigint"))
-        auth = native.make_auth(owner, fence, lease_until_ms=db_now + 10000)
-        envelope = native.make_obligation_create_envelope(execution_id, POLICY)
-        transport = native.PermitAuthorityTransport(conn)
-        driver = native.NativeOwnerExecute(transport)
-        with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
-            code, report = driver.execute(record, auth, evidence_dir, envelope)
-            check(code == 0 and report.get("stage") == "settled" and report.get("action_attempted") is True,
-                  f"positive owner execution must settle after exactly one fixture action: {code} {report}")
-            check(native.OP_TXN_OPEN in transport.calls, f"positive path must observe real IDLE from the driver: {transport.calls}")
-            files = sorted(Path(evidence_dir).iterdir())
-            check(len(files) == 1 and files[0].is_file() and files[0].stat().st_size > 0,
-                  f"exactly one fsynced offline evidence file must exist, saw {files}")
-            payload = files[0].read_bytes()
-            check(hashlib.sha256(payload).hexdigest() != "", "evidence payload is readable")
-            state = row(conn,
-                        "SELECT core_state, outcome, outcome_digest FROM v29_exec.execution_records "
-                        "WHERE execution_id=%s AND attempt=1", (execution_id,))
-            check(state is not None and state[0] == "SETTLED" and state[1] == "responded_ok"
-                  and state[2] == report.get("outcome_digest"),
-                  f"owner positive must settle the original execution: {state} {report}")
-            check(scalar(conn, "SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s", (execution_id,)) == 1,
-                  "positive flow must expose exactly one boundary")
-            check(scalar(conn, "SELECT count(*) FROM v29_exec.evidence_index WHERE execution_id=%s", (execution_id,)) == 1,
-                  "positive flow must index exactly one typed evidence row")
-            obligation = row(conn,
-                             "SELECT state, generation FROM v29_exec.external_obligations WHERE external_execution_id=%s",
-                             (execution_id,))
-            check(obligation == ("settled", 6),
-                  f"obligation CAS chain must end settled at generation 6, saw {obligation}")
-            expected_order = [native.OP_CREATE_OBLIGATION, native.OP_CLAIM_CORE, native.OP_BOUNDARY_CORE,
-                              native.OP_REREAD_BOUNDARY, native.OP_CLOCK_SAMPLE, native.OP_REVALIDATE, native.OP_TXN_OPEN,
-                              native.OP_RECORD_OUTCOME, native.OP_SETTLE]
-            check(transport.calls[:9] == expected_order,
-                  f"owner callback order must be create-before-claim and gated handoffs: {transport.calls[:9]}")
+        def run_positive_execute_repeat() -> None:
+            # Positive non-superuser owner execution.
+            conn = connect()
+            owner = "owner-real"; fence = "fence-real"
+            activate(conn, owner, fence)
+            execution_id = "exec-real-" + uuid.uuid4().hex[:10]
+            record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+            db_now = int(scalar(conn, "SELECT floor(extract(epoch from clock_timestamp()) * 1000)::bigint"))
+            auth = native.make_auth(owner, fence, lease_until_ms=db_now + 10000)
+            envelope = native.make_obligation_create_envelope(execution_id, POLICY)
+            transport = native.PermitAuthorityTransport(conn)
+            driver = native.NativeOwnerExecute(transport)
+            with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
+                code, report = driver.execute(record, auth, evidence_dir, envelope)
+                check(code == 0 and report.get("stage") == "settled" and report.get("action_attempted") is True,
+                      f"positive owner execution must settle after exactly one fixture action: {code} {report}")
+                check(native.OP_TXN_OPEN in transport.calls, f"positive path must observe real IDLE from the driver: {transport.calls}")
+                files = sorted(Path(evidence_dir).iterdir())
+                check(len(files) == 1 and files[0].is_file() and files[0].stat().st_size > 0,
+                      f"exactly one fsynced offline evidence file must exist, saw {files}")
+                payload = files[0].read_bytes()
+                check(hashlib.sha256(payload).hexdigest() != "", "evidence payload is readable")
+                state = row(conn,
+                            "SELECT core_state, outcome, outcome_digest FROM v29_exec.execution_records "
+                            "WHERE execution_id=%s AND attempt=1", (execution_id,))
+                check(state is not None and state[0] == "SETTLED" and state[1] == "responded_ok"
+                      and state[2] == report.get("outcome_digest"),
+                      f"owner positive must settle the original execution: {state} {report}")
+                check(scalar(conn, "SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s", (execution_id,)) == 1,
+                      "positive flow must expose exactly one boundary")
+                check(scalar(conn, "SELECT count(*) FROM v29_exec.evidence_index WHERE execution_id=%s", (execution_id,)) == 1,
+                      "positive flow must index exactly one typed evidence row")
+                obligation = row(conn,
+                                 "SELECT state, generation FROM v29_exec.external_obligations WHERE external_execution_id=%s",
+                                 (execution_id,))
+                check(obligation == ("settled", 6),
+                      f"obligation CAS chain must end settled at generation 6, saw {obligation}")
+                expected_order = [native.OP_CREATE_OBLIGATION, native.OP_CLAIM_CORE, native.OP_BOUNDARY_CORE,
+                                  native.OP_REREAD_BOUNDARY, native.OP_CLOCK_SAMPLE, native.OP_REVALIDATE, native.OP_TXN_OPEN,
+                                  native.OP_RECORD_OUTCOME, native.OP_SETTLE]
+                check(transport.calls[:9] == expected_order,
+                      f"owner callback order must be create-before-claim and gated handoffs: {transport.calls[:9]}")
 
-            # Re-invocation is not a retryable action: create replays, claim sees the durable
-            # intent, and no second fixture action/evidence file is possible.
-            code, repeat = driver.execute(record, auth, evidence_dir, envelope)
-            check(code == 1 and repeat.get("stage") == "claim" and repeat.get("reason") == "intent_already_exists"
-                  and repeat.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 1,
-                  f"repeat invocation must stop before fixture action without retry: {code} {repeat}")
+                # Re-invocation is not a retryable action: create replays, claim sees the durable
+                # intent, and no second fixture action/evidence file is possible.
+                code, repeat = driver.execute(record, auth, evidence_dir, envelope)
+                check(code == 1 and repeat.get("stage") == "claim" and repeat.get("reason") == "intent_already_exists"
+                      and repeat.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 1,
+                      f"repeat invocation must stop before fixture action without retry: {code} {repeat}")
 
-        conn.close()
+            conn.close()
 
-        # Lost boundary ACK: durable commit may exist, but owner reports Unknown and the
-        # fixture action is never reached or retried.
-        conn = connect()
-        owner = "owner-ack"; fence = "fence-ack"
-        activate(conn, owner, fence)
-        execution_id = "exec-ack-" + uuid.uuid4().hex[:10]
-        record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
-        auth = native.make_auth(owner, fence)
-        envelope = native.make_obligation_create_envelope(execution_id, POLICY)
-        transport = native.PermitAuthorityTransport(conn)
-        driver = native.NativeOwnerExecute(transport)
-        transport.lose_next_ack(native.OP_BOUNDARY_CORE)
-        with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
-            code, report = driver.execute(record, auth, evidence_dir, envelope)
-            check(code == 1 and report.get("stage") == "boundary" and report.get("action_attempted") is False
-                  and len(list(Path(evidence_dir).iterdir())) == 0,
-                  f"boundary ACK loss must stop before fixture action: {code} {report}")
-            check(scalar(conn, "SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s", (execution_id,)) == 1,
-                  "the ACK-loss fixture itself should have committed one boundary before acknowledgement loss")
-            code, second = driver.execute(record, auth, evidence_dir, envelope)
-            check(second.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 0,
-                  f"Unknown must not auto-repeat the external/action side: {code} {second}")
-        conn.close()
+        def run_boundary_ack_loss() -> None:
+            # Lost boundary ACK: durable commit may exist, but owner reports Unknown and the
+            # fixture action is never reached or retried.
+            conn = connect()
+            owner = "owner-ack"; fence = "fence-ack"
+            activate(conn, owner, fence)
+            execution_id = "exec-ack-" + uuid.uuid4().hex[:10]
+            record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+            auth = native.make_auth(owner, fence)
+            envelope = native.make_obligation_create_envelope(execution_id, POLICY)
+            transport = native.PermitAuthorityTransport(conn)
+            driver = native.NativeOwnerExecute(transport)
+            transport.lose_next_ack(native.OP_BOUNDARY_CORE)
+            with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
+                code, report = driver.execute(record, auth, evidence_dir, envelope)
+                check(code == 1 and report.get("stage") == "boundary" and report.get("action_attempted") is False
+                      and len(list(Path(evidence_dir).iterdir())) == 0,
+                      f"boundary ACK loss must stop before fixture action: {code} {report}")
+                check(scalar(conn, "SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s", (execution_id,)) == 1,
+                      "the ACK-loss fixture itself should have committed one boundary before acknowledgement loss")
+                code, second = driver.execute(record, auth, evidence_dir, envelope)
+                check(second.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 0,
+                      f"Unknown must not auto-repeat the external/action side: {code} {second}")
+            conn.close()
 
-        # Idle doubt stops before action; clearing the override restores the actual positive path.
-        conn = connect()
-        owner = "owner-idle"; fence = "fence-idle"
-        activate(conn, owner, fence)
-        execution_id = "exec-idle-" + uuid.uuid4().hex[:10]
-        record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
-        auth = native.make_auth(owner, fence)
-        envelope = native.make_obligation_create_envelope(execution_id, POLICY)
-        transport = native.PermitAuthorityTransport(conn)
-        driver = native.NativeOwnerExecute(transport)
-        def open_transaction_after_revalidate(op):
-            if op == native.OP_REVALIDATE:
-                with conn.cursor() as cursor:
-                    cursor.execute("SELECT 1")
-        transport.after_commit_hook = open_transaction_after_revalidate
-        with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
-            code, report = driver.execute(record, auth, evidence_dir, envelope)
-            check(code == 1 and report.get("stage") == "idle_guard" and report.get("action_attempted") is False
-                  and len(list(Path(evidence_dir).iterdir())) == 0
-                  and conn.get_transaction_status() != 0,
-                  f"real non-IDLE driver state must prevent fixture action: {code} {report}")
-        conn.rollback()
-        conn.close()
+        def run_idle_guard() -> None:
+            # Idle doubt stops before action; clearing the override restores the actual positive path.
+            conn = connect()
+            owner = "owner-idle"; fence = "fence-idle"
+            activate(conn, owner, fence)
+            execution_id = "exec-idle-" + uuid.uuid4().hex[:10]
+            record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+            auth = native.make_auth(owner, fence)
+            envelope = native.make_obligation_create_envelope(execution_id, POLICY)
+            transport = native.PermitAuthorityTransport(conn)
+            driver = native.NativeOwnerExecute(transport)
+            def open_transaction_after_revalidate(op):
+                if op == native.OP_REVALIDATE:
+                    with conn.cursor() as cursor:
+                        cursor.execute("SELECT 1")
+            transport.after_commit_hook = open_transaction_after_revalidate
+            with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
+                code, report = driver.execute(record, auth, evidence_dir, envelope)
+                check(code == 1 and report.get("stage") == "idle_guard" and report.get("action_attempted") is False
+                      and len(list(Path(evidence_dir).iterdir())) == 0
+                      and conn.get_transaction_status() != 0,
+                      f"real non-IDLE driver state must prevent fixture action: {code} {report}")
+            conn.rollback()
+            conn.close()
 
-        # Competing resolution of the external obligation before claim fails the generation CAS.
-        conn = connect()
-        owner = "owner-cas"; fence = "fence-cas"
-        activate(conn, owner, fence)
-        execution_id = "exec-cas-" + uuid.uuid4().hex[:10]
-        record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
-        auth = native.make_auth(owner, fence)
-        envelope = native.make_obligation_create_envelope(execution_id, POLICY)
-        transport = native.PermitAuthorityTransport(conn)
-        create_report = transport._create_obligation(envelope)
-        obligation_id = create_report["facts"]["obligation_id"]
-        envelope_mark = {
-            "schema": "v29-exec-seam/v1", "v": 1, "principal": "v29-owner",
-            "request_key": execution_id + "/competing-resolved-not-sent",
-            "method": "mark_not_sent",
-            "payload": {"obligation_id": obligation_id, "expected_version": 1},
-        }
-        with conn.cursor() as cursor:
-            cursor.execute("SELECT v29_exec.obligation_mark_not_sent(%s::bytea)",
-                           (canonical_json_bytes(envelope_mark),))
-        conn.commit()
-        driver = native.NativeOwnerExecute(transport)
-        with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
-            code, report = driver.execute(record, auth, evidence_dir, envelope)
-            check(code == 1 and report.get("stage") == "claim" and report.get("reason") == "stale_obligation_generation"
-                  and report.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 0,
-                  f"competing resolved-not-sent obligation must stop before action: {code} {report}")
-        conn.close()
+        def run_obligation_cas() -> None:
+            # Competing resolution of the external obligation before claim fails the generation CAS.
+            conn = connect()
+            owner = "owner-cas"; fence = "fence-cas"
+            activate(conn, owner, fence)
+            execution_id = "exec-cas-" + uuid.uuid4().hex[:10]
+            record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+            auth = native.make_auth(owner, fence)
+            envelope = native.make_obligation_create_envelope(execution_id, POLICY)
+            transport = native.PermitAuthorityTransport(conn)
+            create_report = transport._create_obligation(envelope)
+            obligation_id = create_report["facts"]["obligation_id"]
+            envelope_mark = {
+                "schema": "v29-exec-seam/v1", "v": 1, "principal": "v29-owner",
+                "request_key": execution_id + "/competing-resolved-not-sent",
+                "method": "mark_not_sent",
+                "payload": {"obligation_id": obligation_id, "expected_version": 1},
+            }
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT v29_exec.obligation_mark_not_sent(%s::bytea)",
+                               (canonical_json_bytes(envelope_mark),))
+            conn.commit()
+            driver = native.NativeOwnerExecute(transport)
+            with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
+                code, report = driver.execute(record, auth, evidence_dir, envelope)
+                check(code == 1 and report.get("stage") == "claim" and report.get("reason") == "stale_obligation_generation"
+                      and report.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 0,
+                      f"competing resolved-not-sent obligation must stop before action: {code} {report}")
+            conn.close()
 
-        # A login without the owner role cannot use the owner entrypoint or reach the action.
-        denied_login = "v29p_denied" + uuid.uuid4().hex[:8]
-        role_conn = cluster.connect()
-        with role_conn.cursor() as cursor:
-            cursor.execute(
-                "CREATE ROLE " + denied_login + " LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS")
-        role_conn.commit(); role_conn.close()
-        denied = cluster.connect(login=denied_login)
-        owner = "owner-denied"; fence = "fence-denied"
-        execution_id = "exec-denied-" + uuid.uuid4().hex[:10]
-        record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
-        auth = native.make_auth(owner, fence)
-        envelope = native.make_obligation_create_envelope(execution_id, POLICY)
-        driver = native.NativeOwnerExecute(native.PermitAuthorityTransport(denied))
-        with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
-            code, report = driver.execute(record, auth, evidence_dir, envelope)
-            check(code == 1 and report.get("stage") == "create_obligation" and report.get("action_attempted") is False
-                  and len(list(Path(evidence_dir).iterdir())) == 0,
-                  f"unprivileged role must fail closed before action: {code} {report}")
-        denied.close()
+        def run_unprivileged_role() -> None:
+            # A login without the owner role cannot use the owner entrypoint or reach the action.
+            denied_login = "v29p_denied" + uuid.uuid4().hex[:8]
+            role_conn = cluster.connect()
+            with role_conn.cursor() as cursor:
+                cursor.execute(
+                    "CREATE ROLE " + denied_login + " LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS")
+            role_conn.commit(); role_conn.close()
+            denied = cluster.connect(login=denied_login)
+            owner = "owner-denied"; fence = "fence-denied"
+            execution_id = "exec-denied-" + uuid.uuid4().hex[:10]
+            record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+            auth = native.make_auth(owner, fence)
+            envelope = native.make_obligation_create_envelope(execution_id, POLICY)
+            driver = native.NativeOwnerExecute(native.PermitAuthorityTransport(denied))
+            with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
+                code, report = driver.execute(record, auth, evidence_dir, envelope)
+                check(code == 1 and report.get("stage") == "create_obligation" and report.get("action_attempted") is False
+                      and len(list(Path(evidence_dir).iterdir())) == 0,
+                      f"unprivileged role must fail closed before action: {code} {report}")
+            denied.close()
 
-        # Lease/expiry doubt also stops before the offline fixture action.
-        conn = connect()
-        owner = "owner-lease"; fence = "fence-lease"
-        activate(conn, owner, fence)
-        execution_id = "exec-lease-" + uuid.uuid4().hex[:10]
-        record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
-        short_auth = native.make_auth(owner, fence, lease_until_ms=1)
-        envelope = native.make_obligation_create_envelope(execution_id, POLICY)
-        transport = native.PermitAuthorityTransport(conn)
-        driver = native.NativeOwnerExecute(transport)
-        with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
-            code, report = driver.execute(record, short_auth, evidence_dir, envelope)
-            check(code == 1 and report.get("stage") == "lease_check" and report.get("action_attempted") is False
-                  and len(list(Path(evidence_dir).iterdir())) == 0,
-                  f"insufficient lease must prevent fixture action: {code} {report}")
-        conn.close()
+        def run_insufficient_lease() -> None:
+            # Lease/expiry doubt also stops before the offline fixture action.
+            conn = connect()
+            owner = "owner-lease"; fence = "fence-lease"
+            activate(conn, owner, fence)
+            execution_id = "exec-lease-" + uuid.uuid4().hex[:10]
+            record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+            short_auth = native.make_auth(owner, fence, lease_until_ms=1)
+            envelope = native.make_obligation_create_envelope(execution_id, POLICY)
+            transport = native.PermitAuthorityTransport(conn)
+            driver = native.NativeOwnerExecute(transport)
+            with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
+                code, report = driver.execute(record, short_auth, evidence_dir, envelope)
+                check(code == 1 and report.get("stage") == "lease_check" and report.get("action_attempted") is False
+                      and len(list(Path(evidence_dir).iterdir())) == 0,
+                      f"insufficient lease must prevent fixture action: {code} {report}")
+            conn.close()
 
-        # A stale trusted clock sample stops before the offline fixture action.
-        conn = connect()
-        owner = "owner-stale-clock"; fence = "fence-stale-clock"
-        activate(conn, owner, fence)
-        execution_id = "exec-stale-clock-" + uuid.uuid4().hex[:10]
-        record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
-        auth = native.make_auth(owner, fence)
-        envelope = native.make_obligation_create_envelope(execution_id, POLICY)
-        transport = native.PermitAuthorityTransport(conn)
-        import time
-        transport.after_commit_hook = lambda op: time.sleep(1.1) if op == native.OP_REVALIDATE else None
-        driver = native.NativeOwnerExecute(transport)
-        with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
-            code, report = driver.execute(record, auth, evidence_dir, envelope)
-            check(code == 1 and report.get("stage") == "clock_check" and report.get("reason") == "stale_clock_sample"
-                  and report.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 0,
-                  f"stale trusted clock sample must prevent fixture action: {code} {report}")
-        conn.close()
+        def run_stale_clock() -> None:
+            # A stale trusted clock sample stops before the offline fixture action.
+            conn = connect()
+            owner = "owner-stale-clock"; fence = "fence-stale-clock"
+            activate(conn, owner, fence)
+            execution_id = "exec-stale-clock-" + uuid.uuid4().hex[:10]
+            record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+            auth = native.make_auth(owner, fence)
+            envelope = native.make_obligation_create_envelope(execution_id, POLICY)
+            transport = native.PermitAuthorityTransport(conn)
+            import time
+            transport.after_commit_hook = lambda op: time.sleep(1.1) if op == native.OP_REVALIDATE else None
+            driver = native.NativeOwnerExecute(transport)
+            with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
+                code, report = driver.execute(record, auth, evidence_dir, envelope)
+                check(code == 1 and report.get("stage") == "clock_check" and report.get("reason") == "stale_clock_sample"
+                      and report.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 0,
+                      f"stale trusted clock sample must prevent fixture action: {code} {report}")
+            conn.close()
 
-        # Adequate lease does not rescue an authorization expiry reached before action.
-        conn = connect()
-        owner = "owner-expiry-clock"; fence = "fence-expiry-clock"
-        activate(conn, owner, fence, deadline_ms=250)
-        execution_id = "exec-expiry-clock-" + uuid.uuid4().hex[:10]
-        record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
-        auth = native.make_auth(owner, fence)
-        envelope = native.make_obligation_create_envelope(execution_id, POLICY)
-        transport = native.PermitAuthorityTransport(conn)
-        transport.after_commit_hook = lambda op: time.sleep(0.3) if op == native.OP_BOUNDARY_CORE else None
-        driver = native.NativeOwnerExecute(transport)
-        with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
-            code, report = driver.execute(record, auth, evidence_dir, envelope)
-            check(code == 1 and report.get("stage") == "clock_check" and report.get("reason") == "authorization_expired"
-                  and report.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 0,
-                  f"expired boundary authorization must prevent fixture action despite lease: {code} {report}")
-        conn.close()
+        def run_expiry_clock() -> None:
+            # Adequate lease does not rescue an authorization expiry reached before action.
+            conn = connect()
+            owner = "owner-expiry-clock"; fence = "fence-expiry-clock"
+            activate(conn, owner, fence, deadline_ms=250)
+            execution_id = "exec-expiry-clock-" + uuid.uuid4().hex[:10]
+            record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+            auth = native.make_auth(owner, fence)
+            envelope = native.make_obligation_create_envelope(execution_id, POLICY)
+            transport = native.PermitAuthorityTransport(conn)
+            transport.after_commit_hook = lambda op: time.sleep(0.3) if op == native.OP_BOUNDARY_CORE else None
+            driver = native.NativeOwnerExecute(transport)
+            with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
+                code, report = driver.execute(record, auth, evidence_dir, envelope)
+                check(code == 1 and report.get("stage") == "clock_check" and report.get("reason") == "authorization_expired"
+                      and report.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 0,
+                      f"expired boundary authorization must prevent fixture action despite lease: {code} {report}")
+            conn.close()
 
-        # The session object is thread-confined; cross-thread use is a typed refusal and no SQL.
-        conn = connect()
-        transport = native.PermitAuthorityTransport(conn)
-        session = native.NativeOwnerSession(transport)
-        before = list(transport.calls)
-        outcomes = []
-        record = native.make_record("exec-thread", 1, "idem-thread", "owner-thread", "fence-thread")
-        auth = native.make_auth("owner-thread", "fence-thread")
-        def misuse():
-            outcomes.append(session.claim(record, auth))
-        thread = threading.Thread(target=misuse)
-        thread.start(); thread.join()
-        check(outcomes and outcomes[0][0] == 1 and outcomes[0][1].get("reason") == "thread_affinity_violated"
-              and transport.calls == before,
-              f"cross-thread session use must be refused before SQL: {outcomes}")
-        session.close(); conn.close()
+        def run_thread_affinity() -> None:
+            # The session object is thread-confined; cross-thread use is a typed refusal and no SQL.
+            conn = connect()
+            transport = native.PermitAuthorityTransport(conn)
+            session = native.NativeOwnerSession(transport)
+            before = list(transport.calls)
+            outcomes = []
+            worker_errors = []
+            activate(conn, "owner-thread", "fence-thread")
+            record = native.make_record("exec-thread", 1, "idem-thread", "owner-thread", "fence-thread")
+            auth = native.make_auth("owner-thread", "fence-thread")
+            def misuse():
+                try:
+                    outcomes.append(session.claim(record, auth))
+                except BaseException as exc:
+                    worker_errors.append(exc)
+            thread = threading.Thread(target=misuse)
+            thread.start(); thread.join()
+            check(not worker_errors, f"thread-affinity worker setup failed: {worker_errors}")
+            check(outcomes and outcomes[0][0] == 1 and outcomes[0][1].get("reason") == "thread_affinity_violated"
+                  and transport.calls == before,
+                  f"cross-thread session use must be refused before SQL: {outcomes}")
+            session.close(); conn.close()
 
+        lane_runners = (
+            ("positive_execute_repeat", run_positive_execute_repeat),
+            ("boundary_ack_loss", run_boundary_ack_loss),
+            ("idle_guard", run_idle_guard),
+            ("obligation_cas", run_obligation_cas),
+            ("unprivileged_role", run_unprivileged_role),
+            ("insufficient_lease", run_insufficient_lease),
+            ("stale_clock", run_stale_clock),
+            ("expiry_clock", run_expiry_clock),
+            ("thread_affinity", run_thread_affinity),
+        )
+        selected_lane = os.environ.get("G3_WITNESS_LANE")
+        if selected_lane:
+            if not os.environ.get("G3_WITNESS_LOG"):
+                raise RuntimeError("G3_WITNESS_LANE requires G3_WITNESS_LOG")
+            runners = dict(lane_runners)
+            if selected_lane not in runners:
+                raise RuntimeError(f"unknown G3 witness lane: {selected_lane}")
+            runners[selected_lane]()
+        else:
+            for _lane_name, runner in lane_runners:
+                runner()
+
+    _witness_terminal("passed", f"cases={CASES}")
     print(f"[passed] v29 g3 native owner; cases={CASES}; stage=G3-S6")
     return 0
 
