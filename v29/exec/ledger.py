@@ -841,8 +841,32 @@ class PermitSqlAdapter:
                     raise ObligationRefusal("evidence_obligation_refused")
             return _reply("Committed", {
                 "outcome_digest": digest, "evidence_id": str(request["evidence_id"]),
+                "outcome": outcome, "ticket_digest": meta["ticket_digest"],
+                "boundary_id": None if evidence["boundary_id"] is None else str(evidence["boundary_id"]),
                 "obligation_generation": None if request.get("obligation_generation") is None else str(int(request["obligation_generation"]) + 1),
             })
+
+    @staticmethod
+    def _reconcile_witness(stored, meta, execution_id, attempt,
+                           response_digest=None, manual_debt=False, residual_debt=False):
+        """Canonical durable witness backing one reconcile disposition.
+
+        The witness carries only values read back from the durable snapshot inside the
+        serialized transaction; the caller's evidence list is never echoed.  The Rust
+        port revalidates identity binding against it and, for receipt branches,
+        recomputes the outcome digest from exactly these response facts.
+        """
+        return {
+            "record": stored,
+            "execution_id": execution_id,
+            "attempt": int(attempt),
+            "idempotency_key": stored["idempotency_key"],
+            "original_fence": stored["original_fence"],
+            "ticket_digest": meta["ticket_digest"],
+            "response_digest": response_digest,
+            "manual_debt": bool(manual_debt),
+            "residual_debt": bool(residual_debt),
+        }
 
     def reconcile(self, request: dict):
         identity = request["identity"]
@@ -920,16 +944,18 @@ class PermitSqlAdapter:
                 receipt = cursor.fetchone()
                 referenced = set((receipt[0] or [])) if receipt is not None else set()
                 late = [evidence_id for evidence_id, _canonical in visible_rows if evidence_id not in referenced]
+                witness = self._reconcile_witness(stored, meta, execution_id, attempt)
                 if late:
                     self._ensure_debt(cursor, execution_id, attempt, "late_evidence_annotation_only", late[0])
-                    return _reply("Debt", {"reason": "late_evidence_annotation_only"})
-                return _reply("Adopted", {"reason": "already_settled"})
+                    return _reply("Debt", {"reason": "late_evidence_annotation_only", "_witness": witness})
+                return _reply("Adopted", {"reason": "already_settled", "_witness": witness})
             if state == "PLANNED":
                 return _reply("Conflict", reason="invalid_core_state")
             if state == "CLAIMED":
+                witness = self._reconcile_witness(stored, meta, execution_id, attempt)
                 if any(canonical["observation"] == "known_not_sent" for _id, canonical in visible_rows):
-                    return _reply("Adopted", {"reason": "known_not_sent_recorded"})
-                return _reply("Adopted", {"reason": "no_new_evidence"})
+                    return _reply("Adopted", {"reason": "known_not_sent_recorded", "_witness": witness})
+                return _reply("Adopted", {"reason": "no_new_evidence", "_witness": witness})
 
             observations = [canonical["observation"] for _id, canonical in visible_rows]
             responded_payloads = {
@@ -960,7 +986,9 @@ class PermitSqlAdapter:
             digest = outcome_digest(outcome, response_digest, manual, residual)
             if state == "RECEIPTED":
                 if meta["outcome"] == outcome and meta["outcome_digest"] == digest:
-                    return _reply("Adopted", {"reason": "outcome_already_receipted"})
+                    witness = self._reconcile_witness(
+                        stored, meta, execution_id, attempt, response_digest, manual, residual)
+                    return _reply("Adopted", {"reason": "outcome_already_receipted", "_witness": witness})
                 return _reply("Conflict", reason="outcome_conflict")
             if state != "DISPATCHED":
                 return _reply("Conflict", reason="invalid_core_state")
@@ -981,10 +1009,12 @@ class PermitSqlAdapter:
             if cursor.rowcount != 1:
                 return _reply("Conflict", reason="invalid_core_state")
             reason = "send_uncertain_adopted_as_debt" if outcome == "send_uncertain" else "outcome_receipted"
+            witness = self._reconcile_witness(
+                stored, meta, execution_id, attempt, response_digest, manual, residual)
             if outcome == "send_uncertain":
                 self._ensure_debt(cursor, execution_id, attempt, reason, evidence_ids[0] if evidence_ids else None)
-                return _reply("Debt", {"outcome": outcome, "outcome_digest": digest, "reason": reason})
-            return _reply("Adopted", {"outcome": outcome, "outcome_digest": digest, "reason": reason})
+                return _reply("Debt", {"outcome": outcome, "outcome_digest": digest, "reason": reason, "_witness": witness})
+            return _reply("Adopted", {"outcome": outcome, "outcome_digest": digest, "reason": reason, "_witness": witness})
 
     def _ensure_debt(self, cursor, execution_id, attempt, reason, evidence_ref):
         cursor.execute(

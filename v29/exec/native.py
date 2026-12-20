@@ -520,6 +520,10 @@ class PermitAuthorityTransport(LedgerTransport):
         self.last_error = ""
         self.typed_responses = []
         self.last_transaction_isolation = ""
+        # Test-only seam, same category as before_commit_hook/lose_next_ack: when set,
+        # it rewrites the already-committed response payload bytes before they are
+        # copied to the caller.  SQL execution and the commit decision never see it.
+        self.payload_hook = None
         self._typed_lock = threading.Lock()
         self._validate_bind_connection()
 
@@ -595,6 +599,8 @@ class PermitAuthorityTransport(LedgerTransport):
             self.typed_responses.append((op, dict(response)))
             status = response.get("status")
             payload = canonical_response(response)
+            if self.payload_hook is not None:
+                payload = self.payload_hook(op, payload)
             if len(payload) + 1 > out_cap:
                 if not self._rollback_verified_idle():
                     return -3
@@ -687,9 +693,13 @@ class PermitAuthorityTransport(LedgerTransport):
             if isinstance(raw, memoryview):
                 raw = raw.tobytes()
             response = json.loads(bytes(raw).decode("utf-8"))
-        if response.get("disposition") not in ("committed", "replay"):
+        disposition = response.get("disposition")
+        if disposition not in ("committed", "replay"):
             return {"schema": WIRE_SCHEMA, "status": "Invalid", "reason": "obligation_create_refused", "facts": {}}
-        return {"schema": WIRE_SCHEMA, "status": "Committed", "reason": None,
+        # The canonical service disposition is part of the validated contract: a replayed
+        # create is honestly reported as Replay and carries no fresh action authority.
+        status = "Committed" if disposition == "committed" else "Replay"
+        return {"schema": WIRE_SCHEMA, "status": status, "reason": None,
                 "facts": response.get("result") or {}}
 
     def _without_sql(self, op, out, out_cap, status, reason):
