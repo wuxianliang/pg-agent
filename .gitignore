@@ -78,3 +78,7 @@ v29/exec/native/v25-process/target/
 
 # Vendored V25 owner build output
 v29/exec/native/v25-owner/target/
+
+# v26 W4 spike evidence (2.1G of run JSON, kept on disk; untracked so each
+# RepoPrompt agent worktree does not re-checkout a 2.1G copy)
+v26/w4/evidence/
