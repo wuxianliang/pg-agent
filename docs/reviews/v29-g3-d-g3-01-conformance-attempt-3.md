@@ -1,7 +1,7 @@
 # D-G3-01 conformance report, attempt 3 (T5)
 
-**Status: submitted for independent adversarial review. The deviation stays OPEN until
-that review accepts this report.** Attempts 1 and 2 were rejected; both were written
+**Status: REJECTED by independent adversarial review. D-G3-01 remains OPEN.**
+**This is the third rejected attempt.** Attempts 1 and 2 were rejected; both were written
 before review and both overstated what was proven. This one is written after the bytes
 were frozen, and §4 is the part a reviewer should attack first.
 
@@ -120,3 +120,49 @@ Beyond the audit, four things remain unproven and must not be read into this rep
 5. §4: is anything there understated?
 
 A green suite is not the argument. Both previous attempts were green.
+
+---
+
+## 7. Review outcome: REJECTED (third attempt)
+
+The independent adversarial review returned **reject**. It falsified one claim with a
+probe and judged the rest by reading:
+
+| # | finding | consequence |
+|---|---|---|
+| R1 | **an exported session acknowledgement can invert an internal validation failure** — a boundary receipt whose expiry contradicts the issued permit is still emitted by the exported FFI entry as `Committed`, because the raw transport reply is passed through even after Rust validation rejected it | this is a real functional defect, not a report problem: the exported surface can report success for a boundary the internal layer refused |
+| R2 | **the conservative clock arithmetic rests on a non-conservative floor** | the F7 disposition is not enforced as claimed; §4 already concedes the arithmetic is simpler than a full proof, but the floor being non-conservative is a correctness gap rather than a simplification |
+| R3 | **permit custody is not an enforceable authority boundary outside one trusted in-process caller** | the custody invariant is a convention enforced by one call path, not a boundary that survives an untrusted caller |
+| R4 | **§4 overstates what is structurally unwitnessable and omits rubric-required limits** | the honesty section is itself an overstatement — the fourth consecutive attempt where a limits section understated |
+
+### What the review confirmed as genuine
+
+The green gates are real and the SQL/transaction implementation improved materially:
+derived expiry, original-incarnation binding, one-way demotion after `Unknown`,
+autocommit rejection, typed evidence comparison, real driver IDLE sampling, and the
+boundary/reread association.
+
+### The pattern, stated plainly
+
+Four attempts, three rejections, and every rejection found something the author had
+declared solved:
+
+| attempt | author's claim | falsified by |
+|---|---|---|
+| 1 | "closed, `with_custody` suffices" | permits cannot be issued; `LedgerPort` unimplementable externally |
+| 2 | "closed, SQL decides fence and expiry" | a probe forged the expiry; nine more findings |
+| 3 | "closed, F1–F8 enforced, 35/35 mutants" | the exported acknowledgement inverts a rejected validation; clock floor not conservative; custody not a boundary |
+
+The lesson is not "try harder". It is that **this deviation is being closed by the same
+author who keeps overstating it**, and that the export surface (R1) and the custody
+boundary (R3) are design questions rather than defects to patch.
+
+### What a fourth attempt would have to do
+
+1. Make the exported surface incapable of reporting `Committed` for a receipt the
+   internal layer refused — the failure must be monotone outward.
+2. Replace the clock floor with a genuinely conservative bound, or park the lease claim.
+3. Decide, at design level, whether custody is a boundary or a convention; if it is a
+   convention, stop claiming it is enforced.
+4. Have the limits section written by someone other than the implementer, or at minimum
+   reviewed before submission.
