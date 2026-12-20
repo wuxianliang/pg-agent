@@ -44,6 +44,31 @@ This is the third time in this project that an independently reviewed claim was 
 wrong where a self-review had passed it. The closure was recorded before the review
 landed; the review should have gated the writeback, not followed it.
 
+## D-G3-01 scope decision (owner, 2026-12-20): trusted-path custody
+
+Following the root-cause investigation (`docs/reviews/v29-g3-d-g3-01-root-cause-2026-12-20.md`)
+and the Oracle ruling that the deviation must be split rather than the frozen semantics,
+the owner selected **option A**:
+
+> Custody is claimed as **opaque, non-copyable permit custody on the named trusted owner
+> path**, with PostgreSQL deciding durable authorization and uniqueness. The project
+> does **not** claim custody as an authority boundary against arbitrary in-process code;
+> resisting arbitrary native code that controls the same process requires a separate
+> isolation boundary and is out of scope for G3.
+
+Two consequences, both recorded here rather than in a fourth closure attempt:
+
+1. **D-G3-01a** — the export contract must be failure-monotone: a validated Rust
+   rejection may never surface as an exported `Committed`, and only validated facts may
+   appear in success responses (`v29/exec/native/src/lib.rs:354-364` is the site where the
+   failure currently stops propagating). This is closable by engineering.
+2. **D-G3-01b** — the claim wording must match the scope above, including what is
+   explicitly not claimed. This is a documentation decision, already made.
+
+**The acceptance matrix for both halves will be authored by someone who did not implement
+the candidate**, per the Oracle's requirement. Until that matrix exists, work on D-G3-01
+counts as engineering progress, not as a closure attempt.
+
 ## D-G3-02 (severity C, closed): the G3 receipt records the composition, not the commit
 
 The G3 receipt and coverage pair is written to `v29/.scratch/receipts/` at mode 0600 and
