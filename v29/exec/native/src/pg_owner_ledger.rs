@@ -44,6 +44,7 @@ pub struct OutstandingClaim {
 
 impl WireReply {
     pub(crate) fn status(&self) -> &str { &self.status }
+    pub(crate) fn reason(&self) -> Option<&str> { self.reason.as_deref() }
     pub(crate) fn facts(&self) -> &JsonObject { &self.facts }
 }
 

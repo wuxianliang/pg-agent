@@ -197,9 +197,14 @@ fn run_round_trip(script: Vec<String>) -> (i64, Vec<u8>) {
     (code, out)
 }
 
+fn lane_line(case: &str, code: i64, out: &[u8]) {
+    println!("nonowned_lane|case={case}|code={code}|id_written={}", out.first().copied().unwrap_or(0) != 0);
+}
+
 #[test]
 fn good_commit_exact_replay_exports_four_with_id() {
     let (code, out) = run_round_trip(vec![boundary_reply("Committed", 100), boundary_reply("Replay", 100)]);
+    lane_line("positive", code, &out);
     assert_eq!(code, 4, "good commit plus exact replay must export 4");
     let written = String::from_utf8_lossy(&out);
     assert!(written.starts_with("bnd-integration-1"), "original id written: {written}");
@@ -209,6 +214,7 @@ fn good_commit_exact_replay_exports_four_with_id() {
 fn altered_second_replay_fails_closed_without_id() {
     // Same id and valid in-range committed_at, but not the original value.
     let (code, out) = run_round_trip(vec![boundary_reply("Committed", 100), boundary_reply("Replay", 101)]);
+    lane_line("altered_second", code, &out);
     assert_eq!(code, 3, "contradictory second replay must export 3, saw {code}");
     assert!(out.iter().all(|byte| *byte == 0), "no id written on contradiction");
 }
@@ -216,6 +222,7 @@ fn altered_second_replay_fails_closed_without_id() {
 #[test]
 fn negative_second_callback_exports_three() {
     let (code, out) = run_round_trip(vec![boundary_reply("Committed", 100), "{broken".to_string()]);
+    lane_line("negative_second", code, &out);
     assert_eq!(code, 3, "negative second callback must export 3, saw {code}");
     assert!(out.iter().all(|byte| *byte == 0), "no id written");
 }
@@ -223,6 +230,7 @@ fn negative_second_callback_exports_three() {
 #[test]
 fn typed_conflict_on_second_exports_two() {
     let (code, out) = run_round_trip(vec![boundary_reply("Committed", 100), conflict_reply()]);
+    lane_line("conflict_second", code, &out);
     assert_eq!(code, 2, "legitimate typed conflict must export 2, saw {code}");
     assert!(out.iter().all(|byte| *byte == 0), "no id written");
 }
@@ -232,6 +240,7 @@ fn fresh_mint_on_second_is_never_success() {
     // A second Committed would be a new first write on a read-only lane: the port's own
     // validation must reject it, and the export must not report success either way.
     let (code, out) = run_round_trip(vec![boundary_reply("Committed", 100), boundary_reply("Committed", 200)]);
+    lane_line("fresh_second", code, &out);
     assert_eq!(code, 3, "second mint must never be success, saw {code}");
     assert!(out.iter().all(|byte| *byte == 0), "no id written");
 }

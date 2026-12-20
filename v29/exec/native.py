@@ -178,6 +178,29 @@ LEDGER_CALL = ctypes.CFUNCTYPE(
     ctypes.c_void_p, ctypes.c_size_t,
 )
 
+LEGACY_WIRE_SCHEMA = "v29-exec-legacy-ledger/v1"
+
+
+def legacy_state_response(op: int, external_execution_id: str, state: str, generation: int) -> str:
+    """Versioned positive legacy state reply validated by the Rust ABI."""
+    return "|".join((
+        LEGACY_WIRE_SCHEMA,
+        f"op={int(op)}",
+        "execution_id=" + external_execution_id.encode("utf-8").hex(),
+        f"state={state}",
+        f"generation={int(generation)}",
+    ))
+
+
+def legacy_append_response(external_execution_id: str, evidence_ref: str) -> str:
+    """Versioned positive legacy append acknowledgement validated by the Rust ABI."""
+    return "|".join((
+        LEGACY_WIRE_SCHEMA,
+        f"op={OP_APPEND_EVIDENCE}",
+        "execution_id=" + external_execution_id.encode("utf-8").hex(),
+        "evidence_ref=" + evidence_ref.encode("utf-8").hex(),
+    ))
+
 
 class LedgerTransport:
     """Serves the native owner runtime's ledger operations from Python.
@@ -224,7 +247,7 @@ class LedgerTransport:
             elif op == OP_CLAIM:
                 status, text = self._claim(fields[0], int(fields[1]))
             elif op in (OP_READ_STATE, OP_RECONCILE_READ):
-                status, text = self._read_state(fields[0])
+                status, text = self._read_state(fields[0], op)
             elif op == OP_APPEND_EVIDENCE:
                 status, text = self._append_evidence(fields[0], fields[1])
             else:
@@ -233,14 +256,16 @@ class LedgerTransport:
             self._respond(out, out_cap, f"{type(exc).__name__}: {exc}")
             return -1
         written = self._respond(out, out_cap, text)
-        if written < 0:
-            return -1
         # The Rust contract: a non-negative return is the response length, a negative
-        # one is a status. Success therefore returns the length, not zero.
+        # one is a status. Success therefore returns the length, not zero.  If a
+        # mutating SQL operation already ran but its acknowledgement cannot be
+        # delivered completely, the outcome is uncertain rather than a definite refusal.
+        if status == 0 and written < 0 and op in {OP_CREATE, OP_CLAIM, OP_APPEND_EVIDENCE}:
+            return -3
         return written if status == 0 else status
 
     # -- operations ---------------------------------------------------------
-    def _create(self, external_execution_id: str) -> str:
+    def _create(self, external_execution_id: str):
         with self._connection.cursor() as cursor:
             cursor.execute(
                 "INSERT INTO v29_exec.external_obligations "
@@ -249,22 +274,28 @@ class LedgerTransport:
                 " compensation_policy_id, compensation_parameters) "
                 "VALUES (gen_random_uuid(), %s, %s, gen_random_uuid(), gen_random_uuid(), "
                 "        gen_random_uuid(), gen_random_uuid(), 'unattributed', 'planned', 1, %s, '{}'::jsonb) "
-                "ON CONFLICT (external_execution_id) DO NOTHING",
+                "ON CONFLICT (external_execution_id) DO NOTHING "
+                "RETURNING state, generation",
                 (external_execution_id, "origin-" + external_execution_id, self.policy))
-        return 0, "created"
+            row = cursor.fetchone()
+        if row is None:
+            return -2, "conflict"
+        return 0, legacy_state_response(OP_CREATE, external_execution_id, row[0], int(row[1]))
 
-    def _claim(self, external_execution_id: str, expected_generation: int) -> str:
+    def _claim(self, external_execution_id: str, expected_generation: int):
         with self._connection.cursor() as cursor:
             cursor.execute(
                 "UPDATE v29_exec.external_obligations "
                 "   SET state = 'executing', generation = generation + 1, updated_at = now() "
-                " WHERE external_execution_id = %s AND generation = %s AND state = 'planned'",
+                " WHERE external_execution_id = %s AND generation = %s AND state = 'planned' "
+                "RETURNING state, generation",
                 (external_execution_id, expected_generation))
-            if cursor.rowcount == 0:
-                return -2, "conflict"
-        return 0, "claimed"
+            row = cursor.fetchone()
+        if row is None:
+            return -2, "conflict"
+        return 0, legacy_state_response(OP_CLAIM, external_execution_id, row[0], int(row[1]))
 
-    def _read_state(self, external_execution_id: str) -> str:
+    def _read_state(self, external_execution_id: str, op: int):
         with self._connection.cursor() as cursor:
             cursor.execute(
                 "SELECT state, generation FROM v29_exec.external_obligations "
@@ -272,9 +303,9 @@ class LedgerTransport:
             row = cursor.fetchone()
         if row is None:
             return -1, "missing"
-        return 0, f"{row[0]}:{row[1]}"
+        return 0, legacy_state_response(op, external_execution_id, row[0], int(row[1]))
 
-    def _append_evidence(self, execution_id: str, evidence_ref: str) -> str:
+    def _append_evidence(self, execution_id: str, evidence_ref: str):
         import uuid as _uuid
         with self._connection.cursor() as cursor:
             cursor.execute(
@@ -285,7 +316,9 @@ class LedgerTransport:
                 "ON CONFLICT (execution_id, attempt) DO NOTHING",
                 (str(_uuid.uuid4()), execution_id, "a" * 64,
                  '["' + evidence_ref.replace('"', "") + '"]', 1700000000000))
-        return 0, "appended"
+            if cursor.rowcount == 0:
+                return -2, "conflict"
+        return 0, legacy_append_response(execution_id, evidence_ref)
 
     policy = "a" * 64
 
@@ -307,8 +340,9 @@ class OwnerRuntime:
 
     def dispatch(self, external_execution_id: str, expected_generation: int = 1) -> tuple[int, str]:
         buffer = ctypes.create_string_buffer(1024)
+        encoded_id = external_execution_id.encode()
         code = self._lib.v29_owner_dispatch(
-            self.transport.callback, external_execution_id.encode(), len(external_execution_id),
+            self.transport.callback, encoded_id, len(encoded_id),
             expected_generation, buffer, len(buffer))
         return int(code), buffer.value.decode("utf-8", "replace")
 

@@ -48,7 +48,16 @@ pub unsafe extern "C" fn v29_owner_dispatch(
     if callback as usize == 0 || external_execution_id.is_null() {
         return 1;
     }
-    let id = std::str::from_utf8_unchecked(std::slice::from_raw_parts(external_execution_id, id_len));
+    if write_bytes(out, out_cap, b"") < 0 {
+        return -1;
+    }
+    let id_bytes = std::slice::from_raw_parts(external_execution_id, id_len);
+    let Ok(id) = std::str::from_utf8(id_bytes) else {
+        return 1;
+    };
+    if id.contains('\u{1f}') {
+        return 1;
+    }
     let runtime = pg_ledger::OwnerRuntime::new(callback);
     match runtime.dispatch(id, expected_generation) {
         Ok((step, body)) => {
@@ -62,11 +71,16 @@ pub unsafe extern "C" fn v29_owner_dispatch(
                 pg_ledger::Step::Refused => 1,
             }
         }
-        Err((step, _where)) => match step {
-            pg_ledger::Step::Conflict => 2,
-            pg_ledger::Step::Unknown => 3,
-            _ => 1,
-        },
+        Err((step, _where)) => {
+            if write_bytes(out, out_cap, b"") < 0 {
+                return -1;
+            }
+            match step {
+                pg_ledger::Step::Conflict => 2,
+                pg_ledger::Step::Unknown => 3,
+                _ => 1,
+            }
+        }
     }
 }
 
@@ -743,23 +757,50 @@ pub unsafe extern "C" fn v29_owner_execute(
     };
 
     // The obligation create envelope is caller-supplied but must name this record's
-    // execution identity; otherwise a committed create would authorize nothing here.
-    let create_envelope_matches = match envelope_value {
+    // execution identity and the exact obligation identity whose acknowledgement can
+    // authorize continuing.  A generated or foreign obligation id is not a binding.
+    let expected_obligation_id = match envelope_value {
         JsonValue::Object(envelope) => {
-            envelope.get("schema") == Some(&wire_string("v29-exec-seam/v1"))
+            let envelope_shape = envelope.len() == 6
+                && envelope.get("schema") == Some(&wire_string("v29-exec-seam/v1"))
                 && envelope.get("method") == Some(&wire_string("create"))
-                && match envelope.get("payload") {
-                    Some(JsonValue::Object(payload)) => {
-                        payload.get("external_execution_id") == Some(&wire_string(record.execution_id()))
-                    }
+                && match envelope.get("v") {
+                    Some(JsonValue::Integer(value)) => i64::from(*value) == 1,
                     _ => false,
                 }
+                && matches!(envelope.get("principal"), Some(JsonValue::String(value)) if !value.is_empty())
+                && matches!(envelope.get("request_key"), Some(JsonValue::String(value)) if !value.is_empty());
+            if !envelope_shape {
+                fail!("input", "obligation_envelope_mismatch");
+            }
+            match envelope.get("payload") {
+                Some(JsonValue::Object(payload)) => {
+                    let required = [
+                        "obligation_id", "external_execution_id", "origin_execution_id",
+                        "effect_id", "run_id", "episode_id", "fiber_id",
+                        "compensation_policy_id", "compensation_parameters",
+                    ];
+                    let exact_payload = payload.len() == required.len()
+                        && required.iter().all(|key| payload.contains_key(*key));
+                    let strings_valid = [
+                        "obligation_id", "external_execution_id", "origin_execution_id",
+                        "effect_id", "run_id", "episode_id", "fiber_id", "compensation_policy_id",
+                    ].iter().all(|key| matches!(payload.get(*key), Some(JsonValue::String(value)) if !value.is_empty()));
+                    let identity_matches = matches!(payload.get("external_execution_id"), Some(JsonValue::String(value)) if value == record.execution_id());
+                    let parameters_valid = matches!(payload.get("compensation_parameters"), Some(JsonValue::Object(_)));
+                    if !(exact_payload && strings_valid && identity_matches && parameters_valid) {
+                        fail!("input", "obligation_envelope_mismatch");
+                    }
+                    match payload.get("obligation_id") {
+                        Some(JsonValue::String(value)) => value.clone(),
+                        _ => fail!("input", "obligation_envelope_mismatch"),
+                    }
+                }
+                _ => fail!("input", "obligation_envelope_mismatch"),
+            }
         }
-        _ => false,
+        _ => fail!("input", "obligation_envelope_mismatch"),
     };
-    if !create_envelope_matches {
-        fail!("input", "obligation_envelope_mismatch");
-    }
 
     let action_deadline_ms = {
         let JsonValue::Object(deadline) = record.deadline() else {
@@ -791,9 +832,12 @@ pub unsafe extern "C" fn v29_owner_execute(
         Ok(ref reply) if matches!(reply.status(), "Committed" | "Replay") => {
             let facts = reply.facts();
             facts.len() == 3
+                && reply.reason().is_none()
                 && match (facts.get("generation"), facts.get("state"), facts.get("obligation_id")) {
                     (Some(JsonValue::Integer(generation)), Some(JsonValue::String(state)), Some(JsonValue::String(obligation_id))) => {
-                        i64::from(*generation) == 1 && state == "planned" && !obligation_id.is_empty()
+                        i64::from(*generation) == 1
+                            && state == "planned"
+                            && obligation_id == &expected_obligation_id
                     }
                     _ => false,
                 }

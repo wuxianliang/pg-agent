@@ -51,7 +51,7 @@ SUITES = {
     },
     "export": {
         "script": "v29/tests/test_g3_export_contract.py",
-        "cases": 117,
+        "cases": 182,
     },
 }
 
@@ -95,7 +95,15 @@ EXPORT_ASSERTION_LINES = frozenset((
     931,947,949,951,953,955,979,982,
     984,1024,1025,1027,1039,1040,1059,1060,
     1082,1102,1106,1111,1126,1129,1131,1133,
-    1145,1147,1148,
+    1145,1147,1148,1211,1215,1225,1226,1236,
+    1245,1254,1266,1269,1272,1275,1283,1284,
+    1297,1298,1311,1313,1314,1315,1316,1317,
+    1318,1327,1329,1360,1362,1372,1374,1383,
+    1385,1399,1403,1422,1426,1443,1447,1464,
+    1467,1485,1489,1510,1517,1525,1535,1537,
+    1539,1555,1560,1561,1572,1573,1580,1581,
+    1588,1589,1590,1597,1598,1600,1607,1608,
+    1621,1622,1635,1636,
 ))
 STRUCTURAL_LINES = {
     "native": frozenset((101, 105)),
@@ -121,6 +129,11 @@ REQUIRED_OBLIGATIONS = frozenset((
     "OWNER-integrated-settlement", "X1-raw-ack-boundary", "X1-raw-ack-settle",
     "X2-invalid-facts-retained", "X3-replay-conflation", "X3-missing-conflation",
     "X3-debt-conflation", "X4-roundtrip-contradiction", "X5-lock-conflict-classification",
+    "X6-legacy-create-validation", "X6-legacy-claim-validation", "X6-legacy-read-validation",
+    "X6-legacy-request-association", "X6-legacy-generation-validation", "X6-legacy-clock-oversize",
+    "X6-create-obligation-binding", "X6-create-stale-facts", "X6-create-status-reason",
+    "X6-legacy-length-consistency", "X6-clock-length-consistency", "X6-legacy-unknown-recovery",
+    "X6-legacy-utf8-byte-length",
 ))
 REQUIRED_BEHAVIORS = frozenset((
     "positive-boundary-transition", "claim-derived-expiry", "expiry-inclusive-equality",
@@ -136,7 +149,11 @@ REQUIRED_BEHAVIORS = frozenset((
     "authorization-expiry-action", "thread-affinity", "export-raw-ack-boundary",
     "export-raw-ack-settle", "export-invalid-facts-retained", "export-replay-conflation",
     "export-missing-conflation", "export-debt-conflation", "export-roundtrip-contradiction",
-    "lock-conflict-classification",
+    "lock-conflict-classification", "export-legacy-create-validation", "export-legacy-claim-validation",
+    "export-legacy-read-validation", "export-legacy-request-association", "export-legacy-generation-validation",
+    "export-legacy-clock-oversize", "export-create-obligation-binding", "export-create-stale-facts",
+    "export-create-status-reason", "export-legacy-length-consistency", "export-clock-length-consistency",
+    "export-legacy-unknown-recovery", "export-legacy-utf8-byte-length",
 ))
 
 
@@ -187,6 +204,7 @@ LEDGER = "v29/exec/ledger.py"
 NATIVE_PY = "v29/exec/native.py"
 OWNER_RS = "v29/exec/native/src/pg_owner_ledger.rs"
 LIB_RS = "v29/exec/native/src/lib.rs"
+LEGACY_RS = "v29/exec/native/src/pg_ledger.rs"
 
 MUT_CONFLICT_UPDATE = (E(LEDGER,
     '"ON CONFLICT DO NOTHING RETURNING execution_id"',
@@ -197,6 +215,11 @@ MUT_IGNORE_TERMINATION = (E(LEDGER,
 MUT_REWRITE_AFTER_UNKNOWN = (E(OWNER_RS,
     '("boundary_write", JsonValue::Bool(first_write)),',
     '("boundary_write", JsonValue::Bool(true)),'),)
+
+
+MUT_LEGACY_FABRICATE_VALIDATED = (E(LEGACY_RS,
+    '            None => (Step::Unknown, Vec::new(), None),',
+    '            None => {\n                let state = if op == OP_CREATE { "planned" } else { "executing" };\n                let generation = if op == OP_CREATE { 1 } else { 2 };\n                (\n                    Step::Committed,\n                    response.clone(),\n                    Some(StateObservation { state: state.to_owned(), generation }),\n                )\n            },'),)
 
 ROWS = (
     R("positive-boundary-transition", "POSITIVE-boundary-transition", "permit", "positive_unicode_replay", 329,
@@ -408,6 +431,72 @@ ROWS = (
         "        BoundaryCommitResult::Conflict(_) => 2,\n        _ => 3,",
         "        BoundaryCommitResult::Conflict(_) => 2,\n        _ => 4,"),),
       "a contradictory second presentation must not restore default round-trip success"),
+    R("export-legacy-create-validation", "X6-legacy-create-validation", "export", "a6_legacy_dispatch_fabricated_create", 1621,
+      "fabricated create bytes must not export success", (), MUT_LEGACY_FABRICATE_VALIDATED,
+      "a positive byte count for malformed create bytes must not become a validated create acknowledgement"),
+    R("export-legacy-claim-validation", "X6-legacy-claim-validation", "export", "a6_legacy_dispatch_fabricated_claim", 1635,
+      "fabricated claim bytes must not export success", (), MUT_LEGACY_FABRICATE_VALIDATED,
+      "a positive byte count for malformed claim bytes must not become a validated claim acknowledgement"),
+    R("export-legacy-read-validation", "X6-legacy-read-validation", "export", "a6_legacy_dispatch_fabricated_read", 1225,
+      "fabricated read bytes must not export success", (), MUT_LEGACY_FABRICATE_VALIDATED,
+      "a positive byte count for malformed read bytes must not become a validated state/generation observation"),
+    R("export-legacy-request-association", "X6-legacy-request-association", "export", "a6_legacy_dispatch_wrong_identity", 1236,
+      "wrong request association must not export success", (), (E(LEGACY_RS,
+        '    if std::str::from_utf8(&id_bytes).ok()? != expected_execution_id {\n        return None;\n    }\n    let state = component(parts.next(), "state=")?;',
+        '    if false {\n        return None;\n    }\n    let state = component(parts.next(), "state=")?;'),),
+      "a well-formed reply for another execution id must not satisfy this request"),
+    R("export-legacy-generation-validation", "X6-legacy-generation-validation", "export", "a6_legacy_dispatch_wrong_generation", 1245,
+      "wrong generation must not export success", (), (E(LEGACY_RS,
+        '            Some(observed) if observed.state == "executing" && observed.generation == next_generation => {\n                Ok((Step::Committed, String::from_utf8_lossy(&response).into_owned()))',
+        '            Some(observed) if observed.state == "executing" => {\n                Ok((Step::Committed, String::from_utf8_lossy(&response).into_owned()))'),),
+      "the final reread must prove the exact post-claim generation"),
+    R("export-legacy-clock-oversize", "X6-legacy-clock-oversize", "export", "a6_clock_negative_lanes", 1314,
+      "oversize clock report must reject rather than truncate", (1311, 1313), (
+        E(LEGACY_RS,
+          '    if code <= 0 || code as usize > buffer.len() {',
+          '    if code <= 0 {'),
+        E(LEGACY_RS,
+          '        return Err(REFUSED);\n    }\n    let length = code as usize;',
+          '        return Err(REFUSED);\n    }\n    let length = (code as usize).min(buffer.len());'),
+        E(LEGACY_RS,
+          '    let text = std::str::from_utf8(&buffer[..length]).map_err(|_| REFUSED)?;\n    let value = parse_decimal_u64(text).ok_or(REFUSED)?;',
+          '    let text = std::str::from_utf8(&buffer[..length]).map_err(|_| REFUSED)?;\n    let value = text.trim().parse::<u64>().map_err(|_| REFUSED)?;'),
+      ), "an oversize length claim must not be clamped into a valid clock reading"),
+    R("export-create-obligation-binding", "X6-create-obligation-binding", "export", "a5_execute_create_wrong_obligation", 1399,
+      "wrong obligation id must not bind create success", (), (E(LIB_RS,
+        '                            && obligation_id == &expected_obligation_id\n',
+        '                            && !obligation_id.is_empty()\n'),),
+      "create success facts must bind the exact obligation id submitted in the envelope"),
+    R("export-create-stale-facts", "X6-create-stale-facts", "export", "a5_execute_create_stale_replay", 1422,
+      "stale replayed create facts must not authorize claim", (), (E(LIB_RS,
+        '                        i64::from(*generation) == 1\n                            && state == "planned"\n                            && obligation_id == &expected_obligation_id',
+        '                        obligation_id == &expected_obligation_id'),),
+      "a replayed/stale create acknowledgement must retain planned generation-one facts"),
+    R("export-create-status-reason", "X6-create-status-reason", "export", "a5_execute_create_reason_contradiction", 1443,
+      "successful status carrying a reason must be contradictory", (), (E(LIB_RS,
+        '                && reply.reason().is_none()\n',
+        '                && true\n'),),
+      "a successful create disposition carrying a reason is contradictory and cannot authorize claim"),
+    R("export-legacy-length-consistency", "X6-legacy-length-consistency", "export", "a6_legacy_dispatch_underreported_read", 1254,
+      "underreported valid read prefix must not export success", (), (E(LEGACY_RS,
+        '        let length = code as usize;\n        if buffer[length..].iter().any(|byte| *byte != 0) {\n            return (Step::Unknown, Vec::new());\n        }\n        (Step::Committed, buffer[..length].to_vec())',
+        '        let length = code as usize;\n        (Step::Committed, buffer[..length].to_vec())'),),
+      "a shorter reported length must not select a valid prefix while response bytes remain"),
+    R("export-clock-length-consistency", "X6-clock-length-consistency", "export", "a6_clock_negative_lanes", 1318,
+      "underreported clock prefix must reject length inconsistency", (1311,), (E(LEGACY_RS,
+        '    if buffer[length..].iter().any(|byte| *byte != 0) {\n        return Err(REFUSED);\n    }',
+        '    if false {\n        return Err(REFUSED);\n    }'),),
+      "a shorter reported clock length must not select a valid decimal prefix"),
+    R("export-legacy-unknown-recovery", "X6-legacy-unknown-recovery", "export", "a6_legacy_dispatch_unknown_recovery", 1297,
+      "readable recovery after unknown claim must stay unknown", (), (E(LEGACY_RS,
+        '                return Ok((Step::Unknown, String::from_utf8_lossy(&response).into_owned()));',
+        '                return Ok((Step::Committed, String::from_utf8_lossy(&response).into_owned()));'),),
+      "a readable recovery observation is evidence, not an upgrade of the lost claim acknowledgement"),
+    R("export-legacy-utf8-byte-length", "X6-legacy-utf8-byte-length", "export", "a6_legacy_dispatch_positive", 1215,
+      "durable legacy state/generation mismatch", (1211,), (E(NATIVE_PY,
+        '            self.transport.callback, encoded_id, len(encoded_id),\n            expected_generation, buffer, len(buffer))',
+        '            self.transport.callback, encoded_id, len(external_execution_id),\n            expected_generation, buffer, len(buffer))'),),
+      "the exported dispatch must pass the UTF-8 byte length so non-ASCII identities are not truncated"),
     R("lock-conflict-classification", "X5-lock-conflict-classification", "permit", "b13_inflight_lock", 649,
       "B13 contending real callback must classify the in-flight lock", (642,), (E(NATIVE_PY,
         "            if pgcode == \"55P03\":\n                return self._write_typed(op, out, out_cap, \"Conflict\", \"boundary_in_progress\")",
