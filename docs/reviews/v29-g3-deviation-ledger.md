@@ -71,13 +71,21 @@ that wants that claim must establish a genuine bound, including fractional round
 sample latency, clock-domain and rate assumptions, and the equality and
 first-rejected-millisecond edges — or continue to park it.
 
-### Status
+### Review outcome (2026-12-20, fourth review)
 
-**D-G3-01a** (engineering: the failure-monotone export contract) is implemented; whether
-it is *accepted* is a reviewer's decision against the matrix, not this entry's to make.
-**D-G3-01b** (this wording) is complete when an independent reviewer confirms that this
-section states the claim, the assumptions and all nine non-claims without extending them
-beyond option A.
+| half | verdict | what the review found |
+|---|---|---|
+| D-G3-01a engineering | **reject** | the acceptance unit is the entire exported ABI, not the named session path. Two legacy exports still turn unvalidated bytes into success: `LedgerTransport::call` treats any non-negative callback return as success, so a fabricated `not-a-state-or-generation` body reaches the exported dispatch as code `0`; and the clock path clamps a 33-byte reply into a 32-byte buffer instead of rejecting it. Also `v29_owner_execute` accepts a fabricated create acknowledgement for the wrong obligation, the A6 negative lanes are absent from the export harness, and the non-owned round-trip ABI evidence is missing |
+| D-G3-01b wording | **accept-with-fixes** | the claim, the assumptions and all nine §4 non-claims are present and accurate in this section; no active sentence extends custody beyond option A. The fixes were the two stale custody sentences in the conformance matrices, now corrected |
+
+A **fourth rejection** was warranted for the engineering half. The fix direction is named
+by the review: validate the complete response per legacy operation (exact
+operation/schema, closed state enum, decimal generation, request association) and only
+then map the validated outcome to the ABI return code — the same rule the session path now
+follows.
+
+**D-G3-01a remains open.** **D-G3-01b** is accepted once a reviewer confirms the matrix
+fixes.
 
 ## D-G3-01 scope decision (owner, 2026-12-20): trusted-path custody
 

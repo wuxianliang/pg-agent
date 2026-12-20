@@ -1,13 +1,12 @@
 # V29 G3 conformance matrix
 
 **Verdict: every G3 stage has a gate that runs in this repository and passes, with the
-frozen G1 and G2 evidence unchanged — but the stage plan is not fully satisfied.** D-G3-01
-records that S2 shipped an *observational* custody hook rather than the mint/consume pair
-the plan's I-G3-02 implies, and that an Oracle ruling requires S2's narrowing to be
-recorded explicitly. Read this matrix as "the gates are green and the deviation is named",
-not as "the plan was delivered as written". **D-G3-01 was split on 2026-12-20 after three
-rejections**: `01a` is the engineering half (the failure-monotone export contract, awaiting
-independent acceptance) and `01b` is the wording half. Custody is claimed only on the
+frozen G1 and G2 evidence unchanged — but the stage plan is not fully satisfied.** Read
+this matrix as "the gates are green and the deviation is named", not as "the plan was
+delivered as written". **D-G3-01 was split on 2026-12-20 after three rejections**: `01a` is
+the engineering half (the failure-monotone export contract — implemented but **rejected
+again** on 2026-12-20 by a fourth review, see the ledger) and `01b` is the wording half
+(accepted with fixes, now applied). Custody is claimed only on the
 named trusted path, with PostgreSQL deciding durable authorization and uniqueness; see the
 claimed scope, its assumptions and its nine non-claims in
 `docs/reviews/v29-g3-deviation-ledger.md`. G3 does not claim G4.
@@ -28,7 +27,7 @@ claimed scope, its assumptions and its nine non-claims in
 |---|---|---|---|
 | S0 | `test_g3_contract.py` | 99 | the frozen contract: 18 entrypoints with their grant matrix, the five byte-frozen evidence files, the closed disposition set, the replay rule, the nine FFI negatives, and a nine-stage gate sequence in which every stage names runnable gates |
 | S1 | `test_g3_toolchain.py`, `test_g3_native_probe.py` | 18 + 35 | Rust 1.96.0 pinned and built `--locked --offline`; the callback protocol is proved in-process: reentrancy refused with a code, thread affinity, panic containment, Python exception conversion, buffer ownership, and the four transaction verdicts |
-| S2 | `test_g3_port_manifest.py`, `test_g3_v25_core.py` | 61 + 16 | the V25 core is generated from declared sources, its **76 reference tests pass unchanged**, and the custody hook is exactly two **read-only** public functions behind one feature (it observes a permit, it does not mint or consume one — see D-G3-01) |
+| S2 | `test_g3_port_manifest.py`, `test_g3_v25_core.py` | 61 + 16 | the V25 core is generated from declared sources, its **76 reference tests pass unchanged**, and the custody hook declares four public functions behind one feature: two observers plus the mint/consume pair. The current surface and its limits are described in the D-G3-01 split section of the ledger, not here |
 | S3 | `test_g3_v25_process.py` | 16 | the V25 process crate is vendored with one declared path rewrite; its **68 E2 tests pass**, and the E2 vector file regenerates byte-identically in a throwaway directory |
 | S4 | `test_g3_v25_owner.py` | 16 | the V25 owner crate is vendored with two declared rewrites; its **36 E3 tests pass**; the E4A neutral fixture is carried forward byte-identically |
 | S5 | `test_g3_registry.py`, `test_g3_sql_role_audit.py`, `test_g3_obligation.py`, `test_g3_pg_ledger.py` | 100 + 16 + 27 + 13 | version 8 applies on top of the kernel; the 18 entrypoints are real; create/replay/conflict, CAS, the closed transition matrix, the compensation budget and the operator/restore authorization all behave; no business role can write obligation state; the ledger port is thin and transactional |

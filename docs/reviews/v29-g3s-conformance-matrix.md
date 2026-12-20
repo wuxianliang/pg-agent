@@ -102,17 +102,18 @@ The review identified five must-fix items: SLOT-014's live host boundary was not
 
 ## 5. Bounded exception: G3s completion is not G3 closure
 
-G3s is an appended segment. Its completion must not be read as closing G3, because
-**D-G3-01 remains open** (`v29-g3-deviation-ledger.md`): S2 shipped a read-only
-observational custody hook, so the native runtime does not issue or consume dispatch
-permits and G3 does not establish a PostgreSQL-backed `LedgerPort`.
+G3s is an appended segment. Its completion must not be read as closing G3: **D-G3-01 is
+split** (`v29-g3-deviation-ledger.md`) and neither half is accepted as of 2026-12-20 — the
+engineering half was rejected by a fourth review and the wording half is being corrected
+with it. What custody is claimed to be, and the nine non-claims, live in that ledger
+section; this matrix only records that G3s neither touched nor closed them.
 
 | item | value |
 |---|---|
 | deviation | D-G3-01 **split on 2026-12-20** — `01a` engineering (awaiting independent acceptance), `01b` wording (claim, assumptions, nine non-claims); see `docs/reviews/v29-g3-deviation-ledger.md` |
-| owner | the G3 remediation block (next work block after G3s), not the G3s segment |
-| exit criteria | a feature-gated mint/consume adaptation declared in `v29/exec/native/adaptations/rewrites.json`; an independent PostgreSQL-backed `LedgerPort` implementation outside the core; a D-G3-01 conformance report covering vendor reconstruction, independent claim with delegation unavailable, competing claims, one-boundary/replay behaviour and lost-ACK recovery; all of it independently reviewed before the ledger entry is updated |
-| what must not be claimed meanwhile | that G3 delivered a full PostgreSQL-backed `LedgerPort`, that the native runtime exercised a permit lifecycle, or that "G3 is closed" without the D-G3-01 qualifier |
+| owner | the D-G3-01 remediation block, not the G3s segment |
+| exit criteria | the independent acceptance matrix `docs/designs/v29-g3-d-g3-01-split-acceptance-matrix-2026-12-20.md` — its 12 criteria for `01a` and its §4 nine non-claims for `01b` — judged by a reviewer who did not implement the candidate |
+| what must not be claimed meanwhile | anything outside the ledger's D-G3-01 split section: no authority boundary against arbitrary in-process code, no exactly-once effect, no live-provider proof, no cross-process uniqueness, no privileged-writer resistance, no conservative action-edge clock |
 
 **Dependency note for G4.** G4 (Agent Run: six verbs, model/tool loop, event modes,
 terminal barrier) is Cordis-level and does **not** consume dispatch permits, so it may
