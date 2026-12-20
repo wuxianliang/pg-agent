@@ -4,7 +4,7 @@
   "authority_functions": 2,
   "feature": "v29_custody",
   "module": "src/core_custody.rs",
-  "module_sha256": "c36e9eda31a324e9b91d91b99be995240d7895226ef78b586aefcaabb7a1cf89",
+  "module_sha256": "cefeb84d999d72948e7c8d9240c37907135510352ead607ad89704bad6cfe0a3",
   "public_functions": 4,
   "read_only_functions": 2
  },
@@ -50,9 +50,9 @@
    "sha256": "ffa50e51e0e12dfe0d633e5450ad7e668185146a117abf72357b3cf4d08d0d3c"
   },
   {
-   "bytes": 5529,
+   "bytes": 4582,
    "path": "v29/exec/native/v25-core/src/core_custody.rs",
-   "sha256": "c36e9eda31a324e9b91d91b99be995240d7895226ef78b586aefcaabb7a1cf89"
+   "sha256": "cefeb84d999d72948e7c8d9240c37907135510352ead607ad89704bad6cfe0a3"
   },
   {
    "bytes": 9380,
@@ -123,6 +123,6 @@
  "package": "v25/core",
  "schema": "v29-g3-guarded-port-manifest-v1",
  "target_root": "v29/exec/native/v25-core",
- "tree_sha256": "8404a227c0dbafd99ef79b1b96fa8ce638704b7a501306e0ed79111a7eff5512",
+ "tree_sha256": "5e7bc9b458277ef1aa0d0cc535b80c740b78a07ea8ba539bb734a4d0dfcdbe38",
  "vendored_count": 21
 }

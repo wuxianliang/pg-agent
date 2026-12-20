@@ -135,6 +135,9 @@ def _library() -> ctypes.CDLL:
     return library
 
 
+_BUILD_CACHE = {}
+
+
 def build(with_custody: bool = True) -> subprocess.CompletedProcess:
     """Build the crate with the pinned toolchain, offline and locked.
 
@@ -142,12 +145,15 @@ def build(with_custody: bool = True) -> subprocess.CompletedProcess:
     dylib that cannot serve `PermitAuthority`. Callers that need the authority therefore
     have to say so; the default is the superset build.
     """
+    if with_custody in _BUILD_CACHE and LIBRARY.is_file():
+        return _BUILD_CACHE[with_custody]
     command = ["cargo", "build", "--release", "--locked", "--offline"]
     if with_custody:
         command += ["--features", "v29_custody"]
     result = subprocess.run(command, cwd=CRATE_DIR, capture_output=True, text=True, timeout=900)
     if result.returncode != 0:
         raise RuntimeError(f"cargo build failed: {result.stderr.strip()[:400]}")
+    _BUILD_CACHE[with_custody] = result
     return result
 
 
@@ -180,7 +186,7 @@ class LedgerTransport:
     instead of assuming.
     """
 
-    def __init__(self, connection, txn_open: bool = False) -> None:
+    def __init__(self, connection, txn_open: bool | None = None) -> None:
         self._connection = connection
         self._txn_open = txn_open
         self.calls: list[int] = []
@@ -203,7 +209,9 @@ class LedgerTransport:
     def _invoke(self, op: int, request, request_len: int, out, out_cap: int) -> int:
         self.calls.append(int(op))
         if op == OP_TXN_OPEN:
-            return 0 if not self._txn_open else 1
+            if self._txn_open is not None:
+                return 0 if not self._txn_open else 1
+            return 1 if self._connection.get_transaction_status() != 0 else 0
         if op == OP_CLOCK_MS:
             import time
             return self._respond(out, out_cap, str(int(time.time() * 1000)))
@@ -313,9 +321,15 @@ class OwnerRuntime:
 # ---------------------------------------------------------------------------
 # D-G3-01 closure: an independent PostgreSQL-backed LedgerPort.
 #
-# The native side issues its own permit through the declared custody authority and
-# consumes it through the same authority. It does not delegate to an inner ledger.
+# The callback wire is a versioned strict-JSON envelope.  Python owns SQL and
+# exactly one short transaction per operation; Rust owns trait semantics,
+# permit custody, response validation, and replay recovery.  No permit id,
+# value, pointer, or permit-shaped scalar appears in either direction.
 # ---------------------------------------------------------------------------
+
+import json
+
+from v29.exec import ledger as permit_ledger
 
 OP_CLAIM_CORE = 20
 OP_BOUNDARY_CORE = 21
@@ -324,112 +338,505 @@ OP_SETTLE = 23
 OP_RECONCILE = 24
 OP_REREAD_RECORD = 25
 OP_REREAD_BOUNDARY = 26
+OP_CREATE_OBLIGATION = 30
+OP_RECORD_OUTCOME = 31
+
+WIRE_SCHEMA = permit_ledger.WIRE_SCHEMA
+TYPED_OPS = {OP_CLAIM_CORE, OP_BOUNDARY_CORE, OP_REVALIDATE, OP_SETTLE, OP_RECONCILE,
+             OP_REREAD_RECORD, OP_REREAD_BOUNDARY, OP_CREATE_OBLIGATION, OP_RECORD_OUTCOME}
+COMMIT_STATUSES = {"Committed", "Replay", "Valid", "Adopted", "Debt"}
+
+
+def strict_json_loads(raw: bytes):
+    if len(raw) > 1024 * 1024:
+        raise ValueError("byte_limit_exceeded")
+    text = raw.decode("utf-8", "strict")
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if not isinstance(key, str):
+                raise ValueError("object_key_not_string")
+            if key in result:
+                raise ValueError("duplicate_key")
+            result[key] = value
+        return result
+    def bad_constant(_):
+        raise ValueError("non_finite_number")
+    value = json.loads(text, object_pairs_hook=pairs, parse_float=bad_constant,
+                       parse_constant=bad_constant)
+    def walk(node, depth=1):
+        if depth > 64:
+            raise ValueError("depth_limit_exceeded")
+        if isinstance(node, bool) or node is None or isinstance(node, str):
+            return
+        if isinstance(node, int):
+            if abs(node) > 2**53 - 1:
+                raise ValueError("unsafe_integer")
+            return
+        if isinstance(node, float):
+            raise ValueError("float_or_exponent")
+        if isinstance(node, list):
+            for item in node:
+                walk(item, depth + 1)
+            return
+        if isinstance(node, dict):
+            for key, item in node.items():
+                if not isinstance(key, str):
+                    raise ValueError("object_key_not_string")
+                walk(item, depth + 1)
+            return
+        raise ValueError("unsupported_json_value")
+    walk(value)
+    return value
+
+
+def canonical_response(value) -> bytes:
+    return permit_ledger.canonical_json_bytes(value)
+
+
+def decimal_string(value, field: str, maximum: int = 2**63 - 1) -> str:
+    if not isinstance(value, str) or not value.isdigit() or int(value) > maximum:
+        raise ValueError(f"invalid_{field}")
+    return value
+
+
+def require_exact_object(value, keys, label: str) -> None:
+    if not isinstance(value, dict) or set(value) != set(keys):
+        raise ValueError(f"invalid_{label}_shape")
+
+
+def validate_auth(auth) -> None:
+    require_exact_object(auth, {"owner", "current_fence", "lease"}, "auth")
+    if not auth["owner"] or not isinstance(auth["owner"], str):
+        raise ValueError("invalid_owner")
+    if not auth["current_fence"] or not isinstance(auth["current_fence"], str):
+        raise ValueError("invalid_fence")
+    lease = auth["lease"]
+    require_exact_object(lease, {"lease_until_ms", "sample"}, "lease")
+    decimal_string(lease["lease_until_ms"], "lease_until_ms")
+    sample = lease["sample"]
+    require_exact_object(sample, {"ledger_time_upper_bound_ms", "captured_at_mono_ms",
+                                  "rtt_upper_bound_ms", "valid_until_mono_ms"}, "time_sample")
+    decimal_string(sample["ledger_time_upper_bound_ms"], "ledger_time_upper_bound_ms")
+    decimal_string(sample["captured_at_mono_ms"], "captured_at_mono_ms")
+    decimal_string(sample["valid_until_mono_ms"], "valid_until_mono_ms")
+    if sample["rtt_upper_bound_ms"] is not None:
+        decimal_string(sample["rtt_upper_bound_ms"], "rtt_upper_bound_ms")
+
+
+def validate_record(record) -> None:
+    require_exact_object(record, {"artifact_ref", "attempt", "budget", "deadline", "execution_id",
+                                  "idempotency_key", "input_bytes_sha256", "original_fence",
+                                  "original_owner", "retry_policy"}, "record")
+    artifact = record["artifact_ref"]
+    require_exact_object(artifact, {"approval_id", "artifact_digest", "artifact_mode",
+                                    "descriptor_digest", "runtime_digest"}, "artifact_ref")
+    retry = record["retry_policy"]
+    require_exact_object(retry, {"automatic_retry", "new_attempt", "schema_version"}, "retry_policy")
+    if not isinstance(record["attempt"], int) or record["attempt"] < 1:
+        raise ValueError("invalid_attempt")
+    if not isinstance(record["budget"], dict) or not isinstance(record["deadline"], dict):
+        raise ValueError("invalid_budget_or_deadline")
+
+
+def validate_identity(identity) -> None:
+    require_exact_object(identity, {"execution_id", "attempt", "original_fence", "idempotency_key"}, "identity")
+    if not isinstance(identity["attempt"], int) or identity["attempt"] < 1:
+        raise ValueError("invalid_attempt")
+
+
+def validate_evidence(evidence) -> None:
+    keys = {"artifact_digest", "attempt", "boundary_id", "cleanup_status", "current_fence",
+            "execution_id", "exit_code", "idempotency_key", "ledger_time_interval", "manual_debt",
+            "monotonic_ms", "observation", "original_fence", "residual_debt", "response_digest",
+            "runtime_digest", "schema_version", "stderr_truncated", "signal", "ticket_digest",
+            "timed_out", "wire_sha256"}
+    require_exact_object(evidence, keys, "evidence")
+    interval = evidence["ledger_time_interval"]
+    require_exact_object(interval, {"lower_bound_ms", "upper_bound_ms"}, "ledger_time_interval")
+
+
+def validate_typed_request(op: int, request) -> None:
+    if not isinstance(request, dict) or request.get("schema") != WIRE_SCHEMA or request.get("op") != op:
+        raise ValueError("invalid_envelope")
+    validate_auth(request.get("auth", {})) if "auth" in request else None
+    if op == OP_CLAIM_CORE:
+        require_exact_object(request, {"schema", "op", "record", "auth", "ticket_digest",
+                                       "obligation_required", "expected_obligation_generation"}, "request")
+        validate_record(request["record"])
+    elif op == OP_BOUNDARY_CORE:
+        require_exact_object(request, {"schema", "op", "execution_id", "attempt", "ticket_digest", "owner",
+                                       "fence", "authorization_expiry_ms", "boundary_write",
+                                       "obligation_generation"}, "request")
+        decimal_string(request["authorization_expiry_ms"], "authorization_expiry_ms")
+        if request["obligation_generation"] is not None:
+            decimal_string(request["obligation_generation"], "obligation_generation")
+    elif op == OP_REVALIDATE:
+        require_exact_object(request, {"schema", "op", "record", "auth", "advance_executing",
+                                       "obligation_generation"}, "request")
+        validate_record(request["record"])
+    elif op == OP_SETTLE:
+        require_exact_object(request, {"schema", "op", "identity", "auth", "outcome", "outcome_digest",
+                                       "obligation_generation"}, "request")
+        validate_identity(request["identity"])
+    elif op == OP_RECONCILE:
+        require_exact_object(request, {"schema", "op", "identity", "auth", "evidence",
+                                       "obligation_generation"}, "request")
+        validate_identity(request["identity"])
+        if not isinstance(request["evidence"], list):
+            raise ValueError("invalid_evidence_list")
+        for item in request["evidence"]:
+            validate_evidence(item)
+    elif op in (OP_REREAD_RECORD, OP_REREAD_BOUNDARY):
+        require_exact_object(request, {"schema", "op", "execution_id", "attempt"}, "request")
+    elif op == OP_CREATE_OBLIGATION:
+        require_exact_object(request, {"schema", "op", "envelope"}, "request")
+    elif op == OP_RECORD_OUTCOME:
+        require_exact_object(request, {"schema", "op", "evidence_id", "evidence", "outcome",
+                                       "obligation_generation"}, "request")
+        validate_evidence(request["evidence"])
+    else:
+        raise ValueError("unknown_operation")
 
 
 class PermitAuthorityTransport(LedgerTransport):
-    """Serves claim/boundary operations for the independent LedgerPort.
+    """PostgreSQL callback implementation for the independent native LedgerPort."""
 
-    The claim answers with `permit_id`, `fence` and `expiry`; the boundary answers with
-    `boundary_id`, `execution_id`, `attempt`, `ticket_digest` and `committed_at_ms`.
-    """
+    def __init__(self, connection, txn_open: bool = False) -> None:
+        super().__init__(connection, txn_open=txn_open)
+        self.adapter = permit_ledger.attach_connection(permit_ledger.PermitSqlAdapter(), connection)
+        self.before_commit_hook = None
+        self.ack_loss_ops = set()
+        self.transactions = 0
+        self.requests = []
+        self.last_error = ""
+        self.typed_responses = []
 
-    def _invoke(self, op, request, request_len, out, out_cap):  # noqa: C901 - a dispatcher
+    def _invoke(self, op, request, request_len, out, out_cap):  # noqa: C901 - one transaction boundary
+        if int(op) not in TYPED_OPS:
+            return super()._invoke(op, request, request_len, out, out_cap)
+        op = int(op)
+        self.calls.append(op)
+        try:
+            raw = ctypes.string_at(request, request_len) if request else b""
+            self.requests.append(raw.decode("utf-8", "replace"))
+            typed_request = strict_json_loads(raw)
+            validate_typed_request(op, typed_request)
+        except Exception:
+            return self._without_sql(op, out, out_cap, "Invalid", "malformed_request")
+        if self._connection.get_transaction_status() != 0:
+            return self._without_sql(op, out, out_cap, "Invalid", "non_idle_connection")
+        try:
+            with self._connection.cursor() as cursor:
+                cursor.execute("SET LOCAL lock_timeout = '250ms'")
+                cursor.execute("SET LOCAL statement_timeout = '2s'")
+                cursor.execute("SET LOCAL idle_in_transaction_session_timeout = '5s'")
+            response = self._execute_typed(op, typed_request)
+            response["op"] = op
+            self.typed_responses.append((op, dict(response)))
+            status = response.get("status")
+            payload = canonical_response(response)
+            if len(payload) + 1 > out_cap:
+                self._rollback_best_effort()
+                return -1
+            if status not in COMMIT_STATUSES:
+                self._rollback_best_effort()
+                ctypes.memmove(out, payload, len(payload))
+                return len(payload)
+            if self.before_commit_hook is not None and self.before_commit_hook(op) is False:
+                self._rollback_best_effort()
+                return self._write_typed(op, out, out_cap, "Unknown", "commit_outcome_unknown")
+            self._connection.commit()
+            self.transactions += 1
+            if op in self.ack_loss_ops:
+                self.ack_loss_ops.remove(op)
+                return -3
+            ctypes.memmove(out, payload, len(payload))
+            return len(payload)
+        except permit_ledger.ObligationRefusal as exc:
+            self._rollback_best_effort()
+            return self._write_typed(op, out, out_cap, "Conflict", str(exc))
+        except Exception as exc:  # noqa: BLE001 - classify driver failures closed
+            self.last_error = f"{type(exc).__name__}: {exc}"
+            pgcode = getattr(exc, "pgcode", None)
+            try:
+                self._connection.rollback()
+            except Exception:
+                return -3
+            if pgcode == "55P03":
+                return self._write_typed(op, out, out_cap, "Conflict", "boundary_in_progress")
+            if pgcode == "23505":
+                return self._write_typed(op, out, out_cap, "Conflict", "durable_identity_conflict")
+            return self._write_typed(op, out, out_cap, "Unknown", "storage_outcome_unknown")
+
+    def _execute_typed(self, op: int, request):
         if op == OP_CLAIM_CORE:
-            return self._claim_core(request, request_len, out, out_cap)
+            return self.adapter.claim(request)
         if op == OP_BOUNDARY_CORE:
-            return self._boundary_core(request, request_len, out, out_cap)
-        return super()._invoke(op, request, request_len, out, out_cap)
+            return self.adapter.boundary(request)
+        if op == OP_REVALIDATE:
+            return self.adapter.revalidate(request)
+        if op == OP_SETTLE:
+            return self.adapter.settle(request)
+        if op == OP_RECONCILE:
+            return self.adapter.reconcile(request)
+        if op == OP_REREAD_RECORD:
+            return self.adapter.reread_record(request)
+        if op == OP_REREAD_BOUNDARY:
+            return self.adapter.reread_boundary(request)
+        if op == OP_CREATE_OBLIGATION:
+            return self._create_obligation(request["envelope"])
+        if op == OP_RECORD_OUTCOME:
+            return self.adapter.record_outcome(request)
+        raise ValueError("unknown_operation")
 
-    def _decode(self, request, request_len):
-        raw = ctypes.string_at(request, request_len).decode() if request else ""
-        return raw.split("\x1f")
+    def _create_obligation(self, envelope):
+        if not isinstance(envelope, dict) or envelope.get("schema") != "v29-exec-seam/v1" or envelope.get("method") != "create":
+            return {"schema": WIRE_SCHEMA, "status": "Invalid", "reason": "invalid_create_envelope", "facts": {}}
+        with self._connection.cursor() as cursor:
+            cursor.execute("SELECT v29_exec.obligation_create(%s::bytea)",
+                           (permit_ledger.canonical_json_bytes(envelope),))
+            raw = cursor.fetchone()[0]
+            if isinstance(raw, memoryview):
+                raw = raw.tobytes()
+            response = json.loads(bytes(raw).decode("utf-8"))
+        if response.get("disposition") not in ("committed", "replay"):
+            return {"schema": WIRE_SCHEMA, "status": "Invalid", "reason": "obligation_create_refused", "facts": {}}
+        return {"schema": WIRE_SCHEMA, "status": "Committed", "reason": None,
+                "facts": response.get("result") or {}}
 
-    def _claim_core(self, request, request_len, out, out_cap):
-        fields = self._decode(request, request_len)
-        self.calls.append(OP_CLAIM_CORE)
-        try:
-            with self._connection.cursor() as cursor:
-                cursor.execute(
-                    "UPDATE v29_exec.execution_records "
-                    "   SET core_state = 'CLAIMED', updated_at_ms = 0 "
-                    " WHERE idempotency_key = %s AND core_state = 'PLANNED'",
-                    (fields[0],))
-                claimed = cursor.rowcount == 1
-            if not claimed:
-                written = self._respond(out, out_cap, "claim_conflict")
-                return -2 if written >= 0 else -1
-            permit_id = "permit-" + fields[1]
-            written = self._respond(out, out_cap,
-                                    f"{permit_id}\x1f{fields[2]}\x1f{u64_max_expiry()}")
-            return written
-        except Exception as exc:  # noqa: BLE001
-            self._respond(out, out_cap, f"{type(exc).__name__}")
-            return -1
+    def _without_sql(self, op, out, out_cap, status, reason):
+        return self._write_typed(op, out, out_cap, status, reason)
 
-    def _boundary_core(self, request, request_len, out, out_cap):
-        fields = self._decode(request, request_len)
-        self.calls.append(OP_BOUNDARY_CORE)
-        permit_id, execution_id, ticket_digest, fence = fields[0], fields[1], fields[2], fields[3]
-        try:
-            with self._connection.cursor() as cursor:
-                cursor.execute(
-                    "SELECT boundary_id, execution_id, attempt, ticket_digest, committed_at_ms, "
-                    "       authorization_expiry_ms "
-                    "  FROM v29_exec.dispatch_boundaries WHERE boundary_id = %s",
-                    (permit_id,))
-                existing = cursor.fetchone()
-                if existing is not None:
-                    # A repeated presentation returns the original boundary.
-                    # Replay: the original boundary, in the field order the Rust side
-                    # expects (boundary_id, execution_id, attempt, ticket_digest, committed_at_ms).
-                    written = self._respond(out, out_cap, "\x1f".join(str(value) for value in (
-                        existing[0], existing[1], existing[2], existing[3], existing[4])))
-                    return written
-                cursor.execute(
-                    "INSERT INTO v29_exec.dispatch_boundaries "
-                    "(boundary_id, execution_id, attempt, ticket_digest, fence, committed_at_ms, "
-                    " authorization_expiry_ms) "
-                    "VALUES (%s, %s, 1, %s, %s, 0, 0) RETURNING boundary_id, execution_id, attempt, "
-                    "ticket_digest, committed_at_ms",
-                    (permit_id, execution_id, ticket_digest, fence))
-                row = cursor.fetchone()
-            written = self._respond(out, out_cap, "\x1f".join(str(value) for value in row))
-            return written
-        except Exception as exc:  # noqa: BLE001
-            self._respond(out, out_cap, f"{type(exc).__name__}")
-            return -1
-
-    def _respond(self, out, out_cap, text: str) -> int:
-        payload = text.encode()
+    def _write_typed(self, op, out, out_cap, status, reason, facts=None):
+        payload = canonical_response({"schema": WIRE_SCHEMA, "op": int(op), "status": status, "reason": reason,
+                                      "facts": facts or {}})
         if len(payload) + 1 > out_cap:
             return -1
         ctypes.memmove(out, payload, len(payload))
         return len(payload)
 
+    def _rollback_best_effort(self):
+        try:
+            self._connection.rollback()
+        except Exception:
+            pass
+
+    def lose_next_ack(self, op: int) -> None:
+        self.ack_loss_ops.add(int(op))
+
 
 def u64_max_expiry() -> int:
-    return 2**63 - 1
+    # Retained only so old imports fail loudly if used: a near-max expiry is not a valid authority.
+    raise RuntimeError("u64_max_expiry is not a valid authorization expiry")
+
+
+def make_auth(owner: str, fence: str, lease_until_ms: int = 2**62) -> dict:
+    stamp = str(min(lease_until_ms, 2**63 - 1))
+    return {
+        "owner": owner,
+        "current_fence": fence,
+        "lease": {
+            "lease_until_ms": stamp,
+            "sample": {
+                "ledger_time_upper_bound_ms": stamp,
+                "captured_at_mono_ms": stamp,
+                "rtt_upper_bound_ms": None,
+                "valid_until_mono_ms": stamp,
+            },
+        },
+    }
+
+
+def make_record(execution_id: str, attempt: int, idempotency_key: str, owner: str, fence: str,
+                byte: int = 1, unicode_text: str = "") -> dict:
+    def digest(value: int) -> str:
+        return __import__("hashlib").sha256(bytes([value])).hexdigest()
+    artifact_digest = digest((byte + 1) % 251)
+    return {
+        "artifact_ref": {
+            "approval_id": "approval-" + execution_id,
+            "artifact_digest": artifact_digest,
+            "artifact_mode": "script",
+            "descriptor_digest": digest((byte + 2) % 251),
+            "runtime_digest": digest((byte + 3) % 251),
+        },
+        "attempt": attempt,
+        "budget": {"max_units": 1, "label": unicode_text} if unicode_text else {"max_units": 1},
+        "deadline": {"lease_until_ms": 10000},
+        "execution_id": execution_id,
+        "idempotency_key": idempotency_key,
+        "input_bytes_sha256": digest((byte + 4) % 251),
+        "original_fence": fence,
+        "original_owner": owner,
+        "retry_policy": {
+            "automatic_retry": "forbidden",
+            "new_attempt": "requires_new_policy_commit",
+            "schema_version": "v25-retry-policy-v1",
+        },
+    }
+
+
+def _json_bytes(value) -> bytes:
+    return permit_ledger.canonical_json_bytes(value)
+
+
+class NativeOwnerSession:
+    """Thread-confined Python driver for the real native LedgerPort session."""
+
+    def __init__(self, transport: PermitAuthorityTransport, owner_route: bool = False,
+                 expected_obligation_generation: int = 0) -> None:
+        build(with_custody=True)
+        self._lib = _library()
+        self.transport = transport
+        self._lib.v29_owner_session_create.restype = ctypes.c_void_p
+        self._lib.v29_owner_session_create.argtypes = [LEDGER_CALL, ctypes.c_uint32, ctypes.c_uint64]
+        self._lib.v29_owner_session_free.argtypes = [ctypes.c_void_p]
+        self._handle = self._lib.v29_owner_session_create(
+            transport.callback, 1 if owner_route else 0, expected_obligation_generation)
+        if not self._handle:
+            raise RuntimeError("v29_owner_session_create returned null")
+        for name, args in {
+            "v29_owner_session_claim": [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t,
+                                        ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t],
+            "v29_owner_session_boundary": [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t],
+            "v29_owner_session_revalidate": [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t,
+                                             ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t],
+            "v29_owner_session_settle": [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t,
+                                         ctypes.c_char_p, ctypes.c_size_t, ctypes.c_char_p,
+                                         ctypes.c_char_p, ctypes.c_void_p, ctypes.c_size_t],
+            "v29_owner_session_reconcile": [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t,
+                                            ctypes.c_char_p, ctypes.c_size_t, ctypes.c_char_p, ctypes.c_size_t,
+                                            ctypes.c_void_p, ctypes.c_size_t],
+            "v29_owner_session_reread_record": [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t,
+                                                ctypes.c_uint32, ctypes.c_void_p, ctypes.c_size_t],
+            "v29_owner_session_reread_boundary": [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t,
+                                                  ctypes.c_uint32, ctypes.c_void_p, ctypes.c_size_t],
+        }.items():
+            function = getattr(self._lib, name)
+            function.restype = ctypes.c_int64
+            function.argtypes = args
+
+    def close(self) -> None:
+        if getattr(self, "_handle", None):
+            self._lib.v29_owner_session_free(self._handle)
+            self._handle = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+    def _read(self, code: int, buffer) -> tuple[int, dict]:
+        raw = buffer.value
+        try:
+            body = json.loads(raw.decode("utf-8")) if raw else {}
+        except Exception:
+            body = {"unparsed": raw.decode("utf-8", "replace")}
+        return int(code), body
+
+    def _call(self, function_name: str, *args, capacity: int = 65536):
+        buffer = ctypes.create_string_buffer(capacity)
+        function = getattr(self._lib, function_name)
+        code = function(self._handle, *args, buffer, len(buffer))
+        return self._read(int(code), buffer)
+
+    def claim(self, record: dict, auth: dict):
+        record_bytes = _json_bytes(record)
+        auth_bytes = _json_bytes(auth)
+        return self._call("v29_owner_session_claim", record_bytes, len(record_bytes), auth_bytes, len(auth_bytes))
+
+    def boundary(self):
+        return self._call("v29_owner_session_boundary")
+
+    def revalidate(self, record: dict, auth: dict):
+        record_bytes = _json_bytes(record)
+        auth_bytes = _json_bytes(auth)
+        return self._call("v29_owner_session_revalidate", record_bytes, len(record_bytes), auth_bytes, len(auth_bytes))
+
+    def settle(self, identity: dict, auth: dict, outcome: str, outcome_digest: str):
+        identity_bytes = _json_bytes(identity)
+        auth_bytes = _json_bytes(auth)
+        return self._call("v29_owner_session_settle", identity_bytes, len(identity_bytes),
+                          auth_bytes, len(auth_bytes), outcome.encode(), outcome_digest.encode())
+
+    def reconcile(self, identity: dict, auth: dict, evidence: list[dict]):
+        identity_bytes = _json_bytes(identity)
+        auth_bytes = _json_bytes(auth)
+        evidence_bytes = _json_bytes(evidence)
+        return self._call("v29_owner_session_reconcile", identity_bytes, len(identity_bytes),
+                          auth_bytes, len(auth_bytes), evidence_bytes, len(evidence_bytes))
+
+    def reread_record(self, execution_id: str, attempt: int):
+        return self._call("v29_owner_session_reread_record", execution_id.encode(),
+                          len(execution_id), int(attempt))
+
+    def reread_boundary(self, execution_id: str, attempt: int):
+        return self._call("v29_owner_session_reread_boundary", execution_id.encode(),
+                          len(execution_id), int(attempt))
 
 
 class PermitAuthority:
-    """Drive the native independent LedgerPort round trip."""
+    """Backwards-compatible construction hook; new tests use NativeOwnerSession."""
 
     def __init__(self, transport: PermitAuthorityTransport) -> None:
-        # The authority symbols only exist in a feature-enabled build.
-        build(with_custody=True)
-        self._lib = _library()
-        self._lib.v29_owner_permit_round_trip_owned.restype = ctypes.c_int64
-        self._lib.v29_owner_permit_round_trip_owned.argtypes = [
-            LEDGER_CALL, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_char_p, ctypes.c_size_t,
-            ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t]
         self.transport = transport
 
-    def round_trip(self, execution_id: str, idempotency_key: str, fence: str) -> tuple[int, str]:
-        buffer = ctypes.create_string_buffer(512)
-        code = self._lib.v29_owner_permit_round_trip_owned(
-            self.transport.callback,
-            execution_id.encode(), len(execution_id),
-            idempotency_key.encode(), len(idempotency_key),
-            fence.encode(), len(fence),
-            buffer, len(buffer))
-        return int(code), buffer.value.decode("utf-8", "replace")
+    def round_trip(self, *_args) -> tuple[int, str]:
+        raise RuntimeError("the old probe round trip was removed; use NativeOwnerSession")
+
+
+def make_obligation_create_envelope(execution_id: str, policy_id: str, request_key: str | None = None) -> dict:
+    """Build the full payload for the existing canonical obligation_create service."""
+    import uuid as _uuid
+    def uid(name: str) -> str:
+        return str(_uuid.uuid5(_uuid.NAMESPACE_URL, "v29-g3:" + execution_id + ":" + name))
+    return {
+        "schema": "v29-exec-seam/v1",
+        "v": 1,
+        "principal": "v29-owner",
+        "request_key": request_key or (execution_id + "/create/1"),
+        "method": "create",
+        "payload": {
+            "obligation_id": uid("obligation"),
+            "external_execution_id": execution_id,
+            "origin_execution_id": "origin-" + execution_id,
+            "effect_id": uid("effect"),
+            "run_id": uid("run"),
+            "episode_id": uid("episode"),
+            "fiber_id": uid("fiber"),
+            "compensation_policy_id": policy_id,
+            "compensation_parameters": {},
+        },
+    }
+
+
+class NativeOwnerExecute:
+    """Driver for the real native owner entry point."""
+
+    def __init__(self, transport: PermitAuthorityTransport) -> None:
+        build(with_custody=True)
+        self._lib = _library()
+        self.transport = transport
+        self._lib.v29_owner_execute.restype = ctypes.c_int64
+        self._lib.v29_owner_execute.argtypes = [
+            LEDGER_CALL, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t]
+
+    def execute(self, record: dict, auth: dict, evidence_dir: str, obligation_envelope: dict) -> tuple[int, dict]:
+        request = {
+            "schema": "v29-owner-execute/v1",
+            "record": record,
+            "auth": auth,
+            "evidence_dir": evidence_dir,
+            "obligation_envelope": obligation_envelope,
+        }
+        raw = _json_bytes(request)
+        buffer = ctypes.create_string_buffer(65536)
+        code = self._lib.v29_owner_execute(self.transport.callback, raw, len(raw), buffer, len(buffer))
+        body_raw = buffer.value
+        try:
+            body = json.loads(body_raw.decode("utf-8")) if body_raw else {}
+        except Exception:
+            body = {"unparsed": body_raw.decode("utf-8", "replace")}
+        return int(code), body

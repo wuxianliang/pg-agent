@@ -78,26 +78,68 @@ def main() -> int:
     finally:
         probe.unlink(missing_ok=True)
 
-    # 4. The permit stays non-Clone and non-serializable: prove it by compile failure.
+    # 4. Positive control first: the declared hook can issue and consume a real permit.
+    probe = CRATE / "tests/v29_positive_custody_probe.rs"
+    probe.parent.mkdir(exist_ok=True)
+    try:
+        probe.write_text(
+            'fn main() {\n'
+            '    let mut permit = v25_core::core_custody::issue_permit(\n'
+            '        v25_core::digest::Sha256Digest::from_bytes([7u8; 32]),\n'
+            '        "fence", 1, "permit");\n'
+            '    assert_eq!(v25_core::core_custody::consume_permit(&mut permit, "boundary"), None);\n'
+            '    assert!(v25_core::core_custody::is_consumed(&permit));\n'
+            '}\n'
+        )
+        positive = _cargo("test", "--features", "v29_custody", "--offline", "--locked", "--no-run")
+        check(positive.returncode == 0,
+              f"positive custody issue/consume control compiles: {positive.stderr.strip()[:180]}")
+    finally:
+        probe.unlink(missing_ok=True)
+
+    # 5. The permit stays non-Clone: the probe reaches `.clone()` on a real issued permit.
     probe = CRATE / "tests/v29_compile_fail_probe.rs"
     probe.parent.mkdir(exist_ok=True)
     try:
         probe.write_text(
             'fn main() {\n'
-            '    let permit = v25_core::types::DispatchPermit::new(\n'
+            '    let permit = v25_core::core_custody::issue_permit(\n'
             '        v25_core::digest::Sha256Digest::from_bytes([7u8; 32]),\n'
             '        "fence", 1, "permit");\n'
             '    let _copy = permit.clone();\n'
             '}\n'
         )
-        clone = _cargo("test", "--offline", "--locked", "--no-run")
+        clone = _cargo("test", "--features", "v29_custody", "--offline", "--locked", "--no-run")
         check(clone.returncode != 0, "cloning a permit must not compile")
-        check(".clone" in clone.stderr or "Clone" in clone.stderr or "private" in clone.stderr,
-              "the failure is about the permit's shape, not a syntax error")
+        check("no method named `clone`" in clone.stderr and "private" not in clone.stderr,
+              f"the failure must be the missing Clone implementation, not constructor privacy: {clone.stderr.strip()[:220]}")
+
+        # Constructor privacy is a separate negative probe.
+        probe.write_text(
+            'fn main() {\n'
+            '    let _ = v25_core::types::DispatchPermit::new(\n'
+            '        v25_core::digest::Sha256Digest::from_bytes([7u8; 32]),\n'
+            '        "fence", 1, "permit");\n'
+            '}\n'
+        )
+        private = _cargo("test", "--features", "v29_custody", "--offline", "--locked", "--no-run")
+        check(private.returncode != 0 and "private" in private.stderr,
+              "direct permit construction must fail because the constructor is crate-private")
     finally:
         probe.unlink(missing_ok=True)
 
-    # 5. The vendored core carries no database dependency. Prose that mentions
+    # 6. Serialization cannot be implemented downstream through this crate: it has no
+    # serde dependency and no Serialize/Deserialize implementation in its own sources.
+    manifest = (CRATE / "Cargo.toml").read_text()
+    dependencies = manifest.split("[dependencies]")[-1] if "[dependencies]" in manifest else ""
+    check("serde" not in dependencies.lower(), "the core has no serde dependency")
+    implementation_lines = [line.strip() for path in (CRATE / "src").rglob("*.rs")
+                            for line in path.read_text().splitlines()
+                            if line.strip().startswith(("impl serde", "impl Serialize", "impl Deserialize", "#[derive"))]
+    check(not any("Serialize" in line or "Deserialize" in line for line in implementation_lines),
+          "no vendored type implements serialization")
+
+    # 7. The vendored core carries no database dependency. Prose that mentions
     #    PostgreSQL to disclaim durability is fine; a dependency or an import is not.
     manifest = (CRATE / "Cargo.toml").read_text()
     dependencies = manifest.split("[dependencies]")[-1] if "[dependencies]" in manifest else ""

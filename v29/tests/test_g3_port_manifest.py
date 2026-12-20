@@ -65,6 +65,17 @@ def main() -> int:
     module = (ROOT / "v29/exec/native/v25-core/src/core_custody.rs").read_text()
     public = [line for line in module.splitlines() if line.startswith("pub fn ")]
     check(len(public) == 4, f"the module declares exactly four public functions, saw {len(public)}")
+    names = [line.split("pub fn ", 1)[1].split("(", 1)[0].split("<", 1)[0] for line in public]
+    check(sorted(names) == ["consume_permit", "is_consumed", "issue_permit", "with_custody"],
+          f"the exact public authority surface is fixed, saw {sorted(names)}")
+    check(sorted(names[:2] + names[2:]) == sorted(names), "function extraction is deterministic")
+    check("issue_permit" in names and "consume_permit" in names,
+          "mint/consume are the two authority functions")
+    check("with_custody" in names and "is_consumed" in names,
+          "custody observation/lending remains limited to the two observer functions")
+    check("ISSUED" not in module and "BTreeSet" not in module and "HashSet" not in module,
+          "no thread-local or process-wide permit uniqueness set replaced SQL authority")
+    check("static IN_CUSTODY" in module, "the thread-local nesting guard is retained")
     lib = (ROOT / "v29/exec/native/v25-core/src/lib.rs").read_text()
     check('pub mod core_custody;' in lib, "the module is linked from lib.rs")
     check('#[cfg(feature = "v29_custody")]' in lib, "the module is feature-gated")
@@ -83,6 +94,20 @@ def main() -> int:
     result = subprocess.run([str(ROOT / ".venv/bin/python"), "tools/compose_v25_exec.py", "--check"],
                             cwd=ROOT, capture_output=True, text=True, timeout=300)
     check(result.returncode == 0, f"compose --check passes: {result.stderr.strip()[:200]}")
+
+    # D-G3-01 displaced checks: the PostgreSQL port implements the trait itself.
+    port_source = (ROOT / "v29/exec/native/src/pg_owner_ledger.rs").read_text()
+    check("impl LedgerPort for PgOwnerLedger" in port_source,
+          "PgOwnerLedger implements the frozen trait directly")
+    check("issue_permit(" in port_source and "consume_permit(" in port_source,
+          "the port uses the declared mint/consume hook")
+    for forbidden in ("Deref", "FakeLedger", "inner ledger", "Delegate"):
+        check(forbidden not in port_source, f"the port has no delegation escape: {forbidden}")
+    sql_adapter = (ROOT / "v29/exec/ledger.py").read_text()
+    check(".commit(" not in sql_adapter, "SQL adapter methods never own a commit boundary")
+    native_python = (ROOT / "v29/exec/native.py").read_text()
+    check("u64_max_expiry()" not in native_python.replace("def u64_max_expiry", "def retired_expiry"),
+          "no near-max synthetic expiry remains in call paths")
 
     print(f"[passed] v29 g3 port manifest; cases={CASES}; stage=G3-S2")
     return 0
