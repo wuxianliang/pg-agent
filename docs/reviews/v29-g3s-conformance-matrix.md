@@ -109,7 +109,7 @@ permits and G3 does not establish a PostgreSQL-backed `LedgerPort`.
 
 | item | value |
 |---|---|
-| open deviation | D-G3-01 (severity B), **open again** — the 2026-12-20 closure attempt was rejected by review; see `docs/reviews/v29-g3-deviation-ledger.md` |
+| deviation | D-G3-01 **split on 2026-12-20** — `01a` engineering (awaiting independent acceptance), `01b` wording (claim, assumptions, nine non-claims); see `docs/reviews/v29-g3-deviation-ledger.md` |
 | owner | the G3 remediation block (next work block after G3s), not the G3s segment |
 | exit criteria | a feature-gated mint/consume adaptation declared in `v29/exec/native/adaptations/rewrites.json`; an independent PostgreSQL-backed `LedgerPort` implementation outside the core; a D-G3-01 conformance report covering vendor reconstruction, independent claim with delegation unavailable, competing claims, one-boundary/replay behaviour and lost-ACK recovery; all of it independently reviewed before the ledger entry is updated |
 | what must not be claimed meanwhile | that G3 delivered a full PostgreSQL-backed `LedgerPort`, that the native runtime exercised a permit lifecycle, or that "G3 is closed" without the D-G3-01 qualifier |

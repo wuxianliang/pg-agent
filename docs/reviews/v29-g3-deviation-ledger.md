@@ -1,48 +1,83 @@
 # V29 G3 deviation ledger
 
-## D-G3-01 (severity B, **REOPENED** 2026-12-20): the native runtime still does not implement the permit semantics
+## D-G3-01 (split 2026-12-20): the native permit path, its claim and its limits
 
-**An earlier version of this entry declared this deviation closed. That was wrong and is
-retracted.** An adversarial review of commits `5b23a9c` and `c4bae2c` returned **reject**
-and found that the claim/boundary path does not implement the frozen permit, transaction,
-fencing, replay or identity semantics. Only three narrow claims survive.
+Four closure attempts, three rejections. The root cause
+(`docs/reviews/v29-g3-d-g3-01-root-cause-2026-12-20.md`) is that the author's closure
+argument repeatedly got ahead of independent verification; the deviation is therefore
+**split** rather than closed again, and the acceptance standard was authored by someone
+who did not implement the candidate
+(`docs/designs/v29-g3-d-g3-01-split-acceptance-matrix-2026-12-20.md`).
 
-### What is genuinely true
+### The claim (option A, trusted-path custody)
 
-- `v29/exec/native/core_custody.rs` declares four public functions: two observers
-  (`with_custody`, `is_consumed`) and two that carry authority (`issue_permit`,
-  `consume_permit`).
-- `v29/exec/native/src/pg_owner_ledger.rs` implements `LedgerPort` itself, with no
-  `Deref`, no `self.inner` and no delegation.
-- The vendored tree is reproducible: `tools/compose_v25_exec.py --check` passes, the
-  generated set matches the manifest, and `guarded_port_manifest.json` declares
-  `public_functions: 4`, `read_only_functions: 2`, `authority_functions: 2`.
+> Under the supported ABI and the trusted-component contract — the named path
+> `v29_owner_execute` → Rust `PgOwnerLedger` → Python `PermitAuthorityTransport` →
+> `v29/exec/ledger.py` on the controlled connection with the scoped writer — the export
+> cannot turn a validated failure, uncertainty or non-authorizing result into fresh
+> success. The export code and the response agree on the validated outcome, and success
+> facts are validated for that operation and invocation.
+>
+> Permit custody means: the `DispatchPermit` is **opaque, non-copyable and
+> non-serializable on that named trusted path**, and **PostgreSQL decides durable
+> authorization and uniqueness**. A committed claim precedes issuance; the first write
+> binds the original attempt, ticket and incarnation plus the SQL-derived expiry; an exact
+> replay observes an existing boundary and grants no new dispatch.
 
-### What the review found to be wrong
+### The assumptions the claim rests on
 
-| # | finding | why the closure does not hold |
-|---|---|---|
-| 1 | the boundary is semantically invalid | `_boundary_core` inserts with `attempt = 1`, `committed_at_ms = 0` and `authorization_expiry_ms = 0`; it never checks the record is `CLAIMED`, never transitions `CLAIMED → DISPATCHED` (`v25-core/src/state.rs:86-87`), and the gate asserts the post-boundary state is still `CLAIMED`, contradicting the state machine |
-| 2 | the ticket digest is never compared | the fixture stores `sha256(execution_id)` as the database ticket digest while Rust sends `ExecutionRecord::ticket_digest()`; nothing checks equality, and the reference executor rejects exactly this mismatch (`v25-core/src/fake/executor.rs:81-85`) |
-| 3 | fencing and expiry are effectively absent | `_claim_core` echoes the caller's fence without consulting `owner_incarnations`; the permit expiry is a near-maximum constant; the stored boundary expiry is `0`; no stale-owner or expiry negative exists |
-| 4 | the port can confuse permits with executions | `self.claimed` is a single pair overwritten on each claim, is set **before** issuance succeeds, and is never matched against `permit.execution_record_digest()` at boundary time |
-| 5 | the duplicate-issuance guard is thread-local, not process-wide | the entry claimed "already issued in this process"; the guard is a `thread_local!` set, so another thread can mint the same id |
-| 6 | 12 of the 22 gate assertions are structural | manifest values, `pub fn` substrings and no-delegation greps; missing behavioural checks include cross-thread duplication, rollback/commit failure, separate claim and boundary transactions, replay after a committed boundary in a fresh transaction, ACK loss on both paths, concurrent boundary insertion, multiple attempts sharing a key, stale fence, expired authorization, canonical ticket digest and the `DISPATCHED` transition |
-| 7 | three trait methods have no transport | the entry said `revalidate`, `settle` and `reconcile_original` were implemented; the Python transport falls through to `-1` for ops 22-26 (`native.py:217-222`), and `reread_record` treats any non-empty response as `CorruptState` |
-| 8 | the composer evidence was mis-attributed | the entry credited the 22-case permit gate with vendor reconstruction; that gate never invokes `tools/compose_v25_exec.py` — the port-manifest gate does |
+1. The callback, the scoped writer and the owner path are **trusted components**.
+2. Callers pass valid, live, properly sized, thread-confined objects.
+3. The connection is transactional (the transport rejects autocommit).
+4. Migration versions 1–8 are the applied chain, with 6 as the reserved wasm hole.
+
+### The nine non-claims (from the acceptance matrix §4)
+
+1. **No same-process attack resistance.** Not a sandbox, authority boundary or isolation
+   guarantee against arbitrary code controlling the process, its memory, callbacks,
+   writer or runtime. That needs a separate isolation boundary.
+2. **No hostile native caller or unsafe-ABI guarantee.** Rust privacy and thread-local
+   guards do not establish process-wide authority.
+3. **No exactly-once external IO, and no exactly-once permit use.** At most one durable
+   boundary for the tested attempt and exact read-only replay are distinct from exactly
+   one delivery or effect. `Unknown` is not proof of rollback, of no effect, or of safe
+   automatic retry; neither `Replay` nor `Missing` grants fresh dispatch authority.
+4. **No live-provider or broader production-deployment proof.** The action witness is the
+   offline deterministic fixture through the named FFI and controlled transport.
+5. **No global mint/identity guarantee across threads, restarts or hosts.** Local
+   issuance/consumption checks and the cross-thread SQL competition do not demonstrate
+   cross-process or cross-host races, global permit-ID uniqueness or restart-safe minting.
+6. **No privileged SQL-writer resistance.** The role/grant and SQL predicates describe the
+   scoped path, not protection against a privileged writer, a bypassed callback, direct
+   tampering or untested role combinations.
+7. **No independent lease provenance or universal clock guarantee.** The private entry's
+   supplied lease is not a separately authenticated lease-admission result, and the
+   bounded fixture check does not establish conservative action-edge clock arithmetic.
+   See the R2/F7 disposition below.
+8. **No exhaustive fault or mutation coverage.** The audit kills **43 of 43 registered**
+   mutants and explicitly lists **10 unwitnessed behaviours**; that is a census of
+   registered mutants, not coverage of every fault. Repeated final-tree runs demonstrate
+   repeatability, not independent evidence.
+9. **No inference of frozen-semantics changes, G3 closure or G4+ readiness.** The scope
+   decision relaxes none of the V25 semantics and settles no unrelated conformance
+   finding.
+
+### R2/F7 disposition: parked and open
+
+The action-edge lease/clock claim is **not made**. `ledger.py`'s millisecond floor is
+still used where a conservative upper bound would be required, and no conservative
+action-edge clock arithmetic is asserted anywhere in this documentation. A future change
+that wants that claim must establish a genuine bound, including fractional rounding,
+sample latency, clock-domain and rate assumptions, and the equality and
+first-rejected-millisecond edges — or continue to park it.
 
 ### Status
 
-**Open.** The four-function authority surface and the non-delegating port are real and
-worth keeping, but they are scaffolding: until findings 1-4 and 7 are fixed and the
-behavioural checks in finding 6 exist, this deviation stays open and G3 must not claim a
-permit lifecycle.
-
-### Process note
-
-This is the third time in this project that an independently reviewed claim was found
-wrong where a self-review had passed it. The closure was recorded before the review
-landed; the review should have gated the writeback, not followed it.
+**D-G3-01a** (engineering: the failure-monotone export contract) is implemented; whether
+it is *accepted* is a reviewer's decision against the matrix, not this entry's to make.
+**D-G3-01b** (this wording) is complete when an independent reviewer confirms that this
+section states the claim, the assumptions and all nine non-claims without extending them
+beyond option A.
 
 ## D-G3-01 scope decision (owner, 2026-12-20): trusted-path custody
 
