@@ -59,7 +59,7 @@ The final evidence is skeleton evidence only. `vectors.pass` remains `0`, all 48
 | `D7` | `open` | non-blocking in G1; W9 COMMIT-in-flight remains evidence, not a theorem | `open` |
 | `D8` | `open` | non-blocking in G1; platform/UID/trusted-root choices remain unselected | `open` |
 | `D9` | `open` | blocking for G1 closeout until the §10 schemas validate inside `test_contracts.py`; non-blocking for G2-G8 | `open, G1 slice specified` |
-| `D10` | `open_reduced` | blocking for the live G1 half | `open`; the live G1 skeleton half has evidence, but `0006` and G2-G8 remain unexecuted |
+| `D10` | `open_reduced` | blocking for the live G1 half | `open`; the live G1 skeleton half has evidence, `0006` and G5-G8 remain unexecuted; **2026-12-21 更新**：G2–G4 随后各有 live gate 证据 |
 
 ## 4. Per-deviation record
 
@@ -124,8 +124,8 @@ The final evidence is skeleton evidence only. `vectors.pass` remains `0`, all 48
 - **G0 state:** `open_reduced`.
 - **G1 slice/consequence under §12:** blocking for the live G1 half. Static `validate_g0_artifacts.py` remains a precondition. G1 adds live parse and execution of executable steps 1-5 and the ledger negatives. A static-only result is `not_run` or `fail_red`, never `pass_green`. D10 stays open for every gate this run did not execute, including `0006` and G2-G8.
 - **Evidence from this run:** `validate_g0_artifacts.py` exit 0 in the aggregate; PostgreSQL server version text `PostgreSQL 18.4 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit`, `server_version_num=180004`, major accepted; connection class `unix_socket_scratch`; applied versions `[1, 2, 3, 4, 5]`; five ledger rows; all final-receipt static checks passed; all final-receipt live checks passed (`parse_and_apply`, `replay_idempotent`, `am_mig_001`, `am_mig_002`, `search_path_proconfig`, `stub_not_reference_sentinel`); receipt verdict `pass_green`; scratch destroyed by the runner; post-aggregate `v29/.scratch/pg/` entry count was 0.
-- **Current status:** `open`; the live G1 skeleton half has evidence, but `0006` and G2-G8 remain unexecuted.
-- **Why it remains open:** the live skeleton checks passed for derived executable steps 1-5, but `0006_wasm` was deferred, no contract vector executed, and no G2-G8 migration/runtime/gate evidence exists. This run therefore reduces neither the remaining `0006` obligation nor any later-gate obligation.
+- **Current status:** `open`; the live G1 skeleton half has evidence, but `0006` and G5-G8 remain unexecuted. **2026-12-21 更新**：G2（`accept --profile g2` + `g2_evidence=pass`）、G3（`check_g3_regression.py --through G3-S8 --full`，23 gate / 881 例）、G4（`test_agent_loop.py --live` 102、`test_terminal_barrier.py --live` 43）随后都已实跑并留证；`0006_wasm` 仍是保留洞，G5–G8 仍未执行。
+- **Why it remains open:** the live skeleton checks passed for derived executable steps 1-5; `0006_wasm` is still deferred and G5-G8 have no migration/runtime/gate evidence. The later-gate evidence reduces the G2-G4 portion of this deviation, not the remaining `0006` obligation nor G5-G8. This G1 record is not closed by later-gate runs; see the 2026-12-21 note.
 
 ## 4.1 G1-DEFAULT-ACL-001 — per-schema function default revoke is ineffective (historical v1 skeleton state)
 
@@ -137,7 +137,7 @@ The final evidence is skeleton evidence only. `vectors.pass` remains `0`, all 48
 
 ## 5. Non-closure statement
 
-No entry in this ledger is closed. The G1 skeleton result does not satisfy freeze §4's closed-vector sentence, does not execute contract vectors, does not run G2-G8, and does not convert `pass_green` or `checks_recorded` into gate closure. Any later closure requires the corresponding deviation-specific evidence and an authorized update outside this G1S-09 document pair.
+No entry in this ledger is closed. The G1 skeleton result does not satisfy freeze §4's closed-vector sentence, does not execute contract vectors, does not run G2-G8, and does not convert `pass_green` or `checks_recorded` into gate closure. (2026-12-21 note: G2–G4 have since been run by later gates; this statement records the G1 run itself and is not rewritten.) Any later closure requires the corresponding deviation-specific evidence and an authorized update outside this G1S-09 document pair.
 
 <!-- BEGIN RP-07 CANDIDATE ADDENDUM -->
 ## 6. RP-07 candidate addendum — deviation status transition

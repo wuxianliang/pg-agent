@@ -151,13 +151,15 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 ## 6. 跨 gate / 文档漂移（本次汇总发现的**记录过期**，未改判）
 
-这些不是新发现的缺陷，而是"下游已经做了、上游 ledger/matrix 还写着旧状态"。建议在关闭对应 gate 前一次性对齐。
+这些不是新发现的缺陷，而是"下游已经做了、上游 ledger/matrix 还写着旧状态"。
+
+**2026-12-21 对齐提交**：本节的 #1–#8 已在同一天的文档对齐提交里修复（G0 侧因为 `v29-g0-deviation-ledger.md` 的摘要被冻结在 `validation-summary.json`，改为新增 `v29-g0-deviation-ledger-addendum-2026-12-21.md` 而不是直接改主台账）；#9（G4 gate 不在回归套件里）仍开放。下表保留为对齐当时的事实记录。
 
 | # | 位置 | 现状 | 依据 |
 |---|---|---|---|
-| 1 | `v29-g0-deviation-ledger.md` D4 | 仍写 "逐文件 digest 清单未补" | G3 已为 `v25/core`、`v25/process`、`v25/owner` 生成 port ledger（每文件 `source_sha256`/`target_sha256`，`docs/plans/v29-g3-port-ledger.json`、`v29-g3-process-port-ledger.json`、`v29-g3-owner-port-ledger.json`） |
-| 2 | `v29-g0-deviation-ledger.md` D8 | 仍写 "trusted-root 方案未选定" | G3-S7 已实现 trusted-root admission（`v29/exec/native/src/process_security.rs`，模式/属主/符号链接逃逸/竞态检查） |
-| 3 | `v29-g0-deviation-ledger.md` D10 / `v29-g1-deviation-ledger.md` D10 | 仍写 "G2–G8 未执行" | 现在 `1,2,3,4,5,7,8,9` 已实跑（G1/G2/G3/G4 均有 live gate）；G5–G8 仍未执行，`0006`(wasm) 仍是保留洞 |
+| 1 | `v29-g0-deviation-ledger.md` D4 | 仍写 "逐文件 digest 清单未补"（该文件摘要被冻结，不可直接改） | G3 已为 `v25/core`、`v25/process`、`v25/owner` 生成 port ledger（每文件 `source_sha256`/`target_sha256`，`docs/plans/v29-g3-port-ledger.json`、`v29-g3-process-port-ledger.json`、`v29-g3-owner-port-ledger.json`）；已记入 addendum `v29-g0-deviation-ledger-addendum-2026-12-21.md` |
+| 2 | `v29-g0-deviation-ledger.md` D8 | 仍写 "trusted-root 方案未选定" | G3-S7 已实现 trusted-root admission（`v29/exec/native/src/process_security.rs`，模式/属主/符号链接逃逸/竞态检查）；已记入 addendum |
+| 3 | `v29-g0-deviation-ledger.md` D10 / `v29-g1-deviation-ledger.md` D10 | 仍写 "G2–G8 未执行" | 现在 `1,2,3,4,5,7,8,9` 已实跑（G1/G2/G3/G4 均有 live gate）；G5–G8 仍未执行，`0006`(wasm) 仍是保留洞；G0 侧记入 addendum，G1 侧已在 2026-12-21 更新 |
 | 4 | `v29-g1-r-deviation-ledger.md` G1R-DEV-04/05/06/07 | 仍写 G1-R 未建 schema_v2、receipt 仍 v3、Cordis Protocol 只有骨架、session 仍查 inert runtime | G1R-DEV-04 已被 G2 的 version 7 覆盖；05 已被 G2/G3 各自的 receipt schema 绕过；06/07 **需要核实**（`v29/cordis/ports.py` 仍以类型/抽象为主，`test_session.py` 仍在跑 g1-r profile）——建议由对应 gate 的 owner 确认后再改 |
 | 5 | `v29-g2-deviation-ledger.md` 末尾 | 仍写 "D-G2-16 is not closed by this inventory/ACL evidence" | §1i 已把 D-G2-16 记为 closed（两条轴）；该末尾句是 B7 之前的措辞 |
 | 6 | `v29-g2-conformance-matrix.md` 开头 | 仍写 "records Stage 0 and ported-kernel slices B1–B4" | 实际已有 §4e（B5）、§4f（B6）、§4f.1（B7） |

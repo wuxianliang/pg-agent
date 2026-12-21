@@ -23,10 +23,10 @@
 | G1R-DEV-01 | open_owner_signoff | G1-R candidate 尚未 owner 签认 | 保留 candidate 状态；不宣称 gate pass |
 | G1R-DEV-02 | recorded | RepoPrompt Orchestrate 完成 slice 1；slice 2 Devin/Claude run 持续超时且无产出，协调者取消后直接接管 slice 2/3 | 执行路由偏差已记录；代码与测试仍由协调者独立复验 |
 | G1R-DEV-03 | corrected | 新增 frozen-registry 测试最初比较完整 `ExecutableStep`，因临时目录 source 路径不同而红 | 改为比较 signed digest 集合；未降低安全断言 |
-| G1R-DEV-04 | open | G1-R 尚未创建 `schema_v2.sql` 或 version 7 executable artifact | 留给 G2；当前只证明 registry/ledger 可表达 sparse v7 |
-| G1R-DEV-05 | open | G1-R receipt v3 仍沿用 G1 5/8/35 vector partition | G2+ 新 gate evidence schema 后续定义 |
-| G1R-DEV-06 | open | Cordis 四 Protocol 仅类型骨架，没有 G2 command 实现 | 随 G2 实现 |
-| G1R-DEV-07 | open | session G1-R structural profile 仍检查 inert runtime 文件 | G4 实现 runtime 时同步替换 structural 断言 |
+| G1R-DEV-04 | covered（2026-12-21 更新） | G1-R 尚未创建 `schema_v2.sql` 或 version 7 executable artifact | 已由 G2 覆盖：`v29/cordis/schema_v2.sql` 的 step `0007_cordis_kernel` 与 version 7 已落地（G1-R 原样保留，不改写其历史） |
+| G1R-DEV-05 | covered（2026-12-21 更新） | G1-R receipt v3 仍沿用 G1 5/8/35 vector partition | G2/G3 已各自定义独立的 receipt/coverage schema（`v29-g2-receipt-v1`/`v29-g2-coverage-v1`；G3 的 `v29-g3-receipt-v1`/`v29-g3-coverage-v1`），G1-R v3 作为历史保留 |
+| G1R-DEV-06 | open（2026-12-21 更新） | Cordis 四 Protocol 仍只有类型骨架：`v29/cordis/ports.py` 里 `CordisCommandPort`/`CordisQueryPort`/`CordisDriverPort`/`CordisSessionCommandPort` 是 declaration-only；G2 的写入通过 SQL `advance` 完成，不是通过这四个 Python 端口 | 仍未实现；`v29/tests/test_session.py` 显式断言这些协议方法为 declaration-only |
+| G1R-DEV-07 | covered（2026-12-21 更新） | session G1-R structural profile 检查 inert runtime 文件 | 已由 G4 覆盖：`v29/tests/test_session.py` 默认 profile 与 `--profile g1-r` 都走 structural profile；旧的 inert AST 快照保留在 `--profile g1-inert-archive` |
 
 ## 3. 写边界核对
 
