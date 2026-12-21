@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""Executable gate for the G3 OA/ES vector-bound runner first batch."""
+from __future__ import annotations
+
+import copy
+import json
+import shutil
+import stat
+import sys
+import tempfile
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from v29 import g3_evidence  # noqa: E402
+from v29.g3_vector_runner import (  # noqa: E402
+    IMPLEMENTED_VECTOR_IDS,
+    MANIFEST_PATH,
+    RUNNER_IDENTITY,
+    VectorRunnerError,
+    build_vector_documents,
+    load_vector_freeze,
+    run_vector_batch,
+    runner_sha256,
+)
+
+CASES = 0
+FIRST_BATCH = set(IMPLEMENTED_VECTOR_IDS)
+
+
+def check(condition: bool, label: str) -> None:
+    global CASES
+    CASES += 1
+    if not condition:
+        raise AssertionError(label)
+
+
+def write_json(path: Path, document: dict) -> None:
+    path.write_text(json.dumps(document, ensure_ascii=False, sort_keys=True, indent=1) + "\n", encoding="utf-8")
+
+
+def fixture_root() -> tuple[tempfile.TemporaryDirectory, Path]:
+    temporary = tempfile.TemporaryDirectory(prefix="v29-g3-vector-freeze-test-")
+    root = Path(temporary.name)
+    for relative in (MANIFEST_PATH, Path("docs/designs/v29-g0/vectors/es.json"), Path("docs/designs/v29-g0/vectors/oa.json")):
+        destination = root / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / relative, destination)
+    return temporary, root
+
+
+def expect_freeze_failure(label: str, mutate, needle: str) -> None:
+    temporary, root = fixture_root()
+    try:
+        manifest_path = root / MANIFEST_PATH
+        document = json.loads(manifest_path.read_text(encoding="utf-8"))
+        mutate(document, root)
+        write_json(manifest_path, document)
+        try:
+            load_vector_freeze(root)
+        except VectorRunnerError as exc:
+            check(needle in str(exc), f"{label}: expected {needle!r} in {exc!r}")
+        else:
+            check(False, label + ": invalid freeze input was accepted")
+    finally:
+        temporary.cleanup()
+
+
+def vector_row(document: dict, vector_id: str) -> dict:
+    return next(row for row in document["vectors"] if row["vector_id"] == vector_id)
+
+
+def check_freeze_fail_closed() -> None:
+    freeze = load_vector_freeze(ROOT)
+    check(len(freeze["rows"]) == 23, "freeze loader binds 23 vectors")
+    check(sum(row["g3_requirement"] == "required" for row in freeze["rows"]) == 21,
+          "freeze loader binds 21 required vectors")
+    check(sum(row["g3_requirement"] == "deferred" for row in freeze["rows"]) == 2,
+          "freeze loader binds two deferred vectors")
+
+    def digest_tamper(document: dict, _root: Path) -> None:
+        row = vector_row(document, "ES-REPLAY-001")
+        row["vector_digest"] = "0" + row["vector_digest"][1:]
+
+    expect_freeze_failure("digest tamper", digest_tamper, "vector digest mismatch")
+
+    def unknown_id(document: dict, _root: Path) -> None:
+        vector_row(document, "ES-REPLAY-001")["vector_id"] = "XX-UNKNOWN-001"
+
+    expect_freeze_failure("unknown vector id", unknown_id, "unknown vector id")
+
+    def missing_id(document: dict, _root: Path) -> None:
+        document["vectors"] = [row for row in document["vectors"] if row["vector_id"] != "ES-REPLAY-001"]
+
+    expect_freeze_failure("missing vector id", missing_id, "missing vector id")
+
+    def duplicate_id(document: dict, _root: Path) -> None:
+        document["vectors"].append(dict(document["vectors"][0]))
+
+    expect_freeze_failure("duplicate vector id", duplicate_id, "duplicate vector id")
+
+    def family_sha_tamper(document: dict, _root: Path) -> None:
+        row = vector_row(document, "ES-CONFLICT-001")
+        row["family_file_sha256"] = "0" + row["family_file_sha256"][1:]
+
+    expect_freeze_failure("family sha tamper", family_sha_tamper, "family file sha256 mismatch")
+
+
+def check_positive_batch() -> dict:
+    run_id = "test-g3v-" + uuid.uuid4().hex
+    outcome = run_vector_batch(run_id)
+    documents = outcome["documents"]
+    by_id = {document["vector_id"]: document for document in documents}
+    counts = outcome["public"]["counts"]
+    check(len(documents) == 23, "runner emits one independent result document for each vector")
+    check(counts == {"pass": 5, "fail": 0, "not_run": 16, "not_applicable": 2},
+          f"first batch status partition mismatch: {counts}")
+    check({document["vector_id"] for document in documents if document["status"] == "pass"} == FIRST_BATCH,
+          "exactly the first five reusable lanes pass")
+    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 16,
+          "sixteen unimplemented required vectors remain not_run")
+    check({document["vector_id"] for document in documents if document["status"] == "not_applicable"} == {"OA-CANCEL-001", "OA-RESTORE-001"},
+          "two deferred vectors remain not_applicable")
+
+    freeze = load_vector_freeze(ROOT)
+    for document in documents:
+        check(document["manifest_sha256"] == freeze["manifest_sha256"], document["vector_id"] + " manifest sha binding")
+        check(document["runner_identity"] == RUNNER_IDENTITY, document["vector_id"] + " runner identity binding")
+        check(document["runner_sha256"] == runner_sha256(), document["vector_id"] + " runner sha binding")
+        source = freeze["source_vectors"][document["vector_id"]]
+        assertion_count = len(source["expected"].get("assertions") or [])
+        forbidden_count = len(source["expected"].get("forbidden") or [])
+        check([row["index"] for row in document["assertions"]] == list(range(assertion_count)),
+              document["vector_id"] + " assertions use exact frozen row indices")
+        check([row["index"] for row in document["forbidden_probes"]] == list(range(forbidden_count)),
+              document["vector_id"] + " forbidden probes use exact frozen row indices")
+        g3_evidence.validate_vector_result(document)
+        check("observation_window" in document["write_tally"], document["vector_id"] + " write observation window present")
+
+    for vector_id in ("ES-CANON-001", "ES-VERSION-001"):
+        lane = by_id[vector_id]["lane_evidence"]
+        check(lane.get("g1_runner_identity") == "v29-g1-vector-runner-v1",
+              vector_id + " is bound to the real frozen G1 runner identity")
+        check(len(str(lane.get("g1_execution_digest"))) == 64 and len(str(lane.get("g1_result_digest"))) == 64,
+              vector_id + " carries real G1 execution/result digests")
+        check(lane.get("g1_result") == "pass", vector_id + " does not masquerade a failed G1 result as pass")
+
+    replay = by_id["ES-REPLAY-001"]
+    check(replay["lane_evidence"].get("byte_exact_replay") is True, "exact replay responses are byte-exact")
+    check(replay["lane_evidence"].get("cross_principal_probe", {}).get("disposition") != "replay",
+          "cross-principal probe is not replay")
+    check(replay["write_tally"]["total_row_write_delta"] == 0, "exact replay has zero additional writes")
+    conflict = by_id["ES-CONFLICT-001"]
+    check(conflict["observed_result"]["disposition"] == "conflict", "conflict disposition observed")
+    check(conflict["write_tally"]["total_row_write_delta"] == 0, "conflict has zero writes")
+    stale = by_id["ES-STALE-001"]
+    check(stale["observed_result"]["disposition"] == "stale" and stale["observed_result"]["error_code"] == "stale_generation",
+          "stale disposition/error observed")
+    check(stale["write_tally"]["total_row_write_delta"] == 0, "stale has zero writes")
+
+    output_directory = Path(outcome["output_directory"])
+    check(stat.S_IMODE(output_directory.stat().st_mode) == 0o700, "run directory is private")
+    check(len(outcome["paths"]) == 23, "23 private evidence files written")
+    for path_text in outcome["paths"].values():
+        path = Path(path_text)
+        check(path.is_file(), "private vector evidence file exists")
+        check(stat.S_IMODE(path.stat().st_mode) == 0o600, "private vector evidence mode is 0600")
+    before = (output_directory / "ES-REPLAY-001.json").read_bytes()
+    try:
+        run_vector_batch(run_id)
+    except FileExistsError:
+        check(True, "same run id is refused instead of overwriting evidence")
+    else:
+        check(False, "same run id overwrote or reused an evidence directory")
+    check((output_directory / "ES-REPLAY-001.json").read_bytes() == before,
+          "failed duplicate run leaves prior evidence bytes untouched")
+
+    public_text = json.dumps(outcome["public"], sort_keys=True)
+    for forbidden_token in ("payload", "receipt_json", "socket", "database", "request_key"):
+        check(forbidden_token not in public_text, f"public output leaks {forbidden_token}")
+    check(set(outcome["public"]) == {"schema", "counts", "vectors", "summary_digest"},
+          "public output has only the compact status/count/digest projection")
+    return outcome
+
+
+def check_negative_lane_evidence(positive_outcome: dict) -> None:
+    freeze = load_vector_freeze(ROOT)
+
+    missing_mapping = copy.deepcopy(positive_outcome["lane_outcomes"])
+    del missing_mapping["ES-CONFLICT-001"]["assertions"][0]
+    documents = build_vector_documents(freeze, missing_mapping)
+    conflict = next(row for row in documents if row["vector_id"] == "ES-CONFLICT-001")
+    check(conflict["status"] == "not_run", "missing assertion mapping downgrades to not_run")
+    check(conflict["missing_assertion_indices"] == [0], "missing assertion frozen index is reported")
+    check(conflict["assertions"][0]["status"] == "not_run", "missing assertion row itself is not_run")
+
+    forbidden_triggered = copy.deepcopy(positive_outcome["lane_outcomes"])
+    forbidden_triggered["ES-CONFLICT-001"]["forbidden"][0]["passed"] = False
+    documents = build_vector_documents(freeze, forbidden_triggered)
+    conflict = next(row for row in documents if row["vector_id"] == "ES-CONFLICT-001")
+    check(conflict["status"] == "fail", "triggered forbidden probe fails closed")
+    check(conflict["forbidden_probes"][0]["status"] == "fail", "triggered forbidden row is fail")
+
+    write_mismatch = copy.deepcopy(positive_outcome["lane_outcomes"])
+    write_mismatch["ES-STALE-001"]["write_tally"]["expectation_met"] = False
+    write_mismatch["ES-STALE-001"]["write_tally"]["total_row_write_delta"] = 1
+    documents = build_vector_documents(freeze, write_mismatch)
+    stale = next(row for row in documents if row["vector_id"] == "ES-STALE-001")
+    check(stale["status"] == "fail", "write-count mismatch fails closed")
+
+    io_mismatch = copy.deepcopy(positive_outcome["lane_outcomes"])
+    io_mismatch["ES-REPLAY-001"]["external_io_count"] = 1
+    documents = build_vector_documents(freeze, io_mismatch)
+    replay = next(row for row in documents if row["vector_id"] == "ES-REPLAY-001")
+    check(replay["status"] == "fail", "external IO count mismatch fails closed")
+    check(replay["external_io"]["status"] == "fail", "external IO row records the mismatch")
+
+    tampered = copy.deepcopy(documents[0])
+    tampered["status"] = "pass" if tampered["status"] != "pass" else "fail"
+    try:
+        g3_evidence.validate_vector_result(tampered)
+    except g3_evidence.EvidenceError:
+        check(True, "tampered vector result digest is rejected")
+    else:
+        check(False, "tampered vector result digest was accepted")
+
+
+def main() -> int:
+    global CASES
+    CASES = 0
+    check_freeze_fail_closed()
+    positive = check_positive_batch()
+    check_negative_lane_evidence(positive)
+    counts = positive["public"]["counts"]
+    print(
+        "[passed] v29 g3 vector runner; "
+        f"cases={CASES}; pass={counts['pass']}; not_run={counts['not_run']}; "
+        f"not_applicable={counts['not_applicable']}; summary_digest={positive['public']['summary_digest']}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

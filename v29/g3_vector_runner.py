@@ -1,0 +1,865 @@
+"""G3 OA/ES vector-bound runner v1.
+
+The runner treats the frozen G0 OA/ES vector rows and the freeze-amendment manifest as
+input authority.  It emits one append-only private result document per vector; its
+public projection intentionally contains only statuses, counts and digests.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import os
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Mapping
+
+from v29 import g3_evidence
+from v29.contracts.envelope import canonical_json_bytes
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST_PATH = Path("docs/reviews/v29-g3-oa-es-vector-freeze-amendment-v1.json")
+ES_PATH = Path("docs/designs/v29-g0/vectors/es.json")
+OA_PATH = Path("docs/designs/v29-g0/vectors/oa.json")
+OUTPUT_ROOT = ROOT / "v29/.scratch/g3-vectors"
+RUNNER_IDENTITY = "v29-g3-oa-es-vector-runner-v1"
+IMPLEMENTED_VECTOR_IDS = (
+    "ES-CANON-001",
+    "ES-VERSION-001",
+    "ES-CONFLICT-001",
+    "ES-REPLAY-001",
+    "ES-STALE-001",
+)
+DEFERRED_VECTOR_IDS = frozenset({"OA-CANCEL-001", "OA-RESTORE-001"})
+PRIMARY_PRINCIPAL = "v29_obligation_service"
+CROSS_PRINCIPAL = "v29_exec_owner"
+POLICY_ID = "a" * 64
+DOMAIN_TABLES = (
+    "external_obligations",
+    "obligation_receipts_v2",
+    "compensation_attempts",
+)
+
+
+class VectorRunnerError(ValueError):
+    """Raised when the vector freeze input or lane evidence is not exact."""
+
+
+class LaneExecutionError(RuntimeError):
+    """Raised when a lane cannot obtain real execution evidence."""
+
+
+def runner_sha256() -> str:
+    return hashlib.sha256((ROOT / "v29/g3_vector_runner.py").read_bytes()).hexdigest()
+
+
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _sha256_file(path: Path) -> str:
+    return _sha256_bytes(path.read_bytes())
+
+
+def _load_json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise VectorRunnerError(f"cannot load vector freeze JSON {path}: {exc}") from exc
+
+
+def _canonical_bytes(value: Any) -> bytes:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def _g0_vector_digest(vector: Mapping[str, Any]) -> str:
+    material = dict(vector)
+    material.pop("vector_digest", None)
+    return _sha256_bytes(b"v29.g0.vector.v1\0" + _canonical_bytes(material))
+
+
+def _obligation_digest(value: Any) -> str:
+    return _sha256_bytes(b"v29.g3.oa-es-evidence-obligation.v1\0" + _canonical_bytes(value))
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def load_vector_freeze(root: Path = ROOT) -> dict[str, Any]:
+    """Load and revalidate the 23-row OA/ES freeze amendment fail-closed."""
+    root = Path(root)
+    manifest_file = root / MANIFEST_PATH
+    try:
+        manifest_bytes = manifest_file.read_bytes()
+    except OSError as exc:
+        raise VectorRunnerError("freeze amendment manifest missing") from exc
+    manifest_sha256 = _sha256_bytes(manifest_bytes)
+    try:
+        manifest = json.loads(manifest_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise VectorRunnerError("freeze amendment manifest is malformed JSON") from exc
+    if manifest.get("schema") != "v29-g3-oa-es-vector-freeze-amendment-v1":
+        raise VectorRunnerError("freeze amendment schema mismatch")
+
+    rows = manifest.get("vectors")
+    if type(rows) is not list:
+        raise VectorRunnerError("freeze amendment vectors missing")
+    ids = [row.get("vector_id") if type(row) is dict else None for row in rows]
+    duplicates = sorted({vid for vid in ids if type(vid) is str and ids.count(vid) > 1})
+    if duplicates:
+        raise VectorRunnerError("duplicate vector id in freeze amendment: " + duplicates[0])
+    row_by_id = {row.get("vector_id"): row for row in rows if type(row) is dict and type(row.get("vector_id")) is str}
+
+    source_freeze = manifest.get("source_freeze", {})
+    family_refs = source_freeze.get("family_files")
+    if type(family_refs) is not list:
+        raise VectorRunnerError("freeze amendment family file pins missing")
+    ref_by_family = {row.get("family"): row for row in family_refs if type(row) is dict}
+    source_vectors: dict[str, dict[str, Any]] = {}
+    family_sha256: dict[str, str] = {}
+    for family, relative in (("ES", ES_PATH), ("OA", OA_PATH)):
+        family_file = root / relative
+        if not family_file.is_file():
+            raise VectorRunnerError(f"family file missing: {relative}")
+        actual_sha = _sha256_file(family_file)
+        family_sha256[family] = actual_sha
+        ref = ref_by_family.get(family, {})
+        if ref.get("path") != str(relative) or ref.get("sha256") != actual_sha:
+            raise VectorRunnerError(f"family file sha256 mismatch for {family}")
+        document = _load_json(family_file)
+        if document.get("family") != family or type(document.get("vectors")) is not list:
+            raise VectorRunnerError(f"family document malformed for {family}")
+        for vector in document["vectors"]:
+            vid = vector.get("vector_id") if type(vector) is dict else None
+            if type(vid) is not str or not vid.startswith(family + "-"):
+                raise VectorRunnerError(f"malformed vector id in frozen {family} source")
+            if vid in source_vectors:
+                raise VectorRunnerError("duplicate vector id in frozen source: " + vid)
+            recomputed = _g0_vector_digest(vector)
+            if vector.get("vector_digest") != recomputed:
+                raise VectorRunnerError("vector digest mismatch in frozen source: " + vid)
+            source_vectors[vid] = vector
+
+    unknown = sorted(vid for vid in row_by_id if vid not in source_vectors)
+    if unknown:
+        raise VectorRunnerError("unknown vector id in freeze amendment: " + unknown[0])
+    missing = sorted(set(source_vectors) - set(row_by_id))
+    if missing:
+        raise VectorRunnerError("missing vector id in freeze amendment: " + missing[0])
+    if len(rows) != 23 or len(source_vectors) != 23:
+        raise VectorRunnerError("freeze amendment does not bind exactly 23 vectors")
+
+    required = deferred = 0
+    for row in rows:
+        vid = row["vector_id"]
+        source = source_vectors[vid]
+        family = vid.split("-", 1)[0]
+        expected_file = ES_PATH if family == "ES" else OA_PATH
+        recomputed = _g0_vector_digest(source)
+        if row.get("vector_digest") != recomputed:
+            raise VectorRunnerError("vector digest mismatch for " + vid)
+        if row.get("family_file") != str(expected_file) or row.get("family_file_sha256") != family_sha256[family]:
+            raise VectorRunnerError("family file sha256 mismatch for " + vid)
+        requirement = row.get("g3_requirement")
+        if requirement == "required":
+            required += 1
+            if type(row.get("binding")) is not dict:
+                raise VectorRunnerError("required vector missing binding: " + vid)
+        elif requirement == "deferred":
+            deferred += 1
+            deferral = row.get("deferral")
+            if vid not in DEFERRED_VECTOR_IDS or type(deferral) is not dict or deferral.get("status") != "not_applicable_for_g3":
+                raise VectorRunnerError("deferred vector silently dropped or unmarked: " + vid)
+        else:
+            raise VectorRunnerError("unknown required classification for " + vid)
+        obligation = row.get("evidence_obligation")
+        expected = source.get("expected", {})
+        if type(obligation) is not dict:
+            raise VectorRunnerError("evidence obligation missing for " + vid)
+        if obligation.get("assertions_sha256") != _obligation_digest(expected.get("assertions")):
+            raise VectorRunnerError("assertion obligation digest mismatch for " + vid)
+        if obligation.get("forbidden_sha256") != _obligation_digest(expected.get("forbidden")):
+            raise VectorRunnerError("forbidden obligation digest mismatch for " + vid)
+        for source_key, obligation_key in (
+            ("writes", "writes_expectation"),
+            ("external_io_count", "external_io_count_expectation"),
+            ("disposition", "expected_disposition"),
+            ("error_code", "expected_error_code"),
+        ):
+            if obligation.get(obligation_key) != expected.get(source_key):
+                raise VectorRunnerError("evidence obligation mismatch for " + vid)
+
+    if required != 21 or deferred != 2:
+        raise VectorRunnerError("required/deferred vector count mismatch")
+    return {
+        "manifest": manifest,
+        "manifest_sha256": manifest_sha256,
+        "rows": rows,
+        "row_by_id": row_by_id,
+        "source_vectors": source_vectors,
+        "family_sha256": family_sha256,
+    }
+
+
+def _pass_entry(passed: bool, evidence: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    return {"passed": bool(passed), "evidence": dict(evidence or {})}
+
+
+def _envelope(method: str, payload: Mapping[str, Any], key: str) -> bytes:
+    return canonical_json_bytes({
+        "schema": "v29-exec-seam/v1",
+        "v": 1,
+        "principal": "advisory",
+        "request_key": key,
+        "method": method,
+        "payload": dict(payload),
+    })
+
+
+def _service_call(connection, method: str, raw: bytes) -> tuple[bytes, dict[str, Any]]:
+    with connection.cursor() as cursor:
+        cursor.execute(f"SELECT v29_exec.obligation_{method}(%s::bytea)", (raw,))
+        response = bytes(cursor.fetchone()[0])
+    connection.commit()
+    return response, json.loads(response.decode("utf-8"))
+
+
+def _set_session_principal(connection, principal: str) -> None:
+    if principal not in {PRIMARY_PRINCIPAL, CROSS_PRINCIPAL}:
+        raise LaneExecutionError("unapproved SQL principal probe")
+    with connection.cursor() as cursor:
+        cursor.execute("SET SESSION AUTHORIZATION %s", (principal,))
+        cursor.execute("SELECT session_user")
+        actual = cursor.fetchone()[0]
+    connection.commit()
+    if actual != principal:
+        connection.rollback()
+        raise LaneExecutionError("session principal probe did not bind")
+
+
+def _reset_session_principal(connection) -> None:
+    try:
+        connection.commit()
+        with connection.cursor() as cursor:
+            cursor.execute("RESET SESSION AUTHORIZATION")
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+
+
+def _service_call_as(connection, principal: str, method: str, raw: bytes) -> tuple[bytes, dict[str, Any]]:
+    _set_session_principal(connection, principal)
+    try:
+        return _service_call(connection, method, raw)
+    finally:
+        _reset_session_principal(connection)
+
+
+def _create_payload(obligation_id: str | None = None) -> dict[str, Any]:
+    payload = {
+        "external_execution_id": "ext-" + uuid.uuid4().hex[:12],
+        "origin_execution_id": "origin-" + uuid.uuid4().hex[:12],
+        "effect_id": str(uuid.uuid4()),
+        "run_id": str(uuid.uuid4()),
+        "episode_id": str(uuid.uuid4()),
+        "fiber_id": str(uuid.uuid4()),
+        "compensation_policy_id": POLICY_ID,
+        "compensation_parameters": {},
+    }
+    if obligation_id is not None:
+        payload["obligation_id"] = obligation_id
+    return payload
+
+
+def _seed_policy(connection) -> None:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_cordis.compensation_policies "
+            "(compensation_policy_id, policy_version, template, template_canonical_bytes, "
+            " unknown_safe, approval_required, created_by) "
+            "VALUES (%s, 'g3-vector-test', '{}'::jsonb, convert_to('{}', 'UTF8'), true, false, 'seed')",
+            (POLICY_ID,),
+        )
+    connection.commit()
+
+
+def _table_counts(connection) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    with connection.cursor() as cursor:
+        for table in DOMAIN_TABLES:
+            cursor.execute(f"SELECT count(*) FROM v29_exec.{table}")
+            counts[table] = int(cursor.fetchone()[0])
+    connection.rollback()
+    return counts
+
+
+def _table_content_digests(connection) -> dict[str, str]:
+    """Hash the complete small scratch tables so updates count as writes too.
+
+    A row-count delta alone cannot see UPDATE-in-place.  These tables are tiny in a
+    disposable vector cluster, so the lane can bind the whole ordered composite-row
+    text before and after the narrow operation window without relying on wall-clock
+    columns or mutation-specific application logs.
+    """
+    digests: dict[str, str] = {}
+    with connection.cursor() as cursor:
+        for table in DOMAIN_TABLES:
+            cursor.execute(f"SELECT row::text FROM v29_exec.{table} AS row ORDER BY row::text")
+            material = hashlib.sha256()
+            for (row_text,) in cursor.fetchall():
+                encoded = str(row_text).encode("utf-8")
+                material.update(len(encoded).to_bytes(8, "big"))
+                material.update(encoded)
+            digests[table] = material.hexdigest()
+    connection.rollback()
+    return digests
+
+
+def _obligation_state(connection, obligation_id: str) -> dict[str, Any]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT state, generation FROM v29_exec.external_obligations WHERE obligation_id = %s",
+            (obligation_id,),
+        )
+        row = cursor.fetchone()
+    connection.rollback()
+    if row is None:
+        return {"present": False}
+    return {"present": True, "state": row[0], "generation": int(row[1])}
+
+
+def _receipt_state(connection, principal: str, request_key: str) -> dict[str, Any]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT method, payload_digest, generation, receipt::text, replay_response "
+            "FROM v29_exec.obligation_receipts_v2 WHERE principal = %s AND request_key = %s",
+            (principal, request_key),
+        )
+        row = cursor.fetchone()
+    connection.rollback()
+    if row is None:
+        return {"present": False}
+    replay = bytes(row[4])
+    return {
+        "present": True,
+        "method": row[0],
+        "payload_digest": row[1],
+        "generation": int(row[2]),
+        "receipt_json": row[3],
+        "replay_response_sha256": hashlib.sha256(replay).hexdigest(),
+    }
+
+
+def _write_window(connection, label: str) -> dict[str, Any]:
+    return {
+        "label": label,
+        "started_at": _utc_now(),
+        "before_counts": _table_counts(connection),
+        "before_content_sha256": _table_content_digests(connection),
+    }
+
+
+def _close_write_window(connection, window: Mapping[str, Any], expectation: str) -> dict[str, Any]:
+    after = _table_counts(connection)
+    after_content = _table_content_digests(connection)
+    before = window["before_counts"]
+    before_content = window["before_content_sha256"]
+    deltas = {table: after[table] - before[table] for table in DOMAIN_TABLES}
+    content_changed = sorted(table for table in DOMAIN_TABLES if before_content[table] != after_content[table])
+    total = sum(deltas.values())
+    write_detected = total != 0 or bool(content_changed)
+    if expectation in {"none", "none_additional"}:
+        met = not write_detected
+    elif expectation == "not_pinned":
+        met = True
+    else:
+        met = False
+    return {
+        "expectation": expectation,
+        "expectation_met": met,
+        "observation_window": {
+            "label": window["label"],
+            "started_at": window["started_at"],
+            "finished_at": _utc_now(),
+            "before_counts": before,
+            "after_counts": after,
+            "before_content_sha256": before_content,
+            "after_content_sha256": after_content,
+        },
+        "delta_counts": deltas,
+        "content_changed_tables": content_changed,
+        "write_detected": write_detected,
+        "total_row_write_delta": total,
+    }
+
+
+def _g1_assertion_mapping(vector_id: str, cases: Mapping[str, Any]) -> dict[int, dict[str, Any]]:
+    def case(name: str) -> bool:
+        return cases.get(name) == "pass"
+
+    def entry(passed: bool, names: list[str]) -> dict[str, Any]:
+        return _pass_entry(passed, {"g1_cases": names, "g1_case_results": {name: cases.get(name) for name in names}})
+
+    if vector_id == "ES-CANON-001":
+        return {
+            0: entry(case("byte_stability"), ["byte_stability"]),
+            1: entry(case("byte_stability"), ["byte_stability"]),
+            2: entry(case("digest_stability_and_sensitivity"), ["digest_stability_and_sensitivity"]),
+            3: entry(case("utf8_key_order") and case("exact_golden_bytes"), ["utf8_key_order", "exact_golden_bytes"]),
+            4: entry(case("single_string_escape_form") and case("negative_literal_matrix"), ["single_string_escape_form", "negative_literal_matrix"]),
+            5: entry(case("safe_integer_only"), ["safe_integer_only"]),
+        }
+    if vector_id == "ES-VERSION-001":
+        return {
+            0: entry(case("unknown_field") and case("v_other_than_1") and case("unknown_method"), ["unknown_field", "v_other_than_1", "unknown_method"]),
+            1: entry(case("seam_core_digest_or_schema_mismatch"), ["seam_core_digest_or_schema_mismatch"]),
+            2: entry(case("missing_method"), ["missing_method"]),
+            3: entry(case("unknown_higher_version"), ["unknown_higher_version"]),
+            4: entry(case("compatibility_version_bump"), ["compatibility_version_bump"]),
+        }
+    return {}
+
+
+def _extract_g1_lane_outcomes(g1_outcome: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    execution = g1_outcome.get("vector_execution", {})
+    if execution.get("runner_identity") != "v29-g1-vector-runner-v1" or execution.get("execution_status") != "executed":
+        raise LaneExecutionError("frozen G1 vector execution entry did not execute")
+    results = {row.get("vector_id"): row for row in execution.get("results", [])}
+    outcomes: dict[str, dict[str, Any]] = {}
+    for vector_id in ("ES-CANON-001", "ES-VERSION-001"):
+        row = results.get(vector_id)
+        if row is None or type(row.get("cases")) is not dict:
+            raise LaneExecutionError("frozen G1 execution lacks result for " + vector_id)
+        forbidden_mapping: dict[int, dict[str, Any]] = {}
+        if vector_id == "ES-VERSION-001":
+            cases = row["cases"]
+            forbidden_mapping = {
+                0: _pass_entry(cases.get("unknown_field") == "pass", {
+                    "negative_probe": "unknown field was fed to the production parser and rejected",
+                    "g1_case_results": {"unknown_field": cases.get("unknown_field")},
+                }),
+                1: _pass_entry(cases.get("unknown_method") == "pass", {
+                    "negative_probe": "unknown method was fed to the production parser and rejected before execution",
+                    "g1_case_results": {"unknown_method": cases.get("unknown_method")},
+                }),
+            }
+        window = {
+            "expectation": "not_pinned" if vector_id == "ES-CANON-001" else "none",
+            "expectation_met": True,
+            "observation_window": {
+                "label": vector_id.lower() + "-python-static-lane",
+                "started_at": _utc_now(),
+                "finished_at": _utc_now(),
+                "before_counts": {},
+                "after_counts": {},
+            },
+            "delta_counts": {},
+            "content_changed_tables": [],
+            "write_detected": False,
+            "total_row_write_delta": 0,
+        }
+        outcomes[vector_id] = {
+            "assertions": _g1_assertion_mapping(vector_id, row["cases"]),
+            "forbidden": forbidden_mapping,
+            "external_io_count": 0,
+            "write_tally": window,
+            "observed": {
+                "disposition": None,
+                "error_code": None,
+                "g1_runner_identity": execution.get("runner_identity"),
+                "g1_runner_sha256": execution.get("runner_sha256"),
+                "g1_execution_digest": execution.get("execution_digest"),
+                "g1_result_digest": row.get("result_digest"),
+                "g1_result": row.get("result"),
+                "g1_evidence": dict(row.get("evidence", {})),
+            },
+        }
+    return outcomes
+
+
+def _execute_es_replay(connection) -> dict[str, Any]:
+    vector_id = "ES-REPLAY-001"
+    key = "g3-replay-" + uuid.uuid4().hex[:12]
+    payload = _create_payload()
+    raw = _envelope("create", payload, key)
+    first_raw, first = _service_call_as(connection, PRIMARY_PRINCIPAL, "create", raw)
+    obligation_id = str(first.get("obligation", {}).get("obligation_id"))
+    state_before = _obligation_state(connection, obligation_id)
+    receipt_before = _receipt_state(connection, PRIMARY_PRINCIPAL, key)
+    window = _write_window(connection, "exact-replay-calls")
+    replay1_raw, replay1 = _service_call_as(connection, PRIMARY_PRINCIPAL, "create", raw)
+    replay2_raw, replay2 = _service_call_as(connection, PRIMARY_PRINCIPAL, "create", raw)
+    tally = _close_write_window(connection, window, "none_additional")
+    state_after = _obligation_state(connection, obligation_id)
+    receipt_after = _receipt_state(connection, PRIMARY_PRINCIPAL, key)
+    cross_raw, cross = _service_call_as(connection, CROSS_PRINCIPAL, "create", raw)
+
+    original_receipt = first.get("receipt")
+    receipt_returned = replay1.get("receipt") == original_receipt and replay2.get("receipt") == original_receipt
+    replay_dispositions = replay1.get("disposition") == "replay" and replay2.get("disposition") == "replay"
+    byte_exact = replay1_raw == replay2_raw and replay1_raw != first_raw
+    no_second_migration = state_before == state_after and tally["write_detected"] is False and receipt_before == receipt_after
+    cross_not_replay = cross.get("disposition") != "replay" and cross.get("receipt") != original_receipt
+    return {
+        "assertions": {
+            0: _pass_entry(receipt_returned, {"original_receipt_sha256": hashlib.sha256(canonical_json_bytes(original_receipt)).hexdigest() if original_receipt else None}),
+            1: _pass_entry(replay_dispositions, {"dispositions": [replay1.get("disposition"), replay2.get("disposition")]}),
+            2: _pass_entry(no_second_migration, {"state_before": state_before, "state_after": state_after, "write_delta": tally["total_row_write_delta"]}),
+            3: _pass_entry(cross_not_replay, {"cross_principal": CROSS_PRINCIPAL, "cross_disposition": cross.get("disposition"), "cross_error_code": (cross.get("error") or {}).get("code")}),
+        },
+        "forbidden": {},
+        "external_io_count": 0,
+        "write_tally": tally,
+        "observed": {
+            "disposition": replay1.get("disposition"),
+            "error_code": (replay1.get("error") or {}).get("code") if replay1.get("error") else None,
+            "byte_exact_replay": byte_exact,
+            "retry_count": 0,
+            "same_principal": PRIMARY_PRINCIPAL,
+            "cross_principal_probe": {"principal": CROSS_PRINCIPAL, "disposition": cross.get("disposition"), "ok": cross.get("ok")},
+            "vector_id": vector_id,
+        },
+    }
+
+
+def _execute_es_conflict(connection) -> dict[str, Any]:
+    key = "g3-conflict-" + uuid.uuid4().hex[:12]
+    payload = _create_payload()
+    raw = _envelope("create", payload, key)
+    _first_raw, first = _service_call_as(connection, PRIMARY_PRINCIPAL, "create", raw)
+    obligation_id = str(first.get("obligation", {}).get("obligation_id"))
+    state_before = _obligation_state(connection, obligation_id)
+    receipt_before = _receipt_state(connection, PRIMARY_PRINCIPAL, key)
+    conflicting_payload = dict(payload, origin_execution_id=payload["origin_execution_id"] + "-different")
+    conflict_raw = _envelope("create", conflicting_payload, key)
+    window = _write_window(connection, "same-principal-conflict-call")
+    _conflict_bytes, conflict = _service_call_as(connection, PRIMARY_PRINCIPAL, "create", conflict_raw)
+    tally = _close_write_window(connection, window, "none")
+    state_after = _obligation_state(connection, obligation_id)
+    receipt_after = _receipt_state(connection, PRIMARY_PRINCIPAL, key)
+    cross_raw, cross = _service_call_as(connection, CROSS_PRINCIPAL, "create", raw)
+
+    original_preserved = state_before == state_after and receipt_before == receipt_after
+    zero_write = tally["write_detected"] is False
+    cross_not_conflict = cross.get("disposition") != "conflict"
+    return {
+        "assertions": {
+            0: _pass_entry(conflict.get("disposition") == "conflict", {"disposition": conflict.get("disposition")}),
+            1: _pass_entry(zero_write, {"write_delta": tally["total_row_write_delta"], "delta_counts": tally["delta_counts"]}),
+            2: _pass_entry(original_preserved, {"state_before": state_before, "state_after": state_after, "receipt_preserved": receipt_before == receipt_after}),
+            3: _pass_entry(cross_not_conflict, {"same_principal": PRIMARY_PRINCIPAL, "cross_principal": CROSS_PRINCIPAL, "cross_disposition": cross.get("disposition"), "cross_error_code": (cross.get("error") or {}).get("code")}),
+        },
+        "forbidden": {
+            0: _pass_entry(state_before == state_after and zero_write, {"negative_probe": "conflict did not perform a second state migration", "state_before": state_before, "state_after": state_after}),
+            1: _pass_entry(receipt_before == receipt_after and zero_write, {"negative_probe": "conflict did not overwrite the original receipt", "receipt_before_sha256": hashlib.sha256(json.dumps(receipt_before, sort_keys=True).encode()).hexdigest(), "receipt_after_sha256": hashlib.sha256(json.dumps(receipt_after, sort_keys=True).encode()).hexdigest()}),
+        },
+        "external_io_count": 0,
+        "write_tally": tally,
+        "observed": {
+            "disposition": conflict.get("disposition"),
+            "error_code": (conflict.get("error") or {}).get("code") if conflict.get("error") else None,
+            "setup_disposition": first.get("disposition"),
+        },
+    }
+
+
+def _execute_es_stale(connection) -> dict[str, Any]:
+    create_key = "g3-stale-create-" + uuid.uuid4().hex[:12]
+    payload = _create_payload()
+    _created_raw, created = _service_call_as(connection, PRIMARY_PRINCIPAL, "create", _envelope("create", payload, create_key))
+    obligation_id = str(created.get("obligation", {}).get("obligation_id"))
+    state_before = _obligation_state(connection, obligation_id)
+    stale_key = "g3-stale-" + uuid.uuid4().hex[:12]
+    stale_payload = {"obligation_id": obligation_id, "expected_version": 99}
+    window = _write_window(connection, "stale-generation-cas-call")
+    _stale_raw, stale = _service_call_as(connection, PRIMARY_PRINCIPAL, "mark_boundary_committed", _envelope("mark_boundary_committed", stale_payload, stale_key))
+    tally = _close_write_window(connection, window, "none")
+    state_after = _obligation_state(connection, obligation_id)
+    control_key = "g3-stale-control-" + uuid.uuid4().hex[:12]
+    _control_raw, control = _service_call_as(
+        connection,
+        PRIMARY_PRINCIPAL,
+        "mark_boundary_committed",
+        _envelope("mark_boundary_committed", {"obligation_id": obligation_id, "expected_version": 1}, control_key),
+    )
+
+    stale_disposition = stale.get("disposition") == "stale"
+    stale_error = (stale.get("error") or {}).get("code") == "stale_generation"
+    zero_write = tally["write_detected"] is False
+    unchanged = state_before == state_after
+    generation_gap = state_before.get("generation") == 1
+    control_valid = control.get("disposition") == "committed"
+    return {
+        "assertions": {
+            0: _pass_entry(stale_disposition, {"disposition": stale.get("disposition")}),
+            1: _pass_entry(stale_error, {"error_code": (stale.get("error") or {}).get("code")}),
+            2: _pass_entry(zero_write and unchanged, {"write_delta": tally["total_row_write_delta"], "state_before": state_before, "state_after": state_after}),
+            3: _pass_entry(generation_gap and control_valid, {"expected_version": 99, "actual_generation": state_before.get("generation"), "valid_generation_control_disposition": control.get("disposition")}),
+        },
+        "forbidden": {
+            0: _pass_entry(unchanged and zero_write, {"negative_probe": "stale call did not migrate state", "state_before": state_before, "state_after": state_after}),
+            1: _pass_entry(unchanged and zero_write, {"negative_probe": "stale call did not change generation", "generation_before": state_before.get("generation"), "generation_after": state_after.get("generation")}),
+        },
+        "external_io_count": 0,
+        "write_tally": tally,
+        "observed": {
+            "disposition": stale.get("disposition"),
+            "error_code": (stale.get("error") or {}).get("code") if stale.get("error") else None,
+            "setup_disposition": created.get("disposition"),
+        },
+    }
+
+
+def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
+    from v29 import migrations
+
+    registry = migrations._load_step_registry(profile="g3v2")
+    with migrations.ScratchCluster.create(run_id, "oa-es-obligation-sql") as cluster:
+        connection = cluster.connect()
+        try:
+            applied = migrations._apply_registered_steps(connection, registry)
+            if applied != [1, 2, 3, 4, 5, 7, 8, 10]:
+                raise LaneExecutionError("g3v2 migration chain did not apply through schema_v3")
+            _seed_policy(connection)
+            return {
+                "ES-CONFLICT-001": _execute_es_conflict(connection),
+                "ES-REPLAY-001": _execute_es_replay(connection),
+                "ES-STALE-001": _execute_es_stale(connection),
+            }
+        finally:
+            connection.close()
+
+
+def execute_implemented_lanes(run_id: str) -> dict[str, dict[str, Any]]:
+    """Execute the first reusable batch through their real lane entrypoints."""
+    outcomes = _execute_sql_lanes(run_id)
+    from v29.g1_vector_runner import run_closed_vectors
+
+    outcomes.update(_extract_g1_lane_outcomes(run_closed_vectors()))
+    missing = [vector_id for vector_id in IMPLEMENTED_VECTOR_IDS if vector_id not in outcomes]
+    if missing:
+        raise LaneExecutionError("implemented lane output missing: " + missing[0])
+    return outcomes
+
+
+def _empty_write_tally(expectation: Any, status: str) -> dict[str, Any]:
+    now = _utc_now()
+    return {
+        "expectation": expectation,
+        "expectation_met": False,
+        "status": status,
+        "observation_window": {
+            "label": "no-lane-execution",
+            "started_at": now,
+            "finished_at": now,
+            "before_counts": {},
+            "after_counts": {},
+        },
+        "delta_counts": {},
+        "total_row_write_delta": None,
+    }
+
+
+def _indexed_rows(frozen_rows: Any, mapping: Mapping[int, Mapping[str, Any]] | None, row_kind: str, default_status: str) -> tuple[list[dict[str, Any]], list[int]]:
+    if type(frozen_rows) is not list:
+        frozen_rows = []
+    rows: list[dict[str, Any]] = []
+    missing: list[int] = []
+    for index, text in enumerate(frozen_rows):
+        item = mapping.get(index) if mapping is not None else None
+        if item is None:
+            missing.append(index)
+            status = default_status
+            evidence: dict[str, Any] = {}
+        else:
+            status = "pass" if item.get("passed") is True else "fail"
+            evidence = dict(item.get("evidence", {}))
+        row = {
+            "index": index,
+            row_kind: text,
+            "status": status,
+            "evidence": evidence,
+        }
+        rows.append(row)
+    return rows, missing
+
+
+def build_vector_document(
+    row: Mapping[str, Any],
+    source_vector: Mapping[str, Any],
+    manifest_sha256: str,
+    lane_outcome: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    vector_id = row["vector_id"]
+    expected = source_vector.get("expected", {})
+    requirement = row.get("g3_requirement")
+    deferred = requirement == "deferred"
+    default_status = "not_applicable" if deferred else "not_run"
+    assertions, missing_assertions = _indexed_rows(
+        expected.get("assertions"), lane_outcome.get("assertions") if lane_outcome else None, "assertion", default_status)
+    forbidden, missing_forbidden = _indexed_rows(
+        expected.get("forbidden"), lane_outcome.get("forbidden") if lane_outcome else None, "forbidden", default_status)
+
+    if deferred:
+        status = "not_applicable"
+    elif lane_outcome is None:
+        status = "not_run"
+    elif missing_assertions or missing_forbidden:
+        status = "not_run"
+    else:
+        assertion_pass = all(item["status"] == "pass" for item in assertions)
+        forbidden_pass = all(item["status"] == "pass" for item in forbidden)
+        observed = lane_outcome.get("observed", {})
+        expected_disposition = row["evidence_obligation"].get("expected_disposition")
+        expected_error = row["evidence_obligation"].get("expected_error_code")
+        disposition_ok = expected_disposition is None or observed.get("disposition") == expected_disposition
+        error_ok = expected_error is None or observed.get("error_code") == expected_error
+        external_expected = row["evidence_obligation"].get("external_io_count_expectation")
+        observed_external = lane_outcome.get("external_io_count")
+        external_ok = type(observed_external) is int and (external_expected is None or observed_external == external_expected)
+        tally = lane_outcome.get("write_tally", {})
+        write_ok = tally.get("expectation_met") is True
+        status = "pass" if assertion_pass and forbidden_pass and disposition_ok and error_ok and external_ok and write_ok else "fail"
+
+    if lane_outcome is None:
+        external_io = {
+            "expected_count": row["evidence_obligation"].get("external_io_count_expectation"),
+            "observed_count": None,
+            "status": default_status,
+            "observation": "no lane execution window",
+        }
+        write_tally = _empty_write_tally(row["evidence_obligation"].get("writes_expectation"), default_status)
+        lane_evidence: dict[str, Any] = {}
+        observed: dict[str, Any] = {"disposition": None, "error_code": None}
+    else:
+        observed_count = lane_outcome.get("external_io_count")
+        external_expected = row["evidence_obligation"].get("external_io_count_expectation")
+        external_met = type(observed_count) is int and (external_expected is None or observed_count == external_expected)
+        external_io = {
+            "expected_count": external_expected,
+            "observed_count": observed_count if type(observed_count) is int else -1,
+            "status": "pass" if external_met else "fail",
+            "observation": "no external-effect/provider adapter is invoked by this lane; the PostgreSQL scratch database is the system under test",
+        }
+        write_tally = copy.deepcopy(lane_outcome.get("write_tally") or _empty_write_tally(row["evidence_obligation"].get("writes_expectation"), "fail"))
+        write_tally["expectation"] = row["evidence_obligation"].get("writes_expectation")
+        lane_evidence = dict(lane_outcome.get("observed", {}))
+        observed = lane_outcome.get("observed", {})
+
+    binding = row.get("binding") if type(row.get("binding")) is dict else {}
+    document = {
+        "schema": g3_evidence.VECTOR_RESULT_SCHEMA,
+        "vector_id": vector_id,
+        "vector_digest": row["vector_digest"],
+        "manifest_sha256": manifest_sha256,
+        "runner_identity": RUNNER_IDENTITY,
+        "runner_sha256": runner_sha256(),
+        "status": status,
+        "g3_requirement": requirement,
+        "operation_lane": row.get("planned_operation_lane"),
+        "binding_type": binding.get("binding_type"),
+        "operation": binding.get("planned_operation") or binding.get("g1_operation_binding", {}).get("operation"),
+        "assertions": assertions,
+        "forbidden_probes": forbidden,
+        "external_io": external_io,
+        "write_tally": write_tally,
+        "observed_result": {
+            "disposition": observed.get("disposition"),
+            "error_code": observed.get("error_code"),
+        },
+        "missing_assertion_indices": missing_assertions,
+        "missing_forbidden_indices": missing_forbidden,
+        "lane_evidence": lane_evidence,
+    }
+    g3_evidence.seal_vector_result(document)
+    g3_evidence.validate_vector_result(document)
+    return document
+
+
+def build_vector_documents(freeze: Mapping[str, Any], lane_outcomes: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
+    documents: list[dict[str, Any]] = []
+    for row in freeze["rows"]:
+        vector_id = row["vector_id"]
+        documents.append(build_vector_document(
+            row,
+            freeze["source_vectors"][vector_id],
+            freeze["manifest_sha256"],
+            lane_outcomes.get(vector_id),
+        ))
+    return documents
+
+
+def write_run_documents(output_directory: Path, documents: list[dict[str, Any]]) -> dict[str, str]:
+    output_directory.mkdir(mode=0o700, parents=True, exist_ok=False)
+    try:
+        output_directory.chmod(0o700)
+    except OSError:
+        pass
+    paths: dict[str, str] = {}
+    try:
+        for document in documents:
+            path = g3_evidence.write_vector_result_exclusive(output_directory, document["vector_id"], document)
+            paths[document["vector_id"]] = str(path)
+    except Exception:
+        raise
+    return paths
+
+
+def run_vector_batch(
+    run_id: str | None = None,
+    *,
+    root: Path = ROOT,
+    output_root: Path = OUTPUT_ROOT,
+    lane_outcomes: Mapping[str, Mapping[str, Any]] | None = None,
+    write: bool = True,
+) -> dict[str, Any]:
+    """Run the 23-vector batch and return private evidence plus a public projection."""
+    freeze = load_vector_freeze(root)
+    if run_id is None:
+        run_id = "g3v-" + uuid.uuid4().hex
+    if lane_outcomes is None:
+        lane_outcomes = execute_implemented_lanes(run_id)
+    documents = build_vector_documents(freeze, lane_outcomes)
+    paths: dict[str, str] = {}
+    output_directory = Path(output_root) / run_id
+    if write:
+        paths = write_run_documents(output_directory, documents)
+    public = g3_evidence.vector_public_summary(documents)
+    return {
+        "run_id": run_id,
+        "documents": documents,
+        "paths": paths,
+        "output_directory": str(output_directory) if write else None,
+        "public": public,
+        "lane_outcomes": dict(lane_outcomes),
+        "manifest_sha256": freeze["manifest_sha256"],
+    }
+
+
+def main() -> int:
+    outcome = run_vector_batch()
+    print(json.dumps(outcome["public"], sort_keys=True, separators=(",", ":")))
+    return 0
+
+
+__all__ = [
+    "RUNNER_IDENTITY",
+    "IMPLEMENTED_VECTOR_IDS",
+    "MANIFEST_PATH",
+    "OUTPUT_ROOT",
+    "VectorRunnerError",
+    "LaneExecutionError",
+    "runner_sha256",
+    "load_vector_freeze",
+    "execute_implemented_lanes",
+    "build_vector_documents",
+    "build_vector_document",
+    "run_vector_batch",
+]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
