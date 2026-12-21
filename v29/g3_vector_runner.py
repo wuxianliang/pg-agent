@@ -10,6 +10,9 @@ import copy
 import hashlib
 import json
 import os
+import queue
+import threading
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,16 +33,39 @@ IMPLEMENTED_VECTOR_IDS = (
     "ES-CONFLICT-001",
     "ES-REPLAY-001",
     "ES-STALE-001",
+    "OA-ADMIT-001",
+    "OA-ADMIT-REPLAY-001",
+    "OA-APPROVAL-001",
+    "OA-EXPIRY-001",
 )
 DEFERRED_VECTOR_IDS = frozenset({"OA-CANCEL-001", "OA-RESTORE-001"})
 PRIMARY_PRINCIPAL = "v29_obligation_service"
 CROSS_PRINCIPAL = "v29_exec_owner"
+OPERATOR_PRINCIPAL = "v29_operator"
 POLICY_ID = "a" * 64
+APPROVAL_POLICY_ID = "b" * 64
 DOMAIN_TABLES = (
     "external_obligations",
     "obligation_receipts_v2",
     "compensation_attempts",
+    "execution_records",
+    "dispatch_boundaries",
+    "v25_residual_debts",
+    "operator_approvals",
+    "debts",
+    "debt_resolutions",
 )
+TABLE_RELATIONS = {
+    "external_obligations": "v29_exec.external_obligations",
+    "obligation_receipts_v2": "v29_exec.obligation_receipts_v2",
+    "compensation_attempts": "v29_exec.compensation_attempts",
+    "execution_records": "v29_exec.execution_records",
+    "dispatch_boundaries": "v29_exec.dispatch_boundaries",
+    "v25_residual_debts": "v29_exec.v25_residual_debts",
+    "operator_approvals": "v29_cordis.operator_approvals",
+    "debts": "v29_cordis.debts",
+    "debt_resolutions": "v29_cordis.debt_resolutions",
+}
 
 
 class VectorRunnerError(ValueError):
@@ -227,7 +253,7 @@ def _service_call(connection, method: str, raw: bytes) -> tuple[bytes, dict[str,
 
 
 def _set_session_principal(connection, principal: str) -> None:
-    if principal not in {PRIMARY_PRINCIPAL, CROSS_PRINCIPAL}:
+    if principal not in {PRIMARY_PRINCIPAL, CROSS_PRINCIPAL, OPERATOR_PRINCIPAL}:
         raise LaneExecutionError("unapproved SQL principal probe")
     with connection.cursor() as cursor:
         cursor.execute("SET SESSION AUTHORIZATION %s", (principal,))
@@ -258,7 +284,7 @@ def _service_call_as(connection, principal: str, method: str, raw: bytes) -> tup
         _reset_session_principal(connection)
 
 
-def _create_payload(obligation_id: str | None = None) -> dict[str, Any]:
+def _create_payload(obligation_id: str | None = None, *, policy_id: str = POLICY_ID) -> dict[str, Any]:
     payload = {
         "external_execution_id": "ext-" + uuid.uuid4().hex[:12],
         "origin_execution_id": "origin-" + uuid.uuid4().hex[:12],
@@ -266,7 +292,7 @@ def _create_payload(obligation_id: str | None = None) -> dict[str, Any]:
         "run_id": str(uuid.uuid4()),
         "episode_id": str(uuid.uuid4()),
         "fiber_id": str(uuid.uuid4()),
-        "compensation_policy_id": POLICY_ID,
+        "compensation_policy_id": policy_id,
         "compensation_parameters": {},
     }
     if obligation_id is not None:
@@ -274,14 +300,14 @@ def _create_payload(obligation_id: str | None = None) -> dict[str, Any]:
     return payload
 
 
-def _seed_policy(connection) -> None:
+def _seed_policy(connection, policy_id: str = POLICY_ID, approval_required: bool = False) -> None:
     with connection.cursor() as cursor:
         cursor.execute(
             "INSERT INTO v29_cordis.compensation_policies "
             "(compensation_policy_id, policy_version, template, template_canonical_bytes, "
             " unknown_safe, approval_required, created_by) "
-            "VALUES (%s, 'g3-vector-test', '{}'::jsonb, convert_to('{}', 'UTF8'), true, false, 'seed')",
-            (POLICY_ID,),
+            "VALUES (%s, 'g3-vector-test', '{}'::jsonb, convert_to('{}', 'UTF8'), true, %s, 'seed')",
+            (policy_id, approval_required),
         )
     connection.commit()
 
@@ -290,7 +316,7 @@ def _table_counts(connection) -> dict[str, int]:
     counts: dict[str, int] = {}
     with connection.cursor() as cursor:
         for table in DOMAIN_TABLES:
-            cursor.execute(f"SELECT count(*) FROM v29_exec.{table}")
+            cursor.execute(f"SELECT count(*) FROM {TABLE_RELATIONS[table]}")
             counts[table] = int(cursor.fetchone()[0])
     connection.rollback()
     return counts
@@ -307,7 +333,7 @@ def _table_content_digests(connection) -> dict[str, str]:
     digests: dict[str, str] = {}
     with connection.cursor() as cursor:
         for table in DOMAIN_TABLES:
-            cursor.execute(f"SELECT row::text FROM v29_exec.{table} AS row ORDER BY row::text")
+            cursor.execute(f"SELECT row::text FROM {TABLE_RELATIONS[table]} AS row ORDER BY row::text")
             material = hashlib.sha256()
             for (row_text,) in cursor.fetchall():
                 encoded = str(row_text).encode("utf-8")
@@ -373,6 +399,8 @@ def _close_write_window(connection, window: Mapping[str, Any], expectation: str)
     write_detected = total != 0 or bool(content_changed)
     if expectation in {"none", "none_additional"}:
         met = not write_detected
+    elif expectation == "one_transaction":
+        met = write_detected
     elif expectation == "not_pinned":
         met = True
     else:
@@ -380,6 +408,11 @@ def _close_write_window(connection, window: Mapping[str, Any], expectation: str)
     return {
         "expectation": expectation,
         "expectation_met": met,
+        "setup_window": {
+            "label": "pre-observation setup",
+            "accounting": "excluded_before_baseline",
+            "note": "fixture creation, policy seeding and approval issuance complete before before_counts are captured; only the observation window is tallied",
+        },
         "observation_window": {
             "label": window["label"],
             "started_at": window["started_at"],
@@ -393,6 +426,776 @@ def _close_write_window(connection, window: Mapping[str, Any], expectation: str)
         "content_changed_tables": content_changed,
         "write_detected": write_detected,
         "total_row_write_delta": total,
+    }
+
+
+def _digest_rows(rows: list[str]) -> str:
+    material = hashlib.sha256()
+    for row_text in rows:
+        encoded = str(row_text).encode("utf-8")
+        material.update(len(encoded).to_bytes(8, "big"))
+        material.update(encoded)
+    return material.hexdigest()
+
+
+def _relation_digest(connection, relation: str, where: str = "true", params: tuple[Any, ...] = ()) -> dict[str, Any]:
+    with connection.cursor() as cursor:
+        cursor.execute(f"SELECT row::text FROM {relation} AS row WHERE {where} ORDER BY row::text", params)
+        rows = [str(row[0]) for row in cursor.fetchall()]
+    connection.rollback()
+    return {"row_count": len(rows), "content_sha256": _digest_rows(rows)}
+
+
+def _obligation_exact_digest(connection, obligation_id: str) -> dict[str, Any]:
+    return _relation_digest(connection, "v29_exec.external_obligations", "obligation_id = %s", (obligation_id,))
+
+
+def _debt_exact_digest(connection) -> dict[str, Any]:
+    debts = _relation_digest(connection, "v29_cordis.debts")
+    resolutions = _relation_digest(connection, "v29_cordis.debt_resolutions")
+    residual = _relation_digest(connection, "v29_exec.v25_residual_debts")
+    combined = hashlib.sha256(
+        debts["content_sha256"].encode() + resolutions["content_sha256"].encode() + residual["content_sha256"].encode()
+    ).hexdigest()
+    return {
+        "debts": debts,
+        "debt_resolutions": resolutions,
+        "v25_residual_debts": residual,
+        "combined_sha256": combined,
+    }
+
+
+def _execute_attempt_digest(connection) -> dict[str, Any]:
+    return _relation_digest(connection, "v29_exec.execution_records")
+
+
+def _approval_row_state(connection, approval_ref: str) -> dict[str, Any]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT obligation_id::text, run_id::text, compensation_policy_id, issued_by, expiry_ms, "
+            "       revoked_at IS NOT NULL, consumed_boundary_ref, created_at, "
+            "       created_at + (expiry_ms::double precision / 1000.0) * interval '1 second' "
+            "  FROM v29_cordis.operator_approvals WHERE approval_ref = %s",
+            (approval_ref,),
+        )
+        row = cursor.fetchone()
+    connection.rollback()
+    if row is None:
+        return {"present": False}
+    return {
+        "present": True,
+        "obligation_id": row[0],
+        "run_id": row[1],
+        "compensation_policy_id": row[2],
+        "issued_by": row[3],
+        "expiry_ms": int(row[4]),
+        "revoked": bool(row[5]),
+        "consumed_boundary_ref": row[6],
+        "created_at": row[7].isoformat(),
+        "expires_at": row[8].isoformat(),
+    }
+
+
+def _compensation_attempts(connection, obligation_id: str) -> list[dict[str, Any]]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT attempt, state, failure_error_code, admission_receipt, settled_at IS NOT NULL, "
+            "       admission_principal, admission_request_key, created_at "
+            "  FROM v29_exec.compensation_attempts WHERE obligation_id = %s ORDER BY attempt",
+            (obligation_id,),
+        )
+        rows = cursor.fetchall()
+    connection.rollback()
+    return [
+        {
+            "attempt": int(attempt),
+            "state": state,
+            "failure_error_code": failure,
+            "admission_receipt": admission_receipt,
+            "settled": bool(settled),
+            "admission_principal": principal,
+            "admission_request_key": request_key,
+            "created_at": created_at.isoformat(),
+        }
+        for attempt, state, failure, admission_receipt, settled, principal, request_key, created_at in rows
+    ]
+
+
+def _receipt_count(connection) -> int:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM v29_exec.obligation_receipts_v2")
+        count = cursor.fetchone()[0]
+    connection.rollback()
+    return int(count)
+
+
+def _service_raw_call_no_commit(connection, method: str, raw: bytes) -> tuple[bytes, dict[str, Any]]:
+    with connection.cursor() as cursor:
+        cursor.execute(f"SELECT v29_exec.obligation_{method}(%s::bytea)", (raw,))
+        response = bytes(cursor.fetchone()[0])
+    return response, json.loads(response.decode("utf-8"))
+
+
+def _approval_raw_call_no_commit(connection, function: str, raw: bytes) -> tuple[bytes, dict[str, Any]]:
+    with connection.cursor() as cursor:
+        cursor.execute(f"SELECT v29_cordis.{function}(%s::bytea)", (raw,))
+        response = bytes(cursor.fetchone()[0])
+    return response, json.loads(response.decode("utf-8"))
+
+
+def _approval_call_as(connection, principal: str, function: str, raw: bytes) -> tuple[bytes, dict[str, Any]]:
+    _set_session_principal(connection, principal)
+    try:
+        response, parsed = _approval_raw_call_no_commit(connection, function, raw)
+        connection.commit()
+        return response, parsed
+    finally:
+        _reset_session_principal(connection)
+
+
+def _create_approval_obligation(connection) -> tuple[dict[str, Any], str]:
+    payload = _create_payload(policy_id=APPROVAL_POLICY_ID)
+    _raw, created = _service_call_as(
+        connection,
+        PRIMARY_PRINCIPAL,
+        "create",
+        _envelope("create", payload, "oa-approval-create-" + uuid.uuid4().hex[:12]),
+    )
+    if created.get("disposition") != "committed":
+        raise LaneExecutionError("approval-lane obligation setup did not commit")
+    return payload, str(created.get("obligation", {}).get("obligation_id"))
+
+
+def _create_unknown_approval_obligation(connection) -> tuple[dict[str, Any], str]:
+    payload, obligation_id = _create_approval_obligation(connection)
+    _raw, unknown = _service_call_as(
+        connection,
+        PRIMARY_PRINCIPAL,
+        "mark_unknown",
+        _envelope(
+            "mark_unknown",
+            {"obligation_id": obligation_id, "expected_version": 1},
+            "oa-approval-unknown-" + uuid.uuid4().hex[:12],
+        ),
+    )
+    if unknown.get("disposition") != "committed" or unknown.get("obligation", {}).get("state") != "unknown":
+        raise LaneExecutionError("approval-lane obligation did not reach unknown")
+    return payload, obligation_id
+
+
+def _issue_approval(connection, payload: Mapping[str, Any], obligation_id: str, *, expiry_ms: int | None = None) -> tuple[bytes, dict[str, Any]]:
+    issue_payload = {
+        "run_id": payload["run_id"],
+        "obligation_id": obligation_id,
+        "compensation_policy_id": payload["compensation_policy_id"],
+    }
+    if expiry_ms is not None:
+        issue_payload["expiry_ms"] = expiry_ms
+    return _approval_call_as(
+        connection,
+        OPERATOR_PRINCIPAL,
+        "approval_issue",
+        _envelope("approval_issue", issue_payload, "oa-approval-issue-" + uuid.uuid4().hex[:12]),
+    )
+
+
+def _revoke_approval(connection, approval_ref: str, key_prefix: str = "oa-approval-revoke") -> tuple[bytes, dict[str, Any]]:
+    return _approval_call_as(
+        connection,
+        OPERATOR_PRINCIPAL,
+        "approval_revoke",
+        _envelope("approval_revoke", {"approval_ref": approval_ref}, key_prefix + "-" + uuid.uuid4().hex[:12]),
+    )
+
+
+def _wait_for_approval_expiry(connection, approval_ref: str, timeout_seconds: float = 5.0) -> dict[str, Any]:
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT clock_timestamp() >= created_at + (expiry_ms::double precision / 1000.0) * interval '1 second', "
+                "       clock_timestamp(), created_at, "
+                "       created_at + (expiry_ms::double precision / 1000.0) * interval '1 second' "
+                "  FROM v29_cordis.operator_approvals WHERE approval_ref = %s",
+                (approval_ref,),
+            )
+            row = cursor.fetchone()
+        connection.rollback()
+        if row is None:
+            raise LaneExecutionError("approval row disappeared while waiting for database-clock expiry")
+        if row[0] is True:
+            return {
+                "database_clock_confirmed": True,
+                "observed_at": row[1].isoformat(),
+                "created_at": row[2].isoformat(),
+                "expires_at": row[3].isoformat(),
+            }
+        time.sleep(0.005)
+    raise LaneExecutionError("database clock did not reach the approval expiry checkpoint")
+
+
+def _run_worker(operation):
+    results: queue.Queue = queue.Queue()
+
+    def target() -> None:
+        try:
+            results.put((True, operation()))
+        except Exception as exc:
+            results.put((False, exc))
+
+    worker = threading.Thread(target=target, daemon=True)
+    worker.start()
+    return worker, results
+
+
+def _wait_for_lock_wait(observer_connection, backend_pid: int, timeout_seconds: float = 5.0) -> dict[str, Any]:
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        with observer_connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT state, wait_event_type, wait_event FROM pg_stat_activity WHERE pid = %s",
+                (backend_pid,),
+            )
+            activity = cursor.fetchone()
+            cursor.execute(
+                "SELECT locktype, coalesce(cls.relname, ''), coalesce(page::text, ''), coalesce(tuple::text, ''), mode "
+                "  FROM pg_locks AS locks LEFT JOIN pg_class AS cls ON cls.oid = locks.relation "
+                " WHERE locks.pid = %s AND NOT locks.granted",
+                (backend_pid,),
+            )
+            locks = cursor.fetchall()
+        observer_connection.rollback()
+        if activity is not None and activity[1] == "Lock" and locks:
+            rows = [
+                {"locktype": locktype, "relation": relation, "page": page, "tuple": tuple_no, "mode": mode}
+                for locktype, relation, page, tuple_no, mode in locks
+            ]
+            with observer_connection.cursor() as cursor:
+                cursor.execute("SELECT pg_blocking_pids(%s)", (backend_pid,))
+                blocking_pids = list(cursor.fetchone()[0] or [])
+                blocker_locks = []
+                if blocking_pids:
+                    cursor.execute(
+                        "SELECT locks.pid, locktype, coalesce(cls.relname, ''), mode, locks.granted "
+                        "  FROM pg_locks AS locks LEFT JOIN pg_class AS cls ON cls.oid = locks.relation "
+                        " WHERE locks.pid = ANY(%s)",
+                        (blocking_pids,),
+                    )
+                    blocker_locks = [
+                        {"pid": pid, "locktype": locktype, "relation": relation, "mode": mode, "granted": bool(granted)}
+                        for pid, locktype, relation, mode, granted in cursor.fetchall()
+                    ]
+            observer_connection.rollback()
+            row_lock_chain = (
+                any(row["locktype"] in {"transactionid", "tuple"} for row in rows)
+                and any(row["relation"] == "operator_approvals" for row in blocker_locks)
+            )
+            return {
+                "database_barrier_confirmed": True,
+                "backend_pid": backend_pid,
+                "activity": {"state": activity[0], "wait_event_type": activity[1], "wait_event": activity[2]},
+                "ungranted_locks": rows,
+                "blocking_pids": blocking_pids,
+                "blocker_locks": blocker_locks,
+                "operator_approvals_row_lock_observed": any(row["relation"] == "operator_approvals" for row in rows),
+                "operator_approvals_lock_chain_observed": row_lock_chain,
+            }
+        time.sleep(0.005)
+    raise LaneExecutionError("blocked lane did not reach a database-confirmed lock wait")
+
+
+def _approval_invalid_probe(connection, label: str, obligation_id: str, start_payload: dict[str, Any], expected_detail: str) -> dict[str, Any]:
+    obligation_before = _obligation_exact_digest(connection, obligation_id)
+    debt_before = _debt_exact_digest(connection)
+    execute_before = _execute_attempt_digest(connection)
+    attempts_before = _compensation_attempts(connection, obligation_id)
+    receipts_before = _receipt_count(connection)
+    window = _write_window(connection, label + "-single-admission-call")
+    key = label + "-" + uuid.uuid4().hex[:12]
+    raw = _envelope("start_compensation", start_payload, key)
+    response_bytes, response = _service_call_as(connection, PRIMARY_PRINCIPAL, "start_compensation", raw)
+    tally = _close_write_window(connection, window, "one_transaction")
+    obligation_after = _obligation_exact_digest(connection, obligation_id)
+    debt_after = _debt_exact_digest(connection)
+    execute_after = _execute_attempt_digest(connection)
+    attempts_after = _compensation_attempts(connection, obligation_id)
+    receipts_after = _receipt_count(connection)
+    newest = attempts_after[-1] if attempts_after else {}
+    error = response.get("error") or {}
+    receipt = response.get("receipt") or {}
+    attempt_delta = len(attempts_after) - len(attempts_before)
+    receipt_delta = receipts_after - receipts_before
+    budget_within_contract = len(attempts_before) < 3 and attempt_delta == 1
+    atomic_shape = (
+        attempt_delta == 1
+        and receipt_delta == 1
+        and tally["delta_counts"].get("compensation_attempts") == 1
+        and tally["delta_counts"].get("obligation_receipts_v2") == 1
+        and newest.get("admission_request_key") == key
+        and newest.get("admission_principal") == PRIMARY_PRINCIPAL
+        and newest.get("admission_receipt") == receipt
+    )
+    negative_receipt = (
+        response.get("ok") is False
+        and response.get("disposition") == "committed"
+        and error.get("code") == "approval_invalid"
+        and receipt.get("disposition") == "committed"
+        and (receipt.get("error") or {}).get("code") == "approval_invalid"
+    )
+    obligation_unchanged = obligation_before == obligation_after
+    debt_unchanged = debt_before == debt_after
+    execute_unchanged = execute_before == execute_after
+    attempt_negative = (
+        newest.get("state") == "compensation_not_sent"
+        and newest.get("failure_error_code") == "approval_invalid"
+        and newest.get("settled") is True
+        and (newest.get("admission_receipt") or {}).get("error", {}).get("code") == "approval_invalid"
+    )
+    return {
+        "label": label,
+        "obligation_id": obligation_id,
+        "request_key_sha256": hashlib.sha256(key.encode()).hexdigest(),
+        "response_sha256": hashlib.sha256(response_bytes).hexdigest(),
+        "detail": error.get("detail"),
+        "expected_detail": expected_detail,
+        "detail_matches": error.get("detail") == expected_detail,
+        "atomic_shape": atomic_shape,
+        "negative_receipt": negative_receipt,
+        "obligation_unchanged": obligation_unchanged,
+        "debt_unchanged": debt_unchanged,
+        "execute_attempt_unchanged": execute_unchanged,
+        "attempt_negative": attempt_negative,
+        "budget_before_count": len(attempts_before),
+        "budget_after_count": len(attempts_after),
+        "budget_within_contract": budget_within_contract,
+        "receipt_delta": receipt_delta,
+        "attempt_delta": attempt_delta,
+        "newest_attempt": {key2: value for key2, value in newest.items() if key2 != "admission_receipt"},
+        "original_obligation_state": (response.get("obligation") or {}).get("state"),
+        "tally": tally,
+        "receipt_sha256": hashlib.sha256(canonical_json_bytes(receipt)).hexdigest() if receipt else None,
+    }
+
+
+def _execute_oa_admit(connection) -> dict[str, Any]:
+    missing_payload, missing_obligation = _create_unknown_approval_obligation(connection)
+    revoked_payload, revoked_obligation = _create_unknown_approval_obligation(connection)
+    expired_payload, expired_obligation = _create_unknown_approval_obligation(connection)
+
+    _issue_raw, revoked_issue = _issue_approval(connection, revoked_payload, revoked_obligation)
+    revoked_ref = revoked_issue.get("obligation", {}).get("approval_ref")
+    _revoke_raw, revoked_revoke = _revoke_approval(connection, revoked_ref, "oa-admit-revoked-setup")
+    if revoked_revoke.get("obligation", {}).get("state") != "revoked":
+        raise LaneExecutionError("revoked approval setup did not commit")
+
+    _issue_raw, expired_issue = _issue_approval(connection, expired_payload, expired_obligation, expiry_ms=20)
+    expired_ref = expired_issue.get("obligation", {}).get("approval_ref")
+    expiry_evidence = _wait_for_approval_expiry(connection, expired_ref)
+
+    global_window = _write_window(connection, "oa-admit-approval-invalid-three-sub-lanes")
+    probes = [
+        _approval_invalid_probe(
+            connection,
+            "oa-admit-missing",
+            missing_obligation,
+            {"obligation_id": missing_obligation, "expected_version": 2},
+            "approval_missing",
+        ),
+        _approval_invalid_probe(
+            connection,
+            "oa-admit-revoked",
+            revoked_obligation,
+            {"obligation_id": revoked_obligation, "expected_version": 2, "approval_ref": revoked_ref},
+            "approval_revoked",
+        ),
+        _approval_invalid_probe(
+            connection,
+            "oa-admit-expired",
+            expired_obligation,
+            {"obligation_id": expired_obligation, "expected_version": 2, "approval_ref": expired_ref},
+            "approval_expired",
+        ),
+    ]
+    tally = _close_write_window(connection, global_window, "one_transaction")
+    atomic_all = all(probe["atomic_shape"] for probe in probes)
+    negative_all = all(probe["negative_receipt"] and probe["detail_matches"] for probe in probes)
+    original_all = all(probe["obligation_unchanged"] and probe["debt_unchanged"] for probe in probes)
+    execute_all = all(probe["execute_attempt_unchanged"] for probe in probes)
+    known_not_sent_all = all(
+        probe["attempt_negative"] and probe["original_obligation_state"] == "unknown" for probe in probes
+    )
+    tally["expectation_met"] = tally["expectation_met"] and atomic_all
+    tally["sub_windows"] = [probe["tally"] for probe in probes]
+    compact_probes = [{key: value for key, value in probe.items() if key != "tally"} for probe in probes]
+    return {
+        "assertions": {
+            0: _pass_entry(atomic_all and all(probe["budget_within_contract"] for probe in probes), {"sub_lanes": compact_probes}),
+            1: _pass_entry(negative_all, {"details": [probe["detail"] for probe in probes]}),
+            2: _pass_entry(original_all, {"obligation_unchanged": [probe["obligation_unchanged"] for probe in probes], "debt_unchanged": [probe["debt_unchanged"] for probe in probes]}),
+            3: _pass_entry(execute_all, {"execute_attempt_unchanged": execute_all}),
+            4: _pass_entry(known_not_sent_all, {"attempt_states": [probe["newest_attempt"].get("state") for probe in probes]}),
+        },
+        "forbidden": {
+            0: _pass_entry(all(probe["obligation_unchanged"] for probe in probes), {"negative_probe": "original obligation row bytes did not change in any sub-lane"}),
+            1: _pass_entry(all(probe["debt_unchanged"] for probe in probes), {"negative_probe": "debt tables did not change in any sub-lane"}),
+            2: _pass_entry(execute_all, {"negative_probe": "execution_records content did not change; no execute attempt was consumed"}),
+            3: _pass_entry(atomic_all, {"negative_probe": "each admission was one committed production call with attempt, budget row and receipt in the same atomic outcome"}),
+        },
+        "external_io_count": 0,
+        "write_tally": tally,
+        "observed": {
+            "disposition": "committed" if negative_all else None,
+            "error_code": "approval_invalid" if negative_all else None,
+            "sub_lane_details": [probe["detail"] for probe in probes],
+            "expired_setup_database_clock": expiry_evidence,
+        },
+    }
+
+
+def _execute_oa_admit_replay(connection) -> dict[str, Any]:
+    _payload, obligation_id = _create_unknown_approval_obligation(connection)
+    key = "oa-admit-replay-" + uuid.uuid4().hex[:12]
+    start_payload = {"obligation_id": obligation_id, "expected_version": 2}
+    raw = _envelope("start_compensation", start_payload, key)
+    first_raw, first = _service_call_as(connection, PRIMARY_PRINCIPAL, "start_compensation", raw)
+    if not (first.get("ok") is False and (first.get("error") or {}).get("code") == "approval_invalid"):
+        raise LaneExecutionError("OA admission replay setup did not commit approval_invalid")
+    original_receipt = first.get("receipt")
+    attempts_before = _compensation_attempts(connection, obligation_id)
+    receipts_before = _receipt_count(connection)
+    window = _write_window(connection, "oa-admission-exact-replay-and-conflict")
+    replay1_raw, replay1 = _service_call_as(connection, PRIMARY_PRINCIPAL, "start_compensation", raw)
+    replay2_raw, replay2 = _service_call_as(connection, PRIMARY_PRINCIPAL, "start_compensation", raw)
+    conflict_payload = dict(start_payload, compensation_execution_id="conflict-comp-" + uuid.uuid4().hex[:8])
+    _conflict_raw, conflict = _service_call_as(
+        connection,
+        PRIMARY_PRINCIPAL,
+        "start_compensation",
+        _envelope("start_compensation", conflict_payload, key),
+    )
+    tally = _close_write_window(connection, window, "none_additional")
+    attempts_after = _compensation_attempts(connection, obligation_id)
+    receipts_after = _receipt_count(connection)
+    cross_raw, cross = _service_call_as(connection, CROSS_PRINCIPAL, "start_compensation", raw)
+
+    receipt_returned = replay1.get("receipt") == original_receipt and replay2.get("receipt") == original_receipt
+    replay_dispositions = replay1.get("disposition") == "replay" and replay2.get("disposition") == "replay"
+    byte_stable = replay1_raw == replay2_raw and replay1_raw != first_raw
+    no_second_insert = len(attempts_after) == len(attempts_before) and receipts_after == receipts_before
+    conflict_observed = conflict.get("disposition") == "conflict" and (conflict.get("error") or {}).get("code") == "request_conflict"
+    cross_not_replay = cross.get("disposition") != "replay" and cross.get("receipt") != original_receipt
+    return {
+        "assertions": {
+            0: _pass_entry(receipt_returned and replay_dispositions and byte_stable, {"byte_stable_replay": byte_stable, "dispositions": [replay1.get("disposition"), replay2.get("disposition")]}),
+            1: _pass_entry(no_second_insert, {"attempts_before": len(attempts_before), "attempts_after": len(attempts_after)}),
+            2: _pass_entry(no_second_insert and tally["write_detected"] is False, {"receipts_before": receipts_before, "receipts_after": receipts_after, "write_delta": tally["total_row_write_delta"]}),
+            3: _pass_entry(conflict_observed, {"conflict_disposition": conflict.get("disposition"), "conflict_error": (conflict.get("error") or {}).get("code")}),
+            4: _pass_entry(cross_not_replay, {"cross_principal": CROSS_PRINCIPAL, "cross_disposition": cross.get("disposition"), "cross_error": (cross.get("error") or {}).get("code")}),
+        },
+        "forbidden": {
+            0: _pass_entry(no_second_insert, {"negative_probe": "exact replay inserted no second compensation attempt"}),
+            1: _pass_entry(no_second_insert and tally["write_detected"] is False, {"negative_probe": "exact replay did not debit the attempt budget a second time"}),
+            2: _pass_entry(cross_not_replay, {"negative_probe": "same key and payload under another principal did not replay the original receipt"}),
+        },
+        "external_io_count": 0,
+        "write_tally": tally,
+        "observed": {
+            "disposition": replay1.get("disposition"),
+            "error_code": (replay1.get("error") or {}).get("code") if replay1.get("error") else None,
+            "setup_disposition": first.get("disposition"),
+            "setup_error_code": (first.get("error") or {}).get("code"),
+            "cross_principal_probe": {"principal": CROSS_PRINCIPAL, "disposition": cross.get("disposition"), "ok": cross.get("ok")},
+        },
+    }
+
+
+def _revoke_first_lock_case(cluster, observer_connection, obligation_id: str, approval_ref: str) -> dict[str, Any]:
+    revoke_connection = cluster.connect()
+    boundary_connection = cluster.connect()
+    try:
+        _set_session_principal(revoke_connection, OPERATOR_PRINCIPAL)
+        revoke_raw = _envelope("approval_revoke", {"approval_ref": approval_ref}, "oa-revoke-first-" + uuid.uuid4().hex[:12])
+        _first_raw, first_revoke = _approval_raw_call_no_commit(revoke_connection, "approval_revoke", revoke_raw)
+        _set_session_principal(boundary_connection, PRIMARY_PRINCIPAL)
+        boundary_payload = {
+            "obligation_id": obligation_id,
+            "expected_version": 1,
+            "approval_ref": approval_ref,
+            "boundary_ref": "revoke-first-boundary",
+        }
+        boundary_raw = _envelope("mark_boundary_committed", boundary_payload, "oa-revoke-first-boundary-" + uuid.uuid4().hex[:12])
+
+        def blocked_boundary() -> tuple[bytes, dict[str, Any]]:
+            response_raw, parsed = _service_raw_call_no_commit(boundary_connection, "mark_boundary_committed", boundary_raw)
+            boundary_connection.commit()
+            return response_raw, parsed
+
+        worker, results = _run_worker(blocked_boundary)
+        lock_evidence = _wait_for_lock_wait(observer_connection, boundary_connection.get_backend_pid())
+        revoke_connection.commit()
+        success, outcome = results.get(timeout=5)
+        worker.join(timeout=5)
+        if not success:
+            raise LaneExecutionError(f"revoke-first boundary worker failed: {outcome!r}")
+        _blocked_raw, blocked_boundary = outcome
+        return {
+            "approval_ref": approval_ref,
+            "first_revoke_state": first_revoke.get("obligation", {}).get("state"),
+            "first_revoke_disposition": first_revoke.get("disposition"),
+            "blocked_boundary_error": (blocked_boundary.get("error") or {}).get("code"),
+            "blocked_boundary_detail": (blocked_boundary.get("error") or {}).get("detail"),
+            "blocked_boundary_shape": sorted(blocked_boundary),
+            "lock_evidence": lock_evidence,
+        }
+    finally:
+        revoke_connection.close()
+        boundary_connection.close()
+
+
+def _boundary_first_lock_case(cluster, observer_connection, obligation_id: str, approval_ref: str) -> dict[str, Any]:
+    boundary_connection = cluster.connect()
+    revoke_connection = cluster.connect()
+    try:
+        _set_session_principal(boundary_connection, PRIMARY_PRINCIPAL)
+        boundary_payload = {
+            "obligation_id": obligation_id,
+            "expected_version": 1,
+            "approval_ref": approval_ref,
+            "boundary_ref": "boundary-first-boundary",
+        }
+        boundary_raw = _envelope("mark_boundary_committed", boundary_payload, "oa-boundary-first-" + uuid.uuid4().hex[:12])
+        _boundary_bytes, first_boundary = _service_raw_call_no_commit(boundary_connection, "mark_boundary_committed", boundary_raw)
+        _set_session_principal(revoke_connection, OPERATOR_PRINCIPAL)
+        revoke_raw = _envelope("approval_revoke", {"approval_ref": approval_ref}, "oa-boundary-first-revoke-" + uuid.uuid4().hex[:12])
+
+        def blocked_revoke() -> tuple[bytes, dict[str, Any]]:
+            response_raw, parsed = _approval_raw_call_no_commit(revoke_connection, "approval_revoke", revoke_raw)
+            revoke_connection.commit()
+            return response_raw, parsed
+
+        worker, results = _run_worker(blocked_revoke)
+        lock_evidence = _wait_for_lock_wait(observer_connection, revoke_connection.get_backend_pid())
+        boundary_connection.commit()
+        success, outcome = results.get(timeout=5)
+        worker.join(timeout=5)
+        if not success:
+            raise LaneExecutionError(f"boundary-first revoke worker failed: {outcome!r}")
+        _blocked_raw, blocked_revoke = outcome
+        return {
+            "approval_ref": approval_ref,
+            "first_boundary_disposition": first_boundary.get("disposition"),
+            "first_boundary_state": first_boundary.get("obligation", {}).get("state"),
+            "blocked_revoke_state": blocked_revoke.get("obligation", {}).get("state"),
+            "blocked_revoke_disposition": blocked_revoke.get("disposition"),
+            "lock_evidence": lock_evidence,
+        }
+    finally:
+        boundary_connection.close()
+        revoke_connection.close()
+
+
+def _execute_oa_approval(cluster, connection) -> dict[str, Any]:
+    payload_revoke_first, revoke_first_obligation = _create_approval_obligation(connection)
+    _issue_raw, revoke_first_issue = _issue_approval(connection, payload_revoke_first, revoke_first_obligation)
+    revoke_first_ref = revoke_first_issue.get("obligation", {}).get("approval_ref")
+    payload_boundary_first, boundary_first_obligation = _create_approval_obligation(connection)
+    _issue_raw, boundary_first_issue = _issue_approval(connection, payload_boundary_first, boundary_first_obligation)
+    boundary_first_ref = boundary_first_issue.get("obligation", {}).get("approval_ref")
+
+    debt_before = _debt_exact_digest(connection)
+    window = _write_window(connection, "oa-approval-revoke-boundary-lock-serialization")
+    revoke_first = _revoke_first_lock_case(cluster, connection, revoke_first_obligation, revoke_first_ref)
+    boundary_first = _boundary_first_lock_case(cluster, connection, boundary_first_obligation, boundary_first_ref)
+    tally = _close_write_window(connection, window, "not_pinned")
+    debt_after = _debt_exact_digest(connection)
+    revoke_first_obligation_state = _obligation_state(connection, revoke_first_obligation)
+    boundary_first_obligation_state = _obligation_state(connection, boundary_first_obligation)
+    revoke_first_approval = _approval_row_state(connection, revoke_first_ref)
+    boundary_first_approval = _approval_row_state(connection, boundary_first_ref)
+
+    lock_ok = (
+        revoke_first["lock_evidence"]["database_barrier_confirmed"] is True
+        and boundary_first["lock_evidence"]["database_barrier_confirmed"] is True
+        and revoke_first["lock_evidence"]["operator_approvals_lock_chain_observed"] is True
+        and boundary_first["lock_evidence"]["operator_approvals_lock_chain_observed"] is True
+        and revoke_first["first_revoke_state"] == "revoked"
+        and boundary_first["first_boundary_disposition"] == "committed"
+    )
+    determinate_results = (
+        revoke_first["first_revoke_state"] == "revoked"
+        and boundary_first["blocked_revoke_state"] == "already_crossed"
+        and revoke_first["first_revoke_disposition"] == "committed"
+        and boundary_first["blocked_revoke_disposition"] == "committed"
+    )
+    revoke_checkpoint_zero = (
+        revoke_first["blocked_boundary_detail"] == "approval_revoked"
+        and revoke_first_obligation_state == {"present": True, "state": "planned", "generation": 1}
+        and revoke_first_approval.get("consumed_boundary_ref") is None
+        and debt_before == debt_after
+    )
+    boundary_first_crossed = (
+        boundary_first["blocked_revoke_state"] == "already_crossed"
+        and boundary_first_obligation_state == {"present": True, "state": "boundary_committed", "generation": 2}
+        and boundary_first_approval.get("consumed_boundary_ref") == "boundary-first-boundary"
+        and boundary_first_approval.get("revoked") is False
+    )
+    commit_visibility = {
+        "status": "not_run",
+        "scope": "caller_side_commit_visibility",
+        "fabricated_unknown": False,
+        "reason": "the SQL entrypoint cannot return while its own COMMIT visibility remains undecidable; no synthetic unknown was substituted for the two committed serialization outcomes",
+    }
+    return {
+        "assertions": {
+            0: _pass_entry(lock_ok, {
+                "shared_row_proof": "each direction uses one identical approval_ref in both competing production calls; revoke-first cannot block on the obligation row because revoke never locks it, and boundary-first revoke only locks the approval row",
+                "revoke_first_approval_ref": revoke_first["approval_ref"],
+                "boundary_first_approval_ref": boundary_first["approval_ref"],
+                "revoke_first_lock": revoke_first["lock_evidence"],
+                "boundary_first_lock": boundary_first["lock_evidence"],
+            }),
+            1: _pass_entry(determinate_results, {"observed_revoke_states": [revoke_first["first_revoke_state"], boundary_first["blocked_revoke_state"]]}),
+            3: _pass_entry(revoke_checkpoint_zero, {"revoke_first_obligation": revoke_first_obligation_state, "approval_consumed": revoke_first_approval.get("consumed_boundary_ref"), "debt_unchanged": debt_before == debt_after}),
+            4: _pass_entry(boundary_first_crossed, {"boundary_first_obligation": boundary_first_obligation_state, "approval": boundary_first_approval}),
+        },
+        "forbidden": {},
+        "external_io_count": 0,
+        "write_tally": tally,
+        "observed": {
+            "disposition": None,
+            "error_code": None,
+            "revoke_first": {key: value for key, value in revoke_first.items() if key != "lock_evidence"},
+            "boundary_first": {key: value for key, value in boundary_first.items() if key != "lock_evidence"},
+            "commit_visibility_sub_evidence": commit_visibility,
+        },
+    }
+
+
+def _expired_checkpoint_case(cluster, observer_connection, obligation_id: str, approval_ref: str) -> dict[str, Any]:
+    lock_connection = cluster.connect()
+    boundary_connection = cluster.connect()
+    try:
+        with lock_connection.cursor() as cursor:
+            cursor.execute("SELECT approval_ref FROM v29_cordis.operator_approvals WHERE approval_ref = %s FOR UPDATE", (approval_ref,))
+            locked = cursor.fetchone()
+        if locked is None:
+            raise LaneExecutionError("expired-checkpoint setup could not lock the approval row")
+        _set_session_principal(boundary_connection, PRIMARY_PRINCIPAL)
+        boundary_payload = {
+            "obligation_id": obligation_id,
+            "expected_version": 1,
+            "approval_ref": approval_ref,
+            "boundary_ref": "expired-checkpoint-boundary",
+        }
+        boundary_raw = _envelope("mark_boundary_committed", boundary_payload, "oa-expired-checkpoint-" + uuid.uuid4().hex[:12])
+
+        def blocked_boundary() -> tuple[bytes, dict[str, Any]]:
+            response_raw, parsed = _service_raw_call_no_commit(boundary_connection, "mark_boundary_committed", boundary_raw)
+            boundary_connection.commit()
+            return response_raw, parsed
+
+        worker, results = _run_worker(blocked_boundary)
+        lock_evidence = _wait_for_lock_wait(observer_connection, boundary_connection.get_backend_pid())
+        expiry_evidence = _wait_for_approval_expiry(observer_connection, approval_ref)
+        lock_connection.commit()
+        success, outcome = results.get(timeout=5)
+        worker.join(timeout=5)
+        if not success:
+            raise LaneExecutionError(f"expired-checkpoint boundary worker failed: {outcome!r}")
+        _response_raw, response = outcome
+        return {
+            "response_shape": sorted(response),
+            "error_code": (response.get("error") or {}).get("code"),
+            "error_detail": (response.get("error") or {}).get("detail"),
+            "lock_evidence": lock_evidence,
+            "expiry_evidence": expiry_evidence,
+        }
+    finally:
+        lock_connection.close()
+        boundary_connection.close()
+
+
+def _precommit_expiry_case(cluster, obligation_id: str, approval_ref: str) -> dict[str, Any]:
+    boundary_connection = cluster.connect()
+    observer_connection = cluster.connect()
+    try:
+        _set_session_principal(boundary_connection, PRIMARY_PRINCIPAL)
+        boundary_payload = {
+            "obligation_id": obligation_id,
+            "expected_version": 1,
+            "approval_ref": approval_ref,
+            "boundary_ref": "precommit-expiry-boundary",
+        }
+        boundary_raw = _envelope("mark_boundary_committed", boundary_payload, "oa-precommit-expiry-" + uuid.uuid4().hex[:12])
+        _response_raw, checkpoint_response = _service_raw_call_no_commit(boundary_connection, "mark_boundary_committed", boundary_raw)
+        expiry_evidence = _wait_for_approval_expiry(observer_connection, approval_ref)
+        boundary_connection.commit()
+        return {
+            "checkpoint_disposition": checkpoint_response.get("disposition"),
+            "checkpoint_state": checkpoint_response.get("obligation", {}).get("state"),
+            "expiry_evidence": expiry_evidence,
+            "commit_after_database_confirmed_expiry": True,
+        }
+    finally:
+        boundary_connection.close()
+        observer_connection.close()
+
+
+def _execute_oa_expiry(cluster, connection) -> dict[str, Any]:
+    expired_payload, expired_obligation = _create_approval_obligation(connection)
+    _issue_raw, expired_issue = _issue_approval(connection, expired_payload, expired_obligation, expiry_ms=120)
+    expired_ref = expired_issue.get("obligation", {}).get("approval_ref")
+    precommit_payload, precommit_obligation = _create_approval_obligation(connection)
+    _issue_raw, precommit_issue = _issue_approval(connection, precommit_payload, precommit_obligation, expiry_ms=1000)
+    precommit_ref = precommit_issue.get("obligation", {}).get("approval_ref")
+
+    expired_obligation_before = _obligation_exact_digest(connection, expired_obligation)
+    debt_before = _debt_exact_digest(connection)
+    window = _write_window(connection, "oa-expiry-lock-checkpoint-and-precommit-windows")
+    expired_case = _expired_checkpoint_case(cluster, connection, expired_obligation, expired_ref)
+    precommit_case = _precommit_expiry_case(cluster, precommit_obligation, precommit_ref)
+    tally = _close_write_window(connection, window, "not_pinned")
+    expired_obligation_after = _obligation_exact_digest(connection, expired_obligation)
+    debt_after = _debt_exact_digest(connection)
+    expired_approval = _approval_row_state(connection, expired_ref)
+    precommit_approval = _approval_row_state(connection, precommit_ref)
+    precommit_obligation_state = _obligation_state(connection, precommit_obligation)
+
+    checkpoint_semantics = (
+        expired_case["error_code"] == "approval_invalid"
+        and expired_case["error_detail"] == "approval_expired"
+        and precommit_case["checkpoint_disposition"] == "committed"
+    )
+    expired_zero = (
+        expired_case["error_detail"] == "approval_expired"
+        and expired_obligation_before == expired_obligation_after
+        and expired_approval.get("consumed_boundary_ref") is None
+        and debt_before == debt_after
+    )
+    precommit_committed = (
+        precommit_case["checkpoint_disposition"] == "committed"
+        and precommit_case["expiry_evidence"]["database_clock_confirmed"] is True
+        and precommit_obligation_state == {"present": True, "state": "boundary_committed", "generation": 2}
+        and precommit_approval.get("consumed_boundary_ref") == "precommit-expiry-boundary"
+    )
+    return {
+        "assertions": {
+            0: _pass_entry(checkpoint_semantics, {"expired_detail": expired_case["error_detail"], "precommit_disposition": precommit_case["checkpoint_disposition"]}),
+            1: _pass_entry(expired_zero, {"obligation_unchanged": expired_obligation_before == expired_obligation_after, "approval_consumed": expired_approval.get("consumed_boundary_ref"), "debt_unchanged": debt_before == debt_after}),
+            2: _pass_entry(precommit_committed, {"precommit_obligation": precommit_obligation_state, "expiry": precommit_case["expiry_evidence"]}),
+        },
+        "forbidden": {
+            0: _pass_entry(precommit_committed, {"negative_probe": "COMMIT did not re-judge expiry after the database-confirmed wall-clock expiry"}),
+            1: _pass_entry(precommit_committed, {"negative_probe": "the passed boundary remained committed after pre-COMMIT expiry"}),
+        },
+        "external_io_count": 0,
+        "write_tally": tally,
+        "observed": {
+            "disposition": None,
+            "error_code": None,
+            "expired_checkpoint": {key: value for key, value in expired_case.items() if key != "lock_evidence"},
+            "precommit_expiry": precommit_case,
+        },
     }
 
 
@@ -624,10 +1427,15 @@ def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
             if applied != [1, 2, 3, 4, 5, 7, 8, 10]:
                 raise LaneExecutionError("g3v2 migration chain did not apply through schema_v3")
             _seed_policy(connection)
+            _seed_policy(connection, APPROVAL_POLICY_ID, approval_required=True)
             return {
                 "ES-CONFLICT-001": _execute_es_conflict(connection),
                 "ES-REPLAY-001": _execute_es_replay(connection),
                 "ES-STALE-001": _execute_es_stale(connection),
+                "OA-ADMIT-001": _execute_oa_admit(connection),
+                "OA-ADMIT-REPLAY-001": _execute_oa_admit_replay(connection),
+                "OA-APPROVAL-001": _execute_oa_approval(cluster, connection),
+                "OA-EXPIRY-001": _execute_oa_expiry(cluster, connection),
             }
         finally:
             connection.close()

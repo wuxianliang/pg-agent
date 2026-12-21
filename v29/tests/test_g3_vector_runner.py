@@ -28,6 +28,7 @@ from v29.g3_vector_runner import (  # noqa: E402
 
 CASES = 0
 FIRST_BATCH = set(IMPLEMENTED_VECTOR_IDS)
+EXPECTED_PASS = FIRST_BATCH - {"OA-APPROVAL-001"}
 
 
 def check(condition: bool, label: str) -> None:
@@ -115,12 +116,12 @@ def check_positive_batch() -> dict:
     by_id = {document["vector_id"]: document for document in documents}
     counts = outcome["public"]["counts"]
     check(len(documents) == 23, "runner emits one independent result document for each vector")
-    check(counts == {"pass": 5, "fail": 0, "not_run": 16, "not_applicable": 2},
-          f"first batch status partition mismatch: {counts}")
-    check({document["vector_id"] for document in documents if document["status"] == "pass"} == FIRST_BATCH,
-          "exactly the first five reusable lanes pass")
-    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 16,
-          "sixteen unimplemented required vectors remain not_run")
+    check(counts == {"pass": 8, "fail": 0, "not_run": 13, "not_applicable": 2},
+          f"approval-batch status partition mismatch: {counts}")
+    check({document["vector_id"] for document in documents if document["status"] == "pass"} == EXPECTED_PASS,
+          "exactly eight lanes pass while OA-APPROVAL-001 remains not_run")
+    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 13,
+          "thirteen required vectors remain not_run")
     check({document["vector_id"] for document in documents if document["status"] == "not_applicable"} == {"OA-CANCEL-001", "OA-RESTORE-001"},
           "two deferred vectors remain not_applicable")
 
@@ -159,6 +160,44 @@ def check_positive_batch() -> dict:
     check(stale["observed_result"]["disposition"] == "stale" and stale["observed_result"]["error_code"] == "stale_generation",
           "stale disposition/error observed")
     check(stale["write_tally"]["total_row_write_delta"] == 0, "stale has zero writes")
+
+    admit = by_id["OA-ADMIT-001"]
+    check(admit["observed_result"] == {"disposition": "committed", "error_code": "approval_invalid"},
+          "OA admission observes committed approval_invalid")
+    check(admit["lane_evidence"].get("sub_lane_details") == ["approval_missing", "approval_revoked", "approval_expired"],
+          "OA admission covers missing, revoked and expired approval sub-lanes")
+    check(len(admit["write_tally"].get("sub_windows", [])) == 3,
+          "OA admission write tally carries one atomic observation sub-window per approval-invalid sub-lane")
+    admit_replay = by_id["OA-ADMIT-REPLAY-001"]
+    check(admit_replay["observed_result"]["disposition"] == "replay", "OA admission exact replay is observed")
+    check(admit_replay["write_tally"]["total_row_write_delta"] == 0,
+          "OA admission exact replay/conflict window has zero additional writes")
+    check(admit_replay["lane_evidence"].get("cross_principal_probe", {}).get("disposition") != "replay",
+          "OA admission replay does not cross principals")
+    approval = by_id["OA-APPROVAL-001"]
+    check(approval["lane_evidence"].get("revoke_first", {}).get("blocked_boundary_detail") == "approval_revoked",
+          "revoke-first serialization leaves the later boundary revoked")
+    check(approval["lane_evidence"].get("boundary_first", {}).get("blocked_revoke_state") == "already_crossed",
+          "boundary-first serialization makes the later revoke already_crossed")
+    check(approval["status"] == "not_run" and approval["missing_assertion_indices"] == [2],
+          "OA approval stays not_run because commit-visibility unknown has no caller-side witness")
+    check(approval["assertions"][2]["status"] == "not_run",
+          "OA approval assertion index 2 itself is not_run")
+    check(approval["lane_evidence"].get("commit_visibility_sub_evidence", {}).get("status") == "not_run" and
+          approval["lane_evidence"].get("commit_visibility_sub_evidence", {}).get("fabricated_unknown") is False,
+          "unconfirmed-commit unknown is caller-side not_run evidence rather than fabricated SQL evidence")
+    expiry = by_id["OA-EXPIRY-001"]
+    check(expiry["lane_evidence"].get("expired_checkpoint", {}).get("error_detail") == "approval_expired",
+          "expired locked checkpoint refuses boundary consumption")
+    check(expiry["lane_evidence"].get("precommit_expiry", {}).get("expiry_evidence", {}).get("database_clock_confirmed") is True,
+          "pre-commit expiry is controlled by the database clock")
+    for vector_id in ("OA-ADMIT-001", "OA-ADMIT-REPLAY-001", "OA-APPROVAL-001", "OA-EXPIRY-001"):
+        tally = by_id[vector_id]["write_tally"]
+        check(tally.get("setup_window", {}).get("accounting") == "excluded_before_baseline" and
+              "observation_window" in tally,
+              vector_id + " write tally separates setup from the observation window")
+        check(by_id[vector_id]["external_io"]["observed_count"] == 0,
+              vector_id + " observes zero external IO")
 
     output_directory = Path(outcome["output_directory"])
     check(stat.S_IMODE(output_directory.stat().st_mode) == 0o700, "run directory is private")
