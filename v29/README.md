@@ -135,6 +135,52 @@ The G2 artifacts use the distinct schema IDs `v29-g2-receipt-v1` and `v29-g2-cov
 
 The Stage-0 statement that version 7 was a comment-only marker is historical. Current version 7 is the manifest-bound 174-function Cordis port plus the frozen `debt_resolve` replacement. A green B7 receipt proves migration acceptance and evidence generation only; matrix-derived coverage still contains `partial` and `not_run` rows, all §4e.1 parks remain visible, and **G2 is not closed**.
 
+## GC-05 additive contract-v2 / schema-v3 SQL core (partial)
+
+The current tree contains the additive contract-v2 SQL/profile core for GC-05. This is
+not a separate G3 pass and not OA/ES vector execution evidence:
+
+- migration version 10 is `0010_exec_obligation_contract_v2`, depends on `(8,)`, and
+  binds composer-generated `v29/exec/schema_v3.sql`;
+- the `g3v2` profile applies `1,2,3,4,5,7,8,10`; legacy `g3` and `g4` remain
+  `1,2,3,4,5,7,8` and `1,2,3,4,5,7,8,9` respectively, and version 6 remains the reserved
+  wasm hole;
+- schema v3 preserves the step-0008 legacy tables/functions, adds
+  `obligation_receipts_v2`, strict canonical render/validate helpers, contract-v2
+  response/refusal helpers, and 18 same-signature replacement entrypoints;
+- strict canonical validation runs before any SQL `jsonb` cast or normalization and
+  rejects invalid UTF-8, duplicate/out-of-order keys, insignificant whitespace, floats,
+  exponents, unsafe integers, alternate escapes, lone surrogates and other noncanonical
+  bytes; payload digests are over strict canonical payload bytes;
+- receipt-bearing write/operator/restore admission uses replay identity
+  `(session_user, request_key, method, strict payload digest)`. Exact replay is zero-write;
+  method/payload mismatch is zero-write conflict; stale generation/invalid state is
+  zero-write stale; malformed/policy/not-found/permission failures are zero-write
+  `{v,ok,error}` refusals. `obligation_get` is a read-only authoritative reread that does
+  not write or occupy a request receipt;
+- operator/restore successful admissions now use the v2 response/receipt shape at this
+  SQL layer, but that does **not** close their OA vector semantics.
+
+Independent gate:
+
+```bash
+uv run --frozen python v29/tests/test_g3_schema_v3.py
+```
+
+The gate has 199 cases and is not yet included in the main 24-gate regression. The main
+regression is 24 gates / 1037 cases because `test_g3_registry.py` now has 131 cases; the
+other focused counts are unchanged. GC-05 remains **in progress / partial**: the 21
+required OA/ES vector lanes are unexecuted, `approval_invalid_after_admission` has no
+honest approval-admission implementation to exercise, unconfirmed-commit `unknown` still
+needs caller-side commit-visibility/vector evidence, and operator authoritative-reread /
+cancel interaction plus restore checklist / dispatch-reopen semantics remain open.
+
+Root `v29/migrations.py` is the controlled catalog/profile exception explicitly allowed by
+contract v2. Therefore fresh G2 evidence digests may change with that source even though
+the G1 execution SHA is unchanged and the G2 behavioral evidence still passes at
+`8 gates / 2585 cases`; do not describe every bound source byte or fresh evidence digest as
+byte-frozen.
+
 ## G3s slot/phase type layer
 
 G3s is an appended gate segment after G3. It adds **zero DDL**: `v29/cordis/slots.py` is a host-side type layer over the frozen kernel, not a new contribution kind or a new migration. It provides the seven-value phase vocabulary (`driver/input/context/model/tools/gate/output`), the full `slot:<phase>:<stack>` key grammar, manifest/scope constructor checks, fail-closed live ancestry validation, and a read-only projection. `model → model_call` and `tools → tool_call` are the only live mappings in M1–M4; the other five phases are vocabulary-only until G4 freezes their host contract capability.
@@ -150,7 +196,7 @@ uv run --frozen python -m v29.cli slots --profile g3
 uv run --frozen python -m v29.cli slots --profile g3 --live
 ```
 
-The live slot gate runs on the G3 scratch chain (`1,2,3,4,5,7,8`); the frozen kernel and registry profiles are unchanged. The static CLI mode does not connect to PostgreSQL. `--live` is explicitly opt-in and read-only: it reads target-selecting libpq environment variables or a PostgreSQL DSN environment variable when supplied, otherwise it creates a temporary scratch PostgreSQL 18.4 cluster, applies the selected registry profile, projects existing `contributions/pins`, and destroys the cluster with cleanup proof. Before projecting it verifies that the target migration ledger matches the requested profile and uses a read-only session. It prints a stable JSON projection and never prints a DSN, socket path or credential.
+The live slot gate runs on the legacy G3 scratch chain (`1,2,3,4,5,7,8`); the frozen kernel and the legacy `g1`/`g2`/`g3`/`g4` registry profiles are unchanged. A separate additive `g3v2` profile exists for the GC-05 contract-v2 successor described below and is not the G3s live profile. The static CLI mode does not connect to PostgreSQL. `--live` is explicitly opt-in and read-only: it reads target-selecting libpq environment variables or a PostgreSQL DSN environment variable when supplied, otherwise it creates a temporary scratch PostgreSQL 18.4 cluster, applies the selected registry profile, projects existing `contributions/pins`, and destroys the cluster with cleanup proof. Before projecting it verifies that the target migration ledger matches the requested profile and uses a read-only session. It prints a stable JSON projection and never prints a DSN, socket path or credential.
 
 The G3s contract note is `docs/reviews/v29-g3s-contract-note.md`; the acceptance matrix and accepted scope limits are `docs/reviews/v29-g3s-conformance-matrix.md` and `docs/reviews/v29-g3s-deviation-ledger.md`.
 
@@ -200,17 +246,24 @@ unknown and blocked_unknown, the six-stage barrier, digest recomputation,
 blocked debts, teardown uncertainty, terminal successor linearization and the
 event-mode/barrier boundary. The G3 regression must also stay green on every
 G4 stage; it includes the 19-item aggregate (15 G3 items plus the four G4 gates,
-added so a G3-side change cannot silently break G4) and the frozen G1/G2 evidence.
+added so a G3-side change cannot silently break G4) plus the frozen G1 vector result and
+the G2 behavioral evidence.
 
 **G3 baseline qualifier.** Restating the baseline must keep this qualifier:
-the G3 gates are green at 24 gates / 1006 cases with the 19/19 aggregate and the
-G1 `execution_sha256` unchanged. D-G3-01 was **split** on 2026-12-20 after a
+the G3 gates are green at 24 gates / 1037 cases with the 19/19 aggregate and the
+G1 `execution_sha256` unchanged. G2 is a behavioral invariant here: contract v2 permits a
+controlled catalog/profile exception in root `v29/migrations.py`, so a fresh G2 evidence
+digest may change with that source while `g2_accept=pass`, `g2_evidence=pass`, and
+`8 gates / 2585 cases` must remain green. D-G3-01 was **split** on 2026-12-20 after a
 fourth independent review rejected the engineering half, then fifth and sixth reviews
 rejected subsequent candidates on 2026-12-21. The evidence-presentation findings were repaired
 in `794c9f7`; re-review accepted A / engineering, and the original reviewer gave final B /
 documentation acceptance after the status-sync fixes in `47d330b`. Both halves are accepted,
 but overall G3 closure and an end-to-end permit lifecycle through a general-purpose PostgreSQL
-`LedgerPort` are not claimed: GC-05 through GC-11 remain open.
+`LedgerPort` are not claimed: GC-05 through GC-11 remain open. In particular, additive
+schema_v3/migration 10/`g3v2` is only a partial contract-v2 SQL/profile core; it does not
+execute the 21 required OA/ES vector lanes or close approval-invalid, unconfirmed-commit,
+operator, or restore vector semantics.
 R2/F7 is closed only within the private trusted-clock contract; the `1000 ppm` rate bound,
 no-forward-step database-clock behavior and lease provenance are premises, not universal clock
 or lease-provenance guarantees. The general-purpose PostgreSQL

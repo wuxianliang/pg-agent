@@ -1,12 +1,11 @@
 {
- "adaptations_sha256": "203d528f2f32f08450f5b68c61ad8f25367b74a394ec4ae108b323ceb87f7aae",
- "base_sha256": "c8e609aed530fc4c25d0666ea1a2c142d8f7c4925e0ad63c10d8c30c211a6deb",
- "function_count": 25,
+ "adaptations_sha256": "6da81395b47c349e15bdc51a6fab10d4bd4332b4f649c6df76d3fe6f07c03075",
+ "base_sha256": "f5603c8c393682b17473a56d40f1951127fe931b67c2944a44ab709ee010a7c5",
+ "function_count": 26,
  "functions": [
-  "v29_exec.apply_obligation",
-  "v29_exec.canonical_text",
-  "v29_exec.compensation_budget_ok",
-  "v29_exec.error_v1",
+  "v29_exec.apply_obligation_v2",
+  "v29_exec.canonical_text_v2",
+  "v29_exec.error_v2",
   "v29_exec.obligation_classify_visibility",
   "v29_exec.obligation_create",
   "v29_exec.obligation_get",
@@ -24,10 +23,12 @@
   "v29_exec.obligation_resolve",
   "v29_exec.obligation_start_compensation",
   "v29_exec.operator_obligation_reconcile",
-  "v29_exec.payload_digest",
-  "v29_exec.respond",
+  "v29_exec.payload_digest_v2",
+  "v29_exec.refusal_v2",
+  "v29_exec.response_v2",
   "v29_exec.restore_epoch_record_check",
-  "v29_exec.transition_allowed"
+  "v29_exec.strict_canonical_error",
+  "v29_exec.strict_canonical_scan"
  ],
  "replaces": [
   "v29_exec.obligation_classify_visibility",
@@ -69,7 +70,7 @@
  ],
  "schema": "v29-g3-guarded-exec-manifest-v1",
  "service_methods": 16,
- "step": "0008_exec_obligations",
- "step_bytes": 24713,
- "step_sha256": "1b7c5d0668bcd85ca204d11eea620f95c6e166155d88cb37c6efb6b53f207972"
+ "step": "0010_exec_obligation_contract_v2",
+ "step_bytes": 29263,
+ "step_sha256": "d0e249147a5c1aba9a09add266831ee4dc225f6e477369ea77ea34c3da83d686"
 }

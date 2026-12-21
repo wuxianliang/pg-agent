@@ -15,20 +15,26 @@ It creates **no new `v29_cordis` table**, no second session schema and no
 second receipt store. The alternative (a second G4 SQL file outside the
 declared target set) was rejected.
 
-## D-G4-02 (severity C, recorded): G1 unknown-version probes move from 9 to 10
+## D-G4-02 (severity C, recorded): G1 unknown-version probes move with later registered versions
 
-**Finding.** Two frozen G1 checks used version 9 as an "unknown version" probe:
+**Finding.** Two frozen G1 checks originally used version 9 as an "unknown version" probe:
 `v29/tests/test_contracts.py` and the G1 negative matrix in
 `v29/migrations.py`. G4 registers version 9, so those probes are no longer
 unknown.
 
-**Resolution.** The probes move to unregistered version 10 (`0010_unknown`).
-The G1 static check that required later-gate runtime files to be absent is
-replaced by the semantic check that the `g1` profile still loads exactly
-`1..5` and never loads version 9; `v29/wasm` remains absent. The G1 schema,
-five closed vectors, receipt format and
+**Resolution.** At G4 closeout the probes moved to then-unregistered version 10
+(`0010_unknown`). The G1 static check that required later-gate runtime files to be absent
+was replaced by the semantic check that the `g1` profile still loads exactly `1..5` and
+never loads later versions; `v29/wasm` remains absent. The G1 schema, five closed vectors,
+receipt format and
 `execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`
 are unchanged. This is test/profile maintenance, not a G1 contract change.
+
+**2026-12-22 maintenance note.** The separate additive GC-05 schema-v3 increment now
+registers version 10 (`0010_exec_obligation_contract_v2`) for the `g3v2` profile. The
+unknown-version probes therefore use unregistered version 11 (`0011_unknown`) in the
+current tree. This does not re-open D-G4-02 and does not alter the G1 execution SHA or
+the legacy `g3`/`g4` profiles.
 
 ## D-G4-03 (severity C, open): interaction production, active-steer consumption and cancel-aware seal are not delivered
 
@@ -107,16 +113,29 @@ non-matching or non-waiting run.
 
 ## Inherited G3 qualifier (mandatory when restating the baseline)
 
-The G3 gates are green at **24 gates / 1006 cases** with the 19/19 aggregate as of
+The G3 gates are green at **24 gates / 1037 cases** with the 19/19 aggregate as of
 2026-12-22 (at G4 closeout they were 22 / 632; the intermediate D-G3-01 acceptance
-tree was 968). D-G3-01 was **split** on 2026-12-20 after a fourth independent review
+tree was 968; current growth includes the R2/F7 clock repair and additive schema-v3
+registry wiring; G3-S5 registry is now 131 cases). D-G3-01 was **split** on 2026-12-20 after a fourth independent review
 rejected the engineering half. The evidence-presentation findings were later repaired
 in `794c9f7`; re-review accepted A / engineering, and the original reviewer gave final
 B / documentation acceptance after the status-sync fixes in `47d330b`. Both halves are
 therefore accepted, but that does not close overall G3: GC-05 through GC-11 remain open.
 R2/F7 is closed only within the private trusted-clock contract; the `1000 ppm` rate
 bound, no-forward-step database-clock behavior and lease provenance are premises, not
-universal clock or lease-provenance guarantees. G4 does not claim G3 closure, does not
+universal clock or lease-provenance guarantees. The current baseline also includes the
+additive contract-v2 core: migration 10 `0010_exec_obligation_contract_v2`, generated
+`schema_v3.sql`, and the `g3v2` chain `1,2,3,4,5,7,8,10`, with strict canonical payload
+validation before `jsonb` normalization and method-aware replay identity
+`(session_user, request_key, method, strict payload digest)`. The independent
+`test_g3_schema_v3.py` gate passes 199 cases outside the 24-gate regression. That is only
+partial GC-05 SQL/profile evidence: the 21 required OA/ES vector lanes are unexecuted,
+and `approval_invalid_after_admission`, unconfirmed-commit `unknown`, operator
+authoritative-reread/cancel interaction, and restore checklist/dispatch-reopen vector
+semantics are not closed. GC-05 remains **in progress / partial**. Root `v29/migrations.py` is a controlled catalog/profile
+exception explicitly permitted by contract v2; fresh G2 evidence digests may change with
+that source, while the behavioral requirement remains `g2_accept=pass`,
+`g2_evidence=pass`, `8 gates / 2585 cases`. G4 does not claim G3 closure, does not
 consume dispatch permits, and does not claim a general-purpose PostgreSQL `LedgerPort`
 that proves `revalidate`, `settle` and `reconcile_original` end-to-end. G4 does not
 change those qualifiers.
@@ -129,5 +148,5 @@ change those qualifiers.
 - No new `v29_cordis` table or second receipt authority.
 - No production operator surface; only existing `debt_resolve` is used for the
   blocked-unknown matrix.
-- No delivery of G5–G8; the frozen G1/G2/G3 regression remains the regression
-  proof.
+- No delivery of G5–G8; the frozen G1 vector result, G2 behavioral evidence and
+  G3 regression remain the regression proof.

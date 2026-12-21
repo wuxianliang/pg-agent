@@ -6,9 +6,11 @@
 **closed only within the private trusted-clock contract** stated below; the `1000 ppm`
 rate bound, no-forward-step database-clock behavior inside the bounded horizon, and lease
 provenance are contract premises, not universal guarantees. The current regression is
-`24 gates / 1006 cases`, aggregate `19/19`; focused counts are native owner `33`,
-permit `123`, export `74`, and mutation audit `171 cases / 80 registered mutants killed /
-4 accepted residual`. Overall G3 is still **not closed**: GC-05 through GC-11 remain in
+`24 gates / 1037 cases`, aggregate `19/19`; focused counts are native owner `33`,
+permit `123`, export `74`, G3-S5 registry `131`, and mutation audit `171 cases / 80
+registered mutants killed / 4 accepted residual`. The independent additive schema-v3 gate
+`v29/tests/test_g3_schema_v3.py` passes `199` cases but is not yet part of that regression.
+Overall G3 is still **not closed**: GC-05 through GC-11 remain in
 `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md`.
 
 Seven formal rejections are on record. The re-review of `794c9f7` accepted the engineering half (A); after four status-sync contradictions were corrected in `47d330b`, the original reviewer gave final acceptance to the documentation half (B). The root cause
@@ -38,7 +40,9 @@ who did not implement the candidate
 1. The callback, the scoped writer and the owner path are **trusted components**.
 2. Callers pass valid, live, properly sized, thread-confined objects.
 3. The connection is transactional (the transport rejects autocommit).
-4. Migration versions 1–8 are the applied chain, with 6 as the reserved wasm hole.
+4. For this trusted-path permit claim, migration versions 1–8 are the applied legacy chain,
+   with 6 as the reserved wasm hole. The additive `g3v2` chain is separate GC-05 SQL/profile
+   evidence and is not the chain on which permit custody is claimed.
 
 ### The nine non-claims (from the acceptance matrix §4)
 
@@ -92,13 +96,44 @@ and lease provenance remains a trusted private input. Consequently R2/F7 is clos
 private contract but is **not** a universal clock-agreement claim, not an independent
 lease-provenance claim, and not a cross-process/cross-host clock or lease result.
 
-Current supporting counts: full regression `24 gates / 1006 cases`, aggregate `19/19`;
-native owner `33`, permit `123`, export `74`, mutation audit `171 cases / 80 registered
-mutants killed / 4 accepted residual`.
+Current supporting counts: full regression `24 gates / 1037 cases`, aggregate `19/19`;
+native owner `33`, permit `123`, export `74`, G3-S5 registry `131`, mutation audit `171
+cases / 80 registered mutants killed / 4 accepted residual`; independent schema-v3 gate
+`199` cases outside the regression.
+
+### GC-05 additive schema-v3 status (2026-12-22, partial)
+
+The current tree also contains the additive contract-v2 SQL/profile core: migration
+version 10 `0010_exec_obligation_contract_v2` (`depends_on=(8,)`) binds generated
+`v29/exec/schema_v3.sql`, and the `g3v2` profile applies `1,2,3,4,5,7,8,10` while legacy
+`g3`/`g4` remain unchanged. Schema v3 preserves the step-0008 legacy surface, adds
+`obligation_receipts_v2` plus strict canonical validation/rendering and contract-v2
+response/refusal helpers, and replaces the 18 same-signature entrypoints. Strict bytes are
+validated before `jsonb` normalization; payload identity is the digest of strict canonical
+payload bytes. Receipt-bearing write/operator/restore admission uses
+`(session_user, request_key, method, strict payload digest)` as replay identity: exact
+replay is zero-write, mismatched method/payload is zero-write conflict, stale generation or
+invalid state is zero-write stale, and validation/policy/not-found/permission failures are
+zero-write `{v,ok,error}` refusals. `obligation_get` is a read-only authoritative reread
+that does not occupy a request receipt.
+
+This status does **not** close GC-05 or any OA/ES vector semantics. The 199-case schema-v3
+gate is independent and outside the 24-gate regression; the 21 required vector lanes have
+not been executed. `approval_invalid_after_admission`, unconfirmed-commit `unknown`, and
+the operator/restore vector lanes (including authoritative-reread/cancel interaction and
+restore checklist/dispatch-reopen behavior) remain open. GC-05 is **in progress / partial**.
+
+For GC-03 accounting, contract v2 explicitly permits the controlled catalog/profile
+exception in root `v29/migrations.py`. Consequently the active invariant is behavioral:
+the frozen G1 execution SHA remains `f931811e…`, and G2 must still pass
+`g2_accept=pass` plus `g2_evidence=pass` with `8 gates / 2585 cases`. A fresh G2 evidence
+digest may change when that permitted source changes; do not claim that every bound source
+byte or fresh evidence digest is byte-identical.
 
 > Historical-record note: every dated review/candidate/scope-decision subsection below is a
 > point-in-time record. Its then-current counts and "open" / "parked" statements are preserved
-> unchanged; the active status is the 2026-12-22 summary and R2/F7 disposition above.
+> unchanged; the active status is the 2026-12-22 summary, the R2/F7 disposition, and the
+> GC-05 additive schema-v3 status above.
 
 ### Review outcome (2026-12-20, fourth review)
 
@@ -315,5 +350,5 @@ artifact. The stable evidence is the gate sequence and the matrix in
 `v29-g3-conformance-matrix.md`, both of which are versioned.
 
 Closed by construction: `test_g3_accept.py` asserts the pair is private and outside
-version control, and `tools/check_g3_regression.py` re-runs the frozen G1 and G2 evidence
-on every stage.
+version control, and `tools/check_g3_regression.py` re-runs the frozen G1 vector evidence
+and the G2 behavioral evidence on every stage.

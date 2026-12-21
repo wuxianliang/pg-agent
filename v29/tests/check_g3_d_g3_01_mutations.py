@@ -229,7 +229,7 @@ pub struct DispatchPermit {
         ("v29/exec/schema_v2.sql", "EXECUTE format('GRANT EXECUTE ON FUNCTION v29_exec.%I(bytea) TO v29_obligation_service', 'obligation_' || method);"),
         ("v29/migrations.py", """    if on_disk != composed:
         raise MigrationApplyError("guard_artifact_invalid",
-                                  "schema_v2.sql is not what compose_exec_schema produces")"""),
+                                  f"{output_path.name} is not what compose_exec_schema produces")"""),
         ("v29/migrations.py", """    if manifest.get("step_sha256") != recomposed_manifest["step_sha256"]:
         raise MigrationApplyError("guard_artifact_invalid",
                                   "the guarded exec manifest digest does not match a fresh composition")"""),

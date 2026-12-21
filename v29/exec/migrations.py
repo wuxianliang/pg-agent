@@ -40,6 +40,13 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="exec",
         depends_on=(7,),
     ),
+    MigrationStep(
+        version=10,
+        step_name="0010_exec_obligation_contract_v2",
+        schema_filename="schema_v3.sql",
+        domain="exec",
+        depends_on=(8,),
+    ),
 )
 
 __all__ = ["MIGRATION_STEPS", "MigrationStep"]

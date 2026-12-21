@@ -1,18 +1,23 @@
 # V29 G4 conformance matrix
 
-**Verdict: the G4 S0–S2 gates are green on this tree, and the frozen G1/G2/G3
-regression is green — but G4 is delivered with explicit scope limits recorded in
+**Verdict: the G4 S0–S2 gates are green on this tree, and the frozen G1
+vector result, G2 behavioral evidence and G3 regression are green — but G4 is delivered with explicit scope limits recorded in
 the deviation ledger.** G4 closes one session → one run → model/tool → terminal
 and the batch/terminal/unknown/blocked_unknown matrix. It does not claim live
 provider IO, wasm, a general-purpose PostgreSQL `LedgerPort`, or G5–G8.
 
-The G3 **gates** remain green: **24 gates / 1006 cases** as of 2026-12-22 (at G4
+The G3 **gates** remain green: **24 gates / 1037 cases** as of 2026-12-22 (at G4
 closeout they were 22 gates / 632 cases; the intermediate D-G3-01a acceptance tree
-was 968 cases, and the current growth includes the R2/F7 clock repair), and the full
+was 968 cases, and the current growth includes the R2/F7 clock repair plus additive
+schema-v3 registry wiring), and the full
 aggregate is **19/19** — the 15 G3 items plus the four G4 gates, which are now part
 of the aggregate so a G3-side change cannot silently break G4. G1
 `execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`
-is unchanged. D-G3-01 was **split** on 2026-12-20 after a fourth independent review
+is unchanged. The G2 invariant is behavioral rather than a fresh-evidence-digest byte
+freeze: contract v2 explicitly permits controlled catalog/profile wiring in root
+`v29/migrations.py`, so a fresh G2 evidence digest may change with that source while
+`g2_accept=pass`, `g2_evidence=pass`, and `gates=8 cases=2585` must still hold. D-G3-01 was
+**split** on 2026-12-20 after a fourth independent review
 rejected the engineering half; both `01a` and `01b` are now accepted (see
 `docs/reviews/v29-g3-deviation-ledger.md`). That acceptance does not close overall
 G3: GC-05 through GC-11 remain open in the closeout matrix. R2/F7 is closed only
@@ -33,14 +38,36 @@ live cases green.
 | G4 static gates | `test_agent_loop.py` 21, `test_terminal_barrier.py` 9 |
 | G4 live gates | `test_agent_loop.py --live` 102, `test_terminal_barrier.py --live` 43 |
 | runtime structural | `test_session.py` 44 and `test_session.py --profile g1-r` 44 |
-| frozen G1/G2/G3 regression | `tools/check_g3_regression.py --through G3-S8 --full`: **24 gates / 1006 cases** as of 2026-12-22 (22 / 632 at G4 closeout); aggregate **19/19** (15 G3 items + `g4_agent_loop`, `g4_agent_loop_live`, `g4_terminal_barrier`, `g4_terminal_barrier_live`) |
-| frozen artifacts | `v29/cordis/schema_v2.sql`, `v29/cordis/guarded_ddl_manifest.json`, `v29/exec/schema_v1.sql`, G1/G2 receipt/manifest artifacts, and `v29/exec/native/v25-core/**` were not edited |
+| G1/G2/G3 regression | `tools/check_g3_regression.py --through G3-S8 --full`: **24 gates / 1037 cases** as of 2026-12-22 (22 / 632 at G4 closeout); aggregate **19/19** (15 G3 items + `g4_agent_loop`, `g4_agent_loop_live`, `g4_terminal_barrier`, `g4_terminal_barrier_live`) |
+| frozen artifacts | `v29/cordis/schema_v2.sql`, `v29/cordis/guarded_ddl_manifest.json`, `v29/exec/schema_v1.sql`, legacy `v29/exec/schema_v2.sql`, G1/G2 receipt/manifest artifacts, and `v29/exec/native/v25-core/**` were not edited by this additive schema-v3 increment; root `v29/migrations.py` is the contract-v2 controlled catalog/profile exception, so fresh G2 evidence digests are behavioral evidence rather than invariant bytes |
+
+## 0.1 Additive G3 contract-v2 baseline (2026-12-22)
+
+The G3 baseline now includes additive migration version 10
+`0010_exec_obligation_contract_v2` (`depends_on=(8,)`) and the `g3v2` profile
+`1,2,3,4,5,7,8,10`. This does not change the G4 profile or chain `1,2,3,4,5,7,8,9`.
+Composer-generated `v29/exec/schema_v3.sql` preserves the step-0008 legacy surface and
+adds `obligation_receipts_v2`, strict canonical validation/rendering before `jsonb`
+normalization, contract-v2 response/refusal helpers, and 18 same-signature replacement
+entrypoints. Receipt-bearing admission is method-aware over `(session_user, request_key,
+method, strict payload digest)`; exact replay is zero-write, identity mismatch is
+zero-write conflict, stale generation/invalid state is zero-write stale, and validation or
+policy failures are zero-write `{v,ok,error}` refusals. `obligation_get` is a read-only
+authoritative reread that does not occupy a request receipt.
+
+Evidence boundary: G3-S5 registry is now 131 cases and the full regression is 24 gates /
+1037 cases. The deeper independent gate `v29/tests/test_g3_schema_v3.py` passes 199 cases
+but is not yet part of that regression. GC-05 remains **in progress / partial**: the 21
+required OA/ES vector lanes are unexecuted, and this matrix does not claim closure of
+`approval_invalid_after_admission`, unconfirmed-commit `unknown`, operator
+authoritative-reread/cancel interaction, or restore checklist/dispatch-reopen vector
+semantics.
 
 ## 1. Stage rows
 
 | stage | commit | gate(s) | result | what it proves |
 |---|---|---|---|---|
-| G4-S0 | `8aad06f` | plan + baseline double run | pass | the deep plan is on disk; the measured baseline at G4-S0 was G3 22/632 (current regression count 24/1006), aggregate 15/15, G1 digest unchanged |
+| G4-S0 | `8aad06f` | plan + baseline double run | pass | the deep plan is on disk; the measured baseline at G4-S0 was G3 22/632 (current regression count 24/1037), aggregate 15/15, G1 digest unchanged |
 | G4-S1 | `5952124` | `test_agent_loop.py` (static/live), `test_session.py`, regression | pass | version 9 applies/replays; one session starts, drives model → tool batch → model → terminal; replay/conflict, cursor/wait, unknown/blocked_unknown and the five public writes work |
 | G4-S2 | `0b18db2` | `test_terminal_barrier.py` (static/live), `test_agent_loop.py --live`, regression | pass | six durable barrier stages, digest recomputation, replay, blocking debt, teardown uncertainty, terminal successor linearization, cross-run cursor redirect, and terminal_blocked |
 | G4-S3 | this closeout commit | final double run (G4 gates + G3 regression) | pass | matrix, deviation ledger, README and final evidence are consistent with the green tree |
@@ -132,8 +159,11 @@ export PATH="$HOME/.cargo/bin:$PATH"
 ```
 
 The last command must remain green, including its 19-item aggregate, before
-every G4 commit. The G3 profile, G1 vector result and G2 evidence are protected
-by re-running that command; G4 does not rewrite them.
+every G4 commit. The G3 profile, G1 vector result and G2 behavioral evidence are protected
+by re-running that command; G4 does not rewrite them. Because contract v2 permits the
+controlled root `v29/migrations.py` catalog/profile exception, fresh G2 evidence digests
+may differ across source revisions even when the required pass lines and `8/2585` behavior
+remain green.
 
 The common failure mode is a missing Rust toolchain on `PATH` (G3 builds the
 native crate); export `$HOME/.cargo/bin` before the regression command.

@@ -1,6 +1,6 @@
 # V29 G0–G4 遗留问题清单
 
-日期：2026-12-21。基线：`9465c07`。2026-12-22 增补：同步当前工作树已实测的 R2/F7 clock repair 与回归计数；本文件仍不是新证据。
+日期：2026-12-21。基线：`9465c07`。2026-12-22 增补：同步当前工作树已实测的 R2/F7 clock repair、additive schema_v3 / migration 10 / `g3v2` profile 与回归计数；本文件仍不是新证据。
 性质：**汇总文件**，不是新证据。每条都出自现有 deviation ledger / conformance matrix 的现行记录；§6 单列"记录可能已过期"的条目，并给出依据——那里只是标注，不做重新裁决。
 
 ## 0. 一页概览
@@ -10,7 +10,7 @@
 | G0 | candidate freeze，未签认 | D1、D2、D4–D10（D3 是 closed_artifact，不抵消 D1/D10） |
 | G1 | skeleton 有证据，**不是 gate pass** | 继承 D2、D4–D10；G1-R 另有 4 条 open |
 | G2 | **G2 is not closed** | 22 行中 2 pass / 2 partial / 11 not_run / 7 not_applicable；6 个 §4e.1 park；D-G2-10/14/15/17/18 仍 open |
-| G3 | 24 gate / 1006 例、aggregate 19/19 全绿，**overall G3 not closed / 计划未完全满足** | 剩余 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11；D-G3-01a/b 已 accepted，R2/F7 仅在 private trusted-clock contract 内关闭，4 条残余已 accepted |
+| G3 | 24 gate / 1037 例、aggregate 19/19 全绿，**overall G3 not closed / 计划未完全满足** | 剩余 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11；D-G3-01a/b 已 accepted，R2/F7 仅在 private trusted-clock contract 内关闭，4 条残余已 accepted；schema_v3/migration 10/`g3v2` 仅是 GC-05 partial SQL/profile core |
 | G4 | S0–S3 绿，带明确 scope 限制 | D-G4-03…08 六条 open |
 
 ---
@@ -112,7 +112,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 ## 4. G3 遗留
 
-**判据：24 gate / 1006 例全绿，aggregate 19/19（15 G3 + 4 G4 gate），G1 `execution_sha256=f931811e…` 未变——但 overall G3 not closed，计划未被完全满足；剩余 active closeout rows 为 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11。**
+**判据：24 gate / 1037 例全绿，aggregate 19/19（15 G3 + 4 G4 gate），G1 `execution_sha256=f931811e…` 未变，G2 `8/2585` 行为门禁通过——但 overall G3 not closed，计划未被完全满足；剩余 active closeout rows 为 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11。独立 gate `test_g3_schema_v3.py` 199 例尚未并入该 regression，不计入 1037。**
 
 ### 4.1 D-G3-01（已拆分）
 
@@ -121,7 +121,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 | D-G3-01a | **accepted（A/B）** | 工程半：失败单调的导出合同。第 4 次独立复核判 **reject**；随后按复核方向修复（`b4071aa`：遗留 dispatch 不再把任意正数字节当成功、clock 拒绝超长回复、`v29_owner_execute` 绑定 obligation 事实、A6 负例补齐），attempt-4 报告 `9465c07` 已提交。**第 5 次复核（2026-12-21）仍判 reject**：round-trip 导出在整体拒绝时留下陈旧的 out 缓冲；B10/B16 两条变异豁免被指为不实。第六候选被第 6 次复核 reject（剩余豁免仍有可证伪项）；第七候选经复审：A / 工程面 **accept**（64/64 变异、4 条残余均被独立接受）；B / 文档面最初因四处状态矛盾 reject，`47d330b` 修正后由原复核者最终确认 **accept** |
 | D-G3-01b | **accepted** | trusted-path custody 声明与九条非承诺通过复审；状态同步修正已由原复核者最终确认 |
 
-当前计数：native owner `33`、permit `123`、export `74`、mutation audit `171 cases / 80 registered mutants killed / 4 accepted residual`；上表第七候选中的 64/64 是该轮历史复核语境，当前 R2/F7 修复后 census 已扩大。
+当前计数：native owner `33`、permit `123`、export `74`、G3-S5 registry `131`、mutation audit `171 cases / 80 registered mutants killed / 4 accepted residual`；上表第七候选中的 64/64 是该轮历史复核语境，当前 R2/F7 修复后 census 已扩大。
 
 ### 4.2 其他
 
@@ -129,6 +129,20 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 - **变异审计**：当前为 `171 cases / 80 registered mutants killed / 4 accepted residual`。四条 accepted residual 是 B5-rust-missing-permit-custody、owner-boundary-ack-no-action、owner-unprivileged-role、owner-repeat-intent-no-action 的物理无动作半部；不得改写成“全部行为均有 witness”。
 - **未做的实验**：无分阶段双跑（两次 `--full` 都在最终累积字节上）、无跨进程并发 claim 证据、lease 来源是私有入口契约（非独立传输证明）、无更广的生产调用方。
 - **G3 自身非承诺**（`v29-g3-conformance-matrix.md` §3）：不声称 G4、不声称 wasm、不声称完整 PG `LedgerPort`、不声称 exactly-once、不声称 hostile native caller、不声称 universal clock 或独立 lease provenance——九条见 D-G3-01b。
+
+### 4.3 GC-05 additive schema_v3 / contract v2（in progress / partial）
+
+当前工作树已实测 additive schema_v3 / migration 10 / `g3v2` profile，但这只是合同 v2 的 SQL/profile 核心语义，**不是** OA/ES vector execution evidence：
+
+- version 10 为 `0010_exec_obligation_contract_v2`，`depends_on=(8,)`，绑定 composer-generated `v29/exec/schema_v3.sql`；`g3v2` chain 是 `1,2,3,4,5,7,8,10`，legacy `g3`/`g4` 和 version 6 wasm hole 不变。
+- schema_v3 保留 step-0008 legacy 表/函数，新增 `obligation_receipts_v2`、strict canonical renderer/validator、v2 response/refusal helpers，并替换 18 个同签名入口；strict validation 在任何 `jsonb` cast/normalization 前拒绝 duplicate/out-of-order keys、insignificant whitespace、float/exponent、unsafe integer、alternate escape、lone surrogate、invalid UTF-8 等非 canonical bytes；payload digest 使用 strict canonical payload bytes。
+- receipt-bearing write/operator/restore admission 的 replay identity 是 `(session_user, request_key, method, strict payload digest)`：exact replay zero-write，method/payload mismatch 为 zero-write conflict，stale generation/invalid state 为 zero-write stale，malformed/policy/not-found/permission failure 为 zero-write `{v,ok,error}` refusal；`obligation_get` 是 read-only authoritative reread，不写/不占 request receipt。
+- operator/restore 在 SQL admission shape 层已不再返回 legacy v1 shape；这只是 core shape/replay 证据，不等于 operator/restore vector 语义关闭。
+- 独立 gate `v29/tests/test_g3_schema_v3.py` 为 199 cases，尚未加入主 regression；主 regression 仍计为 24 gates / 1037 cases，其中 G3-S5 registry 从 100 增至 131，其余 focused counts 不变。
+
+明确不关闭：21 条 required OA/ES vector lanes 均未执行；`approval_invalid_after_admission` 没有可诚实执行该 vector 的 approval admission implementation；unconfirmed commit 的 `unknown` 仍需调用侧 commit visibility/vector lane 证据；operator authoritative-reread/cancel-intent interaction、restore checklist row/dispatch reopen 等 vector 语义均未关闭。GC-05 仍为 **in progress / partial**。
+
+GC-03 口径同步：G1 SHA `f931811e…` 与 G2 `g2_accept=pass` / `g2_evidence=pass` / `8 gates / 2585 cases` 行为证据保持。contract v2 明确允许 root `v29/migrations.py` 的 controlled catalog/profile exception；因此 fresh G2 evidence digest 可随该源码变化，不得再声称所有 bound source bytes 或 fresh evidence digest 完全不变。行为门禁必须通过，这一点没有放松。
 
 ---
 
@@ -150,7 +164,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 ### 5.2 已记录的（非 open）
 
 - D-G4-01：G4 的 DDL 放在单个 version-9 文件 `v29/runtime/schema_v1.sql` 下，由 `v29/runtime/guarded_ddl_manifest.json` 守护
-- D-G4-02：G1 的 unknown-version 探针从 9 移到 10
+- D-G4-02：G1 的 unknown-version 探针在 G4 closeout 时从 9 移到 10；additive migration 10 注册后，当前树使用未注册的 11（`0011_unknown`）
 
 ---
 
@@ -192,9 +206,10 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 复现（仓库根，`export PATH="$HOME/.cargo/bin:$PATH"`）：
 
 ```bash
-.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # 24 gates / 1006 cases + 19 aggregate
+.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # 24 gates / 1037 cases + 19 aggregate
 .venv/bin/python v29/tests/test_g3_export_contract.py                   # 74
 .venv/bin/python v29/tests/check_g3_d_g3_01_mutations.py                # 171 cases / 80 registered mutants killed / 4 accepted residual
+.venv/bin/python v29/tests/test_g3_schema_v3.py                         # 199 cases; independent schema-v3 gate, not in --full regression yet
 .venv/bin/python v29/tests/test_agent_loop.py --live                    # G4 live gate (focused rerun; already included in the --full aggregate)
 .venv/bin/python v29/tests/test_terminal_barrier.py --live              # G4 live gate (focused rerun; already included in the --full aggregate)
 ```

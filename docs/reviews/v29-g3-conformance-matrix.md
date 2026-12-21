@@ -1,25 +1,33 @@
 # V29 G3 conformance matrix
 
 **Verdict: every G3 stage has a gate that runs in this repository and passes, with the
-frozen G1 and G2 evidence unchanged — but the stage plan is not fully satisfied.** Read
-this matrix as "the gates are green and the deviation is named", not as "the plan was
-delivered as written". **D-G3-01 was split on 2026-12-20 after three rejections**: `01a` is
-the engineering half (the failure-monotone export contract — rejected by a fourth review on
-2026-12-20, then fixed in `b4071aa` with the attempt-4 evidence in `9465c07`, then
-**rejected by the fifth and sixth reviews**; the seventh candidate `a009eee` was independently reviewed on 2026-12-21 with no new ABI counterexample; the required evidence presentation and A4 lane were then repaired in `794c9f7`, and re-review plus final documentation confirmation at `47d330b` accepted both A and B) and `01b` is the wording half (accepted after the required wording fixes were applied). Custody is claimed only on the
-named trusted path, with PostgreSQL deciding durable authorization and uniqueness; see the
-claimed scope, its assumptions and its nine non-claims in
-`docs/reviews/v29-g3-deviation-ledger.md`. G3 does not claim G4.
+frozen G1 execution SHA preserved and the G2 `8 gates / 2585 cases` behavioral evidence
+still passing — but the stage plan is not fully satisfied.** Read this matrix as "the
+gates are green and the deviation is named", not as "the plan was delivered as written".
+**D-G3-01 was split on 2026-12-20 after three rejections**: `01a` is the engineering half
+(the failure-monotone export contract — rejected by a fourth review on 2026-12-20, then
+fixed in `b4071aa` with the attempt-4 evidence in `9465c07`, then **rejected by the fifth
+and sixth reviews**; the seventh candidate `a009eee` was independently reviewed on
+2026-12-21 with no new ABI counterexample; the required evidence presentation and A4 lane
+were then repaired in `794c9f7`, and re-review plus final documentation confirmation at
+`47d330b` accepted both A and B) and `01b` is the wording half (accepted after the required
+wording fixes were applied). Custody is claimed only on the named trusted path, with
+PostgreSQL deciding durable authorization and uniqueness; see the claimed scope, its
+assumptions and its nine non-claims in `docs/reviews/v29-g3-deviation-ledger.md`. G3 does
+not claim G4.
 
 | item | value |
 |---|---|
 | gate sequence | G3-S0 … G3-S8 (9 stages, 24 gates) |
-| accepted cases | 1006 |
+| accepted cases | 1037 |
 | acceptance command | `.venv/bin/python v29/exec/accept.py` |
-| regression command | `.venv/bin/python tools/check_g3_regression.py --through G3-S8` |
-| applied chain | `1,2,3,4,5,7,8` with the wasm hole at 6 unmarked |
+| regression command | `.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full` |
+| legacy applied chain | `1,2,3,4,5,7,8` with the wasm hole at 6 unmarked |
+| additive successor chain | contract-v2 `g3v2` profile `1,2,3,4,5,7,8,10`; version 10 is additive and does not rewrite the legacy `g3`/`g4` profiles |
+| independent schema-v3 gate | `v29/tests/test_g3_schema_v3.py` — 199 cases; **not yet part of the 24-gate regression or the 1037-case total** |
 | frozen G1 | `migration_accept=pass_green`, `vectors_pass=5`, `execution_sha256=f931811e…` |
-| frozen G2 | `g2_accept=pass`, `g2_evidence=pass` |
+| G2 behavioral evidence | `g2_accept=pass`, `g2_evidence=pass`, `gates=8 cases=2585` |
+| controlled G2 exception | contract v2 explicitly permits bounded catalog/profile wiring in root `v29/migrations.py`; fresh G2 evidence digests may therefore change with source bytes while the behavioral pass lines above remain mandatory |
 
 ## 1. Stage rows
 
@@ -30,10 +38,48 @@ claimed scope, its assumptions and its nine non-claims in
 | S2 | `test_g3_port_manifest.py`, `test_g3_v25_core.py` | 76 + 20 | the V25 core is generated from declared sources, its **76 reference tests pass unchanged**, and the custody hook declares four public functions behind one feature: two observers plus the mint/consume pair. The current surface and its limits are described in the D-G3-01 split section of the ledger, not here |
 | S3 | `test_g3_v25_process.py` | 16 | the V25 process crate is vendored with one declared path rewrite; its **68 E2 tests pass**, and the E2 vector file regenerates byte-identically in a throwaway directory |
 | S4 | `test_g3_v25_owner.py` | 16 | the V25 owner crate is vendored with two declared rewrites; its **36 E3 tests pass**; the E4A neutral fixture is carried forward byte-identically |
-| S5 | `test_g3_registry.py`, `test_g3_sql_role_audit.py`, `test_g3_obligation.py`, `test_g3_pg_ledger.py` | 100 + 16 + 27 + 13 | version 8 applies on top of the kernel; the 18 entrypoints are real; create/replay/conflict, CAS, the closed transition matrix, the compensation budget and the operator/restore authorization all behave; no business role can write obligation state; the ledger port is thin and transactional |
+| S5 | `test_g3_registry.py`, `test_g3_sql_role_audit.py`, `test_g3_obligation.py`, `test_g3_pg_ledger.py` | 131 + 16 + 27 + 13 | version 8 applies on top of the kernel; the 18 entrypoints are real; create/replay/conflict, CAS, the closed transition matrix, the compensation budget and the operator/restore authorization all behave; no business role can write obligation state; the ledger port is thin and transactional. The registry gate also proves the additive version-10 catalog/profile wiring and the `g3v2` chain `1,2,3,4,5,7,8,10`; deep contract-v2 SQL semantics are separately gated by `test_g3_schema_v3.py` |
 | S6 | `test_g3_native_owner.py`, `test_g3_permit_authority.py`, `test_g3_export_contract.py`, `check_g3_d_g3_01_mutations.py` | 33 + 123 + 74 + 171 | the native owner runtime drives the ledger through callbacks: create precedes claim, a stale claim conflicts without advancing, a lost acknowledgement stays `unknown` and triggers a reconcile reread, and the idle guard flips with the transaction; the permit-rights path and its mutation audit are gated alongside (80 registered mutants killed, 4 independently accepted residual rows) |
 | S7 | `test_g3_process_wire.py`, `test_g3_process_security.py`, `test_g3_evidence_units.py`, `test_g3_tool_result.py` | 11 + 13 + 9 + 11 | trusted-root admission is closed by default (absolute, clean, canonical, owned, not group/world writable, regular file, root trusted); evidence is append-only and fsynced with duplicates refused; a tool result is promoted once and recovered without re-running |
 | S8 | `test_g3_registry_catalog.py`, `test_g3_seam.py`, `test_g3_end_to_end.py`, `test_g3_evidence.py`, `test_g3_accept.py` | 13 + 30 + 16 + 11 + 50 | the seam translates a closed envelope set and refuses everything else before SQL; one execution crosses seam → service → transition → ledger; the G3 receipt/coverage pair is domain-separated, self-verifying and written 0600 outside version control |
+
+## 1.1 Additive contract-v2 / schema-v3 status (2026-12-22)
+
+The working tree now contains the additive successor implementation for the GC-05 SQL
+core. This is real gate evidence, but it is **not** OA/ES vector execution evidence and
+does not make GC-05 pass:
+
+- migration version 10 is `0010_exec_obligation_contract_v2`, depends only on version 8,
+  and binds composer-generated `v29/exec/schema_v3.sql`; `g3v2` is
+  `1,2,3,4,5,7,8,10`, while legacy `g3`/`g4` and the version-6 wasm hole are unchanged;
+- schema v3 preserves the step-0008 legacy tables/functions and adds
+  `obligation_receipts_v2`, strict canonical render/validate helpers, contract-v2
+  response/refusal helpers, and 18 same-signature replacement entrypoints;
+- strict canonical validation rejects invalid UTF-8, duplicate or out-of-order object
+  keys, insignificant whitespace, floats, exponents, unsafe integers, alternate escapes,
+  lone surrogates and other noncanonical bytes **before** any SQL `jsonb`
+  cast/normalization; payload digests are computed over the strict canonical payload
+  bytes;
+- receipt-bearing write/operator/restore admission uses method-aware replay identity
+  `(session_user, request_key, method, strict payload digest)`: exact replay adds no
+  write and returns stable replay bytes, method/payload mismatch is zero-write conflict,
+  stale generation/invalid state is zero-write stale, and malformed/policy/not-found/
+  permission failures are zero-write `{v,ok,error}` refusals;
+- `obligation_get` is a read-only authoritative reread of the committed v2 response: it
+  neither writes nor occupies a request receipt, so the same request key remains
+  available to a later writing method;
+- operator and restore admissions now use the v2 response/receipt shape rather than the
+  legacy v1 shape at this SQL layer. That is only core admission-shape evidence: the
+  OA operator/restore vector semantics are **not closed**;
+- the independent gate `v29/tests/test_g3_schema_v3.py` passes 199 cases. It has not yet
+  been added to the 24-gate regression, so the regression remains 24 gates / 1037 cases.
+
+Explicitly not closed by this stage: the 21 required OA/ES vector lanes are unexecuted;
+`approval_invalid_after_admission` has no approval-admission implementation that would
+permit the vector to be exercised honestly; unconfirmed-commit `unknown` still requires
+caller-side commit-visibility/vector-lane evidence; operator authoritative-reread and
+cancel-intent interaction plus restore checklist/dispatch-reopen vector semantics remain
+open. GC-05 remains **in progress / partial**.
 
 ## 2. What G3 reuses rather than rebuilds
 
@@ -61,6 +107,9 @@ scope by the frozen contract.
   Rust flows and S6 exercises the permit-free PostgreSQL callback protocol. The native
   permit path is claimed only on the named trusted path — not as an authority boundary
   against arbitrary in-process code — and its nine non-claims are binding (D-G3-01b).
+- **OA/ES vector closure or GC-05 pass.** Schema v3/migration 10/`g3v2` is a partial
+  SQL/profile core only; the 21 required vector lanes, approval-invalid admission,
+  unconfirmed-commit evidence, and operator/restore vector semantics are not closed.
 - **Live provider IO**: no test opens a provider socket.
 - **Cross-process crash recovery**: S6 proves the protocol and the reread; a real kill
   matrix is not part of G3.
@@ -79,6 +128,7 @@ through GC-11 remain open in
 
 ```bash
 export PATH="$HOME/.cargo/bin:$PATH"
-.venv/bin/python tools/check_g3_regression.py --through G3-S8   # every stage + frozen G1/G2
-.venv/bin/python v29/exec/accept.py                             # the G3 profile and its receipt pair
+.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # 24 gates / 1037 cases + aggregate 19/19 + G1/G2 behavioral evidence
+.venv/bin/python v29/exec/accept.py                             # the legacy G3 profile and its receipt pair
+.venv/bin/python v29/tests/test_g3_schema_v3.py                 # independent schema-v3 gate: 199 cases, outside the 24-gate regression
 ```

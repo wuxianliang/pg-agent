@@ -1492,14 +1492,14 @@ def check_sparse_migration_registry_policy() -> None:
 
         # Version 9 is a real step since G4; the probe uses a version no catalog names.
         expect_config_rejection(
-            "unknown registrar version 10 rejected in current profile",
-            "unknown version 10",
-            lambda: load_with((step7._replace(version=10),) + base_cordis[1:]),
+            "unknown registrar version 11 rejected in current profile",
+            "unknown version 11",
+            lambda: load_with((step7._replace(version=11),) + base_cordis[1:]),
         )
         expect_config_rejection(
-            "unknown registrar version 10 rejected in frozen G1 profile",
-            "unknown version 10",
-            lambda: load_with((step7._replace(version=10),) + base_cordis[1:], profile="g1"),
+            "unknown registrar version 11 rejected in frozen G1 profile",
+            "unknown version 11",
+            lambda: load_with((step7._replace(version=11),) + base_cordis[1:], profile="g1"),
         )
         expect_config_rejection(
             "unknown sparse step name rejected",
@@ -1550,9 +1550,9 @@ def check_sparse_migration_registry_policy() -> None:
 
         unknown_probe = FakeSparseConnection(registry)
         unknown_probe.ledger_exists = True
-        unknown_probe.rows = [(10, "0010_unknown", "0" * 64)]
+        unknown_probe.rows = [(11, "0011_unknown", "0" * 64)]
         expect_apply_rejection(
-            "ledger version 10 remains unknown and rejected",
+            "ledger version 11 remains unknown and rejected",
             "unknown_higher_version",
             lambda: migrations._validate_ledger(unknown_probe.cursor(), registry),
         )

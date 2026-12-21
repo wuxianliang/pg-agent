@@ -358,8 +358,17 @@ class PermitSqlAdapter:
             raw = raw.encode()
         return json.loads(bytes(raw).decode("utf-8"))
 
+    @staticmethod
+    def _service_obligation(response):
+        return response.get("result") or response.get("obligation") or {}
+
     def _service_success(self, response):
-        return response.get("schema") == "v29-exec-obligation-response/v1" and response.get("disposition") == "committed"
+        if response.get("schema") == "v29-exec-obligation-response/v1":
+            return response.get("disposition") == "committed"
+        return (response.get("v") == 1 and response.get("ok") is True
+                and response.get("disposition") == "committed"
+                and isinstance(response.get("obligation"), dict)
+                and isinstance(response.get("receipt"), dict))
 
     def claim(self, request: dict):
         record = request["record"]
@@ -548,7 +557,7 @@ class PermitSqlAdapter:
                     execution_id + "/boundary/" + str(attempt), {"boundary_ref": str(boundary_id)})
                 if not self._service_success(response):
                     raise ObligationRefusal("boundary_obligation_refused")
-                obligation_generation = int((response.get("result") or {}).get(
+                obligation_generation = int((self._service_obligation(response)).get(
                     "generation", int(request["obligation_generation"]) + 1))
             facts = {
                 "boundary_id": str(boundary_id), "execution_id": execution_id, "attempt": attempt,
@@ -631,7 +640,7 @@ class PermitSqlAdapter:
                     execution_id + "/executing/" + str(attempt))
                 if not self._service_success(response):
                     raise ObligationRefusal("executing_obligation_refused")
-                obligation_generation = str((response.get("result") or {}).get(
+                obligation_generation = str((self._service_obligation(response)).get(
                     "generation", expected_generation + 1))
 
             return _reply("Valid", facts={

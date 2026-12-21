@@ -1,6 +1,6 @@
 # V29 G3s conformance matrix
 
-**Verdict: the G3s M1–M4 gates are green on this tree, with the accepted trust-boundary limits recorded in the deviation ledger.** G3s is an appended segment after G3; it does not rewrite G2/G3 artifacts, does not change the migration catalog, and does not claim G4/G5/G7 or a production runtime. The frozen `0007_cordis_kernel` and `guarded_ddl_manifest.json` remain byte-identical.
+**Verdict: the G3s M1–M4 gates are green on this tree, with the accepted trust-boundary limits recorded in the deviation ledger.** G3s is an appended segment after G3; it does not rewrite G2/G3 artifacts, did not itself change the migration catalog, and does not claim G4/G5/G7 or a production runtime. The frozen `0007_cordis_kernel` and `guarded_ddl_manifest.json` remain byte-identical. A separate later GC-05 increment has added contract-v2 migration 10 outside the G3s segment; it does not retroactively make G3s a schema or vector-execution gate.
 
 | item | value |
 |---|---|
@@ -12,9 +12,34 @@
 | static gate | `.venv/bin/python v29/tests/test_cordis_slots.py` — 63 cases, exit 0 |
 | live gate | `.venv/bin/python v29/tests/test_cordis_slots.py --live` — 277 cases, exit 0 on the G3 scratch PostgreSQL 18.4 chain |
 | CLI | `python -m v29.cli slots --profile g3` (static) and `--live` (read-only projection) |
-| applied chain (live) | `1,2,3,4,5,7,8`; version 6 remains the reserved wasm hole |
+| applied chain (live) | legacy G3 chain `1,2,3,4,5,7,8`; version 6 remains the reserved wasm hole. The separate additive `g3v2` chain is `1,2,3,4,5,7,8,10` and is not the G3s live profile |
 | G3 gate precondition | G3-S8 completion evidence in LoopX records `g3_accept=pass`; this is gate evidence, not full-scope G3 closure. G3s did not modify `v29/exec/**` and did not rerun G3 acceptance |
-| kernel mutation | none: zero DDL, zero new migration, zero `v29/cordis/schema_*` changes |
+| kernel mutation | none by G3s: zero DDL, zero new migration, zero `v29/cordis/schema_*` changes (the later exec-side version 10 is outside G3s) |
+
+## 0.1 Current G3 baseline note (2026-12-22)
+
+The G3 baseline beneath this appended segment is now **24 gates / 1037 cases**, aggregate
+19/19; the G3-S5 registry gate is 131 cases because it also proves additive version-10
+catalog/profile wiring. Independently, `v29/tests/test_g3_schema_v3.py` passes 199 cases
+for migration 10 (`0010_exec_obligation_contract_v2`), generated `schema_v3.sql`, the
+`g3v2` profile `1,2,3,4,5,7,8,10`, strict canonical payload validation before `jsonb`
+normalization, method-aware replay identity `(session_user, request_key, method, strict
+payload digest)`, v2 committed/replay/stale/conflict/refusal shapes, and read-only
+`obligation_get` authoritative reread. That independent gate is not in the 24-gate
+regression.
+
+This note does not widen G3s. The G3s live evidence above remains on the legacy G3 chain
+`1,2,3,4,5,7,8`; schema v3 is exec-side additive work, not a Cordis kernel mutation and
+not a G3s vector. GC-05 remains **in progress / partial**: the 21 required OA/ES vector
+lanes are unexecuted, and `approval_invalid_after_admission`, unconfirmed-commit
+`unknown`, operator authoritative-reread/cancel interaction, and restore
+checklist/dispatch-reopen vector semantics are not closed.
+
+GC-03 accounting is behavioral rather than a fresh-evidence-digest byte freeze: the G1
+execution SHA remains unchanged and G2 must pass `g2_accept=pass` / `g2_evidence=pass`
+with `8 gates / 2585 cases`. Contract v2 explicitly permits the controlled catalog/profile
+exception in root `v29/migrations.py`, so fresh G2 evidence digests may change with that
+source; this matrix does not claim that all bound source bytes are invariant.
 
 ## 1. Milestones
 
@@ -66,7 +91,7 @@ uv run --frozen python -m v29.cli slots --profile g3
 uv run --frozen python -m v29.cli slots --profile g3 --live
 ```
 
-Recorded results: slots static `63` cases; slots live `277` cases on the G3 chain; install `188`; pin `82`; inverse `405`; g2 registry `48`; g3 registry `100`; CLI static exit `0` and stable; CLI live exit `0` (temporary scratch cluster, empty projection; a separately seeded G3 scratch cluster produced model/tools rows and matched `project_slots()`). The CLI verifies that the requested profile's migration ledger matches the target before projecting, uses a read-only session, and recognizes only target-selecting libpq variables. G0 artifact validation remains pass.
+Recorded results: slots static `63` cases; slots live `277` cases on the G3 chain; install `188`; pin `82`; inverse `405`; g2 registry `48`; g3 registry `100` at the original G3s closeout and `131` on the current tree after additive version-10 catalog/profile assertions; CLI static exit `0` and stable; CLI live exit `0` (temporary scratch cluster, empty projection; a separately seeded G3 scratch cluster produced model/tools rows and matched `project_slots()`). The CLI verifies that the requested profile's migration ledger matches the target before projecting, uses a read-only session, and recognizes only target-selecting libpq variables. G0 artifact validation remains pass.
 
 ## 4. What G3s adds and does not add
 
