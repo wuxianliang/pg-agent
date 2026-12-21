@@ -118,8 +118,8 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 | 半 | 状态 | 遗留 |
 |---|---|---|
-| D-G3-01a | **open** | 工程半：失败单调的导出合同。第 4 次独立复核判 **reject**；随后按复核方向修复（`b4071aa`：遗留 dispatch 不再把任意正数字节当成功、clock 拒绝超长回复、`v29_owner_execute` 绑定 obligation 事实、A6 负例补齐），attempt-4 报告 `9465c07` 已提交。**第 5 次复核（2026-12-21）仍判 reject**：round-trip 导出在整体拒绝时留下陈旧的 out 缓冲；B10/B16 两条变异豁免被指为不实。第六候选被第 6 次复核 reject（剩余豁免仍有可证伪项）；第七候选已修复并验证（64/64 变异、4 条残余），待第 7 次复核 |
-| D-G3-01b | accept-with-fixes（已改） | 措辞半：trusted-path custody 声明 + 九条非承诺；两个 conformance matrix 的过期 custody 陈述已在 `b1995d3` 修正。等复核确认 |
+| D-G3-01a | **open** | 工程半：失败单调的导出合同。第 4 次独立复核判 **reject**；随后按复核方向修复（`b4071aa`：遗留 dispatch 不再把任意正数字节当成功、clock 拒绝超长回复、`v29_owner_execute` 绑定 obligation 事实、A6 负例补齐），attempt-4 报告 `9465c07` 已提交。**第 5 次复核（2026-12-21）仍判 reject**：round-trip 导出在整体拒绝时留下陈旧的 out 缓冲；B10/B16 两条变异豁免被指为不实。第六候选被第 6 次复核 reject（剩余豁免仍有可证伪项）；第七候选经复审：A / 工程面 **accept**（64/64 变异、4 条残余均被独立接受）；B / 文档面因四处状态矛盾 reject，修正已应用、待最终确认 |
+| D-G3-01b | A 已接受；B 待最终确认 | trusted-path custody 声明与九条非承诺已通过复审；B 仅剩状态同步修正，已应用，等复核确认 |
 
 ### 4.2 其他
 

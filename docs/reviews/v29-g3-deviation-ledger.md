@@ -2,7 +2,7 @@
 
 ## D-G3-01 (split 2026-12-20): the native permit path, its claim and its limits
 
-Six formal rejections are on record; the seventh candidate is pending independent review. The root cause
+Seven formal rejections are on record. The re-review of `794c9f7` accepted the engineering half (A); the documentation half (B) was rejected only for four status-sync contradictions, whose edits are applied below pending final confirmation. The root cause
 (`docs/reviews/v29-g3-d-g3-01-root-cause-2026-12-20.md`) is that the author's closure
 argument repeatedly got ahead of independent verification; the deviation is therefore
 **split** rather than closed again, and the acceptance standard was authored by someone
@@ -182,6 +182,20 @@ in `7b32604`.
 
 **Ready for re-review, not closed.** The four residual dispositions remain for independent
 adjudication; R2/F7 remains parked.
+
+### Re-review outcome (2026-12-21, candidate `794c9f7`)
+
+**A / engineering: accept. B / documentation: reject — four one-line status contradictions only.**
+
+The reviewer independently confirmed the structured expected/actual triples are runtime-derived,
+the post-good local-rejection lane proves every required observation, all 64 rows pass, the four
+residual dispositions are valid, and all five gates are green (`24 gates / 968 cases`, aggregate
+19/19). It found no wrong-reason kill, goalpost movement, custody overclaim, or new engineering
+obligation. R2/F7 remains parked.
+
+The four B findings were stale active wording, not missing evidence: the ledger intro, the
+open-issues D-G3-01a row, the G4 inherited qualifier, and the README qualifier. Those statements
+are synchronized by this edit. **B awaits final reviewer confirmation; no G3 closure is claimed.**
 
 ### Review outcome (2026-12-21, seventh review)
 
