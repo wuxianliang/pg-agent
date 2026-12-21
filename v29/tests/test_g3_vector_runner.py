@@ -116,12 +116,12 @@ def check_positive_batch() -> dict:
     by_id = {document["vector_id"]: document for document in documents}
     counts = outcome["public"]["counts"]
     check(len(documents) == 23, "runner emits one independent result document for each vector")
-    check(counts == {"pass": 9, "fail": 0, "not_run": 12, "not_applicable": 2},
+    check(counts == {"pass": 11, "fail": 0, "not_run": 10, "not_applicable": 2},
           f"crash-window-batch status partition mismatch: {counts}")
     check({document["vector_id"] for document in documents if document["status"] == "pass"} == EXPECTED_PASS,
-          "exactly nine lanes pass while OA approval/comp-terminal/effect-projection lanes remain not_run")
-    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 12,
-          "twelve required vectors remain not_run")
+          "exactly eleven lanes pass while OA approval/comp-terminal/effect-projection lanes remain not_run")
+    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 10,
+          "ten required vectors remain not_run")
     check({document["vector_id"] for document in documents if document["status"] == "not_applicable"} == {"OA-CANCEL-001", "OA-RESTORE-001"},
           "two deferred vectors remain not_applicable")
 
@@ -160,6 +160,49 @@ def check_positive_batch() -> dict:
     check(stale["observed_result"]["disposition"] == "stale" and stale["observed_result"]["error_code"] == "stale_generation",
           "stale disposition/error observed")
     check(stale["write_tally"]["total_row_write_delta"] == 0, "stale has zero writes")
+
+    boundary = by_id["ES-BOUNDARY-001"]
+    check(boundary["status"] == "pass", "ES boundary lane passes")
+    boundary_evidence = boundary["lane_evidence"]
+    check(len(boundary_evidence["positive"]["after_second"]["boundaries"]) == 1 and
+          boundary_evidence["positive"]["second_code"] == 4 and
+          boundary_evidence["positive"]["recovery_request_boundary_write"] is False,
+          "ES boundary positive replay is read-only and exactly one boundary is durable")
+    check(boundary_evidence["ack_loss"]["lost_code"] == 3 and
+          boundary_evidence["ack_loss"]["recovery_code"] == 4 and
+          len(boundary_evidence["ack_loss"]["after_recovery"]["boundaries"]) == 1,
+          "ES boundary ACK-loss recovery is exact read-only replay without a second boundary")
+    check(boundary_evidence["definite_rollback"]["rollback"]["reason"] == "pre_commit_fault" and
+          boundary_evidence["definite_rollback"]["retry"]["reason"] == "missing_outstanding_authority" and
+          len(boundary_evidence["definite_rollback"]["after_retry"]["boundaries"]) == 0,
+          "ES boundary definite rollback leaves the permit recovery-only")
+    check(boundary["write_tally"]["delta_counts"]["dispatch_boundaries"] == 1 and
+          len(boundary["write_tally"]["sub_windows"]) == 3,
+          "ES boundary write tally pins one boundary plus rollback/stale sub-windows")
+
+    outcome_doc = by_id["ES-OUTCOME-001"]
+    check(outcome_doc["status"] == "pass", "ES outcome lane passes")
+    outcome_doc_evidence = outcome_doc["lane_evidence"]
+    check(outcome_doc_evidence["early_settle"]["reason"] == "outcome_receipt_missing" and
+          outcome_doc["write_tally"]["sub_windows"][0]["write_detected"] is False,
+          "ES outcome settle before a visible receipt is outcome_receipt_missing zero-write")
+    check(len(outcome_doc_evidence["after_record"]["outcome_receipts"]) == 1 and
+          len(outcome_doc_evidence["after_record"]["settle_receipts"]) == 0 and
+          outcome_doc_evidence["after_record"]["record"]["core_state"] == "RECEIPTED",
+          "ES outcome record_outcome writes one visible receipt and does not settle")
+    check(len(outcome_doc_evidence["after_settle"]["settle_receipts"]) == 1 and
+          outcome_doc_evidence["after_settle"]["settle_receipts"][0]["outcome_receipt_id"] ==
+          outcome_doc_evidence["after_record"]["outcome_receipts"][0]["outcome_receipt_id"] and
+          outcome_doc_evidence["after_settle"]["record"]["core_state"] == "SETTLED",
+          "ES outcome settle writes one receipt consuming the same visible outcome receipt")
+    check(outcome_doc_evidence["replay"]["status"] == "Replay" and
+          outcome_doc["write_tally"]["sub_windows"][3]["write_detected"] is False and
+          len(outcome_doc_evidence["after_replay"]["settle_receipts"]) == 1 and
+          outcome_doc_evidence["callback_order"] == [20, 21, 23, 31, 23, 23],
+          "ES outcome exact replay adds no write and callback order is claim/boundary/settle-refusal/receipt/settle/replay")
+    check(outcome_doc["write_tally"]["expectation_met"] is True and
+          len(outcome_doc["write_tally"]["sub_windows"]) == 4,
+          "ES outcome write tally proves ordered single writers")
 
     admit = by_id["OA-ADMIT-001"]
     check(admit["observed_result"] == {"disposition": "committed", "error_code": "approval_invalid"},

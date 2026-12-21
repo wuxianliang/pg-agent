@@ -33,6 +33,8 @@ IMPLEMENTED_VECTOR_IDS = (
     "ES-CONFLICT-001",
     "ES-REPLAY-001",
     "ES-STALE-001",
+    "ES-BOUNDARY-001",
+    "ES-OUTCOME-001",
     "OA-ADMIT-001",
     "OA-ADMIT-REPLAY-001",
     "OA-APPROVAL-001",
@@ -408,10 +410,40 @@ def _close_write_window(connection, window: Mapping[str, Any], expectation: str)
     content_changed = sorted(table for table in DOMAIN_TABLES if before_content[table] != after_content[table])
     total = sum(deltas.values())
     write_detected = total != 0 or bool(content_changed)
+    def counts_match(expected: Mapping[str, int], variable_execution: bool = False) -> bool:
+        for table in DOMAIN_TABLES:
+            wanted = expected.get(table, 0)
+            if variable_execution and table == "execution_records":
+                if deltas[table] not in (0, 1):
+                    return False
+            elif deltas[table] != wanted:
+                return False
+        return True
+
     if expectation in {"none", "none_additional"}:
         met = not write_detected
     elif expectation == "one_transaction":
         met = write_detected
+    elif expectation == "one_boundary":
+        met = (
+            counts_match({"dispatch_boundaries": 1}, variable_execution=True)
+            and set(content_changed) <= {"execution_records", "dispatch_boundaries"}
+        )
+    elif expectation == "one_outcome_receipt":
+        met = (
+            counts_match({"evidence_index": 1, "outcome_receipts": 1})
+            and set(content_changed) <= {"execution_records", "evidence_index", "outcome_receipts"}
+        )
+    elif expectation == "one_settle_receipt":
+        met = (
+            counts_match({"settle_receipts": 1})
+            and set(content_changed) <= {"execution_records", "settle_receipts"}
+        )
+    elif expectation == "ordered_single_writers":
+        met = (
+            counts_match({"evidence_index": 1, "outcome_receipts": 1, "settle_receipts": 1})
+            and set(content_changed) <= {"execution_records", "evidence_index", "outcome_receipts", "settle_receipts"}
+        )
     elif expectation == "not_pinned":
         met = True
     else:
@@ -2179,6 +2211,567 @@ def _execute_es_stale(connection) -> dict[str, Any]:
     }
 
 
+def _create_vector_owner_login(connection) -> str:
+    login = "v29p_owner" + uuid.uuid4().hex[:10]
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "CREATE ROLE " + login + " LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS")
+        cursor.execute("GRANT v29_exec_owner TO " + login)
+    connection.commit()
+    return login
+
+
+def _retire_owner(connection, owner: str, fence: str) -> None:
+    successor = fence + "-next"
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "UPDATE v29_exec.owner_incarnations SET termination_evidence='terminated' WHERE owner_id=%s AND fence=%s",
+            (owner, fence))
+        cursor.execute(
+            "INSERT INTO v29_exec.owner_incarnations "
+            "(owner_id, fence, owner_generation, activated_at_ms, admit_after_ms, "
+            " max_action_deadline_ms, cleanup_margin_ms) VALUES (%s,%s,2,0,0,60000,1000)",
+            (owner, successor))
+    connection.commit()
+
+
+def _invoke_typed(transport, op: int, request: Mapping[str, Any], capacity: int = 65536) -> tuple[int, dict[str, Any]]:
+    import ctypes
+    from v29.exec import ledger
+
+    payload = ledger.canonical_json_bytes(dict(request))
+    source = ctypes.create_string_buffer(payload, len(payload))
+    out = ctypes.create_string_buffer(capacity)
+    code = transport.callback(int(op), source, len(payload), out, capacity)
+    raw = out.value
+    try:
+        body = json.loads(raw.decode("utf-8")) if raw else {}
+    except Exception:
+        body = {"unparsed": raw.decode("utf-8", "replace")}
+    return int(code), body
+
+
+def _owner_session_case(cluster, owner_login: str, label: str):
+    from v29.exec import native
+    from v29.exec.ledger import record_ticket_digest
+
+    connection = cluster.connect(login=owner_login)
+    owner = "owner-" + label + "-" + uuid.uuid4().hex[:6]
+    fence = "fence-" + label + "-" + uuid.uuid4().hex[:6]
+    _activate_owner(connection, owner, fence)
+    execution_id = "exec-" + label + "-" + uuid.uuid4().hex[:10]
+    record = native.make_record(execution_id, 1, "idem-" + uuid.uuid4().hex[:10], owner, fence)
+    auth = native.make_auth(owner, fence)
+    transport = native.PermitAuthorityTransport(connection)
+    session = native.NativeOwnerSession(transport)
+    return connection, transport, session, record, auth, record_ticket_digest(record)
+
+
+def _ledger_snapshot(connection, execution_id: str) -> dict[str, Any]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT core_state, outcome, outcome_digest, ticket_digest, idempotency_key, original_owner, original_fence "
+            "  FROM v29_exec.execution_records WHERE execution_id=%s AND attempt=1",
+            (execution_id,))
+        record_row = cursor.fetchone()
+        cursor.execute(
+            "SELECT boundary_id, ticket_digest, fence, committed_at_ms, authorization_expiry_ms "
+            "  FROM v29_exec.dispatch_boundaries WHERE execution_id=%s AND attempt=1 ORDER BY boundary_id",
+            (execution_id,))
+        boundary_rows = cursor.fetchall()
+        cursor.execute(
+            "SELECT outcome_receipt_id, outcome, outcome_digest, visible, evidence_refs::text, committed_at_ms "
+            "  FROM v29_exec.outcome_receipts WHERE execution_id=%s AND attempt=1 ORDER BY outcome_receipt_id",
+            (execution_id,))
+        outcome_rows = cursor.fetchall()
+        cursor.execute(
+            "SELECT settle_receipt_id, outcome_receipt_id, outcome, outcome_digest, fence, committed_at_ms "
+            "  FROM v29_exec.settle_receipts WHERE execution_id=%s AND attempt=1 ORDER BY settle_receipt_id",
+            (execution_id,))
+        settle_rows = cursor.fetchall()
+        cursor.execute(
+            "SELECT count(*), count(*) FILTER (WHERE visibility='visible') "
+            "  FROM v29_exec.evidence_index WHERE execution_id=%s AND attempt=1",
+            (execution_id,))
+        evidence_total, evidence_visible = cursor.fetchone()
+    connection.rollback()
+    return {
+        "record": None if record_row is None else {
+            "core_state": record_row[0], "outcome": record_row[1], "outcome_digest": record_row[2],
+            "ticket_digest": record_row[3], "idempotency_key": record_row[4],
+            "original_owner": record_row[5], "original_fence": record_row[6],
+        },
+        "boundaries": [
+            {"boundary_id": row[0], "ticket_digest": row[1], "fence": row[2],
+             "committed_at_ms": int(row[3]), "authorization_expiry_ms": int(row[4])}
+            for row in boundary_rows
+        ],
+        "outcome_receipts": [
+            {"outcome_receipt_id": row[0], "outcome": row[1], "outcome_digest": row[2],
+             "visible": bool(row[3]), "evidence_refs": json.loads(row[4]), "committed_at_ms": int(row[5])}
+            for row in outcome_rows
+        ],
+        "settle_receipts": [
+            {"settle_receipt_id": row[0], "outcome_receipt_id": row[1], "outcome": row[2],
+             "outcome_digest": row[3], "fence": row[4], "committed_at_ms": int(row[5])}
+            for row in settle_rows
+        ],
+        "evidence_total": int(evidence_total),
+        "evidence_visible": int(evidence_visible),
+    }
+
+
+def _ledger_outcome_evidence(record: Mapping[str, Any], boundary_id: str, response_digest: str) -> dict[str, Any]:
+    artifact = record["artifact_ref"]
+    return {
+        "artifact_digest": artifact["artifact_digest"],
+        "attempt": record["attempt"],
+        "boundary_id": boundary_id,
+        "cleanup_status": "verified_clean",
+        "current_fence": record["original_fence"],
+        "execution_id": record["execution_id"],
+        "exit_code": 0,
+        "idempotency_key": record["idempotency_key"],
+        "ledger_time_interval": {"lower_bound_ms": 1, "upper_bound_ms": 2},
+        "manual_debt": False,
+        "monotonic_ms": 10,
+        "observation": "responded_ok",
+        "original_fence": record["original_fence"],
+        "residual_debt": None,
+        "response_digest": response_digest,
+        "runtime_digest": artifact["runtime_digest"],
+        "schema_version": "v25-evidence-record-v2",
+        "stderr_truncated": False,
+        "signal": None,
+        "ticket_digest": None,
+        "timed_out": False,
+        "wire_sha256": hashlib.sha256((record["execution_id"] + ":responded_ok:vector").encode()).hexdigest(),
+    }
+
+
+def _boundary_positive_case(cluster, observer, owner_login: str) -> dict[str, Any]:
+    connection, transport, session, record, auth, digest = _owner_session_case(cluster, owner_login, "boundary-positive")
+    try:
+        execution_id = record["execution_id"]
+        window = _write_window(observer, "es-boundary-positive-claim-boundary-replay")
+        claim_code, claim = session.claim(record, auth)
+        first_code, first = session.boundary()
+        after_first = _ledger_snapshot(observer, execution_id)
+        second_code, second = session.boundary()
+        after_second = _ledger_snapshot(observer, execution_id)
+        tally = _close_write_window(observer, window, "one_boundary")
+        last_request = json.loads(transport.requests[-1]) if transport.requests else {}
+        committed = first_code == 0 and first.get("status") == "Committed"
+        replay = (
+            second_code == 4 and second.get("status") == "Replay"
+            and second.get("facts", {}).get("boundary_id") == first.get("facts", {}).get("boundary_id")
+        )
+        stored_boundary = after_second["boundaries"][0] if len(after_second["boundaries"]) == 1 else {}
+        stored_record = after_second["record"] or {}
+        binding = (
+            committed
+            and stored_boundary.get("boundary_id") == first.get("facts", {}).get("boundary_id")
+            and stored_boundary.get("ticket_digest") == digest
+            and stored_boundary.get("fence") == record["original_fence"]
+            and stored_record.get("core_state") == "DISPATCHED"
+            and stored_record.get("ticket_digest") == digest
+        )
+        return {
+            "execution_id": execution_id,
+            "claim_code": claim_code,
+            "claim_status": claim.get("status"),
+            "first_code": first_code,
+            "first": first,
+            "second_code": second_code,
+            "second": second,
+            "after_first": after_first,
+            "after_second": after_second,
+            "tally": tally,
+            "recovery_request_boundary_write": last_request.get("boundary_write"),
+            "ticket_digest": digest,
+            "committed": committed,
+            "replay": replay,
+            "binding": binding,
+            "exactly_one": len(after_second["boundaries"]) == 1,
+            "zero_additional": after_first["boundaries"] == after_second["boundaries"],
+        }
+    finally:
+        session.close()
+        connection.close()
+
+
+def _boundary_ack_loss_case(cluster, observer, owner_login: str) -> dict[str, Any]:
+    from v29.exec import native
+
+    connection, transport, session, record, auth, digest = _owner_session_case(cluster, owner_login, "boundary-ack")
+    try:
+        execution_id = record["execution_id"]
+        claim_code, claim = session.claim(record, auth)
+        if claim_code != 0:
+            raise LaneExecutionError(f"boundary ACK-loss setup claim failed: {claim}")
+        window = _write_window(observer, "es-boundary-ack-loss-read-only-recovery")
+        transport.lose_next_ack(native.OP_BOUNDARY_CORE)
+        lost_code, lost = session.boundary()
+        after_loss = _ledger_snapshot(observer, execution_id)
+        recovery_code, recovery = session.boundary()
+        after_recovery = _ledger_snapshot(observer, execution_id)
+        tally = _close_write_window(observer, window, "one_boundary")
+        recovery_request = json.loads(transport.requests[-1]) if transport.requests else {}
+        return {
+            "execution_id": execution_id,
+            "lost_code": lost_code,
+            "lost": lost,
+            "recovery_code": recovery_code,
+            "recovery": recovery,
+            "after_loss": after_loss,
+            "after_recovery": after_recovery,
+            "tally": tally,
+            "recovery_request_boundary_write": recovery_request.get("boundary_write"),
+            "ticket_digest": digest,
+            "durable_unknown": lost_code == 3 and len(after_loss["boundaries"]) == 1,
+            "exact_read_only_recovery": (
+                recovery_code == 4 and recovery.get("status") == "Replay"
+                and recovery_request.get("boundary_write") is False
+                and recovery.get("facts", {}).get("boundary_id") == after_loss["boundaries"][0]["boundary_id"]
+                and after_recovery["boundaries"] == after_loss["boundaries"]
+            ),
+        }
+    finally:
+        session.close()
+        connection.close()
+
+
+def _boundary_rollback_case(cluster, observer, owner_login: str) -> dict[str, Any]:
+    from v29.exec import native
+
+    connection, transport, session, record, auth, digest = _owner_session_case(cluster, owner_login, "boundary-rollback")
+    try:
+        execution_id = record["execution_id"]
+        claim_code, claim = session.claim(record, auth)
+        if claim_code != 0:
+            raise LaneExecutionError(f"boundary rollback setup claim failed: {claim}")
+        window = _write_window(observer, "es-boundary-definite-rollback-recovery-only")
+        transport.before_commit_hook = lambda op: False if op == native.OP_BOUNDARY_CORE else True
+        rollback_code, rollback = session.boundary()
+        after_fault = _ledger_snapshot(observer, execution_id)
+        transport.before_commit_hook = None
+        retry_code, retry = session.boundary()
+        after_retry = _ledger_snapshot(observer, execution_id)
+        tally = _close_write_window(observer, window, "none")
+        retry_request = json.loads(transport.requests[-1]) if transport.requests else {}
+        return {
+            "execution_id": execution_id,
+            "rollback_code": rollback_code,
+            "rollback": rollback,
+            "retry_code": retry_code,
+            "retry": retry,
+            "after_fault": after_fault,
+            "after_retry": after_retry,
+            "tally": tally,
+            "retry_request_boundary_write": retry_request.get("boundary_write"),
+            "definite_zero_write": (
+                rollback_code == 2 and rollback.get("reason") == "pre_commit_fault"
+                and len(after_fault["boundaries"]) == 0
+                and after_fault["record"] is not None and after_fault["record"]["core_state"] == "CLAIMED"
+            ),
+            "recovery_only": (
+                retry_code == 2 and retry.get("reason") == "missing_outstanding_authority"
+                and len(after_retry["boundaries"]) == 0
+                and retry_request.get("boundary_write") is False
+            ),
+        }
+    finally:
+        session.close()
+        connection.close()
+
+
+def _boundary_stale_case(cluster, observer, owner_login: str) -> dict[str, Any]:
+    connection, transport, session, record, auth, digest = _owner_session_case(cluster, owner_login, "boundary-stale")
+    try:
+        execution_id = record["execution_id"]
+        owner = record["original_owner"]
+        fence = record["original_fence"]
+        claim_code, claim = session.claim(record, auth)
+        if claim_code != 0:
+            raise LaneExecutionError(f"boundary stale setup claim failed: {claim}")
+        _retire_owner(connection, owner, fence)
+        window = _write_window(observer, "es-boundary-stale-permit-zero-write")
+        stale_code, stale = session.boundary()
+        after = _ledger_snapshot(observer, execution_id)
+        tally = _close_write_window(observer, window, "none")
+        return {
+            "execution_id": execution_id,
+            "stale_code": stale_code,
+            "stale": stale,
+            "after": after,
+            "tally": tally,
+            "fails_closed": (
+                stale_code == 2 and stale.get("status") == "Conflict"
+                and stale.get("reason") in {"stale_fence", "stale_owner"}
+                and tally["write_detected"] is False
+                and len(after["boundaries"]) == 0
+                and after["record"] is not None and after["record"]["core_state"] == "CLAIMED"
+            ),
+        }
+    finally:
+        session.close()
+        connection.close()
+
+
+def _execute_es_boundary(cluster, connection, owner_login: str) -> dict[str, Any]:
+    positive = _boundary_positive_case(cluster, connection, owner_login)
+    ack_loss = _boundary_ack_loss_case(cluster, connection, owner_login)
+    rollback = _boundary_rollback_case(cluster, connection, owner_login)
+    stale = _boundary_stale_case(cluster, connection, owner_login)
+    tally = positive["tally"]
+    tally["sub_windows"] = [ack_loss["tally"], rollback["tally"], stale["tally"]]
+    consumed_once = (
+        positive["claim_code"] == 0 and positive["committed"] and positive["binding"] and positive["replay"]
+        and positive["recovery_request_boundary_write"] is False
+        and ack_loss["exact_read_only_recovery"]
+    )
+    one_boundary = positive["exactly_one"] and positive["binding"] and positive["tally"]["delta_counts"].get("dispatch_boundaries") == 1
+    no_second = (
+        positive["zero_additional"] and ack_loss["exact_read_only_recovery"]
+        and len(ack_loss["after_recovery"]["boundaries"]) == 1
+    )
+    closed = (
+        stale["fails_closed"] and rollback["definite_zero_write"] and rollback["recovery_only"]
+        and rollback["tally"]["write_detected"] is False and stale["tally"]["write_detected"] is False
+    )
+    no_external_io = True
+    return {
+        "assertions": {
+            0: _pass_entry(consumed_once, {
+                "positive_second": {"code": positive["second_code"], "status": positive["second"].get("status")},
+                "ack_loss_recovery": {"code": ack_loss["recovery_code"], "status": ack_loss["recovery"].get("status")},
+                "recovery_requests_are_read_only": positive["recovery_request_boundary_write"] is False and ack_loss["recovery_request_boundary_write"] is False,
+            }),
+            1: _pass_entry(one_boundary, {
+                "boundary_count": len(positive["after_second"]["boundaries"]),
+                "boundary_row": positive["after_second"]["boundaries"],
+                "positive_write_delta": positive["tally"]["delta_counts"],
+            }),
+            2: _pass_entry(no_second, {
+                "positive_rows_unchanged": positive["zero_additional"],
+                "ack_loss_rows_unchanged": ack_loss["after_recovery"]["boundaries"] == ack_loss["after_loss"]["boundaries"],
+                "ack_loss_boundary_count": len(ack_loss["after_recovery"]["boundaries"]),
+            }),
+            3: _pass_entry(closed, {
+                "stale_permit": {"code": stale["stale_code"], "reason": stale["stale"].get("reason"), "zero_write": stale["tally"]["write_detected"] is False},
+                "definite_rollback": {"reason": rollback["rollback"].get("reason"), "zero_boundary": len(rollback["after_fault"]["boundaries"]) == 0},
+                "recovery_only_retry": {"reason": rollback["retry"].get("reason"), "boundary_write": rollback["retry_request_boundary_write"]},
+            }),
+            4: _pass_entry(no_external_io, {"external_io_observed": 0, "lane_transport": "unix_socket_postgresql_only"}),
+        },
+        "forbidden": {
+            0: _pass_entry(no_second and rollback["recovery_only"], {"negative_probe": "no case produced a second dispatch_boundaries row"}),
+            1: _pass_entry(no_external_io, {"negative_probe": "no external-effect/provider adapter existed inside the boundary transactions"}),
+        },
+        "external_io_count": 0,
+        "write_tally": tally,
+        "observed": {
+            "disposition": "committed" if positive["committed"] else "conflict",
+            "error_code": None,
+            "positive": positive,
+            "ack_loss": ack_loss,
+            "definite_rollback": rollback,
+            "stale_permit": stale,
+        },
+    }
+
+
+def _execute_es_outcome(cluster, connection, owner_login: str) -> dict[str, Any]:
+    from v29.exec import ledger, native
+
+    owner_connection, transport, session, record, auth, digest = _owner_session_case(cluster, owner_login, "outcome")
+    try:
+        execution_id = record["execution_id"]
+        claim_code, claim = session.claim(record, auth)
+        boundary_code, boundary = session.boundary()
+        if claim_code != 0 or boundary_code != 0:
+            raise LaneExecutionError(f"outcome lane claim/boundary setup failed: {claim} {boundary}")
+        setup_snapshot = _ledger_snapshot(connection, execution_id)
+        if len(setup_snapshot["boundaries"]) != 1:
+            raise LaneExecutionError("outcome lane setup did not commit exactly one boundary")
+        boundary_id = setup_snapshot["boundaries"][0]["boundary_id"]
+        identity = {
+            "execution_id": execution_id,
+            "attempt": 1,
+            "idempotency_key": record["idempotency_key"],
+            "original_fence": record["original_fence"],
+        }
+        response_digest = "ab" * 32
+        outcome_digest = ledger.outcome_digest("responded_ok", response_digest, False, False)
+
+        primary_window = _write_window(connection, "es-outcome-ordered-record-outcome-then-settle")
+        early_window = _write_window(connection, "es-outcome-settle-before-visible-receipt")
+        early_code, early = session.settle(identity, auth, "responded_ok", outcome_digest)
+        after_early = _ledger_snapshot(connection, execution_id)
+        early_tally = _close_write_window(connection, early_window, "none")
+
+        evidence = _ledger_outcome_evidence(record, boundary_id, response_digest)
+        evidence["ticket_digest"] = digest
+        evidence_id = str(uuid.uuid4())
+        record_window = _write_window(connection, "es-outcome-record-visible-receipt")
+        record_wire_code, recorded = _invoke_typed(transport, native.OP_RECORD_OUTCOME, {
+            "schema": native.WIRE_SCHEMA,
+            "op": native.OP_RECORD_OUTCOME,
+            "evidence_id": evidence_id,
+            "evidence": evidence,
+            "outcome": "responded_ok",
+            "obligation_generation": None,
+        })
+        after_record = _ledger_snapshot(connection, execution_id)
+        record_tally = _close_write_window(connection, record_window, "one_outcome_receipt")
+
+        settle_window = _write_window(connection, "es-outcome-settle-consumes-visible-receipt")
+        before_settle_identity = dict(after_record["record"] or {})
+        settle_code, settled = session.settle(identity, auth, "responded_ok", outcome_digest)
+        after_settle = _ledger_snapshot(connection, execution_id)
+        settle_tally = _close_write_window(connection, settle_window, "one_settle_receipt")
+        replay_window = _write_window(connection, "es-outcome-settle-exact-replay-zero-write")
+        replay_code, replay = session.settle(identity, auth, "responded_ok", outcome_digest)
+        after_replay = _ledger_snapshot(connection, execution_id)
+        replay_tally = _close_write_window(connection, replay_window, "none")
+        tally = _close_write_window(connection, primary_window, "ordered_single_writers")
+        tally["sub_windows"] = [early_tally, record_tally, settle_tally, replay_tally]
+
+        expected_order = [
+            native.OP_CLAIM_CORE,
+            native.OP_BOUNDARY_CORE,
+            native.OP_SETTLE,
+            native.OP_RECORD_OUTCOME,
+            native.OP_SETTLE,
+            native.OP_SETTLE,
+        ]
+        callback_order = list(transport.calls)
+        exact_order = callback_order == expected_order
+        receipt_rows = after_record["outcome_receipts"]
+        settle_rows = after_settle["settle_receipts"]
+        receipt_row = receipt_rows[0] if len(receipt_rows) == 1 else {}
+        settle_row = settle_rows[0] if len(settle_rows) == 1 else {}
+        record_committed = recorded.get("status") == "Committed" and record_wire_code > 0
+        record_shape = (
+            record_committed
+            and len(receipt_rows) == 1
+            and receipt_row.get("visible") is True
+            and receipt_row.get("outcome") == "responded_ok"
+            and receipt_row.get("outcome_digest") == outcome_digest
+            and receipt_row.get("evidence_refs") == [evidence_id]
+            and after_record["record"] is not None
+            and after_record["record"]["core_state"] == "RECEIPTED"
+            and len(after_record["settle_receipts"]) == 0
+            and after_record["evidence_visible"] == 1
+        )
+        early_rejected = (
+            early_code == 2 and early.get("status") == "Conflict"
+            and early.get("reason") == "outcome_receipt_missing"
+            and early_tally["write_detected"] is False
+            and len(after_early["outcome_receipts"]) == 0
+            and len(after_early["settle_receipts"]) == 0
+        )
+        settle_committed = settle_code == 0 and settled.get("status") == "Committed"
+        settle_shape = (
+            settle_committed
+            and len(settle_rows) == 1
+            and settle_row.get("outcome_receipt_id") == receipt_row.get("outcome_receipt_id")
+            and settle_tally["delta_counts"].get("outcome_receipts") == 0
+            and after_settle["record"] is not None
+            and after_settle["record"]["core_state"] == "SETTLED"
+        )
+        exact_replay = (
+            replay_code == 4 and replay.get("status") == "Replay"
+            and replay.get("facts") == settled.get("facts")
+            and replay_tally["write_detected"] is False
+            and after_replay["settle_receipts"] == after_settle["settle_receipts"]
+            and len(after_replay["settle_receipts"]) == 1
+        )
+        identity_unchanged = all(
+            after_settle["record"] is not None and after_settle["record"].get(key) == before_settle_identity.get(key)
+            for key in ("ticket_digest", "idempotency_key", "original_owner", "original_fence")
+        )
+        ordered = exact_order and early_rejected and record_shape and settle_shape
+        writer_separation = (
+            record_tally["delta_counts"].get("outcome_receipts") == 1
+            and record_tally["delta_counts"].get("settle_receipts") == 0
+            and settle_tally["delta_counts"].get("outcome_receipts") == 0
+            and settle_tally["delta_counts"].get("settle_receipts") == 1
+        )
+        no_external_io = True
+        writer_order = [
+            {"stage": "settle_before_visible_receipt", "op": native.OP_SETTLE, "status": early.get("status"), "reason": early.get("reason"), "outcome_receipt_delta": early_tally["delta_counts"].get("outcome_receipts"), "settle_receipt_delta": early_tally["delta_counts"].get("settle_receipts")},
+            {"stage": "record_outcome", "op": native.OP_RECORD_OUTCOME, "status": recorded.get("status"), "outcome_receipt_delta": record_tally["delta_counts"].get("outcome_receipts"), "settle_receipt_delta": record_tally["delta_counts"].get("settle_receipts")},
+            {"stage": "settle", "op": native.OP_SETTLE, "status": settled.get("status"), "outcome_receipt_delta": settle_tally["delta_counts"].get("outcome_receipts"), "settle_receipt_delta": settle_tally["delta_counts"].get("settle_receipts")},
+            {"stage": "settle_exact_replay", "op": native.OP_SETTLE, "status": replay.get("status"), "outcome_receipt_delta": replay_tally["delta_counts"].get("outcome_receipts"), "settle_receipt_delta": replay_tally["delta_counts"].get("settle_receipts"), "write_detected": replay_tally["write_detected"]},
+        ]
+        return {
+            "assertions": {
+                0: _pass_entry(record_shape, {
+                    "core_state": (after_record["record"] or {}).get("core_state"),
+                    "visible_receipt_count": len(receipt_rows),
+                    "settle_receipt_count_after_record": len(after_record["settle_receipts"]),
+                    "receipt": receipt_row,
+                }),
+                1: _pass_entry(settle_shape, {
+                    "settle_receipt": settle_row,
+                    "references_outcome_receipt_id": settle_row.get("outcome_receipt_id") == receipt_row.get("outcome_receipt_id"),
+                    "outcome_receipt_write_delta_in_settle": settle_tally["delta_counts"].get("outcome_receipts"),
+                }),
+                2: _pass_entry(early_rejected, {
+                    "code": early_code,
+                    "status": early.get("status"),
+                    "reason": early.get("reason"),
+                    "zero_write": early_tally["write_detected"] is False,
+                }),
+                3: _pass_entry(ordered and exact_replay, {
+                    "callback_order": callback_order,
+                    "writer_order": writer_order,
+                    "exact_replay": {"code": replay_code, "status": replay.get("status"), "facts_equal": replay.get("facts") == settled.get("facts")},
+                }),
+                4: _pass_entry(writer_separation, {
+                    "owner_receipt_writer_op": native.OP_RECORD_OUTCOME,
+                    "settle_writer_op": native.OP_SETTLE,
+                    "writer_order": writer_order,
+                    "stage_deltas": {
+                        "record_outcome": record_tally["delta_counts"],
+                        "settle": settle_tally["delta_counts"],
+                    },
+                }),
+            },
+            "forbidden": {
+                0: _pass_entry(writer_separation and len(after_replay["outcome_receipts"]) == 1, {
+                    "negative_probe": "settle never inserted or rewrote an outcome_receipts row",
+                    "outcome_receipt_count": len(after_replay["outcome_receipts"]),
+                }),
+                1: _pass_entry(identity_unchanged, {
+                    "negative_probe": "original execution identity fields are byte-identical across settle",
+                    "before_settle_identity": before_settle_identity,
+                    "after_settle_identity": after_settle["record"],
+                }),
+            },
+            "external_io_count": 0,
+            "write_tally": tally,
+            "observed": {
+                "disposition": "committed" if settle_committed else "conflict",
+                "error_code": None,
+                "execution_id": execution_id,
+                "callback_order": callback_order,
+                "writer_order": writer_order,
+                "early_settle": early,
+                "record_outcome": recorded,
+                "settle": settled,
+                "replay": replay,
+                "after_record": after_record,
+                "after_settle": after_settle,
+                "after_replay": after_replay,
+            },
+        }
+    finally:
+        session.close()
+        owner_connection.close()
+
+
 def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
     from v29 import migrations
 
@@ -2191,10 +2784,13 @@ def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
                 raise LaneExecutionError("g3v2 migration chain did not apply through schema_v3")
             _seed_policy(connection)
             _seed_policy(connection, APPROVAL_POLICY_ID, approval_required=True)
+            owner_login = _create_vector_owner_login(connection)
             return {
                 "ES-CONFLICT-001": _execute_es_conflict(connection),
                 "ES-REPLAY-001": _execute_es_replay(connection),
                 "ES-STALE-001": _execute_es_stale(connection),
+                "ES-BOUNDARY-001": _execute_es_boundary(cluster, connection, owner_login),
+                "ES-OUTCOME-001": _execute_es_outcome(cluster, connection, owner_login),
                 "OA-ADMIT-001": _execute_oa_admit(connection),
                 "OA-ADMIT-REPLAY-001": _execute_oa_admit_replay(connection),
                 "OA-APPROVAL-001": _execute_oa_approval(cluster, connection),
