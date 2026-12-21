@@ -103,6 +103,12 @@ same-process resistance, exactly-once, live-provider proof, cross-process unique
 privileged-writer resistance, clock conservatism or G3 closure. **R2/F7 remains properly
 parked.**
 
+**Reviewer caution (fifth review).** `v29/tests/test_g3_toolchain.py` rebuilds the shared-target
+dylib **without** the custody feature, so two gates running concurrently in one checkout can
+transiently unload custody symbols; sequential gate order self-heals because each dependent
+gate rebuilds. The reviewer's own first native-owner failure was this artifact of its own
+concurrency, not a candidate defect. Run the gates sequentially.
+
 **D-G3-01a remains open** (fifth rejection). **D-G3-01b** is accepted once a reviewer
 confirms the wording fixes.
 
