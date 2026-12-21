@@ -6,11 +6,11 @@
 **closed only within the private trusted-clock contract** stated below; the `1000 ppm`
 rate bound, no-forward-step database-clock behavior inside the bounded horizon, and lease
 provenance are contract premises, not universal guarantees. The current regression is
-`24 gates / 1037 cases`, aggregate `19/19`; focused counts are native owner `33`,
-permit `123`, export `74`, G3-S5 registry `131`, and mutation audit `171 cases / 80
-registered mutants killed / 4 accepted residual`. The independent additive schema-v3 gate
-`v29/tests/test_g3_schema_v3.py` passes `315` cases but is not yet part of that regression.
-Overall G3 is still **not closed**: GC-05 through GC-11 remain in
+`24 gates / 1048 cases`, aggregate `19/19`; focused counts are native owner `33`,
+permit `123`, export `74`, G3-S5 registry `131`, PostgreSQL ledger `24`, and mutation
+audit `171 cases / 80 registered mutants killed / 4 accepted residual`. The independent
+additive schema-v3 gate `v29/tests/test_g3_schema_v3.py` passes `368` cases but is not yet
+part of that regression. Overall G3 is still **not closed**: GC-05 through GC-11 remain in
 `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md`.
 
 Seven formal rejections are on record. The re-review of `794c9f7` accepted the engineering half (A); after four status-sync contradictions were corrected in `47d330b`, the original reviewer gave final acceptance to the documentation half (B). The root cause
@@ -96,10 +96,10 @@ and lease provenance remains a trusted private input. Consequently R2/F7 is clos
 private contract but is **not** a universal clock-agreement claim, not an independent
 lease-provenance claim, and not a cross-process/cross-host clock or lease result.
 
-Current supporting counts: full regression `24 gates / 1037 cases`, aggregate `19/19`;
-native owner `33`, permit `123`, export `74`, G3-S5 registry `131`, mutation audit `171
-cases / 80 registered mutants killed / 4 accepted residual`; independent schema-v3 gate
-`315` cases outside the regression.
+Current supporting counts: full regression `24 gates / 1048 cases`, aggregate `19/19`;
+native owner `33`, permit `123`, export `74`, G3-S5 registry `131`, PostgreSQL ledger
+`24`, mutation audit `171 cases / 80 registered mutants killed / 4 accepted residual`;
+independent schema-v3 gate `368` cases outside the regression.
 
 ### GC-05 additive schema-v3 status (2026-12-22, partial)
 
@@ -127,19 +127,40 @@ budget remains, `obligation_start_compensation` records invalid approval admissi
 durable compensation attempt with budget consumption and a committed `approval_invalid`
 receipt.
 
-This status does **not** close GC-05 or all OA/ES vector semantics. The 315-case schema-v3
+The schema-v3/ledger core now also implements the production semantics needed by the
+compensation, claimed-no-boundary and visibility lanes. The three compensation terminal
+entrypoints locate the unique open compensation attempt inside the obligation CAS
+transaction and atomically write that attempt's terminal state and `settled_at`; zero or
+multiple open attempts are stale zero-write outcomes, while replay and competing terminal
+marks remain serialized. `start_compensation` refuses compensation-identity reuse
+(original `external_execution_id` or an already-existing execution record) as zero-write
+`invalid_args` without an admission attempt, budget debit or receipt. `mark_not_sent`
+durably re-reads `execution_records`, `dispatch_boundaries` and `evidence_index` in the
+same CAS transaction and permits `resolved_not_sent` only for the claimed/known-not-sent
+shape with no boundary, compatible visible evidence, and no contradictory or unreadable
+facts. `classify_visibility` and `reconcile_orphan` classify durable facts as
+`resolved_not_sent`, `boundary_committed` or honest `unknown` through the closed
+transition matrix rather than using the `visibility_unknown` self-loop. In the PostgreSQL
+ledger adapter, `record_outcome(known_not_sent)` no longer advances evidence-ready state,
+and `settle` dispatches `known_not_sent` to `mark_not_sent` while other outcomes still use
+`mark_settled`.
+
+This status does **not** close GC-05 or all OA/ES vector semantics. The 368-case schema-v3
 gate is independent and outside the 24-gate regression. Vector execution is partial rather
-than absent: the independent vector runner has pass result documents for `ES-CANON-001`,
-`ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001` and `ES-STALE-001`; the other 16
+than absent: the independent vector runner has pass result documents for eight required
+lanes (`ES-CANON-001`, `ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`,
+`ES-STALE-001`, `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001` and `OA-EXPIRY-001`); the other 13
 required lanes remain `not_run`, while `OA-CANCEL-001` and `OA-RESTORE-001` are the two
-deferred `not_applicable_for_g3` rows. The approval semantics are focused SQL/gate evidence
-only: `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`, `OA-APPROVAL-001`, `OA-EXPIRY-001`,
-`OA-EXPIRY-002` and the other unexecuted required lanes remain `not_run`, so no
-approval/expiry vector pass is claimed. The contract-v2
-`approval_invalid_after_admission` mapping now has production SQL semantics, but its
-vector-bound evidence has not executed. Unconfirmed-commit `unknown` and the
-operator/restore vector lanes (including authoritative-reread/cancel interaction and
-restore checklist/dispatch-reopen behavior) remain open. GC-05 is **in progress / partial**.
+deferred `not_applicable_for_g3` rows; the runner partition remains `pass=8`,
+`not_run=13`, `not_applicable=2`. The new compensation/not-sent/visibility semantics
+are focused SQL/ledger evidence only: `OA-COMP-NOTSENT-001`,
+`OA-CLAIMED-NO-BOUNDARY-001` and `OA-VISIBILITY-001` remain `not_run`. `OA-APPROVAL-001`
+also remains `not_run` because its commit-visibility Request-unknown assertion lacks a
+real caller-side witness; that unknown witness is not closed. Approval/expiry vector
+evidence is partial (`OA-APPROVAL-001` still lacks pass evidence and `OA-EXPIRY-002` is unexecuted).
+Unconfirmed-commit `unknown` and the operator/restore vector lanes (including
+authoritative-reread/cancel interaction and restore checklist/dispatch-reopen behavior)
+remain open. GC-05 is **in progress / partial**.
 
 For GC-03 accounting, contract v2 explicitly permits the controlled catalog/profile
 exception in root `v29/migrations.py`. Consequently the active invariant is behavioral:

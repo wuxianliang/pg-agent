@@ -113,10 +113,10 @@ non-matching or non-waiting run.
 
 ## Inherited G3 qualifier (mandatory when restating the baseline)
 
-The G3 gates are green at **24 gates / 1037 cases** with the 19/19 aggregate as of
+The G3 gates are green at **24 gates / 1048 cases** with the 19/19 aggregate as of
 2026-12-22 (at G4 closeout they were 22 / 632; the intermediate D-G3-01 acceptance
 tree was 968; current growth includes the R2/F7 clock repair and additive schema-v3
-registry wiring; G3-S5 registry is now 131 cases). D-G3-01 was **split** on 2026-12-20 after a fourth independent review
+registry wiring; G3-S5 registry is now 131 cases and `test_g3_pg_ledger.py` is now 24 cases). D-G3-01 was **split** on 2026-12-20 after a fourth independent review
 rejected the engineering half. The evidence-presentation findings were later repaired
 in `794c9f7`; re-review accepted A / engineering, and the original reviewer gave final
 B / documentation acceptance after the status-sync fixes in `47d330b`. Both halves are
@@ -128,17 +128,19 @@ additive contract-v2 core: migration 10 `0010_exec_obligation_contract_v2`, gene
 `schema_v3.sql`, and the `g3v2` chain `1,2,3,4,5,7,8,10`, with strict canonical payload
 validation before `jsonb` normalization and method-aware replay identity
 `(session_user, request_key, method, strict payload digest)`. The independent
-`test_g3_schema_v3.py` gate passes 315 cases outside the 24-gate regression. That is only
-partial GC-05 SQL/profile evidence. Vector execution is partial rather than absent: the
-first five ES lanes (`ES-CANON-001`, `ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`,
-`ES-STALE-001`) pass, the other 16 required OA/ES lanes remain `not_run`, and
-`OA-CANCEL-001`/`OA-RESTORE-001` remain the two deferred rows. Schema v3 now implements
-production approval/expiry semantics: `approval_issue`/`approval_get`/`approval_revoke`,
-locked boundary-checkpoint consumption, and durable `approval_invalid` receipts from
-`obligation_start_compensation`. These are focused SQL/gate evidence only; the
-corresponding OA vector lanes remain `not_run`, and no approval/expiry vector pass is
-claimed. The contract-v2 `approval_invalid_after_admission` mapping now has production SQL
-semantics, but its vector-bound evidence has not executed. Unconfirmed-commit `unknown`,
+`test_g3_schema_v3.py` gate passes 368 cases outside the 24-gate regression. That is only
+partial GC-05 SQL/profile evidence. Vector execution is partial rather than absent: eight
+required lanes pass (the first five ES lanes plus `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`
+and `OA-EXPIRY-001`), the other 13 required OA/ES lanes remain `not_run`, and
+`OA-CANCEL-001`/`OA-RESTORE-001` remain the two deferred rows (`pass=8` / `not_run=13` /
+`not_applicable=2`). Schema v3 and the
+PostgreSQL ledger adapter now implement production approval/expiry plus
+compensation/not-sent/visibility semantics: atomic compensation terminal writeback,
+compensation-identity reuse refusal, durable `mark_not_sent` re-reads, durable-fact
+classify/reconcile outcomes, and `known_not_sent` settle dispatch. These are focused
+SQL/ledger gate evidence only; `OA-COMP-NOTSENT-001`, `OA-CLAIMED-NO-BOUNDARY-001` and
+`OA-VISIBILITY-001` remain `not_run`. `OA-APPROVAL-001` remains `not_run` because its
+caller-side commit-visibility unknown witness is absent. Unconfirmed-commit `unknown`,
 operator authoritative-reread/cancel interaction, and restore checklist/dispatch-reopen
 vector semantics are not closed. GC-05 remains **in progress / partial**. Root
 `v29/migrations.py` is a controlled catalog/profile exception explicitly permitted by

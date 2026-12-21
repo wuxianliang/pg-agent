@@ -146,6 +146,104 @@ def compensation_attempts(connection, obligation_id: str) -> list[dict]:
             for attempt, state, failure, admission_receipt, settled_at in rows]
 
 
+def insert_execution_record(connection, execution_id: str, *, attempt: int = 1,
+                            core_state: str = "CLAIMED", outcome: str | None = None,
+                            boundary: bool = False) -> str:
+    """Insert one minimal durable execution fixture and optionally its boundary."""
+    ticket_digest = hashlib.sha256(("ticket:" + execution_id + ":" + str(attempt)).encode()).hexdigest()
+    outcome_digest = hashlib.sha256(("outcome:" + execution_id + ":" + str(attempt)).encode()).hexdigest() if outcome else None
+    retry_policy = json.dumps({
+        "schema_version": "v25-retry-policy-v1",
+        "automatic_retry": "forbidden",
+        "new_attempt": "requires_new_policy_commit",
+    }, sort_keys=True, separators=(",", ":"))
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_exec.execution_records "
+            "(execution_id, attempt, idempotency_key, original_fence, original_owner, artifact_digest, "
+            " artifact_mode, runtime_digest, approval_id, descriptor_digest, input_bytes_sha256, budget, "
+            " deadline, retry_policy, ticket_digest, core_state, outcome, outcome_digest, created_at_ms, updated_at_ms) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'{}'::jsonb,'{}'::jsonb,%s::jsonb,%s,%s,%s,%s,1,1)",
+            (execution_id, attempt, "idem-" + execution_id, "fence-1", "owner-1", "c" * 64,
+             "script", "d" * 64, "approval-1", "e" * 64, "f" * 64,
+             retry_policy, ticket_digest, core_state, outcome, outcome_digest))
+        if boundary:
+            cursor.execute(
+                "INSERT INTO v29_exec.dispatch_boundaries "
+                "(boundary_id, execution_id, attempt, ticket_digest, fence, committed_at_ms, authorization_expiry_ms) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                ("boundary-" + execution_id, execution_id, attempt, ticket_digest, "fence-1", 2, 60000))
+    connection.commit()
+    return ticket_digest
+
+
+def insert_evidence_row(connection, execution_id: str, *, attempt: int = 1,
+                        ticket_digest: str, observation: str = "known_not_sent",
+                        boundary_id: str | None = None, visibility: str = "visible") -> str:
+    """Insert one typed evidence-index row with otherwise inert fixture facts."""
+    evidence_id = str(uuid.uuid4())
+    wire = hashlib.sha256((evidence_id + observation).encode()).hexdigest()
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_exec.evidence_index "
+            "(evidence_id, execution_id, attempt, schema_version, idempotency_key, original_fence, current_fence, "
+            " ticket_digest, boundary_id, observation, response_digest, wire_sha256, monotonic_ms, "
+            " ledger_time_lower_bound_ms, ledger_time_upper_bound_ms, exit_code, signal, timed_out, stderr_truncated, "
+            " cleanup_status, manual_debt, residual_debt, artifact_digest, runtime_digest, visibility, retention_class, settlement_state) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,"
+            "'R3 observation JSONL','pending')",
+            (evidence_id, execution_id, attempt, "v25-evidence-record-v2", "idem-" + execution_id,
+             "fence-1", "fence-1", ticket_digest, boundary_id, observation, None, wire, 10, 1, 2,
+             None, None, None, None, "verified_clean", False, None, "c" * 64, "d" * 64, visibility))
+    connection.commit()
+    return evidence_id
+
+
+def insert_open_debt(connection, execution_id: str, *, attempt: int = 1) -> str:
+    debt_id = str(uuid.uuid4())
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_exec.v25_residual_debts "
+            "(residual_debt_id, execution_id, attempt, debt_class, state, evidence_ref, reason_code) "
+            "VALUES (%s,%s,%s,'debt','open',%s,%s)",
+            (debt_id, execution_id, attempt, "evidence-original-1", "send_uncertain_adopted_as_debt"))
+    connection.commit()
+    return debt_id
+
+
+def original_fact_snapshot(connection, execution_id: str, obligation_id: str) -> str:
+    """Serialize the original execution/boundary/debt facts and immutable effect binding."""
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT row_to_json(er)::text FROM "
+            "(SELECT * FROM v29_exec.execution_records WHERE execution_id = %s AND attempt = 1) er",
+            (execution_id,))
+        execution_json = cursor.fetchone()[0]
+        cursor.execute(
+            "SELECT coalesce(json_agg(row_to_json(b))::text, '[]') FROM "
+            "(SELECT * FROM v29_exec.dispatch_boundaries WHERE execution_id = %s AND attempt = 1 ORDER BY boundary_id) b",
+            (execution_id,))
+        boundary_json = cursor.fetchone()[0]
+        cursor.execute(
+            "SELECT coalesce(json_agg(row_to_json(d))::text, '[]') FROM "
+            "(SELECT * FROM v29_exec.v25_residual_debts WHERE execution_id = %s AND attempt = 1 ORDER BY residual_debt_id) d",
+            (execution_id,))
+        debt_json = cursor.fetchone()[0]
+        cursor.execute(
+            "SELECT row_to_json(o)::text FROM "
+            "(SELECT obligation_id, external_execution_id, origin_execution_id, effect_id, run_id, episode_id, fiber_id "
+            "  FROM v29_exec.external_obligations WHERE obligation_id = %s) o",
+            (obligation_id,))
+        identity_json = cursor.fetchone()[0]
+    connection.rollback()
+    return json.dumps({
+        "boundary": boundary_json,
+        "debt": debt_json,
+        "execution": execution_json,
+        "identity": identity_json,
+    }, sort_keys=True, separators=(",", ":"))
+
+
 def obligation_row(connection, obligation_id: str) -> tuple[str, int]:
     with connection.cursor() as cursor:
         cursor.execute("SELECT state, generation FROM v29_exec.external_obligations WHERE obligation_id = %s",
@@ -929,6 +1027,315 @@ def main() -> int:
                       "wall-clock expiry before COMMIT does not re-judge or drop a passed boundary")
             finally:
                 expiry_conn.close()
+
+            # Compensation terminal methods settle exactly one open compensation attempt
+            # atomically with the obligation CAS.  Original execution identity, immutable
+            # effect binding, committed boundary and open debt are snapshots and must not move.
+            terminal_cases = [
+                ("mark_compensated", "resolved", "compensated"),
+                ("mark_compensation_failed", "unknown", "compensation_failed"),
+                ("mark_compensation_not_sent", "compensation_not_sent", "compensation_not_sent"),
+            ]
+            for terminal_method, expected_obligation_state, expected_attempt_state in terminal_cases:
+                terminal_payload = create_payload()
+                terminal_execution = terminal_payload["external_execution_id"]
+                insert_execution_record(connection, terminal_execution, core_state="DISPATCHED", boundary=True)
+                insert_open_debt(connection, terminal_execution)
+                _raw, terminal_created = call(
+                    connection, "create", terminal_payload,
+                    "terminal-create-" + terminal_method + "-" + uuid.uuid4().hex[:6])
+                terminal_obligation = terminal_created["obligation"]["obligation_id"]
+                original_before = original_fact_snapshot(connection, terminal_execution, terminal_obligation)
+                _raw, terminal_unknown = call(
+                    connection, "mark_unknown",
+                    {"obligation_id": terminal_obligation, "expected_version": 1},
+                    "terminal-unknown-" + uuid.uuid4().hex[:8])
+                check(terminal_unknown["obligation"]["state"] == "unknown",
+                      "terminal fixture reaches unknown before compensation")
+                _raw, terminal_start = call(
+                    connection, "start_compensation",
+                    {"obligation_id": terminal_obligation, "expected_version": 2},
+                    "terminal-start-" + uuid.uuid4().hex[:8])
+                check(terminal_start["obligation"]["state"] == "compensating",
+                      f"{terminal_method}: fixture admits one compensation attempt")
+                receipts_before_terminal = receipt_count(connection)
+                _raw, terminal_response = call(
+                    connection, terminal_method,
+                    {"obligation_id": terminal_obligation, "expected_version": 3},
+                    "terminal-mark-" + terminal_method + "-" + uuid.uuid4().hex[:6])
+                check(terminal_response["ok"] is True and terminal_response["disposition"] == "committed" and
+                      terminal_response["obligation"]["state"] == expected_obligation_state and
+                      terminal_response["obligation"]["generation"] == 4,
+                      f"{terminal_method}: terminal obligation transition commits: {terminal_response}")
+                terminal_attempts = compensation_attempts(connection, terminal_obligation)
+                check(len(terminal_attempts) == 1 and
+                      terminal_attempts[0]["state"] == expected_attempt_state and
+                      terminal_attempts[0]["settled_at"] is not None,
+                      f"{terminal_method}: the unique open attempt is terminally settled")
+                check(receipt_count(connection) == receipts_before_terminal + 1,
+                      f"{terminal_method}: exactly one terminal request receipt is written")
+                check(original_fact_snapshot(connection, terminal_execution, terminal_obligation) == original_before,
+                      f"{terminal_method}: original execution/effect/boundary/debt snapshot is unchanged")
+
+            # Zero or multiple open attempts are durable ambiguity: the response is a
+            # stale zero-write comparison outcome, never a fabricated terminal success.
+            for label, make_multiplicity in (
+                ("zero-open", "zero"),
+                ("multiple-open", "multiple"),
+            ):
+                multiplicity_payload = create_payload()
+                _raw, multiplicity_created = call(
+                    connection, "create", multiplicity_payload,
+                    label + "-create-" + uuid.uuid4().hex[:6])
+                multiplicity_obligation = multiplicity_created["obligation"]["obligation_id"]
+                call(connection, "mark_unknown",
+                     {"obligation_id": multiplicity_obligation, "expected_version": 1},
+                     label + "-unknown-" + uuid.uuid4().hex[:6])
+                _raw, multiplicity_start = call(
+                    connection, "start_compensation",
+                    {"obligation_id": multiplicity_obligation, "expected_version": 2},
+                    label + "-start-" + uuid.uuid4().hex[:6])
+                with connection.cursor() as cursor:
+                    if make_multiplicity == "zero":
+                        cursor.execute(
+                            "UPDATE v29_exec.compensation_attempts "
+                            "   SET state = 'compensation_failed', settled_at = now() "
+                            " WHERE obligation_id = %s AND attempt = 1",
+                            (multiplicity_obligation,))
+                    else:
+                        cursor.execute(
+                            "INSERT INTO v29_exec.compensation_attempts "
+                            "(compensation_execution_id, obligation_id, attempt, state, admission_principal, "
+                            " admission_request_key, admission_payload_digest) "
+                            "VALUES (%s,%s,2,'admitted',%s,%s,%s)",
+                            (multiplicity_payload["external_execution_id"] + "/comp", multiplicity_obligation,
+                             "v29_bootstrap", label + "-manual-second-" + uuid.uuid4().hex[:6], "0" * 64))
+                connection.commit()
+                before_bad_terminal = (receipt_count(connection), obligation_row(connection, multiplicity_obligation),
+                                       compensation_attempts(connection, multiplicity_obligation))
+                _raw, bad_terminal = call(
+                    connection, "mark_compensated",
+                    {"obligation_id": multiplicity_obligation, "expected_version": 3},
+                    label + "-terminal-" + uuid.uuid4().hex[:6])
+                check(bad_terminal["disposition"] == "stale" and bad_terminal["error"]["code"] == "invalid_state",
+                      f"{label}: non-unique open attempt count is stale zero-write: {bad_terminal}")
+                check((receipt_count(connection), obligation_row(connection, multiplicity_obligation),
+                       compensation_attempts(connection, multiplicity_obligation)) == before_bad_terminal,
+                      f"{label}: non-unique open attempt count writes neither receipt nor domain rows")
+
+            # Two racing terminal marks serialize on the obligation row.  The first
+            # commit wins; the loser rereads the advanced generation and is stale.
+            race_payload = create_payload()
+            _raw, race_created = call(
+                connection, "create", race_payload,
+                "race-create-" + uuid.uuid4().hex[:8])
+            race_obligation = race_created["obligation"]["obligation_id"]
+            call(connection, "mark_unknown",
+                 {"obligation_id": race_obligation, "expected_version": 1},
+                 "race-unknown-" + uuid.uuid4().hex[:8])
+            call(connection, "start_compensation",
+                 {"obligation_id": race_obligation, "expected_version": 2},
+                 "race-start-" + uuid.uuid4().hex[:8])
+            race_receipts_before = receipt_count(connection)
+            race_payload_terminal = {"obligation_id": race_obligation, "expected_version": 3}
+            race_key_first = "race-first-" + uuid.uuid4().hex[:8]
+            race_key_second = "race-second-" + uuid.uuid4().hex[:8]
+            first_conn = cluster.connect()
+            second_conn = cluster.connect()
+            try:
+                first_raw = envelope("mark_compensated", race_payload_terminal, race_key_first)
+                _fraw, first_response = service_raw_call_no_commit(first_conn, "mark_compensated", first_raw)
+                check(first_response["disposition"] == "committed",
+                      "first concurrent terminal mark reaches commit point while holding the obligation lock")
+                second_raw = envelope("mark_compensation_failed", race_payload_terminal, race_key_second)
+
+                def blocked_second_terminal():
+                    raw_result, parsed_result = service_raw_call_no_commit(
+                        second_conn, "mark_compensation_failed", second_raw)
+                    second_conn.commit()
+                    return raw_result, parsed_result
+
+                race_worker, race_results = run_thread(blocked_second_terminal)
+                time.sleep(0.15)
+                check(race_worker.is_alive(), "second concurrent terminal mark blocks behind the first row lock")
+                first_conn.commit()
+                success, outcome = race_results.get(timeout=5)
+                race_worker.join(timeout=5)
+                check(success, f"second terminal worker completed: {outcome!r}")
+                _raw_second, second_response = outcome
+                check(second_response["disposition"] == "stale" and
+                      second_response["error"]["code"] == "stale_generation",
+                      f"second concurrent terminal mark loses the CAS exactly once: {second_response}")
+            finally:
+                first_conn.close()
+                second_conn.close()
+            race_attempts = compensation_attempts(connection, race_obligation)
+            check(len(race_attempts) == 1 and race_attempts[0]["state"] == "compensated" and
+                  race_attempts[0]["settled_at"] is not None,
+                  "concurrent terminal marks have exactly one compensated winner")
+            check(obligation_row(connection, race_obligation) == ("resolved", 4) and
+                  receipt_count(connection) == race_receipts_before + 1,
+                  "the losing concurrent terminal mark writes no receipt or second transition")
+            replay_terminal_raw, replay_terminal = call(
+                connection, "mark_compensated", race_payload_terminal, race_key_first)
+            check(replay_terminal["disposition"] == "replay" and
+                  receipt_count(connection) == race_receipts_before + 1 and
+                  len(compensation_attempts(connection, race_obligation)) == 1,
+                  "repeating the winning terminal mark is receipt replay without a second write")
+
+            # start_compensation identity is independent: neither the original external
+            # execution identity nor any execution_records identity may be reused.
+            for label, reuse_existing in (("same-original", False), ("existing-record", True)):
+                reuse_payload = create_payload()
+                _raw, reuse_created = call(
+                    connection, "create", reuse_payload,
+                    label + "-create-" + uuid.uuid4().hex[:6])
+                reuse_obligation = reuse_created["obligation"]["obligation_id"]
+                call(connection, "mark_unknown",
+                     {"obligation_id": reuse_obligation, "expected_version": 1},
+                     label + "-unknown-" + uuid.uuid4().hex[:6])
+                reused_identity = reuse_payload["external_execution_id"]
+                if reuse_existing:
+                    reused_identity = "existing-comp-" + uuid.uuid4().hex[:8]
+                    insert_execution_record(connection, reused_identity)
+                before_reuse = (receipt_count(connection), obligation_row(connection, reuse_obligation),
+                                compensation_attempts(connection, reuse_obligation))
+                _raw, reuse_response = call(
+                    connection, "start_compensation",
+                    {"obligation_id": reuse_obligation, "expected_version": 2,
+                     "compensation_execution_id": reused_identity},
+                    label + "-start-" + uuid.uuid4().hex[:6])
+                check(set(reuse_response) == {"v", "ok", "error"} and
+                      reuse_response["error"]["code"] == "invalid_args",
+                      f"{label}: compensation identity reuse is a zero-write refusal: {reuse_response}")
+                check((receipt_count(connection), obligation_row(connection, reuse_obligation),
+                       compensation_attempts(connection, reuse_obligation)) == before_reuse,
+                      f"{label}: identity reuse writes neither receipt nor admission attempt")
+
+            # mark_not_sent is fact-bound: a positive row requires the same-transaction
+            # execution/no-boundary/visible-pre-dispatch-evidence triple; negatives are
+            # zero-write refusals and never fabricate resolved_not_sent.
+            notsent_payload = create_payload()
+            notsent_execution = notsent_payload["external_execution_id"]
+            notsent_ticket = insert_execution_record(connection, notsent_execution)
+            insert_evidence_row(connection, notsent_execution, ticket_digest=notsent_ticket)
+            _raw, notsent_created = call(
+                connection, "create", notsent_payload,
+                "notsent-create-" + uuid.uuid4().hex[:8])
+            notsent_obligation = notsent_created["obligation"]["obligation_id"]
+            notsent_before = original_fact_snapshot(connection, notsent_execution, notsent_obligation)
+            _raw, notsent_response = call(
+                connection, "mark_not_sent",
+                {"obligation_id": notsent_obligation, "expected_version": 1, "attempt": 1},
+                "notsent-positive-" + uuid.uuid4().hex[:8])
+            check(notsent_response["ok"] is True and notsent_response["disposition"] == "committed" and
+                  notsent_response["obligation"]["state"] == "resolved_not_sent" and
+                  notsent_response["obligation"]["generation"] == 2,
+                  f"visible pre-dispatch evidence admits mark_not_sent: {notsent_response}")
+            check(original_fact_snapshot(connection, notsent_execution, notsent_obligation) == notsent_before,
+                  "mark_not_sent does not rewrite the original execution/boundary/debt facts")
+
+            negative_notsent_cases = []
+            missing_payload = create_payload()
+            missing_ticket = insert_execution_record(connection, missing_payload["external_execution_id"])
+            negative_notsent_cases.append(("missing-evidence", missing_payload, "visible pre-dispatch known_not_sent evidence is missing"))
+            boundary_payload = create_payload()
+            boundary_ticket = insert_execution_record(
+                connection, boundary_payload["external_execution_id"], boundary=True)
+            insert_evidence_row(connection, boundary_payload["external_execution_id"], ticket_digest=boundary_ticket)
+            negative_notsent_cases.append(("boundary-present", boundary_payload, "not-sent boundary already exists"))
+            unreadable_payload = create_payload()
+            unreadable_ticket = insert_execution_record(connection, unreadable_payload["external_execution_id"])
+            insert_evidence_row(connection, unreadable_payload["external_execution_id"],
+                                ticket_digest=unreadable_ticket, visibility="unreadable")
+            negative_notsent_cases.append(("unreadable-evidence", unreadable_payload,
+                                           "visible pre-dispatch known_not_sent evidence is missing"))
+            for negative_label, negative_payload, expected_detail in negative_notsent_cases:
+                _raw, negative_created = call(
+                    connection, "create", negative_payload,
+                    negative_label + "-create-" + uuid.uuid4().hex[:6])
+                negative_obligation = negative_created["obligation"]["obligation_id"]
+                negative_before = (receipt_count(connection), obligation_row(connection, negative_obligation))
+                _raw, negative_response = call(
+                    connection, "mark_not_sent",
+                    {"obligation_id": negative_obligation, "expected_version": 1, "attempt": 1},
+                    negative_label + "-mark-" + uuid.uuid4().hex[:6])
+                check(set(negative_response) == {"v", "ok", "error"} and
+                      negative_response["error"]["code"] == "invalid_state" and
+                      negative_response["error"].get("detail") == expected_detail,
+                      f"{negative_label}: mark_not_sent negative is a zero-write refusal: {negative_response}")
+                check((receipt_count(connection), obligation_row(connection, negative_obligation)) == negative_before,
+                      f"{negative_label}: negative mark_not_sent writes no receipt and no resolved_not_sent state")
+
+            # classify_visibility and reconcile_orphan are authoritative rereads with
+            # explicit matrix transitions, not self-loop dead ends.  A durable boundary
+            # dominates; exact visible pre-dispatch evidence yields resolved_not_sent;
+            # unreadable/ambiguous facts yield unknown rather than a guessed success.
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT count(*) FROM v29_exec.obligation_transitions "
+                    " WHERE method IN ('classify_visibility', 'reconcile_orphan') AND from_state = to_state")
+                self_loop_count = int(cursor.fetchone()[0])
+            connection.rollback()
+            check(self_loop_count == 0, "classification methods have no self-loop dead-end transitions")
+
+            classification_cases = [
+                ("resolved_not_sent", "CLAIMED", False, "visible"),
+                ("boundary_committed", "DISPATCHED", True, "visible"),
+                ("unknown", "CLAIMED", False, "unreadable"),
+            ]
+            for method, mark_unknown_first in (("classify_visibility", True), ("reconcile_orphan", False)):
+                for expected_state, core_state, has_boundary, evidence_visibility in classification_cases:
+                    class_payload = create_payload()
+                    class_execution = class_payload["external_execution_id"]
+                    class_ticket = insert_execution_record(
+                        connection, class_execution, core_state=core_state, boundary=has_boundary)
+                    insert_evidence_row(connection, class_execution, ticket_digest=class_ticket,
+                                        visibility=evidence_visibility)
+                    _raw, class_created = call(
+                        connection, "create", class_payload,
+                        "class-create-" + method + "-" + expected_state + "-" + uuid.uuid4().hex[:5])
+                    class_obligation = class_created["obligation"]["obligation_id"]
+                    expected_version = 1
+                    if mark_unknown_first:
+                        _raw, visibility_mark = call(
+                            connection, "mark_visibility_unknown",
+                            {"obligation_id": class_obligation, "expected_version": 1},
+                            "class-vu-" + uuid.uuid4().hex[:8])
+                        check(visibility_mark["obligation"]["state"] == "visibility_unknown",
+                              "classification fixture reaches visibility_unknown")
+                        expected_version = 2
+                    _raw, class_response = call(
+                        connection, method,
+                        {"obligation_id": class_obligation, "expected_version": expected_version, "attempt": 1},
+                        "class-" + method + "-" + expected_state + "-" + uuid.uuid4().hex[:5])
+                    check(class_response["ok"] is True and class_response["disposition"] == "committed" and
+                          class_response["obligation"]["state"] == expected_state,
+                          f"{method}/{expected_state}: durable facts determine the classification: {class_response}")
+
+            # A transition absent from the explicit matrix remains a stale zero write
+            # even when the same durable facts would otherwise classify successfully.
+            invalid_class_payload = create_payload()
+            invalid_class_ticket = insert_execution_record(connection, invalid_class_payload["external_execution_id"])
+            insert_evidence_row(connection, invalid_class_payload["external_execution_id"],
+                                ticket_digest=invalid_class_ticket)
+            _raw, invalid_class_created = call(
+                connection, "create", invalid_class_payload,
+                "invalid-class-create-" + uuid.uuid4().hex[:8])
+            invalid_class_obligation = invalid_class_created["obligation"]["obligation_id"]
+            call(connection, "mark_unknown",
+                 {"obligation_id": invalid_class_obligation, "expected_version": 1},
+                 "invalid-class-unknown-" + uuid.uuid4().hex[:8])
+            invalid_before = (receipt_count(connection), obligation_row(connection, invalid_class_obligation))
+            _raw, invalid_class_response = call(
+                connection, "reconcile_orphan",
+                {"obligation_id": invalid_class_obligation, "expected_version": 2, "attempt": 1},
+                "invalid-class-reconcile-" + uuid.uuid4().hex[:8])
+            check(invalid_class_response["disposition"] == "stale" and
+                  invalid_class_response["error"]["code"] == "invalid_state",
+                  "reconcile_orphan still enforces the explicit transition matrix")
+            check((receipt_count(connection), obligation_row(connection, invalid_class_obligation)) == invalid_before,
+                  "an out-of-matrix classification writes nothing")
 
             restore_refusal_before = receipt_count(connection)
             _bad_restore_raw, bad_restore = entrypoint_call(

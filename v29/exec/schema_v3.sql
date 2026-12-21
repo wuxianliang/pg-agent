@@ -294,6 +294,40 @@ REVOKE ALL ON FUNCTION v29_exec.refusal_v2(text, text, boolean) FROM PUBLIC;
 -- step-0008 implementation function remains present for lineage, but no v3
 -- entrypoint calls it.
 
+-- Contract-v2 classification is fact-producing rather than a visibility_unknown
+-- self-loop.  Step 0008 had no reconcile_orphan production rows and only a
+-- classify_visibility self-loop; the successor closes those dead ends and keeps
+-- every fact-producing transfer explicit in the same closed matrix.  Nine dead
+-- or lifecycle-bypass legacy edges are replaced in-place so the closed matrix
+-- retains its frozen cardinality while following the authoritative lifecycle:
+-- classification self-loops/backward movement, direct compensation after a
+-- not-sent attempt, compensation guessing from visibility_unknown, bypasses of
+-- boundary/executing/evidence_ready, and the terminal resolve self-loop.
+DELETE FROM v29_exec.obligation_transitions
+ WHERE (from_state, to_state, method) IN (
+   ('settled', 'visibility_unknown', 'classify_visibility'),
+   ('visibility_unknown', 'visibility_unknown', 'classify_visibility'),
+   ('visibility_unknown', 'compensating', 'start_compensation'),
+   ('compensation_not_sent', 'compensation_not_sent', 'mark_compensation_not_sent'),
+   ('compensation_not_sent', 'resolved', 'mark_compensated'),
+   ('planned', 'executing', 'mark_executing'),
+   ('boundary_committed', 'evidence_ready', 'mark_evidence_ready'),
+   ('executing', 'settled', 'mark_settled'),
+   ('resolved', 'resolved', 'resolve')
+ );
+
+INSERT INTO v29_exec.obligation_transitions (from_state, to_state, method) VALUES
+  ('visibility_unknown', 'boundary_committed', 'classify_visibility'),
+  ('visibility_unknown', 'resolved_not_sent', 'classify_visibility'),
+  ('visibility_unknown', 'unknown', 'classify_visibility'),
+  ('planned', 'boundary_committed', 'reconcile_orphan'),
+  ('planned', 'resolved_not_sent', 'reconcile_orphan'),
+  ('planned', 'unknown', 'reconcile_orphan'),
+  ('visibility_unknown', 'boundary_committed', 'reconcile_orphan'),
+  ('visibility_unknown', 'resolved_not_sent', 'reconcile_orphan'),
+  ('visibility_unknown', 'unknown', 'reconcile_orphan')
+ON CONFLICT DO NOTHING;
+
 CREATE FUNCTION v29_exec.apply_obligation_v2(p_method text, p_request bytea)
 RETURNS bytea
 LANGUAGE plpgsql
@@ -325,6 +359,18 @@ DECLARE
   approval_invalid_detail text;
   boundary_ref text;
   approval_error jsonb;
+  open_attempt record;
+  open_attempt_count integer;
+  terminal_attempt_state text;
+  execution_row record;
+  execution_found boolean;
+  execution_count integer;
+  execution_attempt integer;
+  boundary_count integer;
+  visible_not_sent_count integer;
+  visible_other_count integer;
+  unreadable_evidence_count integer;
+  classified_state text;
 BEGIN
   IF p_method NOT IN ('create', 'mark_boundary_committed', 'mark_executing', 'mark_evidence_ready',
                       'mark_settled', 'mark_visibility_unknown', 'mark_unknown', 'start_compensation',
@@ -446,6 +492,85 @@ BEGIN
           'expected_version does not match the durable generation', true));
     END IF;
 
+    -- Authoritative same-transaction reread of the original execution facts.
+    -- attempt is optional because the common production chain has exactly one
+    -- physical attempt; when several rows exist, omitting it is ambiguity and
+    -- must never be guessed away.
+    execution_found := false;
+    execution_count := 0;
+    execution_attempt := NULL;
+    boundary_count := 0;
+    visible_not_sent_count := 0;
+    visible_other_count := 0;
+    unreadable_evidence_count := 0;
+    classified_state := 'unknown';
+    IF p_method IN ('mark_not_sent', 'classify_visibility', 'reconcile_orphan') THEN
+      IF payload ? 'attempt' THEN
+        BEGIN
+          execution_attempt := (payload->>'attempt')::integer;
+        EXCEPTION WHEN others THEN
+          RETURN v29_exec.refusal_v2('invalid_args', 'attempt must be a positive integer');
+        END;
+        IF execution_attempt IS NULL OR execution_attempt < 1 THEN
+          RETURN v29_exec.refusal_v2('invalid_args', 'attempt must be a positive integer');
+        END IF;
+      END IF;
+
+      SELECT count(*) INTO execution_count
+        FROM v29_exec.execution_records
+       WHERE execution_id = obligation.external_execution_id;
+      IF execution_attempt IS NOT NULL THEN
+        SELECT * INTO execution_row
+          FROM v29_exec.execution_records
+         WHERE execution_id = obligation.external_execution_id
+           AND attempt = execution_attempt
+         FOR UPDATE;
+        IF FOUND THEN
+          execution_found := true;
+        END IF;
+      ELSIF execution_count = 1 THEN
+        SELECT * INTO execution_row
+          FROM v29_exec.execution_records
+         WHERE execution_id = obligation.external_execution_id
+         FOR UPDATE;
+        IF FOUND THEN
+          execution_found := true;
+          execution_attempt := execution_row.attempt;
+        END IF;
+      END IF;
+
+      IF execution_found THEN
+        SELECT count(*) INTO boundary_count
+          FROM v29_exec.dispatch_boundaries
+         WHERE execution_id = obligation.external_execution_id
+           AND attempt = execution_row.attempt;
+        SELECT count(*) FILTER (
+                 WHERE observation = 'known_not_sent'
+                   AND visibility = 'visible'
+                   AND boundary_id IS NULL),
+               count(*) FILTER (
+                 WHERE visibility = 'visible'
+                   AND NOT (observation = 'known_not_sent' AND boundary_id IS NULL)),
+               count(*) FILTER (WHERE visibility <> 'visible')
+          INTO visible_not_sent_count, visible_other_count, unreadable_evidence_count
+          FROM v29_exec.evidence_index
+         WHERE execution_id = obligation.external_execution_id
+           AND attempt = execution_row.attempt;
+
+        IF boundary_count > 0 THEN
+          classified_state := 'boundary_committed';
+        ELSIF (execution_row.core_state = 'CLAIMED'
+               OR (execution_row.core_state = 'SETTLED' AND execution_row.outcome = 'known_not_sent'))
+              AND visible_not_sent_count > 0
+              AND visible_other_count = 0
+              AND unreadable_evidence_count = 0 THEN
+          classified_state := 'resolved_not_sent';
+        ELSE
+          classified_state := 'unknown';
+        END IF;
+      END IF;
+    END IF;
+
     target_state := CASE p_method
       WHEN 'mark_boundary_committed' THEN 'boundary_committed'
       WHEN 'mark_executing' THEN 'executing'
@@ -459,8 +584,8 @@ BEGIN
       WHEN 'mark_compensation_not_sent' THEN 'compensation_not_sent'
       WHEN 'mark_not_sent' THEN 'resolved_not_sent'
       WHEN 'resolve' THEN 'resolved'
-      WHEN 'classify_visibility' THEN obligation.state
-      WHEN 'reconcile_orphan' THEN obligation.state
+      WHEN 'classify_visibility' THEN classified_state
+      WHEN 'reconcile_orphan' THEN classified_state
       ELSE NULL END;
 
     IF target_state IS NULL THEN
@@ -473,6 +598,66 @@ BEGIN
           'obligation_id', obligation.obligation_id,
           'state', obligation.state), NULL,
         v29_exec.error_v2('invalid_state', 'transition is not in the closed matrix'));
+    END IF;
+
+    IF p_method = 'mark_not_sent' THEN
+      -- The not-sent label is fact-bound.  The same transaction that performs
+      -- the obligation CAS must reread the execution, boundary and evidence
+      -- rows; absence, a boundary, contradictory/unreadable evidence, or an
+      -- ambiguous attempt set is a zero-write refusal rather than a guessed
+      -- resolved_not_sent transition.
+      IF NOT execution_found OR (execution_attempt IS NULL AND execution_count <> 1) THEN
+        RETURN v29_exec.refusal_v2('invalid_state', 'not-sent execution is missing or ambiguous');
+      END IF;
+      IF NOT (execution_row.core_state = 'CLAIMED'
+              OR (execution_row.core_state = 'SETTLED' AND execution_row.outcome = 'known_not_sent')) THEN
+        RETURN v29_exec.refusal_v2('invalid_state', 'execution is not claimed or settled known_not_sent');
+      END IF;
+      IF boundary_count <> 0 THEN
+        RETURN v29_exec.refusal_v2('invalid_state', 'not-sent boundary already exists');
+      END IF;
+      IF visible_not_sent_count = 0 THEN
+        RETURN v29_exec.refusal_v2('invalid_state', 'visible pre-dispatch known_not_sent evidence is missing');
+      END IF;
+      IF visible_other_count <> 0 OR unreadable_evidence_count <> 0 THEN
+        RETURN v29_exec.refusal_v2('invalid_state', 'not-sent evidence is ambiguous');
+      END IF;
+    END IF;
+
+    IF p_method IN ('mark_compensated', 'mark_compensation_failed', 'mark_compensation_not_sent') THEN
+      terminal_attempt_state := CASE p_method
+        WHEN 'mark_compensated' THEN 'compensated'
+        WHEN 'mark_compensation_failed' THEN 'compensation_failed'
+        ELSE 'compensation_not_sent' END;
+      SELECT count(*) INTO open_attempt_count
+        FROM v29_exec.compensation_attempts
+       WHERE obligation_id = obligation.obligation_id
+         AND settled_at IS NULL;
+      IF open_attempt_count <> 1 THEN
+        RETURN v29_exec.response_v2('stale', jsonb_build_object(
+            'generation', obligation.generation,
+            'obligation_id', obligation.obligation_id,
+            'state', obligation.state), NULL,
+          v29_exec.error_v2('invalid_state', 'compensation open attempt is not unique'));
+      END IF;
+      SELECT * INTO open_attempt
+        FROM v29_exec.compensation_attempts
+       WHERE obligation_id = obligation.obligation_id
+         AND settled_at IS NULL
+       FOR UPDATE;
+      UPDATE v29_exec.compensation_attempts
+         SET state = terminal_attempt_state,
+             settled_at = now()
+       WHERE compensation_execution_id = open_attempt.compensation_execution_id
+         AND attempt = open_attempt.attempt
+         AND settled_at IS NULL;
+      IF NOT FOUND THEN
+        RETURN v29_exec.response_v2('stale', jsonb_build_object(
+            'generation', obligation.generation,
+            'obligation_id', obligation.obligation_id,
+            'state', obligation.state), NULL,
+          v29_exec.error_v2('invalid_state', 'compensation open attempt changed during settlement'));
+      END IF;
     END IF;
 
     IF p_method = 'mark_boundary_committed' THEN
@@ -558,6 +743,16 @@ BEGIN
       END IF;
 
       comp_execution := coalesce(payload->>'compensation_execution_id', obligation.external_execution_id || '/comp');
+      IF comp_execution IS NULL OR comp_execution !~ '[^[:space:]]' THEN
+        RETURN v29_exec.refusal_v2('invalid_args', 'compensation_execution_id must be nonempty');
+      END IF;
+      IF comp_execution = obligation.external_execution_id THEN
+        RETURN v29_exec.refusal_v2('invalid_args', 'compensation_execution_id reuses the original execution identity');
+      END IF;
+      IF EXISTS (SELECT 1 FROM v29_exec.execution_records
+                  WHERE execution_id = comp_execution) THEN
+        RETURN v29_exec.refusal_v2('invalid_args', 'compensation_execution_id already exists in execution_records');
+      END IF;
       comp_attempt := coalesce((SELECT max(attempt) + 1 FROM v29_exec.compensation_attempts
                                  WHERE obligation_id = v_obligation_id), 1);
 

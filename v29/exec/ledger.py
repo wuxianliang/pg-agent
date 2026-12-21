@@ -734,9 +734,11 @@ class PermitSqlAdapter:
                 if obligation is None:
                     return _reply("Conflict", reason="missing_obligation")
                 expected = int(request["obligation_generation"])
+                service_method = "mark_not_sent" if outcome == "known_not_sent" else "mark_settled"
+                service_extra = {"attempt": attempt} if outcome == "known_not_sent" else None
                 response = self._service_call(
-                    cursor, "mark_settled", str(obligation[0]), expected,
-                    execution_id + "/settled/" + str(attempt))
+                    cursor, service_method, str(obligation[0]), expected,
+                    execution_id + "/settled/" + str(attempt), service_extra)
                 if not self._service_success(response):
                     raise ObligationRefusal("settle_obligation_refused")
                 facts["obligation_generation"] = str(expected + 1)
@@ -840,19 +842,29 @@ class PermitSqlAdapter:
                     (outcome, digest, now_ms, execution_id, attempt))
                 if cursor.rowcount != 1:
                     return _reply("Conflict", reason="not_receiptable")
+            obligation_generation = None
             if obligation is not None:
                 expected = int(request["obligation_generation"])
-                response = self._service_call(
-                    cursor, "mark_evidence_ready", str(obligation[0]), expected,
-                    execution_id + "/evidence/" + str(attempt),
-                    {"evidence_ref": str(request["evidence_id"])})
-                if not self._service_success(response):
-                    raise ObligationRefusal("evidence_obligation_refused")
+                if outcome == "known_not_sent":
+                    # Pre-dispatch not-sent evidence does not cross the executing/evidence
+                    # boundary.  Settlement alone dispatches to mark_not_sent after the
+                    # durable outcome receipt exists.
+                    obligation_generation = str(expected)
+                else:
+                    response = self._service_call(
+                        cursor, "mark_evidence_ready", str(obligation[0]), expected,
+                        execution_id + "/evidence/" + str(attempt),
+                        {"evidence_ref": str(request["evidence_id"])})
+                    if not self._service_success(response):
+                        raise ObligationRefusal("evidence_obligation_refused")
+                    obligation_generation = str(expected + 1)
+            elif request.get("obligation_generation") is not None:
+                obligation_generation = str(int(request["obligation_generation"]) + 1)
             return _reply("Committed", {
                 "outcome_digest": digest, "evidence_id": str(request["evidence_id"]),
                 "outcome": outcome, "ticket_digest": meta["ticket_digest"],
                 "boundary_id": None if evidence["boundary_id"] is None else str(evidence["boundary_id"]),
-                "obligation_generation": None if request.get("obligation_generation") is None else str(int(request["obligation_generation"]) + 1),
+                "obligation_generation": obligation_generation,
             })
 
     @staticmethod

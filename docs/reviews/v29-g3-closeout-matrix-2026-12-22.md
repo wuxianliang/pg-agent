@@ -1,13 +1,13 @@
 # V29 G3 full-scope closeout matrix
 
-日期：2026-12-22。基线：`cf488ec` 之后的当前工作树（D-G3-01 A/B acceptance、已实测的 R2/F7 clock repair、additive schema_v3 / migration 10 / `g3v2` profile、approval/expiry 生产语义，以及首批 5 条 ES vector-runner pass evidence）。
+日期：2026-12-22。基线：`cf488ec` 之后的当前工作树（D-G3-01 A/B acceptance、已实测的 R2/F7 clock repair、additive schema_v3 / migration 10 / `g3v2` profile、approval/expiry 与 compensation/not-sent/visibility 生产语义，以及 8 条 required vector-runner pass evidence）。
 
 性质：收口清单，不是新的 gate 证据。每条区分 **required / deferred / non-claim**；只有 required 行全部满足，且最终证据在同一冻结字节上复跑通过，才能声明原计划 full-scope G3 收口。
 
 ## 1. 当前判定
 
 - D-G3-01a/01b：**accepted**。trusted-path custody 与 failure-monotone export 合同已关闭。
-- 现有回归：当前工作树实测 `24 gates / 1037 cases`，aggregate `19/19`；G3-S5 registry `131`（原 100），native owner `33`、permit `123`、export `74`、mutation audit `171 cases / 80 registered mutants killed / 4 accepted residual`，其余 focused counts 不变。独立 gate `v29/tests/test_g3_schema_v3.py` 实测 `315` cases，但尚未加入主 regression、不计入 1037。G1 execution SHA 不变，G2 `8/2585` 行为证据通过。
+- 现有回归：当前工作树实测 `24 gates / 1048 cases`，aggregate `19/19`；G3-S5 registry `131`（原 100），PostgreSQL ledger `24`（原 13），native owner `33`、permit `123`、export `74`、mutation audit `171 cases / 80 registered mutants killed / 4 accepted residual`，其余 focused counts 不变。独立 gate `v29/tests/test_g3_schema_v3.py` 实测 `368` cases，但尚未加入主 regression、不计入 1048。G1 execution SHA 不变，G2 `8/2585` 行为证据通过。
 - R2/F7：独立复核对 clock repair 给出**限定 accept**。该 accept 只适用于 private trusted-clock contract；`1000 ppm` 最大速率差、bounded horizon 内 database clock **no forward step**、以及 lease provenance 都是合同 premises，不是被证明的 universal guarantee。
 - 整体 G3：**尚未收口**。现有 gates 绿色不等于原 stage plan 已完整交付。
 - 4 条 residual dispositions：已由 D-G3-01 独立复核接受；不是本轮 full-scope 收口阻塞，但不得改写成“全部行为均有 witness”。
@@ -17,10 +17,10 @@
 | id | 条件 | 当前状态 | 完成标准 |
 |---|---|---|---|
 | GC-01 | D-G3-01a/b accepted | **pass** | `47d330b` / `cf488ec` 已记录 A/B accept |
-| GC-02 | S0–S8 gates 全绿 | **pass at baseline** | 最终字节上重跑 `24 gates` 全绿；当前 baseline 为 `1037 cases`，新增 gate/case 数同步 |
+| GC-02 | S0–S8 gates 全绿 | **pass at baseline** | 最终字节上重跑 `24 gates` 全绿；当前 baseline 为 `1048 cases`，新增 gate/case 数同步 |
 | GC-03 | frozen G1 behavior 与 G2 behavioral evidence 保持 | **pass at baseline** | G1 SHA `f931811e…`；G2 `8/2585` + role audit `4565` 且 `g2_accept=pass` / `g2_evidence=pass`。root `v29/migrations.py` 是 contract v2 明确允许的 controlled catalog/profile exception；fresh G2 evidence digest 可随该源码变化但行为门禁必须通过。**不得再声称所有 bound source bytes 或 fresh evidence digests 完全不变** |
 | GC-04 | R2/F7 conservative action-edge clock | **pass（限定 private trusted-clock contract）** | op32 使用 millisecond ceiling；RTT/post-finish/rate margin 全部进入 checked upper bound；freshness 用 rate-adjusted total age；equality/first-overdue/overflow 有确定性证据；针对性 mutants 全 killed。`1000 ppm` rate premise、no-forward-step premise 与 lease provenance 是合同前提，不是 universal clock/lease guarantee |
-| GC-05 | OA/ES vector-bound execution | **in progress / partial** | 第一阶段合同前置已建立；第二阶段落地 additive schema_v3 / migration 10 / `g3v2` profile 的 SQL 核心语义；第三阶段首批 5 条 ES vector-bound lanes 已有独立 append-only result documents；第五阶段 3 条 approval/expiry lanes（`OA-ADMIT-001`、`OA-ADMIT-REPLAY-001`、`OA-EXPIRY-001`）已 pass；`OA-APPROVAL-001` 的 revoke/boundary 行锁顺序证据已执行，但 assertion index 2 的 commit-visibility Request unknown 没有真实 caller-side witness，按 fail-closed 规则记 `not_run`，合计 8 条 required lanes pass、13 条 required lanes `not_run`。unconfirmed-commit 的 caller-side unknown 分层证据只有 OA-APPROVAL-001 内 honest `not_run` 子证据、不是 SQL/vector witness；operator authoritative-reread/cancel interaction、restore checklist/dispatch-reopen vector 语义均未关闭，GC-05 **不得判 pass**。完成标准仍是 21 required 有实际 assertion/forbidden/io/write evidence，2 deferred 不 silently drop |
+| GC-05 | OA/ES vector-bound execution | **in progress / partial** | 第一阶段合同前置已建立；第二阶段落地 additive schema_v3 / migration 10 / `g3v2` profile 的 SQL 核心语义；第三阶段首批 5 条 ES vector-bound lanes 已有独立 append-only result documents；第五阶段 3 条 approval/expiry lanes（`OA-ADMIT-001`、`OA-ADMIT-REPLAY-001`、`OA-EXPIRY-001`）已 pass；`OA-APPROVAL-001` 的 revoke/boundary 行锁顺序证据已执行，但 assertion index 2 的 commit-visibility Request unknown 没有真实 caller-side witness，按 fail-closed 规则记 `not_run`。第六阶段已实现 compensation terminal writeback、compensation identity reuse refusal、`mark_not_sent` durable reread、classify/reconcile durable-fact 分类与 ledger `known_not_sent` 分派，但 `OA-COMP-NOTSENT-001`、`OA-CLAIMED-NO-BOUNDARY-001`、`OA-VISIBILITY-001` 仍 `not_run`；合计仍为 8 条 required lanes pass、13 条 required lanes `not_run`。unconfirmed-commit 的 caller-side unknown 分层证据只有 OA-APPROVAL-001 内 honest `not_run` 子证据、不是 SQL/vector witness；operator authoritative-reread/cancel interaction、restore checklist/dispatch-reopen vector 语义均未关闭，GC-05 **不得判 pass**。完成标准仍是 21 required 有实际 assertion/forbidden/io/write evidence，2 deferred 不 silently drop |
 | GC-06 | native real process execution | **open** | vendored `ProcessInvokeExecutor` 进入 `v29_owner_execute`；typed descriptor/args 与 durable identity/digest 绑定；external IO 前 IDLE；最多一次 spawn；unknown 不重放 |
 | GC-07 | durable ToolResultRecord lifecycle | **open** | guard-local append/fsync → PG pending promotion → settle 同事务 settled；crash recovery 不重跑；digest mismatch quarantine/debt |
 | GC-08 | V25 settle → Cordis settlement/projection | **open** | 真实 Cordis `tool_call` effect 经既有 `advance` writer 进入 terminal outcome；V25 receipt、ToolResultRecord、Cordis effect 的 identity/digest 对齐；unknown 不伪造 success |
@@ -72,7 +72,7 @@
 本阶段只实现 successor contract 的 PostgreSQL/profile 核心语义，不构成 OA/ES vector execution evidence，也不声明 GC-05 pass：
 
 - additive migration version 10：`0010_exec_obligation_contract_v2`，`depends_on=(8,)`，绑定 generated `v29/exec/schema_v3.sql`；`g3v2` profile 为 `1,2,3,4,5,7,8,10`，legacy `g3`/`g4` 与 version 6 reserved hole 保持不变。
-- composer：`tools/compose_exec_schema.py --check` 同时校验 legacy schema_v2 bytes 与 schema_v3 source/generated/manifest binding；generated 文件未手改。独立 gate `v29/tests/test_g3_schema_v3.py` 在第二阶段时为 199 cases，尚未加入主 regression；第四阶段当前为 315 cases。root `v29/migrations.py` 仅含 contract v2 明确允许的 controlled catalog/profile exception；fresh G2 evidence digest 可随该源码变化，验收口径是 G2 行为门禁继续通过，而不是所有 bound source bytes/fresh digest 字节不变。
+- composer：`tools/compose_exec_schema.py --check` 同时校验 legacy schema_v2 bytes 与 schema_v3 source/generated/manifest binding；generated 文件未手改。独立 gate `v29/tests/test_g3_schema_v3.py` 在第二阶段时为 199 cases，尚未加入主 regression；第四阶段当时为 315 cases。root `v29/migrations.py` 仅含 contract v2 明确允许的 controlled catalog/profile exception；fresh G2 evidence digest 可随该源码变化，验收口径是 G2 行为门禁继续通过，而不是所有 bound source bytes/fresh digest 字节不变。
 - SQL v3：保留 step-0008 legacy 表/函数；新增 `obligation_receipts_v2`、strict canonical renderer/validator、v2 response/refusal helpers，并替换 18 个同签名入口。strict validation 在 jsonb normalization 前拒绝 duplicate/order/whitespace/float/exponent/unsafe integer/alternate escape/lone surrogate/invalid UTF-8；payload digest 使用 strict canonical payload bytes。
 - replay identity 已按 `(session_user,request_key,method,strict payload digest)` 实现于 receipt-bearing 写入/operator/restore admission；exact replay 无新增写入且 replay bytes byte-stable；method/payload mismatch 为 conflict zero-write；stale generation/invalid state 为 stale zero-write；malformed/policy/not-found/permission refusal 只有 `{v,ok,error}`。`obligation_get` 是 read-only authoritative reread：返回 committed v2 response、不写/不占 request receipt，同一 request_key 后续仍可被 writing method 使用；operator/restore 已不再返回 legacy v1 shape，成功 admission 使用 v2 committed/replay receipt。
 - `v29/exec/ledger.py` 仅适配 v2 committed response/obligation shape；clock、transaction boundary、ledger semantics 未改。
@@ -114,13 +114,26 @@
 - append-only evidence：`v29/.scratch/g3-vectors/test-g3v-7cd536cc122d495cbaf0a3978fca34b5/`（0700，files 0600）。4 条 digest：`OA-ADMIT-001` pass / `3c1d58fdfc3aa3bb36abed1b55927081636ee251fa91e1cb61832120b5fb6b3a`；`OA-ADMIT-REPLAY-001` pass / `53668a0f9fbf82043a30e9353b87dc47cf866ce9b17ba082e1355696e3e23546`；`OA-APPROVAL-001` **not_run** / `af0369c1d61cac208e2cf20229e43694ff615b9feb9eac05b5eb63a912b74d15`；`OA-EXPIRY-001` pass / `f8707667bf7de313f7bf515e0f953e467c996dab063a4f5738cfeea1c5a5cc7d`。
 - 仍未关闭：13 条 required OA/ES lanes（`ES-BOUNDARY-001`、`ES-CLAIM-CAS-001`、`ES-OUTCOME-001`、`ES-RETRY-001`、`ES-RETRY-002`、`ES-RETRY-003`、`ES-UNKNOWN-001`、`OA-APPROVAL-001`、`OA-CLAIM-CAS-001`、`OA-CLAIMED-NO-BOUNDARY-001`、`OA-COMP-NOTSENT-001`、`OA-EXPIRY-002`、`OA-VISIBILITY-001`）仍 `not_run`；caller-side unconfirmed-commit unknown 仍未形成独立 SQL/vector witness；本节证据不改变 freeze-amendment manifest、contract、SQL、历史报告或 2 条 deferred rows 的处置。
 
+## 5.6 GC-05 第六阶段状态（2026-12-22，compensation/not-sent/visibility production semantics partial）
+
+本阶段只把 `OA-COMP-NOTSENT-001`、`OA-CLAIMED-NO-BOUNDARY-001`、`OA-VISIBILITY-001` 所需的部分生产 SQL/ledger 语义落到 additive schema_v3 与 PostgreSQL ledger adapter，为后续 vector lanes 提供真实入口；它**不是** vector execution evidence，不改变 freeze-amendment manifest 或 vector result rows，不声明任何新增 vector lane pass，也不声明 GC-05 pass：
+
+- compensation 三个终态入口（`mark_compensated`、`mark_compensation_failed`、`mark_compensation_not_sent`）在 obligation CAS 的同一数据库事务内定位当前唯一 open compensation attempt，并原子写回该 attempt 的 terminal state 与 `settled_at`。零个或多个 open attempt 是 stale zero-write comparison outcome；原 execution record、immutable effect binding、committed boundary 与 open debt snapshot 不被这些入口改写。重复 terminal request 仍走既有 receipt replay；并发不同 terminal marks 由 obligation row lock/CAS 串行，只有一名胜者。
+- `start_compensation` 继续要求独立 compensation identity：`compensation_execution_id` 等于原 `external_execution_id`，或已经存在于 `v29_exec.execution_records`，均为 zero-write `invalid_args` refusal；不会插入 admission attempt、扣预算或写 receipt。
+- `mark_not_sent` 在 obligation CAS 同事务重读 `execution_records`、`dispatch_boundaries`、`evidence_index`：仅当选定/唯一 attempt 是 `CLAIMED`，或已经是 `SETTLED` + `known_not_sent`，且无 boundary、存在 `visibility='visible'`、`observation='known_not_sent'`、`boundary_id IS NULL` 的证据，同时没有 contradictory/unreadable evidence 时才允许 `resolved_not_sent`；缺失、boundary 已存在、证据不可读/矛盾或 attempt 集合歧义均为 zero-write refusal，不伪造 not-sent。
+- `classify_visibility` 与 `reconcile_orphan` 不再依赖 `visibility_unknown` 自环：两者在同一事务内依据 durable execution/boundary/evidence 产生 `resolved_not_sent`、`boundary_committed` 或 `unknown`，并仍经 `obligation_transitions` 闭矩阵显式校验；不可读或歧义事实只产生 honest `unknown`，不做外部 IO、不猜 not-sent。step-0010 用上述生产转移替换 classification self-loop/backward edge、visibility_unknown 直接补偿猜测、compensation_not_sent 死路以及跳过 boundary/executing/evidence_ready 的 legacy lifecycle bypass edges，闭矩阵基数保持 36。operator reconcile 的 contract-v2 response/receipt shape 未改。
+- `PermitSqlAdapter.record_outcome` 对 `known_not_sent` 不再调用 `mark_evidence_ready`；pre-dispatch execution 保持 `CLAIMED`，obligation generation/state 不前进。`settle` 按 outcome 分派：`known_not_sent` 调 `mark_not_sent`，其他 outcome 仍调 `mark_settled`；clock、transaction ownership、receipt replay 与 no-external-IO-in-transaction 边界未改。
+- 实测 focused evidence：`python3 tools/compose_exec_schema.py --check` 通过（step digest prefix `47d9abc62496aaba`）；`.venv/bin/python v29/tests/test_g3_schema_v3.py` 通过 `368` cases；`.venv/bin/python v29/tests/test_g3_pg_ledger.py` 通过 `24` cases。schema gate 覆盖三个 compensation terminal states、zero/multiple open attempt zero-write、并发唯一胜者与 exact replay、原 execution/effect/boundary/debt snapshot 不变、两类 compensation identity reuse refusal、mark_not_sent 正负例、classify/reconcile 三分类与 out-of-matrix zero-write。pg ledger gate 覆盖 claim CAS → visible pre-dispatch evidence/outcome receipt → settle → `resolved_not_sent` 全链与 settle replay。
+- 明确未关闭：上述三条 OA vector lanes 仍 **not_run**；本节只是 production semantics partial，不是 vector-bound evidence。`OA-APPROVAL-001` 的 caller-side unconfirmed-commit unknown、所有其余 required OA/ES lanes、operator authoritative-reread/cancel interaction、restore checklist/dispatch reopen、native real process execution 与 GC-06..GC-11 均不因本节关闭。
+
 ## 6. 复现
 
 ```bash
 export PATH="$HOME/.cargo/bin:$PATH"
-.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # 24 gates / 1037 cases
+.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # 24 gates / 1048 cases
 .venv/bin/python v29/exec/accept.py
-.venv/bin/python v29/tests/test_g3_schema_v3.py                         # independent 315-case schema-v3 gate
+.venv/bin/python v29/tests/test_g3_schema_v3.py                         # independent 368-case schema-v3 gate
 .venv/bin/python v29/tests/test_g3_contract_v2.py                       # independent 40-case contract-v2 freeze gate
+.venv/bin/python v29/tests/test_g3_pg_ledger.py                          # focused 24-case PostgreSQL ledger gate, included in the main regression
 .venv/bin/python v29/tests/test_g3_vector_runner.py                     # independent 250-case vector runner gate
 ```
