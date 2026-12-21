@@ -10,7 +10,7 @@
 | G0 | candidate freeze，未签认 | D1、D2、D4–D10（D3 是 closed_artifact，不抵消 D1/D10） |
 | G1 | skeleton 有证据，**不是 gate pass** | 继承 D2、D4–D10；G1-R 另有 4 条 open |
 | G2 | **G2 is not closed** | 22 行中 2 pass / 2 partial / 11 not_run / 7 not_applicable；6 个 §4e.1 park；D-G2-10/14/15/17/18 仍 open |
-| G3 | 23 gate / 881 例、aggregate 15/15 全绿，**计划未完全满足** | D-G3-01a open（第 4 次复核后已修，待第 5 次复核）；R2/F7 停放；10 行变异未见证 |
+| G3 | 23 gate / 881 例、aggregate 19/19 全绿，**计划未完全满足** | D-G3-01a open（第 5 次复核 2026-12-21 仍判 reject；第六候选进行中）；R2/F7 停放；10 行变异未见证 |
 | G4 | S0–S3 绿，带明确 scope 限制 | D-G4-03…08 六条 open |
 
 ---
@@ -109,13 +109,13 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 ## 4. G3 遗留
 
-**判据：23 gate / 881 例全绿，aggregate 15/15，G1 `execution_sha256=f931811e…` 未变——但计划未被完全满足。**
+**判据：23 gate / 881 例全绿，aggregate 19/19（15 G3 + 4 G4 gate），G1 `execution_sha256=f931811e…` 未变——但计划未被完全满足。**
 
 ### 4.1 D-G3-01（已拆分）
 
 | 半 | 状态 | 遗留 |
 |---|---|---|
-| D-G3-01a | **open** | 工程半：失败单调的导出合同。第 4 次独立复核判 **reject**；随后按复核方向修复（`b4071aa`：遗留 dispatch 不再把任意正数字节当成功、clock 拒绝超长回复、`v29_owner_execute` 绑定 obligation 事实、A6 负例补齐），attempt-4 报告 `9465c07` 已提交。**尚未经过第 5 次独立复核** |
+| D-G3-01a | **open** | 工程半：失败单调的导出合同。第 4 次独立复核判 **reject**；随后按复核方向修复（`b4071aa`：遗留 dispatch 不再把任意正数字节当成功、clock 拒绝超长回复、`v29_owner_execute` 绑定 obligation 事实、A6 负例补齐），attempt-4 报告 `9465c07` 已提交。**第 5 次复核（2026-12-21）仍判 reject**：round-trip 导出在整体拒绝时留下陈旧的 out 缓冲；B10/B16 两条变异豁免被指为不实。第六候选进行中 |
 | D-G3-01b | accept-with-fixes（已改） | 措辞半：trusted-path custody 声明 + 九条非承诺；两个 conformance matrix 的过期 custody 陈述已在 `b1995d3` 修正。等复核确认 |
 
 ### 4.2 其他
@@ -153,7 +153,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 这些不是新发现的缺陷，而是"下游已经做了、上游 ledger/matrix 还写着旧状态"。
 
-**2026-12-21 对齐提交**：本节的 #1–#8 已在同一天的文档对齐提交里修复（G0 侧因为 `v29-g0-deviation-ledger.md` 的摘要被冻结在 `validation-summary.json`，改为新增 `v29-g0-deviation-ledger-addendum-2026-12-21.md` 而不是直接改主台账）；#9（G4 gate 不在回归套件里）仍开放。下表保留为对齐当时的事实记录。
+**2026-12-21 对齐提交**：本节的 #1–#8 已在同一天的文档对齐提交里修复（G0 侧因为 `v29-g0-deviation-ledger.md` 的摘要被冻结在 `validation-summary.json`，改为新增 `v29-g0-deviation-ledger-addendum-2026-12-21.md` 而不是直接改主台账）；#9（G4 gate 接入回归套件）在同日随后修复。下表保留为对齐当时的事实记录。
 
 | # | 位置 | 现状 | 依据 |
 |---|---|---|---|
@@ -165,7 +165,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 | 6 | `v29-g2-conformance-matrix.md` 开头 | 仍写 "records Stage 0 and ported-kernel slices B1–B4" | 实际已有 §4e（B5）、§4f（B6）、§4f.1（B7） |
 | 7 | `v29-g3-conformance-matrix.md` 头部 | 写 "gate sequence G3-S0…S8 (9 stages, **20 gates**)", "accepted cases **591**" | 当前是 **23 gates / 881 cases**（D-G3-01a attempt-4 之后）。S0/S1/S2/S6/S8 的 case 数也过期 |
 | 8 | `v29-g4-conformance-matrix.md` 开头 / `v29-g4-deviation-ledger.md`「Inherited G3 qualifier」 | 仍写 "G3 gates … **22 gates / 632 cases**"、"D-G3-01 reopened by `3f04df8` and `6650f97`" | 当前 G3 是 23 gates / 881 cases；D-G3-01 已在 2026-12-20 **拆分**为 01a/01b（见 G3 ledger） |
-| 9 | G4 的 gate 不在回归套件里 | `tools/check_g3_regression.py --through G3-S8 --full` 只含 G3 的 23 个 gate 与 15 项 aggregate；`test_agent_loop.py`、`test_terminal_barrier.py`（static/live）**不在其中**（只有 `test_session.py` 在 aggregate 的 `session_g1`/`session_g1r` 里） | G4 的 gate 是独立命令；G3 的改动不会自动触发 G4 gate |
+| 9 | G4 gate 不在回归套件里 | **已修复（2026-12-21）**：`check_g3_regression.py --full` 的 aggregate 增加了四条——`g4_agent_loop`、`g4_agent_loop_live`、`g4_terminal_barrier`、`g4_terminal_barrier_live`（每条用 `lines` 分类器钉住 gate 名与 `live` 标志），aggregate 由 15 项变为 19 项；G3 侧的改动现在会触发 G4 gate。`test_session.py` 仍在 `session_g1`/`session_g1r` 里 |
 
 > 说明：上表 #1–#8 属于"记录未同步"，#9 属于集成覆盖缺口（G4 gate 未被任一自动套件执行），两者都不是新的 gate 失败。
 
@@ -187,7 +187,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 复现（仓库根，`export PATH="$HOME/.cargo/bin:$PATH"`）：
 
 ```bash
-.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # 23 gates / 881 cases + 15 aggregate
+.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # 23 gates / 881 cases + 19 aggregate
 .venv/bin/python v29/tests/test_g3_export_contract.py                   # 62
 .venv/bin/python v29/tests/check_g3_d_g3_01_mutations.py                # 126 cases / 56 mutants / 10 unwitnessed
 .venv/bin/python v29/tests/test_agent_loop.py --live                    # G4 live gate (not in the suite above)
@@ -198,7 +198,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 1. **D-G3-01a**：把 `b4071aa` + `9465c07` 交第五次独立复核（对照 12 条矩阵判据）；通过后再谈 `01a` 关闭
 2. **文档对齐**（§6 #1–#8）：一次提交把 G0/G1-R/G2/G3/G4 里过期的 gate 数与状态说明对齐，避免下游误读"已关闭"
-3. **把 G4 gate 接入自动套件**（§6 #9），否则 G3 侧的改动可能静默打破 G4
+3. ~~**把 G4 gate 接入自动套件**（§6 #9）~~ —— 已于 2026-12-21 完成（aggregate 19/19）
 4. **G2**：`G2-PORT-PROTOCOLS`、`G2-SCANNER-DRIVER`、`G2-CONCURRENCY-BYPASS` 以及 D-G2-14/15/17/18 —— 这些是 G2 真正未闭合的部分，需要 G2 的专项工作
 5. **G4**：D-G4-03…08 是 scope 限制，需要各自的设计决定（若要实现 interaction 产出 / pending-steer 消费 / LISTEN-NOTIFY 等，会触及 frozen G2 writer 的边界）
 6. **R2/F7**：要么建立真正的保守时钟界，要么继续显式停放——不要再引入含糊的"已验证"措辞

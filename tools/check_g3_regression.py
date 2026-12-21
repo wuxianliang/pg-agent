@@ -104,6 +104,33 @@ AGGREGATE_COMMANDS = (
     ("g2_registry", [str(ROOT / ".venv/bin/python"), "v29/tests/test_g2_registry.py"], "passed", ()),
     ("g2_advance", [str(ROOT / ".venv/bin/python"), "v29/tests/test_cordis_advance.py"], "passed", ()),
     ("g2_install", [str(ROOT / ".venv/bin/python"), "v29/tests/test_cordis_install.py"], "passed", ()),
+    # G4 gates. They are not part of the G3 stage table (the G3 contract names
+    # S0-S8 only), but a G3-side change must not silently break G4. The regex pins
+    # the gate name and the live flag so a gate cannot be swapped for a weaker one.
+    (
+        "g4_agent_loop",
+        [str(ROOT / ".venv/bin/python"), "v29/tests/test_agent_loop.py"],
+        "lines",
+        (r"^\[passed\] v29 g4 agent loop; cases=[1-9][0-9]*; live=false$",),
+    ),
+    (
+        "g4_agent_loop_live",
+        [str(ROOT / ".venv/bin/python"), "v29/tests/test_agent_loop.py", "--live"],
+        "lines",
+        (r"^\[passed\] v29 g4 agent loop; cases=[1-9][0-9]*; live=true$",),
+    ),
+    (
+        "g4_terminal_barrier",
+        [str(ROOT / ".venv/bin/python"), "v29/tests/test_terminal_barrier.py"],
+        "lines",
+        (r"^\[passed\] v29 g4 terminal barrier; cases=[1-9][0-9]*; live=false$",),
+    ),
+    (
+        "g4_terminal_barrier_live",
+        [str(ROOT / ".venv/bin/python"), "v29/tests/test_terminal_barrier.py", "--live"],
+        "lines",
+        (r"^\[passed\] v29 g4 terminal barrier; cases=[1-9][0-9]*; live=true$",),
+    ),
 )
 
 
