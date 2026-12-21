@@ -62,6 +62,7 @@ EXPECTED_PERMITTED_EDITS = [
     ("exact", "v29/exec/migrations.py"),
     ("exact", "v29/tests/test_g3_registry.py"),
     ("exact", "v29/tests/test_contracts.py"),
+    ("exact", "v29/tests/check_g3_d_g3_01_mutations.py"),
 ]
 EXPECTED_FORBIDDEN_WRITE_PATTERNS = [
     "docs/designs/v29-g0/vectors/**",

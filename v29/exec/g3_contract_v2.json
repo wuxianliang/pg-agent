@@ -398,6 +398,12 @@
    "path": "v29/tests/test_contracts.py",
    "protected_by": ".venv/bin/python v29/tests/test_contracts.py",
    "reason": "Existing contract gate may be edited only to move the unknown-version probe from version 10 to version 11 after schema_v3 registration; no broader contract relaxation is permitted."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/check_g3_d_g3_01_mutations.py",
+   "protected_by": ".venv/bin/python v29/tests/check_g3_d_g3_01_mutations.py",
+   "reason": "Closeout-owned D-G3-01 mutation audit may be edited only to re-anchor structural anchors and the closed line inventory after the schema_v3 migration-guard implementation change. It must not delete mutants, remove behaviors, lower case cardinality, or weaken residual-risk accounting."
   }
  ],
  "plan": "docs/designs/v29-g3-v25-execution-backend-implementation-plan-2026-12-19.md",
