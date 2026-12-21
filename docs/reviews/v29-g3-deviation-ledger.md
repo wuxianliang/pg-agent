@@ -54,8 +54,8 @@ who did not implement the candidate
    supplied lease is not a separately authenticated lease-admission result, and the
    bounded fixture check does not establish conservative action-edge clock arithmetic.
    See the R2/F7 disposition below.
-8. **No exhaustive fault or mutation coverage.** The audit kills **56 of 56 registered**
-   mutants and explicitly lists **10 unwitnessed behaviours**; that is a census of
+8. **No exhaustive fault or mutation coverage.** The audit kills **60 of 60 registered**
+   mutants and explicitly lists **7 unwitnessed behaviours**; that is a census of
    registered mutants, not coverage of every fault. Repeated final-tree runs demonstrate
    repeatability, not independent evidence.
 9. **No inference of frozen-semantics changes, G3 closure or G4+ readiness.** The scope
