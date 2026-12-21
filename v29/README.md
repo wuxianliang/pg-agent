@@ -206,7 +206,7 @@ added so a G3-side change cannot silently break G4) and the frozen G1/G2 evidenc
 the G3 gates are green at 24 gates / 967 cases with the 19/19 aggregate and the
 G1 `execution_sha256` unchanged, but D-G3-01 was **split** on 2026-12-20 after a
 fourth independent review rejected the engineering half, then a fifth review rejected
-`b4071aa` / `9465c07` on 2026-12-21 and a sixth candidate is in progress; `01b` is
+`b4071aa` / `9465c07` on 2026-12-21 and the seventh candidate `a009eee` was reviewed and remains open on evidence-presentation grounds; `01b` is
 accepted-with-fixes; G3 closure
 and a permit lifecycle are not claimed, and the general-purpose PostgreSQL
 `LedgerPort` (`revalidate`, `settle`, `reconcile_original` end-to-end) remains a

@@ -6,7 +6,7 @@ this matrix as "the gates are green and the deviation is named", not as "the pla
 delivered as written". **D-G3-01 was split on 2026-12-20 after three rejections**: `01a` is
 the engineering half (the failure-monotone export contract — rejected by a fourth review on
 2026-12-20, then fixed in `b4071aa` with the attempt-4 evidence in `9465c07`, then
-**rejected by the fifth and sixth reviews**; the seventh candidate `45e6b8a` is implemented and pending independent review) and `01b` is the wording half (accepted with fixes, now
+**rejected by the fifth and sixth reviews**; the seventh candidate `a009eee` was independently reviewed on 2026-12-21 and remains open on evidence-presentation grounds; no new ABI counterexample was found) and `01b` is the wording half (accepted with fixes, now
 applied). Custody is claimed only on the
 named trusted path, with PostgreSQL deciding durable authorization and uniqueness; see the
 claimed scope, its assumptions and its nine non-claims in

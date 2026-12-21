@@ -111,7 +111,7 @@ The G3 gates are green at **24 gates / 967 cases** with the 19/19 aggregate as o
 2026-12-21 (at G4 closeout they were 22 / 632). D-G3-01 was **split** on
 2026-12-20 after a fourth independent review rejected the engineering half:
 `01a` was rejected by a fifth review of `b4071aa` / `9465c07` on 2026-12-21 and a
-sixth candidate is in progress, `01b` is
+seventh candidate `a009eee` reviewed; evidence-presentation work remains, `01b` is
 accepted-with-fixes. G4 does not claim G3 closure, does not consume dispatch
 permits, and does not claim a general-purpose PostgreSQL `LedgerPort` that
 proves `revalidate`, `settle` and `reconcile_original` end-to-end. G4 does not

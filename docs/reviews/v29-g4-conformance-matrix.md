@@ -15,7 +15,7 @@ break G4. G1
 is unchanged. D-G3-01 is **not closed on this tree**: it was **split** on
 2026-12-20 after a fourth independent review rejected the engineering half —
 `01a` was rejected by a fifth review of `b4071aa` / `9465c07` on 2026-12-21 and a
-sixth candidate is in progress, and `01b` is
+seventh candidate `a009eee` reviewed; evidence-presentation work remains, and `01b` is
 accepted-with-fixes (see `docs/reviews/v29-g3-deviation-ledger.md`). G4 does not
 consume dispatch permits and does not restate G3 closure. The D-G3-01 qualifier still stands: the general-purpose PostgreSQL
 `LedgerPort` (`revalidate`, `settle`, `reconcile_original` end-to-end) remains a

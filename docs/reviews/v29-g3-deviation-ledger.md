@@ -163,6 +163,26 @@ Evidence: red-focused exit `1` on the pre-fix bytes; green-focused exit `0` afte
 **This is the candidate for the seventh independent review, not a closure claim.** R2/F7 remains
 parked; the four residual dispositions belong to that reviewer.
 
+### Review outcome (2026-12-21, seventh review)
+
+Candidate `a009eee`. Verdicts: **A / engineering — reject (still open under the fixed matrix); B /
+documentation — reject (still open)**.
+
+The reviewer found **no new ABI behavior counterexample**. It independently passed the raw
+initialized-buffer probes, replayed the R1 mutant and one non-R1 mutant with right-reason kills,
+accepted all four residual dispositions, and confirmed A0, A7, A8, B1 and B3. The rejection is
+narrower and evidentiary:
+
+| # | finding | required correction |
+|---|---|---|
+| 1 | Export rows do not print the matrix-required expected and actual `code/status/reason` triples; they print free-form `projection`/`durable` strings | emit structured expected/actual triples on every row and re-anchor the audit |
+| 2 | A4 lacks a candidate-harness lane that reuses a live session after a good response and then performs a **local** rejection; the reviewer's manual probe passed, but the required witness is absent from the manifest | add the post-good local-rejection lane with zero new callbacks/rows and stale-output replacement |
+| 3 | README and G4 matrices say a sixth candidate is in progress; the G3 matrix names `45e6b8a`; the actual reviewed head was `a009eee` | synchronize active status text; preserve historical reports |
+
+**D-G3-01a and D-G3-01b remain open.** No production behavior defect was found in this review;
+the remaining work is evidence presentation plus one missing harness lane and status
+synchronization. R2/F7 remains parked and no G3 closure is claimed.
+
 ### Review outcome (2026-12-21, sixth review)
 
 Candidate `a3b3cfa`. Verdict: **reject — a sixth rejection is warranted.**

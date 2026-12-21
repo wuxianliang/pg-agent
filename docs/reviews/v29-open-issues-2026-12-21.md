@@ -10,7 +10,7 @@
 | G0 | candidate freeze，未签认 | D1、D2、D4–D10（D3 是 closed_artifact，不抵消 D1/D10） |
 | G1 | skeleton 有证据，**不是 gate pass** | 继承 D2、D4–D10；G1-R 另有 4 条 open |
 | G2 | **G2 is not closed** | 22 行中 2 pass / 2 partial / 11 not_run / 7 not_applicable；6 个 §4e.1 park；D-G2-10/14/15/17/18 仍 open |
-| G3 | 24 gate / 967 例、aggregate 19/19 全绿，**计划未完全满足** | D-G3-01a open（第 6 次复核 reject 后已修，第七候选待第 7 次复核）；R2/F7 停放；4 行变异未见证 |
+| G3 | 24 gate / 967 例、aggregate 19/19 全绿，**计划未完全满足** | D-G3-01a open（第 7 次复核无新行为反例，但证据呈现与 A4 lane 不足）；R2/F7 停放；4 行变异未见证 |
 | G4 | S0–S3 绿，带明确 scope 限制 | D-G4-03…08 六条 open |
 
 ---
@@ -199,7 +199,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 ## 8. 建议的处置顺序
 
-1. **D-G3-01a**：第七候选已实现（64/64 变异、4 条带结构锚点的残余），待第 7 次独立复核（对照 12 条矩阵判据）；通过后再谈 `01a` 关闭
+1. **D-G3-01a**：第七候选 `a009eee` 已被独立复核；行为面通过，但需补导出 expected/actual 三元组、post-good 本地拒绝 lane，并同步状态文档后才可再次裁定
 2. **文档对齐**（§6 #1–#8）：一次提交把 G0/G1-R/G2/G3/G4 里过期的 gate 数与状态说明对齐，避免下游误读"已关闭"
 3. ~~**把 G4 gate 接入自动套件**（§6 #9）~~ —— 已于 2026-12-21 完成（aggregate 19/19）
 4. **G2**：`G2-PORT-PROTOCOLS`、`G2-SCANNER-DRIVER`、`G2-CONCURRENCY-BYPASS` 以及 D-G2-15/17/18 —— 这些是 G2 真正未闭合的部分，需要 G2 的专项工作（D-G2-14 已于 2026-12-21 关闭）
