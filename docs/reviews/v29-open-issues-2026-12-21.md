@@ -91,8 +91,11 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 | id | 级别 | 遗留 |
 |---|---|---|
 | D-G2-10 | C | 已提交 `command_install` 的 replay 返回的是"由存储响应改写 disposition 后的规范字节"，不是原提交响应逐字节；需要在下一版 advance 合同里显式对账 |
-| D-G2-14 | A | V24 的 unknown/inverse debt 诊断尚未投影到 V29 `debts`/`debt_resolutions`（B4 适配里没有 debt 写者） |
 | D-G2-15 | C | `events.global_seq` 仍由内联 singleton `event_allocator` 分配，未合并成统一 helper |
+
+> **2026-12-21 更新**：D-G2-14 已于当日关闭（`v29-g2-deviation-ledger.md` §7）。它只是台账过期——
+> 内核早已把 unknown-effect / inverse-unknown 诊断写入 `v29_cordis.debts`，operator `debt_resolve`
+> 写 `debt_resolutions`，debt gate 136 例 + operator 23 例已覆盖关闭条件。
 | D-G2-17 | C | step 7 需要一次 `SET LOCAL check_function_bodies = off;`（helper 有循环引用），因此建库成功不能证明未执行分支的 body 对 v29 schema 有效 |
 | D-G2-18 | C | `schema_v2_adaptations.sql` 的 12 处手写替换（`role_family`、`advance`、`install_preflight` 等）保真度仍是 review debt |
 
@@ -199,6 +202,6 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 1. **D-G3-01a**：把 `b4071aa` + `9465c07` 交第五次独立复核（对照 12 条矩阵判据）；通过后再谈 `01a` 关闭
 2. **文档对齐**（§6 #1–#8）：一次提交把 G0/G1-R/G2/G3/G4 里过期的 gate 数与状态说明对齐，避免下游误读"已关闭"
 3. ~~**把 G4 gate 接入自动套件**（§6 #9）~~ —— 已于 2026-12-21 完成（aggregate 19/19）
-4. **G2**：`G2-PORT-PROTOCOLS`、`G2-SCANNER-DRIVER`、`G2-CONCURRENCY-BYPASS` 以及 D-G2-14/15/17/18 —— 这些是 G2 真正未闭合的部分，需要 G2 的专项工作
+4. **G2**：`G2-PORT-PROTOCOLS`、`G2-SCANNER-DRIVER`、`G2-CONCURRENCY-BYPASS` 以及 D-G2-15/17/18 —— 这些是 G2 真正未闭合的部分，需要 G2 的专项工作（D-G2-14 已于 2026-12-21 关闭）
 5. **G4**：D-G4-03…08 是 scope 限制，需要各自的设计决定（若要实现 interaction 产出 / pending-steer 消费 / LISTEN-NOTIFY 等，会触及 frozen G2 writer 的边界）
 6. **R2/F7**：要么建立真正的保守时钟界，要么继续显式停放——不要再引入含糊的"已验证"措辞

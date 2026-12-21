@@ -344,3 +344,12 @@ The rows in §1 are preserved as historical Stage-0 records; in particular, D-G2
 | D-G2-20 | **Closed.** I-B7-05 was resolved on main by changing the events progress line to `[axes] v29 g2 b5 events E01-E14 covered`; exactly one terminal `[passed]` line remains with 1,162 cases. The evidence parser and single-terminal-line rule were not amended or weakened. | commit `7f01b7198cbc99811a1bcdcd271a8d8e0999dd69`; integrated events gate classified `pass` in the run above |
 
 Remaining coverage is intentionally incomplete: 2 rows `pass`, 2 `partial`, 11 `not_run`, and 7 non-claims `not_applicable`; the six §4e.1 parks remain visible. (2026-12-21 更新：D-G2-16 已于 §1i 按两条轴关闭；B7 的 inventory/ACL 证据不改变该结论。) **G2 is not closed.**
+
+## 7. D-G2-14 closure — unknown/inverse debt projection (2026-12-21)
+
+| id | closure | evidence |
+|---|---|---|
+| D-G2-14 | **Closed.** The unknown-effect and inverse-unknown diagnostics are now persisted in `v29_cordis.debts` inside the authoritative transaction, and operator recovery appends `v29_cordis.debt_resolutions`. The closing condition's live unknown-debt and inverse-debt persistence and recovery tests exist and pass. | debt writers `v29/cordis/schema_v2.sql:5911-5952` (`unknown_effect_debt` for `listener_call`→`dispatch` and `host_io`/`run_start`/`model_call`/`tool_call`→`execution`, plus `inverse_unknown_debt`); operator resolution writer `v29/cordis/schema_v2.sql:6484-6563`; `v29/tests/test_cordis_debt.py` D01–D04 (persistence, rollback atomicity, replay non-duplication, dispose barrier) and D06 (`debt_resolve` open→accepted_unknown→resolved); accepted gates debt **136** + operator **23** (`v29-g2-conformance-matrix.md` §§4e/4f, total 2,585) |
+
+This is an append-only closure: the B4 row at §4 (line 324) stays as the historical record of
+why the deviation existed. Closing it changes no frozen bytes and no gate count.
