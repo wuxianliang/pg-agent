@@ -124,7 +124,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 ### 4.2 其他
 
 - **R2/F7 停放**：action-edge 的毫秒 expipry 用的是 millisecond **floor** 而不是保守上界；没有任何文档声称 action-edge 时钟是保守界。要关闭需建立真正的保守界（含分数取整、采样延迟、时钟域/速率假设、等时与首个被拒毫秒的边），否则继续停放。
-- **变异审计**：56/56 registered 变异被杀死，**10 条行为未见证**（B5-rust-missing-permit-custody、B10-exact-reread-projection、B11-post-claim-ack-no-remint、B16-missing-reread-typing、settle-ack-exact-replay、known-not-sent-positive-settlement、owner-boundary-ack-no-action、owner-obligation-cas、owner-unprivileged-role、owner-repeat-intent-no-action）。
+- **变异审计**：60/60 registered 变异被杀死，**7 条行为未见证**（B5-rust-missing-permit-custody、B11-post-claim-ack-no-remint、settle-ack-exact-replay、owner-boundary-ack-no-action、owner-obligation-cas、owner-unprivileged-role、owner-repeat-intent-no-action）。其中第 6 次复核用探针证明 B11、settle-ack-exact-replay、owner-obligation-cas 三条的「不可见证」理由不成立（见 G3 ledger 第六次复核结果）。
 - **未做的实验**：无分阶段双跑（两次 `--full` 都在最终累积字节上）、无跨进程并发 claim 证据、lease 来源是私有入口契约（非独立传输证明）、无更广的生产调用方。
 - **G3 自身非承诺**（`v29-g3-conformance-matrix.md` §3）：不声称 G4、不声称 wasm、不声称完整 PG `LedgerPort`、不声称 exactly-once、不声称 hostile native caller 等——九条见 D-G3-01b。
 

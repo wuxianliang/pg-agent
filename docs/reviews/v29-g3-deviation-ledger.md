@@ -119,7 +119,39 @@ transiently unload custody symbols; sequential gate order self-heals because eac
 gate rebuilds. The reviewer's own first native-owner failure was this artifact of its own
 concurrency, not a candidate defect. Run the gates sequentially.
 
-**D-G3-01a remains open** (fifth rejection). **D-G3-01b** is accepted once a reviewer
+### Review outcome (2026-12-21, sixth review)
+
+Candidate `a3b3cfa`. Verdict: **reject — a sixth rejection is warranted.**
+
+**The rejection is not a new ABI counterexample.** The review says the stale-output defect
+appears genuinely fixed and the export behavior is failure-monotone: **A0–A7 met** (A4
+probed with raw initialized-buffer ABI calls on both round-trip symbols; A5 both round trips
+have positive/replay/rejection coverage; A6 legacy lanes pass; A7 real-SQL permits pass).
+**A8 is not met** and **B1 met, B2/B3 not met**:
+
+| # | finding | what the review showed |
+|---|---|---|
+| 1 | `settle-ack-exact-replay` exemption is false | a settle-specific arm mutant (`pg_owner_ledger.rs:1273-1277` exporting `Replay` as `Committed`) was killed at `test_g3_permit_authority.py:911-918` with the setup and initial ACK-loss control intact |
+| 2 | `B11-post-claim-ack-no-remint` exemption is false | the ledger duplicate/identity preimage (`ledger.py:393-403`) killed the B11 retry assertion at `test_g3_permit_authority.py:584-586`; shared preimages across lanes are explicitly permitted by the audit itself |
+| 3 | `owner-obligation-cas` exemption is false | disabling the stale-generation precheck and matching rowcount check (`ledger.py:405-414`) killed the native-owner CAS lane; `stage='boundary'` shows the claim-stage stop is load-bearing even though a downstream guard later blocks action |
+| 4 | `owner-repeat-intent-no-action` is unproven rather than adjudicated | a narrow stage/reason kill exists at `test_g3_native_owner.py:199-204`; the physical no-action half may still be structural, but the blanket impossibility claim is unsubstantiated |
+| 5 | active documentation contradicts the census | `v29-g3-conformance-matrix.md` and `v29-open-issues-2026-12-21.md` still said 56/10 while the ledger said 60/7 (fixed after this review) |
+
+The review also assessed the seven remaining exemptions: `B5-rust-missing-permit-custody`
+and `owner-boundary-ack-no-action` are plausibly structural; `owner-unprivileged-role`'s
+reason ("outside the production mutation model") is too shallow and needs the frozen
+schema/ACL argument stated; the other four are the findings above.
+
+What the review confirmed as materially better than the fifth candidate: the round-trip
+stale-output defect fixed at the ABI for both symbols and both presentation positions; the
+export inventory complete at 29 custody exports / 21 status-bearing; the export-contract
+gate genuinely inside the 24-gate / 953-case profile; the former B10/B16 exemptions now
+registered and killed; real-SQL authority/replay/lock-classification/transaction/role lanes
+green through G3-S8 with frozen G1/G2 preserved. Disqualifying moves: wrong-reason kills
+**not found**; "calling a narrow witness impossible without ruling it out" **present**;
+goalpost movement **not found**. R2/F7 remains correctly parked.
+
+**D-G3-01a remains open** (sixth rejection). **D-G3-01b** is accepted once a reviewer
 confirms the wording fixes.
 
 ## D-G3-01 scope decision (owner, 2026-12-20): trusted-path custody
