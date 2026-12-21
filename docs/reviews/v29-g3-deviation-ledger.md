@@ -2,7 +2,7 @@
 
 ## D-G3-01 (split 2026-12-20): the native permit path, its claim and its limits
 
-Five rejections on record (the attempts and the split are detailed below). The root cause
+Six formal rejections are on record; the seventh candidate is pending independent review. The root cause
 (`docs/reviews/v29-g3-d-g3-01-root-cause-2026-12-20.md`) is that the author's closure
 argument repeatedly got ahead of independent verification; the deviation is therefore
 **split** rather than closed again, and the acceptance standard was authored by someone
