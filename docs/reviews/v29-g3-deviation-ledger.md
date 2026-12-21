@@ -84,8 +84,27 @@ operation/schema, closed state enum, decimal generation, request association) an
 then map the validated outcome to the ABI return code — the same rule the session path now
 follows.
 
-**D-G3-01a remains open.** **D-G3-01b** is accepted once a reviewer confirms the matrix
-fixes.
+### Review outcome (2026-12-21, fifth review)
+
+Candidate: head `9465c07` (fix `b4071aa`, attempt-4 report). Verdict: **reject — a fifth
+rejection warranted.**
+
+| finding | what the review found | minimal fix |
+|---|---|---|
+| 1 (decisive) | **round-trip exports leave stale success output visible on overall rejection.** `v29_owner_permit_round_trip` returns without writing or clearing `out` on every non-success exit after the claim stage (`v29/exec/native/src/lib.rs:257-258` first-presentation Conflict/Unknown; `:273-274` second-presentation conflict/unknown/contradiction/fresh-mint). A preinitialized buffer therefore keeps the first invocation's real boundary ID byte-for-byte after a rejecting invocation returns code `3`. Matrix A4 explicitly requires initialized-buffer inspection and "no stale facts as current facts" | clear (or write-empty) `out` at entry or on every failure exit; add harness lanes for both round-trip symbols that preload a captured boundary ID before a rejecting invocation |
+| 2 | **two exemptions in the mutation audit are false.** `B10-exact-reread-projection` claims a narrow projection mutant "would fail an earlier reread control" — but the record-reread `core_state` projection is consumed at exactly one place, `v29/tests/test_g3_permit_authority.py:565`, the B10 target assertion itself; a mutant confined to the `TypedFacts::RereadRecord` arm (`v29/exec/native/src/pg_owner_ledger.rs:640`) fails exactly line 565 with all controls passing. `B16-missing-reread-typing` claims the perturbation needs both branches; the lane asserts both (`test_g3_permit_authority.py:731-736`), so a single-branch mutant is narrower, not broader — the audit's own `export-missing-conflation` row proves single-branch Missing mutations are constructible and killable | register the B10/B16 mutants or re-justify the exemptions honestly |
+| 3 (minor) | stale counts: ledger non-claim 8 still says "43 of 43" (now 56); the G3 conformance matrix still says 20 gates / 591 cases and its S6 row omits the three new gates; `v29/README.md` still carries the pre-split "reopened" framing and 22/632 counts | refresh the stale counts |
+
+What the review confirmed: **A0–A3, A6, A7 met** (inventory 29/21 custody vs 17 no-feature
+confirmed; counterexample lanes pass; B13 lock-classification verified live and
+mutant-killed); **A4, A5 not met** (finding 1); **A8 not met as claimed** (finding 2);
+**B1–B3: no custody extension found** — the nine non-claims are intact, nothing claims
+same-process resistance, exactly-once, live-provider proof, cross-process uniqueness,
+privileged-writer resistance, clock conservatism or G3 closure. **R2/F7 remains properly
+parked.**
+
+**D-G3-01a remains open** (fifth rejection). **D-G3-01b** is accepted once a reviewer
+confirms the wording fixes.
 
 ## D-G3-01 scope decision (owner, 2026-12-20): trusted-path custody
 
