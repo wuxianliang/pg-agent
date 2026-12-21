@@ -54,8 +54,8 @@ who did not implement the candidate
    supplied lease is not a separately authenticated lease-admission result, and the
    bounded fixture check does not establish conservative action-edge clock arithmetic.
    See the R2/F7 disposition below.
-8. **No exhaustive fault or mutation coverage.** The audit kills **60 of 60 registered**
-   mutants and explicitly lists **7 unwitnessed behaviours**; that is a census of
+8. **No exhaustive fault or mutation coverage.** The audit kills **64 of 64 registered**
+   mutants and explicitly lists **4 unwitnessed behaviours**; that is a census of
    registered mutants, not coverage of every fault. Repeated final-tree runs demonstrate
    repeatability, not independent evidence.
 9. **No inference of frozen-semantics changes, G3 closure or G4+ readiness.** The scope
@@ -118,6 +118,28 @@ dylib **without** the custody feature, so two gates running concurrently in one 
 transiently unload custody symbols; sequential gate order self-heals because each dependent
 gate rebuilds. The reviewer's own first native-owner failure was this artifact of its own
 concurrency, not a candidate defect. Run the gates sequentially.
+
+### Seventh candidate (implemented 2026-12-21, awaiting seventh review)
+
+The seventh candidate (based on `308b8c4`, with the audit repair integrated by the
+orchestrator) addresses the sixth review without changing production code:
+
+- `settle-ack-exact-replay` and `B11-post-claim-ack-no-remint` are now registered witnesses;
+- `owner-obligation-cas` is registered as a compound claim-time enforcement witness, with the
+  claim narrowed to the combined precheck-plus-rowcount behavior rather than independent
+  necessity of each SQL check;
+- `owner-repeat-intent-no-action` is split: the durable-intent stage/reason half is registered,
+  while only the independent physical no-action half remains residual;
+- `owner-unprivileged-role` now names the frozen migration/ACL fabric and the independent
+  registry/role-audit gates that own it, instead of invoking an unexplained mutation-model
+  exclusion;
+- the four residual entries have exact structural anchors and negative self-tests so silent
+  source drift fails the audit rather than leaving stale impossibility prose.
+
+Measured independently after integration: mutation audit `cases=145; mutants=64/64;
+unwitnessed=4`; permit 123, native-owner 31, export-contract 63; full regression
+`gates=24 cases=967`, aggregate 19/19. **Not a closure claim.** The seventh independent review
+decides; R2/F7 remains parked.
 
 ### Review outcome (2026-12-21, sixth review)
 

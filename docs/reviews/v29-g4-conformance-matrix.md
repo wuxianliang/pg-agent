@@ -6,7 +6,7 @@ the deviation ledger.** G4 closes one session → one run → model/tool → ter
 and the batch/terminal/unknown/blocked_unknown matrix. It does not claim live
 provider IO, wasm, a general-purpose PostgreSQL `LedgerPort`, or G5–G8.
 
-The G3 **gates** remain green: **24 gates / 953 cases** as of 2026-12-21 (at G4
+The G3 **gates** remain green: **24 gates / 967 cases** as of 2026-12-21 (at G4
 closeout they were 22 gates / 632 cases; the growth is the D-G3-01a attempt-4
 work), and the full aggregate is **19/19** — the 15 G3 items plus the four G4
 gates, which are now part of the aggregate so a G3-side change cannot silently
@@ -31,14 +31,14 @@ non-claim. G3s remains 63 static + 277 live cases green.
 | G4 static gates | `test_agent_loop.py` 21, `test_terminal_barrier.py` 9 |
 | G4 live gates | `test_agent_loop.py --live` 102, `test_terminal_barrier.py --live` 43 |
 | runtime structural | `test_session.py` 44 and `test_session.py --profile g1-r` 44 |
-| frozen G1/G2/G3 regression | `tools/check_g3_regression.py --through G3-S8 --full`: **24 gates / 953 cases** as of 2026-12-21 (22 / 632 at G4 closeout); aggregate **19/19** (15 G3 items + `g4_agent_loop`, `g4_agent_loop_live`, `g4_terminal_barrier`, `g4_terminal_barrier_live`) |
+| frozen G1/G2/G3 regression | `tools/check_g3_regression.py --through G3-S8 --full`: **24 gates / 967 cases** as of 2026-12-21 (22 / 632 at G4 closeout); aggregate **19/19** (15 G3 items + `g4_agent_loop`, `g4_agent_loop_live`, `g4_terminal_barrier`, `g4_terminal_barrier_live`) |
 | frozen artifacts | `v29/cordis/schema_v2.sql`, `v29/cordis/guarded_ddl_manifest.json`, `v29/exec/schema_v1.sql`, G1/G2 receipt/manifest artifacts, and `v29/exec/native/v25-core/**` were not edited |
 
 ## 1. Stage rows
 
 | stage | commit | gate(s) | result | what it proves |
 |---|---|---|---|---|
-| G4-S0 | `8aad06f` | plan + baseline double run | pass | the deep plan is on disk; the measured baseline at G4-S0 was G3 22/632 (now 24/953), aggregate 15/15, G1 digest unchanged |
+| G4-S0 | `8aad06f` | plan + baseline double run | pass | the deep plan is on disk; the measured baseline at G4-S0 was G3 22/632 (now 24/967), aggregate 15/15, G1 digest unchanged |
 | G4-S1 | `5952124` | `test_agent_loop.py` (static/live), `test_session.py`, regression | pass | version 9 applies/replays; one session starts, drives model → tool batch → model → terminal; replay/conflict, cursor/wait, unknown/blocked_unknown and the five public writes work |
 | G4-S2 | `0b18db2` | `test_terminal_barrier.py` (static/live), `test_agent_loop.py --live`, regression | pass | six durable barrier stages, digest recomputation, replay, blocking debt, teardown uncertainty, terminal successor linearization, cross-run cursor redirect, and terminal_blocked |
 | G4-S3 | this closeout commit | final double run (G4 gates + G3 regression) | pass | matrix, deviation ledger, README and final evidence are consistent with the green tree |

@@ -47,7 +47,7 @@ SUITES = {
     },
     "native": {
         "script": "v29/tests/test_g3_native_owner.py",
-        "cases": 29,
+        "cases": 31,
     },
     "export": {
         "script": "v29/tests/test_g3_export_contract.py",
@@ -77,9 +77,9 @@ PERMIT_ASSERTION_LINES = frozenset((
 ))
 NATIVE_ASSERTION_LINES = frozenset((
     101,105,154,156,158,161,165,168,
-    170,175,180,182,187,194,202,223,
-    226,229,251,283,305,323,343,362,
-    385,386,
+    170,175,180,182,187,194,202,204,
+    224,227,230,252,284,286,307,325,
+    345,364,387,388,
 ))
 EXPORT_ASSERTION_LINES = frozenset((
     307,314,316,317,320,323,327,343,
@@ -125,10 +125,11 @@ REQUIRED_OBLIGATIONS = frozenset((
     "B3-one-outstanding-claim", "B4-single-claim-winner", "B4-distinct-physical-attempt",
     "B5-sql-claimed-guard", "B6-retired-fence", "B7-expired-authorization",
     "B8-ticket-recomputation", "B9-replay-before-freshness", "B10-exact-reread-projection",
-    "B12-read-only-replay", "B16-missing-reread-typing",
+    "B11-post-claim-ack-no-remint", "B12-read-only-replay", "B16-missing-reread-typing",
     "B14-stale-revalidate", "B15-settle-conflict", "F6-real-idle-gate",
     "F7-lease-bound", "F7-clock-freshness", "F7-authorization-expiry", "OWNER-thread-affinity",
-    "OWNER-integrated-settlement", "X1-raw-ack-boundary", "X1-raw-ack-settle",
+    "OWNER-integrated-settlement", "OWNER-obligation-cas", "OWNER-repeat-intent-stage-reason",
+    "settle-ack-exact-replay", "X1-raw-ack-boundary", "X1-raw-ack-settle",
     "X2-invalid-facts-retained", "X3-replay-conflation", "X3-missing-conflation",
     "X3-debt-conflation", "X4-roundtrip-contradiction", "X5-lock-conflict-classification",
     "X6-legacy-create-validation", "X6-legacy-claim-validation", "X6-legacy-read-validation",
@@ -142,13 +143,15 @@ REQUIRED_BEHAVIORS = frozenset((
     "replay-before-freshness", "active-owner-admission", "exact-attempt-no-rewrite",
     "one-outstanding-claim", "single-claim-winner", "distinct-physical-attempt",
     "sql-claimed-guard", "retired-fence", "expired-authorization", "ticket-recomputation",
-    "exact-reread-projection", "read-only-replay-after-ack-loss", "missing-record-reread-typing",
+    "post-claim-ack-no-remint", "exact-reread-projection", "read-only-replay-after-ack-loss",
+    "settle-ack-exact-replay", "missing-record-reread-typing",
     "missing-boundary-reread-typing", "definite-rollback-no-rearm", "stale-revalidate",
     "missing-evidence-debt", "settle-conflict", "cross-status-evidence-conflict",
     "evidence-payload-conflict", "complete-typed-evidence", "witness-time-nonconflict",
     "visibility-ambiguity", "original-authority", "strict-expiry-wire", "shared-association",
     "transaction-autocommit", "transaction-isolation", "capacity-rollback",
-    "owner-integrated-settlement", "real-idle-gate", "lease-bound", "clock-freshness",
+    "owner-integrated-settlement", "owner-obligation-cas-claim-stop", "owner-repeat-intent-stage-reason",
+    "real-idle-gate", "lease-bound", "clock-freshness",
     "authorization-expiry-action", "thread-affinity", "export-raw-ack-boundary",
     "export-raw-ack-settle", "export-invalid-facts-retained", "export-replay-conflation",
     "export-missing-conflation", "export-debt-conflation", "export-roundtrip-contradiction",
@@ -161,13 +164,110 @@ REQUIRED_BEHAVIORS = frozenset((
 
 
 UNWITNESSED = {
-    "B5-rust-missing-permit-custody": "removing the session permit check cannot compile without fabricating an opaque Permit value; the concrete lower-layer bypass is instead witnessed by sql-claimed-guard, so no honest narrow custody-fabrication preimage exists",
-    "B11-post-claim-ack-no-remint": "the concrete duplicate-key perturbation is already credited in B2/B4; reusing it here would not isolate ACK-loss reminting from ordinary duplicate-claim prevention, and no narrower production preimage was identified",
-    "settle-ack-exact-replay": "the concrete replay/status collapse is already a shared emitter mutation; using it again here would not distinguish ACK-loss recovery from ordinary replay preservation, and no narrower ACK-specific production preimage was identified",
-    "owner-boundary-ack-no-action": "the no-action behavior is asserted, but continuing after Unknown cannot be narrowly mutated without redesigning the Rust control flow",
-    "owner-obligation-cas": "the stale-generation lane is asserted, but bypassing both SQL CAS checks would require a multi-site semantic rewrite rather than a narrow mutant",
-    "owner-unprivileged-role": "role enforcement is asserted; weakening database grants is outside the production mutation model",
-    "owner-repeat-intent-no-action": "the repeat lane is asserted; its exact stage/no-action split has no narrow targeted mutant",
+    "B5-rust-missing-permit-custody": "only custody fabrication remains unwitnessed: deleting the session None branch leaves no DispatchPermit value to pass; the type has no Clone/serde/public constructor, and even an artificially issued permit would not satisfy the private outstanding-claim binding populated only after a validated Committed claim. A compileable bypass must fabricate both custody states or redesign them, not merely remove a check; the concrete lower SQL bypass is witnessed by sql-claimed-guard",
+    "owner-boundary-ack-no-action": "only continuation-after-Unknown remains unwitnessed: BoundaryCommitResult::Unknown carries only a static reason and no BoundaryReceipt, while the execute flow needs a validated receipt for reread, clock, evidence, and settlement. On the ACK-loss path Rust has no validated receipt, so deleting the arm cannot type-check; continuing requires fabricating a receipt or adding a recovery/reread redesign",
+    "owner-unprivileged-role": "only an in-lane weakened-ACL mutant remains unwitnessed; the current denial is asserted. There is no application-layer role conditional to mutate: the transport invokes v29_exec.obligation_create on the caller connection. Enforcement is the frozen migration/ACL fabric: step 8 is generated and composition/digest checked, its entrypoints are owner-controlled SECURITY DEFINER functions with PUBLIC revoked, and independent G3-S5 registry/role-audit gates own the exact no-PUBLIC/no-direct-write catalog shape. This audit's mutation surface is executable implementation logic under that frozen fabric; synchronously redesigning schema/template/manifest ACLs is a migration-fabric change owned by those catalog gates, not a narrow production-logic mutant for this lane",
+    "owner-repeat-intent-no-action": "only the independent physical no-action half remains unwitnessed. The registered owner-repeat-intent-stage-reason mutant witnesses that the durable-intent precheck is load-bearing for stage='claim'/reason='intent_already_exists'. The separate physical assertion is not credited: in the frozen control flow a claim failure returns before the later fixture-action block, so a mutation that preserves the claim-refusal observables never reaches that block, while one that proceeds changes the stage/reason first. This is a reviewer-checkable control-flow scoping argument, not a universal impossibility proof",
+}
+
+
+# Each structural or narrowed residual claim names exact production/gate anchors.
+# These anchors do not turn source inspection into a behavioral witness; they make
+# the control-flow/ACL premises above fail-closed against silent source drift so a
+# reviewer can check the argument rather than trust prose.
+STRUCTURAL_ANCHORS = {
+    "B5-rust-missing-permit-custody": (
+        ("v29/exec/native/src/lib.rs", """    let Some(permit) = session.permit.as_mut() else {
+        return emit_local(op, pg_owner_ledger::ExportStatus::Conflict, "missing_rust_permit", out, out_cap);
+    };
+    let (_result, export) = session.ledger.commit_boundary_with_export(permit);"""),
+        ("v29/exec/native/v25-core/src/types.rs", """/// Temporary single-use dispatch permit. No `Clone`, no serde, no public
+/// constructor. Mutation of `consumed_boundary_id` is crate-internal and is
+/// what lets a repeated in-process presentation return the original replay
+/// rather than creating a second boundary.
+pub struct DispatchPermit {
+    execution_record_digest: Sha256Digest,
+    captured_fence: String,
+    authorization_expiry_ms: u64,
+    consumed_boundary_id: Option<String>,
+    permit_id: String,
+}"""),
+        ("v29/exec/native/v25-core/src/types.rs", "    pub(crate) fn new("),
+        ("v29/exec/native/src/pg_owner_ledger.rs", "                self.outstanding = Some(OutstandingState::FirstWrite(OutstandingClaim {"),
+        ("v29/exec/native/src/pg_owner_ledger.rs", "        let matching = self.outstanding.as_ref().is_some_and(|state| {"),
+    ),
+    "owner-boundary-ack-no-action": (
+        ("v29/exec/native/v25-core/src/ports.rs", """pub enum BoundaryCommitResult {
+    Committed(BoundaryReceipt),
+    Replay(BoundaryReceipt),
+    Conflict(&'static str),
+    Unknown(&'static str),
+}"""),
+        ("v29/exec/native/src/lib.rs", '        BoundaryCommitResult::Unknown(reason) => fail!("boundary", reason),'),
+        ("v29/exec/native/src/lib.rs", "        Ok(Some(stored)) if stored == boundary => {}"),
+    ),
+    "owner-unprivileged-role": (
+        ("v29/exec/native.py", '            cursor.execute("SELECT v29_exec.obligation_create(%s::bytea)",'),
+        ("v29/exec/schema_v1.sql", "REVOKE ALL ON SCHEMA v29_exec FROM PUBLIC;"),
+        ("v29/exec/schema_v2.sql", """      LANGUAGE sql
+      SECURITY DEFINER
+      SET search_path = v29_exec, v29_cordis, pg_catalog"""),
+        ("v29/exec/schema_v2.sql", "EXECUTE format('ALTER FUNCTION v29_exec.%I(bytea) OWNER TO v29_exec_owner', 'obligation_' || method);"),
+        ("v29/exec/schema_v2.sql", "EXECUTE format('REVOKE ALL ON FUNCTION v29_exec.%I(bytea) FROM PUBLIC', 'obligation_' || method);"),
+        ("v29/exec/schema_v2.sql", "EXECUTE format('GRANT EXECUTE ON FUNCTION v29_exec.%I(bytea) TO v29_obligation_service', 'obligation_' || method);"),
+        ("v29/migrations.py", """    if on_disk != composed:
+        raise MigrationApplyError("guard_artifact_invalid",
+                                  "schema_v2.sql is not what compose_exec_schema produces")"""),
+        ("v29/migrations.py", """    if manifest.get("step_sha256") != recomposed_manifest["step_sha256"]:
+        raise MigrationApplyError("guard_artifact_invalid",
+                                  "the guarded exec manifest digest does not match a fresh composition")"""),
+        ("v29/tests/test_g3_registry.py", 'check(cursor.fetchone()[0] == 0, "no v29_exec function is executable by PUBLIC")'),
+        ("v29/tests/test_g3_sql_role_audit.py", 'check(granted == [], f"no business role holds table DML on v29_exec, saw {granted[:3]}")'),
+    ),
+    "owner-repeat-intent-no-action": (
+        ("v29/exec/native/src/lib.rs", '        ClaimResult::Invalid(reason) => fail!("claim", reason),'),
+        ("v29/exec/native/src/lib.rs", "    if store.append(&evidence_id, &payload).is_err() {"),
+    ),
+}
+
+# The residual inventory is independently closed.  In particular, deleting a residual
+# from both mutable dictionaries above, or weakening one structural argument by dropping
+# an anchor, is a validation failure rather than a silent reduction in scope.
+REQUIRED_UNWITNESSED = frozenset((
+    "B5-rust-missing-permit-custody",
+    "owner-boundary-ack-no-action",
+    "owner-unprivileged-role",
+    "owner-repeat-intent-no-action",
+))
+REQUIRED_STRUCTURAL_ANCHOR_PATHS = {
+    "B5-rust-missing-permit-custody": (
+        "v29/exec/native/src/lib.rs",
+        "v29/exec/native/v25-core/src/types.rs",
+        "v29/exec/native/v25-core/src/types.rs",
+        "v29/exec/native/src/pg_owner_ledger.rs",
+        "v29/exec/native/src/pg_owner_ledger.rs",
+    ),
+    "owner-boundary-ack-no-action": (
+        "v29/exec/native/v25-core/src/ports.rs",
+        "v29/exec/native/src/lib.rs",
+        "v29/exec/native/src/lib.rs",
+    ),
+    "owner-unprivileged-role": (
+        "v29/exec/native.py",
+        "v29/exec/schema_v1.sql",
+        "v29/exec/schema_v2.sql",
+        "v29/exec/schema_v2.sql",
+        "v29/exec/schema_v2.sql",
+        "v29/exec/schema_v2.sql",
+        "v29/migrations.py",
+        "v29/migrations.py",
+        "v29/tests/test_g3_registry.py",
+        "v29/tests/test_g3_sql_role_audit.py",
+    ),
+    "owner-repeat-intent-no-action": (
+        "v29/exec/native/src/lib.rs",
+        "v29/exec/native/src/lib.rs",
+    ),
 }
 
 
@@ -215,6 +315,31 @@ MUT_IGNORE_TERMINATION = (E(LEDGER,
 MUT_REWRITE_AFTER_UNKNOWN = (E(OWNER_RS,
     '("boundary_write", JsonValue::Bool(first_write)),',
     '("boundary_write", JsonValue::Bool(true)),'),)
+MUT_DUPLICATE_IDENTITY = MUT_CONFLICT_UPDATE + (
+    E(LEDGER,
+      '"SELECT 1 FROM v29_exec.execution_records WHERE execution_id = %s AND attempt = %s",\n                (execution_id, attempt))',
+      '"SELECT 1 FROM v29_exec.execution_records WHERE execution_id = %s AND attempt = %s AND false",\n                (execution_id, attempt))'),
+    E(LEDGER,
+      '"SELECT execution_id, attempt FROM v29_exec.execution_records WHERE ticket_digest = %s",\n                (digest,))',
+      '"SELECT execution_id, attempt FROM v29_exec.execution_records WHERE ticket_digest = %s AND false",\n                (digest,))'),
+)
+SETTLE_REPLAY_ARM = """                } else {
+                    (
+                        SettleResult::Replay(receipt),
+                        TypedExport::success(ExportStatus::Replay, facts),
+                    )
+                }"""
+MUT_SETTLE_REPLAY_AS_COMMITTED = (E(OWNER_RS,
+    SETTLE_REPLAY_ARM,
+    SETTLE_REPLAY_ARM.replace("ExportStatus::Replay", "ExportStatus::Committed")),)
+MUT_DISABLE_OBLIGATION_CLAIM_CAS = (
+    E(LEDGER,
+      'if state != "planned" or int(generation) != expected:\n                    return _reply("Invalid", reason="stale_obligation_generation")',
+      'if False:\n                    return _reply("Invalid", reason="stale_obligation_generation")'),
+    E(LEDGER,
+      'if cursor.rowcount != 1:\n                    return _reply("Invalid", reason="stale_obligation_generation")',
+      'if False:\n                    return _reply("Invalid", reason="stale_obligation_generation")'),
+)
 
 
 MUT_LEGACY_FABRICATE_VALIDATED = (E(LEGACY_RS,
@@ -248,14 +373,8 @@ ROWS = (
         E(LEDGER, 'if record["original_owner"] != auth["owner"] or record["original_fence"] != auth["current_fence"]:', 'if False:'),
       ), "a wrong fence must not be admitted merely because the owner exists"),
     R("exact-attempt-no-rewrite", "B2-exact-attempt-no-rewrite", "permit", "b2_existing_exact_attempt", 303,
-      "B2 exact pre-existing attempt must refuse", (299,), MUT_CONFLICT_UPDATE + (
-        E(LEDGER,
-          '\"SELECT 1 FROM v29_exec.execution_records WHERE execution_id = %s AND attempt = %s\",\n                (execution_id, attempt))',
-          '\"SELECT 1 FROM v29_exec.execution_records WHERE execution_id = %s AND attempt = %s AND false\",\n                (execution_id, attempt))'),
-        E(LEDGER,
-          '\"SELECT execution_id, attempt FROM v29_exec.execution_records WHERE ticket_digest = %s\",\n                (digest,))',
-          '\"SELECT execution_id, attempt FROM v29_exec.execution_records WHERE ticket_digest = %s AND false\",\n                (digest,))'),
-      ), "a conflicting insert must not become an update/winner"),
+      "B2 exact pre-existing attempt must refuse", (299,), MUT_DUPLICATE_IDENTITY,
+      "a conflicting insert must not become an update/winner"),
     R("one-outstanding-claim", "B3-one-outstanding-claim", "permit", "b3_occupied_port", 381,
       "B3 occupied-port claim must be local Invalid", (), (E(OWNER_RS,
         "        if self.outstanding.is_some() {\n            return (\n                ClaimResult::Invalid(\"outstanding_claim\"),\n                TypedExport::failure(ExportStatus::Invalid, \"outstanding_claim\"),\n            );\n        }",
@@ -292,6 +411,9 @@ ROWS = (
         "            TypedFacts::RereadRecord {\n                execution_id, attempt, record, core_state, outcome, outcome_digest, ticket_digest,\n            } => object(vec![\n                (\"attempt\", json_integer(u64::from(*attempt))),\n                (\"core_state\", string(core_state)),\n",
         "            TypedFacts::RereadRecord {\n                execution_id, attempt, record, core_state, outcome, outcome_digest, ticket_digest,\n            } => object(vec![\n                (\"attempt\", json_integer(u64::from(*attempt))),\n                (\"core_state\", string(\"PLANNED\")),\n"),),
       "the validated reread projection must export the actual DISPATCHED core state"),
+    R("post-claim-ack-no-remint", "B11-post-claim-ack-no-remint", "permit", "b11_claim_ack_loss", 585,
+      "B11 post-ACK-loss duplicate claim must be refused", (582,), MUT_DUPLICATE_IDENTITY,
+      "the durable exact-attempt/identity checks must refuse a retry after claim ACK loss rather than reminting a fresh commit"),
     R("missing-record-reread-typing", "B16-missing-reread-typing", "permit", "b16_missing_reread", 732,
       "B16 missing record reread must be Ok(None)-shaped", (), (E(OWNER_RS,
         "    pub(crate) fn reread_record_with_export(\n        &self,\n        execution_id: &str,\n        attempt: u32,\n    ) -> (Result<Option<ExecutionRecord>, PortError>, TypedExport) {\n        let request = envelope(OP_REREAD_RECORD, vec![\n            (\"attempt\", json_integer(u64::from(attempt))),\n            (\"execution_id\", string(execution_id)),\n        ]);\n        let Ok(reply) = self.typed_call(OP_REREAD_RECORD, request) else {\n            return (\n                Err(PortError::VisibilityFailure),\n                TypedExport::failure(ExportStatus::Unknown, \"visibility_failure\"),\n            );\n        };\n        match reply.status.as_str() {\n            \"Missing\" if reply.reason.is_none() && reply.facts.is_empty() => (\n                Ok(None),\n                TypedExport::success(ExportStatus::Missing, TypedFacts::Empty),\n            ),\n",
@@ -305,6 +427,9 @@ ROWS = (
     R("read-only-replay-after-ack-loss", "B12-read-only-replay", "permit", "b12_boundary_ack_loss", 605,
       "B12 same surviving permit must recover exact read-only replay", (597, 601), MUT_REWRITE_AFTER_UNKNOWN,
       "a surviving permit after ACK loss must not request another write"),
+    R("settle-ack-exact-replay", "settle-ack-exact-replay", "permit", "settle_ack_loss", 917,
+      "settle recovery replay must be exact and stable", (903, 909, 913), MUT_SETTLE_REPLAY_AS_COMMITTED,
+      "a validated settle Replay after ACK loss must not be exported as a fresh Committed settlement"),
     R("definite-rollback-no-rearm", "F3-definite-rollback-no-rearm", "permit", "precommit_rollback", 760,
       "after a definite pre-commit rollback the demoted permit must be recovery-only", (749, 752, 755), MUT_REWRITE_AFTER_UNKNOWN,
       "even a definite no-write outcome does not rearm first-write authority"),
@@ -390,28 +515,34 @@ ROWS = (
         "WHERE execution_id = %s AND attempt = %s AND core_state = 'DISPATCHED'",
         "WHERE execution_id = %s AND attempt = %s AND core_state = 'CLAIMED'"),),
       "the native positive flow requires durable evidence/outcome publication"),
-    R("real-idle-gate", "F6-real-idle-gate", "native", "idle_guard", 251,
+    R("owner-repeat-intent-stage-reason", "OWNER-repeat-intent-stage-reason", "native", "positive_execute_repeat", 202,
+      "repeat invocation must stop at claim with durable intent refusal", (154, 194), MUT_DUPLICATE_IDENTITY,
+      "the durable-intent precheck is load-bearing for the exact claim-stage intent_already_exists stop; this row deliberately does not credit the independent physical no-action half"),
+    R("owner-obligation-cas-claim-stop", "OWNER-obligation-cas", "native", "obligation_cas", 284,
+      "competing resolved-not-sent obligation must stop at claim with stale generation", (), MUT_DISABLE_OBLIGATION_CLAIM_CAS,
+      "the combined precheck-plus-rowcount claim-time obligation CAS enforcement is load-bearing for the claim-stage stop"),
+    R("real-idle-gate", "F6-real-idle-gate", "native", "idle_guard", 252,
       "real non-IDLE driver state must prevent fixture action", (), (E(LIB_RS,
         "    if idle != 0 {\n        fail!(\"idle_guard\", \"non_idle_connection\");\n    }",
         "    if false {\n        fail!(\"idle_guard\", \"non_idle_connection\");\n    }"),),
       "the real driver IDLE sample must gate the action edge"),
-    R("lease-bound", "F7-lease-bound", "native", "insufficient_lease", 323,
+    R("lease-bound", "F7-lease-bound", "native", "insufficient_lease", 325,
       "insufficient lease must prevent fixture action", (), (E(LIB_RS,
         "    if auth.lease.lease_until_ms.saturating_sub(conservative_now_ms) < required_lease_ms {\n        fail!(\"lease_check\", \"insufficient_lease\");\n    }",
         "    if false {\n        fail!(\"lease_check\", \"insufficient_lease\");\n    }"),),
       "remaining lease must cover action deadline plus cleanup margin"),
-    R("clock-freshness", "F7-clock-freshness", "native", "stale_clock", 343,
+    R("clock-freshness", "F7-clock-freshness", "native", "stale_clock", 345,
       "stale trusted clock sample must prevent fixture action", (), (E(LIB_RS,
         "    if elapsed_since_sample_ms > 1000 {\n        fail!(\"clock_check\", \"stale_clock_sample\");\n    }",
         "    if false {\n        fail!(\"clock_check\", \"stale_clock_sample\");\n    }"),),
       "a stale trusted DB-clock sample must stop the action edge"),
-    R("authorization-expiry-action", "F7-authorization-expiry", "native", "expiry_clock", 362,
+    R("authorization-expiry-action", "F7-authorization-expiry", "native", "expiry_clock", 364,
       "expired boundary authorization must prevent fixture action", (), (E(LIB_RS,
         "    if action_complete_ms > boundary.authorization_expiry_ms {\n        fail!(\"clock_check\", \"authorization_expired\");\n    }",
         "    if false {\n        fail!(\"clock_check\", \"authorization_expired\");\n    }"),),
       "adequate lease cannot rescue an expired boundary authorization"),
-    R("thread-affinity", "OWNER-thread-affinity", "native", "thread_affinity", 386,
-      "cross-thread session use must be refused before SQL", (385,), (E(LIB_RS,
+    R("thread-affinity", "OWNER-thread-affinity", "native", "thread_affinity", 388,
+      "cross-thread session use must be refused before SQL", (387,), (E(LIB_RS,
         "    if session.thread != std::thread::current().id() {\n        return None;\n    }",
         "    if false {\n        return None;\n    }"),),
       "owner sessions are thread-confined"),
@@ -666,6 +797,76 @@ def validate_rows(by_line: dict[str, dict[int, list[dict]]], rows=ROWS) -> None:
         raise AuditFailure(f"behavior inventory mismatch: missing={sorted(missing_behaviors)} extra={sorted(extra_behaviors)}")
 
 
+def validate_structural_anchors(anchors=STRUCTURAL_ANCHORS, unwitnessed=UNWITNESSED,
+                                required_unwitnessed=REQUIRED_UNWITNESSED,
+                                required_paths=REQUIRED_STRUCTURAL_ANCHOR_PATHS) -> int:
+    if set(unwitnessed) != set(required_unwitnessed):
+        raise AuditFailure(
+            "unwitnessed inventory mismatch: "
+            f"missing={sorted(set(required_unwitnessed) - set(unwitnessed))} extra={sorted(set(unwitnessed) - set(required_unwitnessed))}"
+        )
+    if set(anchors) != set(unwitnessed):
+        raise AuditFailure(
+            "structural anchor inventory mismatch: "
+            f"missing={sorted(set(unwitnessed) - set(anchors))} extra={sorted(set(anchors) - set(unwitnessed))}"
+        )
+    if set(required_paths) != set(required_unwitnessed):
+        raise AuditFailure("required structural anchor path inventory mismatch")
+    checks = 0
+    for name, entries in anchors.items():
+        if not entries:
+            raise AuditFailure(f"{name}: structural claim has no checkable anchors")
+        actual_paths = tuple(path_text for path_text, _fragment in entries)
+        if actual_paths != required_paths[name]:
+            raise AuditFailure(f"{name}: structural anchor path inventory mismatch")
+        positions: dict[str, int] = {}
+        for path_text, fragment in entries:
+            checks += 1
+            allowed_gate_paths = {"v29/tests/test_g3_registry.py", "v29/tests/test_g3_sql_role_audit.py"}
+            if path_text.startswith("v29/tests/") and path_text not in allowed_gate_paths:
+                raise AuditFailure(f"{name}: structural anchor points at non-catalog test code")
+            path = ROOT / path_text
+            if not path.is_file():
+                raise AuditFailure(f"{name}: missing structural anchor path {path_text}")
+            text = path.read_text()
+            count = text.count(fragment)
+            if count != 1:
+                raise AuditFailure(f"{name}: structural anchor count {count} in {path_text}")
+            position = text.index(fragment)
+            if position <= positions.get(path_text, -1):
+                raise AuditFailure(f"{name}: structural anchor order mismatch in {path_text}")
+            positions[path_text] = position
+    return checks
+
+
+def self_test_structural_anchor_validation() -> int:
+    first_key = next(iter(STRUCTURAL_ANCHORS))
+    first_entries = STRUCTURAL_ANCHORS[first_key]
+    missing_key = {key: value for key, value in STRUCTURAL_ANCHORS.items() if key != first_key}
+    synchronized_unwitnessed = {key: value for key, value in UNWITNESSED.items() if key != first_key}
+    dropped_anchor = dict(STRUCTURAL_ANCHORS)
+    dropped_anchor[first_key] = first_entries[:-1]
+    broken = dict(STRUCTURAL_ANCHORS)
+    broken[first_key] = ((first_entries[0][0], "structural anchor intentionally absent"),) + first_entries[1:]
+    cases = (
+        ("missing_key", missing_key, UNWITNESSED, "structural anchor inventory mismatch"),
+        ("synchronized_residual_delete", missing_key, synchronized_unwitnessed, "unwitnessed inventory mismatch"),
+        ("dropped_anchor", dropped_anchor, UNWITNESSED, "structural anchor path inventory mismatch"),
+        ("broken_anchor", broken, UNWITNESSED, "structural anchor count 0"),
+    )
+    checks = 0
+    for name, anchors, unwitnessed, expected in cases:
+        checks += 1
+        try:
+            validate_structural_anchors(anchors, unwitnessed)
+        except AuditFailure as exc:
+            if expected not in str(exc):
+                raise AuditFailure(f"structural anchor self-test {name} rejected for wrong reason: {exc}") from exc
+        else:
+            raise AuditFailure(f"structural anchor self-test {name} was not rejected")
+    return checks
+
+
 def self_test_registry_validation() -> int:
     checks = 0
     baseline = next(iter(ROWS))
@@ -863,6 +1064,7 @@ def main() -> int:
         if not PYTHON.is_file():
             raise AuditFailure(f"Python interpreter missing: {PYTHON}")
         cases += self_test_registry_validation()
+        cases += self_test_structural_anchor_validation()
         cases += self_test_verdict_classification()
         cases += self_test_baseline_terminal_validation()
         full = {}
@@ -885,6 +1087,8 @@ def main() -> int:
         else:
             raise AuditFailure("non-passing pristine baseline self-test was not rejected")
         validate_rows(by_line, ROWS)
+        cases += 1
+        structural_anchor_count = validate_structural_anchors()
         cases += 1
         try:
             validate_rows(by_line, tuple(row for row in ROWS if row.behavior != "transaction-isolation"))
@@ -926,6 +1130,7 @@ def main() -> int:
             uncredited_or_setup = total - len(structural_ids) - len(behavioral_ids)
             print("classification {} structural={} behavioral={} uncredited_or_setup={} total={}".format(
                 suite, len(structural_ids), len(behavioral_ids), uncredited_or_setup, total))
+        print(f"structural_anchor_count={structural_anchor_count}")
         print(f"unwitnessed_count={len(UNWITNESSED)}")
         for name, reason in sorted(UNWITNESSED.items()):
             print(f"unwitnessed id={name} reason={reason}")

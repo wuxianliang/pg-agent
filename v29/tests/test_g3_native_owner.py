@@ -199,9 +199,10 @@ def main() -> int:
                 # Re-invocation is not a retryable action: create replays, claim sees the durable
                 # intent, and no second fixture action/evidence file is possible.
                 code, repeat = driver.execute(record, auth, evidence_dir, envelope)
-                check(code == 1 and repeat.get("stage") == "claim" and repeat.get("reason") == "intent_already_exists"
-                      and repeat.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 1,
-                      f"repeat invocation must stop before fixture action without retry: {code} {repeat}")
+                check(code == 1 and repeat.get("stage") == "claim" and repeat.get("reason") == "intent_already_exists",
+                      f"repeat invocation must stop at claim with durable intent refusal: {code} {repeat}")
+                check(repeat.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 1,
+                      f"repeat invocation must not perform another fixture action: {code} {repeat}")
 
             conn.close()
 
@@ -280,9 +281,10 @@ def main() -> int:
             driver = native.NativeOwnerExecute(transport)
             with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
                 code, report = driver.execute(record, auth, evidence_dir, envelope)
-                check(code == 1 and report.get("stage") == "claim" and report.get("reason") == "stale_obligation_generation"
-                      and report.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 0,
-                      f"competing resolved-not-sent obligation must stop before action: {code} {report}")
+                check(code == 1 and report.get("stage") == "claim" and report.get("reason") == "stale_obligation_generation",
+                      f"competing resolved-not-sent obligation must stop at claim with stale generation: {code} {report}")
+                check(report.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 0,
+                      f"competing resolved-not-sent obligation must not perform fixture action: {code} {report}")
             conn.close()
 
         def run_unprivileged_role() -> None:
