@@ -21,7 +21,7 @@
 The G3 baseline beneath this appended segment is now **24 gates / 1048 cases**, aggregate
 19/19; the G3-S5 registry gate is 131 cases because it also proves additive version-10
 catalog/profile wiring, and `test_g3_pg_ledger.py` is now 24 cases. Independently,
-`v29/tests/test_g3_schema_v3.py` passes 368 cases for migration 10
+`v29/tests/test_g3_schema_v3.py` passes 393 cases for migration 10
 (`0010_exec_obligation_contract_v2`), generated `schema_v3.sql`, the `g3v2` profile
 `1,2,3,4,5,7,8,10`, strict canonical payload validation before `jsonb` normalization,
 method-aware replay identity `(session_user, request_key, method, strict payload digest)`,
@@ -31,18 +31,29 @@ authoritative reread. That independent schema-v3 gate is not in the 24-gate regr
 This note does not widen G3s. The G3s live evidence above remains on the legacy G3 chain
 `1,2,3,4,5,7,8`; schema v3 is exec-side additive work, not a Cordis kernel mutation and
 not a G3s vector. GC-05 remains **in progress / partial**, but vector execution is no
-longer absent: eight required lanes pass (the first five ES lanes plus `OA-ADMIT-001`,
-`OA-ADMIT-REPLAY-001` and `OA-EXPIRY-001`), 13 required OA/ES lanes remain `not_run`,
-and `OA-CANCEL-001`/`OA-RESTORE-001` are the two deferred `not_applicable_for_g3` rows.
-Schema v3 and the PostgreSQL ledger adapter now implement production approval/expiry plus
-compensation/not-sent/visibility semantics: atomic compensation terminal writeback,
-compensation-identity reuse refusal, durable `mark_not_sent` re-reads, durable-fact
-classify/reconcile outcomes, and `known_not_sent` settle dispatch. These are focused
-SQL/ledger gate evidence only; `OA-COMP-NOTSENT-001`, `OA-CLAIMED-NO-BOUNDARY-001` and
-`OA-VISIBILITY-001` remain `not_run`. `OA-APPROVAL-001` also remains `not_run` because
-its caller-side commit-visibility unknown witness is absent. Unconfirmed-commit
-`unknown`, operator authoritative-reread/cancel interaction, and restore
-checklist/dispatch-reopen vector semantics are not closed.
+longer absent: eleven required lanes pass (the first five ES lanes, `OA-ADMIT-001`,
+`OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`, `OA-VISIBILITY-001`, `ES-BOUNDARY-001` and
+`ES-OUTCOME-001`), ten required OA/ES lanes remain `not_run`, and
+`OA-CANCEL-001`/`OA-RESTORE-001` are the two deferred `not_applicable_for_g3` rows. The
+runner partition is `pass=11` / `not_run=10` / `not_applicable=2`.
+Schema v3 and the PostgreSQL ledger adapter now implement production approval/expiry,
+compensation/not-sent/visibility, and absent-record not-sent CAS semantics. The absence
+branch is narrow: `mark_not_sent`/`reconcile_orphan` may write `planned ->
+resolved_not_sent` only when the obligation is still `planned`, explicit non-empty
+`expected_version` exactly matches the generation re-read under lock, the same transaction
+holds the obligation row lock/CAS, `execution_count=0`, no boundary exists, and no
+restore/owner-generation ambiguity is present. It shares the obligation-row linearization
+point with the first real `PermitSqlAdapter.claim`; the loser is zero-write. Recorded
+restore epochs and owner-generation-chain gaps fail closed. The execution-present branch
+keeps its strict evidence validation unchanged: the claimed/known-not-sent shape, no
+boundary, compatible visible pre-dispatch evidence, and no contradictory/unreadable
+evidence or attempt-set ambiguity are required. These are focused SQL/ledger gate evidence
+only. `OA-COMP-NOTSENT-001` and `OA-CLAIMED-NO-BOUNDARY-001` remain `not_run` because each
+still has one unproven required assertion; `ES-CLAIM-CAS-001` and `OA-CLAIM-CAS-001`
+remain `not_run` despite the new production branch. `OA-APPROVAL-001` also remains
+`not_run` because its caller-side commit-visibility unknown witness is absent.
+Unconfirmed-commit `unknown`, operator authoritative-reread/cancel interaction, and
+restore checklist/dispatch-reopen vector semantics are not closed.
 
 GC-03 accounting is behavioral rather than a fresh-evidence-digest byte freeze: the G1
 execution SHA remains unchanged and G2 must pass `g2_accept=pass` / `g2_evidence=pass`

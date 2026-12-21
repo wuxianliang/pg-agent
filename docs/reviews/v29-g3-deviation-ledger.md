@@ -9,7 +9,7 @@ provenance are contract premises, not universal guarantees. The current regressi
 `24 gates / 1048 cases`, aggregate `19/19`; focused counts are native owner `33`,
 permit `123`, export `74`, G3-S5 registry `131`, PostgreSQL ledger `24`, and mutation
 audit `171 cases / 80 registered mutants killed / 4 accepted residual`. The independent
-additive schema-v3 gate `v29/tests/test_g3_schema_v3.py` passes `368` cases but is not yet
+additive schema-v3 gate `v29/tests/test_g3_schema_v3.py` passes `393` cases but is not yet
 part of that regression. Overall G3 is still **not closed**: GC-05 through GC-11 remain in
 `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md`.
 
@@ -99,7 +99,7 @@ lease-provenance claim, and not a cross-process/cross-host clock or lease result
 Current supporting counts: full regression `24 gates / 1048 cases`, aggregate `19/19`;
 native owner `33`, permit `123`, export `74`, G3-S5 registry `131`, PostgreSQL ledger
 `24`, mutation audit `171 cases / 80 registered mutants killed / 4 accepted residual`;
-independent schema-v3 gate `368` cases outside the regression.
+independent schema-v3 gate `393` cases outside the regression.
 
 ### GC-05 additive schema-v3 status (2026-12-22, partial)
 
@@ -145,22 +145,40 @@ ledger adapter, `record_outcome(known_not_sent)` no longer advances evidence-rea
 and `settle` dispatches `known_not_sent` to `mark_not_sent` while other outcomes still use
 `mark_settled`.
 
-This status does **not** close GC-05 or all OA/ES vector semantics. The 368-case schema-v3
+The schema-v3 core now also implements the absent-record not-sent CAS production branch
+needed by the claim-CAS lanes. `mark_not_sent` and `reconcile_orphan` may write
+`planned -> resolved_not_sent` only when the obligation is still `planned`, an explicit
+non-empty `expected_version` exactly matches the generation re-read under lock, the same
+transaction holds the obligation row lock/CAS, `execution_count=0`, no boundary exists,
+and no restore/owner-generation ambiguity is present. That negative fact and the first
+real `PermitSqlAdapter.claim` share the same obligation-row linearization point; the CAS
+loser is zero-write and produces no V25 claim/boundary. Any recorded restore epoch or
+owner-generation-chain gap is ambiguity and fails closed as zero-write `invalid_state`.
+The execution-present branch is unchanged: `mark_not_sent` still requires the strict
+claimed/known-not-sent shape, no boundary, compatible visible pre-dispatch evidence, and
+no contradictory/unreadable evidence or attempt-set ambiguity.
+
+This status does **not** close GC-05 or all OA/ES vector semantics. The 393-case schema-v3
 gate is independent and outside the 24-gate regression. Vector execution is partial rather
-than absent: the independent vector runner has pass result documents for eight required
+than absent: the independent vector runner has pass result documents for eleven required
 lanes (`ES-CANON-001`, `ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`,
-`ES-STALE-001`, `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001` and `OA-EXPIRY-001`); the other 13
-required lanes remain `not_run`, while `OA-CANCEL-001` and `OA-RESTORE-001` are the two
-deferred `not_applicable_for_g3` rows; the runner partition remains `pass=8`,
-`not_run=13`, `not_applicable=2`. The new compensation/not-sent/visibility semantics
-are focused SQL/ledger evidence only: `OA-COMP-NOTSENT-001`,
-`OA-CLAIMED-NO-BOUNDARY-001` and `OA-VISIBILITY-001` remain `not_run`. `OA-APPROVAL-001`
-also remains `not_run` because its commit-visibility Request-unknown assertion lacks a
-real caller-side witness; that unknown witness is not closed. Approval/expiry vector
-evidence is partial (`OA-APPROVAL-001` still lacks pass evidence and `OA-EXPIRY-002` is unexecuted).
-Unconfirmed-commit `unknown` and the operator/restore vector lanes (including
-authoritative-reread/cancel interaction and restore checklist/dispatch-reopen behavior)
-remain open. GC-05 is **in progress / partial**.
+`ES-STALE-001`, `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`,
+`OA-VISIBILITY-001`, `ES-BOUNDARY-001` and `ES-OUTCOME-001`); the other ten required lanes
+remain `not_run` (`ES-CLAIM-CAS-001`, `ES-RETRY-001`, `ES-RETRY-002`, `ES-RETRY-003`,
+`ES-UNKNOWN-001`, `OA-APPROVAL-001`, `OA-CLAIM-CAS-001`, `OA-CLAIMED-NO-BOUNDARY-001`,
+`OA-COMP-NOTSENT-001` and `OA-EXPIRY-002`), while `OA-CANCEL-001` and `OA-RESTORE-001`
+are the two deferred `not_applicable_for_g3` rows. The runner partition remains `pass=11`,
+`not_run=10`, `not_applicable=2`. `OA-COMP-NOTSENT-001` and
+`OA-CLAIMED-NO-BOUNDARY-001` each remain `not_run` because one required assertion is still
+outside the current production write set. The absent-record not-sent CAS semantics are
+focused SQL gate evidence only: `ES-CLAIM-CAS-001` and `OA-CLAIM-CAS-001` remain
+`not_run`. `OA-APPROVAL-001` also remains `not_run` because its commit-visibility
+Request-unknown assertion lacks a real caller-side witness; that unknown witness is not
+closed. Approval/expiry vector evidence is partial (`OA-APPROVAL-001` still lacks pass
+evidence and `OA-EXPIRY-002` is unexecuted). Unconfirmed-commit `unknown` and the
+operator/restore vector lanes (including authoritative-reread/cancel interaction and
+restore checklist/dispatch-reopen behavior) remain open. GC-05 is **in progress /
+partial**.
 
 For GC-03 accounting, contract v2 explicitly permits the controlled catalog/profile
 exception in root `v29/migrations.py`. Consequently the active invariant is behavioral:

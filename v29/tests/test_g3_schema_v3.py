@@ -23,7 +23,12 @@ sys.path.insert(0, str(ROOT))
 
 import v29.migrations as migrations  # noqa: E402
 from v29.contracts.envelope import canonical_json_bytes, parse_response_envelope  # noqa: E402
-from v29.exec.ledger import PermitSqlAdapter  # noqa: E402
+from v29.exec import native  # noqa: E402
+from v29.exec.ledger import (  # noqa: E402
+    PermitSqlAdapter,
+    attach_connection,
+    record_ticket_digest,
+)
 
 CASES = 0
 POLICY = "a" * 64
@@ -197,6 +202,42 @@ def insert_evidence_row(connection, execution_id: str, *, attempt: int = 1,
              None, None, None, None, "verified_clean", False, None, "c" * 64, "d" * 64, visibility))
     connection.commit()
     return evidence_id
+
+
+def activate_owner(connection, owner: str, fence: str) -> None:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_exec.owner_incarnations "
+            "(owner_id, fence, owner_generation, activated_at_ms, admit_after_ms, "
+            " max_action_deadline_ms, cleanup_margin_ms) "
+            "VALUES (%s,%s,1,0,0,60000,1000)",
+            (owner, fence))
+    connection.commit()
+
+
+def insert_restore_epoch(connection) -> str:
+    restore_epoch_id = str(uuid.uuid4())
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_exec.restore_epochs "
+            "(restore_epoch_id, pg_restore_point, evidence_jsonl_high_watermark, "
+            " cas_manifest_high_watermark, owner_generation, status) "
+            "VALUES (%s,%s,0,0,1,'open')",
+            (restore_epoch_id, "restore-point-" + uuid.uuid4().hex[:8]))
+    connection.commit()
+    return restore_epoch_id
+
+
+def execution_fact_counts(connection, execution_id: str) -> tuple[int, int]:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM v29_exec.execution_records WHERE execution_id = %s",
+                       (execution_id,))
+        executions = int(cursor.fetchone()[0])
+        cursor.execute("SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id = %s",
+                       (execution_id,))
+        boundaries = int(cursor.fetchone()[0])
+    connection.rollback()
+    return executions, boundaries
 
 
 def insert_open_debt(connection, execution_id: str, *, attempt: int = 1) -> str:
@@ -1235,6 +1276,203 @@ def main() -> int:
             check(original_fact_snapshot(connection, notsent_execution, notsent_obligation) == notsent_before,
                   "mark_not_sent does not rewrite the original execution/boundary/debt facts")
 
+            # With no durable execution row, mark_not_sent has a separate safe
+            # negative-fact branch: planned state, exact expected_version, the
+            # already-held obligation row lock/CAS, zero executions, zero
+            # boundaries, and no restore/owner-generation ambiguity.  Once that
+            # branch wins, the real first-claim path loses before inserting any
+            # V25 intent or boundary.
+            absent_payload = create_payload()
+            absent_execution = absent_payload["external_execution_id"]
+            _raw, absent_created = call(
+                connection, "create", absent_payload,
+                "absent-create-" + uuid.uuid4().hex[:8])
+            absent_obligation = absent_created["obligation"]["obligation_id"]
+            absent_owner = "owner-absent-positive-" + uuid.uuid4().hex[:6]
+            absent_fence = "fence-absent-positive-" + uuid.uuid4().hex[:6]
+            activate_owner(connection, absent_owner, absent_fence)
+            absent_receipts_before = receipt_count(connection)
+            _raw, absent_response = call(
+                connection, "mark_not_sent",
+                {"obligation_id": absent_obligation, "expected_version": 1},
+                "absent-positive-" + uuid.uuid4().hex[:8])
+            check(absent_response["ok"] is True and absent_response["disposition"] == "committed" and
+                  absent_response["obligation"]["state"] == "resolved_not_sent" and
+                  absent_response["obligation"]["generation"] == 2,
+                  f"absent-record mark_not_sent commits the linearized negative fact: {absent_response}")
+            check(receipt_count(connection) == absent_receipts_before + 1 and
+                  obligation_row(connection, absent_obligation) == ("resolved_not_sent", 2),
+                  "absent-record positive writes exactly one receipt and one obligation CAS")
+            absent_adapter = attach_connection(PermitSqlAdapter(), connection)
+            absent_record = native.make_record(
+                absent_execution, 1, "idem-absent-positive", absent_owner, absent_fence)
+            losing_claim = absent_adapter.claim({
+                "record": absent_record,
+                "auth": native.make_auth(absent_owner, absent_fence),
+                "ticket_digest": record_ticket_digest(absent_record),
+                "obligation_required": True,
+                "expected_obligation_generation": 1,
+            })
+            connection.rollback()
+            check(losing_claim["status"] == "Invalid" and
+                  losing_claim["reason"] == "stale_obligation_generation",
+                  f"first claim after resolved_not_sent loses the shared obligation CAS: {losing_claim}")
+            check(execution_fact_counts(connection, absent_execution) == (0, 0),
+                  "the losing first claim writes neither execution intent nor boundary")
+
+            # The same ordering also holds under a real row-lock race, not only
+            # sequentially: the uncommitted negative-fact transaction blocks the
+            # first claim at the shared obligation row, and the claim rereads the
+            # resolved state after that transaction commits.
+            race_absent_payload = create_payload()
+            race_absent_execution = race_absent_payload["external_execution_id"]
+            _raw, race_absent_created = call(
+                connection, "create", race_absent_payload,
+                "race-absent-create-" + uuid.uuid4().hex[:8])
+            race_absent_obligation = race_absent_created["obligation"]["obligation_id"]
+            race_absent_owner = "owner-race-absent-" + uuid.uuid4().hex[:6]
+            race_absent_fence = "fence-race-absent-" + uuid.uuid4().hex[:6]
+            activate_owner(connection, race_absent_owner, race_absent_fence)
+            negative_conn = cluster.connect()
+            claim_conn = cluster.connect()
+            try:
+                negative_raw = envelope(
+                    "mark_not_sent",
+                    {"obligation_id": race_absent_obligation, "expected_version": 1},
+                    "race-absent-negative-" + uuid.uuid4().hex[:8])
+                _raw_negative, negative_response = service_raw_call_no_commit(
+                    negative_conn, "mark_not_sent", negative_raw)
+                check(negative_response["disposition"] == "committed",
+                      "absent-record negative fact reaches its commit point while holding the obligation row lock")
+                race_absent_record = native.make_record(
+                    race_absent_execution, 1, "idem-race-absent", race_absent_owner, race_absent_fence)
+
+                def blocked_first_claim():
+                    race_adapter = attach_connection(PermitSqlAdapter(), claim_conn)
+                    claim_result = race_adapter.claim({
+                        "record": race_absent_record,
+                        "auth": native.make_auth(race_absent_owner, race_absent_fence),
+                        "ticket_digest": record_ticket_digest(race_absent_record),
+                        "obligation_required": True,
+                        "expected_obligation_generation": 1,
+                    })
+                    if claim_result["status"] == "Committed":
+                        claim_conn.commit()
+                    else:
+                        claim_conn.rollback()
+                    return claim_result
+
+                claim_worker, claim_results = run_thread(blocked_first_claim)
+                time.sleep(0.15)
+                check(claim_worker.is_alive(),
+                      "first claim blocks behind the uncommitted absent-record negative fact")
+                negative_conn.commit()
+                success, claim_outcome = claim_results.get(timeout=5)
+                claim_worker.join(timeout=5)
+                check(success, f"blocked first-claim worker completed: {claim_outcome!r}")
+                check(claim_outcome["status"] == "Invalid" and
+                      claim_outcome["reason"] == "stale_obligation_generation",
+                      f"blocked first claim loses after rereading the obligation CAS: {claim_outcome}")
+            finally:
+                negative_conn.close()
+                claim_conn.close()
+            check(execution_fact_counts(connection, race_absent_execution) == (0, 0) and
+                  obligation_row(connection, race_absent_obligation) == ("resolved_not_sent", 2),
+                  "the raced losing first claim writes no V25 intent or boundary")
+
+            # reconcile_orphan uses the same safe absent-record branch from
+            # planned.  This is production evidence for the service entrypoint;
+            # it is still not an OA/ES vector-lane execution claim.
+            orphan_absent_payload = create_payload()
+            _raw, orphan_absent_created = call(
+                connection, "create", orphan_absent_payload,
+                "orphan-absent-create-" + uuid.uuid4().hex[:8])
+            orphan_absent_obligation = orphan_absent_created["obligation"]["obligation_id"]
+            _raw, orphan_absent_response = call(
+                connection, "reconcile_orphan",
+                {"obligation_id": orphan_absent_obligation, "expected_version": 1},
+                "orphan-absent-positive-" + uuid.uuid4().hex[:8])
+            check(orphan_absent_response["ok"] is True and
+                  orphan_absent_response["disposition"] == "committed" and
+                  orphan_absent_response["obligation"]["state"] == "resolved_not_sent" and
+                  orphan_absent_response["obligation"]["generation"] == 2,
+                  f"absent-record reconcile_orphan commits resolved_not_sent: {orphan_absent_response}")
+
+            # Omitting expected_version is not an exact CAS input, so neither
+            # absent-record method may use the negative-fact branch.
+            for missing_cas_method in ("mark_not_sent", "reconcile_orphan"):
+                missing_cas_payload = create_payload()
+                _raw, missing_cas_created = call(
+                    connection, "create", missing_cas_payload,
+                    missing_cas_method + "-missing-cas-create-" + uuid.uuid4().hex[:4])
+                missing_cas_obligation = missing_cas_created["obligation"]["obligation_id"]
+                missing_cas_before = (receipt_count(connection), obligation_row(connection, missing_cas_obligation))
+                _raw, missing_cas_response = call(
+                    connection, missing_cas_method,
+                    {"obligation_id": missing_cas_obligation},
+                    missing_cas_method + "-missing-cas-" + uuid.uuid4().hex[:8])
+                check(set(missing_cas_response) == {"v", "ok", "error"} and
+                      missing_cas_response["error"]["code"] == "invalid_args",
+                      f"{missing_cas_method}: absent-record negative fact requires explicit expected_version")
+                check((receipt_count(connection), obligation_row(connection, missing_cas_obligation)) == missing_cas_before,
+                      f"{missing_cas_method}: missing expected_version is zero-write")
+
+            null_cas_payload = create_payload()
+            _raw, null_cas_created = call(
+                connection, "create", null_cas_payload,
+                "null-cas-create-" + uuid.uuid4().hex[:8])
+            null_cas_obligation = null_cas_created["obligation"]["obligation_id"]
+            null_cas_before = (receipt_count(connection), obligation_row(connection, null_cas_obligation))
+            _raw, null_cas_response = call(
+                connection, "mark_not_sent",
+                {"obligation_id": null_cas_obligation, "expected_version": None},
+                "null-cas-mark-" + uuid.uuid4().hex[:8])
+            check(set(null_cas_response) == {"v", "ok", "error"} and
+                  null_cas_response["error"]["code"] == "invalid_args",
+                  "JSON null expected_version is not an exact absent-record CAS input")
+            check((receipt_count(connection), obligation_row(connection, null_cas_obligation)) == null_cas_before,
+                  "null expected_version is zero-write")
+
+            # In the opposite linearization order the real first claim wins and
+            # advances the generation while leaving state planned.  A stale
+            # absent-record mark is a zero-write stale_generation comparison,
+            # not a not-sent fact.
+            stale_absent_payload = create_payload()
+            stale_absent_execution = stale_absent_payload["external_execution_id"]
+            _raw, stale_absent_created = call(
+                connection, "create", stale_absent_payload,
+                "stale-absent-create-" + uuid.uuid4().hex[:8])
+            stale_absent_obligation = stale_absent_created["obligation"]["obligation_id"]
+            stale_owner = "owner-stale-absent-" + uuid.uuid4().hex[:6]
+            stale_fence = "fence-stale-absent-" + uuid.uuid4().hex[:6]
+            activate_owner(connection, stale_owner, stale_fence)
+            stale_adapter = attach_connection(PermitSqlAdapter(), connection)
+            stale_record = native.make_record(
+                stale_absent_execution, 1, "idem-stale-absent", stale_owner, stale_fence)
+            winning_claim = stale_adapter.claim({
+                "record": stale_record,
+                "auth": native.make_auth(stale_owner, stale_fence),
+                "ticket_digest": record_ticket_digest(stale_record),
+                "obligation_required": True,
+                "expected_obligation_generation": 1,
+            })
+            connection.commit()
+            check(winning_claim["status"] == "Committed" and
+                  winning_claim["facts"]["obligation_generation"] == "2",
+                  f"first claim can win the shared CAS before an absent-record mark: {winning_claim}")
+            stale_absent_before = (receipt_count(connection), obligation_row(connection, stale_absent_obligation),
+                                   execution_fact_counts(connection, stale_absent_execution))
+            _raw, stale_absent_response = call(
+                connection, "mark_not_sent",
+                {"obligation_id": stale_absent_obligation, "expected_version": 1},
+                "stale-absent-mark-" + uuid.uuid4().hex[:8])
+            check(stale_absent_response["disposition"] == "stale" and
+                  stale_absent_response["error"]["code"] == "stale_generation",
+                  f"stale generation beats every absent-record fact check: {stale_absent_response}")
+            check((receipt_count(connection), obligation_row(connection, stale_absent_obligation),
+                   execution_fact_counts(connection, stale_absent_execution)) == stale_absent_before,
+                  "the stale absent-record loser writes no receipt, obligation update, execution or boundary")
+
             negative_notsent_cases = []
             missing_payload = create_payload()
             missing_ticket = insert_execution_record(connection, missing_payload["external_execution_id"])
@@ -1250,6 +1488,14 @@ def main() -> int:
                                 ticket_digest=unreadable_ticket, visibility="unreadable")
             negative_notsent_cases.append(("unreadable-evidence", unreadable_payload,
                                            "visible pre-dispatch known_not_sent evidence is missing"))
+            contradictory_payload = create_payload()
+            contradictory_execution = contradictory_payload["external_execution_id"]
+            contradictory_ticket = insert_execution_record(connection, contradictory_execution)
+            insert_evidence_row(connection, contradictory_execution, ticket_digest=contradictory_ticket)
+            insert_evidence_row(connection, contradictory_execution, ticket_digest=contradictory_ticket,
+                                observation="responded_ok")
+            negative_notsent_cases.append(("contradictory-evidence", contradictory_payload,
+                                           "not-sent evidence is ambiguous"))
             for negative_label, negative_payload, expected_detail in negative_notsent_cases:
                 _raw, negative_created = call(
                     connection, "create", negative_payload,
@@ -1336,6 +1582,28 @@ def main() -> int:
                   "reconcile_orphan still enforces the explicit transition matrix")
             check((receipt_count(connection), obligation_row(connection, invalid_class_obligation)) == invalid_before,
                   "an out-of-matrix classification writes nothing")
+
+            # A recorded restore epoch makes absence ambiguous.  Neither service
+            # method may convert that ambiguity into resolved_not_sent, and both
+            # are zero-write refusals rather than honest unknown transitions.
+            insert_restore_epoch(connection)
+            for restore_method in ("mark_not_sent", "reconcile_orphan"):
+                restore_absent_payload = create_payload()
+                _raw, restore_absent_created = call(
+                    connection, "create", restore_absent_payload,
+                    restore_method + "-restore-create-" + uuid.uuid4().hex[:5])
+                restore_absent_obligation = restore_absent_created["obligation"]["obligation_id"]
+                restore_absent_before = (receipt_count(connection), obligation_row(connection, restore_absent_obligation))
+                _raw, restore_absent_response = call(
+                    connection, restore_method,
+                    {"obligation_id": restore_absent_obligation, "expected_version": 1},
+                    restore_method + "-restore-" + uuid.uuid4().hex[:8])
+                check(set(restore_absent_response) == {"v", "ok", "error"} and
+                      restore_absent_response["error"]["code"] == "invalid_state" and
+                      "ambiguity" in restore_absent_response["error"].get("detail", ""),
+                      f"{restore_method}: restore ambiguity is a zero-write refusal: {restore_absent_response}")
+                check((receipt_count(connection), obligation_row(connection, restore_absent_obligation)) == restore_absent_before,
+                      f"{restore_method}: restore ambiguity writes no receipt or resolved_not_sent transition")
 
             restore_refusal_before = receipt_count(connection)
             _bad_restore_raw, bad_restore = entrypoint_call(

@@ -180,6 +180,18 @@ or a GC-05 pass:
   durable facts to produce `resolved_not_sent`, `boundary_committed` or honest `unknown`;
   and `settle` dispatches `known_not_sent` to `mark_not_sent` rather than advancing
   evidence-ready state.
+- absent-record not-sent CAS production semantics are implemented narrowly:
+  `mark_not_sent`/`reconcile_orphan` may write `planned -> resolved_not_sent` only when
+  the obligation is still `planned`, explicit non-empty `expected_version` exactly matches
+  the generation re-read under lock, the same transaction holds the obligation row
+  lock/CAS, `execution_count=0`, no boundary exists, and no restore/owner-generation
+  ambiguity is present. This negative fact shares the obligation-row linearization point
+  with the first real `PermitSqlAdapter.claim`; the loser is zero-write and creates no V25
+  claim/boundary. Recorded restore epochs and owner-generation-chain gaps fail closed as
+  zero-write `invalid_state`. The execution-present branch keeps strict evidence
+  validation unchanged: the claimed/known-not-sent shape, no boundary, compatible visible
+  pre-dispatch evidence, and no contradictory/unreadable evidence or attempt-set ambiguity
+  are required.
 
 Focused gate commands:
 
@@ -189,17 +201,22 @@ uv run --frozen python v29/tests/test_g3_pg_ledger.py
 uv run --frozen python v29/tests/test_g3_vector_runner.py
 ```
 
-The schema-v3 gate has 368 cases and is not yet included in the main 24-gate regression.
+The schema-v3 gate has 393 cases and is not yet included in the main 24-gate regression.
 The main regression is 24 gates / 1048 cases: `test_g3_registry.py` has 131 cases, and
 the `test_g3_pg_ledger.py` growth from 13 to 24 accounts for the +11 increase from the
 prior 1037. The independent vector-runner gate has
-250 cases and append-only result documents partitioned as `pass=8`, `not_run=13`, and
+280 cases and append-only result documents partitioned as `pass=11`, `not_run=10`, and
 `not_applicable=2`: `ES-CANON-001`, `ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`,
-`ES-STALE-001`, `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001` and `OA-EXPIRY-001` pass; the other
-13 required OA/ES lanes remain `not_run`; and `OA-CANCEL-001`/`OA-RESTORE-001` remain the
-two deferred rows. GC-05 remains **in progress / partial**. The new
-compensation/not-sent/visibility production semantics are focused SQL/ledger evidence
-only: `OA-COMP-NOTSENT-001`, `OA-CLAIMED-NO-BOUNDARY-001` and `OA-VISIBILITY-001` remain
+`ES-STALE-001`, `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`,
+`OA-VISIBILITY-001`, `ES-BOUNDARY-001` and `ES-OUTCOME-001` pass; the other ten required
+OA/ES lanes (`ES-CLAIM-CAS-001`, `ES-RETRY-001`, `ES-RETRY-002`, `ES-RETRY-003`,
+`ES-UNKNOWN-001`, `OA-APPROVAL-001`, `OA-CLAIM-CAS-001`, `OA-CLAIMED-NO-BOUNDARY-001`,
+`OA-COMP-NOTSENT-001` and `OA-EXPIRY-002`) remain `not_run`; and
+`OA-CANCEL-001`/`OA-RESTORE-001` remain the two deferred rows. GC-05 remains
+**in progress / partial**. The new compensation/not-sent/visibility and absent-record
+not-sent CAS production semantics are focused SQL/ledger evidence only:
+`OA-COMP-NOTSENT-001` and `OA-CLAIMED-NO-BOUNDARY-001` each remain `not_run` because one
+required assertion is still unproven, and `ES-CLAIM-CAS-001`/`OA-CLAIM-CAS-001` remain
 `not_run`. Approval/expiry vector evidence is partial; `OA-APPROVAL-001` remains
 `not_run` because its caller-side commit-visibility unknown witness is absent, and
 `OA-EXPIRY-002` is unexecuted. Unconfirmed-commit `unknown` still needs caller-side
@@ -293,12 +310,14 @@ documentation acceptance after the status-sync fixes in `47d330b`. Both halves a
 but overall G3 closure and an end-to-end permit lifecycle through a general-purpose PostgreSQL
 `LedgerPort` are not claimed: GC-05 through GC-11 remain open. In particular, additive
 schema_v3/migration 10/`g3v2` is only a partial contract-v2 SQL/profile core with
-production approval/expiry and compensation/not-sent/visibility semantics; vector
-execution is limited to eight required pass lanes, with 13 required lanes still `not_run`
-and two rows deferred. `OA-COMP-NOTSENT-001`, `OA-CLAIMED-NO-BOUNDARY-001` and
-`OA-VISIBILITY-001` remain `not_run` despite their new production semantics; the
-`OA-APPROVAL-001` caller-side unknown witness, unconfirmed-commit, operator, and restore
-vector semantics remain open.
+production approval/expiry, compensation/not-sent/visibility and absent-record not-sent
+CAS semantics; vector execution is limited to eleven required pass lanes, with ten
+required lanes still `not_run` and two rows deferred (`pass=11` / `not_run=10` /
+`not_applicable=2`). `OA-COMP-NOTSENT-001` and `OA-CLAIMED-NO-BOUNDARY-001` remain
+`not_run` despite their new production semantics because each has one unproven required
+assertion; `ES-CLAIM-CAS-001` and `OA-CLAIM-CAS-001` also remain `not_run` despite the
+absent-record production branch. The `OA-APPROVAL-001` caller-side unknown witness,
+unconfirmed-commit, operator, and restore vector semantics remain open.
 R2/F7 is closed only within the private trusted-clock contract; the `1000 ppm` rate bound,
 no-forward-step database-clock behavior and lease provenance are premises, not universal clock
 or lease-provenance guarantees. The general-purpose PostgreSQL

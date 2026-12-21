@@ -128,21 +128,29 @@ additive contract-v2 core: migration 10 `0010_exec_obligation_contract_v2`, gene
 `schema_v3.sql`, and the `g3v2` chain `1,2,3,4,5,7,8,10`, with strict canonical payload
 validation before `jsonb` normalization and method-aware replay identity
 `(session_user, request_key, method, strict payload digest)`. The independent
-`test_g3_schema_v3.py` gate passes 368 cases outside the 24-gate regression. That is only
-partial GC-05 SQL/profile evidence. Vector execution is partial rather than absent: eight
-required lanes pass (the first five ES lanes plus `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`
-and `OA-EXPIRY-001`), the other 13 required OA/ES lanes remain `not_run`, and
-`OA-CANCEL-001`/`OA-RESTORE-001` remain the two deferred rows (`pass=8` / `not_run=13` /
-`not_applicable=2`). Schema v3 and the
-PostgreSQL ledger adapter now implement production approval/expiry plus
-compensation/not-sent/visibility semantics: atomic compensation terminal writeback,
-compensation-identity reuse refusal, durable `mark_not_sent` re-reads, durable-fact
-classify/reconcile outcomes, and `known_not_sent` settle dispatch. These are focused
-SQL/ledger gate evidence only; `OA-COMP-NOTSENT-001`, `OA-CLAIMED-NO-BOUNDARY-001` and
-`OA-VISIBILITY-001` remain `not_run`. `OA-APPROVAL-001` remains `not_run` because its
-caller-side commit-visibility unknown witness is absent. Unconfirmed-commit `unknown`,
-operator authoritative-reread/cancel interaction, and restore checklist/dispatch-reopen
-vector semantics are not closed. GC-05 remains **in progress / partial**. Root
+`test_g3_schema_v3.py` gate passes 393 cases outside the 24-gate regression. That is only
+partial GC-05 SQL/profile evidence. Vector execution is partial rather than absent:
+eleven required lanes pass (the first five ES lanes, `OA-ADMIT-001`,
+`OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`, `OA-VISIBILITY-001`, `ES-BOUNDARY-001` and
+`ES-OUTCOME-001`), the other ten required OA/ES lanes remain `not_run`, and
+`OA-CANCEL-001`/`OA-RESTORE-001` remain the two deferred rows (`pass=11` / `not_run=10` /
+`not_applicable=2`). Schema v3 and the PostgreSQL ledger adapter now implement production
+approval/expiry, compensation/not-sent/visibility, and absent-record not-sent CAS
+semantics. The absence branch is allowed only when the obligation is still `planned`,
+explicit non-empty `expected_version` exactly matches the generation re-read under lock,
+the same transaction holds the obligation row lock/CAS, `execution_count=0`, no boundary
+exists, and no restore/owner-generation ambiguity is present; it shares the obligation-row
+linearization point with the first real `PermitSqlAdapter.claim`, and the loser is
+zero-write. Execution-present `mark_not_sent` validation remains strict and unchanged:
+the claimed/known-not-sent shape, no boundary, compatible visible pre-dispatch evidence,
+and no contradictory/unreadable evidence or attempt-set ambiguity are required. These are
+focused SQL/ledger gate evidence only; `OA-COMP-NOTSENT-001` and
+`OA-CLAIMED-NO-BOUNDARY-001` remain `not_run` because each still has one unproven required
+assertion, while `ES-CLAIM-CAS-001` and `OA-CLAIM-CAS-001` remain `not_run` despite the
+new production branch. `OA-APPROVAL-001` remains `not_run` because its caller-side
+commit-visibility unknown witness is absent. Unconfirmed-commit `unknown`, operator
+authoritative-reread/cancel interaction, and restore checklist/dispatch-reopen vector
+semantics are not closed. GC-05 remains **in progress / partial**. Root
 `v29/migrations.py` is a controlled catalog/profile exception explicitly permitted by
 contract v2; fresh G2 evidence digests may change with
 that source, while the behavioral requirement remains `g2_accept=pass`,

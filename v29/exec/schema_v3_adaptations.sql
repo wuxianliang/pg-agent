@@ -79,6 +79,9 @@ DECLARE
   visible_not_sent_count integer;
   visible_other_count integer;
   unreadable_evidence_count integer;
+  restore_epoch_count integer;
+  discontinuous_owner_count integer;
+  absent_record_refusal text;
   classified_state text;
 BEGIN
   IF p_method NOT IN ('create', 'mark_boundary_committed', 'mark_executing', 'mark_evidence_ready',
@@ -212,6 +215,9 @@ BEGIN
     visible_not_sent_count := 0;
     visible_other_count := 0;
     unreadable_evidence_count := 0;
+    restore_epoch_count := 0;
+    discontinuous_owner_count := 0;
+    absent_record_refusal := NULL;
     classified_state := 'unknown';
     IF p_method IN ('mark_not_sent', 'classify_visibility', 'reconcile_orphan') THEN
       IF payload ? 'attempt' THEN
@@ -248,6 +254,39 @@ BEGIN
         END IF;
       END IF;
 
+      -- Absence is a negative fact only inside the same-generation authority
+      -- boundary.  Any recorded restore epoch is treated conservatively as
+      -- ambiguity.  Owner incarnation chains must also be contiguous per owner;
+      -- a gap means the current database cannot prove that the absence belongs
+      -- to the same owner epoch rather than to a lost/restored ledger segment.
+      IF NOT execution_found AND execution_count = 0 THEN
+        SELECT count(*) INTO boundary_count
+          FROM v29_exec.dispatch_boundaries
+         WHERE execution_id = obligation.external_execution_id;
+        SELECT count(*) INTO restore_epoch_count
+          FROM v29_exec.restore_epochs;
+        WITH owner_chain_stats AS (
+          SELECT owner_id,
+                 min(owner_generation) AS min_generation,
+                 max(owner_generation) AS max_generation,
+                 count(*) AS row_count,
+                 count(DISTINCT owner_generation) AS generation_count
+            FROM v29_exec.owner_incarnations
+           GROUP BY owner_id
+        )
+        SELECT count(*) FILTER (
+                 WHERE min_generation <> 1
+                    OR max_generation <> row_count
+                    OR generation_count <> row_count)
+          INTO discontinuous_owner_count
+          FROM owner_chain_stats;
+        IF boundary_count <> 0 THEN
+          absent_record_refusal := 'not-sent boundary already exists';
+        ELSIF restore_epoch_count <> 0 OR discontinuous_owner_count <> 0 THEN
+          absent_record_refusal := 'restore or owner-generation ambiguity prevents absent-record not-sent classification';
+        END IF;
+      END IF;
+
       IF execution_found THEN
         SELECT count(*) INTO boundary_count
           FROM v29_exec.dispatch_boundaries
@@ -277,6 +316,15 @@ BEGIN
         ELSE
           classified_state := 'unknown';
         END IF;
+      ELSIF execution_count = 0
+            AND absent_record_refusal IS NULL
+            AND p_method = 'reconcile_orphan'
+            AND obligation.state = 'planned' THEN
+        -- This is the linearized negative fact: because the obligation row is
+        -- already locked for update and first claim takes the same row before
+        -- inserting its execution record, exactly one of planned ->
+        -- resolved_not_sent or first claim can win this generation.
+        classified_state := 'resolved_not_sent';
       END IF;
     END IF;
 
@@ -310,26 +358,50 @@ BEGIN
     END IF;
 
     IF p_method = 'mark_not_sent' THEN
-      -- The not-sent label is fact-bound.  The same transaction that performs
-      -- the obligation CAS must reread the execution, boundary and evidence
-      -- rows; absence, a boundary, contradictory/unreadable evidence, or an
-      -- ambiguous attempt set is a zero-write refusal rather than a guessed
-      -- resolved_not_sent transition.
-      IF NOT execution_found OR (execution_attempt IS NULL AND execution_count <> 1) THEN
+      -- The not-sent label is fact-bound.  When an execution row exists the
+      -- visible pre-dispatch evidence rule below is mandatory and the absence
+      -- branch must not weaken it.  Only exact absence (zero execution rows,
+      -- zero boundaries, no restore/owner-generation ambiguity) may use the
+      -- planned-state negative fact; that fact is linearized by the same
+      -- obligation row lock/generation CAS used by first claim.
+      IF execution_found THEN
+        IF NOT (execution_row.core_state = 'CLAIMED'
+                OR (execution_row.core_state = 'SETTLED' AND execution_row.outcome = 'known_not_sent')) THEN
+          RETURN v29_exec.refusal_v2('invalid_state', 'execution is not claimed or settled known_not_sent');
+        END IF;
+        IF boundary_count <> 0 THEN
+          RETURN v29_exec.refusal_v2('invalid_state', 'not-sent boundary already exists');
+        END IF;
+        IF visible_not_sent_count = 0 THEN
+          RETURN v29_exec.refusal_v2('invalid_state', 'visible pre-dispatch known_not_sent evidence is missing');
+        END IF;
+        IF visible_other_count <> 0 OR unreadable_evidence_count <> 0 THEN
+          RETURN v29_exec.refusal_v2('invalid_state', 'not-sent evidence is ambiguous');
+        END IF;
+      ELSIF execution_count <> 0 THEN
         RETURN v29_exec.refusal_v2('invalid_state', 'not-sent execution is missing or ambiguous');
+      ELSE
+        IF obligation.state <> 'planned' THEN
+          RETURN v29_exec.refusal_v2('invalid_state', 'absent-record not-sent requires a planned obligation');
+        END IF;
+        IF NOT (payload ? 'expected_version') OR expected_version IS NULL THEN
+          RETURN v29_exec.refusal_v2('invalid_args', 'expected_version is required for absent-record not-sent');
+        END IF;
+        IF absent_record_refusal IS NOT NULL THEN
+          RETURN v29_exec.refusal_v2('invalid_state', absent_record_refusal);
+        END IF;
       END IF;
-      IF NOT (execution_row.core_state = 'CLAIMED'
-              OR (execution_row.core_state = 'SETTLED' AND execution_row.outcome = 'known_not_sent')) THEN
-        RETURN v29_exec.refusal_v2('invalid_state', 'execution is not claimed or settled known_not_sent');
+    END IF;
+
+    IF p_method = 'reconcile_orphan'
+       AND NOT execution_found
+       AND execution_count = 0
+       AND obligation.state = 'planned' THEN
+      IF NOT (payload ? 'expected_version') OR expected_version IS NULL THEN
+        RETURN v29_exec.refusal_v2('invalid_args', 'expected_version is required for absent-record not-sent');
       END IF;
-      IF boundary_count <> 0 THEN
-        RETURN v29_exec.refusal_v2('invalid_state', 'not-sent boundary already exists');
-      END IF;
-      IF visible_not_sent_count = 0 THEN
-        RETURN v29_exec.refusal_v2('invalid_state', 'visible pre-dispatch known_not_sent evidence is missing');
-      END IF;
-      IF visible_other_count <> 0 OR unreadable_evidence_count <> 0 THEN
-        RETURN v29_exec.refusal_v2('invalid_state', 'not-sent evidence is ambiguous');
+      IF absent_record_refusal IS NOT NULL THEN
+        RETURN v29_exec.refusal_v2('invalid_state', absent_record_refusal);
       END IF;
     END IF;
 

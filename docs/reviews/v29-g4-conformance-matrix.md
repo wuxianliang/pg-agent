@@ -57,20 +57,30 @@ authoritative reread that does not occupy a request receipt.
 
 Evidence boundary: G3-S5 registry is now 131 cases, `test_g3_pg_ledger.py` is 24 cases,
 and the full regression is 24 gates / 1048 cases. The deeper independent gate
-`v29/tests/test_g3_schema_v3.py` passes 368 cases but is not yet part of that regression.
+`v29/tests/test_g3_schema_v3.py` passes 393 cases but is not yet part of that regression.
 GC-05 remains **in progress / partial**. Vector execution is partial rather than absent:
-eight required lanes pass (the first five ES lanes plus `OA-ADMIT-001`,
-`OA-ADMIT-REPLAY-001` and `OA-EXPIRY-001`), the other 13 required OA/ES lanes remain
-`not_run`, and `OA-CANCEL-001`/`OA-RESTORE-001` remain the two deferred rows. Schema v3
-and the PostgreSQL ledger adapter now implement production approval/expiry plus
-compensation/not-sent/visibility semantics: atomic compensation terminal writeback,
-compensation-identity reuse refusal, durable `mark_not_sent` re-reads, durable-fact
-classify/reconcile outcomes, and `known_not_sent` settle dispatch. These are focused
-SQL/ledger gate evidence only; `OA-COMP-NOTSENT-001`, `OA-CLAIMED-NO-BOUNDARY-001` and
-`OA-VISIBILITY-001` remain `not_run`. `OA-APPROVAL-001` remains `not_run` because its
-caller-side commit-visibility unknown witness is absent. This matrix does not claim
-closure of unconfirmed-commit `unknown`, operator authoritative-reread/cancel
-interaction, or restore checklist/dispatch-reopen vector semantics.
+eleven required lanes pass (the first five ES lanes, `OA-ADMIT-001`,
+`OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`, `OA-VISIBILITY-001`, `ES-BOUNDARY-001` and
+`ES-OUTCOME-001`), the other ten required OA/ES lanes remain `not_run`, and
+`OA-CANCEL-001`/`OA-RESTORE-001` remain the two deferred rows. The runner partition is
+`pass=11` / `not_run=10` / `not_applicable=2`. Schema v3 and the PostgreSQL ledger
+adapter now implement production approval/expiry, compensation/not-sent/visibility, and
+absent-record not-sent CAS semantics. The absence branch is allowed only when the
+obligation is still `planned`, explicit non-empty `expected_version` exactly matches the
+generation re-read under lock, the same transaction holds the obligation row lock/CAS,
+`execution_count=0`, no boundary exists, and no restore/owner-generation ambiguity is
+present; it shares the obligation-row linearization point with the first real
+`PermitSqlAdapter.claim`, and the loser is zero-write. Execution-present `mark_not_sent`
+validation is unchanged and still strict: the claimed/known-not-sent shape, no boundary,
+compatible visible pre-dispatch evidence, and no contradictory/unreadable evidence or
+attempt-set ambiguity are required. These are focused SQL/ledger gate evidence only:
+`OA-COMP-NOTSENT-001` and `OA-CLAIMED-NO-BOUNDARY-001` remain `not_run` because each
+still has one unproven required assertion, while `ES-CLAIM-CAS-001` and
+`OA-CLAIM-CAS-001` remain `not_run` despite the new production branch. `OA-APPROVAL-001`
+remains `not_run` because its caller-side commit-visibility unknown witness is absent.
+This matrix does not claim closure of unconfirmed-commit `unknown`, operator
+authoritative-reread/cancel interaction, or restore checklist/dispatch-reopen vector
+semantics.
 
 ## 1. Stage rows
 

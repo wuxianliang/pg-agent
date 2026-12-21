@@ -1,6 +1,6 @@
 # V29 G0–G4 遗留问题清单
 
-日期：2026-12-21。基线：`9465c07`。2026-12-22 增补：同步当前工作树已实测的 R2/F7 clock repair、additive schema_v3 / migration 10 / `g3v2` profile、approval/expiry 与 compensation/not-sent/visibility 生产语义、vector-runner 结果与回归计数；本文件仍不是新证据。
+日期：2026-12-21。基线：`9465c07`。2026-12-22 增补：同步当前工作树已实测的 R2/F7 clock repair、additive schema_v3 / migration 10 / `g3v2` profile、approval/expiry、compensation/not-sent/visibility 与 absent-record not-sent CAS 生产语义、vector-runner 结果与回归计数；本文件仍不是新证据。
 性质：**汇总文件**，不是新证据。每条都出自现有 deviation ledger / conformance matrix 的现行记录；§6 单列"记录可能已过期"的条目，并给出依据——那里只是标注，不做重新裁决。
 
 ## 0. 一页概览
@@ -10,7 +10,7 @@
 | G0 | candidate freeze，未签认 | D1、D2、D4–D10（D3 是 closed_artifact，不抵消 D1/D10） |
 | G1 | skeleton 有证据，**不是 gate pass** | 继承 D2、D4–D10；G1-R 另有 4 条 open |
 | G2 | **G2 is not closed** | 22 行中 2 pass / 2 partial / 11 not_run / 7 not_applicable；6 个 §4e.1 park；D-G2-10/14/15/17/18 仍 open |
-| G3 | 24 gate / 1048 例、aggregate 19/19 全绿，**overall G3 not closed / 计划未完全满足** | 剩余 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11；D-G3-01a/b 已 accepted，R2/F7 仅在 private trusted-clock contract 内关闭，4 条残余已 accepted；schema_v3/migration 10/`g3v2` 仅是 GC-05 partial SQL/profile core；8 条 required vector lanes pass，其余 13 条 required `not_run`、2 条 deferred |
+| G3 | 24 gate / 1048 例、aggregate 19/19 全绿，**overall G3 not closed / 计划未完全满足** | 剩余 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11；D-G3-01a/b 已 accepted，R2/F7 仅在 private trusted-clock contract 内关闭，4 条残余已 accepted；schema_v3/migration 10/`g3v2` 仅是 GC-05 partial SQL/profile core；11 条 required vector lanes pass，其余 10 条 required `not_run`、2 条 deferred |
 | G4 | S0–S3 绿，带明确 scope 限制 | D-G4-03…08 六条 open |
 
 ---
@@ -20,7 +20,7 @@
 | id | 状态 | 遗留问题 |
 |---|---|---|
 | D1 | open | 五份合同、artifact sets 与评审记录仍是 candidate，未经 owner 签认 → 不能声称 freeze 生效。注：`docs/plans/v29-personal-governance-reset-2026-12-16.md` 已把签认仪式从执行门槛降级，freeze index 仍是技术一致性的参照（见 G2 ledger §3） |
-| D2 | open_partially_reduced | G0 vector corpus 自身仍 `executable: false`、无 full-corpus v29 runner、`ES-CANON-001` golden bytes 未 pin。G1-R coverage semantics 仍是 5 条 closed vector pass、其余 43 行 not_run；后续 GC-05 OA/ES runner 只是 partial evidence（pass=8 / required not_run=13 / deferred=2），不改写 G0 partition，也不关闭 D2 |
+| D2 | open_partially_reduced | G0 vector corpus 自身仍 `executable: false`、无 full-corpus v29 runner、`ES-CANON-001` golden bytes 未 pin。G1-R coverage semantics 仍是 5 条 closed vector pass、其余 43 行 not_run；后续 GC-05 OA/ES runner 只是 partial evidence（pass=11 / required not_run=10 / deferred=2），不改写 G0 partition，也不关闭 D2 |
 | D3 | closed_artifact | exact SQL 缺口已补（34 个 `CREATE FUNCTION` = 32 public + 2 helper）；**仍是 candidate**，不含 owner approval、PostgreSQL parse 或 migration 执行 |
 | D4 | open | V25 vendored 源只有目录边界，逐文件 path/digest 清单未补 → 不能防止未审核源码进入 |
 | D5 | open | 参考资产的 digest baseline 仍是 working-tree candidate，未在干净提交上重算 |
@@ -112,7 +112,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 ## 4. G3 遗留
 
-**判据：24 gate / 1048 例全绿，aggregate 19/19（15 G3 + 4 G4 gate），G1 `execution_sha256=f931811e…` 未变，G2 `8/2585` 行为门禁通过——但 overall G3 not closed，计划未被完全满足；剩余 active closeout rows 为 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11。独立 gate `test_g3_schema_v3.py` 368 例尚未并入该 regression，不计入 1048。**
+**判据：24 gate / 1048 例全绿，aggregate 19/19（15 G3 + 4 G4 gate），G1 `execution_sha256=f931811e…` 未变，G2 `8/2585` 行为门禁通过——但 overall G3 not closed，计划未被完全满足；剩余 active closeout rows 为 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11。独立 gate `test_g3_schema_v3.py` 393 例尚未并入该 regression，不计入 1048。**
 
 ### 4.1 D-G3-01（已拆分）
 
@@ -132,7 +132,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 ### 4.3 GC-05 additive schema_v3 / contract v2（in progress / partial）
 
-当前工作树已实测 additive schema_v3 / migration 10 / `g3v2` profile、approval/expiry 与 compensation/not-sent/visibility 生产语义，以及 vector-runner partial evidence。schema_v3 SQL/profile/ledger 核心本身**不是**新增 OA/ES vector execution evidence；既有 vector pass 也只构成 GC-05 partial evidence：
+当前工作树已实测 additive schema_v3 / migration 10 / `g3v2` profile、approval/expiry、compensation/not-sent/visibility 与 absent-record not-sent CAS 生产语义，以及 vector-runner partial evidence。schema_v3 SQL/profile/ledger 核心本身**不是**新增 OA/ES vector execution evidence；既有 vector pass 也只构成 GC-05 partial evidence：
 
 - version 10 为 `0010_exec_obligation_contract_v2`，`depends_on=(8,)`，绑定 composer-generated `v29/exec/schema_v3.sql`；`g3v2` chain 是 `1,2,3,4,5,7,8,10`，legacy `g3`/`g4` 和 version 6 wasm hole 不变。
 - schema_v3 保留 step-0008 legacy 表/函数，新增 `obligation_receipts_v2`、strict canonical renderer/validator、v2 response/refusal helpers，并替换 18 个同签名入口；strict validation 在任何 `jsonb` cast/normalization 前拒绝 duplicate/out-of-order keys、insignificant whitespace、float/exponent、unsafe integer、alternate escape、lone surrogate、invalid UTF-8 等非 canonical bytes；payload digest 使用 strict canonical payload bytes。
@@ -140,9 +140,10 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 - operator/restore 在 SQL admission shape 层已不再返回 legacy v1 shape；这只是 core shape/replay 证据，不等于 operator/restore vector 语义关闭。
 - 第四阶段已把 approval/expiry 生产语义纳入 schema_v3：`v29_cordis.approval_issue/approval_get/approval_revoke` 是生产入口；boundary admission 在持锁 admission checkpoint 验证/消费 live bound approval，并与 revoke 在同一 `operator_approvals` 行锁上串行（消费后 revoke 为 `already_crossed`）；expiry 在该 checkpoint 判决，检查通过后、COMMIT 前墙钟到期不重新判决；在 admission budget 仍可用时，`obligation_start_compensation` 对 invalid approval admission 在同一事务写 compensation attempt、消耗既有预算并写 committed `approval_invalid` receipt，exact replay 不二次扣预算。该事实是 focused SQL/gate evidence，不是 OA vector execution evidence。
 - 第六阶段已把 compensation/not-sent/visibility 生产语义纳入 schema_v3 与 PostgreSQL ledger adapter：三个 compensation terminal entrypoints 在 obligation CAS 同事务定位唯一 open attempt 并原子写回 terminal state/`settled_at`；`start_compensation` 对 compensation identity reuse（等于原 execution id 或已存在 execution record）作 zero-write `invalid_args` refusal；`mark_not_sent` 同事务 durable reread `execution_records`/`dispatch_boundaries`/`evidence_index`，只在无 boundary 且证据兼容、非矛盾、可读的 claimed/known-not-sent shape 下允许 `resolved_not_sent`；`classify_visibility`/`reconcile_orphan` 依据 durable execution/boundary/evidence 分类为 `resolved_not_sent`、`boundary_committed` 或 honest `unknown` 并经闭矩阵校验；adapter 对 `known_not_sent` 不再推进 evidence-ready，`settle` 按 outcome 分派到 `mark_not_sent` 或 `mark_settled`。该事实仍只是 focused SQL/ledger evidence，不是 vector execution evidence。
-- 独立 gate `v29/tests/test_g3_schema_v3.py` 为 368 cases，尚未加入主 regression；`v29/tests/test_g3_pg_ledger.py` 为 24 cases。主 regression 计为 24 gates / 1048 cases，其中 G3-S5 registry 从 100 增至 131、pg ledger 从 13 增至 24。
+- 第九阶段已把 absent-record not-sent CAS 生产语义纳入 schema_v3：仅在 obligation 仍为 `planned`、显式非空 `expected_version` 与持锁 reread 的 generation 精确一致、同一事务已持有 obligation row lock/CAS、`execution_count=0`、无 boundary、且无 restore/owner-generation ambiguity 时，`mark_not_sent` 与 `reconcile_orphan` 才能写入 `planned -> resolved_not_sent`。该 negative fact 与真实 `PermitSqlAdapter.claim` 的首次 claim 共用同一 obligation row linearization point；任一方向获胜后，败方零写且不生成 V25 claim/boundary。任何已记录 restore epoch 或 owner incarnation generation 链缺口都构成 ambiguity，结果是 zero-write `invalid_state` refusal。execution-present 分支的严格 evidence 校验不变：仍要求 claimed/known-not-sent shape、无 boundary、兼容的 visible pre-dispatch evidence，且无 contradictory/unreadable evidence 或 attempt-set ambiguity。该事实仍只是 focused SQL evidence，不是 vector execution evidence。
+- 独立 gate `v29/tests/test_g3_schema_v3.py` 为 393 cases，尚未加入主 regression；`v29/tests/test_g3_pg_ledger.py` 为 24 cases。主 regression 计为 24 gates / 1048 cases，其中 G3-S5 registry 从 100 增至 131、pg ledger 从 13 增至 24。
 
-明确不关闭：vector execution 已不是零——`ES-CANON-001`、`ES-VERSION-001`、`ES-CONFLICT-001`、`ES-REPLAY-001`、`ES-STALE-001`、`OA-ADMIT-001`、`OA-ADMIT-REPLAY-001`、`OA-EXPIRY-001` 共 8 条 required lanes pass；其余 13 条 required OA/ES lanes 仍 `not_run`，`OA-CANCEL-001`/`OA-RESTORE-001` 两条仍为 deferred `not_applicable_for_g3`。compensation/not-sent/visibility 生产语义已具备，但 `OA-COMP-NOTSENT-001`、`OA-CLAIMED-NO-BOUNDARY-001`、`OA-VISIBILITY-001` 仍 `not_run`；这些语义的 vector-bound evidence 未执行。`OA-APPROVAL-001` 仍 `not_run`：其 commit-visibility Request unknown assertion 没有真实 caller-side witness，不得声称该 unknown witness 已关闭；`OA-EXPIRY-002` 也未执行。unconfirmed commit 的 `unknown` 仍需调用侧 commit visibility/vector lane 证据；operator authoritative-reread/cancel-intent interaction、restore checklist row/dispatch reopen 等 vector 语义均未关闭。GC-05 仍为 **in progress / partial**。
+明确不关闭：vector execution 已不是零——`ES-CANON-001`、`ES-VERSION-001`、`ES-CONFLICT-001`、`ES-REPLAY-001`、`ES-STALE-001`、`OA-ADMIT-001`、`OA-ADMIT-REPLAY-001`、`OA-EXPIRY-001`、`OA-VISIBILITY-001`、`ES-BOUNDARY-001`、`ES-OUTCOME-001` 共 11 条 required lanes pass；其余 10 条 required OA/ES lanes（`ES-CLAIM-CAS-001`、`ES-RETRY-001`、`ES-RETRY-002`、`ES-RETRY-003`、`ES-UNKNOWN-001`、`OA-APPROVAL-001`、`OA-CLAIM-CAS-001`、`OA-CLAIMED-NO-BOUNDARY-001`、`OA-COMP-NOTSENT-001`、`OA-EXPIRY-002`）仍 `not_run`，`OA-CANCEL-001`/`OA-RESTORE-001` 两条仍为 deferred `not_applicable_for_g3`；runner partition 为 `pass=11` / `not_run=10` / `not_applicable=2`。`OA-COMP-NOTSENT-001` 与 `OA-CLAIMED-NO-BOUNDARY-001` 各有一个当前生产写集无法真实证明的 required assertion，因此仍 `not_run`；`OA-VISIBILITY-001` 已 pass。absent-record not-sent CAS 生产语义只是 focused SQL evidence，`ES-CLAIM-CAS-001` 与 `OA-CLAIM-CAS-001` 仍 `not_run`。`OA-APPROVAL-001` 仍 `not_run`：其 commit-visibility Request unknown assertion 没有真实 caller-side witness，不得声称该 unknown witness 已关闭；`OA-EXPIRY-002` 也未执行。unconfirmed commit 的 `unknown` 仍需调用侧 commit visibility/vector lane 证据；operator authoritative-reread/cancel-intent interaction、restore checklist row/dispatch reopen 等 vector 语义均未关闭。GC-05 仍为 **in progress / partial**。
 
 GC-03 口径同步：G1 SHA `f931811e…` 与 G2 `g2_accept=pass` / `g2_evidence=pass` / `8 gates / 2585 cases` 行为证据保持。contract v2 明确允许 root `v29/migrations.py` 的 controlled catalog/profile exception；因此 fresh G2 evidence digest 可随该源码变化，不得再声称所有 bound source bytes 或 fresh evidence digest 完全不变。行为门禁必须通过，这一点没有放松。
 
@@ -211,9 +212,9 @@ GC-03 口径同步：G1 SHA `f931811e…` 与 G2 `g2_accept=pass` / `g2_evidence
 .venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # 24 gates / 1048 cases + 19 aggregate
 .venv/bin/python v29/tests/test_g3_export_contract.py                   # 74
 .venv/bin/python v29/tests/check_g3_d_g3_01_mutations.py                # 171 cases / 80 registered mutants killed / 4 accepted residual
-.venv/bin/python v29/tests/test_g3_schema_v3.py                         # 368 cases; independent schema-v3 gate, not in --full regression yet
+.venv/bin/python v29/tests/test_g3_schema_v3.py                         # 393 cases; independent schema-v3 gate, not in --full regression yet
 .venv/bin/python v29/tests/test_g3_pg_ledger.py                          # 24 cases; focused PostgreSQL ledger gate, included in --full regression
-.venv/bin/python v29/tests/test_g3_vector_runner.py                     # 250 cases; vector runner gate: pass=8 / not_run=13 / not_applicable=2
+.venv/bin/python v29/tests/test_g3_vector_runner.py                     # 280 cases; vector runner gate: pass=11 / not_run=10 / not_applicable=2
 .venv/bin/python v29/tests/test_agent_loop.py --live                    # G4 live gate (focused rerun; already included in the --full aggregate)
 .venv/bin/python v29/tests/test_terminal_barrier.py --live              # G4 live gate (focused rerun; already included in the --full aggregate)
 ```

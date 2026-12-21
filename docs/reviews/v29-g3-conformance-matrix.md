@@ -24,7 +24,7 @@ not claim G4.
 | regression command | `.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full` |
 | legacy applied chain | `1,2,3,4,5,7,8` with the wasm hole at 6 unmarked |
 | additive successor chain | contract-v2 `g3v2` profile `1,2,3,4,5,7,8,10`; version 10 is additive and does not rewrite the legacy `g3`/`g4` profiles |
-| independent schema-v3 gate | `v29/tests/test_g3_schema_v3.py` — 368 cases; **not yet part of the 24-gate regression or the 1048-case total** |
+| independent schema-v3 gate | `v29/tests/test_g3_schema_v3.py` — 393 cases; **not yet part of the 24-gate regression or the 1048-case total** |
 | frozen G1 | `migration_accept=pass_green`, `vectors_pass=5`, `execution_sha256=f931811e…` |
 | G2 behavioral evidence | `g2_accept=pass`, `g2_evidence=pass`, `gates=8 cases=2585` |
 | controlled G2 exception | contract v2 explicitly permits bounded catalog/profile wiring in root `v29/migrations.py`; fresh G2 evidence digests may therefore change with source bytes while the behavioral pass lines above remain mandatory |
@@ -90,22 +90,38 @@ does not make GC-05 pass:
   `boundary_committed` or honest `unknown` through the closed transition matrix; and the
   adapter dispatches `known_not_sent` settlement to `mark_not_sent` rather than advancing
   evidence-ready state;
-- the independent gate `v29/tests/test_g3_schema_v3.py` passes 368 cases. It has not yet
+- schema v3 now also implements the absent-record not-sent CAS production branch needed by
+  the claim-CAS lanes. `mark_not_sent` and `reconcile_orphan` may write
+  `planned -> resolved_not_sent` only when the obligation is still `planned`, an explicit
+  non-empty `expected_version` exactly matches the generation re-read under lock, the same
+  transaction holds the obligation row lock/CAS, `execution_count=0`, no boundary exists,
+  and no restore/owner-generation ambiguity is present. That negative fact and the first
+  real `PermitSqlAdapter.claim` share the same obligation-row linearization point; the CAS
+  loser is zero-write and produces no V25 claim/boundary. Any recorded restore epoch or
+  owner-generation-chain gap is ambiguity and fails closed as zero-write `invalid_state`.
+  The execution-present branch is unchanged: `mark_not_sent` still requires the strict
+  claimed/known-not-sent shape, no boundary, compatible visible pre-dispatch evidence, and
+  no contradictory/unreadable evidence or attempt-set ambiguity;
+- the independent gate `v29/tests/test_g3_schema_v3.py` passes 393 cases. It has not yet
   been added to the 24-gate regression. The regression is 24 gates / 1048 cases: the
   pg-ledger growth from 13 to 24 accounts for the +11 increase from the prior 1037.
 
-Explicitly not closed by this stage: vector execution is partial rather than absent. The
-independent vector runner has append-only pass result documents for eight required lanes:
-the first five ES lanes (`ES-CANON-001`, `ES-VERSION-001`, `ES-CONFLICT-001`,
-`ES-REPLAY-001`, `ES-STALE-001`) plus `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001` and
-`OA-EXPIRY-001`. The other 13 required OA/ES lanes remain `not_run`, while
+Explicitly not closed by this stage: vector execution remains partial. The independent
+vector runner has append-only pass result documents for eleven required lanes: the first
+five ES lanes (`ES-CANON-001`, `ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`,
+`ES-STALE-001`), `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`,
+`OA-VISIBILITY-001`, `ES-BOUNDARY-001` and `ES-OUTCOME-001`. The other ten required OA/ES
+lanes remain `not_run` — `ES-CLAIM-CAS-001`, `ES-RETRY-001`, `ES-RETRY-002`,
+`ES-RETRY-003`, `ES-UNKNOWN-001`, `OA-APPROVAL-001`, `OA-CLAIM-CAS-001`,
+`OA-CLAIMED-NO-BOUNDARY-001`, `OA-COMP-NOTSENT-001` and `OA-EXPIRY-002` — while
 `OA-CANCEL-001` and `OA-RESTORE-001` are the two deferred `not_applicable_for_g3` rows.
+The current runner partition is `pass=11`, `not_run=10`, `not_applicable=2`.
 `OA-APPROVAL-001` remains `not_run` because its commit-visibility Request-unknown
 assertion still lacks a real caller-side witness; that unknown witness is not closed.
-The compensation/not-sent/visibility production semantics above are focused SQL/ledger
-gate evidence only: `OA-COMP-NOTSENT-001`, `OA-CLAIMED-NO-BOUNDARY-001` and
-`OA-VISIBILITY-001` remain `not_run`. Approval/expiry vector evidence is also partial:
-`OA-APPROVAL-001` remains without pass evidence and `OA-EXPIRY-002` is unexecuted. Unconfirmed-commit `unknown`
+`OA-COMP-NOTSENT-001` and `OA-CLAIMED-NO-BOUNDARY-001` each remain `not_run` because one
+required assertion is still outside the current production write set. The absent-record
+not-sent CAS production semantics above are focused SQL gate evidence only:
+`ES-CLAIM-CAS-001` and `OA-CLAIM-CAS-001` remain `not_run`. Unconfirmed-commit `unknown`
 still requires caller-side commit-visibility/vector-lane evidence; operator
 authoritative-reread and cancel-intent interaction plus restore
 checklist/dispatch-reopen vector semantics remain open. GC-05 remains **in progress /
@@ -138,11 +154,12 @@ scope by the frozen contract.
   permit path is claimed only on the named trusted path — not as an authority boundary
   against arbitrary in-process code — and its nine non-claims are binding (D-G3-01b).
 - **OA/ES vector closure or GC-05 pass.** Schema v3/migration 10/`g3v2` is a partial
-  SQL/profile core with production approval/expiry and compensation/not-sent/visibility
-  semantics. Eight required vector lanes have pass evidence; 13 required lanes remain
-  `not_run` (including the three lanes whose production semantics were just added and
-  `OA-APPROVAL-001`, whose caller-side unknown witness is still absent), two rows remain
-  deferred, and unconfirmed-commit plus operator/restore vector semantics are not closed.
+  SQL/profile core with production approval/expiry, compensation/not-sent/visibility and
+  absent-record not-sent CAS semantics. Eleven required vector lanes have pass evidence;
+  ten required lanes remain `not_run` (explicitly including `ES-CLAIM-CAS-001` and
+  `OA-CLAIM-CAS-001`, plus `OA-APPROVAL-001`, whose caller-side unknown witness is still
+  absent), two rows remain deferred, and unconfirmed-commit plus operator/restore vector
+  semantics are not closed.
 - **Live provider IO**: no test opens a provider socket.
 - **Cross-process crash recovery**: S6 proves the protocol and the reread; a real kill
   matrix is not part of G3.
@@ -163,7 +180,7 @@ through GC-11 remain open in
 export PATH="$HOME/.cargo/bin:$PATH"
 .venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # 24 gates / 1048 cases + aggregate 19/19 + G1/G2 behavioral evidence
 .venv/bin/python v29/exec/accept.py                             # the legacy G3 profile and its receipt pair
-.venv/bin/python v29/tests/test_g3_schema_v3.py                 # independent schema-v3 gate: 368 cases, outside the 24-gate regression
+.venv/bin/python v29/tests/test_g3_schema_v3.py                 # independent schema-v3 gate: 393 cases, outside the 24-gate regression
 .venv/bin/python v29/tests/test_g3_pg_ledger.py                  # focused PostgreSQL ledger gate: 24 cases (also in the main regression)
-.venv/bin/python v29/tests/test_g3_vector_runner.py              # independent vector runner: 250 cases; pass=8 / not_run=13 / not_applicable=2
+.venv/bin/python v29/tests/test_g3_vector_runner.py              # independent vector runner: 280 cases; pass=11 / not_run=10 / not_applicable=2
 ```
