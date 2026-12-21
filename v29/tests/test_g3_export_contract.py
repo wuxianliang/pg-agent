@@ -1706,6 +1706,30 @@ def case_a5_round_trip_owned_reused_output_rejections(ctx):
             expect(len(boundary_ops) == boundary_calls,
                    f"{name} boundary callback count/order mismatch: {[item.get('boundary_write') for item in boundary_ops]}")
             expect(rows == 1, f"{name} SQL truth must remain exactly one durable boundary, saw {rows}")
+
+        constructor_lanes = (
+            ("empty_execution_id", "", control_record["idempotency_key"]),
+            ("empty_idempotency_key", control_execution, ""),
+        )
+        constructor_results = []
+        for name, lane_execution_id, lane_idempotency_key in constructor_lanes:
+            out.raw = good
+            before = out.value.decode()
+            scripted = ScriptedLedger({})
+            code = _round_trip_owned_into(
+                scripted, lane_execution_id, lane_idempotency_key, control_fence, out)
+            after = out.value.decode()
+            constructor_results.append((name, before, code, tuple(scripted.calls), after))
+        expect(tuple((item[0], item[1]) for item in constructor_results) == (
+            ("empty_execution_id", stored_control),
+            ("empty_idempotency_key", stored_control)),
+            f"constructor lanes must reuse initialized success storage in order: {constructor_results!r}")
+        expect(tuple(item[2] for item in constructor_results) == (1, 1),
+               f"constructor refusal codes mismatch: {constructor_results!r}")
+        expect(tuple(item[3] for item in constructor_results) == ((), ()),
+               f"constructor refusal must not enter ledger callbacks: {constructor_results!r}")
+        expect(tuple(item[4] for item in constructor_results) == ("", ""),
+               f"constructor refusal must erase stale output: {constructor_results!r}")
         return "first/second rejections write typed diagnostics, never stale ID", "one durable boundary per independent fixture"
     finally:
         conn.close()

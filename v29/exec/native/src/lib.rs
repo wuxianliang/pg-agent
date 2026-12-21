@@ -315,6 +315,9 @@ pub unsafe extern "C" fn v29_owner_permit_round_trip_owned(
     if callback as usize == 0 || execution_id.is_null() || idempotency_key.is_null() || fence.is_null() {
         return 1;
     }
+    if write_bytes(out, out_cap, b"") < 0 {
+        return -1;
+    }
     let slice = |ptr: *const u8, len: usize| std::str::from_utf8_unchecked(std::slice::from_raw_parts(ptr, len));
     let execution_id = slice(execution_id, execution_id_len);
     let idempotency_key = slice(idempotency_key, idempotency_key_len);

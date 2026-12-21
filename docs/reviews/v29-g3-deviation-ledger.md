@@ -141,6 +141,28 @@ unwitnessed=4`; permit 123, native-owner 31, export-contract 63; full regression
 `gates=24 cases=967`, aggregate 19/19. **Not a closure claim.** The seventh independent review
 decides; R2/F7 remains parked.
 
+### Bounded output-locality repair (2026-12-21, after seven-round investigation)
+
+The seven-round investigation found one remaining source-level instance of the round-five
+stale-output class: `v29_owner_permit_round_trip_owned` returned `1` for empty execution/idempotency
+identities before clearing a reused output buffer. The Deep Plan
+`docs/designs/v29-g3-d-g3-01a-output-buffer-initialization-plan-2026-12-21.md` limited the repair to
+that output path.
+
+The implementation now clears the owned round-trip output before record construction and returns
+the documented delivery error if clearing cannot be delivered. The existing initialized-buffer lane
+was extended with both empty-identity sublanes, asserting refusal, no stale boundary ID, and zero
+callbacks. The mutation audit assertion inventory was re-anchored from 210 to 214 executed export
+assertions; no mutant family, residual, matrix criterion, or production semantics outside that output
+path changed. The two active open-issues annotations were also corrected.
+
+Evidence: red-focused exit `1` on the pre-fix bytes; green-focused exit `0` after the repair; export
+63, mutation audit `145 / 64-of-64 / 4 residual`, permit 123, native-owner 31; full regression
+`gates=24 cases=967`, aggregate 19/19, frozen G1/G2 preserved.
+
+**This is the candidate for the seventh independent review, not a closure claim.** R2/F7 remains
+parked; the four residual dispositions belong to that reviewer.
+
 ### Review outcome (2026-12-21, sixth review)
 
 Candidate `a3b3cfa`. Verdict: **reject — a sixth rejection is warranted.**

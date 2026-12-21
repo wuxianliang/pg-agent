@@ -191,10 +191,10 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 ```bash
 .venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # 24 gates / 967 cases + 19 aggregate
-.venv/bin/python v29/tests/test_g3_export_contract.py                   # 62
+.venv/bin/python v29/tests/test_g3_export_contract.py                   # 63
 .venv/bin/python v29/tests/check_g3_d_g3_01_mutations.py                # 145 cases / 64 mutants / 4 unwitnessed
-.venv/bin/python v29/tests/test_agent_loop.py --live                    # G4 live gate (not in the suite above)
-.venv/bin/python v29/tests/test_terminal_barrier.py --live              # G4 live gate (not in the suite above)
+.venv/bin/python v29/tests/test_agent_loop.py --live                    # G4 live gate (focused rerun; already included in the --full aggregate)
+.venv/bin/python v29/tests/test_terminal_barrier.py --live              # G4 live gate (focused rerun; already included in the --full aggregate)
 ```
 
 ## 8. 建议的处置顺序
