@@ -28,7 +28,7 @@ from v29.g3_vector_runner import (  # noqa: E402
 
 CASES = 0
 FIRST_BATCH = set(IMPLEMENTED_VECTOR_IDS)
-EXPECTED_PASS = FIRST_BATCH - {"OA-APPROVAL-001"}
+EXPECTED_PASS = FIRST_BATCH - {"OA-APPROVAL-001", "OA-COMP-NOTSENT-001", "OA-CLAIMED-NO-BOUNDARY-001"}
 
 
 def check(condition: bool, label: str) -> None:
@@ -116,12 +116,12 @@ def check_positive_batch() -> dict:
     by_id = {document["vector_id"]: document for document in documents}
     counts = outcome["public"]["counts"]
     check(len(documents) == 23, "runner emits one independent result document for each vector")
-    check(counts == {"pass": 8, "fail": 0, "not_run": 13, "not_applicable": 2},
-          f"approval-batch status partition mismatch: {counts}")
+    check(counts == {"pass": 9, "fail": 0, "not_run": 12, "not_applicable": 2},
+          f"crash-window-batch status partition mismatch: {counts}")
     check({document["vector_id"] for document in documents if document["status"] == "pass"} == EXPECTED_PASS,
-          "exactly eight lanes pass while OA-APPROVAL-001 remains not_run")
-    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 13,
-          "thirteen required vectors remain not_run")
+          "exactly nine lanes pass while OA approval/comp-terminal/effect-projection lanes remain not_run")
+    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 12,
+          "twelve required vectors remain not_run")
     check({document["vector_id"] for document in documents if document["status"] == "not_applicable"} == {"OA-CANCEL-001", "OA-RESTORE-001"},
           "two deferred vectors remain not_applicable")
 
@@ -191,7 +191,42 @@ def check_positive_batch() -> dict:
           "expired locked checkpoint refuses boundary consumption")
     check(expiry["lane_evidence"].get("precommit_expiry", {}).get("expiry_evidence", {}).get("database_clock_confirmed") is True,
           "pre-commit expiry is controlled by the database clock")
-    for vector_id in ("OA-ADMIT-001", "OA-ADMIT-REPLAY-001", "OA-APPROVAL-001", "OA-EXPIRY-001"):
+
+    comp = by_id["OA-COMP-NOTSENT-001"]
+    check(comp["status"] == "not_run" and comp["missing_assertion_indices"] == [],
+          "OA compensation-not-sent lane executes but remains not_run only at the impossible run-state assertion")
+    check([row["status"] for row in comp["assertions"]] == ["pass", "pass", "pass", "pass", "pass", "not_run"],
+          "OA compensation-not-sent proves terminal/original-fact assertions and explicitly does not fabricate blocked_unknown")
+    check(comp["assertions"][5]["evidence"].get("fabricated") is False and
+          comp["assertions"][5]["evidence"].get("budget_exhaustion_zero_write") is True,
+          "OA compensation-not-sent records honest not_run plus budget exhaustion zero-write evidence")
+    check(all(row["status"] == "pass" for row in comp["forbidden_probes"]),
+          "OA compensation-not-sent forbidden probes pass")
+    visibility = by_id["OA-VISIBILITY-001"]
+    check(visibility["status"] == "pass", "OA visibility lane passes")
+    check(visibility["lane_evidence"].get("states", {}).get("unreadable") == ("unknown", 3) and
+          visibility["lane_evidence"].get("states", {}).get("boundary_control") == ("boundary_committed", 3) and
+          visibility["lane_evidence"].get("states", {}).get("no_claim_control") == ("unknown", 3),
+          "OA visibility covers unreadable, readable-boundary and no-claim classifications")
+    check(visibility["lane_evidence"].get("operator", {}).get("missing_ref", {}).get("detail") == "operator evidence_ref required",
+          "OA visibility operator reconcile refuses a missing evidence_ref")
+    claimed = by_id["OA-CLAIMED-NO-BOUNDARY-001"]
+    check(claimed["status"] == "not_run" and claimed["missing_assertion_indices"] == [],
+          "OA claimed-no-boundary lane executes but remains not_run only at the missing Cordis effect projection")
+    check([row["status"] for row in claimed["assertions"]] == ["pass", "pass", "pass", "pass", "not_run"],
+          "OA claimed-no-boundary proves the V25 fence choices and explicitly does not fabricate effect projection")
+    check(claimed["assertions"][4]["evidence"].get("fabricated") is False and
+          claimed["assertions"][4]["evidence"].get("cordis_effect_projection_writer") == "not_implemented",
+          "OA claimed-no-boundary effect projection is honest not_run evidence")
+    check(claimed["lane_evidence"].get("positive", {}).get("obligation") == ("resolved_not_sent", 3) and
+          claimed["lane_evidence"].get("boundary_choice", {}).get("obligation") == ("boundary_committed", 3),
+          "OA claimed-no-boundary executes both real known_not_sent and commit_boundary choices")
+    check(claimed["lane_evidence"].get("race", {}).get("mark_error", {}).get("code") == "stale_generation",
+          "OA claim/mark_not_sent same-generation race loser is stale zero-write")
+    check(all(row["status"] == "pass" for row in claimed["forbidden_probes"]),
+          "OA claimed-no-boundary forbidden probes pass")
+    for vector_id in ("OA-ADMIT-001", "OA-ADMIT-REPLAY-001", "OA-APPROVAL-001", "OA-EXPIRY-001",
+                      "OA-COMP-NOTSENT-001", "OA-VISIBILITY-001", "OA-CLAIMED-NO-BOUNDARY-001"):
         tally = by_id[vector_id]["write_tally"]
         check(tally.get("setup_window", {}).get("accounting") == "excluded_before_baseline" and
               "observation_window" in tally,

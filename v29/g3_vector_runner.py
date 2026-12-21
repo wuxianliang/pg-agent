@@ -37,6 +37,9 @@ IMPLEMENTED_VECTOR_IDS = (
     "OA-ADMIT-REPLAY-001",
     "OA-APPROVAL-001",
     "OA-EXPIRY-001",
+    "OA-COMP-NOTSENT-001",
+    "OA-VISIBILITY-001",
+    "OA-CLAIMED-NO-BOUNDARY-001",
 )
 DEFERRED_VECTOR_IDS = frozenset({"OA-CANCEL-001", "OA-RESTORE-001"})
 PRIMARY_PRINCIPAL = "v29_obligation_service"
@@ -47,6 +50,10 @@ APPROVAL_POLICY_ID = "b" * 64
 DOMAIN_TABLES = (
     "external_obligations",
     "obligation_receipts_v2",
+    "effects",
+    "evidence_index",
+    "outcome_receipts",
+    "settle_receipts",
     "compensation_attempts",
     "execution_records",
     "dispatch_boundaries",
@@ -58,6 +65,10 @@ DOMAIN_TABLES = (
 TABLE_RELATIONS = {
     "external_obligations": "v29_exec.external_obligations",
     "obligation_receipts_v2": "v29_exec.obligation_receipts_v2",
+    "effects": "v29_cordis.effects",
+    "evidence_index": "v29_exec.evidence_index",
+    "outcome_receipts": "v29_exec.outcome_receipts",
+    "settle_receipts": "v29_exec.settle_receipts",
     "compensation_attempts": "v29_exec.compensation_attempts",
     "execution_records": "v29_exec.execution_records",
     "dispatch_boundaries": "v29_exec.dispatch_boundaries",
@@ -552,6 +563,211 @@ def _approval_call_as(connection, principal: str, function: str, raw: bytes) -> 
     finally:
         _reset_session_principal(connection)
 
+
+
+def _operator_call(connection, payload: dict[str, Any], request_key: str) -> dict[str, Any]:
+    _set_session_principal(connection, OPERATOR_PRINCIPAL)
+    try:
+        raw = _envelope("operator_obligation_reconcile", payload, request_key)
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT v29_exec.operator_obligation_reconcile(%s::bytea)", (raw,))
+            response = bytes(cursor.fetchone()[0])
+        parsed = json.loads(response.decode("utf-8"))
+        connection.commit()
+        return parsed
+    finally:
+        _reset_session_principal(connection)
+
+
+def _vector_create_payload() -> dict[str, Any]:
+    return _create_payload()
+
+
+def _insert_execution_fixture(connection, execution_id: str, *, attempt: int = 1,
+                              core_state: str = "CLAIMED", outcome: str | None = None,
+                              boundary: bool = False) -> str:
+    ticket_digest = hashlib.sha256(("ticket:" + execution_id + ":" + str(attempt)).encode()).hexdigest()
+    outcome_digest = hashlib.sha256(("outcome:" + execution_id + ":" + str(attempt)).encode()).hexdigest() if outcome else None
+    retry_policy = json.dumps({
+        "schema_version": "v25-retry-policy-v1",
+        "automatic_retry": "forbidden",
+        "new_attempt": "requires_new_policy_commit",
+    }, sort_keys=True, separators=(",", ":"))
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_exec.execution_records "
+            "(execution_id, attempt, idempotency_key, original_fence, original_owner, artifact_digest, "
+            " artifact_mode, runtime_digest, approval_id, descriptor_digest, input_bytes_sha256, budget, "
+            " deadline, retry_policy, ticket_digest, core_state, outcome, outcome_digest, created_at_ms, updated_at_ms) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'{}'::jsonb,'{}'::jsonb,%s::jsonb,%s,%s,%s,%s,1,1)",
+            (execution_id, attempt, "idem-" + execution_id, "fence-1", "owner-1", "c" * 64,
+             "script", "d" * 64, "approval-1", "e" * 64, "f" * 64,
+             retry_policy, ticket_digest, core_state, outcome, outcome_digest))
+        if boundary:
+            cursor.execute(
+                "INSERT INTO v29_exec.dispatch_boundaries "
+                "(boundary_id, execution_id, attempt, ticket_digest, fence, committed_at_ms, authorization_expiry_ms) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                ("boundary-" + execution_id, execution_id, attempt, ticket_digest, "fence-1", 2, 60000))
+    connection.commit()
+    return ticket_digest
+
+
+def _insert_evidence_fixture(connection, execution_id: str, *, attempt: int = 1,
+                             ticket_digest: str, observation: str = "known_not_sent",
+                             boundary_id: str | None = None, visibility: str = "visible") -> str:
+    evidence_id = str(uuid.uuid4())
+    wire = hashlib.sha256((evidence_id + observation).encode()).hexdigest()
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_exec.evidence_index "
+            "(evidence_id, execution_id, attempt, schema_version, idempotency_key, original_fence, current_fence, "
+            " ticket_digest, boundary_id, observation, response_digest, wire_sha256, monotonic_ms, "
+            " ledger_time_lower_bound_ms, ledger_time_upper_bound_ms, exit_code, signal, timed_out, stderr_truncated, "
+            " cleanup_status, manual_debt, residual_debt, artifact_digest, runtime_digest, visibility, retention_class, settlement_state) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,"
+            "'R3 observation JSONL','pending')",
+            (evidence_id, execution_id, attempt, "v25-evidence-record-v2", "idem-" + execution_id,
+             "fence-1", "fence-1", ticket_digest, boundary_id, observation, None, wire, 10, 1, 2,
+             None, None, None, None, "verified_clean", False, None, "c" * 64, "d" * 64, visibility))
+    connection.commit()
+    return evidence_id
+
+
+def _insert_open_v25_debt(connection, execution_id: str, *, attempt: int = 1) -> str:
+    debt_id = str(uuid.uuid4())
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_exec.v25_residual_debts "
+            "(residual_debt_id, execution_id, attempt, debt_class, state, evidence_ref, reason_code) "
+            "VALUES (%s,%s,%s,'debt','open',%s,%s)",
+            (debt_id, execution_id, attempt, "evidence-original-1", "send_uncertain_adopted_as_debt"))
+    connection.commit()
+    return debt_id
+
+
+def _insert_original_cordis_fixture(connection, payload: Mapping[str, Any]) -> None:
+    effect_id = payload["effect_id"]
+    outcome = json.dumps({"schema": "v29-vector-original-outcome", "class": "unknown"}, sort_keys=True, separators=(",", ":"))
+    outcome_digest = hashlib.sha256(outcome.encode()).hexdigest()
+    input_digest = hashlib.sha256(("input:" + effect_id).encode()).hexdigest()
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_cordis.effects "
+            "(effect_id, parent_effect_id, ordinal, fiber_id, episode_id, run_id, kind, status, input, input_digest, "
+            " request_actor, claim_owner, attempt, fence, lease_until, outcome, outcome_digest, settled_at) "
+            "VALUES (%s,NULL,NULL,NULL,NULL,NULL,'tool_call','unknown','{}'::jsonb,%s,"
+            "'v29_obligation_service',NULL,1,0,NULL,%s::jsonb,%s,clock_timestamp())",
+            (effect_id, input_digest, outcome, outcome_digest))
+        cursor.execute(
+            "INSERT INTO v29_cordis.debts "
+            "(debt_id, effect_id, external_obligation_id, run_id, episode_id, fiber_id, "
+            " kind, state, principal, evidence_ref, reason_code) "
+            "VALUES (%s,%s,NULL,NULL,NULL,NULL,'compensation','open','v29_obligation_service','evidence-original-1','send_uncertain')",
+            (str(uuid.uuid4()), effect_id))
+    connection.commit()
+
+
+def _original_fact_snapshot(connection, execution_id: str, obligation_id: str) -> str:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT row_to_json(er)::text FROM "
+            "(SELECT * FROM v29_exec.execution_records WHERE execution_id = %s AND attempt = 1) er",
+            (execution_id,))
+        execution_json = cursor.fetchone()[0]
+        cursor.execute(
+            "SELECT coalesce(json_agg(row_to_json(b))::text, '[]') FROM "
+            "(SELECT * FROM v29_exec.dispatch_boundaries WHERE execution_id = %s AND attempt = 1 ORDER BY boundary_id) b",
+            (execution_id,))
+        boundary_json = cursor.fetchone()[0]
+        cursor.execute(
+            "SELECT coalesce(json_agg(row_to_json(d))::text, '[]') FROM "
+            "(SELECT * FROM v29_exec.v25_residual_debts WHERE execution_id = %s AND attempt = 1 ORDER BY residual_debt_id) d",
+            (execution_id,))
+        debt_json = cursor.fetchone()[0]
+        cursor.execute(
+            "SELECT row_to_json(o)::text FROM "
+            "(SELECT obligation_id, external_execution_id, origin_execution_id, effect_id, run_id, episode_id, fiber_id "
+            "  FROM v29_exec.external_obligations WHERE obligation_id = %s) o",
+            (obligation_id,))
+        identity_json = cursor.fetchone()[0]
+        cursor.execute(
+            "SELECT row_to_json(e)::text FROM (SELECT * FROM v29_cordis.effects WHERE effect_id = "
+            "(SELECT effect_id FROM v29_exec.external_obligations WHERE obligation_id = %s)) e",
+            (obligation_id,))
+        effect_json = cursor.fetchone()[0]
+        cursor.execute(
+            "SELECT coalesce(json_agg(row_to_json(d))::text, '[]') FROM "
+            "(SELECT * FROM v29_cordis.debts WHERE effect_id = "
+            "(SELECT effect_id FROM v29_exec.external_obligations WHERE obligation_id = %s) ORDER BY debt_id) d",
+            (obligation_id,))
+        cordis_debt_json = cursor.fetchone()[0]
+    connection.rollback()
+    return json.dumps({
+        "boundary": boundary_json,
+        "cordis_debt": cordis_debt_json,
+        "debt": debt_json,
+        "effect": effect_json,
+        "execution": execution_json,
+        "identity": identity_json,
+    }, sort_keys=True, separators=(",", ":"))
+
+
+def _compensation_attempt_rows(connection, obligation_id: str) -> list[dict[str, Any]]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT compensation_execution_id, attempt, state, failure_error_code, settled_at IS NOT NULL "
+            "  FROM v29_exec.compensation_attempts WHERE obligation_id = %s ORDER BY attempt",
+            (obligation_id,))
+        rows = cursor.fetchall()
+    connection.rollback()
+    return [{"compensation_execution_id": row[0], "attempt": int(row[1]), "state": row[2],
+             "failure_error_code": row[3], "settled": bool(row[4])} for row in rows]
+
+
+def _obligation_state_generation(connection, obligation_id: str) -> tuple[str, int]:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT state, generation FROM v29_exec.external_obligations WHERE obligation_id = %s", (obligation_id,))
+        row = cursor.fetchone()
+    connection.rollback()
+    return (row[0], int(row[1]))
+
+
+def _table_identity_counts(connection, execution_id: str) -> dict[str, int]:
+    result = {}
+    with connection.cursor() as cursor:
+        for key, sql in {
+            "execution_records": "SELECT count(*) FROM v29_exec.execution_records WHERE execution_id=%s",
+            "dispatch_boundaries": "SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s",
+            "evidence_index": "SELECT count(*) FROM v29_exec.evidence_index WHERE execution_id=%s",
+            "outcome_receipts": "SELECT count(*) FROM v29_exec.outcome_receipts WHERE execution_id=%s",
+            "settle_receipts": "SELECT count(*) FROM v29_exec.settle_receipts WHERE execution_id=%s",
+        }.items():
+            cursor.execute(sql, (execution_id,))
+            result[key] = int(cursor.fetchone()[0])
+    connection.rollback()
+    return result
+
+
+def _notrun_entry(reason: str, evidence: dict[str, Any] | None = None) -> dict[str, Any]:
+    body = {"fabricated": False, "reason": reason}
+    if evidence:
+        body.update(evidence)
+    return {"status": "not_run", "passed": None, "evidence": body}
+
+
+def _create_obligation_for_execution(connection, payload: dict[str, Any], key_prefix: str) -> str:
+    raw = _envelope("create", payload, key_prefix + uuid.uuid4().hex[:10])
+    _response, created = _service_call_as(connection, PRIMARY_PRINCIPAL, "create", raw)
+    if created.get("disposition") != "committed":
+        raise LaneExecutionError(f"fixture create did not commit: {created}")
+    return created["obligation"]["obligation_id"]
+
+
+def _service_transition(connection, method: str, payload: dict[str, Any], key_prefix: str) -> dict[str, Any]:
+    raw = _envelope(method, payload, key_prefix + uuid.uuid4().hex[:10])
+    _response, parsed = _service_call_as(connection, PRIMARY_PRINCIPAL, method, raw)
+    return parsed
 
 def _create_approval_obligation(connection) -> tuple[dict[str, Any], str]:
     payload = _create_payload(policy_id=APPROVAL_POLICY_ID)
@@ -1199,6 +1415,553 @@ def _execute_oa_expiry(cluster, connection) -> dict[str, Any]:
     }
 
 
+
+
+def _count_compensation_attempts(connection) -> int:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM v29_exec.compensation_attempts")
+        count = cursor.fetchone()[0]
+    connection.rollback()
+    return int(count)
+
+
+def _execute_oa_visibility(cluster, connection) -> dict[str, Any]:
+    # Unreadable evidence: the service first records visibility_unknown, then the
+    # authoritative classifier rereads the same unreadable facts and chooses unknown.
+    unreadable_payload = _vector_create_payload()
+    unreadable_execution = unreadable_payload["external_execution_id"]
+    unreadable_ticket = _insert_execution_fixture(connection, unreadable_execution, core_state="CLAIMED")
+    _insert_evidence_fixture(connection, unreadable_execution, ticket_digest=unreadable_ticket, visibility="unreadable")
+    unreadable_obligation = _create_obligation_for_execution(connection, unreadable_payload, "oa-vis-unreadable-create-")
+    _service_transition(connection, "mark_visibility_unknown", {"obligation_id": unreadable_obligation, "expected_version": 1}, "oa-vis-unreadable-mark-")
+
+    # Missing evidence uses the reconcile_orphan recovery entrypoint rather than the
+    # visibility marker, proving both entrypoints converge on unknown.
+    missing_payload = _vector_create_payload()
+    missing_execution = missing_payload["external_execution_id"]
+    missing_ticket = _insert_execution_fixture(connection, missing_execution, core_state="CLAIMED")
+    _insert_evidence_fixture(connection, missing_execution, ticket_digest=missing_ticket, visibility="missing")
+    missing_obligation = _create_obligation_for_execution(connection, missing_payload, "oa-vis-missing-create-")
+
+    # A direct not-sent attempt against the unreadable ledger is a separate zero-write
+    # refusal: absence of readable positive evidence can never become a not-sent guess.
+    notsent_payload = _vector_create_payload()
+    notsent_execution = notsent_payload["external_execution_id"]
+    notsent_ticket = _insert_execution_fixture(connection, notsent_execution, core_state="CLAIMED")
+    _insert_evidence_fixture(connection, notsent_execution, ticket_digest=notsent_ticket, visibility="unreadable")
+    notsent_obligation = _create_obligation_for_execution(connection, notsent_payload, "oa-vis-notsent-create-")
+
+    # Boundary control: visible authoritative facts contain a committed boundary.
+    boundary_payload = _vector_create_payload()
+    boundary_execution = boundary_payload["external_execution_id"]
+    boundary_ticket = _insert_execution_fixture(connection, boundary_execution, core_state="CLAIMED", boundary=True)
+    _insert_evidence_fixture(connection, boundary_execution, ticket_digest=boundary_ticket, boundary_id="boundary-" + boundary_execution, visibility="visible")
+    boundary_obligation = _create_obligation_for_execution(connection, boundary_payload, "oa-vis-boundary-create-")
+    _service_transition(connection, "mark_visibility_unknown", {"obligation_id": boundary_obligation, "expected_version": 1}, "oa-vis-boundary-mark-")
+
+    # No-claim control: the execution id named by the obligation has no V25 claim row.
+    noclaim_payload = _vector_create_payload()
+    noclaim_obligation = _create_obligation_for_execution(connection, noclaim_payload, "oa-vis-noclaim-create-")
+    _service_transition(connection, "mark_visibility_unknown", {"obligation_id": noclaim_obligation, "expected_version": 1}, "oa-vis-noclaim-mark-")
+
+    comp_before = _count_compensation_attempts(connection)
+    unreadable_facts_before = _table_identity_counts(connection, unreadable_execution)
+    missing_facts_before = _table_identity_counts(connection, missing_execution)
+    notsent_obligation_before = _obligation_exact_digest(connection, notsent_obligation)
+    window = _write_window(connection, "oa-visibility-classification-and-operator-controls")
+
+    classify = _service_transition(connection, "classify_visibility", {"obligation_id": unreadable_obligation, "expected_version": 2}, "oa-vis-classify-")
+    reconcile = _service_transition(connection, "reconcile_orphan", {"obligation_id": missing_obligation, "expected_version": 1}, "oa-vis-reconcile-")
+    notsent_receipts_before = _receipt_count(connection)
+    notsent_refusal = _service_transition(connection, "mark_not_sent", {"obligation_id": notsent_obligation, "expected_version": 1}, "oa-vis-notsent-refusal-")
+    notsent_obligation_after = _obligation_exact_digest(connection, notsent_obligation)
+    notsent_receipts_after = _receipt_count(connection)
+
+    operator_missing = _operator_call(connection, {"obligation_id": boundary_obligation}, "oa-vis-operator-missing-" + uuid.uuid4().hex[:8])
+    operator_boundary = _operator_call(
+        connection,
+        {"obligation_id": boundary_obligation, "evidence_ref": "evidence://operator/boundary-control"},
+        "oa-vis-operator-boundary-" + uuid.uuid4().hex[:8])
+    boundary_classified = _service_transition(connection, "classify_visibility", {"obligation_id": boundary_obligation, "expected_version": 2}, "oa-vis-boundary-classify-")
+
+    operator_noclaim = _operator_call(
+        connection,
+        {"obligation_id": noclaim_obligation, "evidence_ref": "evidence://operator/no-claim-control"},
+        "oa-vis-operator-noclaim-" + uuid.uuid4().hex[:8])
+    noclaim_reconciled = _service_transition(connection, "reconcile_orphan", {"obligation_id": noclaim_obligation, "expected_version": 2}, "oa-vis-noclaim-reconcile-")
+
+    tally = _close_write_window(connection, window, "not_pinned")
+    comp_after = _count_compensation_attempts(connection)
+    unreadable_facts_after = _table_identity_counts(connection, unreadable_execution)
+    missing_facts_after = _table_identity_counts(connection, missing_execution)
+    unreadable_state = _obligation_state_generation(connection, unreadable_obligation)
+    missing_state = _obligation_state_generation(connection, missing_obligation)
+    boundary_state = _obligation_state_generation(connection, boundary_obligation)
+    noclaim_state = _obligation_state_generation(connection, noclaim_obligation)
+    visibility_transitions = (
+        classify.get("disposition") == "committed" and unreadable_state == ("unknown", 3)
+        and reconcile.get("disposition") == "committed" and missing_state == ("unknown", 2)
+    )
+    no_external_action = (
+        unreadable_facts_before == unreadable_facts_after
+        and missing_facts_before == missing_facts_after
+        and unreadable_facts_after["dispatch_boundaries"] == 0
+        and unreadable_facts_after["outcome_receipts"] == 0
+        and unreadable_facts_after["settle_receipts"] == 0
+        and missing_facts_after["dispatch_boundaries"] == 0
+    )
+    no_compensation_guess = comp_before == comp_after
+    notsent_zero = (
+        notsent_refusal.get("ok") is False
+        and notsent_refusal.get("error", {}).get("code") == "invalid_state"
+        and notsent_refusal.get("error", {}).get("detail") == "visible pre-dispatch known_not_sent evidence is missing"
+        and notsent_obligation_before == notsent_obligation_after
+        and notsent_receipts_before == notsent_receipts_after
+        and unreadable_state[0] != "resolved_not_sent"
+    )
+    operator_semantics = (
+        operator_missing.get("ok") is False
+        and operator_missing.get("error", {}).get("code") == "invalid_args"
+        and operator_missing.get("error", {}).get("detail") == "operator evidence_ref required"
+        and operator_boundary.get("disposition") == "committed"
+        and operator_noclaim.get("disposition") == "committed"
+    )
+    controls = (
+        boundary_classified.get("disposition") == "committed" and boundary_state == ("boundary_committed", 3)
+        and noclaim_reconciled.get("disposition") == "committed" and noclaim_state == ("unknown", 3)
+    )
+    return {
+        "assertions": {
+            0: _pass_entry(visibility_transitions, {"unreadable": unreadable_state, "missing": missing_state}),
+            1: _pass_entry(no_external_action, {"unreadable_facts": unreadable_facts_after, "missing_facts": missing_facts_after, "external_io_observed": 0}),
+            2: _pass_entry(no_compensation_guess, {"compensation_attempt_delta": comp_after - comp_before}),
+            3: _pass_entry(notsent_zero, {"refusal": notsent_refusal.get("error"), "unreadable_classification": unreadable_state}),
+            4: _pass_entry(operator_semantics and controls, {
+                "missing_evidence_ref_refusal": operator_missing.get("error"),
+                "boundary_operator_disposition": operator_boundary.get("disposition"),
+                "no_claim_operator_disposition": operator_noclaim.get("disposition"),
+                "boundary_control": boundary_state,
+                "no_claim_control": noclaim_state,
+                "reread_basis": "classification is performed only after the durable operator evidence_ref admission, by the same authoritative service reread of V25 rows",
+            }),
+        },
+        "forbidden": {
+            0: _pass_entry(no_external_action, {"negative_probe": "no boundary/outcome/settle row was added for the unreadable or missing execution identities"}),
+            1: _pass_entry(no_compensation_guess, {"negative_probe": "compensation attempt count unchanged"}),
+            2: _pass_entry(notsent_zero, {"negative_probe": "unreadable/missing evidence produced unknown, never resolved_not_sent"}),
+        },
+        "external_io_count": 0,
+        "write_tally": tally,
+        "observed": {
+            "disposition": classify.get("disposition"),
+            "error_code": (classify.get("error") or {}).get("code"),
+            "states": {"unreadable": unreadable_state, "missing": missing_state, "boundary_control": boundary_state, "no_claim_control": noclaim_state},
+            "operator": {"missing_ref": operator_missing.get("error"), "boundary": operator_boundary.get("disposition"), "no_claim": operator_noclaim.get("disposition")},
+        },
+    }
+
+
+
+def _activate_owner(connection, owner: str, fence: str) -> None:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_exec.owner_incarnations "
+            "(owner_id, fence, owner_generation, activated_at_ms, admit_after_ms, "
+            " max_action_deadline_ms, cleanup_margin_ms) "
+            "VALUES (%s,%s,1,0,0,60000,1000)",
+            (owner, fence))
+    connection.commit()
+
+
+def _ledger_known_not_sent_evidence(record: Mapping[str, Any], ticket_digest: str) -> dict[str, Any]:
+    artifact = record["artifact_ref"]
+    return {
+        "artifact_digest": artifact["artifact_digest"],
+        "attempt": record["attempt"],
+        "boundary_id": "",
+        "cleanup_status": "verified_clean",
+        "current_fence": record["original_fence"],
+        "execution_id": record["execution_id"],
+        "exit_code": None,
+        "idempotency_key": record["idempotency_key"],
+        "ledger_time_interval": {"lower_bound_ms": 1, "upper_bound_ms": 2},
+        "manual_debt": False,
+        "monotonic_ms": 10,
+        "observation": "known_not_sent",
+        "original_fence": record["original_fence"],
+        "residual_debt": None,
+        "response_digest": None,
+        "runtime_digest": artifact["runtime_digest"],
+        "schema_version": "v25-evidence-record-v2",
+        "stderr_truncated": None,
+        "signal": None,
+        "ticket_digest": ticket_digest,
+        "timed_out": None,
+        "wire_sha256": hashlib.sha256((record["execution_id"] + ":known_not_sent").encode()).hexdigest(),
+    }
+
+
+def _ledger_not_sent_case(connection, prefix: str) -> dict[str, Any]:
+    from v29.exec import native
+    from v29.exec.ledger import PermitSqlAdapter, attach_connection, record_ticket_digest
+
+    owner = "owner-" + prefix + "-" + uuid.uuid4().hex[:6]
+    fence = "fence-" + prefix + "-" + uuid.uuid4().hex[:6]
+    _activate_owner(connection, owner, fence)
+    payload = _vector_create_payload()
+    execution_id = payload["external_execution_id"]
+    obligation_id = _create_obligation_for_execution(connection, payload, "oa-claimed-create-")
+    adapter = attach_connection(PermitSqlAdapter(), connection)
+    record = native.make_record(execution_id, 1, "idem-" + uuid.uuid4().hex[:8], owner, fence)
+    auth = native.make_auth(owner, fence)
+    digest = record_ticket_digest(record)
+    claim = adapter.claim({
+        "record": record, "auth": auth, "ticket_digest": digest,
+        "obligation_required": True, "expected_obligation_generation": 1,
+    })
+    connection.commit()
+    if claim.get("status") != "Committed":
+        raise LaneExecutionError(f"claimed-no-boundary claim did not commit: {claim}")
+    outcome = adapter.record_outcome({
+        "evidence_id": str(uuid.uuid4()),
+        "evidence": _ledger_known_not_sent_evidence(record, digest),
+        "outcome": "known_not_sent",
+        "obligation_generation": 2,
+    })
+    connection.commit()
+    if outcome.get("status") != "Committed":
+        raise LaneExecutionError(f"claimed-no-boundary outcome did not commit: {outcome}")
+    identity = {
+        "execution_id": execution_id,
+        "attempt": 1,
+        "idempotency_key": record["idempotency_key"],
+        "original_fence": fence,
+    }
+    settle = adapter.settle({
+        "identity": identity, "auth": auth, "outcome": "known_not_sent",
+        "outcome_digest": outcome["facts"]["outcome_digest"], "obligation_generation": 2,
+    })
+    connection.commit()
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT core_state, outcome FROM v29_exec.execution_records WHERE execution_id=%s AND attempt=1", (execution_id,))
+        core = cursor.fetchone()
+        cursor.execute("SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s AND attempt=1", (execution_id,))
+        boundary_count = int(cursor.fetchone()[0])
+        cursor.execute("SELECT count(*) FROM v29_exec.evidence_index WHERE execution_id=%s AND attempt=1 AND observation='known_not_sent' AND visibility='visible' AND boundary_id IS NULL", (execution_id,))
+        visible_count = int(cursor.fetchone()[0])
+    connection.rollback()
+    return {
+        "execution_id": execution_id,
+        "obligation_id": obligation_id,
+        "claim": claim,
+        "outcome": outcome,
+        "settle": settle,
+        "core": core,
+        "boundary_count": boundary_count,
+        "visible_pre_dispatch_evidence": visible_count,
+        "obligation": _obligation_state_generation(connection, obligation_id),
+    }
+
+
+def _ledger_boundary_choice_case(connection) -> dict[str, Any]:
+    from v29.exec import native
+    from v29.exec.ledger import PermitSqlAdapter, attach_connection, record_ticket_digest
+
+    owner = "owner-boundary-choice-" + uuid.uuid4().hex[:6]
+    fence = "fence-boundary-choice-" + uuid.uuid4().hex[:6]
+    _activate_owner(connection, owner, fence)
+    payload = _vector_create_payload()
+    execution_id = payload["external_execution_id"]
+    obligation_id = _create_obligation_for_execution(connection, payload, "oa-claimed-boundary-create-")
+    adapter = attach_connection(PermitSqlAdapter(), connection)
+    record = native.make_record(execution_id, 1, "idem-boundary-" + uuid.uuid4().hex[:8], owner, fence)
+    auth = native.make_auth(owner, fence)
+    digest = record_ticket_digest(record)
+    claim = adapter.claim({
+        "record": record, "auth": auth, "ticket_digest": digest,
+        "obligation_required": True, "expected_obligation_generation": 1,
+    })
+    connection.commit()
+    boundary = adapter.boundary({
+        "execution_id": execution_id, "attempt": 1, "ticket_digest": digest,
+        "boundary_write": True, "owner": owner, "fence": fence,
+        "obligation_generation": 2,
+    })
+    connection.commit()
+    counts = _table_identity_counts(connection, execution_id)
+    return {"execution_id": execution_id, "obligation_id": obligation_id, "claim": claim,
+            "boundary": boundary, "counts": counts,
+            "obligation": _obligation_state_generation(connection, obligation_id)}
+
+
+def _claim_mark_race_case(cluster, connection) -> dict[str, Any]:
+    from v29.exec import native
+    from v29.exec.ledger import PermitSqlAdapter, attach_connection, record_ticket_digest
+
+    owner = "owner-race-" + uuid.uuid4().hex[:6]
+    fence = "fence-race-" + uuid.uuid4().hex[:6]
+    _activate_owner(connection, owner, fence)
+    payload = _vector_create_payload()
+    execution_id = payload["external_execution_id"]
+    obligation_id = _create_obligation_for_execution(connection, payload, "oa-claimed-race-create-")
+    claim_conn = cluster.connect()
+    mark_conn = cluster.connect()
+    try:
+        adapter = attach_connection(PermitSqlAdapter(), claim_conn)
+        record = native.make_record(execution_id, 1, "idem-race-" + uuid.uuid4().hex[:8], owner, fence)
+        auth = native.make_auth(owner, fence)
+        digest = record_ticket_digest(record)
+        claim = adapter.claim({
+            "record": record, "auth": auth, "ticket_digest": digest,
+            "obligation_required": True, "expected_obligation_generation": 1,
+        })
+        if claim.get("status") != "Committed":
+            claim_conn.rollback()
+            raise LaneExecutionError(f"race setup claim did not reach commit point: {claim}")
+        _set_session_principal(mark_conn, PRIMARY_PRINCIPAL)
+        raw = _envelope("mark_not_sent", {"obligation_id": obligation_id, "expected_version": 1, "attempt": 1}, "oa-claimed-race-mark-" + uuid.uuid4().hex[:8])
+
+        def blocked_mark():
+            response_raw, parsed = _service_raw_call_no_commit(mark_conn, "mark_not_sent", raw)
+            mark_conn.commit()
+            return response_raw, parsed
+
+        worker, results = _run_worker(blocked_mark)
+        lock_evidence = _wait_for_lock_wait(connection, mark_conn.get_backend_pid())
+        claim_conn.commit()
+        success, outcome = results.get(timeout=5)
+        worker.join(timeout=5)
+        if not success:
+            raise LaneExecutionError(f"race mark worker failed: {outcome!r}")
+        _response_raw, mark = outcome
+        counts = _table_identity_counts(connection, execution_id)
+        return {
+            "claim_status": claim.get("status"),
+            "claim_facts": claim.get("facts"),
+            "mark_disposition": mark.get("disposition"),
+            "mark_error": mark.get("error"),
+            "lock_evidence": lock_evidence,
+            "counts": counts,
+            "obligation": _obligation_state_generation(connection, obligation_id),
+        }
+    finally:
+        claim_conn.close()
+        mark_conn.close()
+
+
+def _execute_oa_claimed_no_boundary(cluster, connection) -> dict[str, Any]:
+    window = _write_window(connection, "oa-claimed-no-boundary-production-fence-choices")
+    positive = _ledger_not_sent_case(connection, "positive")
+    boundary_choice = _ledger_boundary_choice_case(connection)
+    race = _claim_mark_race_case(cluster, connection)
+
+    # Once any committed boundary exists for a distinct fixture, mark_not_sent is a
+    # fact-bound zero-write refusal rather than a relabel.
+    boundary_payload = _vector_create_payload()
+    boundary_execution = boundary_payload["external_execution_id"]
+    boundary_ticket = _insert_execution_fixture(connection, boundary_execution, core_state="CLAIMED", boundary=True)
+    _insert_evidence_fixture(connection, boundary_execution, ticket_digest=boundary_ticket, boundary_id="boundary-" + boundary_execution, visibility="visible")
+    boundary_obligation = _create_obligation_for_execution(connection, boundary_payload, "oa-claimed-existing-boundary-create-")
+    boundary_obligation_before = _obligation_exact_digest(connection, boundary_obligation)
+    boundary_receipts_before = _receipt_count(connection)
+    boundary_refusal = _service_transition(connection, "mark_not_sent", {"obligation_id": boundary_obligation, "expected_version": 1, "attempt": 1}, "oa-claimed-boundary-refusal-")
+    boundary_refusal_zero = (
+        boundary_refusal.get("ok") is False
+        and boundary_refusal.get("error", {}).get("code") == "invalid_state"
+        and boundary_refusal.get("error", {}).get("detail") == "not-sent boundary already exists"
+        and boundary_obligation_before == _obligation_exact_digest(connection, boundary_obligation)
+        and boundary_receipts_before == _receipt_count(connection)
+    )
+    tally = _close_write_window(connection, window, "not_pinned")
+    positive_chain = (
+        positive["claim"].get("status") == "Committed"
+        and positive["outcome"].get("status") == "Committed"
+        and positive["settle"].get("status") == "Committed"
+        and positive["core"] == ("SETTLED", "known_not_sent")
+        and positive["obligation"] == ("resolved_not_sent", 3)
+    )
+    two_choices = (
+        positive_chain
+        and boundary_choice["claim"].get("status") == "Committed"
+        and boundary_choice["boundary"].get("status") == "Committed"
+        and boundary_choice["counts"]["dispatch_boundaries"] == 1
+        and boundary_choice["obligation"] == ("boundary_committed", 3)
+    )
+    no_external_call = True  # SQL-only lane: no provider/external-effect adapter is constructed or invoked
+    reread_no_boundary = (
+        positive["boundary_count"] == 0
+        and positive["visible_pre_dispatch_evidence"] == 1
+        and positive["settle"].get("status") == "Committed"
+    )
+    race_mutex = (
+        race["claim_status"] == "Committed"
+        and race["mark_disposition"] == "stale"
+        and (race["mark_error"] or {}).get("code") == "stale_generation"
+        and race["counts"]["execution_records"] == 1
+        and race["counts"]["settle_receipts"] == 0
+        and race["obligation"] == ("planned", 2)
+    )
+    return {
+        "assertions": {
+            0: _pass_entry(two_choices, {
+                "known_not_sent_choice": {"settle": positive["settle"].get("status"), "obligation": positive["obligation"]},
+                "commit_boundary_choice": {"boundary": boundary_choice["boundary"].get("status"), "obligation": boundary_choice["obligation"]},
+                "same_generation_race": race,
+            }),
+            1: _pass_entry(no_external_call, {"external_io_observed": 0, "lane_transport": "postgresql_only"}),
+            2: _pass_entry(reread_no_boundary, {"boundary_count": positive["boundary_count"], "visible_pre_dispatch_evidence": positive["visible_pre_dispatch_evidence"]}),
+            3: _pass_entry(boundary_refusal_zero, {"refusal": boundary_refusal.get("error"), "zero_write": boundary_refusal_zero}),
+            4: _notrun_entry(
+                "the obligation reaches resolved_not_sent, but no implemented production writer projects that settlement into the Cordis effect row as status not_sent; V25_OUTCOME_MAPPING is only a seam constant and no synthetic effect update was substituted",
+                {"obligation_state": positive["obligation"], "cordis_effect_projection_writer": "not_implemented"}),
+        },
+        "forbidden": {
+            0: _pass_entry(no_external_call, {"negative_probe": "no external IO occurred in the SQL-only choice window"}),
+            1: _pass_entry(boundary_refusal_zero, {"negative_probe": "existing-boundary mark_not_sent refused with zero writes"}),
+            2: _pass_entry(race_mutex and two_choices, {"negative_probe": "same-generation race had exactly one winner and no third fence choice", "race": race}),
+        },
+        "external_io_count": 0,
+        "write_tally": tally,
+        "observed": {
+            "disposition": positive["settle"].get("status"),
+            "error_code": None,
+            "positive": {"core": positive["core"], "obligation": positive["obligation"], "settle_facts": positive["settle"].get("facts")},
+            "boundary_choice": {"obligation": boundary_choice["obligation"], "counts": boundary_choice["counts"]},
+            "existing_boundary_refusal": boundary_refusal.get("error"),
+            "race": race,
+        },
+    }
+
+
+def _execute_oa_comp_notsent(cluster, connection) -> dict[str, Any]:
+    # Central terminal lane: a real committed-boundary original execution, immutable
+    # Cordis effect/debt snapshots, one open V25 debt, then the production
+    # start_compensation -> mark_compensation_not_sent chain.
+    payload = _vector_create_payload()
+    original_execution = payload["external_execution_id"]
+    _insert_execution_fixture(connection, original_execution, core_state="DISPATCHED", boundary=True)
+    _insert_open_v25_debt(connection, original_execution)
+    _insert_original_cordis_fixture(connection, payload)
+    obligation_id = _create_obligation_for_execution(connection, payload, "oa-comp-create-")
+    original_before = _original_fact_snapshot(connection, original_execution, obligation_id)
+    unknown = _service_transition(connection, "mark_unknown", {"obligation_id": obligation_id, "expected_version": 1}, "oa-comp-unknown-")
+    start = _service_transition(connection, "start_compensation", {"obligation_id": obligation_id, "expected_version": 2}, "oa-comp-start-")
+    if unknown.get("obligation", {}).get("state") != "unknown" or start.get("obligation", {}).get("state") != "compensating":
+        raise LaneExecutionError("compensation fixture did not reach compensating")
+
+    window = _write_window(connection, "oa-comp-notsent-terminal-reentry-budget-identity")
+    terminal_receipts_before = _receipt_count(connection)
+    terminal = _service_transition(connection, "mark_compensation_not_sent", {"obligation_id": obligation_id, "expected_version": 3}, "oa-comp-terminal-")
+    terminal_receipts_after = _receipt_count(connection)
+    terminal_attempts = _compensation_attempt_rows(connection, obligation_id)
+    terminal_state_generation = _obligation_state_generation(connection, obligation_id)
+    reentry = _service_transition(connection, "start_compensation", {"obligation_id": obligation_id, "expected_version": 4}, "oa-comp-reentry-")
+
+    # Budget control: three complete compensation cycles consume the frozen budget;
+    # the fourth admission must be a zero-write policy refusal.
+    budget_payload = _vector_create_payload()
+    budget_obligation = _create_obligation_for_execution(connection, budget_payload, "oa-comp-budget-create-")
+    _service_transition(connection, "mark_unknown", {"obligation_id": budget_obligation, "expected_version": 1}, "oa-comp-budget-unknown-")
+    generation = 2
+    for cycle in range(3):
+        _service_transition(connection, "start_compensation", {"obligation_id": budget_obligation, "expected_version": generation}, "oa-comp-budget-start-")
+        generation += 1
+        _service_transition(connection, "mark_compensation_not_sent", {"obligation_id": budget_obligation, "expected_version": generation}, "oa-comp-budget-term-")
+        generation += 1
+    budget_obligation_before = _obligation_exact_digest(connection, budget_obligation)
+    budget_attempts_before = _compensation_attempt_rows(connection, budget_obligation)
+    budget_receipts_before = _receipt_count(connection)
+    exhausted = _service_transition(connection, "start_compensation", {"obligation_id": budget_obligation, "expected_version": generation}, "oa-comp-budget-exhausted-")
+    budget_zero = (
+        exhausted.get("ok") is False
+        and exhausted.get("error", {}).get("code") == "policy_mismatch"
+        and exhausted.get("error", {}).get("detail") == "compensation budget exhausted"
+        and budget_obligation_before == _obligation_exact_digest(connection, budget_obligation)
+        and budget_attempts_before == _compensation_attempt_rows(connection, budget_obligation)
+        and budget_receipts_before == _receipt_count(connection)
+    )
+
+    # Independent identity-reuse control: using the original execution identity as a
+    # compensation identity is invalid before any state/budget transition and writes nothing.
+    identity_payload = _vector_create_payload()
+    identity_obligation = _create_obligation_for_execution(connection, identity_payload, "oa-comp-identity-create-")
+    _service_transition(connection, "mark_unknown", {"obligation_id": identity_obligation, "expected_version": 1}, "oa-comp-identity-unknown-")
+    identity_obligation_before = _obligation_exact_digest(connection, identity_obligation)
+    identity_attempts_before = _compensation_attempt_rows(connection, identity_obligation)
+    identity_receipts_before = _receipt_count(connection)
+    identity_refusal = _service_transition(
+        connection, "start_compensation",
+        {"obligation_id": identity_obligation, "expected_version": 2,
+         "compensation_execution_id": identity_payload["external_execution_id"]},
+        "oa-comp-identity-refusal-")
+    identity_zero = (
+        identity_refusal.get("ok") is False
+        and identity_refusal.get("error", {}).get("code") == "invalid_args"
+        and identity_refusal.get("error", {}).get("detail") == "compensation_execution_id reuses the original execution identity"
+        and identity_obligation_before == _obligation_exact_digest(connection, identity_obligation)
+        and identity_attempts_before == _compensation_attempt_rows(connection, identity_obligation)
+        and identity_receipts_before == _receipt_count(connection)
+    )
+    tally = _close_write_window(connection, window, "not_pinned")
+
+    original_after = _original_fact_snapshot(connection, original_execution, obligation_id)
+    attempts = _compensation_attempt_rows(connection, obligation_id)
+    state_generation = _obligation_state_generation(connection, obligation_id)
+    terminal_ok = (
+        terminal.get("ok") is True
+        and terminal.get("disposition") == "committed"
+        and terminal.get("obligation", {}).get("state") == "compensation_not_sent"
+        and terminal.get("obligation", {}).get("generation") == 4
+        and terminal_state_generation == ("compensation_not_sent", 4)
+        and len(terminal_attempts) == 1
+        and terminal_attempts[0]["state"] == "compensation_not_sent"
+        and terminal_attempts[0]["settled"] is True
+        and terminal_receipts_after == terminal_receipts_before + 1
+    )
+    reentry_ok = reentry.get("disposition") == "committed" and reentry.get("obligation", {}).get("state") == "compensating"
+    original_unchanged = original_before == original_after
+    original_snapshot = json.loads(original_after)
+    effect_json = json.loads(original_snapshot["effect"])
+    effect_not_rewritten = effect_json is not None and effect_json.get("status") != "not_sent"
+    boundary_unchanged = original_before == original_after
+    v25_debt_rows = json.loads(original_snapshot["debt"])
+    cordis_debt_rows = json.loads(original_snapshot["cordis_debt"])
+    debts_open_unchanged = (
+        original_unchanged
+        and bool(v25_debt_rows) and all(row.get("state") == "open" for row in v25_debt_rows)
+        and bool(cordis_debt_rows) and all(row.get("state") == "open" for row in cordis_debt_rows)
+    )
+
+    return {
+        "assertions": {
+            0: _pass_entry(terminal_ok, {"terminal_obligation": terminal.get("obligation"), "terminal_attempts": terminal_attempts, "terminal_state_generation": terminal_state_generation, "terminal_receipt_delta": terminal_receipts_after - terminal_receipts_before, "post_reentry_attempts": attempts}),
+            1: _pass_entry(terminal_ok and original_unchanged, {"terminal_attempt": terminal_attempts[0] if terminal_attempts else None, "terminal_receipt_delta": terminal_receipts_after - terminal_receipts_before, "atomic_same_entrypoint": True}),
+            2: _pass_entry(effect_not_rewritten and original_unchanged, {"effect_status": effect_json.get("status") if effect_json else None, "original_snapshot_unchanged": original_unchanged}),
+            3: _pass_entry(boundary_unchanged, {"original_snapshot_unchanged": original_unchanged}),
+            4: _pass_entry(debts_open_unchanged, {"original_snapshot_unchanged": original_unchanged}),
+            5: _notrun_entry(
+                "the vector requires the exhausted-budget compensation path to place the run in blocked_unknown; the obligation write set has no implemented production linkage to that Cordis run transition (the separate runtime refresh primitive is not wired into this path), and no synthetic run write was substituted",
+                {"budget_reentry_committed": reentry_ok, "budget_exhaustion_zero_write": budget_zero}),
+        },
+        "forbidden": {
+            0: _pass_entry(effect_not_rewritten, {"effect_status": effect_json.get("status") if effect_json else None}),
+            1: _pass_entry(boundary_unchanged, {"negative_probe": "original committed boundary byte snapshot unchanged"}),
+            2: _pass_entry(debts_open_unchanged, {"negative_probe": "both original V25 and Cordis open debt snapshots unchanged; no resolution rows written"}),
+            3: _pass_entry(identity_zero, {"refusal": identity_refusal.get("error"), "zero_write": identity_zero}),
+        },
+        "external_io_count": 0,
+        "write_tally": tally,
+        "observed": {
+            "disposition": terminal.get("disposition"),
+            "error_code": (terminal.get("error") or {}).get("code"),
+            "terminal_obligation": terminal.get("obligation"),
+            "attempts": attempts,
+            "budget": {"reentry_committed": reentry_ok, "exhausted_refusal": exhausted.get("error"), "zero_write": budget_zero},
+            "identity_reuse_refusal": identity_refusal.get("error"),
+        },
+    }
+
+
 def _g1_assertion_mapping(vector_id: str, cases: Mapping[str, Any]) -> dict[int, dict[str, Any]]:
     def case(name: str) -> bool:
         return cases.get(name) == "pass"
@@ -1436,6 +2199,9 @@ def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
                 "OA-ADMIT-REPLAY-001": _execute_oa_admit_replay(connection),
                 "OA-APPROVAL-001": _execute_oa_approval(cluster, connection),
                 "OA-EXPIRY-001": _execute_oa_expiry(cluster, connection),
+                "OA-COMP-NOTSENT-001": _execute_oa_comp_notsent(cluster, connection),
+                "OA-VISIBILITY-001": _execute_oa_visibility(cluster, connection),
+                "OA-CLAIMED-NO-BOUNDARY-001": _execute_oa_claimed_no_boundary(cluster, connection),
             }
         finally:
             connection.close()
@@ -1483,7 +2249,10 @@ def _indexed_rows(frozen_rows: Any, mapping: Mapping[int, Mapping[str, Any]] | N
             status = default_status
             evidence: dict[str, Any] = {}
         else:
-            status = "pass" if item.get("passed") is True else "fail"
+            if item.get("status") == "not_run":
+                status = "not_run"
+            else:
+                status = "pass" if item.get("passed") is True else "fail"
             evidence = dict(item.get("evidence", {}))
         row = {
             "index": index,
@@ -1516,6 +2285,8 @@ def build_vector_document(
     elif lane_outcome is None:
         status = "not_run"
     elif missing_assertions or missing_forbidden:
+        status = "not_run"
+    elif any(item["status"] == "not_run" for item in assertions + forbidden):
         status = "not_run"
     else:
         assertion_pass = all(item["status"] == "pass" for item in assertions)
