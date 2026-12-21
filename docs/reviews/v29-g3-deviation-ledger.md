@@ -103,6 +103,16 @@ same-process resistance, exactly-once, live-provider proof, cross-process unique
 privileged-writer resistance, clock conservatism or G3 closure. **R2/F7 remains properly
 parked.**
 
+### Sixth candidate (implemented 2026-12-21, awaiting sixth review)
+
+Candidate `9f25c33` fixes the two fifth-review findings: the round-trip exports now write
+an invocation-local failure body on overall rejection (no stale boundary ID survives in a
+preinitialized buffer), and the three falsified `UNWITNESSED` explanations were replaced
+with registered witnesses (58 → 60 registered mutants, 10 → 7 unwitnessed). The suite now
+also gates the export-contract lane: `24 gates / 953 cases`, aggregate `19/19`.
+
+**Not a closure claim.** The sixth independent review decides; R2/F7 stays parked.
+
 **Reviewer caution (fifth review).** `v29/tests/test_g3_toolchain.py` rebuilds the shared-target
 dylib **without** the custody feature, so two gates running concurrently in one checkout can
 transiently unload custody symbols; sequential gate order self-heals because each dependent
