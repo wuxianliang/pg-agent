@@ -335,6 +335,12 @@
   },
   {
    "match": "exact",
+   "path": "v29/exec/ledger.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_pg_ledger.py",
+   "reason": "Closeout-owned ledger adapter may be edited only to accept the contract-v2 public response shape {v,ok,disposition,error,obligation,receipt} alongside the existing schema+result path needed by native owner work. Clock behavior, transaction boundaries, ledger semantics, principal/replay identity, and write outcomes must not change."
+  },
+  {
+   "match": "exact",
    "path": "v29/g3_vector_runner.py",
    "protected_by": ".venv/bin/python v29/tests/test_g3_vector_runner.py",
    "reason": "Closeout-owned OA/ES vector execution runner."

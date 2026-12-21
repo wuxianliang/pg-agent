@@ -51,6 +51,7 @@ EXPECTED_PERMITTED_EDITS = [
     ("exact", "v29/exec/guarded_exec_manifest.json"),
     ("exact", "tools/compose_exec_schema.py"),
     ("exact", "v29/tests/test_g3_schema_v3.py"),
+    ("exact", "v29/exec/ledger.py"),
     ("exact", "v29/g3_vector_runner.py"),
     ("exact", "v29/tests/test_g3_vector_runner.py"),
     ("exact", "v29/g3_evidence.py"),

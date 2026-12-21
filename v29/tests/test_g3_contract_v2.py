@@ -121,6 +121,8 @@ def main() -> int:
           "positive contract permits exec migration registration")
     check(("exact", "v29/migrations.py") in permitted_identity,
           "positive contract retains guarded root migration exception")
+    check(("exact", "v29/exec/ledger.py") in permitted_identity,
+          "positive contract permits narrowly scoped ledger v2-response adaptation")
     for required_test_path in (
         "v29/tests/test_g3_schema_v3.py",
         "v29/tests/test_contracts.py",
@@ -149,6 +151,15 @@ def main() -> int:
         ]
 
     expect_failure("required schema test edit missing", CONTRACT_PATH, missing_schema_test_edit,
+                   "closeout permitted edit count mismatch")
+
+    def missing_ledger_edit(document: dict) -> None:
+        document["permitted_edits"] = [
+            row for row in document["permitted_edits"]
+            if row.get("path") != "v29/exec/ledger.py"
+        ]
+
+    expect_failure("required ledger edit missing", CONTRACT_PATH, missing_ledger_edit,
                    "closeout permitted edit count mismatch")
 
     def substituted_closeout_edit(document: dict) -> None:
