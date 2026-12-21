@@ -10,7 +10,7 @@
 | G0 | candidate freeze，未签认 | D1、D2、D4–D10（D3 是 closed_artifact，不抵消 D1/D10） |
 | G1 | skeleton 有证据，**不是 gate pass** | 继承 D2、D4–D10；G1-R 另有 4 条 open |
 | G2 | **G2 is not closed** | 22 行中 2 pass / 2 partial / 11 not_run / 7 not_applicable；6 个 §4e.1 park；D-G2-10/14/15/17/18 仍 open |
-| G3 | 24 gate / 968 例、aggregate 19/19 全绿，**计划未完全满足** | D-G3-01a open（第 7 次复核无行为反例；证据三元组与 A4 lane 已补，待复审）；R2/F7 停放；4 行变异未见证 |
+| G3 | 24 gate / 968 例、aggregate 19/19 全绿，**计划未完全满足** | D-G3-01a 已通过复审（A/B accept）；R2/F7 仍停放；4 条结构性残余作为弱证据保留 |
 | G4 | S0–S3 绿，带明确 scope 限制 | D-G4-03…08 六条 open |
 
 ---
@@ -118,8 +118,8 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 | 半 | 状态 | 遗留 |
 |---|---|---|
-| D-G3-01a | **open** | 工程半：失败单调的导出合同。第 4 次独立复核判 **reject**；随后按复核方向修复（`b4071aa`：遗留 dispatch 不再把任意正数字节当成功、clock 拒绝超长回复、`v29_owner_execute` 绑定 obligation 事实、A6 负例补齐），attempt-4 报告 `9465c07` 已提交。**第 5 次复核（2026-12-21）仍判 reject**：round-trip 导出在整体拒绝时留下陈旧的 out 缓冲；B10/B16 两条变异豁免被指为不实。第六候选被第 6 次复核 reject（剩余豁免仍有可证伪项）；第七候选经复审：A / 工程面 **accept**（64/64 变异、4 条残余均被独立接受）；B / 文档面因四处状态矛盾 reject，修正已应用、待最终确认 |
-| D-G3-01b | A 已接受；B 待最终确认 | trusted-path custody 声明与九条非承诺已通过复审；B 仅剩状态同步修正，已应用，等复核确认 |
+| D-G3-01a | **accepted（A/B）** | 工程半：失败单调的导出合同。第 4 次独立复核判 **reject**；随后按复核方向修复（`b4071aa`：遗留 dispatch 不再把任意正数字节当成功、clock 拒绝超长回复、`v29_owner_execute` 绑定 obligation 事实、A6 负例补齐），attempt-4 报告 `9465c07` 已提交。**第 5 次复核（2026-12-21）仍判 reject**：round-trip 导出在整体拒绝时留下陈旧的 out 缓冲；B10/B16 两条变异豁免被指为不实。第六候选被第 6 次复核 reject（剩余豁免仍有可证伪项）；第七候选经复审：A / 工程面 **accept**（64/64 变异、4 条残余均被独立接受）；B / 文档面最初因四处状态矛盾 reject，`47d330b` 修正后由原复核者最终确认 **accept** |
+| D-G3-01b | **accepted** | trusted-path custody 声明与九条非承诺通过复审；状态同步修正已由原复核者最终确认 |
 
 ### 4.2 其他
 
@@ -199,7 +199,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 ## 8. 建议的处置顺序
 
-1. **D-G3-01a**：第七候选 `a009eee` 行为面通过；expected/actual 三元组、post-good 本地拒绝 lane 和状态同步已补，待复审
+1. **D-G3-01a**：已在 `47d330b` 完成最终确认，A/B 均为 accept；从 open 清单移除
 2. **文档对齐**（§6 #1–#8）：一次提交把 G0/G1-R/G2/G3/G4 里过期的 gate 数与状态说明对齐，避免下游误读"已关闭"
 3. ~~**把 G4 gate 接入自动套件**（§6 #9）~~ —— 已于 2026-12-21 完成（aggregate 19/19）
 4. **G2**：`G2-PORT-PROTOCOLS`、`G2-SCANNER-DRIVER`、`G2-CONCURRENCY-BYPASS` 以及 D-G2-15/17/18 —— 这些是 G2 真正未闭合的部分，需要 G2 的专项工作（D-G2-14 已于 2026-12-21 关闭）

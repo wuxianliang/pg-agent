@@ -2,7 +2,7 @@
 
 ## D-G3-01 (split 2026-12-20): the native permit path, its claim and its limits
 
-Seven formal rejections are on record. The re-review of `794c9f7` accepted the engineering half (A); the documentation half (B) was rejected only for four status-sync contradictions, whose edits are applied below pending final confirmation. The root cause
+Seven formal rejections are on record. The re-review of `794c9f7` accepted the engineering half (A); after four status-sync contradictions were corrected in `47d330b`, the original reviewer gave final acceptance to the documentation half (B). The root cause
 (`docs/reviews/v29-g3-d-g3-01-root-cause-2026-12-20.md`) is that the author's closure
 argument repeatedly got ahead of independent verification; the deviation is therefore
 **split** rather than closed again, and the acceptance standard was authored by someone
@@ -180,12 +180,11 @@ permit 123, native-owner 31; full regression `gates=24 cases=968`, aggregate 19/
 preserved. The active documentation contradictions named by the seventh review were synchronized
 in `7b32604`.
 
-**Ready for re-review, not closed.** The four residual dispositions remain for independent
-adjudication; R2/F7 remains parked.
+**A and B accepted at `47d330b`.** The four residual dispositions were independently accepted; R2/F7 remains parked and G3 is not closed by this deviation alone.
 
 ### Re-review outcome (2026-12-21, candidate `794c9f7`)
 
-**A / engineering: accept. B / documentation: reject — four one-line status contradictions only.**
+**Re-review at `794c9f7`: A / engineering — accept; B / documentation — reject on four one-line status contradictions only. Final confirmation at `47d330b`: A — accept; B — accept.**
 
 The reviewer independently confirmed the structured expected/actual triples are runtime-derived,
 the post-good local-rejection lane proves every required observation, all 64 rows pass, the four
@@ -195,7 +194,8 @@ obligation. R2/F7 remains parked.
 
 The four B findings were stale active wording, not missing evidence: the ledger intro, the
 open-issues D-G3-01a row, the G4 inherited qualifier, and the README qualifier. Those statements
-are synchronized by this edit. **B awaits final reviewer confirmation; no G3 closure is claimed.**
+were synchronized in `47d330b`. The original reviewer then confirmed B1/B2/B3 PASS and gave final
+A/B acceptance. **No G3 closure is claimed; R2/F7 remains parked.**
 
 ### Review outcome (2026-12-21, seventh review)
 

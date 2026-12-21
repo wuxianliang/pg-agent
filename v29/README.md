@@ -207,8 +207,8 @@ the G3 gates are green at 24 gates / 968 cases with the 19/19 aggregate and the
 G1 `execution_sha256` unchanged, but D-G3-01 was **split** on 2026-12-20 after a
 fourth independent review rejected the engineering half, then fifth and sixth reviews
 rejected subsequent candidates on 2026-12-21. The evidence-presentation findings were repaired
-in `794c9f7`; re-review accepted A / engineering, while B / documentation has only the applied
-status-sync fixes pending final confirmation. `01b` remains accepted-with-fixes; G3 closure
+in `794c9f7`; re-review accepted A / engineering, and the original reviewer gave final B /
+documentation acceptance after the status-sync fixes in `47d330b`. `01b` remains accepted-with-fixes; G3 closure
 and a permit lifecycle are not claimed, and the general-purpose PostgreSQL
 `LedgerPort` (`revalidate`, `settle`, `reconcile_original` end-to-end) remains a
 non-claim. G4 does not change that qualifier and consumes no dispatch permits.

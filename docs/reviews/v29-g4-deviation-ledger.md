@@ -112,8 +112,8 @@ The G3 gates are green at **24 gates / 968 cases** with the 19/19 aggregate as o
 2026-12-20 after a fourth independent review rejected the engineering half:
 `01a` was rejected by a fifth review of `b4071aa` / `9465c07` on 2026-12-21 and a
 seventh candidate `a009eee` was reviewed, the evidence-presentation findings were repaired
-in `794c9f7`, and re-review accepted A / engineering; B / documentation has only the applied
-status-sync fixes pending final confirmation. `01b` remains accepted-with-fixes. G4 does not claim G3 closure, does not consume dispatch
+in `794c9f7`; re-review accepted A / engineering, and the original reviewer gave final B /
+documentation acceptance after the status-sync fixes in `47d330b`. `01b` remains accepted-with-fixes. G4 does not claim G3 closure, does not consume dispatch
 permits, and does not claim a general-purpose PostgreSQL `LedgerPort` that
 proves `revalidate`, `settle` and `reconcile_original` end-to-end. G4 does not
 change those qualifiers.
