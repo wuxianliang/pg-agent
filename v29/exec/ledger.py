@@ -746,7 +746,7 @@ class PermitSqlAdapter:
     def clock_sample(self, request: dict):
         del request
         with self_connection_cursor(self) as cursor:
-            cursor.execute("SELECT floor(extract(epoch from clock_timestamp()) * 1000)::bigint")
+            cursor.execute("SELECT ceil(extract(epoch from clock_timestamp()) * 1000)::bigint")
             now_ms = int(cursor.fetchone()[0])
         return _reply("Committed", facts={"db_time_upper_bound_ms": str(now_ms)})
 

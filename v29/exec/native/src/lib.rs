@@ -8,6 +8,7 @@
 pub mod ffi;
 pub mod evidence_store;
 pub mod pg_ledger;
+pub mod pg_clock;
 #[cfg(feature = "v29_custody")]
 pub mod pg_owner_ledger;
 pub mod process_security;
@@ -880,14 +881,19 @@ pub unsafe extern "C" fn v29_owner_execute(
 
     // Trusted DB clock sample, bracketed in one owner-local monotonic domain.  The
     // caller-supplied auth sample is deliberately not authority for the action edge.
-    // R2/F7: the floor semantics of this clock are a separately parked item; the
-    // interval arithmetic here is unchanged by this contract repair.
+    // The pure checked interval arithmetic is in pg_clock; this edge only supplies
+    // the measured round-trip and post-finish durations.  Everything else handed to
+    // pg_clock is DB wall-clock millisecond domain input: the sampled upper bound, the
+    // boundary authorization expiry, the lease deadline, and the action/cleanup
+    // wall-clock policy durations.  The rate correction therefore applies only to the
+    // monotonic-measured sample age, under the private trusted-clock contract premises
+    // documented in pg_clock (bounded relative rate error, no forward step inside the
+    // bounded horizon); those are stipulated premises, not measurements.
     let clock_started = std::time::Instant::now();
     let clock_request = owner_envelope(pg_owner_ledger::OP_CLOCK_SAMPLE, vec![]);
     let clock_reply = pg_owner_ledger::call(callback, pg_owner_ledger::OP_CLOCK_SAMPLE, &clock_request);
     let clock_finished = std::time::Instant::now();
-    let rtt_upper_ms = u64::try_from((clock_finished.duration_since(clock_started).as_micros() + 999) / 1000)
-        .unwrap_or(u64::MAX);
+    let rtt_micros = clock_finished.duration_since(clock_started).as_micros();
     let db_time_upper_ms = match clock_reply {
         Ok(ref reply) if reply.status() == "Committed" && reply.facts().len() == 1 => {
             match reply.facts().get("db_time_upper_bound_ms") {
@@ -925,27 +931,29 @@ pub unsafe extern "C" fn v29_owner_execute(
         fail!("idle_guard", "non_idle_connection");
     }
 
-    let elapsed_since_sample_ms = u64::try_from((clock_finished.elapsed().as_micros() + 999) / 1000)
-        .unwrap_or(u64::MAX);
-    if elapsed_since_sample_ms > 1000 {
-        fail!("clock_check", "stale_clock_sample");
-    }
-    let Some(conservative_now_ms) = db_time_upper_ms
-        .checked_add(elapsed_since_sample_ms)
-        .and_then(|value| value.checked_add(rtt_upper_ms)) else {
-        fail!("clock_check", "clock_interval_overflow");
+    let clock_input = pg_clock::ActionEdgeClockInput {
+        db_sample_upper_ms: db_time_upper_ms,
+        rtt_micros,
+        post_finish_elapsed_micros: clock_finished.elapsed().as_micros(),
+        action_deadline_ms,
+        cleanup_margin_ms,
+        authorization_expiry_ms: boundary.authorization_expiry_ms,
+        lease_until_ms: auth.lease.lease_until_ms,
     };
-    let Some(action_complete_ms) = conservative_now_ms.checked_add(action_deadline_ms) else {
-        fail!("clock_check", "clock_interval_overflow");
-    };
-    if action_complete_ms > boundary.authorization_expiry_ms {
-        fail!("clock_check", "authorization_expired");
-    }
-    let Some(required_lease_ms) = action_deadline_ms.checked_add(cleanup_margin_ms) else {
-        fail!("clock_check", "clock_interval_overflow");
-    };
-    if auth.lease.lease_until_ms.saturating_sub(conservative_now_ms) < required_lease_ms {
-        fail!("lease_check", "insufficient_lease");
+    match pg_clock::evaluate_action_edge_clock(clock_input) {
+        Ok(_decision) => {}
+        Err(pg_clock::ClockBoundError::StaleClockSample) => {
+            fail!("clock_check", "stale_clock_sample");
+        }
+        Err(pg_clock::ClockBoundError::AuthorizationExpired) => {
+            fail!("clock_check", "authorization_expired");
+        }
+        Err(pg_clock::ClockBoundError::InsufficientLease) => {
+            fail!("lease_check", "insufficient_lease");
+        }
+        Err(pg_clock::ClockBoundError::IntervalOverflow) => {
+            fail!("clock_check", "clock_interval_overflow");
+        }
     }
 
     // Exactly one deterministic offline fixture action. It is deliberately not network

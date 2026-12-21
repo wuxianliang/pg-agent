@@ -202,14 +202,18 @@ event-mode/barrier boundary. The G3 regression must also stay green on every
 G4 stage; it includes the 19-item aggregate (15 G3 items plus the four G4 gates,
 added so a G3-side change cannot silently break G4) and the frozen G1/G2 evidence.
 
-**G3 baseline qualifier.** Restating the baseline must keep this sentence:
-the G3 gates are green at 24 gates / 968 cases with the 19/19 aggregate and the
-G1 `execution_sha256` unchanged, but D-G3-01 was **split** on 2026-12-20 after a
+**G3 baseline qualifier.** Restating the baseline must keep this qualifier:
+the G3 gates are green at 24 gates / 1006 cases with the 19/19 aggregate and the
+G1 `execution_sha256` unchanged. D-G3-01 was **split** on 2026-12-20 after a
 fourth independent review rejected the engineering half, then fifth and sixth reviews
 rejected subsequent candidates on 2026-12-21. The evidence-presentation findings were repaired
 in `794c9f7`; re-review accepted A / engineering, and the original reviewer gave final B /
-documentation acceptance after the status-sync fixes in `47d330b`. `01b` remains accepted-with-fixes; G3 closure
-and a permit lifecycle are not claimed, and the general-purpose PostgreSQL
+documentation acceptance after the status-sync fixes in `47d330b`. Both halves are accepted,
+but overall G3 closure and an end-to-end permit lifecycle through a general-purpose PostgreSQL
+`LedgerPort` are not claimed: GC-05 through GC-11 remain open.
+R2/F7 is closed only within the private trusted-clock contract; the `1000 ppm` rate bound,
+no-forward-step database-clock behavior and lease provenance are premises, not universal clock
+or lease-provenance guarantees. The general-purpose PostgreSQL
 `LedgerPort` (`revalidate`, `settle`, `reconcile_original` end-to-end) remains a
 non-claim. G4 does not change that qualifier and consumes no dispatch permits.
 

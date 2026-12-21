@@ -107,15 +107,18 @@ non-matching or non-waiting run.
 
 ## Inherited G3 qualifier (mandatory when restating the baseline)
 
-The G3 gates are green at **24 gates / 968 cases** with the 19/19 aggregate as of
-2026-12-21 (at G4 closeout they were 22 / 632). D-G3-01 was **split** on
-2026-12-20 after a fourth independent review rejected the engineering half:
-`01a` was rejected by a fifth review of `b4071aa` / `9465c07` on 2026-12-21 and a
-seventh candidate `a009eee` was reviewed, the evidence-presentation findings were repaired
-in `794c9f7`; re-review accepted A / engineering, and the original reviewer gave final B /
-documentation acceptance after the status-sync fixes in `47d330b`. `01b` remains accepted-with-fixes. G4 does not claim G3 closure, does not consume dispatch
-permits, and does not claim a general-purpose PostgreSQL `LedgerPort` that
-proves `revalidate`, `settle` and `reconcile_original` end-to-end. G4 does not
+The G3 gates are green at **24 gates / 1006 cases** with the 19/19 aggregate as of
+2026-12-22 (at G4 closeout they were 22 / 632; the intermediate D-G3-01 acceptance
+tree was 968). D-G3-01 was **split** on 2026-12-20 after a fourth independent review
+rejected the engineering half. The evidence-presentation findings were later repaired
+in `794c9f7`; re-review accepted A / engineering, and the original reviewer gave final
+B / documentation acceptance after the status-sync fixes in `47d330b`. Both halves are
+therefore accepted, but that does not close overall G3: GC-05 through GC-11 remain open.
+R2/F7 is closed only within the private trusted-clock contract; the `1000 ppm` rate
+bound, no-forward-step database-clock behavior and lease provenance are premises, not
+universal clock or lease-provenance guarantees. G4 does not claim G3 closure, does not
+consume dispatch permits, and does not claim a general-purpose PostgreSQL `LedgerPort`
+that proves `revalidate`, `settle` and `reconcile_original` end-to-end. G4 does not
 change those qualifiers.
 
 ## Non-claims shared with the matrix

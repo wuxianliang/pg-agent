@@ -6,20 +6,22 @@ the deviation ledger.** G4 closes one session → one run → model/tool → ter
 and the batch/terminal/unknown/blocked_unknown matrix. It does not claim live
 provider IO, wasm, a general-purpose PostgreSQL `LedgerPort`, or G5–G8.
 
-The G3 **gates** remain green: **24 gates / 968 cases** as of 2026-12-21 (at G4
-closeout they were 22 gates / 632 cases; the growth is the D-G3-01a attempt-4
-work), and the full aggregate is **19/19** — the 15 G3 items plus the four G4
-gates, which are now part of the aggregate so a G3-side change cannot silently
-break G4. G1
+The G3 **gates** remain green: **24 gates / 1006 cases** as of 2026-12-22 (at G4
+closeout they were 22 gates / 632 cases; the intermediate D-G3-01a acceptance tree
+was 968 cases, and the current growth includes the R2/F7 clock repair), and the full
+aggregate is **19/19** — the 15 G3 items plus the four G4 gates, which are now part
+of the aggregate so a G3-side change cannot silently break G4. G1
 `execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`
-is unchanged. D-G3-01 is **not closed on this tree**: it was **split** on
-2026-12-20 after a fourth independent review rejected the engineering half —
-`01a` was rejected by a fifth review of `b4071aa` / `9465c07` on 2026-12-21 and a
-seventh candidate `a009eee` reviewed; evidence-presentation work remains, and `01b` is
-accepted-with-fixes (see `docs/reviews/v29-g3-deviation-ledger.md`). G4 does not
-consume dispatch permits and does not restate G3 closure. The D-G3-01 qualifier still stands: the general-purpose PostgreSQL
-`LedgerPort` (`revalidate`, `settle`, `reconcile_original` end-to-end) remains a
-non-claim. G3s remains 63 static + 277 live cases green.
+is unchanged. D-G3-01 was **split** on 2026-12-20 after a fourth independent review
+rejected the engineering half; both `01a` and `01b` are now accepted (see
+`docs/reviews/v29-g3-deviation-ledger.md`). That acceptance does not close overall
+G3: GC-05 through GC-11 remain open in the closeout matrix. R2/F7 is closed only
+within the private trusted-clock contract; its maximum-`1000 ppm`-rate-error,
+no-forward-step and lease-provenance assumptions are premises, not universal clock or
+lease-provenance guarantees. G4 does not consume dispatch permits and does not restate G3 closure.
+The general-purpose PostgreSQL `LedgerPort` (`revalidate`, `settle`,
+`reconcile_original` end-to-end) remains a non-claim. G3s remains 63 static + 277
+live cases green.
 
 | item | value |
 |---|---|
@@ -31,14 +33,14 @@ non-claim. G3s remains 63 static + 277 live cases green.
 | G4 static gates | `test_agent_loop.py` 21, `test_terminal_barrier.py` 9 |
 | G4 live gates | `test_agent_loop.py --live` 102, `test_terminal_barrier.py --live` 43 |
 | runtime structural | `test_session.py` 44 and `test_session.py --profile g1-r` 44 |
-| frozen G1/G2/G3 regression | `tools/check_g3_regression.py --through G3-S8 --full`: **24 gates / 968 cases** as of 2026-12-21 (22 / 632 at G4 closeout); aggregate **19/19** (15 G3 items + `g4_agent_loop`, `g4_agent_loop_live`, `g4_terminal_barrier`, `g4_terminal_barrier_live`) |
+| frozen G1/G2/G3 regression | `tools/check_g3_regression.py --through G3-S8 --full`: **24 gates / 1006 cases** as of 2026-12-22 (22 / 632 at G4 closeout); aggregate **19/19** (15 G3 items + `g4_agent_loop`, `g4_agent_loop_live`, `g4_terminal_barrier`, `g4_terminal_barrier_live`) |
 | frozen artifacts | `v29/cordis/schema_v2.sql`, `v29/cordis/guarded_ddl_manifest.json`, `v29/exec/schema_v1.sql`, G1/G2 receipt/manifest artifacts, and `v29/exec/native/v25-core/**` were not edited |
 
 ## 1. Stage rows
 
 | stage | commit | gate(s) | result | what it proves |
 |---|---|---|---|---|
-| G4-S0 | `8aad06f` | plan + baseline double run | pass | the deep plan is on disk; the measured baseline at G4-S0 was G3 22/632 (now 24/968), aggregate 15/15, G1 digest unchanged |
+| G4-S0 | `8aad06f` | plan + baseline double run | pass | the deep plan is on disk; the measured baseline at G4-S0 was G3 22/632 (current regression count 24/1006), aggregate 15/15, G1 digest unchanged |
 | G4-S1 | `5952124` | `test_agent_loop.py` (static/live), `test_session.py`, regression | pass | version 9 applies/replays; one session starts, drives model → tool batch → model → terminal; replay/conflict, cursor/wait, unknown/blocked_unknown and the five public writes work |
 | G4-S2 | `0b18db2` | `test_terminal_barrier.py` (static/live), `test_agent_loop.py --live`, regression | pass | six durable barrier stages, digest recomputation, replay, blocking debt, teardown uncertainty, terminal successor linearization, cross-run cursor redirect, and terminal_blocked |
 | G4-S3 | this closeout commit | final double run (G4 gates + G3 regression) | pass | matrix, deviation ledger, README and final evidence are consistent with the green tree |
@@ -86,9 +88,9 @@ These are also recorded as deviations/non-claims in
 - **No live provider or process IO.** G4's gateway is a deterministic fake and
   imports the V25 outcome vocabulary; no test opens a provider socket.
 - **No wasm and no version 6 registration.** The reserved hole stays unmarked.
-- **No general-purpose PostgreSQL `LedgerPort`.** The D-G3-01 qualifier remains
-  in force; D-G3-01 is reopened on this tree after independent review, so G4
-  also does not claim a permit lifecycle or G3 closure.
+- **No general-purpose PostgreSQL `LedgerPort`.** The D-G3-01 scope qualifier remains
+  in force even though both halves are accepted; G4 also does not claim an end-to-end
+  permit lifecycle through that backend or overall G3 closure.
 - **No new `v29_cordis` table or second receipt store.** G4 reuses
   `session_bindings`, `requests`, `successor_readiness`, `runs`, `effects`,
   `events`, `pins` and `debts`, adding only V24-compatible additive `runs`
@@ -129,7 +131,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 .venv/bin/python tools/check_g3_regression.py --through G3-S8 --full
 ```
 
-The last command must remain green, including its 15-item aggregate, before
+The last command must remain green, including its 19-item aggregate, before
 every G4 commit. The G3 profile, G1 vector result and G2 evidence are protected
 by re-running that command; G4 does not rewrite them.
 

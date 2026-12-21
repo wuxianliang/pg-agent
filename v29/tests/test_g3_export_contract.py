@@ -1953,6 +1953,146 @@ def case_a5_round_trip_owned_reused_output_rejections(ctx):
 
 
 # ---------------------------------------------------------------------------
+# A7 — deterministic conservative action-edge clock arithmetic.
+# ---------------------------------------------------------------------------
+
+_CLOCK_SQL_FRACTIONAL_BASE_MS = 1_700_000_000_000
+
+
+class _FractionalClockCursor:
+    def __init__(self):
+        self.sql = ""
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exc):
+        return False
+
+    def execute(self, sql, _params=None):
+        self.sql = str(sql)
+
+    def fetchone(self):
+        if "ceil(extract(epoch from clock_timestamp()) * 1000)" in self.sql:
+            return (_CLOCK_SQL_FRACTIONAL_BASE_MS + 1,)
+        if "floor(extract(epoch from clock_timestamp()) * 1000)" in self.sql:
+            return (_CLOCK_SQL_FRACTIONAL_BASE_MS,)
+        raise RuntimeError("unexpected controlled clock SQL")
+
+
+class _FractionalClockConnection:
+    def cursor(self):
+        return _FractionalClockCursor()
+
+
+def case_a7_clock_sql_sample_ceiling(_ctx):
+    adapter = ledger.attach_connection(ledger.PermitSqlAdapter(), _FractionalClockConnection())
+    reply = adapter.clock_sample({})
+    upper = int(reply["facts"]["db_time_upper_bound_ms"])
+    capture_outcome(0, None)
+    expect(upper == _CLOCK_SQL_FRACTIONAL_BASE_MS + 1,
+           f"fractional op32 DB clock sample must use the millisecond ceiling, saw {upper}")
+    floor_sample = ledger._ms_now(_FractionalClockConnection().cursor())
+    expect(floor_sample == _CLOCK_SQL_FRACTIONAL_BASE_MS,
+           f"_ms_now must retain floor semantics outside op32, saw {floor_sample}")
+    return "op32 ceil / _ms_now floor", "controlled fractional SQL cursor"
+
+
+def _run_clock_bound_test(test_name: str):
+    import subprocess
+    env = dict(os.environ)
+    env["PATH"] = str(Path.home() / ".cargo/bin") + os.pathsep + env.get("PATH", "")
+    command = ["cargo", "test", "--release", "--locked", "--offline", "--features", "v29_custody",
+               "--test", "clock_bounds", test_name, "--", "--exact", "--nocapture"]
+    return subprocess.run(command, cwd=native.CRATE_DIR, env=env, capture_output=True, text=True, timeout=600)
+
+
+def _clock_bound_case(test_name: str, label: str):
+    result = _run_clock_bound_test(test_name)
+    capture_outcome(result.returncode, None)
+    detail = (result.stderr or result.stdout).strip().splitlines()
+    expect(result.returncode == 0,
+           f"{label}: {(detail[-1] if detail else 'no cargo output')[:180]}")
+    return f"{test_name}=0", "deterministic integer arithmetic, no sleep"
+
+
+def case_a7_clock_fractional_ceiling(_ctx):
+    return _clock_bound_case("fractional_microsecond_inputs_round_up",
+                             "fractional microsecond inputs must round up to milliseconds")
+
+
+def case_a7_clock_bound_includes_rtt(_ctx):
+    return _clock_bound_case("bound_includes_rtt",
+                             "conservative action-edge bound must include ceiling RTT")
+
+
+def case_a7_clock_bound_includes_elapsed(_ctx):
+    return _clock_bound_case("bound_includes_post_finish_elapsed",
+                             "conservative action-edge bound must include ceiling post-finish elapsed time")
+
+
+def case_a7_clock_bound_includes_rate_margin(_ctx):
+    return _clock_bound_case("bound_includes_rate_margin",
+                             "conservative action-edge bound must include the checked rate margin")
+
+
+def case_a7_clock_freshness_total_age(_ctx):
+    return _clock_bound_case("freshness_uses_rate_adjusted_total_age_boundary",
+                             "clock freshness must use the rate-adjusted total RTT plus post-finish age at its exact boundary")
+
+
+def case_a7_clock_expiry_edge(_ctx):
+    return _clock_bound_case("expiry_accepts_equality_rejects_first_overdue_ms",
+                             "action completion must pass at expiry equality and reject expiry plus one millisecond")
+
+
+def case_a7_clock_lease_edge(_ctx):
+    return _clock_bound_case("lease_accepts_exact_requirement_rejects_one_ms_short",
+                             "lease must pass exact required coverage and reject one millisecond short")
+
+
+def case_a7_clock_overflow_fail_closed(_ctx):
+    return _clock_bound_case("overflow_and_saturating_inputs_fail_closed",
+                             "overflow and lease-before-now arithmetic must fail closed")
+
+
+def case_a7_clock_sql_real_pg_fractional(ctx):
+    # Real-PostgreSQL integration evidence for the op32 fractional ceiling.  The
+    # controlled fake-cursor lane proves which SQL text op32 issues; this lane proves
+    # what that SQL does in a real database and that the op32 path executes end-to-end.
+    # The fixed timestamptz literal has exactly half a millisecond above an integer
+    # millisecond, so correct ceil/floor bracketing is deterministic integer evidence.
+    from datetime import datetime, timezone
+    epoch_dt = datetime(1970, 1, 1, tzinfo=timezone.utc)
+    sample_dt = datetime(2001, 2, 3, 4, 5, 6, 789500, tzinfo=timezone.utc)
+    delta = sample_dt - epoch_dt
+    total_us = delta.days * 86_400_000_000 + delta.seconds * 1_000_000 + delta.microseconds
+    if total_us % 1_000 != 500:
+        raise RuntimeError("fixture epoch must end in exactly half a millisecond")
+    floor_ms = total_us // 1_000
+    conn = ctx.connect()
+    try:
+        literal = "TIMESTAMPTZ '2001-02-03 04:05:06.7895+00'"
+        ceil_val = int(scalar(conn, f"SELECT ceil(extract(epoch from {literal}) * 1000)::bigint"))
+        floor_val = int(scalar(conn, f"SELECT floor(extract(epoch from {literal}) * 1000)::bigint"))
+        capture_outcome(0, None)
+        expect(ceil_val == floor_ms + 1 and floor_val == floor_ms and ceil_val - floor_val == 1,
+               f"real PostgreSQL ceil must round the fractional-millisecond epoch up exactly: "
+               f"ceil={ceil_val} floor={floor_val} expected_floor={floor_ms}")
+        pre = int(scalar(conn, "SELECT floor(extract(epoch from clock_timestamp()) * 1000)::bigint"))
+        adapter = ledger.attach_connection(ledger.PermitSqlAdapter(), conn)
+        reply = adapter.clock_sample({})
+        result = int(reply["facts"]["db_time_upper_bound_ms"])
+        post = int(scalar(conn, "SELECT floor(extract(epoch from clock_timestamp()) * 1000)::bigint"))
+        conn.rollback()
+        expect(pre <= result <= post + 1,
+               f"real op32 upper bound must bracket the sample instant: pre={pre} result={result} post={post}")
+    finally:
+        conn.close()
+    return "real pg fractional ceil + op32 bracket", "scratch PostgreSQL execution"
+
+
+# ---------------------------------------------------------------------------
 # Runner.
 # ---------------------------------------------------------------------------
 
@@ -2021,6 +2161,16 @@ EXPECTED_OUTCOMES = {
     "a6_probe_contained_panic": (-2, OUTCOME_NA, OUTCOME_NA),
     "a6_probe_bad_buffer_length": (-4, OUTCOME_NA, OUTCOME_NA),
     "a6_probe_txn_unknown_verdict": (-6, OUTCOME_NA, OUTCOME_NA),
+    "a7_clock_sql_sample_ceiling": (0, OUTCOME_NA, OUTCOME_NA),
+    "a7_clock_fractional_ceiling": (0, OUTCOME_NA, OUTCOME_NA),
+    "a7_clock_bound_includes_rtt": (0, OUTCOME_NA, OUTCOME_NA),
+    "a7_clock_bound_includes_elapsed": (0, OUTCOME_NA, OUTCOME_NA),
+    "a7_clock_bound_includes_rate_margin": (0, OUTCOME_NA, OUTCOME_NA),
+    "a7_clock_freshness_total_age": (0, OUTCOME_NA, OUTCOME_NA),
+    "a7_clock_expiry_edge": (0, OUTCOME_NA, OUTCOME_NA),
+    "a7_clock_lease_edge": (0, OUTCOME_NA, OUTCOME_NA),
+    "a7_clock_overflow_fail_closed": (0, OUTCOME_NA, OUTCOME_NA),
+    "a7_clock_sql_real_pg_fractional": (0, OUTCOME_NA, OUTCOME_NA),
 }
 
 MANIFEST = [
@@ -2088,6 +2238,16 @@ MANIFEST = [
     ("a6_probe_contained_panic", "A6", "v29_probe_panic", "na", case_a6_probe_contained_panic),
     ("a6_probe_bad_buffer_length", "A6", "v29_probe_buffer_check", "na", case_a6_probe_bad_buffer_length),
     ("a6_probe_txn_unknown_verdict", "A6", "v29_probe_txn+v29_probe_txn_verdict", "na", case_a6_probe_txn_unknown_verdict),
+    ("a7_clock_sql_sample_ceiling", "A7", "op32+pg_clock", 32, case_a7_clock_sql_sample_ceiling),
+    ("a7_clock_fractional_ceiling", "A7", "pg_clock::evaluate_action_edge_clock", "pure", case_a7_clock_fractional_ceiling),
+    ("a7_clock_bound_includes_rtt", "A7", "pg_clock::evaluate_action_edge_clock", "pure", case_a7_clock_bound_includes_rtt),
+    ("a7_clock_bound_includes_elapsed", "A7", "pg_clock::evaluate_action_edge_clock", "pure", case_a7_clock_bound_includes_elapsed),
+    ("a7_clock_bound_includes_rate_margin", "A7", "pg_clock::evaluate_action_edge_clock", "pure", case_a7_clock_bound_includes_rate_margin),
+    ("a7_clock_freshness_total_age", "A7", "pg_clock::evaluate_action_edge_clock", "pure", case_a7_clock_freshness_total_age),
+    ("a7_clock_expiry_edge", "A7", "pg_clock::evaluate_action_edge_clock", "pure", case_a7_clock_expiry_edge),
+    ("a7_clock_lease_edge", "A7", "pg_clock::evaluate_action_edge_clock", "pure", case_a7_clock_lease_edge),
+    ("a7_clock_overflow_fail_closed", "A7", "pg_clock::evaluate_action_edge_clock", "pure", case_a7_clock_overflow_fail_closed),
+    ("a7_clock_sql_real_pg_fractional", "A7", "op32", 32, case_a7_clock_sql_real_pg_fractional),
 ]
 
 

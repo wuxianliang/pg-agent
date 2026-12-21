@@ -13,7 +13,7 @@
 | live gate | `.venv/bin/python v29/tests/test_cordis_slots.py --live` — 277 cases, exit 0 on the G3 scratch PostgreSQL 18.4 chain |
 | CLI | `python -m v29.cli slots --profile g3` (static) and `--live` (read-only projection) |
 | applied chain (live) | `1,2,3,4,5,7,8`; version 6 remains the reserved wasm hole |
-| G3 closure precondition | G3-S8 completion evidence in LoopX records `g3_accept=pass`; G3s did not modify `v29/exec/**` and did not rerun G3 acceptance |
+| G3 gate precondition | G3-S8 completion evidence in LoopX records `g3_accept=pass`; this is gate evidence, not full-scope G3 closure. G3s did not modify `v29/exec/**` and did not rerun G3 acceptance |
 | kernel mutation | none: zero DDL, zero new migration, zero `v29/cordis/schema_*` changes |
 
 ## 1. Milestones
@@ -102,21 +102,26 @@ The review identified five must-fix items: SLOT-014's live host boundary was not
 
 ## 5. Bounded exception: G3s completion is not G3 closure
 
-G3s is an appended segment. Its completion must not be read as closing G3: **D-G3-01 is
-split** (`v29-g3-deviation-ledger.md`) and neither half is accepted as of 2026-12-20 — the
-engineering half was rejected by a fourth review and the wording half is being corrected
-with it. What custody is claimed to be, and the nine non-claims, live in that ledger
-section; this matrix only records that G3s neither touched nor closed them.
+G3s is an appended segment. Its completion must not be read as closing G3. **D-G3-01 was
+split** on 2026-12-20 (`v29-g3-deviation-ledger.md`). At that time neither half was
+accepted: the engineering half had just received its fourth rejection and the wording half
+was being corrected with it. Since then both `01a` and `01b` have been accepted. That
+acceptance closes the permit-boundary deviation only. Overall G3 remains
+**not closed** because the full-scope closeout rows GC-05 through GC-11 are still open in
+`docs/reviews/v29-g3-closeout-matrix-2026-12-22.md`. R2/F7 is closed only within the
+private trusted-clock contract: the `1000 ppm` rate bound, no-forward-step database-clock
+behavior and lease provenance are premises, not universal clock or lease-provenance
+guarantees.
 
 | item | value |
 |---|---|
-| deviation | D-G3-01 **split on 2026-12-20** — `01a` engineering (awaiting independent acceptance), `01b` wording (claim, assumptions, nine non-claims); see `docs/reviews/v29-g3-deviation-ledger.md` |
-| owner | the D-G3-01 remediation block, not the G3s segment |
-| exit criteria | the independent acceptance matrix `docs/designs/v29-g3-d-g3-01-split-acceptance-matrix-2026-12-20.md` — its 12 criteria for `01a` and its §4 nine non-claims for `01b` — judged by a reviewer who did not implement the candidate |
-| what must not be claimed meanwhile | anything outside the ledger's D-G3-01 split section: no authority boundary against arbitrary in-process code, no exactly-once effect, no live-provider proof, no cross-process uniqueness, no privileged-writer resistance, no conservative action-edge clock |
+| deviation | D-G3-01 **split on 2026-12-20** — `01a` engineering and `01b` wording are both accepted; see `docs/reviews/v29-g3-deviation-ledger.md` |
+| owner | no active D-G3-01 remediation remains in G3s; remaining full-scope work is owned by the G3 closeout matrix, not the G3s segment |
+| exit criteria | the independent acceptance matrix `docs/designs/v29-g3-d-g3-01-split-acceptance-matrix-2026-12-20.md` has been satisfied for D-G3-01; it does not discharge GC-05 through GC-11 |
+| what must not be claimed | anything outside the ledger's D-G3-01 split section: no authority boundary against arbitrary in-process code, no exactly-once effect, no live-provider proof, no cross-process uniqueness, no privileged-writer resistance, no universal clock agreement, no independent lease provenance |
 
 **Dependency note for G4.** G4 (Agent Run: six verbs, model/tool loop, event modes,
-terminal barrier) is Cordis-level and does **not** consume dispatch permits, so it may
-proceed while D-G3-01 is open. That is a dependency judgement, not an abandonment: the
-exit criteria above stay attached to the accounting, and any G4 document that restates
-the G3 baseline must carry the D-G3-01 qualifier rather than claiming a closed G3.
+terminal barrier) is Cordis-level and does **not** consume dispatch permits. The D-G3-01
+acceptance removes the former open-deviation dependency caveat, but it does not make G3
+closed: any G4 document that restates the G3 baseline must carry the remaining GC-05
+through GC-11 and private trusted-clock qualifiers rather than claiming full G3 closure.

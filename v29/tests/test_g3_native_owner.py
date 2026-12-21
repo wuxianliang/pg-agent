@@ -390,6 +390,50 @@ def main() -> int:
                   f"cross-thread session use must be refused before SQL: {outcomes}")
             session.close(); conn.close()
 
+        def run_clock_rtt_in_action_bound() -> None:
+            # RTT injected inside the OP_CLOCK_SAMPLE round trip must enter the measured
+            # total sample age.  The after-commit hook sleeps inside the transport's op32
+            # invocation, which is inside the Rust-side clock_started/clock_finished
+            # window; the post-finish elapsed portion in this lane is only milliseconds,
+            # so the stale refusal can only be explained by the measured round-trip time
+            # entering the rate-adjusted total sample age.
+            conn = connect()
+            owner = "owner-rtt-clock"; fence = "fence-rtt-clock"
+            activate(conn, owner, fence)
+            execution_id = "exec-rtt-clock-" + uuid.uuid4().hex[:10]
+            record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+            auth = native.make_auth(owner, fence)
+            envelope = native.make_obligation_create_envelope(execution_id, POLICY)
+            transport = native.PermitAuthorityTransport(conn)
+            transport.after_commit_hook = lambda op: time.sleep(1.1) if op == native.OP_CLOCK_SAMPLE else None
+            driver = native.NativeOwnerExecute(transport)
+            with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
+                code, report = driver.execute(record, auth, evidence_dir, envelope)
+                check(code == 1 and report.get("stage") == "clock_check" and report.get("reason") == "stale_clock_sample"
+                      and report.get("action_attempted") is False and len(list(Path(evidence_dir).iterdir())) == 0,
+                      f"measured clock-sample round-trip time must enter the total sample age and prevent fixture action: {code} {report}")
+            conn.close()
+
+        def run_clock_rtt_moderate_passes() -> None:
+            # Control: a moderate injected round-trip time stays inside the rate-adjusted
+            # freshness limit, so execution still settles.  The RTT-inclusive bound is
+            # exact rather than refusing every nontrivial clock round trip.
+            conn = connect()
+            owner = "owner-rtt-pass"; fence = "fence-rtt-pass"
+            activate(conn, owner, fence)
+            execution_id = "exec-rtt-pass-" + uuid.uuid4().hex[:10]
+            record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+            auth = native.make_auth(owner, fence)
+            envelope = native.make_obligation_create_envelope(execution_id, POLICY)
+            transport = native.PermitAuthorityTransport(conn)
+            transport.after_commit_hook = lambda op: time.sleep(0.15) if op == native.OP_CLOCK_SAMPLE else None
+            driver = native.NativeOwnerExecute(transport)
+            with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
+                code, report = driver.execute(record, auth, evidence_dir, envelope)
+                check(code == 0 and report.get("stage") == "settled" and report.get("action_attempted") is True,
+                      f"a moderate measured round-trip time inside the freshness limit must still settle: {code} {report}")
+            conn.close()
+
         lane_runners = (
             ("positive_execute_repeat", run_positive_execute_repeat),
             ("boundary_ack_loss", run_boundary_ack_loss),
@@ -399,6 +443,8 @@ def main() -> int:
             ("insufficient_lease", run_insufficient_lease),
             ("stale_clock", run_stale_clock),
             ("expiry_clock", run_expiry_clock),
+            ("clock_rtt_in_action_bound", run_clock_rtt_in_action_bound),
+            ("clock_rtt_moderate_passes", run_clock_rtt_moderate_passes),
             ("thread_affinity", run_thread_affinity),
         )
         selected_lane = os.environ.get("G3_WITNESS_LANE")

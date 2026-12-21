@@ -2,10 +2,19 @@
 
 ## D-G3-01 (split 2026-12-20): the native permit path, its claim and its limits
 
+**Active status (2026-12-22):** D-G3-01a and D-G3-01b are both **accepted**. R2/F7 is
+**closed only within the private trusted-clock contract** stated below; the `1000 ppm`
+rate bound, no-forward-step database-clock behavior inside the bounded horizon, and lease
+provenance are contract premises, not universal guarantees. The current regression is
+`24 gates / 1006 cases`, aggregate `19/19`; focused counts are native owner `33`,
+permit `123`, export `74`, and mutation audit `171 cases / 80 registered mutants killed /
+4 accepted residual`. Overall G3 is still **not closed**: GC-05 through GC-11 remain in
+`docs/reviews/v29-g3-closeout-matrix-2026-12-22.md`.
+
 Seven formal rejections are on record. The re-review of `794c9f7` accepted the engineering half (A); after four status-sync contradictions were corrected in `47d330b`, the original reviewer gave final acceptance to the documentation half (B). The root cause
 (`docs/reviews/v29-g3-d-g3-01-root-cause-2026-12-20.md`) is that the author's closure
-argument repeatedly got ahead of independent verification; the deviation is therefore
-**split** rather than closed again, and the acceptance standard was authored by someone
+argument repeatedly got ahead of independent verification; the deviation was therefore
+**split** rather than closed again at that time, and the acceptance standard was authored by someone
 who did not implement the candidate
 (`docs/designs/v29-g3-d-g3-01-split-acceptance-matrix-2026-12-20.md`).
 
@@ -51,25 +60,45 @@ who did not implement the candidate
    scoped path, not protection against a privileged writer, a bypassed callback, direct
    tampering or untested role combinations.
 7. **No independent lease provenance or universal clock guarantee.** The private entry's
-   supplied lease is not a separately authenticated lease-admission result, and the
-   bounded fixture check does not establish conservative action-edge clock arithmetic.
-   See the R2/F7 disposition below.
-8. **No exhaustive fault or mutation coverage.** The audit kills **64 of 64 registered**
-   mutants and explicitly lists **4 unwitnessed behaviours**; that is a census of
+   supplied lease is not a separately authenticated lease-admission result. Conservative
+   action-edge arithmetic is claimed only inside the private trusted-clock contract: the
+   database sample ceiling, maximum `1000 ppm` rate error, no forward database-clock step
+   inside the bounded horizon, and lease provenance are stipulated premises. See the R2/F7
+   disposition below.
+8. **No exhaustive fault or mutation coverage.** The audit kills **80 of 80 registered**
+   mutants and carries **4 independently accepted residual behaviours**; that is a census of
    registered mutants, not coverage of every fault. Repeated final-tree runs demonstrate
    repeatability, not independent evidence.
 9. **No inference of frozen-semantics changes, G3 closure or G4+ readiness.** The scope
    decision relaxes none of the V25 semantics and settles no unrelated conformance
    finding.
 
-### R2/F7 disposition: parked and open
+### R2/F7 disposition: closed within the private trusted-clock contract (2026-12-22)
 
-The action-edge lease/clock claim is **not made**. `ledger.py`'s millisecond floor is
-still used where a conservative upper bound would be required, and no conservative
-action-edge clock arithmetic is asserted anywhere in this documentation. A future change
-that wants that claim must establish a genuine bound, including fractional rounding,
-sample latency, clock-domain and rate assumptions, and the equality and
-first-rejected-millisecond edges — or continue to park it.
+The action-edge lease/clock claim is now made **only** under the private trusted-clock
+contract between the owner entrypoint and its controlled database. The independent review
+gave a qualified accept on that basis. The measured repair uses a millisecond ceiling for
+the op32 database sample, includes ceiling RTT and post-finish elapsed time in the sample
+age, applies the checked slow-monotonic reciprocal rate margin for the stipulated maximum
+`1000 ppm` rate error, compares freshness using the rate-adjusted total age, accepts exact
+expiry/lease equality while rejecting the first overdue/short millisecond, and fails closed
+on checked-arithmetic overflow.
+
+The following are **premises**, not independently proved guarantees: the trusted database
+sample is bounded by that millisecond ceiling inside its measured round trip; owner
+monotonic and database wall-clock rates differ by at most `1000 ppm` over the bounded
+sample age; the database wall clock performs no forward step inside the bounded horizon;
+and lease provenance remains a trusted private input. Consequently R2/F7 is closed for the
+private contract but is **not** a universal clock-agreement claim, not an independent
+lease-provenance claim, and not a cross-process/cross-host clock or lease result.
+
+Current supporting counts: full regression `24 gates / 1006 cases`, aggregate `19/19`;
+native owner `33`, permit `123`, export `74`, mutation audit `171 cases / 80 registered
+mutants killed / 4 accepted residual`.
+
+> Historical-record note: every dated review/candidate/scope-decision subsection below is a
+> point-in-time record. Its then-current counts and "open" / "parked" statements are preserved
+> unchanged; the active status is the 2026-12-22 summary and R2/F7 disposition above.
 
 ### Review outcome (2026-12-20, fourth review)
 

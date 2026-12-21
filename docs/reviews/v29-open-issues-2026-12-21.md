@@ -1,6 +1,6 @@
 # V29 G0–G4 遗留问题清单
 
-日期：2026-12-21。基线：`9465c07`。
+日期：2026-12-21。基线：`9465c07`。2026-12-22 增补：同步当前工作树已实测的 R2/F7 clock repair 与回归计数；本文件仍不是新证据。
 性质：**汇总文件**，不是新证据。每条都出自现有 deviation ledger / conformance matrix 的现行记录；§6 单列"记录可能已过期"的条目，并给出依据——那里只是标注，不做重新裁决。
 
 ## 0. 一页概览
@@ -10,7 +10,7 @@
 | G0 | candidate freeze，未签认 | D1、D2、D4–D10（D3 是 closed_artifact，不抵消 D1/D10） |
 | G1 | skeleton 有证据，**不是 gate pass** | 继承 D2、D4–D10；G1-R 另有 4 条 open |
 | G2 | **G2 is not closed** | 22 行中 2 pass / 2 partial / 11 not_run / 7 not_applicable；6 个 §4e.1 park；D-G2-10/14/15/17/18 仍 open |
-| G3 | 24 gate / 968 例、aggregate 19/19 全绿，**计划未完全满足** | D-G3-01a 已通过复审（A/B accept）；R2/F7 仍停放；4 条结构性残余作为弱证据保留 |
+| G3 | 24 gate / 1006 例、aggregate 19/19 全绿，**overall G3 not closed / 计划未完全满足** | 剩余 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11；D-G3-01a/b 已 accepted，R2/F7 仅在 private trusted-clock contract 内关闭，4 条残余已 accepted |
 | G4 | S0–S3 绿，带明确 scope 限制 | D-G4-03…08 六条 open |
 
 ---
@@ -112,21 +112,23 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 ## 4. G3 遗留
 
-**判据：24 gate / 968 例全绿，aggregate 19/19（15 G3 + 4 G4 gate），G1 `execution_sha256=f931811e…` 未变——但计划未被完全满足。**
+**判据：24 gate / 1006 例全绿，aggregate 19/19（15 G3 + 4 G4 gate），G1 `execution_sha256=f931811e…` 未变——但 overall G3 not closed，计划未被完全满足；剩余 active closeout rows 为 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11。**
 
 ### 4.1 D-G3-01（已拆分）
 
-| 半 | 状态 | 遗留 |
+| 半 | 状态 | 历史与当前边界 |
 |---|---|---|
 | D-G3-01a | **accepted（A/B）** | 工程半：失败单调的导出合同。第 4 次独立复核判 **reject**；随后按复核方向修复（`b4071aa`：遗留 dispatch 不再把任意正数字节当成功、clock 拒绝超长回复、`v29_owner_execute` 绑定 obligation 事实、A6 负例补齐），attempt-4 报告 `9465c07` 已提交。**第 5 次复核（2026-12-21）仍判 reject**：round-trip 导出在整体拒绝时留下陈旧的 out 缓冲；B10/B16 两条变异豁免被指为不实。第六候选被第 6 次复核 reject（剩余豁免仍有可证伪项）；第七候选经复审：A / 工程面 **accept**（64/64 变异、4 条残余均被独立接受）；B / 文档面最初因四处状态矛盾 reject，`47d330b` 修正后由原复核者最终确认 **accept** |
 | D-G3-01b | **accepted** | trusted-path custody 声明与九条非承诺通过复审；状态同步修正已由原复核者最终确认 |
 
+当前计数：native owner `33`、permit `123`、export `74`、mutation audit `171 cases / 80 registered mutants killed / 4 accepted residual`；上表第七候选中的 64/64 是该轮历史复核语境，当前 R2/F7 修复后 census 已扩大。
+
 ### 4.2 其他
 
-- **R2/F7 停放**：action-edge 的毫秒 expipry 用的是 millisecond **floor** 而不是保守上界；没有任何文档声称 action-edge 时钟是保守界。要关闭需建立真正的保守界（含分数取整、采样延迟、时钟域/速率假设、等时与首个被拒毫秒的边），否则继续停放。
-- **变异审计**：64/64 registered 变异被杀死，**4 条行为未见证**（B5-rust-missing-permit-custody、owner-boundary-ack-no-action、owner-unprivileged-role、owner-repeat-intent-no-action 的物理无动作半部）。其余三条已被第七候选登记为见证；四条残余均附精确结构锚点与负自测。
+- **R2/F7（closed within private trusted-clock contract）**：独立复核已限定接受 clock repair。op32 使用 millisecond ceiling；RTT/post-finish/rate margin 进入 checked upper bound；freshness 使用 rate-adjusted total age；equality、first-overdue/short-ms 与 overflow fail-closed 均有确定性证据。`1000 ppm` rate bound、bounded horizon 内 database clock no-forward-step、lease provenance 是合同 premises；这不是 universal clock agreement，也不是独立 lease-provenance claim。
+- **变异审计**：当前为 `171 cases / 80 registered mutants killed / 4 accepted residual`。四条 accepted residual 是 B5-rust-missing-permit-custody、owner-boundary-ack-no-action、owner-unprivileged-role、owner-repeat-intent-no-action 的物理无动作半部；不得改写成“全部行为均有 witness”。
 - **未做的实验**：无分阶段双跑（两次 `--full` 都在最终累积字节上）、无跨进程并发 claim 证据、lease 来源是私有入口契约（非独立传输证明）、无更广的生产调用方。
-- **G3 自身非承诺**（`v29-g3-conformance-matrix.md` §3）：不声称 G4、不声称 wasm、不声称完整 PG `LedgerPort`、不声称 exactly-once、不声称 hostile native caller 等——九条见 D-G3-01b。
+- **G3 自身非承诺**（`v29-g3-conformance-matrix.md` §3）：不声称 G4、不声称 wasm、不声称完整 PG `LedgerPort`、不声称 exactly-once、不声称 hostile native caller、不声称 universal clock 或独立 lease provenance——九条见 D-G3-01b。
 
 ---
 
@@ -190,9 +192,9 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 复现（仓库根，`export PATH="$HOME/.cargo/bin:$PATH"`）：
 
 ```bash
-.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # 24 gates / 968 cases + 19 aggregate
-.venv/bin/python v29/tests/test_g3_export_contract.py                   # 64
-.venv/bin/python v29/tests/check_g3_d_g3_01_mutations.py                # 145 cases / 64 mutants / 4 unwitnessed
+.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # 24 gates / 1006 cases + 19 aggregate
+.venv/bin/python v29/tests/test_g3_export_contract.py                   # 74
+.venv/bin/python v29/tests/check_g3_d_g3_01_mutations.py                # 171 cases / 80 registered mutants killed / 4 accepted residual
 .venv/bin/python v29/tests/test_agent_loop.py --live                    # G4 live gate (focused rerun; already included in the --full aggregate)
 .venv/bin/python v29/tests/test_terminal_barrier.py --live              # G4 live gate (focused rerun; already included in the --full aggregate)
 ```
@@ -204,4 +206,4 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 3. ~~**把 G4 gate 接入自动套件**（§6 #9）~~ —— 已于 2026-12-21 完成（aggregate 19/19）
 4. **G2**：`G2-PORT-PROTOCOLS`、`G2-SCANNER-DRIVER`、`G2-CONCURRENCY-BYPASS` 以及 D-G2-15/17/18 —— 这些是 G2 真正未闭合的部分，需要 G2 的专项工作（D-G2-14 已于 2026-12-21 关闭）
 5. **G4**：D-G4-03…08 是 scope 限制，需要各自的设计决定（若要实现 interaction 产出 / pending-steer 消费 / LISTEN-NOTIFY 等，会触及 frozen G2 writer 的边界）
-6. **R2/F7**：要么建立真正的保守时钟界，要么继续显式停放——不要再引入含糊的"已验证"措辞
+6. **G3 full-scope closeout**：继续处理 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11。R2/F7 不再作为 open 项：它仅在 private trusted-clock contract 内关闭，`1000 ppm` / no-forward-step / lease provenance 是 premises，不是 universal guarantee
