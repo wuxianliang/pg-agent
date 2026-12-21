@@ -143,6 +143,82 @@ def expect(condition: bool, detail: str) -> None:
         raise CaseFailure(detail)
 
 
+OUTCOME_NA = "n/a"
+OUTCOME_NOT_CAPTURED = "not_captured"
+OUTCOME_POSITIVE_INT = "positive-int"
+_CASE_OUTCOME = {}
+
+
+def outcome_part(value) -> str:
+    if value is None:
+        return OUTCOME_NA
+    text = str(value)
+    return text if text else "<empty>"
+
+
+def outcome_matches(expected, actual) -> bool:
+    expected_code, expected_status, expected_reason = expected
+    actual_code, actual_status, actual_reason = actual
+    if expected_code == OUTCOME_POSITIVE_INT:
+        try:
+            code_matches = actual_code is not None and int(actual_code) > 0
+        except (TypeError, ValueError):
+            code_matches = False
+    else:
+        code_matches = actual_code is not None and outcome_part(actual_code) == expected_code
+    status_matches = (actual_status is None if expected_status == OUTCOME_NA
+                      else actual_status is not None and outcome_part(actual_status) == expected_status)
+    reason_matches = (actual_reason is None if expected_reason == OUTCOME_NA
+                      else actual_reason is not None and outcome_part(actual_reason) == expected_reason)
+    return code_matches and status_matches and reason_matches
+
+
+def begin_case_outcome(case_id: str, expected) -> None:
+    _CASE_OUTCOME.clear()
+    _CASE_OUTCOME.update({
+        "case_id": case_id, "expected": tuple(str(part) for part in expected),
+        "actual": None, "line": None, "passed": False,
+    })
+
+
+def capture_outcome(code, body=None, *, status=None, reason=None) -> None:
+    line = inspect.currentframe().f_back.f_lineno
+    if not _CASE_OUTCOME or _CASE_OUTCOME.get("case_id") is None:
+        raise RuntimeError("structured outcome capture outside a manifest case")
+    if _CASE_OUTCOME.get("actual") is not None:
+        raise RuntimeError(f"duplicate structured outcome capture in {_CASE_OUTCOME['case_id']}")
+    if isinstance(body, dict):
+        if status is None:
+            status = body.get("status")
+        if reason is None:
+            reason = body.get("reason")
+    actual = (code, status, reason)
+    expected = _CASE_OUTCOME["expected"]
+    passed = outcome_matches(expected, actual)
+    _CASE_OUTCOME.update({"actual": actual, "line": line, "passed": passed})
+    _witness_event({
+        "event": "outcome", "case": _CASE_OUTCOME["case_id"], "line": line,
+        "expected_code": expected[0], "expected_status": expected[1], "expected_reason": expected[2],
+        "actual_code": outcome_part(actual[0]), "actual_status": outcome_part(actual[1]),
+        "actual_reason": outcome_part(actual[2]), "passed": passed,
+    })
+
+
+def finish_case_outcome():
+    expected = _CASE_OUTCOME.get("expected") or (OUTCOME_NOT_CAPTURED,) * 3
+    raw_actual = _CASE_OUTCOME.get("actual")
+    actual = (tuple(outcome_part(part) for part in raw_actual) if raw_actual is not None
+              else (OUTCOME_NOT_CAPTURED,) * 3)
+    if raw_actual is None:
+        return expected, actual, "structured outcome was not captured"
+    if not _CASE_OUTCOME.get("passed"):
+        return expected, actual, (
+            "structured outcome mismatch: expected "
+            f"{expected[0]}/{expected[1]}/{expected[2]} actual {actual[0]}/{actual[1]}/{actual[2]}"
+        )
+    return expected, actual, ""
+
+
 def body_status(body: dict) -> str:
     return str(body.get("status"))
 
@@ -311,6 +387,7 @@ def case_a1_boundary_expiry_mismatch(ctx):
                 edit_facts(authorization_expiry_ms=str(expiry + 500)))
             writes_before = [r for r in transport.requests]
             code, body = session.boundary()
+            capture_outcome(code, body)
             expect((code, body.get("status"), body.get("reason")) == (3, "Unknown", "boundary_response_unvalidated"),
                    f"altered expiry must export Unknown rejection: {code} {body}")
             expect(rejection_facts_empty(body), f"rejection must carry empty facts: {body}")
@@ -340,6 +417,7 @@ def case_a2_claim_ticket_mismatch(ctx):
         try:
             transport.add_rule(native.OP_CLAIM_CORE, edit_facts(ticket_digest=other_digest("0" * 64)))
             code, body = session.claim(record, auth)
+            capture_outcome(code, body)
             expect((code, body.get("status"), body.get("reason")) == (3, "Unknown", "claim_response_unvalidated"),
                    f"altered ticket must export Unknown rejection: {code} {body}")
             expect(rejection_facts_empty(body), "empty facts required")
@@ -355,13 +433,15 @@ def case_a2_claim_ticket_mismatch(ctx):
         conn.close()
 
 
-def _setup_dispatched(ctx, conn, tag):
+def _setup_dispatched(ctx, conn, tag, capture_boundary=False):
     """Drive a real session to a committed boundary; return fixture details."""
     owner, fence, execution_id, record, auth = ctx.fresh(conn, tag)
     transport, session = ctx.session(conn)
     code, claim = session.claim(record, auth)
     expect(code == 0, f"claim control: {code} {claim}")
     code, boundary = session.boundary()
+    if capture_boundary:
+        capture_outcome(code, boundary)
     expect(code == 0 and boundary.get("status") == "Committed", f"boundary control: {code} {boundary}")
     return owner, fence, execution_id, record, auth, transport, session, claim, boundary
 
@@ -374,6 +454,7 @@ def case_a2_revalidate_deadline_overflow(ctx):
             transport.add_rule(native.OP_REVALIDATE,
                                edit_facts(max_action_deadline_ms="18446744073709551616"))
             code, body = session.revalidate(record, auth)
+            capture_outcome(code, body)
             expect((code, body.get("status"), body.get("reason")) == (3, "Unknown", "revalidate_response_unvalidated"),
                    f"overflow deadline must export Unknown rejection: {code} {body}")
             expect(rejection_facts_empty(body), "empty facts required")
@@ -406,6 +487,7 @@ def case_a2_settle_outcome_digest_mismatch(ctx):
             identity = {"execution_id": execution_id, "attempt": 1,
                         "original_fence": record["original_fence"], "idempotency_key": record["idempotency_key"]}
             code, body = session.settle(identity, auth, "responded_ok", digest)
+            capture_outcome(code, body)
             expect((code, body.get("status"), body.get("reason")) == (3, "Unknown", "settle_response_unvalidated"),
                    f"altered outcome digest must export Unknown rejection: {code} {body}")
             expect(rejection_facts_empty(body), "empty facts required")
@@ -441,6 +523,7 @@ def case_a2_reconcile_outcome_digest_mismatch(ctx):
             identity = {"execution_id": execution_id, "attempt": 1,
                         "original_fence": record["original_fence"], "idempotency_key": record["idempotency_key"]}
             code, body = session.reconcile(identity, auth, [])
+            capture_outcome(code, body)
             expect((code, body.get("status"), body.get("reason")) == (3, "Unknown", "reconcile_response_unvalidated"),
                    f"altered digest must export Unknown rejection: {code} {body}")
             expect(rejection_facts_empty(body), "empty facts required")
@@ -462,6 +545,7 @@ def case_a2_reconcile_impossible_reason(ctx):
             identity = {"execution_id": execution_id, "attempt": 1,
                         "original_fence": record["original_fence"], "idempotency_key": record["idempotency_key"]}
             code, body = session.reconcile(identity, auth, [])
+            capture_outcome(code, body)
             expect((code, body.get("status"), body.get("reason")) == (3, "Unknown", "reconcile_response_unvalidated"),
                    f"impossible reason/status combination must be rejected: {code} {body}")
             return "facts={}", "status/reason compatibility enforced"
@@ -479,6 +563,7 @@ def case_a2_reread_record_outer_ticket(ctx):
             transport.clear_rules()
             transport.add_rule(native.OP_REREAD_RECORD, edit_facts(ticket_digest=other_digest("f" * 64)))
             code, body = session.reread_record(execution_id, 1)
+            capture_outcome(code, body)
             expect((code, body.get("status"), body.get("reason")) == (3, "Corrupt", "record_response_unvalidated"),
                    f"mismatched outer ticket must export Corrupt: {code} {body}")
             expect(rejection_facts_empty(body), "empty facts required")
@@ -504,6 +589,7 @@ def case_a2_reread_boundary_wrong_record(ctx):
             transport.clear_rules()
             transport.add_rule(native.OP_REREAD_BOUNDARY, swap_record)
             code, body = session.reread_boundary(execution_id, 1)
+            capture_outcome(code, body)
             expect((code, body.get("status"), body.get("reason")) == (3, "Corrupt", "boundary_reread_response_unvalidated"),
                    f"foreign joined record must export Corrupt: {code} {body}")
             expect(rejection_facts_empty(body), "empty facts required")
@@ -522,6 +608,7 @@ def case_a2_common_parser_wrong_schema(ctx):
         try:
             transport.add_rule(native.OP_CLAIM_CORE, edit_body(schema="v29-wrong/v9"))
             code, body = session.claim(record, auth)
+            capture_outcome(code, body)
             expect((code, body.get("status"), body.get("reason")) == (3, "Unknown", "claim_wire_unknown"),
                    f"wrong schema must fail the common parser: {code} {body}")
             expect(rejection_facts_empty(body), "empty facts required")
@@ -542,6 +629,7 @@ def case_a2_common_parser_wire_garbage(ctx):
             code0, claim = session.claim(record, auth)
             expect(code0 == 0, f"claim control: {code0} {claim}")
             code, body = session.boundary()
+            capture_outcome(code, body)
             expect((code, body.get("status"), body.get("reason")) == (3, "Unknown", "boundary_wire_unknown"),
                    f"unparseable wire must export Unknown wire failure: {code} {body}")
             expect(rejection_facts_empty(body), "empty facts required")
@@ -561,7 +649,7 @@ def case_a2_common_parser_wire_garbage(ctx):
 def case_a3_positive_session_control(ctx):
     conn = ctx.connect()
     try:
-        owner, fence, execution_id, record, auth, transport, session, claim, boundary = _setup_dispatched(ctx, conn, "a3pos")
+        owner, fence, execution_id, record, auth, transport, session, claim, boundary = _setup_dispatched(ctx, conn, "a3pos", capture_boundary=True)
         try:
             expected_keys = {"execution_id", "attempt", "ticket_digest", "fence",
                              "authorization_expiry_ms", "obligation_generation"}
@@ -591,6 +679,7 @@ def case_a3_boundary_exact_replay(ctx):
         owner, fence, execution_id, record, auth, transport, session, claim, boundary = _setup_dispatched(ctx, conn, "a3rep")
         try:
             code, replay = session.boundary()
+            capture_outcome(code, replay)
             expect((code, replay.get("status")) == (4, "Replay"), f"second presentation must be exact replay: {code} {replay}")
             comparable = {k: v for k, v in replay["facts"].items() if k in boundary["facts"]}
             expect(replay["facts"] == boundary["facts"],
@@ -615,6 +704,7 @@ def case_a3_settle_exact_replay(ctx):
             code, first = session.settle(identity, auth, "responded_ok", digest)
             expect((code, first.get("status")) == (0, "Committed"), f"first settle control: {code} {first}")
             code, replay = session.settle(identity, auth, "responded_ok", digest)
+            capture_outcome(code, replay)
             expect((code, replay.get("status")) == (4, "Replay"), f"second settle must be exact replay: {code} {replay}")
             expect(replay["facts"] == first["facts"], "settle replay payload equals first validated receipt")
             rows = scalar(conn, "SELECT count(*) FROM v29_exec.settle_receipts WHERE execution_id=%s", (execution_id,))
@@ -636,6 +726,7 @@ def case_a3_reread_missing(ctx):
             expect((code, body.get("status")) == (0, "Missing"), f"missing record must be Missing/0: {code} {body}")
             expect(body.get("facts") == {}, "Missing carries no facts")
             code, body = session.reread_boundary("exec-never-" + uuid.uuid4().hex[:8], 1)
+            capture_outcome(code, body)
             expect((code, body.get("status")) == (0, "Missing"), f"missing boundary must be Missing/0: {code} {body}")
             expect(body.get("facts") == {}, "Missing carries no facts")
             return "Missing/0 facts={} both rereads", "distinction preserved vs Corrupt/Unknown"
@@ -653,6 +744,7 @@ def case_a3_extra_fact_rejection(ctx):
         try:
             transport.add_rule(native.OP_CLAIM_CORE, edit_facts(unexpected_extra="1"))
             code, body = session.claim(record, auth)
+            capture_outcome(code, body)
             expect((code, body.get("status"), body.get("reason")) == (3, "Unknown", "claim_response_unvalidated"),
                    f"extra fact must reject the closed projection: {code} {body}")
             expect(rejection_facts_empty(body), "no raw facts may leak through")
@@ -691,6 +783,7 @@ def case_a3_reconcile_adopted_vs_debt(ctx):
             identity2 = {"execution_id": execution2, "attempt": 1,
                          "original_fence": record2["original_fence"], "idempotency_key": record2["idempotency_key"]}
             code, debt = session2.reconcile(identity2, auth2, [])
+            capture_outcome(code, debt)
             expect((code, debt.get("status")) == (0, "Debt"), f"send_uncertain must adopt as Debt/0: {code} {debt}")
             expect(debt["facts"].get("reason") == "send_uncertain_adopted_as_debt", f"debt reason: {debt}")
             expect(debt["facts"].get("outcome") == "send_uncertain", "debt outcome projected")
@@ -718,6 +811,7 @@ def case_a4_missing_rust_permit(ctx):
         try:
             before = len(transport.requests)
             code, body = session.boundary()
+            capture_outcome(code, body)
             expect((code, body.get("status"), body.get("reason")) == (2, "Conflict", "missing_rust_permit"),
                    f"boundary without claim must be local Conflict/2: {code} {body}")
             expect(len(transport.requests) == before, "local refusal must make zero callbacks")
@@ -739,6 +833,7 @@ def case_a4_malformed_input(ctx):
             auth_bytes = canonical(auth)
             code = lib.v29_owner_session_claim(session._handle, b"{bad", 4, auth_bytes, len(auth_bytes), buffer, len(buffer))
             body = json.loads(buffer.value.decode())
+            capture_outcome(code, body)
             expect((code, body.get("status"), body.get("reason")) == (1, "Invalid", "malformed_request"),
                    f"malformed input must be Invalid/1: {code} {body}")
             return "Invalid/1 malformed_request", "input validation before any callback"
@@ -766,6 +861,7 @@ def case_a4_wrong_thread_refusal(ctx):
             thread = threading.Thread(target=foreign)
             thread.start()
             thread.join()
+            capture_outcome(result["code"], result["body"])
             expect((result["code"], result["body"].get("status"), result["body"].get("reason"))
                    == (1, "Invalid", "thread_affinity_violated"),
                    f"foreign thread must be refused: {result}")
@@ -798,6 +894,7 @@ def case_a4_exact_fit_and_short_delivery(ctx):
             ctypes.memset(short, 0x41, body_len + 1)
             canary = bytes(short[1:])
             code = session._lib.v29_owner_session_boundary(session._handle, short, body_len)
+            capture_outcome(code, None)
             expect(code == -1, f"one-too-short must report delivery failure -1, saw {code}")
             expect(bytes(short.raw) == canary or bytes(short.raw) == bytes([0x41]) * (body_len + 1),
                    "failed delivery must not partially overwrite the caller buffer")
@@ -815,6 +912,7 @@ def case_a4_null_output(ctx):
         transport, session = ctx.session(conn)
         try:
             code = session._lib.v29_owner_session_boundary(session._handle, None, 4096)
+            capture_outcome(code, None)
             expect(int(code) == -1, f"null output must be delivery failure -1, saw {code}")
             return "null out -1", "no write, no success"
         finally:
@@ -840,10 +938,80 @@ def case_a4_stale_buffer_no_success(ctx):
             code = session._lib.v29_owner_session_revalidate(
                 session._handle, record_bytes, len(record_bytes), auth_bytes, len(auth_bytes), buffer, len(buffer))
             decoded = json.loads(buffer.value.decode())
+            capture_outcome(code, decoded)
             expect(code == 3 and decoded.get("status") == "Unknown",
                    f"stale success must be fully replaced by the typed failure: {code} {decoded}")
             expect(decoded.get("facts") == {}, "no stale facts survive")
             return "failure body replaced stale success", "invocation-local output"
+        finally:
+            session.close()
+    finally:
+        conn.close()
+
+
+def case_a4_post_good_local_rejection(ctx):
+    conn = ctx.connect()
+    try:
+        shared = ctypes.create_string_buffer(65536)
+        owner, fence, execution_id, record, auth = ctx.fresh(conn, "a4local")
+        transport, session = ctx.session(conn)
+        try:
+            record_bytes = canonical(record)
+            auth_bytes = canonical(auth)
+            claim_code = session._lib.v29_owner_session_claim(
+                session._handle, record_bytes, len(record_bytes), auth_bytes, len(auth_bytes), shared, len(shared))
+            claim_body = json.loads(shared.value.decode())
+            expect((claim_code, claim_body.get("status")) == (0, "Committed"),
+                   f"post-good lane must start with a real committed claim: {claim_code} {claim_body}")
+
+            control_owner, control_fence, control_execution, control_record, control_auth = ctx.fresh(conn, "a4local-control")
+            control_transport, control_session = ctx.session(conn)
+            try:
+                control_record_bytes = canonical(control_record)
+                control_auth_bytes = canonical(control_auth)
+                control_claim_code = control_session._lib.v29_owner_session_claim(
+                    control_session._handle, control_record_bytes, len(control_record_bytes),
+                    control_auth_bytes, len(control_auth_bytes), shared, len(shared))
+                control_claim_body = json.loads(shared.value.decode())
+                expect((control_claim_code, control_claim_body.get("status")) == (0, "Committed"),
+                       f"control lane must start with a real committed claim: {control_claim_code} {control_claim_body}")
+                control_boundary_code = control_session._lib.v29_owner_session_boundary(
+                    control_session._handle, shared, len(shared))
+                control_boundary_body = json.loads(shared.value.decode())
+                expect((control_boundary_code, control_boundary_body.get("status")) == (0, "Committed"),
+                       f"control lane must leave a real boundary success in the reused buffer: {control_boundary_code} {control_boundary_body}")
+                boundary_id = control_boundary_body["facts"]["boundary_id"]
+                stale_output = shared.value.decode()
+            finally:
+                control_session.close()
+
+            _owner2, _fence2, execution2, record2, auth2 = ctx.fresh(conn, "a4local-second")
+            second_rows_before = scalar(
+                conn, "SELECT count(*) FROM v29_exec.execution_records WHERE execution_id=%s", (execution2,))
+            expect(second_rows_before == 0, f"second execution must start without durable rows: {second_rows_before}")
+            callbacks_before = len(transport.requests)
+            second_record_bytes = canonical(record2)
+            second_auth_bytes = canonical(auth2)
+            code = session._lib.v29_owner_session_claim(
+                session._handle, second_record_bytes, len(second_record_bytes),
+                second_auth_bytes, len(second_auth_bytes), shared, len(shared))
+            after = shared.value.decode()
+            body = json.loads(after) if after else {}
+            capture_outcome(code, body)
+            expect((code, body.get("status"), body.get("reason")) == (1, "Invalid", "outstanding_claim"),
+                   f"post-good second claim must be locally refused as outstanding_claim: {code} {body}")
+            expect(len(transport.requests) == callbacks_before,
+                   f"post-good local rejection must make zero new callbacks: {len(transport.requests)} != {callbacks_before}")
+            second_rows = scalar(
+                conn, "SELECT count(*) FROM v29_exec.execution_records WHERE execution_id=%s", (execution2,))
+            expect(second_rows == 0, f"post-good local rejection must write zero rows for the second execution: {second_rows}")
+            expect(after != stale_output, "post-good local rejection must replace the stale success output")
+            expect(boundary_id not in after, "stale boundary ID must not remain as current output")
+            expect(rejection_facts_empty(body), "local rejection must carry empty facts")
+            control_rows = scalar(
+                conn, "SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE boundary_id=%s", (boundary_id,))
+            expect(control_rows == 1, f"control boundary must remain durable exactly once: {control_rows}")
+            return "1/Invalid/outstanding_claim; stale success replaced", "zero second callbacks/rows; control boundary unchanged"
         finally:
             session.close()
     finally:
@@ -871,6 +1039,7 @@ def case_a5_execute_positive(ctx):
         transport, driver = _execute_driver(conn)
         with tempfile.TemporaryDirectory(prefix="v29-e5-") as evidence_dir:
             code, report = driver.execute(record, auth, evidence_dir, envelope)
+            capture_outcome(code, report)
             expect(code == 0 and report.get("stage") == "settled" and report.get("reason") == "committed",
                    f"positive execute must settle: {code} {report}")
             files = list(Path(evidence_dir).iterdir())
@@ -902,6 +1071,7 @@ def case_a5_execute_boundary_expiry(ctx):
         transport.add_rule(native.OP_BOUNDARY_CORE, bump)
         with tempfile.TemporaryDirectory(prefix="v29-e5-") as evidence_dir:
             code, report = driver.execute(record, auth, evidence_dir, envelope)
+            capture_outcome(code, report)
             expect((code, report.get("stage"), report.get("reason")) == (1, "boundary", "boundary_response_unvalidated"),
                    f"rejected committed boundary ACK must fail the export: {code} {report}")
             expect(report.get("action_attempted") is False, "no action authority")
@@ -923,6 +1093,7 @@ def case_a5_execute_create_contradiction(ctx):
         transport.add_rule(native.OP_CREATE_OBLIGATION, edit_facts(generation=2))
         with tempfile.TemporaryDirectory(prefix="v29-e5-") as evidence_dir:
             code, report = driver.execute(record, auth, evidence_dir, envelope)
+            capture_outcome(code, report)
             expect((code, report.get("stage"), report.get("reason"))
                    == (1, "create_obligation", "obligation_create_not_committed"),
                    f"contradictory create result must stop before claim: {code} {report}")
@@ -944,6 +1115,7 @@ def case_a5_execute_outcome_handoff_negative(ctx):
         transport.add_rule(native.OP_RECORD_OUTCOME, edit_facts(outcome_digest="0" * 64))
         with tempfile.TemporaryDirectory(prefix="v29-e5-") as evidence_dir:
             code, report = driver.execute(record, auth, evidence_dir, envelope)
+            capture_outcome(code, report)
             expect((code, report.get("stage"), report.get("reason")) == (3, "record_outcome", "outcome_handoff_unvalidated"),
                    f"negative outcome handoff must be uncertain-after-action: {code} {report}")
             expect(report.get("action_attempted") is True, "action already durable")
@@ -976,6 +1148,7 @@ def case_a5_round_trip_owned_positive(ctx):
     try:
         transport, execution_id, record, fence = _rt_fixture(ctx, conn, "a5rt")
         code, raw = _round_trip_owned(transport, execution_id, record["idempotency_key"], fence)
+        capture_outcome(code, None)
         expect(code == 4, f"good commit + exact replay must export 4, saw {code}")
         boundary_id = raw.split(b"\x00")[0].decode()
         rows = scalar(conn, "SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE boundary_id=%s", (boundary_id,))
@@ -1021,6 +1194,7 @@ def case_a5_round_trip_owned_altered_second(ctx):
             return canonical(body)
         transport.add_rule(native.OP_BOUNDARY_CORE, alter, occurrence=2)
         code, raw = _round_trip_owned(transport, execution_id, record["idempotency_key"], fence)
+        capture_outcome(code, None, reason=raw.split(b"\x00", 1)[0].decode())
         expect(code == 3, f"altered second replay must fail closed with 3, saw {code}")
         expect(raw.split(b"\x00", 1)[0] == b"boundary_response_unvalidated", "no id written on contradictory replay")
         total = scalar(conn, "SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s", (execution_id,))
@@ -1036,6 +1210,7 @@ def case_a5_round_trip_owned_second_negative(ctx):
         transport, execution_id, record, fence = _rt_fixture(ctx, conn, "a5rtn")
         transport.add_rule(native.OP_BOUNDARY_CORE, raw_bytes(b"{broken"), occurrence=2)
         code, raw = _round_trip_owned(transport, execution_id, record["idempotency_key"], fence)
+        capture_outcome(code, None, reason=raw.split(b"\x00", 1)[0].decode())
         expect(code == 3, f"negative second callback must export 3, saw {code}")
         expect(raw.split(b"\x00", 1)[0] == b"boundary_wire_unknown", "no id written")
         return "3 diagnostic no id", "typed wire failure on second presentation"
@@ -1056,6 +1231,7 @@ def case_a5_round_trip_owned_second_conflict(ctx):
             return canonical(body)
         transport.add_rule(native.OP_BOUNDARY_CORE, conflict, occurrence=2)
         code, raw = _round_trip_owned(transport, execution_id, record["idempotency_key"], fence)
+        capture_outcome(code, None, reason=raw.split(b"\x00", 1)[0].decode())
         expect(code == 2, f"typed conflict on second presentation must export 2, saw {code}")
         expect(raw.split(b"\x00", 1)[0] == b"missing_intent", "no id written")
         return "2 diagnostic no id", "typed conflict preserved (scripted at seam)"
@@ -1079,6 +1255,7 @@ def case_a6_clock_positive(ctx):
         lib.v29_owner_clock_ms.restype = ctypes.c_int64
         lib.v29_owner_clock_ms.argtypes = [native.LEDGER_CALL]
         code = lib.v29_owner_clock_ms(transport.callback)
+        capture_outcome(code, None)
         expect(code > 0, f"positive clock lane must return the decimal milliseconds, saw {code}")
         return f"clock={code}", "complete decimal positive"
     finally:
@@ -1099,16 +1276,20 @@ def case_a6_process_admit_lanes(ctx):
         import os
         roots = (root + "\t" + str(os.getuid()) + "\n").encode()
         code = lib.v29_process_admit(str(script).encode(), len(str(script)), roots, len(roots), out, len(out))
-        expect(int(code) == 0, f"trusted local script must admit: {code} {out.value}")
+        expect(int(code) == 0 and out.value == b"admitted",
+               f"trusted local script must admit with matching diagnostic: {code} {out.value}")
         outside = b"/etc/passwd"
         out2 = ctypes.create_string_buffer(4096)
         code = lib.v29_process_admit(outside, len(outside), roots, len(roots), out2, len(out2))
-        expect(int(code) == 1 and out2.value, f"outside trusted root must refuse with typed text: {code} {out2.value}")
+        expect(int(code) == 1 and out2.value == b"escape",
+               f"outside trusted root must refuse with matching diagnostic: {code} {out2.value}")
         # A malformed uid entry must not silently map to root.
         bad_roots = (root + "\tnot-a-uid\n").encode()
         out3 = ctypes.create_string_buffer(4096)
         code = lib.v29_process_admit(str(script).encode(), len(str(script)), bad_roots, len(bad_roots), out3, len(out3))
-        expect(int(code) == 1, f"malformed uid must refuse admission, not map to root: {code}")
+        capture_outcome(code, None, reason=out3.value.decode() or None)
+        expect(int(code) == 1 and out3.value == b"root_entry_malformed",
+               f"malformed uid must refuse admission with matching diagnostic: {code} {out3.value}")
         return "admit 0 / outside 1 / bad uid 1", "typed refusal text present"
 
 
@@ -1130,6 +1311,7 @@ def case_a6_evidence_append_lanes(ctx):
         files = list(Path(directory).iterdir())
         expect(len(files) == 1, f"one durable evidence file observed: {files}")
         dup = lib.v29_evidence_append(store, b"ref-1", 5, payload, len(payload))
+        capture_outcome(dup, None)
         expect(int(dup) == -2, f"duplicate reference must be -2: {dup}")
         lib.v29_evidence_close(store)
     return f"append len={int(length)} dup=-2", "one file durable"
@@ -1145,7 +1327,9 @@ def case_a6_probe_lanes(ctx):
     expect(bool(probe), "probe handle")
     try:
         expect(int(lib.v29_probe_buffer_check(probe, 64)) == 0, "buffer_check 64 must be 0")
-        expect(int(lib.v29_probe_buffer_check(probe, 65)) == -4, "buffer_check 65 must be -4")
+        bad_buffer = int(lib.v29_probe_buffer_check(probe, 65))
+        capture_outcome(bad_buffer, None)
+        expect(bad_buffer == -4, "buffer_check 65 must be -4")
     finally:
         lib.v29_probe_free(probe)
     return "buffer_check 64=0 65=-4", "native verdicts unchanged"
@@ -1208,6 +1392,7 @@ def case_a6_legacy_dispatch_positive(ctx):
         transport = _legacy_transport(conn)
         runtime = native.OwnerRuntime(transport)
         code, body = runtime.dispatch(execution_id, 1)
+        capture_outcome(code, body)
         expect((code, body) == (0, "executing:2"), f"positive legacy dispatch projection mismatch: {code} {body!r}")
         conn.commit()
         stored = scalar(conn, "SELECT (SELECT state || ':' || generation FROM v29_exec.external_obligations WHERE external_execution_id=%s)",
@@ -1222,6 +1407,7 @@ def case_a6_legacy_dispatch_fabricated_read(_ctx):
     execution_id = "legacy-fabricated-" + uuid.uuid4().hex[:8]
     scripted = ScriptedLedger(_legacy_replies(execution_id, b"not-a-state-or-generation"))
     code, body = _legacy_dispatch(scripted, execution_id)
+    capture_outcome(code, body)
     expect(code == 3 and body == "", f"fabricated read bytes must not export success: {code} {body!r}")
     expect(scripted.calls == [native.OP_CREATE, native.OP_CLAIM, native.OP_READ_STATE],
            f"fabricated lane must reach read_state after valid create/claim: {scripted.calls}")
@@ -1233,6 +1419,7 @@ def case_a6_legacy_dispatch_wrong_identity(_ctx):
     wrong = native.legacy_state_response(native.OP_READ_STATE, "other-" + execution_id, "executing", 2).encode()
     scripted = ScriptedLedger(_legacy_replies(execution_id, wrong))
     code, body = _legacy_dispatch(scripted, execution_id)
+    capture_outcome(code, body)
     expect(code == 3 and body == "", f"wrong request association must not export success: {code} {body!r}")
     return "3 empty body", "execution_id association enforced"
 
@@ -1242,6 +1429,7 @@ def case_a6_legacy_dispatch_wrong_generation(_ctx):
     wrong = native.legacy_state_response(native.OP_READ_STATE, execution_id, "executing", 3).encode()
     scripted = ScriptedLedger(_legacy_replies(execution_id, wrong))
     code, body = _legacy_dispatch(scripted, execution_id)
+    capture_outcome(code, body)
     expect(code == 3 and body == "", f"wrong generation must not export success: {code} {body!r}")
     return "3 empty body", "expected generation enforced"
 
@@ -1251,6 +1439,7 @@ def case_a6_legacy_dispatch_underreported_read(_ctx):
     payload = native.legacy_state_response(native.OP_READ_STATE, execution_id, "executing", 20).encode()
     scripted = ScriptedLedger(_legacy_replies(execution_id, (payload, len(payload) - 1)))
     code, body = _legacy_dispatch(scripted, execution_id)
+    capture_outcome(code, body)
     expect(code == 3 and body == "", f"underreported valid read prefix must not export success: {code} {body!r}")
     return "3 empty body", "trailing response byte detects length inconsistency"
 
@@ -1272,6 +1461,7 @@ def case_a6_legacy_dispatch_parser_predicates(_ctx):
     expect(code == 3 and body == "", f"out-of-enum legacy state must not export success: {code} {body!r}")
     noncanonical = valid.replace("generation=2", "generation=02", 1)
     code, body = run(noncanonical)
+    capture_outcome(code, body)
     expect(code == 3 and body == "", f"noncanonical legacy generation must not export success: {code} {body!r}")
     return "schema/op/state/generation predicates all reject", "otherwise-valid discriminators"
 
@@ -1280,6 +1470,7 @@ def case_a6_legacy_dispatch_delimiter_refusal(_ctx):
     execution_id = "legacy-delimiter\x1f" + uuid.uuid4().hex[:8]
     scripted = ScriptedLedger(_legacy_replies(execution_id, b"not-a-state-or-generation"))
     code, body = _legacy_dispatch(scripted, execution_id)
+    capture_outcome(code, body)
     expect(code == 1 and body == "", f"delimiter identity must refuse before SQL/callback: {code} {body!r}")
     expect(scripted.calls == [], f"delimiter identity must not invoke any ledger operation: {scripted.calls}")
     return "1 empty body no callback", "request framing cannot truncate identity"
@@ -1294,6 +1485,7 @@ def case_a6_legacy_dispatch_unknown_recovery(_ctx):
         native.OP_RECONCILE_READ: recovery,
     })
     code, body = _legacy_dispatch(scripted, execution_id)
+    capture_outcome(code, body)
     expect(code == 3, f"readable recovery after unknown claim must stay unknown, saw {code} {body!r}")
     expect(body == "executing:2", f"validated recovery observation projection mismatch: {body!r}")
     return f"3 observation={body}", "recovery read cannot upgrade unknown claim"
@@ -1315,7 +1507,9 @@ def case_a6_clock_negative_lanes(_ctx):
     expect(_clock_call(b"not-a-number") < 0, "malformed clock observation must reject")
     expect(_clock_call(str(2**63).encode()) < 0, "out-of-range clock observation must reject")
     expect(_clock_call(b"0") < 0, "zero clock observation must reject")
-    expect(_clock_call(b"12345x", 5) < 0, "underreported clock prefix must reject length inconsistency")
+    underreported = _clock_call(b"12345x", 5)
+    capture_outcome(underreported, None)
+    expect(underreported < 0, "underreported clock prefix must reject length inconsistency")
     return "control=12345 oversize/malformed/range negative", "complete canonical decimal only"
 
 
@@ -1326,7 +1520,9 @@ def case_a6_idle_lanes(ctx):
         runtime = native.OwnerRuntime(transport)
         expect(runtime.is_idle() == 0, f"idle control must be positive proof 0, saw {runtime.is_idle()}")
         transport.set_txn_open(True)
-        expect(runtime.is_idle() == 1, f"non-IDLE must export refusal 1, saw {runtime.is_idle()}")
+        nonidle = runtime.is_idle()
+        capture_outcome(nonidle, None)
+        expect(nonidle == 1, f"non-IDLE must export refusal 1, saw {nonidle}")
         return "idle=0 nonidle=1", "unproven transaction state is not idle"
     finally:
         conn.close()
@@ -1357,6 +1553,7 @@ def case_a2_common_parser_wrong_op(_ctx):
     auth = native.make_auth("owner-parser", "fence-parser")
     payload = _typed_claim_payload(record, auth, op=99)
     code, body = _scripted_claim(record, auth, payload)
+    capture_outcome(code, body)
     expect((code, body.get("status"), body.get("reason")) == (3, "Unknown", "claim_wire_unknown"),
            f"wrong response op must fail the live common parser: {code} {body}")
     expect(rejection_facts_empty(body), "wrong-op rejection facts must be empty")
@@ -1369,6 +1566,7 @@ def case_a2_common_parser_negative_length(_ctx):
     # The callback reports a negative length/status; the export must treat it as
     # wire uncertainty, never as a successful empty success.
     code, body = _scripted_claim(record, auth, b"", reported=-1)
+    capture_outcome(code, body)
     expect((code, body.get("status"), body.get("reason")) == (3, "Unknown", "claim_wire_unknown"),
            f"negative callback length must stay a wire failure: {code} {body}")
     expect(rejection_facts_empty(body), "negative-length rejection facts must be empty")
@@ -1380,6 +1578,7 @@ def case_a2_common_parser_oversize_length(_ctx):
     auth = native.make_auth("owner-parser", "fence-parser")
     valid = _typed_claim_payload(record, auth)
     code, body = _scripted_claim(record, auth, valid, reported=65537)
+    capture_outcome(code, body)
     expect((code, body.get("status"), body.get("reason")) == (3, "Unknown", "claim_wire_unknown"),
            f"oversize callback length must reject before parsing: {code} {body}")
     expect(rejection_facts_empty(body), "oversize rejection facts must be empty")
@@ -1396,6 +1595,7 @@ def case_a5_execute_create_wrong_obligation(ctx):
         transport.add_rule(native.OP_CREATE_OBLIGATION, edit_facts(obligation_id=str(uuid.uuid4())))
         with tempfile.TemporaryDirectory(prefix="v29-e5-") as evidence_dir:
             code, report = driver.execute(record, auth, evidence_dir, envelope)
+            capture_outcome(code, report)
             expect((code, report.get("stage"), report.get("reason"))
                    == (1, "create_obligation", "obligation_create_not_committed"),
                    f"wrong obligation id must not bind create success: {code} {report}")
@@ -1419,6 +1619,7 @@ def case_a5_execute_create_stale_replay(ctx):
         transport.add_rule(native.OP_CREATE_OBLIGATION, stale_replay)
         with tempfile.TemporaryDirectory(prefix="v29-e5-") as evidence_dir:
             code, report = driver.execute(record, auth, evidence_dir, envelope)
+            capture_outcome(code, report)
             expect((code, report.get("stage"), report.get("reason"))
                    == (1, "create_obligation", "obligation_create_not_committed"),
                    f"stale replayed create facts must not authorize claim: {code} {report}")
@@ -1440,6 +1641,7 @@ def case_a5_execute_create_reason_contradiction(ctx):
         transport.add_rule(native.OP_CREATE_OBLIGATION, edit_body(reason="successful_but_explained"))
         with tempfile.TemporaryDirectory(prefix="v29-e5-") as evidence_dir:
             code, report = driver.execute(record, auth, evidence_dir, envelope)
+            capture_outcome(code, report)
             expect((code, report.get("stage"), report.get("reason"))
                    == (1, "create_obligation", "obligation_create_not_committed"),
                    f"successful status carrying a reason must be contradictory: {code} {report}")
@@ -1461,6 +1663,7 @@ def case_a5_execute_boundary_replay(ctx):
         transport.add_rule(native.OP_BOUNDARY_CORE, edit_body(status="Replay"))
         with tempfile.TemporaryDirectory(prefix="v29-e5-") as evidence_dir:
             code, report = driver.execute(record, auth, evidence_dir, envelope)
+            capture_outcome(code, report)
             expect((code, report.get("stage"), report.get("reason")) == (1, "boundary", "boundary_response_unvalidated"),
                    f"unproven boundary replay must stop before action: {code} {report}")
             ops = [json.loads(r).get("op") for r in transport.requests]
@@ -1482,6 +1685,7 @@ def case_a5_execute_reread_mismatch(ctx):
         transport.add_rule(native.OP_REREAD_BOUNDARY, edit_facts(boundary_id="bnd-wrong-" + uuid.uuid4().hex[:8]))
         with tempfile.TemporaryDirectory(prefix="v29-e5-") as evidence_dir:
             code, report = driver.execute(record, auth, evidence_dir, envelope)
+            capture_outcome(code, report)
             expect((code, report.get("stage"), report.get("reason"))
                    == (1, "boundary_visibility", "boundary_visibility_doubt"),
                    f"mismatched boundary reread must stop before action: {code} {report}")
@@ -1522,6 +1726,7 @@ def _nonowned_rows():
 def case_a5_round_trip_nonowned_positive(_ctx):
     rows = _nonowned_rows()
     row = rows["positive"]
+    capture_outcome(row.get("code"), None)
     expect(row.get("code") == "4" and row.get("id_written") == "true",
            f"non-owned exact replay must export 4 with original id: {row}")
     return f"nonowned code={row.get('code')} id={row.get('id_written')}", "ABI-safe Rust fixture export_abi"
@@ -1532,6 +1737,7 @@ def case_a5_round_trip_nonowned_rejected_second(_ctx):
     altered = rows["altered_second"]
     negative = rows["negative_second"]
     fresh = rows["fresh_second"]
+    capture_outcome(fresh.get("code"), None)
     expect(altered.get("code") == "3" and altered.get("id_written") == "false",
            f"non-owned contradictory second presentation must fail closed: {altered}")
     expect(negative.get("code") == "3" and negative.get("id_written") == "false",
@@ -1557,6 +1763,7 @@ def case_a6_evidence_append_io_failure(_ctx):
             occupied = Path(directory) / "ref-io"
             occupied.write_bytes(b"original")
             code = lib.v29_evidence_append(store, b"ref-io", 6, b"new", 3)
+            capture_outcome(code, None)
             expect(int(code) == -3, f"failed append must be io error -3, saw {code}")
             expect(occupied.read_bytes() == b"original", "failed append must not overwrite existing evidence")
         finally:
@@ -1569,6 +1776,7 @@ def case_a6_probe_negative_callback(_ctx):
         def explode(_kind):
             raise RuntimeError("probe negative")
         code = probe.step(native.CALL_PY_EXCEPTION, explode)
+        capture_outcome(code, None)
         expect(code == native.PYTHON_EXCEPTION, f"negative callback must remain failure, saw {code}")
         expect("probe negative" in probe.handler_error(), "negative callback diagnostic preserved")
     return "step=-3 diagnostic", "no exception-to-success conversion"
@@ -1577,6 +1785,7 @@ def case_a6_probe_negative_callback(_ctx):
 def case_a6_probe_nested_refusal(_ctx):
     with native.NativeProbe() as probe:
         code = probe.step(native.CALL_REENTRANT, lambda _kind: probe.nested())
+        capture_outcome(code, None)
         expect(code == native.NESTED_CALL_REFUSED, f"nested callback must be refused, saw {code}")
         expect(probe.nested() == native.OK, "reentrancy guard must be released after refusal")
     return "nested=-1 then guard released", "reentrancy is not success"
@@ -1585,6 +1794,7 @@ def case_a6_probe_nested_refusal(_ctx):
 def case_a6_probe_contained_panic(_ctx):
     with native.NativeProbe() as probe:
         code = probe.panic_probe()
+        capture_outcome(code, None)
         expect(code == native.PANIC_CONTAINED, f"contained panic must remain failure, saw {code}")
         expect("deliberate boundary panic" in probe.last_error(), "contained panic diagnostic preserved")
         expect(probe.step(native.CALL_THREAD, lambda _kind: 0) == native.OK,
@@ -1597,6 +1807,7 @@ def case_a6_probe_txn_unknown_verdict(_ctx):
         expect(probe.txn(native.CALL_TX_BEGIN) == native.OK, "txn begin marker recorded")
         expect(probe.txn(native.TXN_UNKNOWN) == native.OK, "txn unknown marker recording itself succeeds")
         verdict = probe.txn_verdict()
+        capture_outcome(verdict, None)
         expect(verdict == native.UNKNOWN_COMMIT,
                f"recorded unknown must produce UNKNOWN_COMMIT verdict, saw {verdict}")
     return "txn marker 0 verdict=-6", "recording marker is not ledger commit"
@@ -1605,7 +1816,9 @@ def case_a6_probe_txn_unknown_verdict(_ctx):
 def case_a6_probe_bad_buffer_length(_ctx):
     with native.NativeProbe() as probe:
         expect(probe.buffer_check(64) == native.OK, "buffer length 64 control must be exact success")
-        expect(probe.buffer_check(65) == native.BUFFER_MISMATCH,
+        bad_length = probe.buffer_check(65)
+        capture_outcome(bad_length, None)
+        expect(bad_length == native.BUFFER_MISMATCH,
                "bad buffer length 65 must be a probe failure, not success")
     return "buffer 64=0 65=-4", "oversize claim rejected explicitly"
 
@@ -1618,6 +1831,7 @@ def case_a6_legacy_dispatch_fabricated_create(_ctx):
         native.OP_READ_STATE: native.legacy_state_response(native.OP_READ_STATE, execution_id, "executing", 2).encode(),
     })
     code, body = _legacy_dispatch(scripted, execution_id)
+    capture_outcome(code, body)
     expect(code == 3 and body == "", f"fabricated create bytes must not export success: {code} {body!r}")
     expect(scripted.calls == [native.OP_CREATE], f"fabricated create must stop before claim: {scripted.calls}")
     return "3 empty body", "arbitrary positive create bytes rejected"
@@ -1632,6 +1846,7 @@ def case_a6_legacy_dispatch_fabricated_claim(_ctx):
         native.OP_RECONCILE_READ: native.legacy_state_response(native.OP_RECONCILE_READ, execution_id, "executing", 2).encode(),
     })
     code, body = _legacy_dispatch(scripted, execution_id)
+    capture_outcome(code, body)
     expect(code == 3 and body == "executing:2", f"fabricated claim bytes must not export success: {code} {body!r}")
     expect(scripted.calls == [native.OP_CREATE, native.OP_CLAIM, native.OP_RECONCILE_READ],
            f"fabricated claim must force reconcile rather than read-state success: {scripted.calls}")
@@ -1699,6 +1914,8 @@ def case_a5_round_trip_owned_reused_output_rejections(ctx):
             boundary_ops = [json.loads(item) for item in transport.requests[request_count:]
                             if json.loads(item).get("op") == native.OP_BOUNDARY_CORE]
             rows = scalar(conn, "SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s", (execution_id,))
+            if name == "second_fresh_mint":
+                capture_outcome(code, None, reason=after or None)
             expect(before == stored_control, f"{name} lane must reuse initialized success storage, saw {before!r}")
             expect(code == expected_code and after == expected_output,
                    f"{name} rejection must replace stale boundary facts with the typed diagnostic: {code} {after!r}")
@@ -1739,6 +1956,73 @@ def case_a5_round_trip_owned_reused_output_rejections(ctx):
 # Runner.
 # ---------------------------------------------------------------------------
 
+EXPECTED_OUTCOMES = {
+    "a1_boundary_expiry_mismatch": (3, "Unknown", "boundary_response_unvalidated"),
+    "a2_claim_ticket_mismatch": (3, "Unknown", "claim_response_unvalidated"),
+    "a2_revalidate_deadline_overflow": (3, "Unknown", "revalidate_response_unvalidated"),
+    "a2_settle_outcome_digest_mismatch": (3, "Unknown", "settle_response_unvalidated"),
+    "a2_reconcile_outcome_digest_mismatch": (3, "Unknown", "reconcile_response_unvalidated"),
+    "a2_reconcile_impossible_reason": (3, "Unknown", "reconcile_response_unvalidated"),
+    "a2_reread_record_outer_ticket": (3, "Corrupt", "record_response_unvalidated"),
+    "a2_reread_boundary_wrong_record": (3, "Corrupt", "boundary_reread_response_unvalidated"),
+    "a2_common_parser_wrong_schema": (3, "Unknown", "claim_wire_unknown"),
+    "a2_common_parser_wire_garbage": (3, "Unknown", "boundary_wire_unknown"),
+    "a2_common_parser_wrong_op": (3, "Unknown", "claim_wire_unknown"),
+    "a2_common_parser_negative_length": (3, "Unknown", "claim_wire_unknown"),
+    "a2_common_parser_oversize_length": (3, "Unknown", "claim_wire_unknown"),
+    "a3_positive_session_control": (0, "Committed", OUTCOME_NA),
+    "a3_boundary_exact_replay": (4, "Replay", OUTCOME_NA),
+    "a3_settle_exact_replay": (4, "Replay", OUTCOME_NA),
+    "a3_reread_missing": (0, "Missing", OUTCOME_NA),
+    "a3_extra_fact_rejection": (3, "Unknown", "claim_response_unvalidated"),
+    "a3_reconcile_adopted_vs_debt": (0, "Debt", OUTCOME_NA),
+    "a4_missing_rust_permit": (2, "Conflict", "missing_rust_permit"),
+    "a4_malformed_input": (1, "Invalid", "malformed_request"),
+    "a4_wrong_thread_refusal": (1, "Invalid", "thread_affinity_violated"),
+    "a4_exact_fit_and_short_delivery": (-1, OUTCOME_NA, OUTCOME_NA),
+    "a4_null_output": (-1, OUTCOME_NA, OUTCOME_NA),
+    "a4_stale_buffer_no_success": (3, "Unknown", "revalidate_response_unvalidated"),
+    "a4_post_good_local_rejection": (1, "Invalid", "outstanding_claim"),
+    "a5_execute_positive": (0, OUTCOME_NA, "committed"),
+    "a5_execute_boundary_expiry": (1, OUTCOME_NA, "boundary_response_unvalidated"),
+    "a5_execute_create_contradiction": (1, OUTCOME_NA, "obligation_create_not_committed"),
+    "a5_execute_outcome_handoff_negative": (3, OUTCOME_NA, "outcome_handoff_unvalidated"),
+    "a5_execute_create_wrong_obligation": (1, OUTCOME_NA, "obligation_create_not_committed"),
+    "a5_execute_create_stale_replay": (1, OUTCOME_NA, "obligation_create_not_committed"),
+    "a5_execute_create_reason_contradiction": (1, OUTCOME_NA, "obligation_create_not_committed"),
+    "a5_execute_boundary_replay": (1, OUTCOME_NA, "boundary_response_unvalidated"),
+    "a5_execute_reread_mismatch": (1, OUTCOME_NA, "boundary_visibility_doubt"),
+    "a5_round_trip_owned_positive": (4, OUTCOME_NA, OUTCOME_NA),
+    "a5_round_trip_owned_altered_second": (3, OUTCOME_NA, "boundary_response_unvalidated"),
+    "a5_round_trip_owned_second_negative": (3, OUTCOME_NA, "boundary_wire_unknown"),
+    "a5_round_trip_owned_second_conflict": (2, OUTCOME_NA, "missing_intent"),
+    "a5_round_trip_owned_reused_output_rejections": (3, OUTCOME_NA, "recovery_lane_write_reported"),
+    "a5_round_trip_nonowned_positive": (4, OUTCOME_NA, OUTCOME_NA),
+    "a5_round_trip_nonowned_rejected_second": (3, OUTCOME_NA, OUTCOME_NA),
+    "a6_clock_positive": (OUTCOME_POSITIVE_INT, OUTCOME_NA, OUTCOME_NA),
+    "a6_clock_negative_lanes": (-1, OUTCOME_NA, OUTCOME_NA),
+    "a6_legacy_dispatch_positive": (0, OUTCOME_NA, OUTCOME_NA),
+    "a6_legacy_dispatch_fabricated_create": (3, OUTCOME_NA, OUTCOME_NA),
+    "a6_legacy_dispatch_fabricated_claim": (3, OUTCOME_NA, OUTCOME_NA),
+    "a6_legacy_dispatch_fabricated_read": (3, OUTCOME_NA, OUTCOME_NA),
+    "a6_legacy_dispatch_wrong_identity": (3, OUTCOME_NA, OUTCOME_NA),
+    "a6_legacy_dispatch_wrong_generation": (3, OUTCOME_NA, OUTCOME_NA),
+    "a6_legacy_dispatch_underreported_read": (3, OUTCOME_NA, OUTCOME_NA),
+    "a6_legacy_dispatch_parser_predicates": (3, OUTCOME_NA, OUTCOME_NA),
+    "a6_legacy_dispatch_delimiter_refusal": (1, OUTCOME_NA, OUTCOME_NA),
+    "a6_legacy_dispatch_unknown_recovery": (3, OUTCOME_NA, OUTCOME_NA),
+    "a6_idle_lanes": (1, OUTCOME_NA, OUTCOME_NA),
+    "a6_process_admit_lanes": (1, OUTCOME_NA, "root_entry_malformed"),
+    "a6_evidence_append_lanes": (-2, OUTCOME_NA, OUTCOME_NA),
+    "a6_probe_lanes": (-4, OUTCOME_NA, OUTCOME_NA),
+    "a6_evidence_append_io_failure": (-3, OUTCOME_NA, OUTCOME_NA),
+    "a6_probe_negative_callback": (-3, OUTCOME_NA, OUTCOME_NA),
+    "a6_probe_nested_refusal": (-1, OUTCOME_NA, OUTCOME_NA),
+    "a6_probe_contained_panic": (-2, OUTCOME_NA, OUTCOME_NA),
+    "a6_probe_bad_buffer_length": (-4, OUTCOME_NA, OUTCOME_NA),
+    "a6_probe_txn_unknown_verdict": (-6, OUTCOME_NA, OUTCOME_NA),
+}
+
 MANIFEST = [
     ("a1_boundary_expiry_mismatch", "A1", "v29_owner_session_boundary", 21, case_a1_boundary_expiry_mismatch),
     ("a2_claim_ticket_mismatch", "A2", "v29_owner_session_claim", 20, case_a2_claim_ticket_mismatch),
@@ -1765,6 +2049,7 @@ MANIFEST = [
     ("a4_exact_fit_and_short_delivery", "A4", "v29_owner_session_boundary", 21, case_a4_exact_fit_and_short_delivery),
     ("a4_null_output", "A4", "v29_owner_session_boundary", 21, case_a4_null_output),
     ("a4_stale_buffer_no_success", "A4", "v29_owner_session_revalidate", 22, case_a4_stale_buffer_no_success),
+    ("a4_post_good_local_rejection", "A4", "v29_owner_session_claim", 20, case_a4_post_good_local_rejection),
     ("a5_execute_positive", "A5", "v29_owner_execute", "30/20/21/26/32/22/7/31/23", case_a5_execute_positive),
     ("a5_execute_boundary_expiry", "A5", "v29_owner_execute", 21, case_a5_execute_boundary_expiry),
     ("a5_execute_create_contradiction", "A5", "v29_owner_execute", 30, case_a5_execute_create_contradiction),
@@ -1806,6 +2091,16 @@ MANIFEST = [
 ]
 
 
+def format_row(case_id, criterion, symbol, op, verdict, projection, durable, detail, expected, actual) -> str:
+    line = (f"row|case={case_id}|criterion={criterion}|symbol={symbol}|op={op}"
+            f"|expected_code={expected[0]}|expected_status={expected[1]}|expected_reason={expected[2]}"
+            f"|actual_code={actual[0]}|actual_status={actual[1]}|actual_reason={actual[2]}"
+            f"|verdict={verdict}|projection={projection or '-'}|durable={durable or '-'}")
+    if detail:
+        line += f"|detail={detail}"
+    return line
+
+
 def main() -> int:
     global CASES
     CASES = 0
@@ -1819,6 +2114,10 @@ def main() -> int:
     print(f"loader|dylib={library}|sha256={loader_identity}")
 
     registry = migrations._load_step_registry(profile="g3")
+    manifest_ids = {item[0] for item in MANIFEST}
+    if set(EXPECTED_OUTCOMES) != manifest_ids:
+        print("export_contract=fail structured outcome inventory mismatch")
+        return 1
     rows = []
     seen = set()
     failures = 0
@@ -1850,36 +2149,51 @@ def main() -> int:
             if not manifest:
                 raise RuntimeError(f"unknown G3 witness lane: {selected}")
         for case_id, criterion, symbol, op, fn in manifest:
+            expected = tuple(str(part) for part in EXPECTED_OUTCOMES.get(case_id, (OUTCOME_NOT_CAPTURED,) * 3))
             if case_id in seen:
-                print(f"row|case={case_id}|verdict=FAIL|detail=duplicate case id")
+                print(format_row(case_id, criterion, symbol, op, "FAIL", "", "", "duplicate case id",
+                                 expected, (OUTCOME_NOT_CAPTURED,) * 3), flush=True)
                 failures += 1
                 continue
             seen.add(case_id)
             row = None
+            begin_case_outcome(case_id, expected)
             try:
                 projection, durable = fn(ctx)
-                row = (case_id, criterion, symbol, op, "PASS", projection, durable, "")
+                expected, actual, outcome_error = finish_case_outcome()
+                if outcome_error:
+                    if selected:
+                        _witness_terminal("assertion_failure", outcome_error)
+                        raise CaseFailure(outcome_error)
+                    failures += 1
+                    row = (case_id, criterion, symbol, op, "FAIL", projection, durable, outcome_error, expected, actual)
+                else:
+                    row = (case_id, criterion, symbol, op, "PASS", projection, durable, "", expected, actual)
             except CaseFailure as exc:
                 if selected:
                     raise
                 failures += 1
-                row = (case_id, criterion, symbol, op, "FAIL", "", "", str(exc))
+                raw_actual = _CASE_OUTCOME.get("actual")
+                actual = (tuple(outcome_part(part) for part in raw_actual) if raw_actual is not None
+                          else (OUTCOME_NOT_CAPTURED,) * 3)
+                row = (case_id, criterion, symbol, op, "FAIL", "", "", str(exc), expected, actual)
             except Exception as exc:  # noqa: BLE001 - fixture failure is not semantic rejection
                 if selected:
                     raise
                 failures += 1
-                row = (case_id, criterion, symbol, op, "FAIL", "", "", f"fixture_error:{type(exc).__name__}:{exc}")
+                raw_actual = _CASE_OUTCOME.get("actual")
+                actual = (tuple(outcome_part(part) for part in raw_actual) if raw_actual is not None
+                          else (OUTCOME_NOT_CAPTURED,) * 3)
+                row = (case_id, criterion, symbol, op, "FAIL", "", "", f"fixture_error:{type(exc).__name__}:{exc}", expected, actual)
             rows.append(row)
             r = row
-            line = (f"row|case={r[0]}|criterion={r[1]}|symbol={r[2]}|op={r[3]}"
-                    f"|verdict={r[4]}|projection={r[5] or '-'}|durable={r[6] or '-'}")
-            if r[7]:
-                line += f"|detail={r[7]}"
-            print(line, flush=True)
+            print(format_row(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9]), flush=True)
     missing = [case_id for case_id, _c, _s, _o, _f in manifest if case_id not in seen]
     if missing:
         for case_id in missing:
-            print(f"row|case={case_id}|verdict=FAIL|detail=missing")
+            expected = tuple(str(part) for part in EXPECTED_OUTCOMES.get(case_id, (OUTCOME_NOT_CAPTURED,) * 3))
+            print(format_row(case_id, "", "", "", "FAIL", "", "", "missing",
+                             expected, (OUTCOME_NOT_CAPTURED,) * 3), flush=True)
         failures += len(missing)
     if failures or not rows:
         _witness_terminal("failed", f"cases={len(rows)} failures={failures + (0 if rows else 1)}")

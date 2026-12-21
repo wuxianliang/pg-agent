@@ -163,6 +163,26 @@ Evidence: red-focused exit `1` on the pre-fix bytes; green-focused exit `0` afte
 **This is the candidate for the seventh independent review, not a closure claim.** R2/F7 remains
 parked; the four residual dispositions belong to that reviewer.
 
+### Seventh-review evidence repair (2026-12-21)
+
+The two A-blocking evidence findings are repaired without production changes:
+
+- every export row now prints structured `expected_code/status/reason` and
+  `actual_code/status/reason`; all 64 rows carry the six fields;
+- `a4_post_good_local_rejection` reuses a live session after a real committed boundary, then
+  proves a second claim is locally refused as `1/Invalid/outstanding_claim` with zero new
+  callbacks, zero rows for the second execution, and stale success replaced;
+- the mutation audit's export assertion cardinality and physical line inventory are re-anchored
+  to the final test bytes (225 executed export assertions); no mutant family or residual changed.
+
+Measured independently after integration: export 64, mutation audit `145 / 64-of-64 / 4 residual`,
+permit 123, native-owner 31; full regression `gates=24 cases=968`, aggregate 19/19, frozen G1/G2
+preserved. The active documentation contradictions named by the seventh review were synchronized
+in `7b32604`.
+
+**Ready for re-review, not closed.** The four residual dispositions remain for independent
+adjudication; R2/F7 remains parked.
+
 ### Review outcome (2026-12-21, seventh review)
 
 Candidate `a009eee`. Verdicts: **A / engineering — reject (still open under the fixed matrix); B /
