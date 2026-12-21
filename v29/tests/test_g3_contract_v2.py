@@ -121,6 +121,15 @@ def main() -> int:
           "positive contract permits exec migration registration")
     check(("exact", "v29/migrations.py") in permitted_identity,
           "positive contract retains guarded root migration exception")
+    for required_test_path in (
+        "v29/tests/test_g3_schema_v3.py",
+        "v29/tests/test_contracts.py",
+        "v29/tests/test_g3_registry.py",
+        "v29/tests/test_g3_accept.py",
+        "v29/tests/test_g3_evidence.py",
+    ):
+        check(("exact", required_test_path) in permitted_identity,
+              f"positive contract permits closeout test path {required_test_path}")
 
     # Closeout write-set negatives: required paths cannot be omitted or substituted,
     # and frozen G0/G1/G2 surfaces cannot be smuggled into the mutable set.
@@ -131,6 +140,15 @@ def main() -> int:
         ]
 
     expect_failure("required closeout edit missing", CONTRACT_PATH, missing_runner_edit,
+                   "closeout permitted edit count mismatch")
+
+    def missing_schema_test_edit(document: dict) -> None:
+        document["permitted_edits"] = [
+            row for row in document["permitted_edits"]
+            if row.get("path") != "v29/tests/test_g3_schema_v3.py"
+        ]
+
+    expect_failure("required schema test edit missing", CONTRACT_PATH, missing_schema_test_edit,
                    "closeout permitted edit count mismatch")
 
     def substituted_closeout_edit(document: dict) -> None:

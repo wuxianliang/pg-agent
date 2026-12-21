@@ -329,6 +329,12 @@
   },
   {
    "match": "exact",
+   "path": "v29/tests/test_g3_schema_v3.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_schema_v3.py",
+   "reason": "Closeout-owned static/composition gate for the schema_v3 successor SQL family."
+  },
+  {
+   "match": "exact",
    "path": "v29/g3_vector_runner.py",
    "protected_by": ".venv/bin/python v29/tests/test_g3_vector_runner.py",
    "reason": "Closeout-owned OA/ES vector execution runner."
@@ -347,9 +353,21 @@
   },
   {
    "match": "exact",
+   "path": "v29/tests/test_g3_evidence.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_evidence.py",
+   "reason": "Closeout-owned evidence gate for OA/ES vector execution artifacts."
+  },
+  {
+   "match": "exact",
    "path": "v29/exec/accept.py",
    "protected_by": ".venv/bin/python v29/tests/test_g3_accept.py",
    "reason": "Closeout-owned thin G3 acceptance entrypoint."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_accept.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_accept.py",
+   "reason": "Closeout-owned acceptance gate for the thin G3 profile."
   },
   {
    "match": "exact",
@@ -362,6 +380,18 @@
    "path": "v29/exec/migrations.py",
    "protected_by": ".venv/bin/python v29/tests/test_g3_registry.py",
    "reason": "Closeout-owned declarative exec migration registry must register the schema_v3 successor step. The G2-bound root v29/migrations.py remains only a separately guarded controlled exception."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_registry.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_registry.py",
+   "reason": "Closeout-owned registry gate may add only the catalog assertions needed for registering version 10."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_contracts.py",
+   "protected_by": ".venv/bin/python v29/tests/test_contracts.py",
+   "reason": "Existing contract gate may be edited only to move the unknown-version probe from version 10 to version 11 after schema_v3 registration; no broader contract relaxation is permitted."
   }
  ],
  "plan": "docs/designs/v29-g3-v25-execution-backend-implementation-plan-2026-12-19.md",

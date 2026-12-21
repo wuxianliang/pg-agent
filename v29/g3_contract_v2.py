@@ -50,12 +50,17 @@ EXPECTED_PERMITTED_EDITS = [
     ("glob", "v29/exec/schema_v3*"),
     ("exact", "v29/exec/guarded_exec_manifest.json"),
     ("exact", "tools/compose_exec_schema.py"),
+    ("exact", "v29/tests/test_g3_schema_v3.py"),
     ("exact", "v29/g3_vector_runner.py"),
     ("exact", "v29/tests/test_g3_vector_runner.py"),
     ("exact", "v29/g3_evidence.py"),
+    ("exact", "v29/tests/test_g3_evidence.py"),
     ("exact", "v29/exec/accept.py"),
+    ("exact", "v29/tests/test_g3_accept.py"),
     ("exact", "tools/check_g3_regression.py"),
     ("exact", "v29/exec/migrations.py"),
+    ("exact", "v29/tests/test_g3_registry.py"),
+    ("exact", "v29/tests/test_contracts.py"),
 ]
 EXPECTED_FORBIDDEN_WRITE_PATTERNS = [
     "docs/designs/v29-g0/vectors/**",
