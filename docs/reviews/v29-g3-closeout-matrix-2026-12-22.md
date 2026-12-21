@@ -20,7 +20,7 @@
 | GC-02 | S0–S8 gates 全绿 | **pass at baseline** | 最终字节上重跑 `24 gates` 全绿；新增 gate/case 数同步 |
 | GC-03 | frozen G1/G2 evidence 不变 | **pass at baseline** | G1 SHA `f931811e…`；G2 `8/2585` + role audit `4565`；bound sources 不变 |
 | GC-04 | R2/F7 conservative action-edge clock | **pass（限定 private trusted-clock contract）** | op32 使用 millisecond ceiling；RTT/post-finish/rate margin 全部进入 checked upper bound；freshness 用 rate-adjusted total age；equality/first-overdue/overflow 有确定性证据；针对性 mutants 全 killed。`1000 ppm` rate premise、no-forward-step premise 与 lease provenance 是合同前提，不是 universal clock/lease guarantee |
-| GC-05 | OA/ES vector-bound execution | **open** | 23 行全部登记：21 required（OA 9 + ES 12）有 frozen digest + manifest binding + assertion/forbidden/io/write evidence；OA-CANCEL/OA-RESTORE 明确 deferred，不 silently drop |
+| GC-05 | OA/ES vector-bound execution | **in progress / partial** | 第一阶段合同前置已建立：23 行全部登记（21 required = OA 9 + ES 12；OA-CANCEL/OA-RESTORE deferred）并有 frozen digest/file SHA/manifest binding/assertion-forbidden-io-write obligations；但 vector lanes 未实现、生产 SQL/语义未改，GC-05 **不得判 pass**。完成标准仍是 21 required 有实际 assertion/forbidden/io/write evidence，2 deferred 不 silently drop |
 | GC-06 | native real process execution | **open** | vendored `ProcessInvokeExecutor` 进入 `v29_owner_execute`；typed descriptor/args 与 durable identity/digest 绑定；external IO 前 IDLE；最多一次 spawn；unknown 不重放 |
 | GC-07 | durable ToolResultRecord lifecycle | **open** | guard-local append/fsync → PG pending promotion → settle 同事务 settled；crash recovery 不重跑；digest mismatch quarantine/debt |
 | GC-08 | V25 settle → Cordis settlement/projection | **open** | 真实 Cordis `tool_call` effect 经既有 `advance` writer 进入 terminal outcome；V25 receipt、ToolResultRecord、Cordis effect 的 identity/digest 对齐；unknown 不伪造 success |
@@ -57,6 +57,15 @@
 4. **GC-07**：durable ToolResultRecord。
 5. **GC-08**：Cordis projection。
 6. **GC-09/10/11**：证据绑定、文档同步、最终双跑。
+
+## 5.1 GC-05 第一阶段状态（2026-12-22）
+
+本阶段只完成 contract 前置，不构成 vector execution evidence：
+
+- successor contract：`v29/exec/g3_contract_v2.json`；`v29/exec/g3_contract_v1.json` byte-preserved，v2 记录其 SHA-256。
+- freeze-amendment manifest：`docs/reviews/v29-g3-oa-es-vector-freeze-amendment-v1.json`；23 行 OA/ES vector 全部登记，21 required / 2 deferred。
+- fail-closed 静态验证：`v29/g3_contract_v2.py` 与 `v29/tests/test_g3_contract_v2.py` 覆盖 digest/file SHA/ID/binding/deferral/v1 lineage 负例。
+- 明确非声明：未实现 vector lanes，未修改 SQL/ledger/native，未改变生产语义，GC-05 仍为 **in progress / partial**，不是 pass。
 
 ## 6. 复现
 

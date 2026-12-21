@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""Static fail-closed gate for the G3 OA/ES freeze amendment and contract v2.
+
+This gate executes no SQL and no vector lane.  It proves the exact contract/manifest
+binding and then probes every required rejection class against disposable copies.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from v29.g3_contract_v2 import (  # noqa: E402
+    CONTRACT_PATH,
+    ES_PATH,
+    G0_MANIFEST_PATH,
+    MANIFEST_PATH,
+    OA_PATH,
+    V1_PATH,
+    ContractValidationError,
+    validate,
+)
+
+CASES = 0
+FIXTURE_FILES = [
+    CONTRACT_PATH,
+    V1_PATH,
+    MANIFEST_PATH,
+    ES_PATH,
+    OA_PATH,
+    G0_MANIFEST_PATH,
+    Path("v29/g2_evidence.py"),
+    Path("v29/cordis/schema_v1.sql"),
+    Path("v29/cordis/schema_v2.sql"),
+    Path("v29/cordis/guarded_ddl_manifest.json"),
+    Path("v29/exec/schema_v1.sql"),
+]
+
+
+def check(condition: bool, label: str) -> None:
+    global CASES
+    CASES += 1
+    if not condition:
+        raise AssertionError(label)
+
+
+def _write_json(root: Path, relative: Path, document: dict) -> None:
+    (root / relative).write_text(
+        json.dumps(document, ensure_ascii=False, sort_keys=True, indent=1) + "\n",
+        encoding="utf-8",
+    )
+
+
+def _fixture() -> tuple[tempfile.TemporaryDirectory, Path]:
+    temporary = tempfile.TemporaryDirectory(prefix="v29-g3-contract-v2-test-")
+    root = Path(temporary.name)
+    for relative in FIXTURE_FILES:
+        destination = root / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / relative, destination)
+    return temporary, root
+
+
+def _mutate_json(root: Path, relative: Path, mutate) -> None:
+    document = json.loads((root / relative).read_text(encoding="utf-8"))
+    mutate(document)
+    _write_json(root, relative, document)
+
+
+def expect_failure(label: str, relative: Path, mutate, needle: str) -> None:
+    temporary, root = _fixture()
+    try:
+        _mutate_json(root, relative, mutate)
+        try:
+            validate(root)
+        except ContractValidationError as exc:
+            check(needle in str(exc), f"{label}: expected {needle!r} in {exc!r}")
+        else:
+            check(False, f"{label}: invalid fixture was accepted")
+    finally:
+        temporary.cleanup()
+
+
+def _vector_row(document: dict, vector_id: str) -> dict:
+    return next(row for row in document["vectors"] if row["vector_id"] == vector_id)
+
+
+def main() -> int:
+    global CASES
+    CASES = 0
+
+    # Positive control on the real repository files.  This is intentionally a static
+    # validation result, not vector execution or GC-05 completion evidence.
+    validation_cases = validate(ROOT)
+    check(validation_cases > 100, "positive validation performs substantive checks")
+    contract = json.loads((ROOT / CONTRACT_PATH).read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / MANIFEST_PATH).read_text(encoding="utf-8"))
+    check(contract["schema"] == "v29-g3-contract-v2", "positive contract schema")
+    check(manifest["schema"] == "v29-g3-oa-es-vector-freeze-amendment-v1", "positive manifest schema")
+    check(len(manifest["vectors"]) == 23, "positive manifest has 23 rows")
+    check(sum(row["g3_requirement"] == "required" for row in manifest["vectors"]) == 21,
+          "positive manifest has 21 required rows")
+    check(sum(row["g3_requirement"] == "deferred" for row in manifest["vectors"]) == 2,
+          "positive manifest has 2 deferred rows")
+    check(contract["implementation_truth"]["vector_lanes_implemented"] is False,
+          "positive contract does not claim lanes")
+    check(contract["vector_freeze_amendment"]["gc05_claim"] == "in_progress_partial_not_pass",
+          "positive contract does not claim GC-05 pass")
+    permitted_identity = [
+        (row.get("match"), row.get("path") or row.get("path_pattern"))
+        for row in contract["permitted_edits"]
+    ]
+    check(("glob", "v29/exec/schema_v3*") in permitted_identity,
+          "positive contract permits bounded schema_v3 family")
+    check(("exact", "v29/exec/migrations.py") in permitted_identity,
+          "positive contract permits exec migration registration")
+    check(("exact", "v29/migrations.py") in permitted_identity,
+          "positive contract retains guarded root migration exception")
+
+    # Closeout write-set negatives: required paths cannot be omitted or substituted,
+    # and frozen G0/G1/G2 surfaces cannot be smuggled into the mutable set.
+    def missing_runner_edit(document: dict) -> None:
+        document["permitted_edits"] = [
+            row for row in document["permitted_edits"]
+            if row.get("path") != "v29/g3_vector_runner.py"
+        ]
+
+    expect_failure("required closeout edit missing", CONTRACT_PATH, missing_runner_edit,
+                   "closeout permitted edit count mismatch")
+
+    def substituted_closeout_edit(document: dict) -> None:
+        row = next(row for row in document["permitted_edits"]
+                   if row.get("path") == "tools/compose_exec_schema.py")
+        row["path"] = "tools/compose_exec_schema_unowned.py"
+
+    expect_failure("closeout edit substitution rejected", CONTRACT_PATH, substituted_closeout_edit,
+                   "closeout permitted edit set")
+
+    def extra_permitted_field(document: dict) -> None:
+        document["permitted_edits"][0]["bypass_gate"] = True
+
+    expect_failure("unknown permitted-edit field rejected", CONTRACT_PATH, extra_permitted_field,
+                   "missing or unknown field")
+
+    def forbidden_surface_edit(document: dict) -> None:
+        row = next(row for row in document["permitted_edits"]
+                   if row.get("path") == "v29/g3_vector_runner.py")
+        row["path"] = "v29/g2_evidence.py"
+
+    expect_failure("frozen surface in closeout edit set rejected", CONTRACT_PATH, forbidden_surface_edit,
+                   "intersects forbidden frozen surface")
+
+    def removed_frozen_surface_rule(document: dict) -> None:
+        patterns = document["closeout_write_policy"]["forbidden_frozen_surface_patterns"]
+        patterns.remove("docs/designs/v29-g0/vectors/**")
+
+    expect_failure("removed G0 frozen-surface rule rejected", CONTRACT_PATH, removed_frozen_surface_rule,
+                   "closeout forbidden frozen-surface patterns")
+
+    # Required negative classes from the freeze-amendment contract.
+    def unknown_id(document: dict) -> None:
+        document["vectors"][0]["vector_id"] = "XX-UNKNOWN-001"
+
+    expect_failure("unknown vector id", MANIFEST_PATH, unknown_id, "unknown vector id")
+
+    def missing_id(document: dict) -> None:
+        document["vectors"] = [row for row in document["vectors"] if row["vector_id"] != "ES-REPLAY-001"]
+
+    expect_failure("missing vector id", MANIFEST_PATH, missing_id, "missing vector id")
+
+    def duplicate_id(document: dict) -> None:
+        document["vectors"].append(dict(document["vectors"][0]))
+
+    expect_failure("duplicate vector id", MANIFEST_PATH, duplicate_id, "duplicate vector id")
+
+    def bad_vector_digest(document: dict) -> None:
+        row = _vector_row(document, "ES-REPLAY-001")
+        row["vector_digest"] = "0" + row["vector_digest"][1:]
+
+    expect_failure("vector digest mismatch", MANIFEST_PATH, bad_vector_digest, "vector digest mismatch")
+
+    def bad_family_sha(document: dict) -> None:
+        row = _vector_row(document, "OA-ADMIT-001")
+        row["family_file_sha256"] = "0" + row["family_file_sha256"][1:]
+
+    expect_failure("family file sha mismatch", MANIFEST_PATH, bad_family_sha, "family file sha256 mismatch")
+
+    def missing_binding(document: dict) -> None:
+        _vector_row(document, "OA-ADMIT-001")["binding"] = None
+
+    expect_failure("required vector missing binding", MANIFEST_PATH, missing_binding,
+                   "required vector missing binding")
+
+    def dropped_deferred(document: dict) -> None:
+        document["vectors"] = [row for row in document["vectors"] if row["vector_id"] != "OA-CANCEL-001"]
+
+    expect_failure("deferred vector silently dropped", MANIFEST_PATH, dropped_deferred,
+                   "deferred vector silently dropped or unmarked")
+
+    def unmarked_deferred(document: dict) -> None:
+        _vector_row(document, "OA-RESTORE-001")["deferral"]["status"] = "deferred"
+
+    expect_failure("deferred vector silently unmarked", MANIFEST_PATH, unmarked_deferred,
+                   "deferred vector silently dropped or unmarked")
+
+    def bad_v1_sha(document: dict) -> None:
+        document["successor_lineage"]["supersedes_sha256"] = "0" * 64
+
+    expect_failure("v1 sha mismatch", CONTRACT_PATH, bad_v1_sha, "v1 sha256 mismatch")
+
+    # Contract-semantic negatives: the validator must remain fail-closed even when the
+    # manifest rows themselves are still exact.
+    def wrong_dispositions(document: dict) -> None:
+        document["vocabularies"]["exec_obligation_wire"]["response_dispositions"] = [
+            "committed", "claimed", "replay", "deferred"
+        ]
+
+    expect_failure("legacy wire dispositions rejected", CONTRACT_PATH, wrong_dispositions,
+                   "exec wire disposition vocabulary")
+
+    def refusal_has_disposition(document: dict) -> None:
+        refusal = document["vocabularies"]["exec_obligation_wire"]["zero_write_refusal_error_object"]
+        refusal["no_disposition"] = False
+
+    expect_failure("refusal disposition rejected", CONTRACT_PATH, refusal_has_disposition,
+                   "refusal object does not forbid disposition")
+
+    def replay_without_method(document: dict) -> None:
+        document["replay_identity"]["tuple"] = ["session_user", "request_key", "strict_canonical_payload"]
+
+    expect_failure("methodless replay identity rejected", CONTRACT_PATH, replay_without_method,
+                   "replay identity tuple")
+
+    def lax_canonical(document: dict) -> None:
+        strict = document["strict_canonical_json"]
+        strict["rejections"] = [item for item in strict["rejections"] if item != "duplicate_object_keys"]
+
+    expect_failure("lax canonical validation rejected", CONTRACT_PATH, lax_canonical,
+                   "strict canonical rejection missing duplicate_object_keys")
+
+    def wrong_g1_binding(document: dict) -> None:
+        binding = _vector_row(document, "ES-CANON-001")["binding"]["g1_operation_binding"]
+        binding["operation"] = "some_other_operation"
+
+    expect_failure("G1 binding substitution rejected", MANIFEST_PATH, wrong_g1_binding,
+                   "must reuse the exact G1 operation binding")
+
+    print(f"[passed] v29 g3 contract v2 freeze amendment; cases={CASES}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

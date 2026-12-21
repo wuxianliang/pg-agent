@@ -1,0 +1,617 @@
+{
+ "closeout_write_policy": {
+  "forbidden_frozen_surface_patterns": [
+   "docs/designs/v29-g0/vectors/**",
+   "v29/cordis/**",
+   "v29/g1_vector_runner.py",
+   "v29/tests/test_g1_*.py",
+   "v29/g2_evidence.py",
+   "v29/tests/test_g2_*.py",
+   "v29/exec/schema_v1.sql",
+   "v29/exec/schema_v2*"
+  ],
+  "g2_bound_controlled_exceptions": [
+   "v29/migrations.py"
+  ],
+  "meaning": "The permitted edit list is the complete closeout-owned mutable production/tooling set for the GC-05 successor implementation, plus the single explicitly guarded G2-bound root migration exception carried forward from v1. It is not execution credit and does not authorize semantic drift. G0 vectors, all other G1/G2 frozen surfaces, and existing schema_v1/schema_v2 SQL remain forbidden write surfaces.",
+  "permitted_edits_rule": "exact_closeout_owned_set_no_additions_removals_or_substitutions"
+ },
+ "entrypoints": {
+  "count": 18,
+  "methods": [
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_create"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_boundary_committed"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_executing"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_evidence_ready"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_settled"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_visibility_unknown"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_unknown"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_start_compensation"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_compensated"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_compensation_failed"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_compensation_not_sent"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_not_sent"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_resolve"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_classify_visibility"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_reconcile_orphan"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_get"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "operator",
+    "name": "operator_obligation_reconcile"
+   },
+   {
+    "grant_required": false,
+    "grantees": [],
+    "kind": "restore",
+    "name": "restore_epoch_record_check"
+   }
+  ],
+  "not_v25_core_methods": true,
+  "schema": "v29_exec",
+  "signature": "request_canonical bytea -> bytea"
+ },
+ "ffi": {
+  "live_lifecycle_proved_in": "G3-S6",
+  "negatives": [
+   "nested_call",
+   "wrong_thread",
+   "rust_panic",
+   "python_exception",
+   "buffer_cleanup",
+   "commit",
+   "rollback",
+   "idle",
+   "unknown_commit"
+  ],
+  "protocol_proved_in": "G3-S1",
+  "s1_must_not_claim_live_evidence": true
+ },
+ "forbidden_edits": [
+  {
+   "path": "v29/g2_evidence.py",
+   "sha256": "cd63161ea17519610d062551b2975019fb3e5afb51fe4e10fee40124ccdd3647"
+  },
+  {
+   "path": "v29/cordis/schema_v1.sql",
+   "sha256": "3257e13595393073c349b6e4e9c65e1ee196d80ef1448041f98a3abcabae097c"
+  },
+  {
+   "path": "v29/cordis/schema_v2.sql",
+   "sha256": "1e9b2a00f7813ccb35aee553a92b185ba94f1e3d4d65b7c84042ad2dc2351fab"
+  },
+  {
+   "path": "v29/cordis/guarded_ddl_manifest.json",
+   "sha256": "ebc26faf6d6550a51aee104bbbd6fc6ce222461c905cd6a3fa6d00c0e04002ac"
+  },
+  {
+   "path": "v29/exec/schema_v1.sql",
+   "sha256": "bac2690530ec55ebba3dd5ed881802617f39df188f26c1f36cd88fceae0916da"
+  }
+ ],
+ "frozen_evidence": {
+  "cordis_gates": [
+   "v29/tests/test_cordis_b5_kernel.py",
+   "v29/tests/test_cordis_install.py",
+   "v29/tests/test_cordis_pin.py",
+   "v29/tests/test_cordis_inverse.py",
+   "v29/tests/test_cordis_debt.py",
+   "v29/tests/test_cordis_events.py",
+   "v29/tests/test_cordis_concurrency.py",
+   "v29/tests/test_cordis_operator.py",
+   "v29/tests/test_cordis_role_audit.py"
+  ],
+  "g1": {
+   "command": ".venv/bin/python -m v29.migrations accept",
+   "execution_sha256": "f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978",
+   "required_line": "migration_accept=pass_green",
+   "vectors": ".venv/bin/python v29/tests/test_g1_vector_runner.py"
+  },
+  "g2": {
+   "command": ".venv/bin/python -m v29.migrations accept --profile g2",
+   "required_lines": [
+    "g2_accept=pass",
+    "g2_evidence=pass"
+   ]
+  }
+ },
+ "gate_sequence": [
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S0",
+   "gates": [
+    "v29/tests/test_g3_contract.py"
+   ],
+   "stage": "G3-S0"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S1",
+   "gates": [
+    "v29/tests/test_g3_toolchain.py",
+    "v29/tests/test_g3_native_probe.py"
+   ],
+   "stage": "G3-S1"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S2",
+   "gates": [
+    "v29/tests/test_g3_port_manifest.py",
+    "v29/tests/test_g3_v25_core.py"
+   ],
+   "stage": "G3-S2"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S3",
+   "gates": [
+    "v29/tests/test_g3_v25_process.py"
+   ],
+   "stage": "G3-S3"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S4",
+   "gates": [
+    "v29/tests/test_g3_v25_owner.py"
+   ],
+   "stage": "G3-S4"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S5",
+   "gates": [
+    "v29/tests/test_g3_registry.py",
+    "v29/tests/test_g3_sql_role_audit.py",
+    "v29/tests/test_g3_obligation.py",
+    "v29/tests/test_g3_pg_ledger.py"
+   ],
+   "stage": "G3-S5"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S6",
+   "gates": [
+    "v29/tests/check_g3_d_g3_01_mutations.py",
+    "v29/tests/test_g3_export_contract.py",
+    "v29/tests/test_g3_native_owner.py",
+    "v29/tests/test_g3_permit_authority.py"
+   ],
+   "stage": "G3-S6"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S7",
+   "gates": [
+    "v29/tests/test_g3_process_wire.py",
+    "v29/tests/test_g3_process_security.py",
+    "v29/tests/test_g3_evidence_units.py",
+    "v29/tests/test_g3_tool_result.py"
+   ],
+   "stage": "G3-S7"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S8 --full",
+   "gates": [
+    "v29/tests/test_g3_registry_catalog.py",
+    "v29/tests/test_g3_seam.py",
+    "v29/tests/test_g3_end_to_end.py",
+    "v29/tests/test_g3_evidence.py",
+    "v29/tests/test_g3_accept.py"
+   ],
+   "stage": "G3-S8"
+  }
+ ],
+ "goal": "v29-g3-execution",
+ "implementation_truth": {
+  "current_sql_is_not_compliant_with_this_successor": true,
+  "known_current_sql_divergences": [
+   "obligation_receipts still admits legacy storage tokens deferred and invalid",
+   "SQL wraps conflict, stale, and zero-write refusal categories in the invalid disposition",
+   "SQL has no distinct zero-write refusal error object; refusals are forced through a disposition-bearing response helper",
+   "payload digest input is derived after jsonb normalization rather than strict pre-digest canonical-byte validation",
+   "SQL compares method during replay lookup, but that method-aware comparison is not sufficient because the digest input is still jsonb-normalized rather than strict canonical payload bytes"
+  ],
+  "production_semantics_changed": false,
+  "sql_changed": false,
+  "vector_lanes_implemented": false
+ },
+ "permit_custody": {
+  "authority_functions": 2,
+  "clone_impl_forbidden": true,
+  "delegation_forbidden": true,
+  "feature_matrix_required": true,
+  "hook_count": 4,
+  "independent_port_outside_core": true,
+  "read_only_functions": 2,
+  "second_consumption_must_fail": false,
+  "second_consumption_returns_original_boundary": true,
+  "serialize_impl_forbidden": true
+ },
+ "permitted_edits": [
+  {
+   "match": "exact",
+   "path": "v29/migrations.py",
+   "protected_by": ".venv/bin/python -m v29.migrations accept --profile g2",
+   "reason": "Shared G2-bound migration orchestrator may change only for the schema_v3 catalog/profile wiring already anticipated by v1. It cannot be byte-frozen; the G2 evidence is protected by re-running accept --profile g2 and comparing artifact digests through tools/check_g3_regression.py."
+  },
+  {
+   "match": "glob",
+   "path_pattern": "v29/exec/schema_v3*",
+   "protected_by": ".venv/bin/python tools/compose_exec_schema.py --check",
+   "reason": "Bounded closeout-owned successor SQL family. GC-05 may add schema_v3 source/generated files only through the composer; existing schema_v1/schema_v2 production SQL remains unedited."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/guarded_exec_manifest.json",
+   "protected_by": ".venv/bin/python tools/compose_exec_schema.py --check",
+   "reason": "Composer-generated manifest may change only as the byte-exact output of the schema_v3 composition path; manual generated-output edits remain forbidden."
+  },
+  {
+   "match": "exact",
+   "path": "tools/compose_exec_schema.py",
+   "protected_by": ".venv/bin/python tools/compose_exec_schema.py --check",
+   "reason": "Closeout-owned SQL composer must be extended to compose the schema_v3 successor step rather than editing production schema_v2 bytes."
+  },
+  {
+   "match": "exact",
+   "path": "v29/g3_vector_runner.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_vector_runner.py",
+   "reason": "Closeout-owned OA/ES vector execution runner."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_vector_runner.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_vector_runner.py",
+   "reason": "Closeout-owned vector-runner gate and negative matrix."
+  },
+  {
+   "match": "exact",
+   "path": "v29/g3_evidence.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_evidence.py",
+   "reason": "Closeout-owned public evidence builder for vector execution."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/accept.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_accept.py",
+   "reason": "Closeout-owned thin G3 acceptance entrypoint."
+  },
+  {
+   "match": "exact",
+   "path": "tools/check_g3_regression.py",
+   "protected_by": ".venv/bin/python tools/check_g3_regression.py --through G3-S0",
+   "reason": "Closeout-owned regression sequencer must learn the vector-runner, acceptance, and evidence gates."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/migrations.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_registry.py",
+   "reason": "Closeout-owned declarative exec migration registry must register the schema_v3 successor step. The G2-bound root v29/migrations.py remains only a separately guarded controlled exception."
+  }
+ ],
+ "plan": "docs/designs/v29-g3-v25-execution-backend-implementation-plan-2026-12-19.md",
+ "replay_identity": {
+  "different_session_user": "distinct_request_not_replay",
+  "envelope_principal_is_advisory": true,
+  "exact_replay_requires_all_tuple_components_equal": true,
+  "jsonb_normalization_is_not_identity": true,
+  "method_aware": true,
+  "method_aware_is_successor_semantics": true,
+  "principal_binding": "session_user",
+  "same_session_user_same_request_key_different_method_or_payload": "conflict",
+  "strict_canonical_payload": "the exact canonical UTF-8 payload bytes after strict validation and before digesting",
+  "tuple": [
+   "session_user",
+   "request_key",
+   "method",
+   "strict_canonical_payload"
+  ]
+ },
+ "replay_principal": {
+  "binding": "session_user",
+  "envelope_principal_is_advisory": true,
+  "rule": "a replayed request must be attributed to the same session_user that first committed it"
+ },
+ "schema": "v29-g3-contract-v2",
+ "strict_canonical_json": {
+  "digest_input": "strict canonical payload bytes exactly as validated",
+  "jsonb_normalization_must_not_mask_input_bytes": true,
+  "object_key_order": "UTF-8 byte order",
+  "rejections": [
+   "invalid_utf8",
+   "malformed_json",
+   "duplicate_object_keys",
+   "object_keys_not_in_utf8_byte_order",
+   "insignificant_whitespace",
+   "floating_point_numbers",
+   "exponent_numbers",
+   "unsafe_integers_outside_53_bit_safe_range",
+   "alternate_or_unnecessary_escape_forms",
+   "lone_surrogates",
+   "noncanonical_bytes"
+  ],
+  "separators": "compact , and : with no insignificant whitespace",
+  "validation_timing": "validate strict canonical request/payload bytes before computing payload_digest and before any SQL jsonb cast or normalization"
+ },
+ "successor_lineage": {
+  "active_g2_evidence_contract": "v1: 8 gates / 2585 cases; the DP1 G2 evidence-contract cutover is not activated by this revision",
+  "amendment_scope": [
+   "oa_es_vector_freeze",
+   "layered_vocabulary_separation",
+   "exec_wire_dispositions",
+   "method_aware_replay_identity",
+   "strict_canonical_payload_validation",
+   "zero_write_refusal_error_objects"
+  ],
+  "dp1_amendment_record_path": "docs/reviews/v29-g2-dp1-freeze-revision-2026-12-21.md",
+  "dp1_amendment_record_status": "reserved_future_path_not_created_or_applied",
+  "dp1_compatibility": "This successor uses the reserved v29-g3-contract-v2 identity while leaving every active G2/G1/SQL pin unchanged. A later DP1 evidence-contract cutover must amend this exact successor lineage through a new explicit freeze revision; it must not create a competing v2 contract.",
+  "dp1_design_path": "docs/designs/v29-g2-dp1-evidence-contract-freeze-revision-2026-12-21.md",
+  "not_a_dp1_g2_cutover": true,
+  "supersedes_path": "v29/exec/g3_contract_v1.json",
+  "supersedes_schema": "v29-g3-contract-v1",
+  "supersedes_sha256": "d71ec1a601f697dba85b4af22f0e95787ddad60cb32e07d7ce92719982979a20",
+  "v1_byte_preserved": true,
+  "v1_file_must_remain_byte_identical": true
+ },
+ "vector_freeze_amendment": {
+  "counts": {
+   "deferred": 2,
+   "es_required": 12,
+   "es_total": 12,
+   "oa_required": 9,
+   "oa_total": 11,
+   "required": 21,
+   "total": 23
+  },
+  "gc05_claim": "in_progress_partial_not_pass",
+  "path": "docs/reviews/v29-g3-oa-es-vector-freeze-amendment-v1.json",
+  "schema": "v29-g3-oa-es-vector-freeze-amendment-v1",
+  "status": "contract binding only; vector lanes and production semantics are not implemented by this stage"
+ },
+ "vocabularies": {
+  "cordis_command": {
+   "command_kinds": [
+    "command_install",
+    "command_reconcile",
+    "command_dispose"
+   ],
+   "effect_kinds": [
+    "command_install",
+    "command_reconcile",
+    "command_dispose",
+    "dispatch",
+    "listener_call",
+    "model_call",
+    "tool_call",
+    "run_start",
+    "host_io",
+    "inverse",
+    "compensation",
+    "barrier"
+   ],
+   "outcome_classes": [
+    "command",
+    "claim",
+    "success",
+    "failure",
+    "unknown"
+   ],
+   "scope_note": "Cordis command/effect/outcome vocabulary is internal command authority vocabulary, not exec-seam response disposition vocabulary.",
+   "terminal_outcome_labels": [
+    "succeeded",
+    "failed",
+    "not_sent",
+    "unknown"
+   ],
+   "writer": "v29_cordis.advance(uuid,bytea)"
+  },
+  "exec_obligation_wire": {
+   "closed": true,
+   "envelope_schema": "v29-exec-seam/v1",
+   "methods": {
+    "external_obligation_service": [
+     "create",
+     "mark_boundary_committed",
+     "mark_executing",
+     "mark_evidence_ready",
+     "mark_settled",
+     "mark_visibility_unknown",
+     "mark_unknown",
+     "start_compensation",
+     "mark_compensated",
+     "mark_compensation_failed",
+     "mark_compensation_not_sent",
+     "mark_not_sent",
+     "resolve",
+     "classify_visibility",
+     "reconcile_orphan",
+     "get"
+    ],
+    "ledger_port": [
+     "claim",
+     "commit_boundary",
+     "revalidate",
+     "settle",
+     "reconcile_original",
+     "reread_record",
+     "reread_boundary"
+    ],
+    "owner_ledger_port": [
+     "probe_visibility",
+     "active_owner_incarnation",
+     "reread_core_state",
+     "record_outcome_receipt"
+    ]
+   },
+   "non_disposition_tokens": {
+    "claimed": "internal execution lifecycle state; never a successor wire disposition",
+    "deferred": "vector scheduling/deferral status; never a successor wire disposition",
+    "invalid": "forbidden successor wire disposition; malformed and policy failures are represented by refusal error objects instead"
+   },
+   "response_dispositions": [
+    "committed",
+    "replay",
+    "conflict",
+    "stale",
+    "unknown"
+   ],
+   "zero_write_refusal_error_object": {
+    "category_error_codes": {
+     "malformed": "invalid_args",
+     "not_found_or_denied": "not_found_or_denied",
+     "permission_denied": "permission_denied",
+     "policy_mismatch": "policy_mismatch"
+    },
+    "error_optional_keys": [
+     "detail"
+    ],
+    "error_required_keys": [
+     "code",
+     "retryable"
+    ],
+    "forbidden_keys": [
+     "disposition",
+     "obligation",
+     "receipt"
+    ],
+    "invalid_disposition_forbidden": true,
+    "no_disposition": true,
+    "ok": false,
+    "required_keys": [
+     "v",
+     "ok",
+     "error"
+    ],
+    "zero_write": true
+   }
+  },
+  "receipt_storage": {
+   "conflict_stale_unknown_note": "conflict and stale are zero-write comparisons, and unknown means the commit outcome is not yet authoritative; none is stored as an obligation request-receipt disposition",
+   "derived_not_stored_dispositions": [
+    "replay",
+    "conflict",
+    "stale",
+    "unknown"
+   ],
+   "durably_stored_request_result_dispositions": [
+    "committed"
+   ],
+   "forbidden_legacy_storage_tokens": [
+    "claimed",
+    "deferred",
+    "invalid"
+   ],
+   "replay_derivation": "an exact identity match returns the previously committed stored result as wire replay; replay is not a second durable write",
+   "scope": "v29_exec obligation request-receipt storage only; domain facts, outcome receipts, debt, and compensation-attempt evidence are separate storage facts",
+   "zero_write_refusals_have_no_row_and_no_disposition": true
+  }
+ },
+ "wire_result_mapping": {
+  "approval_invalid_after_admission": {
+   "disposition": "committed",
+   "durability": "compensation attempt, budget accounting, and failure receipt commit in one transaction",
+   "error_code": "approval_invalid"
+  },
+  "exact_replay": {
+   "additional_writes": "none",
+   "disposition": "replay"
+  },
+  "first_durable_success": {
+   "disposition": "committed"
+  },
+  "identity_conflict": {
+   "disposition": "conflict",
+   "domain_writes": "none"
+  },
+  "illegal_state": {
+   "disposition": "stale",
+   "domain_writes": "none",
+   "error_code": "invalid_state"
+  },
+  "stale_generation": {
+   "disposition": "stale",
+   "domain_writes": "none",
+   "error_code": "stale_generation"
+  },
+  "unconfirmed_commit": {
+   "disposition": "unknown",
+   "recovery": "authoritative reread; never replay external IO and never forge success"
+  }
+ }
+}

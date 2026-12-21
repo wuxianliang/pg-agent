@@ -1,0 +1,963 @@
+{
+ "artifact_class": "freeze_amendment_manifest",
+ "baseline_head": "ec6a31105c0d153d9fb855f58258dd598dfa7060",
+ "counts": {
+  "deferred": 2,
+  "es_required": 12,
+  "es_total": 12,
+  "oa_required": 9,
+  "oa_total": 11,
+  "required": 21,
+  "total": 23
+ },
+ "created_date": "2026-12-22",
+ "execution_truth": {
+  "gc05_claim": "in_progress_partial_not_pass",
+  "pass_claim_forbidden": true,
+  "production_semantics_changed": false,
+  "vector_lanes_implemented": false
+ },
+ "lane_definitions": {
+  "deferred_g4_g8": {
+   "claim_limit": "deferred to G4/G8; must remain registered and must not be silently dropped",
+   "implementation_status": "deferred_not_applicable_for_g3",
+   "lane_class": "deferred_vector_lane",
+   "runtime_lane": "not_applicable_for_g3"
+  },
+  "deferred_g8": {
+   "claim_limit": "deferred to G8; must remain registered and must not be silently dropped",
+   "implementation_status": "deferred_not_applicable_for_g3",
+   "lane_class": "deferred_vector_lane",
+   "runtime_lane": "not_applicable_for_g3"
+  },
+  "g1_reuse": {
+   "claim_limit": "G1 closed-vector pass evidence exists; G3 adapter reuse and vector-bound execution remain unimplemented in this stage",
+   "implementation_status": "g1_passed_g3_reuse_planned",
+   "lane_class": "existing_g1_binding",
+   "runtime_lane": "python_static"
+  },
+  "postgresql_obligation_sql": {
+   "claim_limit": "planned ExternalObligationService SQL/replay/CAS/admission lane; no implementation or pass claim",
+   "implementation_status": "planned_not_implemented",
+   "lane_class": "planned_g3_vector_lane",
+   "runtime_lane": "postgresql_18.4"
+  },
+  "postgresql_v25_ledger": {
+   "claim_limit": "planned V25 LedgerPort/native-owner CAS and boundary lane; no implementation or pass claim",
+   "implementation_status": "planned_not_implemented",
+   "lane_class": "planned_g3_vector_lane",
+   "runtime_lane": "postgresql_18.4 + rust_posix"
+  },
+  "postgresql_v25_owner": {
+   "claim_limit": "planned V25 OwnerLedgerPort lifecycle/retry/outcome lane; no implementation or pass claim",
+   "implementation_status": "planned_not_implemented",
+   "lane_class": "planned_g3_vector_lane",
+   "runtime_lane": "postgresql_18.4 + rust_posix"
+  }
+ },
+ "schema": "v29-g3-oa-es-vector-freeze-amendment-v1",
+ "source_freeze": {
+  "evidence_obligation_digest_algorithm": "sha256(b\"v29.g3.oa-es-evidence-obligation.v1\\0\" + canonical_json(value))",
+  "family_files": [
+   {
+    "family": "ES",
+    "path": "docs/designs/v29-g0/vectors/es.json",
+    "sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9"
+   },
+   {
+    "family": "OA",
+    "path": "docs/designs/v29-g0/vectors/oa.json",
+    "sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f"
+   }
+  ],
+  "g0_manifest": {
+   "path": "docs/designs/v29-g0/vectors/manifest.json",
+   "sha256": "667bf1781a00a9f93565e41228cc091c0ff1eb87f8d2ceca82d9ff0e0fdfc080"
+  },
+  "g0_vectors_are_immutable": true,
+  "vector_digest_algorithm": "sha256(b\"v29.g0.vector.v1\\0\" + canonical_json(vector_without_vector_digest))"
+ },
+ "status": "active_contract_binding_not_execution_evidence",
+ "successor_contract": {
+  "path": "v29/exec/g3_contract_v2.json",
+  "schema": "v29-g3-contract-v2"
+ },
+ "vectors": [
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_v25_ledger",
+    "planned_operation": "prove_permit_single_consumption_and_boundary_zero_io",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "adef78ae54a961a27a3e159f3090ccf25606ec7a0a389ae3b77b0fd827c7d5e5",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": 0,
+    "forbidden_sha256": "276da8eb5f8d404840f770db62d1fb28f07ea20a7c73a89dbee8863168756029",
+    "writes_expectation": "one_boundary"
+   },
+   "family": "ES",
+   "family_file": "docs/designs/v29-g0/vectors/es.json",
+   "family_file_sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_v25_ledger",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "6a3c1ffa3a75ec36e7cb00417e585f0fabe3cc2d09e8a28be2703e9c256f22dd",
+   "vector_id": "ES-BOUNDARY-001"
+  },
+  {
+   "binding": {
+    "binding_type": "g1_reuse",
+    "g1_operation_binding": {
+     "binding_id": "es-canon-001-canonical-json-golden-v1",
+     "cases": [
+      "byte_stability",
+      "digest_stability_and_sensitivity",
+      "utf8_key_order",
+      "single_string_escape_form",
+      "negative_literal_matrix",
+      "safe_integer_only",
+      "exact_golden_bytes"
+     ],
+     "operation": "canonicalize_request_response_twice_and_compare_golden",
+     "required_invariants": [
+      "production_canonical_json_path",
+      "independent_golden_bytes",
+      "no_terminal_lf",
+      "runner_output_not_authority"
+     ],
+     "runner_identity": "v29-g1-vector-runner-v1"
+    },
+    "implementation_status": "g1_passed_g3_reuse_planned",
+    "no_g3_execution_claim": true,
+    "operation_lane": "g1_reuse",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "f020481a3eb542c11a8e29606cdd733e0b6aa90260561d88bbcb46a4da7139f7",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": 0,
+    "forbidden_sha256": "3b77b6e062d349cc45aed0d09f0120a2d033d012a88d2d39242ca8184463137f",
+    "writes_expectation": "not_pinned"
+   },
+   "family": "ES",
+   "family_file": "docs/designs/v29-g0/vectors/es.json",
+   "family_file_sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+   "g3_requirement": "required",
+   "planned_operation_lane": "g1_reuse",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "74bee0ac3c751ff63c68cc8214ada395ae181599982d2d1e99c27d79538f3589",
+   "vector_id": "ES-CANON-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_v25_ledger",
+    "planned_operation": "prove_claim_resolved_not_sent_single_linearization",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "c38ede110425bb93be134aca1d566f49a5b89e2b2bd6558862d944a08ed7595b",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": 0,
+    "forbidden_sha256": "3b77b6e062d349cc45aed0d09f0120a2d033d012a88d2d39242ca8184463137f",
+    "writes_expectation": "loser_none"
+   },
+   "family": "ES",
+   "family_file": "docs/designs/v29-g0/vectors/es.json",
+   "family_file_sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_v25_ledger",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "7905d19ed6fc8c4143f8eae6343dc7860bb24eadbf7059a8490631fc304ee883",
+   "vector_id": "ES-CLAIM-CAS-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_obligation_sql",
+    "planned_operation": "prove_same_key_different_payload_conflict_zero_write",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "4e5835777d394793b5c16816eb01e3a9a00fd6cf984705c3a1bc755a68082993",
+    "expected_disposition": "conflict",
+    "expected_error_code": null,
+    "external_io_count_expectation": 0,
+    "forbidden_sha256": "6e5eff56c5de6123f3174a0dde6c51138d24d1421f8289503b856a05eadf02a3",
+    "writes_expectation": "none"
+   },
+   "family": "ES",
+   "family_file": "docs/designs/v29-g0/vectors/es.json",
+   "family_file_sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_obligation_sql",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "ce83a83230f621cbf7e05839b98a580a1226e51e9bcbd55393aec3554edd9ee7",
+   "vector_id": "ES-CONFLICT-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_v25_owner",
+    "planned_operation": "prove_outcome_receipt_precedes_settle_consumption",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "1e9f1a072a69687425ffc6601adf351fcf3c2d648e09771cd310444d390cfbfa",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": null,
+    "forbidden_sha256": "2ae0394b76dd5d91e2ab76bba76a941aea00277844fe57b1e707b67f0625117f",
+    "writes_expectation": "ordered_single_writers"
+   },
+   "family": "ES",
+   "family_file": "docs/designs/v29-g0/vectors/es.json",
+   "family_file_sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_v25_owner",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "f6a500a2443693b6b43435ffb74f7221b3afeae154b7cc1bd615c72f9afa517d",
+   "vector_id": "ES-OUTCOME-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_obligation_sql",
+    "planned_operation": "prove_method_aware_exact_replay_returns_original_receipt",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "ee931531b573f627beb1f24a47d58aabe5927c944b8f52df2ea6f62cdc515f07",
+    "expected_disposition": "replay",
+    "expected_error_code": null,
+    "external_io_count_expectation": 0,
+    "forbidden_sha256": "3b77b6e062d349cc45aed0d09f0120a2d033d012a88d2d39242ca8184463137f",
+    "writes_expectation": "none_additional"
+   },
+   "family": "ES",
+   "family_file": "docs/designs/v29-g0/vectors/es.json",
+   "family_file_sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_obligation_sql",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "35b0f59daa74009ac6b0e70d97bf4423694491361613e610edad436c64a148a8",
+   "vector_id": "ES-REPLAY-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_v25_owner",
+    "planned_operation": "prove_ledger_key_only_dedup_policy_rejected",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "aac0491710f78b42e7390bbf74e567a4782d6115fc469d483e5189211ecea943",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": 0,
+    "forbidden_sha256": "f29a41ca72767f16e9015e7a808b91fc43fe2f32939c798e8f58cd3ee2a075d3",
+    "writes_expectation": "none"
+   },
+   "family": "ES",
+   "family_file": "docs/designs/v29-g0/vectors/es.json",
+   "family_file_sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_v25_owner",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "c4d367fcdf241cc04897d7c1581ab7b4e291cf867b1952c62b9f77dc03dae09e",
+   "vector_id": "ES-RETRY-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_v25_owner",
+    "planned_operation": "prove_differing_wire_key_bytes_reject_dedup_policy",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "a908d3eba59c9e1c5d3bc4031724c4cc3f3f288ea1986c2feb8c315c7ba6bc5f",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": 0,
+    "forbidden_sha256": "cc23307e1b51187f8b6fb72c9599cb5039e8ec2220125fe07307e3717674816e",
+    "writes_expectation": "none"
+   },
+   "family": "ES",
+   "family_file": "docs/designs/v29-g0/vectors/es.json",
+   "family_file_sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_v25_owner",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "b3161bde8c052bc903259dab4ad7156b8c1afce343d4ff9c052d5da9384b05eb",
+   "vector_id": "ES-RETRY-002"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_v25_owner",
+    "planned_operation": "prove_trusted_known_not_sent_may_open_new_attempt",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "50c8f096a690f685efc9e0d306fd76d52cc029359c47f903375c78d969deaa62",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": null,
+    "forbidden_sha256": "3b77b6e062d349cc45aed0d09f0120a2d033d012a88d2d39242ca8184463137f",
+    "writes_expectation": "not_pinned"
+   },
+   "family": "ES",
+   "family_file": "docs/designs/v29-g0/vectors/es.json",
+   "family_file_sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_v25_owner",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "01bb5330bf626cac18e268124f99b7fff0081a38d64408b507bf46072b6e9f1f",
+   "vector_id": "ES-RETRY-003"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_obligation_sql",
+    "planned_operation": "prove_stale_generation_zero_write",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "4cf5281cff6bc0566c04277ae26e9badc8835035cdc17ad5aae755430c29ef33",
+    "expected_disposition": "stale",
+    "expected_error_code": "stale_generation",
+    "external_io_count_expectation": 0,
+    "forbidden_sha256": "9f98a08fe3943c6ac4c069d6c5f443a676030f645be185562f3e0c771f1f85d2",
+    "writes_expectation": "none"
+   },
+   "family": "ES",
+   "family_file": "docs/designs/v29-g0/vectors/es.json",
+   "family_file_sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_obligation_sql",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "b2640047b44ae67f58852454f5d3e4106e10cdbd227c58d6fa0eeaa3a9c778db",
+   "vector_id": "ES-STALE-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_v25_owner",
+    "planned_operation": "prove_send_uncertain_no_resend_no_forged_success",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "e340c990b58624345508a4889e4258df3bc021eed70ad9f9a514a3f1c8a3e7de",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": null,
+    "forbidden_sha256": "6a2e6c0f93dd6aa398a13bbd51dc302ef2cb4c51bcf49c4a2b014a77619fef22",
+    "writes_expectation": "none_additional"
+   },
+   "family": "ES",
+   "family_file": "docs/designs/v29-g0/vectors/es.json",
+   "family_file_sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_v25_owner",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "ca54b36cdadd11fd6786523883df6f094d890c49d7a241bf706e7f1f068f4288",
+   "vector_id": "ES-UNKNOWN-001"
+  },
+  {
+   "binding": {
+    "binding_type": "g1_reuse",
+    "g1_operation_binding": {
+     "binding_id": "es-version-001-closed-envelope-negative-matrix-v1",
+     "cases": [
+      "unknown_field",
+      "missing_method",
+      "unknown_method",
+      "v_other_than_1",
+      "unknown_higher_version",
+      "seam_core_digest_or_schema_mismatch",
+      "compatibility_version_bump"
+     ],
+     "operation": "feed_production_envelope_parser_closed_matrix",
+     "required_invariants": [
+      "exact_fail_closed_error_behavior",
+      "invalid_args_where_contract_names_it",
+      "no_best_effort_accept",
+      "no_unknown_method_execution"
+     ],
+     "runner_identity": "v29-g1-vector-runner-v1"
+    },
+    "implementation_status": "g1_passed_g3_reuse_planned",
+    "no_g3_execution_claim": true,
+    "operation_lane": "g1_reuse",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "63ed6fa8138e6630bdf9913b822149ba6cb364b307957c26db0a6c3c16818fdd",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": 0,
+    "forbidden_sha256": "ccef1dbc2b836ddd2ab70aa5c30c95ac544573b480c5d371f03033e8bdd50557",
+    "writes_expectation": "none"
+   },
+   "family": "ES",
+   "family_file": "docs/designs/v29-g0/vectors/es.json",
+   "family_file_sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9",
+   "g3_requirement": "required",
+   "planned_operation_lane": "g1_reuse",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "a0983c29b1b4de5bb2e17678aa14bbfd167700534b7214e75d381605a2e75fe2",
+   "vector_id": "ES-VERSION-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_obligation_sql",
+    "planned_operation": "prove_approval_invalid_admission_attempt_budget_receipt_atomic",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "a3f854723c30239ff6fe171b900124fa9ccdad27db2fe3af864272a88007c821",
+    "expected_disposition": "committed",
+    "expected_error_code": "approval_invalid",
+    "external_io_count_expectation": 0,
+    "forbidden_sha256": "8070ea4473dd2fa986451da010bff4db59a0b68dca331b670965be6aa0211692",
+    "writes_expectation": "one_transaction"
+   },
+   "family": "OA",
+   "family_file": "docs/designs/v29-g0/vectors/oa.json",
+   "family_file_sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_obligation_sql",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "fc18014f27ba608fb702fa3160c54f6ad3f7b58953ae68d1cf20b3c4613b5721",
+   "vector_id": "OA-ADMIT-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_obligation_sql",
+    "planned_operation": "prove_admission_replay_no_second_insert_or_budget_debit",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "455948e2ae7e2d845af75df35ab50793f2ed6cf4f5f96d57ac27036d35dae4f8",
+    "expected_disposition": "replay",
+    "expected_error_code": null,
+    "external_io_count_expectation": null,
+    "forbidden_sha256": "587e0b2ab85c4e59af37a94fddd657bfab5791c04d579068b133d268139cda67",
+    "writes_expectation": "none_additional"
+   },
+   "family": "OA",
+   "family_file": "docs/designs/v29-g0/vectors/oa.json",
+   "family_file_sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_obligation_sql",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "8044060e5329dbbdcc010eb82bc8376c215eb358a06cb429b6a5e459dc03efc3",
+   "vector_id": "OA-ADMIT-REPLAY-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_obligation_sql",
+    "planned_operation": "prove_revoke_boundary_single_approval_row_serialization",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "8e1b209121212ac83858a14081867ce63d20c8925663a6da2f9ee634ca4258c7",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": null,
+    "forbidden_sha256": "3b77b6e062d349cc45aed0d09f0120a2d033d012a88d2d39242ca8184463137f",
+    "writes_expectation": "not_pinned"
+   },
+   "family": "OA",
+   "family_file": "docs/designs/v29-g0/vectors/oa.json",
+   "family_file_sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_obligation_sql",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "73140fa80534cc2cbc9dbcb5591f1459965028849feb25e6360b56722a9c3bf4",
+   "vector_id": "OA-APPROVAL-001"
+  },
+  {
+   "binding": null,
+   "deferral": {
+    "deferred_to": [
+     "G4",
+     "G8"
+    ],
+    "must_not_be_silently_dropped": true,
+    "no_g3_pass_or_fail_claim": true,
+    "status": "not_applicable_for_g3"
+   },
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "75ee881445054aa8feb016ada9768b0860dc647fef7569a9f6bc30a759f82c2b",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": null,
+    "forbidden_sha256": "1bbff0475a780abeeb66a9dc81334762a2d46a832c8d85a7dfe9bdae5a48e8be",
+    "writes_expectation": "not_pinned"
+   },
+   "family": "OA",
+   "family_file": "docs/designs/v29-g0/vectors/oa.json",
+   "family_file_sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+   "g3_requirement": "deferred",
+   "planned_operation_lane": "deferred_g4_g8",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "7928a6eb3c65ce0d3a9279819ddd3569c329a3f32bc713fcbd46c4363b645d6d",
+   "vector_id": "OA-CANCEL-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_v25_ledger",
+    "planned_operation": "prove_first_claim_resolved_not_sent_cas_exclusion",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "67d9a1dfa5fa073cc2cba70ccf764042c75ea969ca45222a81a3869e59ef1ad1",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": 0,
+    "forbidden_sha256": "3b77b6e062d349cc45aed0d09f0120a2d033d012a88d2d39242ca8184463137f",
+    "writes_expectation": "loser_none"
+   },
+   "family": "OA",
+   "family_file": "docs/designs/v29-g0/vectors/oa.json",
+   "family_file_sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_v25_ledger",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "efd6058c54a0c3eced0762de92b6a9a47acfe7d13b57d8182724b701fe4222e1",
+   "vector_id": "OA-CLAIM-CAS-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_v25_owner",
+    "planned_operation": "prove_claimed_no_boundary_exactly_two_fence_choices",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "62d0cbd4dfb14f1999813f544fe435a29aeedf6271d237899457ad9b36f6884b",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": 0,
+    "forbidden_sha256": "1de6e4fa8051c71e838de5329e50e69a03f6b3cf3bd23c7dea87ce466fcd8c68",
+    "writes_expectation": "not_pinned"
+   },
+   "family": "OA",
+   "family_file": "docs/designs/v29-g0/vectors/oa.json",
+   "family_file_sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_v25_owner",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "b293a555f183b2b3c39da38a16c7367f08acba8ebcca6c23a2bd77e8c9cbdea4",
+   "vector_id": "OA-CLAIMED-NO-BOUNDARY-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_obligation_sql",
+    "planned_operation": "prove_compensation_not_sent_preserves_original_effect_boundary_debt",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "a7269f9d37d05a168b8d37b8a928889375feb5391557f48e1679ff0090552e8b",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": null,
+    "forbidden_sha256": "698480eb97e8180a2bd42b8c4b4698bc43768c8a032c05fda1ea1b6a57fc9d51",
+    "writes_expectation": "not_pinned"
+   },
+   "family": "OA",
+   "family_file": "docs/designs/v29-g0/vectors/oa.json",
+   "family_file_sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_obligation_sql",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "dcfe593796dec1559dec92133c10a17bd6e8536e9e12f8f5ddc342fa8e0dbbd2",
+   "vector_id": "OA-COMP-NOTSENT-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_obligation_sql",
+    "planned_operation": "prove_lock_checkpoint_expiry_zero_boundary_and_commit_allowance",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "9b1828bc4fc2899ce09dc5e9c9582783faa5564ce2012c60a4f91be902f8da39",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": null,
+    "forbidden_sha256": "38933fe514b5a4fd944b16831256f209cecd105090c81bd791e6266f2d926a13",
+    "writes_expectation": "not_pinned"
+   },
+   "family": "OA",
+   "family_file": "docs/designs/v29-g0/vectors/oa.json",
+   "family_file_sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_obligation_sql",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "ea985200e58b5c054171113778559f062edb3e7e85625455812a56c8785c4a28",
+   "vector_id": "OA-EXPIRY-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_v25_owner",
+    "planned_operation": "prove_post_commit_pre_action_expiry_starts_no_action",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "3d7a56326210e49815627f3e0ac50811eb7eca0701c8c3eefbd66a7e0cd9e8d6",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": 0,
+    "forbidden_sha256": "9cd443e03b2846f88a5e7cfeb2a378afc0735ea10e697e318d60f46b2a2637de",
+    "writes_expectation": "not_pinned"
+   },
+   "family": "OA",
+   "family_file": "docs/designs/v29-g0/vectors/oa.json",
+   "family_file_sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_v25_owner",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "c8de47538eca1f48df2ed7d71953ff86377d4b996dee7fd23a6af57a5525365d",
+   "vector_id": "OA-EXPIRY-002"
+  },
+  {
+   "binding": null,
+   "deferral": {
+    "deferred_to": [
+     "G8"
+    ],
+    "must_not_be_silently_dropped": true,
+    "no_g3_pass_or_fail_claim": true,
+    "status": "not_applicable_for_g3"
+   },
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "550f2fb58c0f8cfa5cb2fba038d86604644c20cd8e61c7c1ef0d7435fb35ca86",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": null,
+    "forbidden_sha256": "b05092944d8fb5c5164c14ad8e5ab2d4b0c8ee260a9c155944a688897a6f9f82",
+    "writes_expectation": "not_pinned"
+   },
+   "family": "OA",
+   "family_file": "docs/designs/v29-g0/vectors/oa.json",
+   "family_file_sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+   "g3_requirement": "deferred",
+   "planned_operation_lane": "deferred_g8",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "5077f61e0e6b3259abc53ce1f6cc08a8cf455d6ee796e7bafc077a790871cc68",
+   "vector_id": "OA-RESTORE-001"
+  },
+  {
+   "binding": {
+    "binding_type": "planned_g3_operation",
+    "implementation_status": "planned_not_implemented",
+    "no_execution_evidence_in_this_stage": true,
+    "operation_lane": "postgresql_obligation_sql",
+    "planned_operation": "prove_unreadable_ledger_visibility_unknown_no_call_or_compensation_guess",
+    "planned_runner_identity": "v29-g3-oa-es-vector-runner-v1",
+    "required_evidence_dimensions": [
+     "assertions",
+     "forbidden",
+     "external_io",
+     "writes"
+    ]
+   },
+   "deferral": null,
+   "evidence_obligation": {
+    "actual_evidence_status": "not_executed_in_this_stage",
+    "assertions_sha256": "eab76aaed576febdc3955fa7a065061dff1c62b3c285d3a8c21f985dd8ec3abe",
+    "expected_disposition": null,
+    "expected_error_code": null,
+    "external_io_count_expectation": 0,
+    "forbidden_sha256": "971fe162fded17efe4a983ec0fcdb08bd18d35585dfe1ee2b60b7aab09626de5",
+    "writes_expectation": "not_pinned"
+   },
+   "family": "OA",
+   "family_file": "docs/designs/v29-g0/vectors/oa.json",
+   "family_file_sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f",
+   "g3_requirement": "required",
+   "planned_operation_lane": "postgresql_obligation_sql",
+   "successor_contract_ref": {
+    "path": "v29/exec/g3_contract_v2.json",
+    "schema": "v29-g3-contract-v2"
+   },
+   "vector_digest": "ffdc0a7d77ec3526434a635ba2571cf6e76ef3fb98d28600f0d32158ae170c0a",
+   "vector_id": "OA-VISIBILITY-001"
+  }
+ ]
+}
