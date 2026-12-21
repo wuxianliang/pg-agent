@@ -198,7 +198,8 @@ fn run_round_trip(script: Vec<String>) -> (i64, Vec<u8>) {
 }
 
 fn lane_line(case: &str, code: i64, out: &[u8]) {
-    println!("nonowned_lane|case={case}|code={code}|id_written={}", out.first().copied().unwrap_or(0) != 0);
+    let id_written = out.starts_with(b"bnd-integration-1\0") || out == b"bnd-integration-1";
+    println!("nonowned_lane|case={case}|code={code}|id_written={id_written}");
 }
 
 #[test]
@@ -216,7 +217,7 @@ fn altered_second_replay_fails_closed_without_id() {
     let (code, out) = run_round_trip(vec![boundary_reply("Committed", 100), boundary_reply("Replay", 101)]);
     lane_line("altered_second", code, &out);
     assert_eq!(code, 3, "contradictory second replay must export 3, saw {code}");
-    assert!(out.iter().all(|byte| *byte == 0), "no id written on contradiction");
+    assert_eq!(c_string_prefix(&out), "boundary_response_unvalidated", "contradiction exports its diagnostic, not an id");
 }
 
 #[test]
@@ -224,7 +225,7 @@ fn negative_second_callback_exports_three() {
     let (code, out) = run_round_trip(vec![boundary_reply("Committed", 100), "{broken".to_string()]);
     lane_line("negative_second", code, &out);
     assert_eq!(code, 3, "negative second callback must export 3, saw {code}");
-    assert!(out.iter().all(|byte| *byte == 0), "no id written");
+    assert_eq!(c_string_prefix(&out), "boundary_wire_unknown", "wire failure exports its diagnostic, not an id");
 }
 
 #[test]
@@ -232,7 +233,7 @@ fn typed_conflict_on_second_exports_two() {
     let (code, out) = run_round_trip(vec![boundary_reply("Committed", 100), conflict_reply()]);
     lane_line("conflict_second", code, &out);
     assert_eq!(code, 2, "legitimate typed conflict must export 2, saw {code}");
-    assert!(out.iter().all(|byte| *byte == 0), "no id written");
+    assert_eq!(c_string_prefix(&out), "missing_intent", "typed conflict exports its diagnostic, not an id");
 }
 
 #[test]
@@ -242,5 +243,52 @@ fn fresh_mint_on_second_is_never_success() {
     let (code, out) = run_round_trip(vec![boundary_reply("Committed", 100), boundary_reply("Committed", 200)]);
     lane_line("fresh_second", code, &out);
     assert_eq!(code, 3, "second mint must never be success, saw {code}");
-    assert!(out.iter().all(|byte| *byte == 0), "no id written");
+    assert_eq!(c_string_prefix(&out), "recovery_lane_write_reported", "fresh mint exports its diagnostic, not an id");
+}
+
+
+fn run_round_trip_into(script: Vec<String>, out: &mut [u8]) -> i64 {
+    let _run = RUN_LOCK.lock().expect("run lock");
+    *SCRIPT.lock().expect("script lock") = script;
+    let (mut record, mut auth) = fixture();
+    unsafe {
+        v29_exec_native::v29_owner_permit_round_trip(
+            scripted_ledger,
+            &mut record as *mut ExecutionRecord,
+            &mut auth as *mut CurrentAuth,
+            out.as_mut_ptr(),
+            out.len(),
+        )
+    }
+}
+
+fn c_string_prefix(bytes: &[u8]) -> String {
+    let end = bytes.iter().position(|byte| *byte == 0).unwrap_or(bytes.len());
+    String::from_utf8_lossy(&bytes[..end]).into_owned()
+}
+
+#[test]
+fn rejected_initialized_reuse_exports_diagnostics_not_stale_boundary_id() {
+    let mut out = vec![0u8; 4096];
+    let positive_code = run_round_trip_into(vec![boundary_reply("Committed", 100), boundary_reply("Replay", 100)], &mut out);
+    assert_eq!(positive_code, 4, "pristine exact-replay control");
+    let good = out.clone();
+    assert_eq!(c_string_prefix(&good), "bnd-integration-1");
+    for (case, script, expected_code, expected_out) in vec![
+        ("first_conflict", vec![conflict_reply()], 2, "missing_intent"),
+        ("first_malformed", vec!["{broken".to_string()], 3, "boundary_wire_unknown"),
+        ("second_contradiction", vec![boundary_reply("Committed", 100), boundary_reply("Replay", 101)], 3, "boundary_response_unvalidated"),
+        ("second_conflict", vec![boundary_reply("Committed", 100), conflict_reply()], 2, "missing_intent"),
+        ("second_fresh_mint", vec![boundary_reply("Committed", 100), boundary_reply("Committed", 200)], 3, "recovery_lane_write_reported"),
+    ] {
+        out.copy_from_slice(&good);
+        let before = c_string_prefix(&out);
+        let code = run_round_trip_into(script, &mut out);
+        let after = c_string_prefix(&out);
+        println!("nonowned_stale_lane|case={case}|code={code}|before={before}|after={after}");
+        assert_eq!(before, "bnd-integration-1", "{case} must start with initialized stale success bytes");
+        assert_eq!(code, expected_code, "{case} exported wrong code");
+        assert_eq!(after, expected_out, "{case} must replace stale boundary facts with the typed diagnostic");
+        assert_ne!(after, "bnd-integration-1", "{case} exposed the earlier boundary ID as current output");
+    }
 }

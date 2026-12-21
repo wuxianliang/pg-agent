@@ -1022,7 +1022,7 @@ def case_a5_round_trip_owned_altered_second(ctx):
         transport.add_rule(native.OP_BOUNDARY_CORE, alter, occurrence=2)
         code, raw = _round_trip_owned(transport, execution_id, record["idempotency_key"], fence)
         expect(code == 3, f"altered second replay must fail closed with 3, saw {code}")
-        expect(raw == b"\x00" * len(raw), "no id written on contradictory replay")
+        expect(raw.split(b"\x00", 1)[0] == b"boundary_response_unvalidated", "no id written on contradictory replay")
         total = scalar(conn, "SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s", (execution_id,))
         expect(total == 1, f"no second durable first write: {total}")
         return "3 no id written", f"durable boundaries={total}"
@@ -1037,8 +1037,8 @@ def case_a5_round_trip_owned_second_negative(ctx):
         transport.add_rule(native.OP_BOUNDARY_CORE, raw_bytes(b"{broken"), occurrence=2)
         code, raw = _round_trip_owned(transport, execution_id, record["idempotency_key"], fence)
         expect(code == 3, f"negative second callback must export 3, saw {code}")
-        expect(raw == b"\x00" * len(raw), "no id written")
-        return "3 no id", "typed wire failure on second presentation"
+        expect(raw.split(b"\x00", 1)[0] == b"boundary_wire_unknown", "no id written")
+        return "3 diagnostic no id", "typed wire failure on second presentation"
     finally:
         conn.close()
 
@@ -1057,8 +1057,8 @@ def case_a5_round_trip_owned_second_conflict(ctx):
         transport.add_rule(native.OP_BOUNDARY_CORE, conflict, occurrence=2)
         code, raw = _round_trip_owned(transport, execution_id, record["idempotency_key"], fence)
         expect(code == 2, f"typed conflict on second presentation must export 2, saw {code}")
-        expect(raw == b"\x00" * len(raw), "no id written")
-        return "2 no id", "typed conflict preserved (scripted at seam)"
+        expect(raw.split(b"\x00", 1)[0] == b"missing_intent", "no id written")
+        return "2 diagnostic no id", "typed conflict preserved (scripted at seam)"
     finally:
         conn.close()
 
@@ -1638,6 +1638,79 @@ def case_a6_legacy_dispatch_fabricated_claim(_ctx):
     return "3 observation executing:2", "arbitrary positive claim bytes rejected"
 
 
+def _round_trip_owned_into(transport, execution_id, idem, fence, out):
+    lib = native._library()
+    lib.v29_owner_permit_round_trip_owned.restype = ctypes.c_int64
+    lib.v29_owner_permit_round_trip_owned.argtypes = [
+        native.LEDGER_CALL, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_char_p, ctypes.c_size_t,
+        ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t]
+    return int(lib.v29_owner_permit_round_trip_owned(
+        transport.callback, execution_id.encode(), len(execution_id), idem.encode(), len(idem),
+        fence.encode(), len(fence), out, len(out)))
+
+
+def case_a5_round_trip_owned_reused_output_rejections(ctx):
+    """Raw ABI: a prior success ID must not survive completed first/second rejections."""
+    conn = ctx.connect()
+    try:
+        out = ctypes.create_string_buffer(4096)
+        transport, control_execution, control_record, control_fence = _rt_fixture(ctx, conn, "rt-reuse-control")
+        control_code = _round_trip_owned_into(
+            transport, control_execution, control_record["idempotency_key"], control_fence, out)
+        control_output = out.value.decode()
+        expect(control_code == 4 and control_output, f"pristine round-trip control failed: {control_code} {control_output!r}")
+        control_rows = scalar(conn, "SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s", (control_execution,))
+        expect(control_rows == 1, f"control boundary must be durable exactly once, saw {control_rows}")
+        stored_control = scalar(conn, "SELECT boundary_id FROM v29_exec.dispatch_boundaries WHERE execution_id=%s", (control_execution,))
+        expect(stored_control == control_output, "control output must be the durable original boundary ID")
+        good = bytes(out.raw)
+
+        def conflict_payload(payload):
+            body = load(payload)
+            body["status"] = "Conflict"; body["reason"] = "missing_intent"; body["facts"] = {}
+            return canonical(body)
+
+        def contradictory_replay(payload):
+            body = load(payload); facts = dict(body["facts"])
+            committed = int(facts["committed_at_ms"]); expiry = int(facts["authorization_expiry_ms"])
+            facts["committed_at_ms"] = str(max(1, min(committed + 1, expiry)))
+            body["facts"] = facts
+            return canonical(body)
+
+        def fresh_mint(payload):
+            body = load(payload); body["status"] = "Committed"
+            return canonical(body)
+
+        lanes = [
+            ("first_conflict", conflict_payload, 1, 2, "missing_intent", 1),
+            ("first_malformed", raw_bytes(b"{broken"), 1, 3, "boundary_wire_unknown", 1),
+            ("second_contradiction", contradictory_replay, 2, 3, "boundary_response_unvalidated", 2),
+            ("second_conflict", conflict_payload, 2, 2, "missing_intent", 2),
+            ("second_fresh_mint", fresh_mint, 2, 3, "recovery_lane_write_reported", 2),
+        ]
+        for name, payload_hook, occurrence, expected_code, expected_output, boundary_calls in lanes:
+            transport, execution_id, record, fence = _rt_fixture(ctx, conn, "rt-reuse-" + name)
+            transport.add_rule(native.OP_BOUNDARY_CORE, payload_hook, occurrence=occurrence)
+            out.raw = good
+            before = out.value.decode()
+            request_count = len(transport.requests)
+            code = _round_trip_owned_into(transport, execution_id, record["idempotency_key"], fence, out)
+            after = out.value.decode()
+            boundary_ops = [json.loads(item) for item in transport.requests[request_count:]
+                            if json.loads(item).get("op") == native.OP_BOUNDARY_CORE]
+            rows = scalar(conn, "SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s", (execution_id,))
+            expect(before == stored_control, f"{name} lane must reuse initialized success storage, saw {before!r}")
+            expect(code == expected_code and after == expected_output,
+                   f"{name} rejection must replace stale boundary facts with the typed diagnostic: {code} {after!r}")
+            expect(after != stored_control, f"{name} exposed the earlier boundary ID as current output")
+            expect(len(boundary_ops) == boundary_calls,
+                   f"{name} boundary callback count/order mismatch: {[item.get('boundary_write') for item in boundary_ops]}")
+            expect(rows == 1, f"{name} SQL truth must remain exactly one durable boundary, saw {rows}")
+        return "first/second rejections write typed diagnostics, never stale ID", "one durable boundary per independent fixture"
+    finally:
+        conn.close()
+
+
 # ---------------------------------------------------------------------------
 # Runner.
 # ---------------------------------------------------------------------------
@@ -1681,6 +1754,7 @@ MANIFEST = [
     ("a5_round_trip_owned_altered_second", "A5", "v29_owner_permit_round_trip_owned", 21, case_a5_round_trip_owned_altered_second),
     ("a5_round_trip_owned_second_negative", "A5", "v29_owner_permit_round_trip_owned", 21, case_a5_round_trip_owned_second_negative),
     ("a5_round_trip_owned_second_conflict", "A5", "v29_owner_permit_round_trip_owned", 21, case_a5_round_trip_owned_second_conflict),
+    ("a5_round_trip_owned_reused_output_rejections", "A5", "v29_owner_permit_round_trip_owned", 21, case_a5_round_trip_owned_reused_output_rejections),
     ("a5_round_trip_nonowned_positive", "A5", "v29_owner_permit_round_trip", 21, case_a5_round_trip_nonowned_positive),
     ("a5_round_trip_nonowned_rejected_second", "A5", "v29_owner_permit_round_trip", 21, case_a5_round_trip_nonowned_rejected_second),
     ("a6_clock_positive", "A6", "v29_owner_clock_ms", 6, case_a6_clock_positive),

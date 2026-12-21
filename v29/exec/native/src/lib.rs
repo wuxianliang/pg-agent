@@ -234,6 +234,12 @@ pub unsafe extern "C" fn v29_owner_permit_round_trip(
     let record = &*record;
     let auth = &*auth;
     let mut port = pg_owner_ledger::PgOwnerLedger::new(callback);
+    let write_outcome = |text: &str, code: i64| -> i64 {
+        if write_bytes(out, out_cap, text.as_bytes()) < 0 {
+            return -1;
+        }
+        code
+    };
 
     let mut permit = match port.claim(record, auth) {
         ClaimResult::Claimed(permit) => permit,
@@ -254,24 +260,25 @@ pub unsafe extern "C" fn v29_owner_permit_round_trip(
     let first = port.commit_boundary(&mut permit);
     let boundary = match first {
         BoundaryCommitResult::Committed(receipt) => receipt,
-        BoundaryCommitResult::Conflict(_) => return 2,
-        BoundaryCommitResult::Unknown(_) => return 3,
+        BoundaryCommitResult::Conflict(reason) => return write_outcome(reason, 2),
+        BoundaryCommitResult::Unknown(reason) => return write_outcome(reason, 3),
         BoundaryCommitResult::Replay(receipt) => receipt,
     };
 
     // Publication is delayed until the second presentation validates as an exact
-    // replay of the first receipt.  Anything else — a conflict, an unknown outcome,
-    // a contradictory replay, or a fresh mint — is a failure export with nothing
-    // written, never a success code.
+    // replay of the first receipt.  Every other completed outcome exports its
+    // invocation-local validated diagnostic rather than a boundary fact: reusing
+    // initialized output storage must not expose an earlier invocation's boundary
+    // ID as the current result.  A delivery failure still reports -1, in which
+    // case the caller must discard whatever bytes the buffer already held.
     match port.commit_boundary(&mut permit) {
         BoundaryCommitResult::Replay(replay) if replay == boundary => {
-            if write_bytes(out, out_cap, boundary.boundary_id.as_bytes()) < 0 {
-                return -1;
-            }
-            4
+            write_outcome(&boundary.boundary_id, 4)
         }
-        BoundaryCommitResult::Conflict(_) => 2,
-        _ => 3,
+        BoundaryCommitResult::Conflict(reason) => write_outcome(reason, 2),
+        BoundaryCommitResult::Unknown(reason) => write_outcome(reason, 3),
+        BoundaryCommitResult::Committed(_) => write_outcome("second_presentation_fresh_mint", 3),
+        BoundaryCommitResult::Replay(_) => write_outcome("boundary_response_unvalidated", 3),
     }
 }
 
