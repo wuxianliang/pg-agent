@@ -199,15 +199,18 @@ replay/conflict, cursor/wait, final/model-failure/budget-exhausted terminals,
 unknown and blocked_unknown, the six-stage barrier, digest recomputation,
 blocked debts, teardown uncertainty, terminal successor linearization and the
 event-mode/barrier boundary. The G3 regression must also stay green on every
-G4 stage; it includes the 15-item aggregate and the frozen G1/G2 evidence.
+G4 stage; it includes the 19-item aggregate (15 G3 items plus the four G4 gates,
+added so a G3-side change cannot silently break G4) and the frozen G1/G2 evidence.
 
 **G3 baseline qualifier.** Restating the baseline must keep this sentence:
-the G3 gates are green at 22 gates / 632 cases with the 15/15 aggregate and the
-G1 `execution_sha256` unchanged, but D-G3-01 was reopened on 2026-12-20 by
-independent-review commits `3f04df8` and `6650f97`; G3 closure and a permit
-lifecycle are not claimed, and the general-purpose PostgreSQL `LedgerPort`
-(`revalidate`, `settle`, `reconcile_original` end-to-end) remains a non-claim.
-G4 does not change that qualifier and consumes no dispatch permits.
+the G3 gates are green at 23 gates / 881 cases with the 19/19 aggregate and the
+G1 `execution_sha256` unchanged, but D-G3-01 was **split** on 2026-12-20 after a
+fourth independent review rejected the engineering half, then a fifth review rejected
+`b4071aa` / `9465c07` on 2026-12-21 and a sixth candidate is in progress; `01b` is
+accepted-with-fixes; G3 closure
+and a permit lifecycle are not claimed, and the general-purpose PostgreSQL
+`LedgerPort` (`revalidate`, `settle`, `reconcile_original` end-to-end) remains a
+non-claim. G4 does not change that qualifier and consumes no dispatch permits.
 
 **G4 non-claims.** No live provider IO, no wasm/host import, no general-purpose
 `LedgerPort`, no model-originated waiting interaction or active-steer

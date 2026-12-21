@@ -2,7 +2,7 @@
 
 ## D-G3-01 (split 2026-12-20): the native permit path, its claim and its limits
 
-Four closure attempts, three rejections. The root cause
+Five rejections on record (the attempts and the split are detailed below). The root cause
 (`docs/reviews/v29-g3-d-g3-01-root-cause-2026-12-20.md`) is that the author's closure
 argument repeatedly got ahead of independent verification; the deviation is therefore
 **split** rather than closed again, and the acceptance standard was authored by someone
@@ -54,7 +54,7 @@ who did not implement the candidate
    supplied lease is not a separately authenticated lease-admission result, and the
    bounded fixture check does not establish conservative action-edge clock arithmetic.
    See the R2/F7 disposition below.
-8. **No exhaustive fault or mutation coverage.** The audit kills **43 of 43 registered**
+8. **No exhaustive fault or mutation coverage.** The audit kills **56 of 56 registered**
    mutants and explicitly lists **10 unwitnessed behaviours**; that is a census of
    registered mutants, not coverage of every fault. Repeated final-tree runs demonstrate
    repeatability, not independent evidence.

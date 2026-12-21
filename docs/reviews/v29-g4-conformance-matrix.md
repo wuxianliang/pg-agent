@@ -8,11 +8,14 @@ provider IO, wasm, a general-purpose PostgreSQL `LedgerPort`, or G5–G8.
 
 The G3 **gates** remain green: **23 gates / 881 cases** as of 2026-12-21 (at G4
 closeout they were 22 gates / 632 cases; the growth is the D-G3-01a attempt-4
-work), the full aggregate is **15/15**, and G1
+work), and the full aggregate is **19/19** — the 15 G3 items plus the four G4
+gates, which are now part of the aggregate so a G3-side change cannot silently
+break G4. G1
 `execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`
 is unchanged. D-G3-01 is **not closed on this tree**: it was **split** on
 2026-12-20 after a fourth independent review rejected the engineering half —
-`01a` is open awaiting a fifth review of `b4071aa` / `9465c07`, and `01b` is
+`01a` was rejected by a fifth review of `b4071aa` / `9465c07` on 2026-12-21 and a
+sixth candidate is in progress, and `01b` is
 accepted-with-fixes (see `docs/reviews/v29-g3-deviation-ledger.md`). G4 does not
 consume dispatch permits and does not restate G3 closure. The D-G3-01 qualifier still stands: the general-purpose PostgreSQL
 `LedgerPort` (`revalidate`, `settle`, `reconcile_original` end-to-end) remains a
@@ -28,7 +31,7 @@ non-claim. G3s remains 63 static + 277 live cases green.
 | G4 static gates | `test_agent_loop.py` 21, `test_terminal_barrier.py` 9 |
 | G4 live gates | `test_agent_loop.py --live` 102, `test_terminal_barrier.py --live` 43 |
 | runtime structural | `test_session.py` 44 and `test_session.py --profile g1-r` 44 |
-| frozen G1/G2/G3 regression | `tools/check_g3_regression.py --through G3-S8 --full`: **23 gates / 881 cases** as of 2026-12-21 (22 / 632 at G4 closeout); aggregate 15/15 |
+| frozen G1/G2/G3 regression | `tools/check_g3_regression.py --through G3-S8 --full`: **23 gates / 881 cases** as of 2026-12-21 (22 / 632 at G4 closeout); aggregate **19/19** (15 G3 items + `g4_agent_loop`, `g4_agent_loop_live`, `g4_terminal_barrier`, `g4_terminal_barrier_live`) |
 | frozen artifacts | `v29/cordis/schema_v2.sql`, `v29/cordis/guarded_ddl_manifest.json`, `v29/exec/schema_v1.sql`, G1/G2 receipt/manifest artifacts, and `v29/exec/native/v25-core/**` were not edited |
 
 ## 1. Stage rows
