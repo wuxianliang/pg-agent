@@ -20,7 +20,7 @@
 
 The G3 baseline beneath this appended segment is now **24 gates / 1037 cases**, aggregate
 19/19; the G3-S5 registry gate is 131 cases because it also proves additive version-10
-catalog/profile wiring. Independently, `v29/tests/test_g3_schema_v3.py` passes 199 cases
+catalog/profile wiring. Independently, `v29/tests/test_g3_schema_v3.py` passes 315 cases
 for migration 10 (`0010_exec_obligation_contract_v2`), generated `schema_v3.sql`, the
 `g3v2` profile `1,2,3,4,5,7,8,10`, strict canonical payload validation before `jsonb`
 normalization, method-aware replay identity `(session_user, request_key, method, strict
@@ -30,10 +30,19 @@ regression.
 
 This note does not widen G3s. The G3s live evidence above remains on the legacy G3 chain
 `1,2,3,4,5,7,8`; schema v3 is exec-side additive work, not a Cordis kernel mutation and
-not a G3s vector. GC-05 remains **in progress / partial**: the 21 required OA/ES vector
-lanes are unexecuted, and `approval_invalid_after_admission`, unconfirmed-commit
-`unknown`, operator authoritative-reread/cancel interaction, and restore
-checklist/dispatch-reopen vector semantics are not closed.
+not a G3s vector. GC-05 remains **in progress / partial**, but vector execution is no
+longer absent: the first five ES lanes (`ES-CANON-001`, `ES-VERSION-001`,
+`ES-CONFLICT-001`, `ES-REPLAY-001`, `ES-STALE-001`) have pass result documents, the other
+16 required OA/ES lanes remain `not_run`, and `OA-CANCEL-001`/`OA-RESTORE-001` are the
+two deferred `not_applicable_for_g3` rows. Schema v3 also implements production
+approval/expiry semantics: `approval_issue`/`approval_get`/`approval_revoke`, locked
+boundary-checkpoint consumption, and durable `approval_invalid` receipts from
+`obligation_start_compensation`. These are focused SQL/gate evidence only; the
+corresponding OA approval/expiry lanes remain `not_run`. The contract-v2
+`approval_invalid_after_admission` mapping now has production SQL semantics, but its
+vector-bound evidence has not executed. Unconfirmed-commit `unknown`, operator
+authoritative-reread/cancel interaction, and restore checklist/dispatch-reopen vector
+semantics are not closed.
 
 GC-03 accounting is behavioral rather than a fresh-evidence-digest byte freeze: the G1
 execution SHA remains unchanged and G2 must pass `g2_accept=pass` / `g2_evidence=pass`

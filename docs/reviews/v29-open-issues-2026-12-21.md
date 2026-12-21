@@ -1,6 +1,6 @@
 # V29 G0–G4 遗留问题清单
 
-日期：2026-12-21。基线：`9465c07`。2026-12-22 增补：同步当前工作树已实测的 R2/F7 clock repair、additive schema_v3 / migration 10 / `g3v2` profile 与回归计数；本文件仍不是新证据。
+日期：2026-12-21。基线：`9465c07`。2026-12-22 增补：同步当前工作树已实测的 R2/F7 clock repair、additive schema_v3 / migration 10 / `g3v2` profile、approval/expiry 生产语义、首批 vector-runner 结果与回归计数；本文件仍不是新证据。
 性质：**汇总文件**，不是新证据。每条都出自现有 deviation ledger / conformance matrix 的现行记录；§6 单列"记录可能已过期"的条目，并给出依据——那里只是标注，不做重新裁决。
 
 ## 0. 一页概览
@@ -10,7 +10,7 @@
 | G0 | candidate freeze，未签认 | D1、D2、D4–D10（D3 是 closed_artifact，不抵消 D1/D10） |
 | G1 | skeleton 有证据，**不是 gate pass** | 继承 D2、D4–D10；G1-R 另有 4 条 open |
 | G2 | **G2 is not closed** | 22 行中 2 pass / 2 partial / 11 not_run / 7 not_applicable；6 个 §4e.1 park；D-G2-10/14/15/17/18 仍 open |
-| G3 | 24 gate / 1037 例、aggregate 19/19 全绿，**overall G3 not closed / 计划未完全满足** | 剩余 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11；D-G3-01a/b 已 accepted，R2/F7 仅在 private trusted-clock contract 内关闭，4 条残余已 accepted；schema_v3/migration 10/`g3v2` 仅是 GC-05 partial SQL/profile core |
+| G3 | 24 gate / 1037 例、aggregate 19/19 全绿，**overall G3 not closed / 计划未完全满足** | 剩余 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11；D-G3-01a/b 已 accepted，R2/F7 仅在 private trusted-clock contract 内关闭，4 条残余已 accepted；schema_v3/migration 10/`g3v2` 仅是 GC-05 partial SQL/profile core；首批 5 条 ES vector lanes pass，其余 16 条 required `not_run`、2 条 deferred |
 | G4 | S0–S3 绿，带明确 scope 限制 | D-G4-03…08 六条 open |
 
 ---
@@ -20,7 +20,7 @@
 | id | 状态 | 遗留问题 |
 |---|---|---|
 | D1 | open | 五份合同、artifact sets 与评审记录仍是 candidate，未经 owner 签认 → 不能声称 freeze 生效。注：`docs/plans/v29-personal-governance-reset-2026-12-16.md` 已把签认仪式从执行门槛降级，freeze index 仍是技术一致性的参照（见 G2 ledger §3） |
-| D2 | open_partially_reduced | G0 vector corpus 仍 `executable: false`、无 v29 runner、`ES-CANON-001` golden bytes 未 pin。G1-R 之后 5 条 closed vector 可执行通过，其余 43 行仍 not_run |
+| D2 | open_partially_reduced | G0 vector corpus 自身仍 `executable: false`、无 full-corpus v29 runner、`ES-CANON-001` golden bytes 未 pin。G1-R coverage semantics 仍是 5 条 closed vector pass、其余 43 行 not_run；后续 GC-05 OA/ES runner 只是 partial evidence（pass=5 / required not_run=16 / deferred=2），不改写 G0 partition，也不关闭 D2 |
 | D3 | closed_artifact | exact SQL 缺口已补（34 个 `CREATE FUNCTION` = 32 public + 2 helper）；**仍是 candidate**，不含 owner approval、PostgreSQL parse 或 migration 执行 |
 | D4 | open | V25 vendored 源只有目录边界，逐文件 path/digest 清单未补 → 不能防止未审核源码进入 |
 | D5 | open | 参考资产的 digest baseline 仍是 working-tree candidate，未在干净提交上重算 |
@@ -112,7 +112,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 ## 4. G3 遗留
 
-**判据：24 gate / 1037 例全绿，aggregate 19/19（15 G3 + 4 G4 gate），G1 `execution_sha256=f931811e…` 未变，G2 `8/2585` 行为门禁通过——但 overall G3 not closed，计划未被完全满足；剩余 active closeout rows 为 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11。独立 gate `test_g3_schema_v3.py` 199 例尚未并入该 regression，不计入 1037。**
+**判据：24 gate / 1037 例全绿，aggregate 19/19（15 G3 + 4 G4 gate），G1 `execution_sha256=f931811e…` 未变，G2 `8/2585` 行为门禁通过——但 overall G3 not closed，计划未被完全满足；剩余 active closeout rows 为 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11。独立 gate `test_g3_schema_v3.py` 315 例尚未并入该 regression，不计入 1037。**
 
 ### 4.1 D-G3-01（已拆分）
 
@@ -132,15 +132,16 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 ### 4.3 GC-05 additive schema_v3 / contract v2（in progress / partial）
 
-当前工作树已实测 additive schema_v3 / migration 10 / `g3v2` profile，但这只是合同 v2 的 SQL/profile 核心语义，**不是** OA/ES vector execution evidence：
+当前工作树已实测 additive schema_v3 / migration 10 / `g3v2` profile、approval/expiry 生产语义和首批 vector-runner evidence。schema_v3 SQL/profile 核心本身**不是** OA/ES vector execution evidence；首批 vector pass 也只构成 GC-05 partial evidence：
 
 - version 10 为 `0010_exec_obligation_contract_v2`，`depends_on=(8,)`，绑定 composer-generated `v29/exec/schema_v3.sql`；`g3v2` chain 是 `1,2,3,4,5,7,8,10`，legacy `g3`/`g4` 和 version 6 wasm hole 不变。
 - schema_v3 保留 step-0008 legacy 表/函数，新增 `obligation_receipts_v2`、strict canonical renderer/validator、v2 response/refusal helpers，并替换 18 个同签名入口；strict validation 在任何 `jsonb` cast/normalization 前拒绝 duplicate/out-of-order keys、insignificant whitespace、float/exponent、unsafe integer、alternate escape、lone surrogate、invalid UTF-8 等非 canonical bytes；payload digest 使用 strict canonical payload bytes。
 - receipt-bearing write/operator/restore admission 的 replay identity 是 `(session_user, request_key, method, strict payload digest)`：exact replay zero-write，method/payload mismatch 为 zero-write conflict，stale generation/invalid state 为 zero-write stale，malformed/policy/not-found/permission failure 为 zero-write `{v,ok,error}` refusal；`obligation_get` 是 read-only authoritative reread，不写/不占 request receipt。
 - operator/restore 在 SQL admission shape 层已不再返回 legacy v1 shape；这只是 core shape/replay 证据，不等于 operator/restore vector 语义关闭。
-- 独立 gate `v29/tests/test_g3_schema_v3.py` 为 199 cases，尚未加入主 regression；主 regression 仍计为 24 gates / 1037 cases，其中 G3-S5 registry 从 100 增至 131，其余 focused counts 不变。
+- 第四阶段已把 approval/expiry 生产语义纳入 schema_v3：`v29_cordis.approval_issue/approval_get/approval_revoke` 是生产入口；boundary admission 在持锁 admission checkpoint 验证/消费 live bound approval，并与 revoke 在同一 `operator_approvals` 行锁上串行（消费后 revoke 为 `already_crossed`）；expiry 在该 checkpoint 判决，检查通过后、COMMIT 前墙钟到期不重新判决；在 admission budget 仍可用时，`obligation_start_compensation` 对 invalid approval admission 在同一事务写 compensation attempt、消耗既有预算并写 committed `approval_invalid` receipt，exact replay 不二次扣预算。该事实是 focused SQL/gate evidence，不是 OA vector execution evidence。
+- 独立 gate `v29/tests/test_g3_schema_v3.py` 为 315 cases，尚未加入主 regression；主 regression 仍计为 24 gates / 1037 cases，其中 G3-S5 registry 从 100 增至 131，其余 focused counts 不变。
 
-明确不关闭：21 条 required OA/ES vector lanes 均未执行；`approval_invalid_after_admission` 没有可诚实执行该 vector 的 approval admission implementation；unconfirmed commit 的 `unknown` 仍需调用侧 commit visibility/vector lane 证据；operator authoritative-reread/cancel-intent interaction、restore checklist row/dispatch reopen 等 vector 语义均未关闭。GC-05 仍为 **in progress / partial**。
+明确不关闭：vector execution 已不是零——首批 `ES-CANON-001`、`ES-VERSION-001`、`ES-CONFLICT-001`、`ES-REPLAY-001`、`ES-STALE-001` 5 条 lanes pass；其余 16 条 required OA/ES lanes 仍 `not_run`，`OA-CANCEL-001`/`OA-RESTORE-001` 两条仍为 deferred `not_applicable_for_g3`。approval/expiry 生产语义已具备（含 contract-v2 `approval_invalid_after_admission` mapping），但 `OA-ADMIT-001`、`OA-ADMIT-REPLAY-001`、`OA-APPROVAL-001`、`OA-EXPIRY-001`、`OA-EXPIRY-002` 及其他未执行 required lanes 仍 `not_run`；这些语义的 vector-bound evidence 未执行，不得声称 approval vector pass。unconfirmed commit 的 `unknown` 仍需调用侧 commit visibility/vector lane 证据；operator authoritative-reread/cancel-intent interaction、restore checklist row/dispatch reopen 等 vector 语义均未关闭。GC-05 仍为 **in progress / partial**。
 
 GC-03 口径同步：G1 SHA `f931811e…` 与 G2 `g2_accept=pass` / `g2_evidence=pass` / `8 gates / 2585 cases` 行为证据保持。contract v2 明确允许 root `v29/migrations.py` 的 controlled catalog/profile exception；因此 fresh G2 evidence digest 可随该源码变化，不得再声称所有 bound source bytes 或 fresh evidence digest 完全不变。行为门禁必须通过，这一点没有放松。
 
@@ -209,7 +210,8 @@ GC-03 口径同步：G1 SHA `f931811e…` 与 G2 `g2_accept=pass` / `g2_evidence
 .venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # 24 gates / 1037 cases + 19 aggregate
 .venv/bin/python v29/tests/test_g3_export_contract.py                   # 74
 .venv/bin/python v29/tests/check_g3_d_g3_01_mutations.py                # 171 cases / 80 registered mutants killed / 4 accepted residual
-.venv/bin/python v29/tests/test_g3_schema_v3.py                         # 199 cases; independent schema-v3 gate, not in --full regression yet
+.venv/bin/python v29/tests/test_g3_schema_v3.py                         # 315 cases; independent schema-v3 gate, not in --full regression yet
+.venv/bin/python v29/tests/test_g3_vector_runner.py                     # 229 cases; first-batch vector runner gate: pass=5 / not_run=16 / not_applicable=2
 .venv/bin/python v29/tests/test_agent_loop.py --live                    # G4 live gate (focused rerun; already included in the --full aggregate)
 .venv/bin/python v29/tests/test_terminal_barrier.py --live              # G4 live gate (focused rerun; already included in the --full aggregate)
 ```

@@ -56,12 +56,20 @@ policy failures are zero-write `{v,ok,error}` refusals. `obligation_get` is a re
 authoritative reread that does not occupy a request receipt.
 
 Evidence boundary: G3-S5 registry is now 131 cases and the full regression is 24 gates /
-1037 cases. The deeper independent gate `v29/tests/test_g3_schema_v3.py` passes 199 cases
-but is not yet part of that regression. GC-05 remains **in progress / partial**: the 21
-required OA/ES vector lanes are unexecuted, and this matrix does not claim closure of
-`approval_invalid_after_admission`, unconfirmed-commit `unknown`, operator
-authoritative-reread/cancel interaction, or restore checklist/dispatch-reopen vector
-semantics.
+1037 cases. The deeper independent gate `v29/tests/test_g3_schema_v3.py` passes 315 cases
+but is not yet part of that regression. GC-05 remains **in progress / partial**. Vector
+execution is partial rather than absent: the first five ES lanes (`ES-CANON-001`,
+`ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`, `ES-STALE-001`) pass, the other 16
+required OA/ES lanes remain `not_run`, and `OA-CANCEL-001`/`OA-RESTORE-001` remain the two
+deferred rows. Schema v3 now implements production approval/expiry semantics:
+`approval_issue`/`approval_get`/`approval_revoke`, locked boundary-checkpoint consumption,
+and durable `approval_invalid` receipts from `obligation_start_compensation`. These are
+focused SQL/gate evidence only; the corresponding OA vector lanes remain `not_run`, and no
+approval/expiry vector pass is claimed. The contract-v2
+`approval_invalid_after_admission` mapping now has production SQL semantics, but its
+vector-bound evidence has not executed. This matrix does not claim closure of
+unconfirmed-commit `unknown`, operator authoritative-reread/cancel interaction, or
+restore checklist/dispatch-reopen vector semantics.
 
 ## 1. Stage rows
 

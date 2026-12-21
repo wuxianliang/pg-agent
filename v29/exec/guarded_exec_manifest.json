@@ -1,6 +1,13 @@
 {
- "adaptations_sha256": "6da81395b47c349e15bdc51a6fab10d4bd4332b4f649c6df76d3fe6f07c03075",
- "base_sha256": "f5603c8c393682b17473a56d40f1951127fe931b67c2944a44ab709ee010a7c5",
+ "adaptations_sha256": "3fb1a324299ee54222392956a1bdc72fea9908616cffb10a1e20b830b0df5d60",
+ "base_sha256": "bb2cce86370bd53057630ad49fa3be8b28658e12ba9c61885456192c9dbe85cd",
+ "cordis_approval_function_count": 4,
+ "cordis_approval_functions": [
+  "v29_cordis.apply_approval",
+  "v29_cordis.approval_get",
+  "v29_cordis.approval_issue",
+  "v29_cordis.approval_revoke"
+ ],
  "function_count": 26,
  "functions": [
   "v29_exec.apply_obligation_v2",
@@ -71,6 +78,6 @@
  "schema": "v29-g3-guarded-exec-manifest-v1",
  "service_methods": 16,
  "step": "0010_exec_obligation_contract_v2",
- "step_bytes": 29263,
- "step_sha256": "d0e249147a5c1aba9a09add266831ee4dc225f6e477369ea77ea34c3da83d686"
+ "step_bytes": 46899,
+ "step_sha256": "b66fbfc68c829b759aa44d0290dc84fc612512c20ce451ac3ba51c1598d36e1b"
 }

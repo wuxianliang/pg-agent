@@ -10,7 +10,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import queue
 import subprocess
+import threading
+import time
 import sys
 import uuid
 from pathlib import Path
@@ -24,6 +27,7 @@ from v29.exec.ledger import PermitSqlAdapter  # noqa: E402
 
 CASES = 0
 POLICY = "a" * 64
+APPROVAL_POLICY = "b" * 64
 SERVICE_METHODS = [
     "create", "mark_boundary_committed", "mark_executing", "mark_evidence_ready",
     "mark_settled", "mark_visibility_unknown", "mark_unknown", "start_compensation",
@@ -67,24 +71,49 @@ def entrypoint_call(connection, function: str, method: str, payload: dict, key: 
     return response, json.loads(response.decode("utf-8"))
 
 
-def seed_policy(connection) -> None:
+def approval_call(connection, function: str, method: str, payload: dict, key: str) -> tuple[bytes, dict]:
+    raw = envelope(method, payload, key)
+    return approval_raw_call(connection, function, raw)
+
+
+def approval_raw_call(connection, function: str, raw: bytes) -> tuple[bytes, dict]:
+    response, parsed = approval_raw_call_no_commit(connection, function, raw)
+    connection.commit()
+    return response, parsed
+
+
+def approval_raw_call_no_commit(connection, function: str, raw: bytes) -> tuple[bytes, dict]:
+    with connection.cursor() as cursor:
+        cursor.execute(f"SELECT v29_cordis.{function}(%s::bytea)", (raw,))
+        response = bytes(cursor.fetchone()[0])
+    return response, json.loads(response.decode("utf-8"))
+
+
+def service_raw_call_no_commit(connection, method: str, raw: bytes) -> tuple[bytes, dict]:
+    with connection.cursor() as cursor:
+        cursor.execute(f"SELECT v29_exec.obligation_{method}(%s::bytea)", (raw,))
+        response = bytes(cursor.fetchone()[0])
+    return response, json.loads(response.decode("utf-8"))
+
+
+def seed_policy(connection, policy_id: str = POLICY, approval_required: bool = False) -> None:
     with connection.cursor() as cursor:
         cursor.execute(
             "INSERT INTO v29_cordis.compensation_policies "
             "(compensation_policy_id, policy_version, template, template_canonical_bytes, "
             " unknown_safe, approval_required, created_by) "
-            "VALUES (%s, 'g3v2-test', '{}'::jsonb, convert_to('{}', 'UTF8'), true, false, 'seed')",
-            (POLICY,))
+            "VALUES (%s, 'g3v2-test', '{}'::jsonb, convert_to('{}', 'UTF8'), true, %s, 'seed')",
+            (policy_id, approval_required))
     connection.commit()
 
 
-def create_payload() -> dict:
+def create_payload(policy_id: str = POLICY) -> dict:
     return {
         "external_execution_id": "ext-" + uuid.uuid4().hex[:10],
         "origin_execution_id": "origin-" + uuid.uuid4().hex[:10],
         "effect_id": str(uuid.uuid4()), "run_id": str(uuid.uuid4()),
         "episode_id": str(uuid.uuid4()), "fiber_id": str(uuid.uuid4()),
-        "compensation_policy_id": POLICY, "compensation_parameters": {},
+        "compensation_policy_id": policy_id, "compensation_parameters": {},
     }
 
 
@@ -94,6 +123,66 @@ def receipt_count(connection) -> int:
         count = cursor.fetchone()[0]
     connection.rollback()
     return int(count)
+
+
+def approval_count(connection) -> int:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM v29_cordis.operator_approvals")
+        count = cursor.fetchone()[0]
+    connection.rollback()
+    return int(count)
+
+
+def compensation_attempts(connection, obligation_id: str) -> list[dict]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT attempt, state, failure_error_code, admission_receipt, settled_at "
+            "  FROM v29_exec.compensation_attempts WHERE obligation_id = %s ORDER BY attempt",
+            (obligation_id,))
+        rows = cursor.fetchall()
+    connection.rollback()
+    return [{"attempt": attempt, "state": state, "failure_error_code": failure,
+             "admission_receipt": admission_receipt, "settled_at": settled_at}
+            for attempt, state, failure, admission_receipt, settled_at in rows]
+
+
+def obligation_row(connection, obligation_id: str) -> tuple[str, int]:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT state, generation FROM v29_exec.external_obligations WHERE obligation_id = %s",
+                       (obligation_id,))
+        row = cursor.fetchone()
+    connection.rollback()
+    return row
+
+
+def approval_row(connection, approval_ref: str) -> dict:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT run_id::text, obligation_id::text, compensation_policy_id, issued_by, expiry_ms, "
+            "       revoked_at IS NOT NULL, consumed_boundary_ref "
+            "  FROM v29_cordis.operator_approvals WHERE approval_ref = %s",
+            (approval_ref,))
+        row = cursor.fetchone()
+    connection.rollback()
+    if row is None:
+        raise AssertionError("approval row is missing")
+    return {"run_id": row[0], "obligation_id": row[1], "compensation_policy_id": row[2],
+            "issued_by": row[3], "expiry_ms": row[4], "revoked": row[5],
+            "consumed_boundary_ref": row[6]}
+
+
+def run_thread(operation):
+    results = queue.Queue()
+
+    def target():
+        try:
+            results.put((True, operation()))
+        except Exception as exc:  # test orchestration must surface the exact worker failure
+            results.put((False, exc))
+
+    worker = threading.Thread(target=target, daemon=True)
+    worker.start()
+    return worker, results
 
 
 def mutated_envelope(method: str, payload: dict, key: str, replacement: bytes) -> bytes:
@@ -120,6 +209,11 @@ def main() -> int:
     check(manifest["function_count"] == 26 and manifest["service_methods"] == 16,
           "manifest inventory carries the v3 helper surface plus sixteen service methods")
     check(len(manifest["replaces_all"]) == 18, "eighteen same-signature entrypoints are replaced")
+    check(manifest["cordis_approval_function_count"] == 4 and
+          manifest["cordis_approval_functions"] == [
+              "v29_cordis.apply_approval", "v29_cordis.approval_get",
+              "v29_cordis.approval_issue", "v29_cordis.approval_revoke"],
+          "manifest inventory carries the approval helper and three entrypoints")
 
     # Catalog/profile wiring: g3v2 is additive, while legacy g3/g4 and the version-6
     # reserved hole remain exactly as before.
@@ -164,6 +258,7 @@ def main() -> int:
             applied = migrations._apply_registered_steps(connection, registry)
             check(applied == [1, 2, 3, 4, 5, 7, 8, 10], f"g3v2 chain applies in order: {applied}")
             seed_policy(connection)
+            seed_policy(connection, APPROVAL_POLICY, approval_required=True)
 
             with connection.cursor() as cursor:
                 cursor.execute(
@@ -186,6 +281,30 @@ def main() -> int:
                   "legacy implementation helper is preserved beside the v2 implementation")
             check("restore_epoch_record_check" in rows and "operator_obligation_reconcile" in rows,
                   "operator and restore entrypoints remain present")
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT p.proname, pg_get_function_identity_arguments(p.oid), "
+                    "       pg_get_userbyid(p.proowner), p.prosecdef, p.proconfig, "
+                    "       has_function_privilege('v29_operator', p.oid, 'EXECUTE'), "
+                    "       has_function_privilege('public', p.oid, 'EXECUTE') "
+                    "  FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+                    " WHERE n.nspname = 'v29_cordis' AND p.proname IN "
+                    "       ('approval_issue', 'approval_get', 'approval_revoke', 'apply_approval')")
+                approval_rows = {row[0]: row for row in cursor.fetchall()}
+            connection.rollback()
+            check(set(approval_rows) == {"approval_issue", "approval_get", "approval_revoke", "apply_approval"},
+                  "approval production helper and three entrypoints exist")
+            for approval_name in ("approval_issue", "approval_get", "approval_revoke"):
+                _, arguments, owner, definer, config, operator_execute, public_execute = approval_rows[approval_name]
+                check(arguments == "request_canonical bytea" and owner == "v29_cordis_executor" and definer is True,
+                      f"{approval_name} preserves signature, owner and security-definer mode")
+                check("search_path=v29_cordis, v29_exec, pg_catalog" in ",".join(config or ()),
+                      f"{approval_name} preserves the frozen search_path")
+                check(operator_execute is True and public_execute is False,
+                      f"{approval_name} preserves the operator-only execute grant")
+            check(approval_rows["apply_approval"][2] == "v29_cordis_executor" and
+                  approval_rows["apply_approval"][3] is True and approval_rows["apply_approval"][6] is False,
+                  "the internal approval helper is owner-definer and not public")
             with connection.cursor() as cursor:
                 cursor.execute(
                     "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
@@ -391,6 +510,425 @@ def main() -> int:
                   "operator exact replay derives replay rather than repeating committed bytes")
             check(receipt_count(connection) == operator_before + 1,
                   "operator exact replay adds no receipt row")
+
+            # Operator approval issue/get/revoke are real production entrypoints on
+            # the same strict canonical envelope and v2 response/replay identity.
+            def create_approval_obligation():
+                payload_for_approval = create_payload(APPROVAL_POLICY)
+                create_key = "approval-create-" + uuid.uuid4().hex[:8]
+                _raw, created = call(connection, "create", payload_for_approval, create_key)
+                check(created["disposition"] == "committed", "approval-test obligation create commits")
+                return payload_for_approval, created["obligation"]["obligation_id"]
+
+            def create_unknown_approval_obligation():
+                payload_for_approval, obligation = create_approval_obligation()
+                _raw, unknown = call(
+                    connection, "mark_unknown",
+                    {"obligation_id": obligation, "expected_version": 1},
+                    "approval-unknown-" + uuid.uuid4().hex[:8])
+                check(unknown["disposition"] == "committed" and unknown["obligation"]["state"] == "unknown",
+                      f"approval-test obligation reaches unknown: {unknown}")
+                return payload_for_approval, obligation
+
+            def issue_approval(payload_for_approval, obligation, expiry_ms=None, key_prefix="approval-issue"):
+                issue_payload = {
+                    "run_id": payload_for_approval["run_id"],
+                    "obligation_id": obligation,
+                    "compensation_policy_id": payload_for_approval["compensation_policy_id"],
+                }
+                if expiry_ms is not None:
+                    issue_payload["expiry_ms"] = expiry_ms
+                return approval_call(
+                    connection, "approval_issue", "approval_issue", issue_payload,
+                    key_prefix + "-" + uuid.uuid4().hex[:8])
+
+            payload_a3, obligation3 = create_approval_obligation()
+            approvals_before = approval_count(connection)
+            receipts_before_approval = receipt_count(connection)
+            issue_raw, issue = issue_approval(payload_a3, obligation3)
+            check(set(issue) == {"v", "ok", "disposition", "error", "obligation", "receipt"},
+                  "approval_issue uses the contract-v2 response shape")
+            check(issue["ok"] is True and issue["disposition"] == "committed" and issue["error"] is None,
+                  f"approval_issue commits a bound approval: {issue}")
+            approval = issue["obligation"]
+            approval_ref = approval["approval_ref"]
+            check(isinstance(approval_ref, str) and approval_ref.startswith("v29-approval:") and len(approval_ref) == 49,
+                  "approval_ref has the v29-approval:<uuid> format")
+            check(approval["run_id"] == payload_a3["run_id"] and approval["obligation_id"] == obligation3 and
+                  approval["compensation_policy_id"] == APPROVAL_POLICY and approval["expiry_ms"] == 900000,
+                  "approval_issue binds run/obligation/policy and defaults expiry to 900000 ms")
+            check(approval["issued_by"] == "v29_bootstrap" and approval["revoked"] is False,
+                  "approval issuer and initial revocation state are exposed")
+            check(approval_count(connection) == approvals_before + 1,
+                  "approval_issue inserts exactly one approval row")
+            check(receipt_count(connection) == receipts_before_approval + 1,
+                  "approval_issue writes exactly one v2 request receipt")
+            row = approval_row(connection, approval_ref)
+            check(row["run_id"] == payload_a3["run_id"] and row["obligation_id"] == obligation3 and
+                  row["compensation_policy_id"] == APPROVAL_POLICY and row["expiry_ms"] == 900000 and
+                  row["revoked"] is False and row["consumed_boundary_ref"] is None,
+                  "durable approval row preserves the exact binding and default expiry")
+
+            issue_payload = {
+                "run_id": payload_a3["run_id"], "obligation_id": obligation3,
+                "compensation_policy_id": APPROVAL_POLICY,
+            }
+            issue_key = "approval-exact-replay-" + uuid.uuid4().hex[:8]
+            issue2_raw, issue2 = approval_call(connection, "approval_issue", "approval_issue", issue_payload, issue_key)
+            check(issue2["disposition"] == "committed", "independent approval issue commits")
+            replay_a_raw, replay_a = approval_call(connection, "approval_issue", "approval_issue", issue_payload, issue_key)
+            replay_b_raw, replay_b = approval_call(connection, "approval_issue", "approval_issue", issue_payload, issue_key)
+            check(replay_a["disposition"] == "replay" and replay_b["disposition"] == "replay" and
+                  replay_a_raw == replay_b_raw and replay_a["receipt"] == issue2["receipt"],
+                  "approval_issue exact replay is byte-stable and does not issue again")
+            check(approval_count(connection) == approvals_before + 2,
+                  "approval exact replay adds no approval row")
+            approval_get_before = receipt_count(connection)
+            _get_raw, approval_get = approval_call(
+                connection, "approval_get", "approval_get", {"approval_ref": approval_ref},
+                "approval-get-" + uuid.uuid4().hex[:8])
+            check(approval_get["disposition"] == "committed" and approval_get["receipt"] is None,
+                  "approval_get is a committed receiptless read")
+            check(approval_get["obligation"]["run_id"] == payload_a3["run_id"] and
+                  approval_get["obligation"]["obligation_id"] == obligation3 and
+                  approval_get["obligation"]["compensation_policy_id"] == APPROVAL_POLICY and
+                  approval_get["obligation"]["expiry_ms"] == 900000 and
+                  approval_get["obligation"]["revoked"] is False and
+                  approval_get["obligation"]["state"] == "active",
+                  "approval_get authoritatively rereads binding, issuer expiry and revocation state")
+            check(receipt_count(connection) == approval_get_before,
+                  "approval_get does not occupy or write a request receipt")
+
+            revoke_key = "approval-revoke-" + uuid.uuid4().hex[:8]
+            _revoke_raw, revoke = approval_call(
+                connection, "approval_revoke", "approval_revoke", {"approval_ref": approval_ref}, revoke_key)
+            check(revoke["ok"] is True and revoke["disposition"] == "committed" and
+                  revoke["obligation"]["state"] == "revoked",
+                  f"unconsumed revocation deterministically commits revoked: {revoke}")
+            check(approval_row(connection, approval_ref)["revoked"] is True,
+                  "revoked state is durable")
+            revoke_replay_raw, revoke_replay = approval_call(
+                connection, "approval_revoke", "approval_revoke", {"approval_ref": approval_ref}, revoke_key)
+            revoke_replay2_raw, revoke_replay2 = approval_call(
+                connection, "approval_revoke", "approval_revoke", {"approval_ref": approval_ref}, revoke_key)
+            check(revoke_replay["disposition"] == "replay" and revoke_replay2["disposition"] == "replay" and
+                  revoke_replay_raw == revoke_replay2_raw,
+                  "approval_revoke exact replay is byte-stable")
+            _get_revoked_raw, get_revoked = approval_call(
+                connection, "approval_get", "approval_get", {"approval_ref": approval_ref},
+                "approval-get-revoked-" + uuid.uuid4().hex[:8])
+            check(get_revoked["obligation"]["state"] == "revoked" and get_revoked["obligation"]["revoked"] is True,
+                  "approval_get rereads the committed revoked state")
+
+            # approval_invalid admission is one atomic committed negative outcome:
+            # attempt + budget consumption + receipt commit together, while the
+            # original obligation remains byte-for-byte state/generation unchanged.
+            def expect_approval_invalid(label: str, obligation: str, start_payload: dict, expected_detail: str):
+                before_state = obligation_row(connection, obligation)
+                before_attempts = compensation_attempts(connection, obligation)
+                before_receipts = receipt_count(connection)
+                start_key = label + "-" + uuid.uuid4().hex[:8]
+                first_raw, first_response = call(connection, "start_compensation", start_payload, start_key)
+                check(first_response["disposition"] == "committed" and first_response["ok"] is False and
+                      first_response["error"]["code"] == "approval_invalid",
+                      f"{label}: approval failure is a committed negative receipt: {first_response}")
+                check(first_response["error"].get("detail") == expected_detail,
+                      f"{label}: approval detail is {expected_detail}, saw {first_response['error'].get('detail')}")
+                check(first_response["receipt"]["disposition"] == "committed" and
+                      first_response["receipt"]["error"]["code"] == "approval_invalid",
+                      f"{label}: durable receipt itself carries approval_invalid")
+                check(obligation_row(connection, obligation) == before_state,
+                      f"{label}: original obligation state and generation are unchanged")
+                after_attempts = compensation_attempts(connection, obligation)
+                check(len(after_attempts) == len(before_attempts) + 1,
+                      f"{label}: exactly one admission attempt consumes budget")
+                newest = after_attempts[-1]
+                check(newest["state"] == "compensation_not_sent" and
+                      newest["failure_error_code"] == "approval_invalid" and
+                      newest["settled_at"] is not None and
+                      newest["admission_receipt"]["error"]["code"] == "approval_invalid",
+                      f"{label}: attempt row is atomically bound to the negative admission receipt")
+                check(receipt_count(connection) == before_receipts + 1,
+                      f"{label}: exactly one request receipt is written")
+                replay1_raw, replay1 = call(connection, "start_compensation", start_payload, start_key)
+                replay2_raw, replay2 = call(connection, "start_compensation", start_payload, start_key)
+                check(replay1["disposition"] == "replay" and replay2["disposition"] == "replay" and
+                      replay1_raw == replay2_raw and replay1["receipt"] == first_response["receipt"],
+                      f"{label}: exact replay returns the original negative receipt byte-stably")
+                check(len(compensation_attempts(connection, obligation)) == len(before_attempts) + 1 and
+                      receipt_count(connection) == before_receipts + 1,
+                      f"{label}: exact replay neither reinserts an attempt nor recharges budget")
+
+            _payload_missing, missing_obligation = create_unknown_approval_obligation()
+            expect_approval_invalid(
+                "approval-missing", missing_obligation,
+                {"obligation_id": missing_obligation, "expected_version": 2},
+                "approval_missing")
+
+            payload_revoked, revoked_obligation = create_unknown_approval_obligation()
+            _raw, revoked_issue = issue_approval(payload_revoked, revoked_obligation)
+            revoked_ref = revoked_issue["obligation"]["approval_ref"]
+            _raw, _revoked = approval_call(
+                connection, "approval_revoke", "approval_revoke", {"approval_ref": revoked_ref},
+                "approval-revoke-before-admit-" + uuid.uuid4().hex[:8])
+            expect_approval_invalid(
+                "approval-revoked", revoked_obligation,
+                {"obligation_id": revoked_obligation, "expected_version": 2, "approval_ref": revoked_ref},
+                "approval_revoked")
+
+            payload_expired, expired_obligation = create_unknown_approval_obligation()
+            _raw, expired_issue = issue_approval(payload_expired, expired_obligation, expiry_ms=1)
+            expired_ref = expired_issue["obligation"]["approval_ref"]
+            time.sleep(0.02)
+            expect_approval_invalid(
+                "approval-expired", expired_obligation,
+                {"obligation_id": expired_obligation, "expected_version": 2, "approval_ref": expired_ref},
+                "approval_expired")
+
+            payload_wrong, wrong_obligation = create_unknown_approval_obligation()
+            payload_other, other_obligation = create_unknown_approval_obligation()
+            _raw, other_issue = issue_approval(payload_other, other_obligation)
+            wrong_ref = other_issue["obligation"]["approval_ref"]
+            expect_approval_invalid(
+                "approval-wrong-binding", wrong_obligation,
+                {"obligation_id": wrong_obligation, "expected_version": 2, "approval_ref": wrong_ref},
+                "approval_wrong_binding")
+
+            # A valid live approval admits compensation normally and is not consumed
+            # before the boundary transaction itself.
+            payload_valid, valid_obligation = create_unknown_approval_obligation()
+            _raw, valid_issue = issue_approval(payload_valid, valid_obligation)
+            valid_ref = valid_issue["obligation"]["approval_ref"]
+            _raw, valid_start = call(
+                connection, "start_compensation",
+                {"obligation_id": valid_obligation, "expected_version": 2, "approval_ref": valid_ref},
+                "approval-valid-start-" + uuid.uuid4().hex[:8])
+            check(valid_start["ok"] is True and valid_start["disposition"] == "committed" and
+                  valid_start["obligation"]["state"] == "compensating",
+                  f"valid approval admits compensation: {valid_start}")
+            valid_attempts = compensation_attempts(connection, valid_obligation)
+            check(len(valid_attempts) == 1 and valid_attempts[0]["state"] == "admitted" and
+                  valid_attempts[0]["failure_error_code"] is None,
+                  "valid approval produces one normal admitted compensation attempt")
+            check(approval_row(connection, valid_ref)["consumed_boundary_ref"] is None,
+                  "start_compensation validates but does not consume the approval before boundary")
+
+            _payload_mismatch, mismatch_obligation = create_unknown_approval_obligation()
+            mismatch_before = (receipt_count(connection), len(compensation_attempts(connection, mismatch_obligation)))
+            _raw, policy_mismatch = call(
+                connection, "start_compensation",
+                {"obligation_id": mismatch_obligation, "expected_version": 2,
+                 "compensation_policy_id": POLICY},
+                "approval-policy-mismatch-" + uuid.uuid4().hex[:8])
+            check(set(policy_mismatch) == {"v", "ok", "error"} and
+                  policy_mismatch["error"]["code"] == "policy_mismatch",
+                  "payload policy mismatch remains a zero-write refusal")
+            check((receipt_count(connection), len(compensation_attempts(connection, mismatch_obligation))) == mismatch_before,
+                  "policy mismatch writes neither receipt nor compensation attempt")
+
+            # Boundary consumption validates and consumes on the locked approval row.
+            # approval_required=true makes approval_ref mandatory; wrong binding and
+            # checkpoint expiry are zero-write negatives.
+            payload_missing_boundary, missing_boundary_obligation = create_approval_obligation()
+            boundary_missing_before = receipt_count(connection)
+            _raw, boundary_missing = call(
+                connection, "mark_boundary_committed",
+                {"obligation_id": missing_boundary_obligation, "expected_version": 1,
+                 "boundary_ref": "missing-required-boundary"},
+                "boundary-missing-required-" + uuid.uuid4().hex[:8])
+            check(set(boundary_missing) == {"v", "ok", "error"} and
+                  boundary_missing["error"]["code"] == "approval_invalid" and
+                  boundary_missing["error"].get("detail") == "approval_missing",
+                  "approval_required boundary without approval_ref is an approval_invalid zero-write refusal")
+            check(receipt_count(connection) == boundary_missing_before and
+                  obligation_row(connection, missing_boundary_obligation) == ("planned", 1),
+                  "missing required approval writes no receipt or boundary transition")
+
+            optional_payload = create_payload()
+            _raw, optional_created = call(
+                connection, "create", optional_payload,
+                "boundary-optional-create-" + uuid.uuid4().hex[:8])
+            optional_obligation = optional_created["obligation"]["obligation_id"]
+            _raw, optional_issue = issue_approval(optional_payload, optional_obligation)
+            optional_ref = optional_issue["obligation"]["approval_ref"]
+            _raw, optional_boundary = call(
+                connection, "mark_boundary_committed",
+                {"obligation_id": optional_obligation, "expected_version": 1,
+                 "approval_ref": optional_ref, "boundary_ref": "optional-policy-boundary"},
+                "boundary-optional-live-" + uuid.uuid4().hex[:8])
+            check(optional_boundary["ok"] is True and optional_boundary["disposition"] == "committed",
+                  "approval is still validated when supplied for an approval_required=false policy")
+            check(approval_row(connection, optional_ref)["consumed_boundary_ref"] == "optional-policy-boundary",
+                  "optional supplied approval is consumed by the boundary")
+
+            payload_boundary, boundary_obligation = create_approval_obligation()
+            payload_boundary_other, boundary_other = create_approval_obligation()
+            _raw, boundary_other_issue = issue_approval(payload_boundary_other, boundary_other)
+            boundary_wrong_ref = boundary_other_issue["obligation"]["approval_ref"]
+            boundary_zero_before = receipt_count(connection)
+            _raw, boundary_wrong = call(
+                connection, "mark_boundary_committed",
+                {"obligation_id": boundary_obligation, "expected_version": 1,
+                 "approval_ref": boundary_wrong_ref, "boundary_ref": "wrong-boundary"},
+                "boundary-wrong-binding-" + uuid.uuid4().hex[:8])
+            check(set(boundary_wrong) == {"v", "ok", "error"} and
+                  boundary_wrong["error"]["code"] == "approval_invalid" and
+                  boundary_wrong["error"].get("detail") == "approval_wrong_binding",
+                  "wrong-binding boundary consumption is an approval_invalid zero-write refusal")
+            check(receipt_count(connection) == boundary_zero_before and
+                  obligation_row(connection, boundary_obligation) == ("planned", 1) and
+                  approval_row(connection, boundary_wrong_ref)["consumed_boundary_ref"] is None,
+                  "wrong-binding boundary writes no receipt, obligation transition or consumption")
+
+            _raw, boundary_expired_issue = issue_approval(payload_boundary, boundary_obligation, expiry_ms=1)
+            boundary_expired_ref = boundary_expired_issue["obligation"]["approval_ref"]
+            time.sleep(0.02)
+            _raw, boundary_expired = call(
+                connection, "mark_boundary_committed",
+                {"obligation_id": boundary_obligation, "expected_version": 1,
+                 "approval_ref": boundary_expired_ref, "boundary_ref": "expired-boundary"},
+                "boundary-expired-" + uuid.uuid4().hex[:8])
+            check(set(boundary_expired) == {"v", "ok", "error"} and
+                  boundary_expired["error"]["code"] == "approval_invalid" and
+                  boundary_expired["error"].get("detail") == "approval_expired",
+                  "checkpoint-expired boundary consumption is a zero-write refusal")
+            check(obligation_row(connection, boundary_obligation) == ("planned", 1) and
+                  approval_row(connection, boundary_expired_ref)["consumed_boundary_ref"] is None,
+                  "checkpoint expiry writes zero boundary and no consumption")
+
+            _raw, boundary_issue = issue_approval(payload_boundary, boundary_obligation)
+            boundary_ref_live = boundary_issue["obligation"]["approval_ref"]
+            _raw, boundary_committed = call(
+                connection, "mark_boundary_committed",
+                {"obligation_id": boundary_obligation, "expected_version": 1,
+                 "approval_ref": boundary_ref_live, "boundary_ref": "boundary-live-1"},
+                "boundary-live-" + uuid.uuid4().hex[:8])
+            check(boundary_committed["ok"] is True and boundary_committed["disposition"] == "committed" and
+                  boundary_committed["obligation"]["state"] == "boundary_committed",
+                  f"live approval boundary commits: {boundary_committed}")
+            check(approval_row(connection, boundary_ref_live)["consumed_boundary_ref"] == "boundary-live-1",
+                  "boundary consumption writes consumed_boundary_ref")
+            _raw, crossed = approval_call(
+                connection, "approval_revoke", "approval_revoke", {"approval_ref": boundary_ref_live},
+                "approval-revoke-crossed-" + uuid.uuid4().hex[:8])
+            check(crossed["ok"] is True and crossed["disposition"] == "committed" and
+                  crossed["obligation"]["state"] == "already_crossed",
+                  "revoking a boundary-consumed approval deterministically returns already_crossed")
+            check(approval_row(connection, boundary_ref_live)["revoked"] is False and
+                  approval_row(connection, boundary_ref_live)["consumed_boundary_ref"] == "boundary-live-1",
+                  "already_crossed does not revoke or withdraw the consumed boundary")
+
+            # Lock-order proof in both directions.  In each direction the first
+            # transaction returns while holding its row lock, the second blocks on
+            # that same row, and only the first commit determines the outcome.
+            payload_lock, lock_obligation = create_approval_obligation()
+            _raw, lock_issue = issue_approval(payload_lock, lock_obligation)
+            lock_ref = lock_issue["obligation"]["approval_ref"]
+            revoke_conn = cluster.connect()
+            boundary_conn = cluster.connect()
+            try:
+                revoke_raw_first = envelope("approval_revoke", {"approval_ref": lock_ref},
+                                            "revoke-first-lock-" + uuid.uuid4().hex[:8])
+                _rraw, revoke_first_response = approval_raw_call_no_commit(
+                    revoke_conn, "approval_revoke", revoke_raw_first)
+                check(revoke_first_response["obligation"]["state"] == "revoked",
+                      "revoke-first transaction takes the approval row lock and reaches revoked")
+                boundary_payload = {"obligation_id": lock_obligation, "expected_version": 1,
+                                    "approval_ref": lock_ref, "boundary_ref": "revoke-first-boundary"}
+                boundary_raw_first = envelope("mark_boundary_committed", boundary_payload,
+                                              "revoke-first-boundary-" + uuid.uuid4().hex[:8])
+
+                def blocked_boundary_after_revoke():
+                    raw_result, parsed_result = service_raw_call_no_commit(
+                        boundary_conn, "mark_boundary_committed", boundary_raw_first)
+                    boundary_conn.commit()
+                    return raw_result, parsed_result
+
+                worker, results = run_thread(blocked_boundary_after_revoke)
+                time.sleep(0.15)
+                check(worker.is_alive(), "revoke-first boundary remains blocked on the approval row lock")
+                revoke_conn.commit()
+                success, outcome = results.get(timeout=5)
+                worker.join(timeout=5)
+                check(success, f"boundary worker after revoke completed: {outcome!r}")
+                _blocked_raw, blocked_boundary = outcome
+                check(set(blocked_boundary) == {"v", "ok", "error"} and
+                      blocked_boundary["error"].get("detail") == "approval_revoked",
+                      "revoke-first serialization makes the later boundary observe revoked")
+                check(obligation_row(connection, lock_obligation) == ("planned", 1) and
+                      approval_row(connection, lock_ref)["revoked"] is True and
+                      approval_row(connection, lock_ref)["consumed_boundary_ref"] is None,
+                      "revoke-first leaves zero boundary and zero consumption")
+            finally:
+                revoke_conn.close()
+                boundary_conn.close()
+
+            payload_lock2, lock_obligation2 = create_approval_obligation()
+            _raw, lock_issue2 = issue_approval(payload_lock2, lock_obligation2)
+            lock_ref2 = lock_issue2["obligation"]["approval_ref"]
+            boundary_conn2 = cluster.connect()
+            revoke_conn2 = cluster.connect()
+            try:
+                boundary_payload2 = {"obligation_id": lock_obligation2, "expected_version": 1,
+                                     "approval_ref": lock_ref2, "boundary_ref": "boundary-first-boundary"}
+                boundary_raw2 = envelope("mark_boundary_committed", boundary_payload2,
+                                         "boundary-first-lock-" + uuid.uuid4().hex[:8])
+                _braw, boundary_first_response = service_raw_call_no_commit(
+                    boundary_conn2, "mark_boundary_committed", boundary_raw2)
+                check(boundary_first_response["disposition"] == "committed",
+                      "boundary-first transaction consumes while holding the approval row lock")
+                revoke_payload2 = {"approval_ref": lock_ref2}
+                revoke_raw2 = envelope("approval_revoke", revoke_payload2,
+                                       "boundary-first-revoke-" + uuid.uuid4().hex[:8])
+
+                def blocked_revoke_after_boundary():
+                    raw_result, parsed_result = approval_raw_call_no_commit(
+                        revoke_conn2, "approval_revoke", revoke_raw2)
+                    revoke_conn2.commit()
+                    return raw_result, parsed_result
+
+                worker, results = run_thread(blocked_revoke_after_boundary)
+                time.sleep(0.15)
+                check(worker.is_alive(), "boundary-first revoke remains blocked on the approval row lock")
+                boundary_conn2.commit()
+                success, outcome = results.get(timeout=5)
+                worker.join(timeout=5)
+                check(success, f"revoke worker after boundary completed: {outcome!r}")
+                _blocked_revoke_raw, blocked_revoke = outcome
+                check(blocked_revoke["disposition"] == "committed" and
+                      blocked_revoke["obligation"]["state"] == "already_crossed",
+                      "boundary-first serialization makes the later revoke already_crossed")
+                check(obligation_row(connection, lock_obligation2) == ("boundary_committed", 2) and
+                      approval_row(connection, lock_ref2)["consumed_boundary_ref"] == "boundary-first-boundary" and
+                      approval_row(connection, lock_ref2)["revoked"] is False,
+                      "boundary-first commit is not withdrawn by the later revoke")
+            finally:
+                boundary_conn2.close()
+                revoke_conn2.close()
+
+            # Expiry is judged only at the lock-held checkpoint.  A boundary that
+            # passed that checkpoint may commit even when the wall-clock expiry
+            # arrives before COMMIT; there is no COMMIT-time re-judgement in SQL.
+            payload_precommit, precommit_obligation = create_approval_obligation()
+            _raw, precommit_issue = issue_approval(payload_precommit, precommit_obligation, expiry_ms=250)
+            precommit_ref = precommit_issue["obligation"]["approval_ref"]
+            expiry_conn = cluster.connect()
+            try:
+                precommit_payload = {"obligation_id": precommit_obligation, "expected_version": 1,
+                                     "approval_ref": precommit_ref, "boundary_ref": "precommit-expiry"}
+                precommit_raw = envelope("mark_boundary_committed", precommit_payload,
+                                         "precommit-expiry-" + uuid.uuid4().hex[:8])
+                _raw, precommit_response = service_raw_call_no_commit(
+                    expiry_conn, "mark_boundary_committed", precommit_raw)
+                check(precommit_response["disposition"] == "committed",
+                      "approval passes the locked checkpoint before expiry")
+                time.sleep(0.30)
+                expiry_conn.commit()
+                check(obligation_row(connection, precommit_obligation) == ("boundary_committed", 2) and
+                      approval_row(connection, precommit_ref)["consumed_boundary_ref"] == "precommit-expiry",
+                      "wall-clock expiry before COMMIT does not re-judge or drop a passed boundary")
+            finally:
+                expiry_conn.close()
 
             restore_refusal_before = receipt_count(connection)
             _bad_restore_raw, bad_restore = entrypoint_call(

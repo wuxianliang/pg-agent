@@ -28,6 +28,12 @@ DECLARE
   next_generation bigint;
   comp_execution text;
   comp_attempt integer;
+  policy_row record;
+  approval_row record;
+  v_approval_ref text;
+  approval_invalid_detail text;
+  boundary_ref text;
+  approval_error jsonb;
 BEGIN
   IF p_method NOT IN ('create', 'mark_boundary_committed', 'mark_executing', 'mark_evidence_ready',
                       'mark_settled', 'mark_visibility_unknown', 'mark_unknown', 'start_compensation',
@@ -178,13 +184,130 @@ BEGIN
         v29_exec.error_v2('invalid_state', 'transition is not in the closed matrix'));
     END IF;
 
+    IF p_method = 'mark_boundary_committed' THEN
+      SELECT * INTO policy_row FROM v29_cordis.compensation_policies
+       WHERE compensation_policy_id = obligation.compensation_policy_id;
+      IF NOT FOUND THEN
+        RETURN v29_exec.refusal_v2('policy_mismatch', 'compensation policy not found');
+      END IF;
+      v_approval_ref := payload->>'approval_ref';
+      IF policy_row.approval_required OR payload ? 'approval_ref' THEN
+        boundary_ref := payload->>'boundary_ref';
+        IF boundary_ref IS NOT NULL AND boundary_ref !~ '[^[:space:]]' THEN
+          RETURN v29_exec.refusal_v2('invalid_args', 'boundary_ref must be nonempty');
+        END IF;
+        boundary_ref := coalesce(boundary_ref, v_request_key);
+        approval_invalid_detail := NULL;
+        IF v_approval_ref IS NULL OR v_approval_ref !~ '^v29-approval:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+          approval_invalid_detail := 'approval_missing';
+        ELSE
+          SELECT * INTO approval_row FROM v29_cordis.operator_approvals
+           WHERE operator_approvals.approval_ref = v_approval_ref
+           FOR UPDATE;
+          IF NOT FOUND THEN
+            approval_invalid_detail := 'approval_missing';
+          ELSIF approval_row.obligation_id <> obligation.obligation_id
+             OR approval_row.run_id <> obligation.run_id
+             OR approval_row.compensation_policy_id <> obligation.compensation_policy_id THEN
+            approval_invalid_detail := 'approval_wrong_binding';
+          ELSIF approval_row.consumed_boundary_ref IS NOT NULL THEN
+            approval_invalid_detail := 'approval_already_consumed';
+          ELSIF approval_row.revoked_at IS NOT NULL THEN
+            approval_invalid_detail := 'approval_revoked';
+          ELSIF clock_timestamp() >= approval_row.created_at + (approval_row.expiry_ms::double precision / 1000.0) * interval '1 second' THEN
+            approval_invalid_detail := 'approval_expired';
+          END IF;
+        END IF;
+        IF approval_invalid_detail IS NOT NULL THEN
+          RETURN v29_exec.refusal_v2('approval_invalid', approval_invalid_detail);
+        END IF;
+        UPDATE v29_cordis.operator_approvals
+           SET consumed_boundary_ref = boundary_ref
+         WHERE operator_approvals.approval_ref = v_approval_ref;
+      END IF;
+    END IF;
+
     IF p_method = 'start_compensation' THEN
       IF NOT v29_exec.compensation_budget_ok(obligation.obligation_id) THEN
         RETURN v29_exec.refusal_v2('policy_mismatch', 'compensation budget exhausted');
       END IF;
+      SELECT * INTO policy_row FROM v29_cordis.compensation_policies
+       WHERE compensation_policy_id = obligation.compensation_policy_id;
+      IF NOT FOUND THEN
+        RETURN v29_exec.refusal_v2('policy_mismatch', 'compensation policy not found');
+      END IF;
+      IF payload ? 'compensation_policy_id'
+         AND payload->>'compensation_policy_id' IS DISTINCT FROM obligation.compensation_policy_id THEN
+        RETURN v29_exec.refusal_v2('policy_mismatch', 'payload policy does not match the frozen obligation policy');
+      END IF;
+
+      approval_invalid_detail := NULL;
+      IF policy_row.approval_required THEN
+        v_approval_ref := payload->>'approval_ref';
+        IF v_approval_ref IS NULL OR v_approval_ref !~ '^v29-approval:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+          approval_invalid_detail := 'approval_missing';
+        ELSE
+          SELECT * INTO approval_row FROM v29_cordis.operator_approvals
+           WHERE operator_approvals.approval_ref = v_approval_ref
+           FOR UPDATE;
+          IF NOT FOUND THEN
+            approval_invalid_detail := 'approval_missing';
+          ELSIF approval_row.obligation_id <> obligation.obligation_id
+             OR approval_row.run_id <> obligation.run_id
+             OR approval_row.compensation_policy_id <> obligation.compensation_policy_id THEN
+            approval_invalid_detail := 'approval_wrong_binding';
+          ELSIF approval_row.consumed_boundary_ref IS NOT NULL THEN
+            approval_invalid_detail := 'approval_already_consumed';
+          ELSIF approval_row.revoked_at IS NOT NULL THEN
+            approval_invalid_detail := 'approval_revoked';
+          ELSIF clock_timestamp() >= approval_row.created_at + (approval_row.expiry_ms::double precision / 1000.0) * interval '1 second' THEN
+            approval_invalid_detail := 'approval_expired';
+          END IF;
+        END IF;
+      END IF;
+
       comp_execution := coalesce(payload->>'compensation_execution_id', obligation.external_execution_id || '/comp');
       comp_attempt := coalesce((SELECT max(attempt) + 1 FROM v29_exec.compensation_attempts
                                  WHERE obligation_id = v_obligation_id), 1);
+
+      IF approval_invalid_detail IS NOT NULL THEN
+        -- Approval admission failure is itself a durable compensation admission:
+        -- the failed attempt, budget consumption and committed negative receipt
+        -- are one atomic database outcome.  The original obligation generation,
+        -- state and debt are deliberately left untouched.
+        result_obligation := jsonb_build_object(
+          'generation', obligation.generation,
+          'obligation_id', obligation.obligation_id,
+          'state', obligation.state);
+        approval_error := v29_exec.error_v2('approval_invalid', approval_invalid_detail);
+        receipt := jsonb_build_object(
+          'approval_ref', v_approval_ref,
+          'detail', approval_invalid_detail,
+          'disposition', 'committed',
+          'error', approval_error,
+          'generation', obligation.generation,
+          'method', p_method,
+          'obligation_id', obligation.obligation_id,
+          'payload_digest', digest,
+          'principal', v_principal,
+          'request_key', v_request_key);
+        INSERT INTO v29_exec.compensation_attempts (
+          compensation_execution_id, obligation_id, attempt, state, admission_receipt_ref,
+          admission_principal, admission_request_key, admission_payload_digest,
+          admission_receipt, failure_error_code, settled_at)
+        VALUES (comp_execution, obligation.obligation_id, comp_attempt,
+                'compensation_not_sent', v_request_key, v_principal, v_request_key, digest,
+                receipt, 'approval_invalid', now());
+        committed_response := v29_exec.response_v2('committed', result_obligation, receipt, approval_error);
+        replay_response := v29_exec.response_v2('replay', result_obligation, receipt, approval_error);
+        INSERT INTO v29_exec.obligation_receipts_v2 (
+          principal, request_key, method, payload_digest, obligation_id, generation,
+          receipt, replay_response)
+        VALUES (v_principal, v_request_key, p_method, digest, obligation.obligation_id, obligation.generation,
+                receipt, replay_response);
+        RETURN committed_response;
+      END IF;
+
       INSERT INTO v29_exec.compensation_attempts (
         compensation_execution_id, obligation_id, attempt, state, admission_principal,
         admission_request_key, admission_payload_digest)
@@ -421,5 +544,266 @@ END $$;
 
 ALTER FUNCTION v29_exec.restore_epoch_record_check(bytea) OWNER TO v29_exec_owner;
 REVOKE ALL ON FUNCTION v29_exec.restore_epoch_record_check(bytea) FROM PUBLIC;
+
+
+-- Operator approval production surface.  The implementation helper is internal to
+-- v29_cordis; the three frozen bytea entrypoints below keep their original owner,
+-- security-definer mode, search_path and v29_operator-only execute grant.
+DO $approval_helper$
+BEGIN
+  EXECUTE 'CREATE ' || $ddl$
+FUNCTION v29_cordis.apply_approval(p_method text, p_request bytea)
+RETURNS bytea
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = v29_cordis, v29_exec, pg_catalog
+AS $approval$
+DECLARE
+  request jsonb;
+  payload jsonb;
+  strict_error text;
+  v_key text;
+  digest text;
+  stored record;
+  approval record;
+  obligation record;
+  policy record;
+  v_approval_ref text;
+  v_run_id uuid;
+  v_obligation_id uuid;
+  v_receipt_obligation_id uuid;
+  v_policy_id text;
+  v_expiry_ms bigint;
+  v_state text;
+  result_approval jsonb;
+  receipt jsonb;
+  committed_response bytea;
+  replay_response bytea;
+BEGIN
+  IF p_method NOT IN ('approval_issue', 'approval_get', 'approval_revoke') THEN
+    RETURN v29_exec.refusal_v2('invalid_args', 'unknown approval method');
+  END IF;
+  IF NOT pg_has_role(session_user, 'v29_operator', 'USAGE') THEN
+    RETURN v29_exec.refusal_v2('permission_denied', 'operator role required');
+  END IF;
+  strict_error := v29_exec.strict_canonical_error(p_request);
+  IF strict_error IS NOT NULL THEN
+    RETURN v29_exec.refusal_v2('invalid_args', strict_error);
+  END IF;
+  BEGIN
+    request := convert_from(p_request, 'UTF8')::jsonb;
+    payload := request->'payload';
+  EXCEPTION WHEN others THEN
+    RETURN v29_exec.refusal_v2('invalid_args', 'request rejected');
+  END;
+  IF jsonb_typeof(request) <> 'object'
+     OR request->>'schema' IS DISTINCT FROM 'v29-exec-seam/v1'
+     OR coalesce((request->>'v')::int, 0) <> 1
+     OR request->>'method' IS DISTINCT FROM p_method
+     OR jsonb_typeof(payload) <> 'object' THEN
+    RETURN v29_exec.refusal_v2('invalid_args', 'envelope rejected');
+  END IF;
+  v_key := request->>'request_key';
+  IF v_key IS NULL OR v_key !~ '[^[:space:]]' THEN
+    RETURN v29_exec.refusal_v2('invalid_args', 'request_key required');
+  END IF;
+  digest := v29_exec.payload_digest_v2(payload);
+
+  IF p_method = 'approval_get' THEN
+    IF EXISTS (
+      SELECT 1 FROM jsonb_object_keys(payload) AS key(name)
+       WHERE key.name NOT IN ('approval_ref')
+    ) THEN
+      RETURN v29_exec.refusal_v2('invalid_args', 'approval_get payload field rejected');
+    END IF;
+    v_approval_ref := payload->>'approval_ref';
+    IF v_approval_ref IS NULL THEN
+      RETURN v29_exec.refusal_v2('invalid_args', 'approval_ref required');
+    END IF;
+    SELECT * INTO approval FROM v29_cordis.operator_approvals
+     WHERE operator_approvals.approval_ref = v_approval_ref;
+    IF NOT FOUND THEN
+      RETURN v29_exec.refusal_v2('not_found_or_denied', 'approval not found');
+    END IF;
+    v_state := CASE
+      WHEN approval.consumed_boundary_ref IS NOT NULL THEN 'consumed'
+      WHEN approval.revoked_at IS NOT NULL THEN 'revoked'
+      WHEN clock_timestamp() >= approval.created_at + (approval.expiry_ms::double precision / 1000.0) * interval '1 second' THEN 'expired'
+      ELSE 'active' END;
+    result_approval := jsonb_build_object(
+      'approval_ref', approval.approval_ref,
+      'compensation_policy_id', approval.compensation_policy_id,
+      'consumed_boundary_ref', approval.consumed_boundary_ref,
+      'created_at', approval.created_at,
+      'expiry_ms', approval.expiry_ms,
+      'issued_by', approval.issued_by,
+      'obligation_id', approval.obligation_id,
+      'revoked', approval.revoked_at IS NOT NULL,
+      'revoked_at', approval.revoked_at,
+      'run_id', approval.run_id,
+      'state', v_state);
+    RETURN v29_exec.response_v2('committed', result_approval, NULL, NULL);
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtextextended(session_user || chr(31) || v_key, 829051002));
+  SELECT * INTO stored FROM v29_exec.obligation_receipts_v2
+   WHERE principal = session_user AND request_key = v_key;
+  IF FOUND THEN
+    IF stored.method <> p_method OR stored.payload_digest <> digest THEN
+      RETURN v29_exec.response_v2('conflict', NULL, NULL,
+        v29_exec.error_v2('request_conflict', 'request_key reused with a different method or payload'));
+    END IF;
+    RETURN stored.replay_response;
+  END IF;
+
+  IF p_method = 'approval_issue' THEN
+    IF EXISTS (
+      SELECT 1 FROM jsonb_object_keys(payload) AS key(name)
+       WHERE key.name NOT IN ('run_id', 'obligation_id', 'compensation_policy_id', 'expiry_ms')
+    ) THEN
+      RETURN v29_exec.refusal_v2('invalid_args', 'approval_issue payload field rejected');
+    END IF;
+    BEGIN
+      v_run_id := (payload->>'run_id')::uuid;
+      v_obligation_id := (payload->>'obligation_id')::uuid;
+      v_policy_id := payload->>'compensation_policy_id';
+      v_expiry_ms := coalesce((payload->>'expiry_ms')::bigint, 900000);
+    EXCEPTION WHEN others THEN
+      RETURN v29_exec.refusal_v2('invalid_args', 'approval binding or expiry rejected');
+    END;
+    IF v_expiry_ms <= 0 THEN
+      RETURN v29_exec.refusal_v2('invalid_args', 'expiry_ms must be positive');
+    END IF;
+    SELECT * INTO obligation FROM v29_exec.external_obligations
+     WHERE obligation_id = v_obligation_id;
+    IF NOT FOUND THEN
+      RETURN v29_exec.refusal_v2('not_found_or_denied', 'obligation not found');
+    END IF;
+    SELECT * INTO policy FROM v29_cordis.compensation_policies
+     WHERE compensation_policy_id = v_policy_id;
+    IF NOT FOUND THEN
+      RETURN v29_exec.refusal_v2('invalid_args', 'compensation policy not found');
+    END IF;
+    IF obligation.run_id <> v_run_id OR obligation.compensation_policy_id <> v_policy_id THEN
+      RETURN v29_exec.refusal_v2('policy_mismatch', 'approval binding does not match the frozen obligation binding');
+    END IF;
+
+    v_approval_ref := 'v29-approval:' || gen_random_uuid()::text;
+    INSERT INTO v29_cordis.operator_approvals (
+      approval_ref, run_id, obligation_id, compensation_policy_id,
+      issued_by, expiry_ms)
+    VALUES (v_approval_ref, v_run_id, v_obligation_id, v_policy_id,
+            session_user, v_expiry_ms);
+    v_receipt_obligation_id := v_obligation_id;
+    v_state := 'issued';
+  ELSE
+    IF EXISTS (
+      SELECT 1 FROM jsonb_object_keys(payload) AS key(name)
+       WHERE key.name NOT IN ('approval_ref')
+    ) THEN
+      RETURN v29_exec.refusal_v2('invalid_args', 'approval_revoke payload field rejected');
+    END IF;
+    v_approval_ref := payload->>'approval_ref';
+    IF v_approval_ref IS NULL THEN
+      RETURN v29_exec.refusal_v2('invalid_args', 'approval_ref required');
+    END IF;
+    SELECT * INTO approval FROM v29_cordis.operator_approvals
+     WHERE operator_approvals.approval_ref = v_approval_ref
+     FOR UPDATE;
+    IF NOT FOUND THEN
+      RETURN v29_exec.refusal_v2('not_found_or_denied', 'approval not found');
+    END IF;
+    v_receipt_obligation_id := approval.obligation_id;
+    IF approval.consumed_boundary_ref IS NOT NULL THEN
+      v_state := 'already_crossed';
+    ELSE
+      UPDATE v29_cordis.operator_approvals
+         SET revoked_at = coalesce(revoked_at, clock_timestamp())
+       WHERE operator_approvals.approval_ref = v_approval_ref;
+      v_state := 'revoked';
+    END IF;
+  END IF;
+
+  result_approval := jsonb_build_object(
+    'approval_ref', v_approval_ref,
+    'state', v_state);
+  IF p_method = 'approval_issue' THEN
+    result_approval := result_approval || jsonb_build_object(
+      'compensation_policy_id', v_policy_id,
+      'expiry_ms', v_expiry_ms,
+      'issued_by', session_user,
+      'obligation_id', v_obligation_id,
+      'revoked', false,
+      'run_id', v_run_id);
+  ELSE
+    result_approval := result_approval || jsonb_build_object(
+      'compensation_policy_id', approval.compensation_policy_id,
+      'consumed_boundary_ref', approval.consumed_boundary_ref,
+      'expiry_ms', approval.expiry_ms,
+      'issued_by', approval.issued_by,
+      'obligation_id', approval.obligation_id,
+      'revoked', v_state = 'revoked',
+      'run_id', approval.run_id);
+  END IF;
+  receipt := jsonb_build_object(
+    'approval_ref', v_approval_ref,
+    'disposition', 'committed',
+    'method', p_method,
+    'obligation_id', v_receipt_obligation_id,
+    'payload_digest', digest,
+    'principal', session_user,
+    'request_key', v_key,
+    'state', v_state);
+  committed_response := v29_exec.response_v2('committed', result_approval, receipt, NULL);
+  replay_response := v29_exec.response_v2('replay', result_approval, receipt, NULL);
+  INSERT INTO v29_exec.obligation_receipts_v2 (
+    principal, request_key, method, payload_digest, obligation_id, generation,
+    receipt, replay_response)
+  VALUES (session_user, v_key, p_method, digest,
+          v_receipt_obligation_id, NULL,
+          receipt, replay_response);
+  RETURN committed_response;
+END $approval$;
+  $ddl$;
+END $approval_helper$;
+
+ALTER FUNCTION v29_cordis.apply_approval(text, bytea) OWNER TO v29_cordis_executor;
+REVOKE ALL ON FUNCTION v29_cordis.apply_approval(text, bytea) FROM PUBLIC;
+
+DO $approval_entrypoints$
+DECLARE method text;
+BEGIN
+  FOREACH method IN ARRAY ARRAY['approval_issue', 'approval_get', 'approval_revoke'] LOOP
+    EXECUTE format($f$
+      CREATE OR REPLACE FUNCTION v29_cordis.%1$s(request_canonical bytea)
+      RETURNS bytea
+      LANGUAGE sql
+      SECURITY DEFINER
+      SET search_path = v29_cordis, v29_exec, pg_catalog
+      AS $body$ SELECT v29_cordis.apply_approval('%1$s', request_canonical) $body$;
+    $f$, method);
+    EXECUTE format('ALTER FUNCTION v29_cordis.%I(bytea) OWNER TO v29_cordis_executor', method);
+    EXECUTE format('REVOKE ALL ON FUNCTION v29_cordis.%I(bytea) FROM PUBLIC', method);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION v29_cordis.%I(bytea) TO v29_operator', method);
+  END LOOP;
+END $approval_entrypoints$;
+
+-- Internal service-owner grants needed by the two production paths.  Operators
+-- remain API-only: these grants are to the migration/service owner roles, never
+-- to v29_operator or PUBLIC.
+GRANT USAGE ON SCHEMA v29_exec TO v29_cordis_executor;
+GRANT USAGE ON SCHEMA v29_cordis TO v29_exec_owner;
+GRANT SELECT ON TABLE v29_exec.external_obligations TO v29_cordis_executor;
+GRANT SELECT, INSERT ON TABLE v29_exec.obligation_receipts_v2 TO v29_cordis_executor;
+GRANT EXECUTE ON FUNCTION v29_exec.strict_canonical_error(bytea) TO v29_cordis_executor;
+GRANT EXECUTE ON FUNCTION v29_exec.strict_canonical_scan(bytea) TO v29_cordis_executor;
+GRANT EXECUTE ON FUNCTION v29_exec.canonical_text_v2(jsonb) TO v29_cordis_executor;
+GRANT EXECUTE ON FUNCTION v29_exec.payload_digest_v2(jsonb) TO v29_cordis_executor;
+GRANT EXECUTE ON FUNCTION v29_exec.error_v2(text, text, boolean) TO v29_cordis_executor;
+GRANT EXECUTE ON FUNCTION v29_exec.response_v2(text, jsonb, jsonb, jsonb) TO v29_cordis_executor;
+GRANT EXECUTE ON FUNCTION v29_exec.refusal_v2(text, text, boolean) TO v29_cordis_executor;
+
+GRANT SELECT ON TABLE v29_cordis.compensation_policies TO v29_exec_owner;
+GRANT SELECT, UPDATE (consumed_boundary_ref) ON TABLE v29_cordis.operator_approvals TO v29_exec_owner;
 
 -- v29-migration-step-end: 0010_exec_obligation_contract_v2

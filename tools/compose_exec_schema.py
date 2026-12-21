@@ -62,6 +62,16 @@ def compose_step(version: int) -> tuple[bytes, dict]:
         "mark_not_sent", "resolve", "classify_visibility", "reconcile_orphan", "get"))
     extra = ["v29_exec.operator_obligation_reconcile", "v29_exec.restore_epoch_record_check"]
     inventory = sorted(set(functions) | set(entrypoints) | set(extra))
+    approval_inventory = sorted((
+        "v29_cordis.apply_approval",
+        "v29_cordis.approval_issue",
+        "v29_cordis.approval_get",
+        "v29_cordis.approval_revoke",
+    )) if version == 10 else []
+    if version == 10:
+        missing_approval = [name for name in approval_inventory if name.rsplit(".", 1)[1] not in adaptations_text]
+        if missing_approval:
+            raise ComposeError(f"approval inventory is missing {missing_approval}")
     expected_inventory = 25 if version == 8 else 26
     if len(inventory) != expected_inventory:
         raise ComposeError(f"inventory is {len(inventory)} functions, expected {expected_inventory}")
@@ -86,6 +96,8 @@ def compose_step(version: int) -> tuple[bytes, dict]:
         # their bodies, so they are not new objects of those versions.
         "replaces": sorted(entrypoints),
         "replaces_all": sorted(entrypoints + extra),
+        "cordis_approval_functions": approval_inventory,
+        "cordis_approval_function_count": len(approval_inventory),
         "base_sha256": hashlib.sha256(base.read_bytes()).hexdigest(),
         "adaptations_sha256": hashlib.sha256(adaptations.read_bytes()).hexdigest(),
         "step_sha256": hashlib.sha256(interior).hexdigest(),

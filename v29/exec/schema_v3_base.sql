@@ -22,7 +22,7 @@ CREATE TABLE v29_exec.obligation_receipts_v2 (
     'mark_compensated', 'mark_compensation_failed', 'mark_compensation_not_sent',
     'mark_not_sent', 'resolve', 'classify_visibility', 'reconcile_orphan',
     'operator_reconcile', 'operator_obligation_reconcile',
-    'restore', 'restore_epoch_record_check')),
+    'restore', 'restore_epoch_record_check', 'approval_issue', 'approval_revoke')),
   CONSTRAINT obligation_receipts_v2_digest_format CHECK (payload_digest ~ '^[0-9a-f]{64}$'),
   CONSTRAINT obligation_receipts_v2_receipt_object CHECK (jsonb_typeof(receipt) = 'object'),
   CONSTRAINT obligation_receipts_v2_generation_positive CHECK (generation IS NULL OR generation >= 1)

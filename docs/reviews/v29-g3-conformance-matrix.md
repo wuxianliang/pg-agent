@@ -24,7 +24,7 @@ not claim G4.
 | regression command | `.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full` |
 | legacy applied chain | `1,2,3,4,5,7,8` with the wasm hole at 6 unmarked |
 | additive successor chain | contract-v2 `g3v2` profile `1,2,3,4,5,7,8,10`; version 10 is additive and does not rewrite the legacy `g3`/`g4` profiles |
-| independent schema-v3 gate | `v29/tests/test_g3_schema_v3.py` — 199 cases; **not yet part of the 24-gate regression or the 1037-case total** |
+| independent schema-v3 gate | `v29/tests/test_g3_schema_v3.py` — 315 cases; **not yet part of the 24-gate regression or the 1037-case total** |
 | frozen G1 | `migration_accept=pass_green`, `vectors_pass=5`, `execution_sha256=f931811e…` |
 | G2 behavioral evidence | `g2_accept=pass`, `g2_evidence=pass`, `gates=8 cases=2585` |
 | controlled G2 exception | contract v2 explicitly permits bounded catalog/profile wiring in root `v29/migrations.py`; fresh G2 evidence digests may therefore change with source bytes while the behavioral pass lines above remain mandatory |
@@ -71,12 +71,29 @@ does not make GC-05 pass:
 - operator and restore admissions now use the v2 response/receipt shape rather than the
   legacy v1 shape at this SQL layer. That is only core admission-shape evidence: the
   OA operator/restore vector semantics are **not closed**;
-- the independent gate `v29/tests/test_g3_schema_v3.py` passes 199 cases. It has not yet
+- production approval/expiry semantics are now implemented in schema v3:
+  `v29_cordis.approval_issue`, `approval_get` and `approval_revoke` are real entrypoints;
+  boundary admission validates and consumes a live bound approval at the locked admission
+  checkpoint, serializing with revoke on the `operator_approvals` row (`already_crossed`
+  after consumption). Expiry is evaluated at that checkpoint; wall-clock expiry after a
+  successful check does not reverse the admission decision before commit. While admission
+  budget remains, `obligation_start_compensation` records invalid approval admission as a
+  durable compensation attempt with budget consumption and a committed `approval_invalid`
+  receipt;
+- the independent gate `v29/tests/test_g3_schema_v3.py` passes 315 cases. It has not yet
   been added to the 24-gate regression, so the regression remains 24 gates / 1037 cases.
 
-Explicitly not closed by this stage: the 21 required OA/ES vector lanes are unexecuted;
-`approval_invalid_after_admission` has no approval-admission implementation that would
-permit the vector to be exercised honestly; unconfirmed-commit `unknown` still requires
+Explicitly not closed by this stage: vector execution is partial rather than absent. The
+independent vector runner has append-only pass result documents for the first five lanes
+(`ES-CANON-001`, `ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`, and
+`ES-STALE-001`); the other 16 required OA/ES lanes remain `not_run`, while
+`OA-CANCEL-001` and `OA-RESTORE-001` are the two deferred `not_applicable_for_g3` rows.
+The approval production semantics above are focused SQL/gate evidence only:
+`OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`, `OA-APPROVAL-001`, `OA-EXPIRY-001`,
+`OA-EXPIRY-002` and the other unexecuted required lanes remain `not_run`; no
+approval/expiry vector pass is claimed. The contract-v2
+`approval_invalid_after_admission` mapping now has production SQL semantics, but its
+vector-bound evidence has not executed. Unconfirmed-commit `unknown` still requires
 caller-side commit-visibility/vector-lane evidence; operator authoritative-reread and
 cancel-intent interaction plus restore checklist/dispatch-reopen vector semantics remain
 open. GC-05 remains **in progress / partial**.
@@ -108,8 +125,10 @@ scope by the frozen contract.
   permit path is claimed only on the named trusted path — not as an authority boundary
   against arbitrary in-process code — and its nine non-claims are binding (D-G3-01b).
 - **OA/ES vector closure or GC-05 pass.** Schema v3/migration 10/`g3v2` is a partial
-  SQL/profile core only; the 21 required vector lanes, approval-invalid admission,
-  unconfirmed-commit evidence, and operator/restore vector semantics are not closed.
+  SQL/profile core with production approval/expiry semantics, and only the first five ES
+  vector lanes have pass evidence; 16 required lanes remain `not_run`, two rows remain
+  deferred, approval/expiry vector-bound evidence is unexecuted, and unconfirmed-commit
+  plus operator/restore vector semantics are not closed.
 - **Live provider IO**: no test opens a provider socket.
 - **Cross-process crash recovery**: S6 proves the protocol and the reread; a real kill
   matrix is not part of G3.
@@ -130,5 +149,6 @@ through GC-11 remain open in
 export PATH="$HOME/.cargo/bin:$PATH"
 .venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # 24 gates / 1037 cases + aggregate 19/19 + G1/G2 behavioral evidence
 .venv/bin/python v29/exec/accept.py                             # the legacy G3 profile and its receipt pair
-.venv/bin/python v29/tests/test_g3_schema_v3.py                 # independent schema-v3 gate: 199 cases, outside the 24-gate regression
+.venv/bin/python v29/tests/test_g3_schema_v3.py                 # independent schema-v3 gate: 315 cases, outside the 24-gate regression
+.venv/bin/python v29/tests/test_g3_vector_runner.py               # independent first-batch vector runner: 229 cases; pass=5 / not_run=16 / not_applicable=2
 ```

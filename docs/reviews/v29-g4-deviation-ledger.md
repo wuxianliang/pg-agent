@@ -128,12 +128,21 @@ additive contract-v2 core: migration 10 `0010_exec_obligation_contract_v2`, gene
 `schema_v3.sql`, and the `g3v2` chain `1,2,3,4,5,7,8,10`, with strict canonical payload
 validation before `jsonb` normalization and method-aware replay identity
 `(session_user, request_key, method, strict payload digest)`. The independent
-`test_g3_schema_v3.py` gate passes 199 cases outside the 24-gate regression. That is only
-partial GC-05 SQL/profile evidence: the 21 required OA/ES vector lanes are unexecuted,
-and `approval_invalid_after_admission`, unconfirmed-commit `unknown`, operator
-authoritative-reread/cancel interaction, and restore checklist/dispatch-reopen vector
-semantics are not closed. GC-05 remains **in progress / partial**. Root `v29/migrations.py` is a controlled catalog/profile
-exception explicitly permitted by contract v2; fresh G2 evidence digests may change with
+`test_g3_schema_v3.py` gate passes 315 cases outside the 24-gate regression. That is only
+partial GC-05 SQL/profile evidence. Vector execution is partial rather than absent: the
+first five ES lanes (`ES-CANON-001`, `ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`,
+`ES-STALE-001`) pass, the other 16 required OA/ES lanes remain `not_run`, and
+`OA-CANCEL-001`/`OA-RESTORE-001` remain the two deferred rows. Schema v3 now implements
+production approval/expiry semantics: `approval_issue`/`approval_get`/`approval_revoke`,
+locked boundary-checkpoint consumption, and durable `approval_invalid` receipts from
+`obligation_start_compensation`. These are focused SQL/gate evidence only; the
+corresponding OA vector lanes remain `not_run`, and no approval/expiry vector pass is
+claimed. The contract-v2 `approval_invalid_after_admission` mapping now has production SQL
+semantics, but its vector-bound evidence has not executed. Unconfirmed-commit `unknown`,
+operator authoritative-reread/cancel interaction, and restore checklist/dispatch-reopen
+vector semantics are not closed. GC-05 remains **in progress / partial**. Root
+`v29/migrations.py` is a controlled catalog/profile exception explicitly permitted by
+contract v2; fresh G2 evidence digests may change with
 that source, while the behavioral requirement remains `g2_accept=pass`,
 `g2_evidence=pass`, `8 gates / 2585 cases`. G4 does not claim G3 closure, does not
 consume dispatch permits, and does not claim a general-purpose PostgreSQL `LedgerPort`

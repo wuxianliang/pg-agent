@@ -9,7 +9,7 @@ provenance are contract premises, not universal guarantees. The current regressi
 `24 gates / 1037 cases`, aggregate `19/19`; focused counts are native owner `33`,
 permit `123`, export `74`, G3-S5 registry `131`, and mutation audit `171 cases / 80
 registered mutants killed / 4 accepted residual`. The independent additive schema-v3 gate
-`v29/tests/test_g3_schema_v3.py` passes `199` cases but is not yet part of that regression.
+`v29/tests/test_g3_schema_v3.py` passes `315` cases but is not yet part of that regression.
 Overall G3 is still **not closed**: GC-05 through GC-11 remain in
 `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md`.
 
@@ -99,7 +99,7 @@ lease-provenance claim, and not a cross-process/cross-host clock or lease result
 Current supporting counts: full regression `24 gates / 1037 cases`, aggregate `19/19`;
 native owner `33`, permit `123`, export `74`, G3-S5 registry `131`, mutation audit `171
 cases / 80 registered mutants killed / 4 accepted residual`; independent schema-v3 gate
-`199` cases outside the regression.
+`315` cases outside the regression.
 
 ### GC-05 additive schema-v3 status (2026-12-22, partial)
 
@@ -117,10 +117,28 @@ invalid state is zero-write stale, and validation/policy/not-found/permission fa
 zero-write `{v,ok,error}` refusals. `obligation_get` is a read-only authoritative reread
 that does not occupy a request receipt.
 
-This status does **not** close GC-05 or any OA/ES vector semantics. The 199-case schema-v3
-gate is independent and outside the 24-gate regression; the 21 required vector lanes have
-not been executed. `approval_invalid_after_admission`, unconfirmed-commit `unknown`, and
-the operator/restore vector lanes (including authoritative-reread/cancel interaction and
+The schema-v3 core now also implements production approval/expiry semantics:
+`v29_cordis.approval_issue`, `approval_get` and `approval_revoke` are real entrypoints;
+boundary admission validates and consumes a live bound approval at the locked admission
+checkpoint, serializing with revoke on the `operator_approvals` row (`already_crossed`
+after consumption). Expiry is evaluated at that checkpoint; wall-clock expiry after a
+successful check does not reverse the admission decision before commit. While admission
+budget remains, `obligation_start_compensation` records invalid approval admission as a
+durable compensation attempt with budget consumption and a committed `approval_invalid`
+receipt.
+
+This status does **not** close GC-05 or all OA/ES vector semantics. The 315-case schema-v3
+gate is independent and outside the 24-gate regression. Vector execution is partial rather
+than absent: the independent vector runner has pass result documents for `ES-CANON-001`,
+`ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001` and `ES-STALE-001`; the other 16
+required lanes remain `not_run`, while `OA-CANCEL-001` and `OA-RESTORE-001` are the two
+deferred `not_applicable_for_g3` rows. The approval semantics are focused SQL/gate evidence
+only: `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`, `OA-APPROVAL-001`, `OA-EXPIRY-001`,
+`OA-EXPIRY-002` and the other unexecuted required lanes remain `not_run`, so no
+approval/expiry vector pass is claimed. The contract-v2
+`approval_invalid_after_admission` mapping now has production SQL semantics, but its
+vector-bound evidence has not executed. Unconfirmed-commit `unknown` and the
+operator/restore vector lanes (including authoritative-reread/cancel interaction and
 restore checklist/dispatch-reopen behavior) remain open. GC-05 is **in progress / partial**.
 
 For GC-03 accounting, contract v2 explicitly permits the controlled catalog/profile

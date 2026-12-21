@@ -137,8 +137,10 @@ The Stage-0 statement that version 7 was a comment-only marker is historical. Cu
 
 ## GC-05 additive contract-v2 / schema-v3 SQL core (partial)
 
-The current tree contains the additive contract-v2 SQL/profile core for GC-05. This is
-not a separate G3 pass and not OA/ES vector execution evidence:
+The current tree contains the additive contract-v2 SQL/profile core for GC-05 and a
+first vector-runner batch. The SQL/profile core by itself is not OA/ES vector execution
+evidence; neither the core nor the partial vector batch is a separate G3 pass or a GC-05
+pass:
 
 - migration version 10 is `0010_exec_obligation_contract_v2`, depends on `(8,)`, and
   binds composer-generated `v29/exec/schema_v3.sql`;
@@ -159,21 +161,39 @@ not a separate G3 pass and not OA/ES vector execution evidence:
   `{v,ok,error}` refusals. `obligation_get` is a read-only authoritative reread that does
   not write or occupy a request receipt;
 - operator/restore successful admissions now use the v2 response/receipt shape at this
-  SQL layer, but that does **not** close their OA vector semantics.
+  SQL layer, but that does **not** close their OA vector semantics;
+- production approval/expiry semantics are implemented:
+  `v29_cordis.approval_issue`/`approval_get`/`approval_revoke` are real entrypoints,
+  boundary admission validates and consumes a live bound approval at the locked admission
+  checkpoint, serializing with revoke on the `operator_approvals` row (`already_crossed`
+  after consumption). Expiry is evaluated at that checkpoint; wall-clock expiry after a
+  successful check does not reverse the admission decision before commit. While admission
+  budget remains, `obligation_start_compensation` records invalid approval admission as a
+  durable compensation attempt with budget consumption and a committed `approval_invalid`
+  receipt.
 
 Independent gate:
 
 ```bash
 uv run --frozen python v29/tests/test_g3_schema_v3.py
+uv run --frozen python v29/tests/test_g3_vector_runner.py
 ```
 
-The gate has 199 cases and is not yet included in the main 24-gate regression. The main
-regression is 24 gates / 1037 cases because `test_g3_registry.py` now has 131 cases; the
-other focused counts are unchanged. GC-05 remains **in progress / partial**: the 21
-required OA/ES vector lanes are unexecuted, `approval_invalid_after_admission` has no
-honest approval-admission implementation to exercise, unconfirmed-commit `unknown` still
-needs caller-side commit-visibility/vector evidence, and operator authoritative-reread /
-cancel interaction plus restore checklist / dispatch-reopen semantics remain open.
+The schema-v3 gate has 315 cases and is not yet included in the main 24-gate regression.
+The main regression is 24 gates / 1037 cases because `test_g3_registry.py` now has 131
+cases; the other focused counts are unchanged. The independent vector-runner gate has 229
+cases and append-only result documents partitioned as `pass=5`, `not_run=16`, and
+`not_applicable=2`: `ES-CANON-001`, `ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`
+and `ES-STALE-001` pass; the other 16 required OA/ES lanes remain `not_run`; and
+`OA-CANCEL-001`/`OA-RESTORE-001` remain the two deferred rows. GC-05 remains **in
+progress / partial**. The approval production semantics above are focused SQL/gate
+evidence only: `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`, `OA-APPROVAL-001`, `OA-EXPIRY-001`,
+`OA-EXPIRY-002` and the other unexecuted required lanes remain `not_run`, so no
+approval/expiry vector pass is claimed. The contract-v2
+`approval_invalid_after_admission` mapping now has production SQL semantics, but its
+vector-bound evidence has not executed. Unconfirmed-commit `unknown` still needs
+caller-side commit-visibility/vector evidence, and operator authoritative-reread / cancel
+interaction plus restore checklist / dispatch-reopen semantics remain open.
 
 Root `v29/migrations.py` is the controlled catalog/profile exception explicitly allowed by
 contract v2. Therefore fresh G2 evidence digests may change with that source even though
@@ -261,9 +281,11 @@ in `794c9f7`; re-review accepted A / engineering, and the original reviewer gave
 documentation acceptance after the status-sync fixes in `47d330b`. Both halves are accepted,
 but overall G3 closure and an end-to-end permit lifecycle through a general-purpose PostgreSQL
 `LedgerPort` are not claimed: GC-05 through GC-11 remain open. In particular, additive
-schema_v3/migration 10/`g3v2` is only a partial contract-v2 SQL/profile core; it does not
-execute the 21 required OA/ES vector lanes or close approval-invalid, unconfirmed-commit,
-operator, or restore vector semantics.
+schema_v3/migration 10/`g3v2` is only a partial contract-v2 SQL/profile core with
+production approval/expiry semantics; vector execution is limited to the first five ES
+pass lanes, with 16 required lanes still `not_run` and two rows deferred. Approval
+vector-bound evidence, unconfirmed-commit, operator, and restore vector semantics remain
+open.
 R2/F7 is closed only within the private trusted-clock contract; the `1000 ppm` rate bound,
 no-forward-step database-clock behavior and lease provenance are premises, not universal clock
 or lease-provenance guarantees. The general-purpose PostgreSQL
