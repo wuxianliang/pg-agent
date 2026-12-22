@@ -52,6 +52,11 @@ EXPECTED_PERMITTED_EDITS = [
     ("exact", "tools/compose_exec_schema.py"),
     ("exact", "v29/tests/test_g3_schema_v3.py"),
     ("exact", "v29/exec/ledger.py"),
+    ("exact", "v29/exec/native/src/lib.rs"),
+    ("exact", "v29/exec/native/src/pg_owner_ledger.rs"),
+    ("exact", "v29/exec/native.py"),
+    ("exact", "v29/tests/test_g3_native_owner.py"),
+    ("exact", "v29/tests/test_g3_export_contract.py"),
     ("exact", "v29/g3_vector_runner.py"),
     ("exact", "v29/tests/test_g3_vector_runner.py"),
     ("exact", "v29/g3_evidence.py"),
@@ -92,6 +97,20 @@ GC08_ADVANCE_WRITER_SCOPED_PATHS = frozenset({
     "v29/runtime/settlement_projection.py",
     "v29/runtime/worker.py",
 })
+OA_EXPIRY_OP33_SCOPED_PATHS = frozenset({
+    "v29/exec/native/src/lib.rs",
+    "v29/exec/native/src/pg_owner_ledger.rs",
+    "v29/exec/native.py",
+    "v29/tests/test_g3_native_owner.py",
+    "v29/tests/test_g3_export_contract.py",
+})
+EXPECTED_OA_EXPIRY_OP33_CONSTRAINTS = {
+    "approval_checkpoint_only": True,
+    "must_fail_closed_before_fixture_action": True,
+    "permit_semantics_must_remain_unmodified": True,
+    "custody_semantics_must_remain_unmodified": True,
+    "clock_semantics_must_remain_unmodified": True,
+}
 EXPECTED_FORBIDDEN_WRITE_PATTERNS = [
     "docs/designs/v29-g0/vectors/**",
     "v29/cordis/**",
@@ -271,6 +290,9 @@ def validate(root: str | Path) -> int:
     require_equal(policy.get("cordis_projection_constraints") if type(policy) is dict else None,
                   EXPECTED_CORDIS_PROJECTION_CONSTRAINTS,
                   "Cordis projection advance-writer constraints")
+    require_equal(policy.get("oa_expiry_op33_constraints") if type(policy) is dict else None,
+                  EXPECTED_OA_EXPIRY_OP33_CONSTRAINTS,
+                  "OA-EXPIRY-002 op33 approval-checkpoint constraints")
     require("not execution credit" in str(policy.get("meaning", "")) if type(policy) is dict else False,
             "closeout write policy does not deny execution credit")
     require("single explicitly guarded G2-bound root migration exception" in str(policy.get("meaning", ""))
@@ -310,6 +332,15 @@ def validate(root: str | Path) -> int:
                 require("effects" in reason and "runs" in reason
                         and ("must not" in reason or "forbidden" in reason),
                         f"GC-08 projection edit does not forbid direct effects/runs writes: {key[1]}")
+            if key[1] in OA_EXPIRY_OP33_SCOPED_PATHS:
+                require("op33" in reason and "approval checkpoint" in reason,
+                        f"OA-EXPIRY-002 edit is not scoped to the op33 approval checkpoint: {key[1]}")
+                require("fail-closed" in reason or "fail closed" in reason,
+                        f"OA-EXPIRY-002 edit does not require fail-closed behavior: {key[1]}")
+                require("permit" in reason.lower() and "custody" in reason.lower()
+                        and "clock" in reason.lower()
+                        and ("must not" in reason or "must remain" in reason),
+                        f"OA-EXPIRY-002 edit does not prohibit permit/custody/clock semantic drift: {key[1]}")
             permitted_keys.append(key)
     require_equal(permitted_keys, EXPECTED_PERMITTED_EDITS, "closeout permitted edit set")
     require_equal(contract.get("frozen_evidence", {}).get("g1", {}).get("execution_sha256"),

@@ -123,6 +123,24 @@ def main() -> int:
           "positive contract retains guarded root migration exception")
     check(("exact", "v29/exec/ledger.py") in permitted_identity,
           "positive contract permits narrowly scoped ledger v2-response adaptation")
+    for op33_path in (
+        "v29/exec/native/src/lib.rs",
+        "v29/exec/native/src/pg_owner_ledger.rs",
+        "v29/exec/native.py",
+        "v29/tests/test_g3_native_owner.py",
+        "v29/tests/test_g3_export_contract.py",
+    ):
+        check(("exact", op33_path) in permitted_identity,
+              f"positive contract permits OA-EXPIRY-002 op33 scoped path {op33_path}")
+    op33_constraints = contract["closeout_write_policy"]["oa_expiry_op33_constraints"]
+    check(op33_constraints["approval_checkpoint_only"] is True,
+          "positive OA-EXPIRY-002 policy is approval-checkpoint only")
+    check(op33_constraints["must_fail_closed_before_fixture_action"] is True,
+          "positive OA-EXPIRY-002 policy requires fail-closed checkpoint ordering")
+    check(op33_constraints["permit_semantics_must_remain_unmodified"] is True
+          and op33_constraints["custody_semantics_must_remain_unmodified"] is True
+          and op33_constraints["clock_semantics_must_remain_unmodified"] is True,
+          "positive OA-EXPIRY-002 policy preserves permit/custody/clock semantics")
     check(("exact", "v29/tests/check_g3_d_g3_01_mutations.py") in permitted_identity,
           "positive contract permits narrowly scoped mutation-audit re-anchoring")
     for required_test_path in (
@@ -203,6 +221,30 @@ def main() -> int:
 
     expect_failure("required GC-08 projection edit missing", CONTRACT_PATH, missing_projection_edit,
                    "closeout permitted edit count mismatch")
+
+    def missing_native_op33_edit(document: dict) -> None:
+        document["permitted_edits"] = [
+            row for row in document["permitted_edits"]
+            if row.get("path") != "v29/exec/native/src/lib.rs"
+        ]
+
+    expect_failure("required OA-EXPIRY-002 native edit missing", CONTRACT_PATH,
+                   missing_native_op33_edit, "closeout permitted edit count mismatch")
+
+    def weakened_op33_reason(document: dict) -> None:
+        row = next(row for row in document["permitted_edits"]
+                   if row.get("path") == "v29/exec/native/src/lib.rs")
+        row["reason"] = "OA-EXPIRY-002 native implementation may change owner behavior."
+
+    expect_failure("unscoped op33 native reason rejected", CONTRACT_PATH,
+                   weakened_op33_reason, "not scoped to the op33 approval checkpoint")
+
+    def weakened_op33_constraints(document: dict) -> None:
+        constraints = document["closeout_write_policy"]["oa_expiry_op33_constraints"]
+        constraints["must_fail_closed_before_fixture_action"] = False
+
+    expect_failure("weakened op33 fail-closed constraint rejected", CONTRACT_PATH,
+                   weakened_op33_constraints, "OA-EXPIRY-002 op33 approval-checkpoint constraints")
 
     def frozen_cordis_schema_edit(document: dict) -> None:
         row = next(row for row in document["permitted_edits"]
