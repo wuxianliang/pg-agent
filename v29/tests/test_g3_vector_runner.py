@@ -116,12 +116,12 @@ def check_positive_batch() -> dict:
     by_id = {document["vector_id"]: document for document in documents}
     counts = outcome["public"]["counts"]
     check(len(documents) == 23, "runner emits one independent result document for each vector")
-    check(counts == {"pass": 14, "fail": 0, "not_run": 7, "not_applicable": 2},
-          f"retry-policy-batch status partition mismatch: {counts}")
+    check(counts == {"pass": 16, "fail": 0, "not_run": 5, "not_applicable": 2},
+          f"retry-admission-batch status partition mismatch: {counts}")
     check({document["vector_id"] for document in documents if document["status"] == "pass"} == EXPECTED_PASS,
-          "exactly fourteen lanes pass while OA approval/comp-terminal/effect-projection lanes remain not_run")
-    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 7,
-          "seven required vectors remain not_run")
+          "exactly sixteen lanes pass while OA approval/comp-terminal/effect-projection lanes remain not_run")
+    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 5,
+          "five required vectors remain not_run")
     check({document["vector_id"] for document in documents if document["status"] == "not_applicable"} == {"OA-CANCEL-001", "OA-RESTORE-001"},
           "two deferred vectors remain not_applicable")
 
@@ -237,6 +237,86 @@ def check_positive_batch() -> dict:
           "real executor boundary rejects reuse of an attempt-1 reservation on attempt 2")
     check(retry["external_io"]["observed_count"] == 0,
           "ES retry-policy observes zero external IO")
+
+    retry_mismatch = by_id["ES-RETRY-002"]
+    check(retry_mismatch["status"] == "pass", "ES retry wire-key mismatch lane passes")
+    check(retry_mismatch["missing_assertion_indices"] == [] and retry_mismatch["missing_forbidden_indices"] == [],
+          "ES retry wire-key assertion/forbidden frozen indices are fully covered")
+    check(all(row["status"] == "pass" for row in retry_mismatch["assertions"] + retry_mismatch["forbidden_probes"]),
+          "ES retry wire-key assertion and forbidden rows all pass")
+    mismatch_evidence = retry_mismatch["lane_evidence"]
+    check(mismatch_evidence["response"]["error"]["code"] == "wire_key_bytes_differ" and
+          mismatch_evidence["response"]["ok"] is False and
+          mismatch_evidence["exact_refusal_replay"]["error"]["code"] == "wire_key_bytes_differ",
+          "production new_attempt_policy_apply rejects differing wire-key bytes twice as Invalid wire_key_bytes_differ")
+    check(mismatch_evidence["scoped_counts"] == {"execution_records": 1, "attempt2_records": 0,
+                                                 "dispatch_boundaries": 0, "new_attempt_authorizations": 0},
+          "wire-key refusal writes zero authorization, new execution attempt, or boundary")
+    check(mismatch_evidence["binding"]["wire_key_field"] == "reservation" and
+          mismatch_evidence["binding"]["peer_promise"] == "same_key_non_repetition" and
+          len(mismatch_evidence["descriptor_digest"]) == 64 and
+          mismatch_evidence["prior_wire_canonical_sha256"] != mismatch_evidence["next_wire_canonical_sha256"],
+          "wire-key mismatch lane binds exact descriptor digest, closed peer promise, and exact distinct wire bytes")
+    check(retry_mismatch["write_tally"]["write_detected"] is False and
+          retry_mismatch["write_tally"]["total_row_write_delta"] == 0 and
+          len(retry_mismatch["write_tally"].get("sub_windows", [])) == 1 and
+          retry_mismatch["write_tally"]["sub_windows"][0]["write_detected"] is False and
+          retry_mismatch["write_tally"]["expectation_met"] is True,
+          "wire-key refusal and exact-refusal replay windows are both zero-write")
+    check(retry_mismatch["external_io"]["observed_count"] == 0,
+          "ES retry wire-key lane observes zero external IO")
+
+    retry_open = by_id["ES-RETRY-003"]
+    check(retry_open["status"] == "pass", "ES trusted-known-not-sent retry lane passes")
+    check(retry_open["missing_assertion_indices"] == [] and retry_open["missing_forbidden_indices"] == [],
+          "ES trusted-known-not-sent assertion/forbidden frozen indices are fully covered")
+    check(all(row["status"] == "pass" for row in retry_open["assertions"] + retry_open["forbidden_probes"]),
+          "ES trusted-known-not-sent assertion and forbidden rows all pass")
+    open_evidence = retry_open["lane_evidence"]
+    check(open_evidence["policy_response"]["disposition"] == "committed" and
+          open_evidence["policy_response"]["authorization"]["state"] == "issued",
+          "production policy commit issues durable retry authorization")
+    check(open_evidence["claim"]["status"] == "Committed" and
+          open_evidence["positive_counts"] == {"execution_records": 2, "attempt2_records": 1,
+                                               "dispatch_boundaries": 0, "new_attempt_authorizations": 1} and
+          open_evidence["authorization_states"] == ["consumed"] and
+          open_evidence["trusted_facts_after"]["obligation_before"] == ["planned", 2],
+          "explicit attempt>1 claim redeems authorization through obligation CAS into exactly one new execution row")
+    check(open_evidence["repeat_claim_after_redemption"]["status"] == "Invalid" and
+          open_evidence["positive_counts"]["attempt2_records"] == 1,
+          "ACK-loss/repeat evidence does not automatically open another retry")
+    check(open_evidence["trusted_facts_before"]["prior_core_state"] == "SETTLED" and
+          open_evidence["trusted_facts_before"]["prior_outcome"] == "known_not_sent" and
+          open_evidence["trusted_facts_before"]["visible_compatible_known_not_sent_evidence"] == 1 and
+          open_evidence["trusted_facts_before"]["unreadable_evidence"] == 0 and
+          open_evidence["trusted_facts_before"]["prior_boundary_count"] == 0 and
+          open_evidence["trusted_facts_before"]["restore_epoch_count"] == 0 and
+          open_evidence["trusted_facts_before"]["owner_generation_gap_free"] is True,
+          "positive retry is based on trusted visible compatible negative evidence without restore or owner-generation ambiguity")
+    check(open_evidence["send_uncertain_control"]["error"]["code"] == "invalid_state" and
+          open_evidence["peer_satisfied_control"]["error"]["code"] == "invalid_state" and
+          open_evidence["absent_evidence_control"]["error"]["code"] == "invalid_state",
+          "send_uncertain, peer-satisfied, and absent-evidence controls refuse authorization")
+    check(open_evidence["missing_authorization_claim"]["status"] == "Invalid" and
+          open_evidence["missing_authorization_claim"]["reason"] == "missing_new_attempt_authorization",
+          "attempt>1 claim without durable authorization is refused")
+    check(open_evidence["missing_cas_control"]["status"] == "Invalid" and
+          open_evidence["missing_cas_control"]["reason"] == "retry_obligation_cas_required",
+          "attempt>1 redemption cannot bypass explicit obligation CAS inputs")
+    check(open_evidence["frame_probe"]["parsed"]["operation_acquire"].startswith("rejected:") and
+          open_evidence["frame_probe"]["parsed"]["operation_inspect"].startswith("rejected:") and
+          open_evidence["frame_probe"]["parsed"]["operation_invoke_control"] == "accepted",
+          "trusted retry lane independently proves acquire/inspect remain outside v1 frames")
+    sub_windows = retry_open["write_tally"].get("sub_windows", [])
+    check(len(sub_windows) == 7 and
+          sub_windows[0]["write_detected"] is True and
+          sub_windows[1]["write_detected"] is False and
+          sub_windows[2]["write_detected"] is True and
+          all(window["write_detected"] is False for window in sub_windows[3:]) and
+          retry_open["write_tally"]["expectation_met"] is True,
+          "trusted retry write tally separates authorization, replay/CAS-refusal, redemption, and negative-control windows")
+    check(retry_open["external_io"]["observed_count"] == 0,
+          "ES trusted-known-not-sent lane observes zero external IO")
 
     oa_cas = by_id["OA-CLAIM-CAS-001"]
     es_cas = by_id["ES-CLAIM-CAS-001"]

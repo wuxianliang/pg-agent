@@ -39,6 +39,8 @@ IMPLEMENTED_VECTOR_IDS = (
     "ES-OUTCOME-001",
     "ES-CLAIM-CAS-001",
     "ES-RETRY-001",
+    "ES-RETRY-002",
+    "ES-RETRY-003",
     "OA-ADMIT-001",
     "OA-ADMIT-REPLAY-001",
     "OA-APPROVAL-001",
@@ -68,6 +70,7 @@ DOMAIN_TABLES = (
     "operator_approvals",
     "debts",
     "debt_resolutions",
+    "new_attempt_authorizations",
 )
 TABLE_RELATIONS = {
     "external_obligations": "v29_exec.external_obligations",
@@ -83,6 +86,7 @@ TABLE_RELATIONS = {
     "operator_approvals": "v29_cordis.operator_approvals",
     "debts": "v29_cordis.debts",
     "debt_resolutions": "v29_cordis.debt_resolutions",
+    "new_attempt_authorizations": "v29_exec.new_attempt_authorizations",
 }
 
 
@@ -3560,7 +3564,7 @@ def _execute_es_retry_policy(cluster, connection, owner_login: str) -> dict[str,
         window = _write_window(connection, "es-retry-ledger-key-only-policy-rejection")
         before_identity = _table_identity_counts(connection, execution_id)
         transport = native.PermitAuthorityTransport(owner_connection)
-        session = native.NativeOwnerSession(transport)
+        session = native.NativeOwnerSession(transport, expected_obligation_generation=1)
         control_code, control = session.claim(valid_record, auth)
         callbacks_after_control = len(transport.calls)
         transactions_after_control = transport.transactions
@@ -3704,6 +3708,523 @@ def _execute_es_retry_policy(cluster, connection, owner_login: str) -> dict[str,
         owner_connection.close()
 
 
+def _retry_domain_digest(domain: bytes, payload: bytes) -> str:
+    return hashlib.sha256(domain + b"\0" + payload).hexdigest()
+
+
+def _retry_descriptor() -> dict[str, Any]:
+    return {
+        "approval_id": "approval-retry",
+        "args_schema": {
+            "properties": {"dedup_key": "string", "input": "object"},
+            "required": ["input", "dedup_key"],
+            "schema_version": "v25-args-schema-v1",
+        },
+        "artifact_mode": "script", "artifact_path": "/tmp/retry-artifact.py",
+        "argv0": "/usr/bin/python3", "cwd": "/tmp", "env": {"LANG": "C"},
+        "limits": {"cleanup_margin_ms": 100, "max_action_deadline_ms": 900,
+                   "stderr_bytes": 1024, "stdout_bytes": 2048, "timeout_ms": 1000},
+        "profile": "v25-process-invoke-v1",
+        "resource": {"fd_policy": "stdio_only", "process_group": "new"},
+        "retry_policy": {"automatic_retry": "forbidden", "new_attempt": "requires_new_policy_commit",
+                         "schema_version": "v25-retry-policy-v1"},
+        "schema_version": "v25-process-descriptor-v1", "tool": "fixture.retry.tool",
+    }
+
+
+def _retry_wire(execution_id: str, attempt: int, key: str = "same-key") -> dict[str, Any]:
+    return {
+        "args": {"dedup_key": key, "input": {"x": 1}},
+        "operation": "invoke", "reservation": "v25:%s:%s" % (execution_id, attempt),
+        "tool": "fixture.retry.tool", "v": 2,
+    }
+
+
+def _retry_record(execution_id: str, attempt: int, descriptor_digest: str, wire: Mapping[str, Any],
+                  owner: str, fence: str) -> dict[str, Any]:
+    input_digest = _retry_domain_digest(b"v25.input.v1", canonical_json_bytes(wire) + b"\n")
+    return {
+        "artifact_ref": {"approval_id": "approval-retry", "artifact_digest": "a" * 64,
+                         "artifact_mode": "script", "descriptor_digest": descriptor_digest,
+                         "runtime_digest": "b" * 64},
+        "attempt": attempt, "budget": {"max_units": 1},
+        "deadline": {"action_deadline_ms": 250}, "execution_id": execution_id,
+        "idempotency_key": "idem-" + execution_id,
+        "input_bytes_sha256": input_digest, "original_fence": fence, "original_owner": owner,
+        "retry_policy": {"automatic_retry": "forbidden", "new_attempt": "requires_new_policy_commit",
+                         "schema_version": "v25-retry-policy-v1"},
+    }
+
+
+def _retry_policy_call(connection, raw: bytes, *, commit: bool = True) -> tuple[bytes, dict[str, Any]]:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT v29_exec.new_attempt_policy_apply(%s::bytea)", (raw,))
+        response = bytes(cursor.fetchone()[0])
+    if commit:
+        connection.commit()
+    return response, json.loads(response.decode("utf-8"))
+
+
+def _retry_execution_auth_states(connection, execution_id: str) -> list[str]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT state FROM v29_exec.new_attempt_authorizations "
+            "WHERE execution_id = %s ORDER BY next_attempt",
+            (execution_id,))
+        states = [row[0] for row in cursor.fetchall()]
+    connection.rollback()
+    return states
+
+
+def _retry_fact_counts(connection, execution_id: str) -> dict[str, int]:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM v29_exec.execution_records WHERE execution_id = %s",
+                       (execution_id,))
+        executions = int(cursor.fetchone()[0])
+        cursor.execute("SELECT count(*) FROM v29_exec.execution_records WHERE execution_id = %s AND attempt = 2",
+                       (execution_id,))
+        attempt2 = int(cursor.fetchone()[0])
+        cursor.execute("SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id = %s",
+                       (execution_id,))
+        boundaries = int(cursor.fetchone()[0])
+        cursor.execute("SELECT count(*) FROM v29_exec.new_attempt_authorizations WHERE execution_id = %s",
+                       (execution_id,))
+        authorizations = int(cursor.fetchone()[0])
+    connection.rollback()
+    return {"execution_records": executions, "attempt2_records": attempt2,
+            "dispatch_boundaries": boundaries, "new_attempt_authorizations": authorizations}
+
+
+def _make_retry_fixture(connection, execution_id: str | None = None) -> dict[str, Any]:
+    from v29.exec.ledger import record_ticket_digest
+
+    execution_id = execution_id or ("exec-retry-vector-" + uuid.uuid4().hex[:10])
+    owner = "owner-" + execution_id[-8:]
+    fence = "fence-" + execution_id[-8:]
+    obligation_id = str(uuid.uuid4())
+    _activate_owner(connection, owner, fence)
+    descriptor = _retry_descriptor()
+    descriptor_canonical = canonical_json_bytes(descriptor)
+    descriptor_digest = _retry_domain_digest(b"v25.process.descriptor.v1", descriptor_canonical)
+    prior_wire = _retry_wire(execution_id, 1)
+    next_wire = _retry_wire(execution_id, 2)
+    prior_record = _retry_record(execution_id, 1, descriptor_digest, prior_wire, owner, fence)
+    next_record = _retry_record(execution_id, 2, descriptor_digest, next_wire, owner, fence)
+    prior_ticket = record_ticket_digest(prior_record)
+    prior_wire_sha = hashlib.sha256(canonical_json_bytes(prior_wire) + b"\n").hexdigest()
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_exec.execution_records "
+            "(execution_id, attempt, idempotency_key, original_fence, original_owner, artifact_digest, "
+            " artifact_mode, runtime_digest, approval_id, descriptor_digest, input_bytes_sha256, budget, "
+            " deadline, retry_policy, ticket_digest, core_state, outcome, outcome_digest, created_at_ms, updated_at_ms) "
+            "VALUES (%s,1,%s,%s,%s,%s,'script',%s,'approval-retry',%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,"
+            "'SETTLED','known_not_sent',%s,1,1)",
+            (execution_id, prior_record["idempotency_key"], fence, owner, "a" * 64, "b" * 64,
+             descriptor_digest, prior_record["input_bytes_sha256"],
+             canonical_json_bytes(prior_record["budget"]).decode(),
+             canonical_json_bytes(prior_record["deadline"]).decode(),
+             canonical_json_bytes(prior_record["retry_policy"]).decode(),
+             prior_ticket, "c" * 64))
+        cursor.execute(
+            "INSERT INTO v29_exec.external_obligations "
+            "(obligation_id, external_execution_id, origin_execution_id, effect_id, run_id, episode_id, fiber_id, "
+            " attribution_state, state, generation, compensation_policy_id, compensation_parameters) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,'unattributed','planned',1,%s,'{}'::jsonb)",
+            (obligation_id, execution_id, "origin-" + execution_id, str(uuid.uuid4()), str(uuid.uuid4()),
+             str(uuid.uuid4()), str(uuid.uuid4()), POLICY_ID))
+        cursor.execute(
+            "INSERT INTO v29_exec.evidence_index "
+            "(evidence_id, execution_id, attempt, schema_version, idempotency_key, original_fence, current_fence, "
+            " ticket_digest, boundary_id, observation, response_digest, wire_sha256, monotonic_ms, "
+            " ledger_time_lower_bound_ms, ledger_time_upper_bound_ms, exit_code, signal, timed_out, stderr_truncated, "
+            " cleanup_status, manual_debt, residual_debt, artifact_digest, runtime_digest, visibility, retention_class, settlement_state) "
+            "VALUES (%s,%s,1,'v25-evidence-record-v2',%s,%s,%s,%s,NULL,'known_not_sent',NULL,%s,10,1,2,"
+            "NULL,NULL,NULL,NULL,'verified_clean',false,NULL,%s,%s,'visible','R3 observation JSONL','pending')",
+            (str(uuid.uuid4()), execution_id, prior_record["idempotency_key"], fence, fence,
+             prior_ticket, prior_wire_sha, "a" * 64, "b" * 64))
+    connection.commit()
+    payload = {
+        "descriptor": descriptor, "execution_id": execution_id, "next_attempt": 2,
+        "next_record": next_record, "next_wire": next_wire,
+        "peer_dedup_binding": {"descriptor_digest": descriptor_digest,
+                               "peer_promise": "same_key_non_repetition",
+                               "schema_version": "v29-peer-dedup-descriptor-binding-v1",
+                               "wire_key_field": "dedup_key"},
+        "policy_commit": True, "prior_attempt": 1, "prior_wire": prior_wire,
+    }
+    envelope_value = {"schema": "v29-new-attempt-policy/v1", "v": 1, "principal": "advisory",
+                      "request_key": "retry-vector-" + uuid.uuid4().hex[:8],
+                      "method": "commit", "payload": payload}
+    return {"execution_id": execution_id, "owner": owner, "fence": fence,
+            "obligation_id": obligation_id, "expected_obligation_generation": 1,
+            "descriptor": descriptor, "descriptor_canonical_sha256": hashlib.sha256(descriptor_canonical).hexdigest(),
+            "descriptor_digest": descriptor_digest,
+            "prior_wire": prior_wire, "next_wire": next_wire,
+            "prior_wire_canonical_sha256": hashlib.sha256(canonical_json_bytes(prior_wire)).hexdigest(),
+            "next_wire_canonical_sha256": hashlib.sha256(canonical_json_bytes(next_wire)).hexdigest(),
+            "prior_record": prior_record, "next_record": next_record,
+            "payload": payload, "envelope": envelope_value,
+            "raw": canonical_json_bytes(envelope_value)}
+
+
+def _retry_claim_request(fixture: Mapping[str, Any]) -> dict[str, Any]:
+    from v29.exec import native
+    from v29.exec.ledger import record_ticket_digest
+
+    record = fixture["next_record"]
+    return {
+        "record": record, "auth": native.make_auth(fixture["owner"], fixture["fence"]),
+        "ticket_digest": record_ticket_digest(record),
+        "obligation_required": True,
+        "expected_obligation_generation": fixture["expected_obligation_generation"],
+    }
+
+
+def _retry_trusted_fact_snapshot(connection, fixture: Mapping[str, Any]) -> dict[str, Any]:
+    execution_id = fixture["execution_id"]
+    owner = fixture["owner"]
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT core_state, outcome, count(*) OVER () "
+            "  FROM v29_exec.execution_records WHERE execution_id=%s AND attempt=1",
+            (execution_id,))
+        prior = cursor.fetchone()
+        cursor.execute(
+            "SELECT count(*), count(*) FILTER (WHERE visibility='visible' AND observation='known_not_sent' "
+            "       AND boundary_id IS NULL AND artifact_digest=%s AND runtime_digest=%s), "
+            "       count(*) FILTER (WHERE visibility<>'visible') "
+            "  FROM v29_exec.evidence_index WHERE execution_id=%s AND attempt=1",
+            ("a" * 64, "b" * 64, execution_id))
+        evidence_total, compatible, unreadable = cursor.fetchone()
+        cursor.execute("SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s AND attempt=1",
+                       (execution_id,))
+        boundaries = int(cursor.fetchone()[0])
+        cursor.execute("SELECT count(*) FROM v29_exec.restore_epochs")
+        restore_epochs = int(cursor.fetchone()[0])
+        cursor.execute(
+            "SELECT count(*), min(owner_generation), max(owner_generation), count(DISTINCT owner_generation) "
+            "  FROM v29_exec.owner_incarnations WHERE owner_id=%s",
+            (owner,))
+        owner_rows, min_generation, max_generation, distinct_generations = cursor.fetchone()
+        cursor.execute(
+            "SELECT state, generation FROM v29_exec.external_obligations WHERE obligation_id=%s",
+            (fixture["obligation_id"],))
+        obligation = cursor.fetchone()
+    connection.rollback()
+    owner_gap_free = (int(owner_rows) >= 1 and int(min_generation) == 1
+                      and int(max_generation) == int(owner_rows)
+                      and int(distinct_generations) == int(owner_rows))
+    return {
+        "prior_core_state": prior[0] if prior else None,
+        "prior_outcome": prior[1] if prior else None,
+        "evidence_total": int(evidence_total),
+        "visible_compatible_known_not_sent_evidence": int(compatible),
+        "unreadable_evidence": int(unreadable),
+        "prior_boundary_count": int(boundaries),
+        "restore_epoch_count": int(restore_epochs),
+        "owner_generation_rows": int(owner_rows),
+        "owner_generation_gap_free": owner_gap_free,
+        "obligation_before": [obligation[0], int(obligation[1])] if obligation else None,
+    }
+
+
+def _execute_es_retry_wire_mismatch(connection) -> dict[str, Any]:
+    fixture = _make_retry_fixture(connection)
+    payload = copy.deepcopy(fixture["payload"])
+    payload["peer_dedup_binding"]["wire_key_field"] = "reservation"
+    envelope = dict(fixture["envelope"], payload=payload,
+                    request_key="retry-vector-mismatch-" + uuid.uuid4().hex[:8])
+    raw = canonical_json_bytes(envelope)
+
+    window = _write_window(connection, "es-retry-002-wire-key-byte-refusal")
+    _response_raw, refusal = _retry_policy_call(connection, raw)
+    first_tally = _close_write_window(connection, window, "none")
+    replay_window = _write_window(connection, "es-retry-002-refusal-exact-replay")
+    _replay_raw, replay_refusal = _retry_policy_call(connection, raw)
+    replay_tally = _close_write_window(connection, replay_window, "none")
+    first_tally["sub_windows"] = [replay_tally]
+
+    scoped = _retry_fact_counts(connection, fixture["execution_id"])
+    prior_key = fixture["prior_wire"]["reservation"].encode("utf-8")
+    next_key = fixture["next_wire"]["reservation"].encode("utf-8")
+    descriptor_digest_valid = (
+        fixture["descriptor_digest"] == _retry_domain_digest(
+            b"v25.process.descriptor.v1", canonical_json_bytes(fixture["descriptor"]))
+        and payload["peer_dedup_binding"]["descriptor_digest"] == fixture["descriptor_digest"]
+    )
+    otherwise_valid_inputs = (
+        descriptor_digest_valid
+        and payload["peer_dedup_binding"]["peer_promise"] == "same_key_non_repetition"
+        and payload["peer_dedup_binding"]["wire_key_field"] == "reservation"
+        and fixture["prior_wire_canonical_sha256"] != fixture["next_wire_canonical_sha256"]
+        and canonical_json_bytes(fixture["prior_wire"]["args"]) == canonical_json_bytes(fixture["next_wire"]["args"])
+        and fixture["next_record"]["input_bytes_sha256"] == _retry_domain_digest(
+            b"v25.input.v1", canonical_json_bytes(fixture["next_wire"]) + b"\n")
+    )
+    rejected = (
+        refusal.get("ok") is False
+        and (refusal.get("error") or {}).get("code") == "wire_key_bytes_differ"
+        and replay_refusal.get("ok") is False
+        and (replay_refusal.get("error") or {}).get("code") == "wire_key_bytes_differ"
+    )
+    zero_retry_facts = (
+        scoped == {"execution_records": 1, "attempt2_records": 0,
+                   "dispatch_boundaries": 0, "new_attempt_authorizations": 0}
+        and first_tally["write_detected"] is False
+        and replay_tally["write_detected"] is False
+    )
+    byte_check_isolated = otherwise_valid_inputs and prior_key != next_key
+    return {
+        "assertions": {
+            0: _pass_entry(rejected, {
+                "production_entrypoint": "v29_exec.new_attempt_policy_apply",
+                "response": refusal,
+                "exact_refusal_replay": replay_refusal,
+            }),
+            1: _pass_entry(zero_retry_facts, {
+                "scoped_counts": scoped,
+                "write_detected": first_tally["write_detected"],
+                "replay_write_detected": replay_tally["write_detected"],
+            }),
+            2: _pass_entry(byte_check_isolated, {
+                "descriptor_canonical_sha256": fixture["descriptor_canonical_sha256"],
+                "descriptor_digest": fixture["descriptor_digest"],
+                "binding": payload["peer_dedup_binding"],
+                "prior_wire_canonical_sha256": fixture["prior_wire_canonical_sha256"],
+                "next_wire_canonical_sha256": fixture["next_wire_canonical_sha256"],
+                "wire_key_field_exists": "reservation",
+                "wire_key_bytes_differ": prior_key != next_key,
+                "wire_key_utf8_sha256_prior": hashlib.sha256(prior_key).hexdigest(),
+                "wire_key_utf8_sha256_next": hashlib.sha256(next_key).hexdigest(),
+                "args_canonical_bytes_equal": canonical_json_bytes(fixture["prior_wire"]["args"]) == canonical_json_bytes(fixture["next_wire"]["args"]),
+            }),
+        },
+        "forbidden": {
+            0: _pass_entry(zero_retry_facts and scoped["attempt2_records"] == 0, {
+                "negative_probe": "no attempt-2 execution record was opened",
+                "scoped_counts": scoped,
+            }),
+        },
+        "external_io_count": 0,
+        "write_tally": first_tally,
+        "observed": {
+            "disposition": "invalid",
+            "error_code": (refusal.get("error") or {}).get("code"),
+            "response": refusal,
+            "exact_refusal_replay": replay_refusal,
+            "scoped_counts": scoped,
+            "binding": payload["peer_dedup_binding"],
+            "descriptor_canonical_sha256": fixture["descriptor_canonical_sha256"],
+            "descriptor_digest": fixture["descriptor_digest"],
+            "prior_wire_canonical_sha256": fixture["prior_wire_canonical_sha256"],
+            "next_wire_canonical_sha256": fixture["next_wire_canonical_sha256"],
+        },
+    }
+
+
+def _retry_negative_policy_control(connection, label: str, mutate_sql: str | None) -> dict[str, Any]:
+    fixture = _make_retry_fixture(connection)
+    if mutate_sql is not None:
+        with connection.cursor() as cursor:
+            cursor.execute(mutate_sql, (fixture["execution_id"],))
+        connection.commit()
+    window = _write_window(connection, "es-retry-003-control-" + label)
+    _raw, response = _retry_policy_call(connection, fixture["raw"])
+    tally = _close_write_window(connection, window, "none")
+    counts = _retry_fact_counts(connection, fixture["execution_id"])
+    return {
+        "fixture": fixture,
+        "response": response,
+        "tally": tally,
+        "counts": counts,
+        "zero_write": tally["write_detected"] is False,
+        "refused": response.get("ok") is False and (response.get("error") or {}).get("code") == "invalid_state",
+        "no_new_attempt": counts["attempt2_records"] == 0 and counts["execution_records"] == 1,
+    }
+
+
+def _execute_es_retry_known_not_sent(connection) -> dict[str, Any]:
+    from v29.exec.ledger import PermitSqlAdapter, attach_connection
+
+    positive = _make_retry_fixture(connection)
+    trusted_before = _retry_trusted_fact_snapshot(connection, positive)
+    main_window = _write_window(connection, "es-retry-003-policy-commit-then-explicit-redemption")
+
+    policy_window = _write_window(connection, "es-retry-003-policy-commit-authorization")
+    positive_response_raw, positive_response = _retry_policy_call(connection, positive["raw"])
+    policy_tally = _close_write_window(connection, policy_window, "one_transaction")
+
+    replay_window = _write_window(connection, "es-retry-003-exact-replay-conflict-and-cas-input-refusal")
+    replay_raw, replay_response = _retry_policy_call(connection, positive["raw"])
+    conflict_payload = copy.deepcopy(positive["payload"])
+    conflict_payload["policy_commit"] = False
+    conflict_raw = canonical_json_bytes(dict(positive["envelope"], payload=conflict_payload))
+    _conflict_raw, conflict_response = _retry_policy_call(connection, conflict_raw)
+    adapter = attach_connection(PermitSqlAdapter(), connection)
+    cas_request = _retry_claim_request(positive)
+    cas_request.pop("expected_obligation_generation")
+    missing_cas = adapter.claim(cas_request)
+    connection.rollback()
+    replay_tally = _close_write_window(connection, replay_window, "none")
+
+    redeem_window = _write_window(connection, "es-retry-003-explicit-claim-obligation-cas-redemption")
+    positive_claim_request = _retry_claim_request(positive)
+    claim = adapter.claim(positive_claim_request)
+    connection.commit()
+    repeat_claim = adapter.claim(_retry_claim_request(positive))
+    connection.rollback()
+    redeem_tally = _close_write_window(connection, redeem_window, "one_transaction")
+    positive_counts = _retry_fact_counts(connection, positive["execution_id"])
+    auth_states = _retry_execution_auth_states(connection, positive["execution_id"])
+    trusted_after = _retry_trusted_fact_snapshot(connection, positive)
+    main_tally = _close_write_window(connection, main_window, "not_pinned")
+
+    send_uncertain = _retry_negative_policy_control(
+        connection, "send-uncertain",
+        "UPDATE v29_exec.execution_records SET outcome='send_uncertain' WHERE execution_id=%s")
+    peer_satisfied = _retry_negative_policy_control(
+        connection, "peer-satisfied",
+        "UPDATE v29_exec.evidence_index SET observation='responded_ok' WHERE execution_id=%s")
+    absent_evidence = _retry_negative_policy_control(
+        connection, "absent-evidence",
+        "DELETE FROM v29_exec.evidence_index WHERE execution_id=%s")
+
+    missing_auth_fixture = _make_retry_fixture(connection)
+    missing_auth_window = _write_window(connection, "es-retry-003-missing-authorization-claim-refusal")
+    missing_auth_adapter = attach_connection(PermitSqlAdapter(), connection)
+    missing_auth_claim = missing_auth_adapter.claim(_retry_claim_request(missing_auth_fixture))
+    connection.rollback()
+    missing_auth_tally = _close_write_window(connection, missing_auth_window, "none")
+    missing_auth_counts = _retry_fact_counts(connection, missing_auth_fixture["execution_id"])
+    frame_probe = _run_v25_frame_closure_probe()
+    parsed_frame = frame_probe.get("parsed", {})
+
+    negative_windows = [send_uncertain["tally"], peer_satisfied["tally"], absent_evidence["tally"], missing_auth_tally]
+    main_tally["sub_windows"] = [policy_tally, replay_tally, redeem_tally] + negative_windows
+
+    authorization_committed = (
+        positive_response.get("ok") is True
+        and positive_response.get("disposition") == "committed"
+        and (positive_response.get("authorization") or {}).get("state") == "issued"
+        and policy_tally["delta_counts"].get("new_attempt_authorizations") == 1
+    )
+    replay_closed = (
+        replay_response.get("ok") is True and replay_response.get("disposition") == "replay"
+        and replay_raw != positive_response_raw
+        and conflict_response.get("ok") is False
+        and conflict_response.get("disposition") == "conflict"
+        and (conflict_response.get("error") or {}).get("code") == "request_conflict"
+        and missing_cas.get("status") == "Invalid"
+        and missing_cas.get("reason") == "retry_obligation_cas_required"
+        and replay_tally["write_detected"] is False
+    )
+    explicit_redemption = (
+        positive_claim_request.get("obligation_required") is True
+        and positive_claim_request.get("expected_obligation_generation") == 1
+        and claim.get("status") == "Committed"
+        and positive_counts["execution_records"] == 2
+        and positive_counts["attempt2_records"] == 1
+        and positive_counts["dispatch_boundaries"] == 0
+        and auth_states == ["consumed"]
+        and trusted_after["obligation_before"] == ["planned", 2]
+        and repeat_claim.get("status") == "Invalid"
+    )
+    exactly_one_no_auto = (
+        positive_counts["execution_records"] == 2
+        and positive_counts["attempt2_records"] == 1
+        and repeat_claim.get("status") == "Invalid"
+        and redeem_tally["delta_counts"].get("execution_records") == 1
+    )
+    trusted_negative_evidence = (
+        trusted_before["prior_core_state"] == "SETTLED"
+        and trusted_before["prior_outcome"] == "known_not_sent"
+        and trusted_before["visible_compatible_known_not_sent_evidence"] == 1
+        and trusted_before["unreadable_evidence"] == 0
+        and trusted_before["prior_boundary_count"] == 0
+        and trusted_before["restore_epoch_count"] == 0
+        and trusted_before["owner_generation_gap_free"] is True
+        and absent_evidence["refused"] and absent_evidence["zero_write"]
+    )
+    send_uncertain_closed = send_uncertain["refused"] and send_uncertain["zero_write"] and send_uncertain["no_new_attempt"]
+    peer_closed = peer_satisfied["refused"] and peer_satisfied["zero_write"] and peer_satisfied["no_new_attempt"]
+    missing_auth_closed = (
+        missing_auth_claim.get("status") == "Invalid"
+        and missing_auth_claim.get("reason") == "missing_new_attempt_authorization"
+        and missing_auth_tally["write_detected"] is False
+        and missing_auth_counts["attempt2_records"] == 0
+        and missing_auth_counts["execution_records"] == 1
+    )
+    frame_closed = (
+        frame_probe.get("exit_code") == 0
+        and parsed_frame.get("operation_acquire", "").startswith("rejected:operation has wrong constant value")
+        and parsed_frame.get("operation_inspect", "").startswith("rejected:operation has wrong constant value")
+        and parsed_frame.get("operation_invoke_control") == "accepted"
+    )
+    return {
+        "assertions": {
+            0: _pass_entry(authorization_committed and explicit_redemption and exactly_one_no_auto, {
+                "policy_response": positive_response,
+                "claim": claim,
+                "repeat_claim_after_redemption": repeat_claim,
+                "scoped_counts": positive_counts,
+                "authorization_states": auth_states,
+                "obligation_after": trusted_after["obligation_before"],
+                "explicit_claim_inputs": {"obligation_required": True, "expected_obligation_generation": 1},
+                "redeem_delta_counts": redeem_tally["delta_counts"],
+            }),
+            1: _pass_entry(trusted_negative_evidence, {
+                "trusted_facts_before": trusted_before,
+                "absent_evidence_control": {
+                    "error_code": (absent_evidence["response"].get("error") or {}).get("code"),
+                    "zero_write": absent_evidence["zero_write"],
+                    "counts": absent_evidence["counts"],
+                },
+            }),
+            2: _pass_entry(send_uncertain_closed, {
+                "control_response": send_uncertain["response"],
+                "zero_write": send_uncertain["zero_write"],
+                "counts": send_uncertain["counts"],
+            }),
+            3: _pass_entry(peer_closed and missing_auth_closed, {
+                "peer_satisfied_control": peer_satisfied["response"],
+                "peer_satisfied_counts": peer_satisfied["counts"],
+                "missing_authorization_claim": missing_auth_claim,
+                "missing_authorization_counts": missing_auth_counts,
+            }),
+            4: _pass_entry(frame_closed, {
+                "acquire": parsed_frame.get("operation_acquire"),
+                "inspect": parsed_frame.get("operation_inspect"),
+                "invoke_control": parsed_frame.get("operation_invoke_control"),
+                "frame_probe_exit_code": frame_probe.get("exit_code"),
+                "frame_probe_source_sha256": frame_probe.get("probe_source_sha256"),
+            }),
+        },
+        "forbidden": {},
+        "external_io_count": 0,
+        "write_tally": main_tally,
+        "observed": {
+            "disposition": "committed" if authorization_committed and explicit_redemption else "invalid",
+            "error_code": None,
+            "policy_response": positive_response,
+            "replay_response": replay_response,
+            "conflict_response": conflict_response,
+            "missing_cas_control": missing_cas,
+            "claim": claim,
+            "repeat_claim_after_redemption": repeat_claim,
+            "positive_counts": positive_counts,
+            "authorization_states": auth_states,
+            "trusted_facts_before": trusted_before,
+            "trusted_facts_after": trusted_after,
+            "send_uncertain_control": send_uncertain["response"],
+            "peer_satisfied_control": peer_satisfied["response"],
+            "absent_evidence_control": absent_evidence["response"],
+            "missing_authorization_claim": missing_auth_claim,
+            "frame_probe": frame_probe,
+        },
+    }
+
+
 def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
     from v29 import migrations
 
@@ -3712,8 +4233,8 @@ def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
         connection = cluster.connect()
         try:
             applied = migrations._apply_registered_steps(connection, registry)
-            if applied != [1, 2, 3, 4, 5, 7, 8, 10]:
-                raise LaneExecutionError("g3v2 migration chain did not apply through schema_v3")
+            if applied != [1, 2, 3, 4, 5, 7, 8, 10, 11]:
+                raise LaneExecutionError("g3v2 migration chain did not apply through migration 11")
             _seed_policy(connection)
             _seed_policy(connection, APPROVAL_POLICY_ID, approval_required=True)
             owner_login = _create_vector_owner_login(connection)
@@ -3726,6 +4247,8 @@ def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
                 "ES-OUTCOME-001": _execute_es_outcome(cluster, connection, owner_login),
                 "ES-CLAIM-CAS-001": _execute_es_claim_cas(claim_cas_physical),
                 "ES-RETRY-001": _execute_es_retry_policy(cluster, connection, owner_login),
+                "ES-RETRY-002": _execute_es_retry_wire_mismatch(connection),
+                "ES-RETRY-003": _execute_es_retry_known_not_sent(connection),
                 "OA-ADMIT-001": _execute_oa_admit(connection),
                 "OA-ADMIT-REPLAY-001": _execute_oa_admit_replay(connection),
                 "OA-APPROVAL-001": _execute_oa_approval(cluster, connection),
