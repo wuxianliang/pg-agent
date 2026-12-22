@@ -178,6 +178,25 @@ def main() -> int:
           "positive GC-06 toolchain policy allows only dependency declaration and lock digest update")
     check(toolchain_constraints["other_dependency_policy_must_not_be_relaxed"] is True,
           "positive GC-06 toolchain policy forbids broader dependency-policy relaxation")
+    for gc07_path in (
+        "v29/exec/native/src/tool_result.rs",
+        "v29/exec/tool_result.py",
+        "v29/tests/test_g3_tool_result.py",
+    ):
+        check(("exact", gc07_path) in permitted_identity,
+              f"positive contract permits GC-07 ToolResultRecord path {gc07_path}")
+    tool_result_constraints = contract["closeout_write_policy"]["gc07_tool_result_constraints"]
+    check(tool_result_constraints["guard_local_append_fsync_only"] is True
+          and tool_result_constraints["pg_pending_promotion_required"] is True,
+          "positive GC-07 policy scopes guard-local append/fsync and PG pending promotion")
+    check(tool_result_constraints["settle_must_be_same_transaction"] is True
+          and tool_result_constraints["crash_recovery_quarantine_required"] is True,
+          "positive GC-07 policy requires same-transaction settle and crash recovery/quarantine")
+    check(tool_result_constraints["permit_semantics_must_remain_unmodified"] is True
+          and tool_result_constraints["custody_semantics_must_remain_unmodified"] is True
+          and tool_result_constraints["clock_semantics_must_remain_unmodified"] is True
+          and tool_result_constraints["response_forgery_forbidden"] is True,
+          "positive GC-07 policy preserves permit/custody/clock semantics and forbids forged responses")
     check(("exact", "v29/tests/check_g3_d_g3_01_mutations.py") in permitted_identity,
           "positive contract permits narrowly scoped mutation-audit re-anchoring")
     for required_test_path in (
@@ -356,6 +375,42 @@ def main() -> int:
 
     expect_failure("weakened GC-06 toolchain dependency constraint rejected", CONTRACT_PATH,
                    weakened_toolchain_constraints, "GC-06 toolchain dependency constraints")
+
+    def missing_tool_result_edit(document: dict) -> None:
+        document["permitted_edits"] = [
+            row for row in document["permitted_edits"]
+            if row.get("path") != "v29/exec/native/src/tool_result.rs"
+        ]
+
+    expect_failure("required GC-07 tool-result native edit missing", CONTRACT_PATH,
+                   missing_tool_result_edit, "closeout permitted edit count mismatch")
+
+    def unscoped_tool_result_reason(document: dict) -> None:
+        row = next(row for row in document["permitted_edits"]
+                   if row.get("path") == "v29/exec/native/src/tool_result.rs")
+        row["reason"] = "GC-07 native ToolResultRecord implementation may change tool-result behavior."
+
+    expect_failure("unscoped GC-07 tool-result reason rejected", CONTRACT_PATH,
+                   unscoped_tool_result_reason, "not scoped to durable ToolResultRecord lifecycle")
+
+    def response_forgery_guard_removed(document: dict) -> None:
+        row = next(row for row in document["permitted_edits"]
+                   if row.get("path") == "v29/exec/tool_result.py")
+        row["reason"] = (
+            "GC-07 Python ToolResultRecord bridge may be edited only for durable ToolResultRecord lifecycle "
+            "guard-local append/fsync, PG pending promotion, settle in the same transaction as settled state, "
+            "and crash recovery/quarantine. Permit, custody, and clock semantics must not change."
+        )
+
+    expect_failure("GC-07 forged-response guard removal rejected", CONTRACT_PATH,
+                   response_forgery_guard_removed, "does not forbid forged responses")
+
+    def weakened_tool_result_constraints(document: dict) -> None:
+        constraints = document["closeout_write_policy"]["gc07_tool_result_constraints"]
+        constraints["settle_must_be_same_transaction"] = False
+
+    expect_failure("weakened GC-07 same-transaction settle constraint rejected", CONTRACT_PATH,
+                   weakened_tool_result_constraints, "GC-07 ToolResultRecord lifecycle constraints")
 
     def frozen_cordis_schema_edit(document: dict) -> None:
         row = next(row for row in document["permitted_edits"]

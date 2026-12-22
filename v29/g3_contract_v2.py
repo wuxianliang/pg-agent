@@ -65,6 +65,9 @@ EXPECTED_PERMITTED_EDITS = [
     ("exact", "v29/tests/test_g3_process_wire.py"),
     ("exact", "v29/tests/test_g3_process_security.py"),
     ("exact", "v29/tests/test_g3_toolchain.py"),
+    ("exact", "v29/exec/native/src/tool_result.rs"),
+    ("exact", "v29/exec/tool_result.py"),
+    ("exact", "v29/tests/test_g3_tool_result.py"),
     ("exact", "v29/g3_vector_runner.py"),
     ("exact", "v29/tests/test_g3_vector_runner.py"),
     ("exact", "v29/g3_evidence.py"),
@@ -131,6 +134,11 @@ GC06_PROCESS_SCOPED_PATHS = frozenset({
 GC06_TOOLCHAIN_SCOPED_PATHS = frozenset({
     "v29/tests/test_g3_toolchain.py",
 })
+GC07_TOOL_RESULT_SCOPED_PATHS = frozenset({
+    "v29/exec/native/src/tool_result.rs",
+    "v29/exec/tool_result.py",
+    "v29/tests/test_g3_tool_result.py",
+})
 EXPECTED_GC06_PROCESS_CONSTRAINTS = {
     "vendored_process_invoke_executor_integration_only": True,
     "real_native_process_execution_only": True,
@@ -145,6 +153,16 @@ EXPECTED_GC06_TOOLCHAIN_DEPENDENCY_CONSTRAINTS = {
     "v25_process_path_dependency_declaration_only": True,
     "lock_digest_update_allowed": True,
     "other_dependency_policy_must_not_be_relaxed": True,
+}
+EXPECTED_GC07_TOOL_RESULT_CONSTRAINTS = {
+    "guard_local_append_fsync_only": True,
+    "pg_pending_promotion_required": True,
+    "settle_must_be_same_transaction": True,
+    "crash_recovery_quarantine_required": True,
+    "permit_semantics_must_remain_unmodified": True,
+    "custody_semantics_must_remain_unmodified": True,
+    "clock_semantics_must_remain_unmodified": True,
+    "response_forgery_forbidden": True,
 }
 EXPECTED_FORBIDDEN_WRITE_PATTERNS = [
     "docs/designs/v29-g0/vectors/**",
@@ -334,6 +352,9 @@ def validate(root: str | Path) -> int:
     require_equal(policy.get("gc06_toolchain_dependency_constraints") if type(policy) is dict else None,
                   EXPECTED_GC06_TOOLCHAIN_DEPENDENCY_CONSTRAINTS,
                   "GC-06 toolchain dependency constraints")
+    require_equal(policy.get("gc07_tool_result_constraints") if type(policy) is dict else None,
+                  EXPECTED_GC07_TOOL_RESULT_CONSTRAINTS,
+                  "GC-07 ToolResultRecord lifecycle constraints")
     require("not execution credit" in str(policy.get("meaning", "")) if type(policy) is dict else False,
             "closeout write policy does not deny execution credit")
     require("single explicitly guarded G2-bound root migration exception" in str(policy.get("meaning", ""))
@@ -350,6 +371,11 @@ def validate(root: str | Path) -> int:
             and "dependency policy must not be relaxed" in str(policy.get("meaning", ""))
             if type(policy) is dict else False,
             "closeout write policy does not scope GC-06 toolchain dependency declaration")
+    require("guard-local append/fsync" in str(policy.get("meaning", ""))
+            and "crash recovery/quarantine" in str(policy.get("meaning", ""))
+            and "responses must not be forged" in str(policy.get("meaning", ""))
+            if type(policy) is dict else False,
+            "closeout write policy does not scope GC-07 ToolResultRecord durability")
 
     permitted = contract.get("permitted_edits")
     require(type(permitted) is list and len(permitted) == len(EXPECTED_PERMITTED_EDITS),
@@ -409,6 +435,19 @@ def validate(root: str | Path) -> int:
                 require("dependency policy" in lowered_reason
                         and "must not be relaxed" in lowered_reason,
                         f"GC-06 toolchain edit does not prohibit other dependency-policy relaxation: {key[1]}")
+            if key[1] in GC07_TOOL_RESULT_SCOPED_PATHS:
+                require("guard-local append/fsync" in reason
+                        and "PG pending promotion" in reason
+                        and "same transaction" in reason
+                        and "crash recovery/quarantine" in reason,
+                        f"GC-07 tool-result edit is not scoped to durable ToolResultRecord lifecycle: {key[1]}")
+                lowered_reason = reason.lower()
+                require("permit" in lowered_reason and "custody" in lowered_reason
+                        and "clock" in lowered_reason
+                        and ("must not" in lowered_reason or "must remain" in lowered_reason),
+                        f"GC-07 tool-result edit does not prohibit permit/custody/clock semantic drift: {key[1]}")
+                require("must not forge responses" in lowered_reason,
+                        f"GC-07 tool-result edit does not forbid forged responses: {key[1]}")
             permitted_keys.append(key)
     require_equal(permitted_keys, EXPECTED_PERMITTED_EDITS, "closeout permitted edit set")
     require_equal(contract.get("frozen_evidence", {}).get("g1", {}).get("execution_sha256"),

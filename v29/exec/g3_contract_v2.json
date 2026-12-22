@@ -42,7 +42,17 @@
    "other_dependency_policy_must_not_be_relaxed": true,
    "v25_process_path_dependency_declaration_only": true
   },
-  "meaning": "The permitted edit list is the complete closeout-owned mutable production/tooling set for the GC-05 successor implementation and the enumerated GC-08 projection implementation, plus the single explicitly guarded G2-bound root migration exception carried forward from v1. It is not execution credit and does not authorize semantic drift. G0 vectors, all other G1/G2 frozen surfaces, and existing schema_v1/schema_v2 SQL remain forbidden write surfaces. For GC-08, only the enumerated projection files beneath v29/cordis are controlled exceptions to the frozen Cordis surface; projection writes must pass through the existing/versioned advance writer and must never write effects or runs directly. For OA-EXPIRY-002, the enumerated native-owner files and gates are scoped only to the op33 compensation action-edge approval checkpoint with fail-closed behavior before the fixture action; permit, custody, and clock semantics must remain unmodified. For GC-06, vendored ProcessInvokeExecutor integration is scoped only to real native process execution, trusted-root admission, and response frame validation; generated v25 sources and permit, custody, and clock semantics must remain unmodified. For the GC-06 toolchain gate, edits are limited to declaring the v25-process path dependency and updating the lock digest; other dependency policy must not be relaxed.",
+  "gc07_tool_result_constraints": {
+   "clock_semantics_must_remain_unmodified": true,
+   "crash_recovery_quarantine_required": true,
+   "custody_semantics_must_remain_unmodified": true,
+   "guard_local_append_fsync_only": true,
+   "permit_semantics_must_remain_unmodified": true,
+   "pg_pending_promotion_required": true,
+   "response_forgery_forbidden": true,
+   "settle_must_be_same_transaction": true
+  },
+  "meaning": "The permitted edit list is the complete closeout-owned mutable production/tooling set for the GC-05 successor implementation and the enumerated GC-08 projection implementation, plus the single explicitly guarded G2-bound root migration exception carried forward from v1. It is not execution credit and does not authorize semantic drift. G0 vectors, all other G1/G2 frozen surfaces, and existing schema_v1/schema_v2 SQL remain forbidden write surfaces. For GC-08, only the enumerated projection files beneath v29/cordis are controlled exceptions to the frozen Cordis surface; projection writes must pass through the existing/versioned advance writer and must never write effects or runs directly. For OA-EXPIRY-002, the enumerated native-owner files and gates are scoped only to the op33 compensation action-edge approval checkpoint with fail-closed behavior before the fixture action; permit, custody, and clock semantics must remain unmodified. For GC-06, vendored ProcessInvokeExecutor integration is scoped only to real native process execution, trusted-root admission, and response frame validation; generated v25 sources and permit, custody, and clock semantics must remain unmodified. For the GC-06 toolchain gate, edits are limited to declaring the v25-process path dependency and updating the lock digest; other dependency policy must not be relaxed. For GC-07, durable ToolResultRecord lifecycle edits are scoped only to guard-local append/fsync, PG pending promotion, settle in the same transaction as settled state, and crash recovery/quarantine; permit, custody, and clock semantics must remain unmodified and responses must not be forged.",
   "oa_expiry_op33_constraints": {
    "approval_checkpoint_only": true,
    "clock_semantics_must_remain_unmodified": true,
@@ -452,6 +462,24 @@
    "path": "v29/tests/test_g3_toolchain.py",
    "protected_by": ".venv/bin/python v29/tests/test_g3_toolchain.py",
    "reason": "GC-06 toolchain dependency gate may be edited only to declare the v25-process path dependency and update the corresponding lock digest. Other dependency policy must not be relaxed."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/native/src/tool_result.rs",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_tool_result.py && .venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-07 native ToolResultRecord implementation may be edited only for durable ToolResultRecord lifecycle guard-local append/fsync, PG pending promotion, settle in the same transaction as settled state, and crash recovery/quarantine. Permit, custody, and clock semantics must not change, and the implementation must not forge responses."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/tool_result.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_tool_result.py && .venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-07 Python ToolResultRecord bridge may be edited only for durable ToolResultRecord lifecycle guard-local append/fsync, PG pending promotion, settle in the same transaction as settled state, and crash recovery/quarantine. Permit, custody, and clock semantics must not change, and the implementation must not forge responses."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_tool_result.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_tool_result.py",
+   "reason": "GC-07 closeout-owned ToolResultRecord gate may add only coverage for durable ToolResultRecord lifecycle guard-local append/fsync, PG pending promotion, settle in the same transaction as settled state, and crash recovery/quarantine. Permit, custody, and clock semantics must not change, and the implementation must not forge responses."
   },
   {
    "match": "exact",
