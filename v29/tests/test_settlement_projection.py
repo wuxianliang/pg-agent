@@ -142,7 +142,8 @@ def seed_v25_settlement(world: Any, effect: Mapping[str, Any], outcome: str, *,
                         execution_suffix: str | None = None,
                         input_digest: str | None = None,
                         record_body: Mapping[str, Any] | None = None,
-                        include_tool_record: bool = False) -> str:
+                        include_tool_record: bool = False,
+                        record_normalized: bool = False) -> str:
     execution_id = "gc08-" + (execution_suffix or uuid.uuid4().hex[:20])
     ticket = digest_text(execution_id + ":ticket")
     outcome_digest = digest_text(execution_id + ":" + outcome)
@@ -192,12 +193,15 @@ def seed_v25_settlement(world: Any, effect: Mapping[str, Any], outcome: str, *,
         )
         if include_tool_record and record_body is not None:
             exact = canonical_json_bytes(dict(record_body))
+            normalized_json = json.dumps(dict(record_body), sort_keys=True, separators=(",", ":")) if record_normalized else None
+            exact_bytes = None if record_normalized else exact
             cursor.execute(
                 "INSERT INTO v29_exec.tool_result_records "
-                "(tool_result_id, external_execution_id, attempt, effect_id, exact_response_bytes, response_digest, "
+                "(tool_result_id, external_execution_id, attempt, effect_id, normalized_value, exact_response_bytes, response_digest, "
                 " settlement_state, settled_at) "
-                "VALUES (%s::uuid, %s, 1, %s::uuid, %s::bytea, %s, 'settled', now())",
-                (str(uuid.uuid4()), execution_id, effect["effect_id"], exact, hashlib.sha256(exact).hexdigest()),
+                "VALUES (%s::uuid, %s, 1, %s::uuid, %s::jsonb, %s::bytea, %s, 'settled', now())",
+                (str(uuid.uuid4()), execution_id, effect["effect_id"], normalized_json,
+                 exact_bytes, hashlib.sha256(exact).hexdigest()),
             )
     world.bootstrap.commit()
     return execution_id
@@ -498,6 +502,23 @@ def live_checks() -> None:
         restored_effect = effect_row(world.bootstrap, step8.effect_id)
         check(restored_effect["status"] == "succeeded" and restored_effect["outcome_digest"] is not None,
               "responded_ok with exact record reaches terminal success without redispatch")
+
+        # GC-07 production shape: a successful process ToolResultRecord is stored in
+        # normalized_value (not exact bytes), yet projection restores the same canonical
+        # semantic body and reaches terminal success without redispatch.
+        run9, driver9, step9 = claim_tool_step(world)
+        effect9 = effect_row(world.bootstrap, step9.effect_id)
+        tool_result_body = {"kind": "tool_call", "result": {
+            "output": {"value": 1}, "status": "ok", "usage": None}}
+        seed_v25_settlement(world, effect9, "responded_ok", record_body=tool_result_body,
+                            include_tool_record=True, record_normalized=True)
+        normalized_projection = SettlementProjectionWriter(driver9).project_effect(
+            run9, step9.effect_id, step9.token)
+        check(normalized_projection.disposition == "committed",
+              f"normalized production ToolResultRecord projects through v1 writer: {normalized_projection}")
+        normalized_effect = effect_row(world.bootstrap, step9.effect_id)
+        check(normalized_effect["status"] == "succeeded" and normalized_effect["outcome_digest"] is not None,
+              "normalized responded_ok ToolResultRecord reaches terminal success without redispatch")
 
         # The runtime role cannot write authority tables directly; the production path
         # therefore cannot bypass the writers even if compromised code tries.

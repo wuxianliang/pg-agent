@@ -14,7 +14,9 @@ use v25_core::types::{
     ArtifactMode, CleanupMetadata, EvidenceRecord, ExecutionRecord, ObservationField,
 };
 use v25_process::descriptor::ProcessDescriptorV1;
-use v25_process::frame::{RESPONSE_MAX_BYTES, decode_invoke_request, decode_response_frame};
+use v25_process::frame::{
+    InvokeResponse, RESPONSE_MAX_BYTES, decode_invoke_request, decode_response_frame,
+};
 use v25_process::profile::{ProcessExecutionReport, ProcessInvokeExecutor};
 
 use crate::process_security::{
@@ -257,6 +259,40 @@ fn validate_execution_report(
     Ok(())
 }
 
+/// Canonical Cordis tool-result body projected from a validated process response.
+///
+/// The process wire frame remains the local exact evidence.  The durable PostgreSQL
+/// ToolResultRecord instead carries the semantic tool outcome consumed by the frozen
+/// settlement projection; this function is the single deterministic transformation
+/// and never manufactures a response unless the vendored decoder already accepted
+/// one.
+pub fn tool_result_projection_bytes(response: &InvokeResponse) -> Vec<u8> {
+    fn object(entries: Vec<(&str, JsonValue)>) -> JsonValue {
+        JsonValue::Object(entries.into_iter().map(|(key, value)| (key.to_owned(), value)).collect())
+    }
+    let result = match response {
+        InvokeResponse::Success { value, .. } => object(vec![
+            ("output", value.clone()),
+            ("status", JsonValue::String("ok".to_owned())),
+            ("usage", JsonValue::Null),
+        ]),
+        InvokeResponse::TypedError { code, message } => object(vec![
+            ("output", object(vec![
+                ("error", object(vec![
+                    ("code", JsonValue::String(code.clone())),
+                    ("message", JsonValue::String(message.clone())),
+                ])),
+            ])),
+            ("status", JsonValue::String("error".to_owned())),
+            ("usage", JsonValue::Null),
+        ]),
+    };
+    object(vec![
+        ("kind", JsonValue::String("tool_call".to_owned())),
+        ("result", result),
+    ]).canonical_bytes()
+}
+
 pub struct ProcessExecutionResult {
     pub observation: ExecutionObservation,
     pub report: ProcessExecutionReport,
@@ -391,6 +427,26 @@ mod tests {
         assert!(facts.manual_debt);
         assert_eq!(facts.residual_debt.as_deref(), Some("process_cleanup_unproven"));
         assert!(facts.response_digest.is_some());
+    }
+
+    #[test]
+    fn semantic_tool_result_projection_is_deterministic() {
+        let success = InvokeResponse::Success {
+            value: JsonValue::String("ok".to_owned()),
+            wall_ms: Some(7),
+        };
+        assert_eq!(
+            tool_result_projection_bytes(&success),
+            br#"{"kind":"tool_call","result":{"output":"ok","status":"ok","usage":null}}"#.as_slice(),
+        );
+        let error = InvokeResponse::TypedError {
+            code: "typed_error".to_owned(),
+            message: "bounded".to_owned(),
+        };
+        assert_eq!(
+            tool_result_projection_bytes(&error),
+            br#"{"kind":"tool_call","result":{"output":{"error":{"code":"typed_error","message":"bounded"}},"status":"error","usage":null}}"#.as_slice(),
+        );
     }
 
     #[test]

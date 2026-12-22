@@ -15,6 +15,14 @@ import json
 import uuid
 from typing import Any, Protocol
 
+from v29.exec.tool_result import (
+    GuardLocalToolResultBuffer,
+    deterministic_tool_result_id,
+    load_validated_tool_result,
+    project_process_response,
+    read_exact_response_file,
+)
+
 
 class LedgerPort(Protocol):
     """The operations the owner runtime needs from a durable ledger."""
@@ -771,6 +779,22 @@ class PermitSqlAdapter:
                 (outcome, supplied_digest, now_ms, execution_id, attempt))
             if cursor.rowcount != 1:
                 return _reply("Conflict", reason="not_settleable")
+            if outcome in ("responded_ok", "responded_error"):
+                cursor.execute(
+                    "SELECT settlement_state FROM v29_exec.tool_result_records "
+                    "WHERE external_execution_id=%s AND attempt=%s FOR UPDATE",
+                    (execution_id, attempt))
+                tool_row = cursor.fetchone()
+                if tool_row is not None:
+                    if tool_row[0] != "pending":
+                        return _reply("Conflict", reason="tool_result_not_pending")
+                    cursor.execute(
+                        "UPDATE v29_exec.tool_result_records "
+                        "SET settlement_state='settled', settled_at=now() "
+                        "WHERE external_execution_id=%s AND attempt=%s AND settlement_state='pending'",
+                        (execution_id, attempt))
+                    if cursor.rowcount != 1:
+                        return _reply("Conflict", reason="tool_result_not_pending")
             facts = {
                 "receipt_id": "settled", "execution_id": execution_id, "attempt": attempt,
                 "ticket_digest": row[14], "outcome": outcome, "outcome_digest": supplied_digest,
@@ -875,6 +899,15 @@ class PermitSqlAdapter:
         digest = outcome_digest(outcome, response_digest, manual, residual)
         execution_id = evidence["execution_id"]
         attempt = int(evidence["attempt"])
+        tool_projection = None
+        if "tool_result" in request:
+            if outcome not in ("responded_ok", "responded_error"):
+                return _reply("Conflict", reason="tool_result_outcome_invalid")
+            try:
+                tool_projection = load_validated_tool_result(
+                    request["tool_result"], outcome, response_digest, execution_id, attempt)
+            except ValueError as exc:
+                return _reply("Conflict", reason=str(exc))
         with self_connection_cursor(self) as cursor:
             obligation = None
             if request.get("obligation_generation") is not None:
@@ -932,6 +965,21 @@ class PermitSqlAdapter:
                 "VALUES ('outcome-' || gen_random_uuid()::text, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, true, %s)",
                 (execution_id, attempt, outcome, digest, response_digest, manual, residual,
                  canonical_json_bytes([str(request["evidence_id"])]).decode(), now_ms))
+            if tool_projection is not None:
+                normalized_json = None
+                exact_bytes = None
+                if outcome == "responded_ok":
+                    normalized_json = canonical_json_bytes(tool_projection["normalized_value"]).decode()
+                else:
+                    exact_bytes = tool_projection["exact_response_bytes"]
+                cursor.execute(
+                    "INSERT INTO v29_exec.tool_result_records "
+                    "(tool_result_id, external_execution_id, attempt, effect_id, normalized_value, exact_response_bytes, "
+                    " response_digest, local_buffer_digest, promoted_from_buffer, settlement_state) "
+                    "VALUES (%s::uuid, %s, %s, %s::uuid, %s::jsonb, %s::bytea, %s, %s, true, 'pending')",
+                    (tool_projection["tool_result_id"], execution_id, attempt, tool_projection["effect_id"],
+                     normalized_json, exact_bytes, tool_projection["response_digest"],
+                     tool_projection["local_buffer_digest"]))
             if outcome != "known_not_sent":
                 cursor.execute(
                     "UPDATE v29_exec.execution_records SET core_state = 'RECEIPTED', outcome = %s, outcome_digest = %s, updated_at_ms = %s "
@@ -1144,6 +1192,183 @@ class PermitSqlAdapter:
                 "(residual_debt_id, execution_id, attempt, debt_class, state, evidence_ref, reason_code) "
                 "VALUES (gen_random_uuid(), %s, %s, 'debt', 'open', %s, %s)",
                 (execution_id, attempt, evidence_ref, reason))
+
+
+def _tool_result_quarantine_debt(cursor, execution_id: str, attempt: int,
+                                 reason: str, evidence_ref: str | None) -> None:
+    """Record the durable fail-closed debt exactly once for one recovery reason."""
+    debt_id = str(uuid.uuid5(
+        uuid.NAMESPACE_URL,
+        f"v29-tool-result-quarantine:{execution_id}:{int(attempt)}:{reason}"))
+    cursor.execute(
+        "INSERT INTO v29_exec.v25_residual_debts "
+        "(residual_debt_id, execution_id, attempt, debt_class, state, evidence_ref, reason_code) "
+        "VALUES (%s::uuid, %s, %s, 'quarantine', 'quarantined', %s, %s) "
+        "ON CONFLICT (residual_debt_id) DO NOTHING",
+        (debt_id, execution_id, attempt, evidence_ref, reason))
+
+
+def _stored_tool_projection_matches(tool_row, body: dict, semantic_exact: bytes,
+                                    semantic_digest: str, local_digest: str,
+                                    effect_id: str) -> bool:
+    (_tool_result_id, stored_effect, normalized_text, stored_exact,
+     stored_response_digest, stored_local_digest, _promoted, _state) = tool_row
+    if str(stored_effect) != str(effect_id):
+        return False
+    if stored_response_digest != semantic_digest or stored_local_digest != local_digest:
+        return False
+    if body["result"]["status"] == "ok":
+        if normalized_text is None or stored_exact is not None:
+            return False
+        try:
+            stored_value = json.loads(str(normalized_text))
+        except (TypeError, ValueError):
+            return False
+        return canonical_json_bytes(stored_value) == semantic_exact
+    if normalized_text is not None or stored_exact is None:
+        return False
+    if isinstance(stored_exact, memoryview):
+        stored_exact = stored_exact.tobytes()
+    return bytes(stored_exact) == semantic_exact
+
+
+def recover_tool_result(connection, *, execution_id: str, attempt: int, effect_id: str,
+                        evidence_dir: str, owner: str | None = None,
+                        current_fence: str | None = None) -> dict:
+    """Recover the durable tool-result lifecycle without rerunning the child.
+
+    Like the other ledger-port helpers this runs inside the caller's sole transaction;
+    the caller owns commit/rollback.  It first authenticates the guard-local
+    exact-byte file through the digest embedded in its digest-addressed filename.  If
+    PostgreSQL has no row, a valid local response is promoted exactly once and left
+    pending.  If a pending row belongs to an already-RECEIPTED execution and live owner
+    authority is supplied, settlement is finished through the normal `settle` path in
+    this same transaction.  Missing, corrupt, or digest-mismatched local bytes are
+    never treated as success: they produce quarantine/debt evidence and no replay.
+    """
+
+    buffer = GuardLocalToolResultBuffer(evidence_dir, execution_id, int(attempt))
+    local_error = None
+    slot = None
+    payload = None
+    body = None
+    semantic_exact = None
+    semantic_digest = None
+    outcome = None
+    try:
+        slot = buffer.inspect()
+        if slot is not None:
+            payload = read_exact_response_file(slot.path, slot.digest)
+            body, semantic_exact, semantic_digest = project_process_response(payload)
+            outcome = "responded_ok" if body["result"]["status"] == "ok" else "responded_error"
+    except (OSError, ValueError) as exc:
+        local_error = str(exc)
+
+    adapter = attach_connection(PermitSqlAdapter(), connection)
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT " + PermitSqlAdapter.RECORD_COLUMNS + ", core_state, outcome, outcome_digest "
+            "  FROM v29_exec.execution_records WHERE execution_id=%s AND attempt=%s FOR UPDATE",
+            (execution_id, int(attempt)))
+        execution_row = cursor.fetchone()
+        if execution_row is None:
+            return {"status": "Missing", "reason": "missing_original"}
+        record = _record_canonical_from_row(execution_row[:14])
+        core_state = execution_row[14]
+        execution_outcome = execution_row[15]
+        execution_outcome_digest = execution_row[16]
+
+        cursor.execute(
+            "SELECT tool_result_id, effect_id, normalized_value::text, exact_response_bytes, "
+            "       response_digest, local_buffer_digest, promoted_from_buffer, settlement_state "
+            "  FROM v29_exec.tool_result_records "
+            " WHERE external_execution_id=%s AND attempt=%s FOR UPDATE",
+            (execution_id, int(attempt)))
+        tool_row = cursor.fetchone()
+
+        evidence_ref = None if slot is None else str(slot.path)
+        local_valid = (
+            local_error is None and slot is not None and payload is not None
+            and body is not None and semantic_exact is not None
+        )
+        mismatch = False
+        if local_valid and tool_row is not None:
+            mismatch = not _stored_tool_projection_matches(
+                tool_row, body, semantic_exact, semantic_digest, slot.digest, effect_id)
+
+        if not local_valid or mismatch:
+            reason = "tool_result_local_digest_mismatch" if mismatch else \
+                "tool_result_local_missing_or_corrupt"
+            if tool_row is not None and tool_row[7] == "pending":
+                cursor.execute(
+                    "UPDATE v29_exec.tool_result_records SET settlement_state='quarantined' "
+                    "WHERE external_execution_id=%s AND attempt=%s AND settlement_state='pending'",
+                    (execution_id, int(attempt)))
+            _tool_result_quarantine_debt(
+                cursor, execution_id, int(attempt), reason, evidence_ref)
+            return {
+                "status": "Quarantined", "reason": reason,
+                "detail": local_error, "path": evidence_ref,
+            }
+
+        assert slot is not None and body is not None and semantic_exact is not None
+        assert semantic_digest is not None and outcome is not None
+
+        if tool_row is not None:
+            state = tool_row[7]
+            if state == "settled":
+                return {"status": "Replay", "reason": "already_settled", "path": slot.path}
+            if state != "pending":
+                return {"status": "Quarantined", "reason": "tool_result_quarantined", "path": slot.path}
+            if core_state == "RECEIPTED" and owner is not None and current_fence is not None:
+                if execution_outcome != outcome:
+                    _tool_result_quarantine_debt(
+                        cursor, execution_id, int(attempt),
+                        "tool_result_outcome_digest_mismatch", slot.path)
+                    return {"status": "Quarantined", "reason": "tool_result_outcome_digest_mismatch",
+                            "path": slot.path}
+                cursor.execute(
+                    "SELECT generation FROM v29_exec.external_obligations "
+                    "WHERE external_execution_id=%s", (execution_id,))
+                obligation_row = cursor.fetchone()
+                settle_request = {
+                    "identity": {
+                        "execution_id": execution_id,
+                        "attempt": int(attempt),
+                        "idempotency_key": record["idempotency_key"],
+                        "original_fence": record["original_fence"],
+                    },
+                    "auth": {"owner": owner, "current_fence": current_fence},
+                    "outcome": execution_outcome,
+                    "outcome_digest": execution_outcome_digest,
+                }
+                if obligation_row is not None:
+                    settle_request["obligation_generation"] = int(obligation_row[0])
+                settled = adapter.settle(settle_request)
+                if settled["status"] in ("Committed", "Replay"):
+                    return {"status": "Settled", "reason": "recovery_settled",
+                            "path": slot.path, "settle": settled}
+                return {"status": "Conflict", "reason": settled.get("reason") or "settle_failed",
+                        "path": slot.path}
+            return {"status": "Replay", "reason": "already_promoted_pending", "path": slot.path}
+
+        normalized_json = None
+        exact_bytes = None
+        if outcome == "responded_ok":
+            normalized_json = canonical_json_bytes(body).decode()
+        else:
+            exact_bytes = semantic_exact
+        tool_result_id = deterministic_tool_result_id(execution_id, int(attempt), effect_id)
+        cursor.execute(
+            "INSERT INTO v29_exec.tool_result_records "
+            "(tool_result_id, external_execution_id, attempt, effect_id, normalized_value, exact_response_bytes, "
+            " response_digest, local_buffer_digest, promoted_from_buffer, settlement_state) "
+            "VALUES (%s::uuid, %s, %s, %s::uuid, %s::jsonb, %s::bytea, %s, %s, true, 'pending')",
+            (tool_result_id, execution_id, int(attempt), str(effect_id), normalized_json,
+             exact_bytes, semantic_digest, slot.digest))
+        return {"status": "Promoted", "reason": "promoted_from_guard_local_buffer",
+                "tool_result_id": tool_result_id, "path": slot.path,
+                "local_buffer_digest": slot.digest, "response_digest": semantic_digest}
 
 
 class ObligationRefusal(RuntimeError):

@@ -529,9 +529,18 @@ def validate_typed_request(op: int, request) -> None:
     elif op == OP_CREATE_OBLIGATION:
         require_exact_object(request, {"schema", "op", "envelope"}, "request")
     elif op == OP_RECORD_OUTCOME:
-        require_exact_object(request, {"schema", "op", "evidence_id", "evidence", "outcome",
-                                       "obligation_generation"}, "request")
+        keys = {"schema", "op", "evidence_id", "evidence", "outcome", "obligation_generation"}
+        if "tool_result" in request:
+            keys.add("tool_result")
+        require_exact_object(request, keys, "request")
         validate_evidence(request["evidence"])
+        if "tool_result" in request:
+            metadata = request["tool_result"]
+            require_exact_object(metadata, {"effect_id", "local_buffer_digest", "outcome", "path",
+                                            "response_digest"}, "tool_result")
+            for field in ("effect_id", "local_buffer_digest", "outcome", "path", "response_digest"):
+                if not isinstance(metadata[field], str) or not metadata[field]:
+                    raise ValueError(f"invalid_tool_result_{field}")
     elif op == OP_APPROVAL_CHECKPOINT:
         require_exact_object(request, {"schema", "op", "approval_ref", "boundary_ref", "obligation_id", "run_id",
                                        "compensation_policy_id"}, "request")

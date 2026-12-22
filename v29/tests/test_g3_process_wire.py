@@ -6,6 +6,7 @@ promoted to durable evidence and recovered. A script outside the root never runs
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -21,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 from v29.exec.evidence import EvidenceStore  # noqa: E402
 import v29.migrations as migrations  # noqa: E402
 from v29.exec import native  # noqa: E402
+from v29.exec.ledger import recover_tool_result  # noqa: E402
 from v29.exec import process  # noqa: E402
 from v29.exec.process import TrustedRoots, admit  # noqa: E402
 from v29.exec.tool_result import ToolResultBuffer  # noqa: E402
@@ -137,7 +139,8 @@ def gc06_fd_capable_python() -> str:
 
 
 def _read_gc06_evidence(evidence_dir: str) -> dict:
-    files = sorted(Path(evidence_dir).iterdir())
+    files = sorted(path for path in Path(evidence_dir).iterdir()
+                   if not path.name.startswith("tool-result-"))
     check(len(files) == 1, f"exactly one GC-06 evidence file must exist in {evidence_dir}")
     evidence = json.loads(files[0].read_text())
     check("stdout" not in evidence and "result" not in evidence and "response" not in evidence,
@@ -204,7 +207,7 @@ def run_gc06_native_process_lane() -> None:
 
             def execute_case(case: str, *, descriptor_override=None, invocation_mutator=None,
                              record_mutator=None, trusted_roots=None, lose_op=None,
-                             extra_input=None):
+                             extra_input=None, configure_transport=None):
                 execution_id = "exec-gc06-" + case.replace("_", "-") + "-" + uuid.uuid4().hex[:8]
                 input_value = {"case": case, "count_path": count_path}
                 if extra_input:
@@ -220,14 +223,16 @@ def run_gc06_native_process_lane() -> None:
                     record_mutator(record)
                 envelope = native.make_obligation_create_envelope(execution_id, POLICY)
                 envelope = process.attach_process_invocation(envelope, invocation)
+                evidence_dir = os.path.join(evidence_parent, execution_id)
+                os.mkdir(evidence_dir, 0o700)
                 transport = native.PermitAuthorityTransport(conn)
+                if configure_transport is not None:
+                    configure_transport(transport, evidence_dir)
                 if lose_op is not None:
                     transport.lose_next_ack(lose_op)
                 driver = native.NativeOwnerExecute(
                     transport, trusted_roots=process.trusted_root_entries([root, str(Path(interpreter).parent)])
                     if trusted_roots is None else trusted_roots)
-                evidence_dir = os.path.join(evidence_parent, execution_id)
-                os.mkdir(evidence_dir, 0o700)
                 code, report = driver.execute(record, native.make_auth(owner, fence), evidence_dir, envelope)
                 return {
                     "args": args, "code": code, "driver": driver, "envelope": envelope,
@@ -235,13 +240,19 @@ def run_gc06_native_process_lane() -> None:
                     "record": record, "report": report, "transport": transport,
                 }
 
-            def repeat_and_check_no_spawn(result: dict, expected_count: int, label: str) -> None:
+            def repeat_and_check_no_spawn(result: dict, expected_count: int, label: str,
+                                          *, durable_tool_result: bool = False) -> None:
                 code, repeat = result["driver"].execute(
                     result["record"], native.make_auth(owner, fence), result["evidence_dir"], result["envelope"])
-                check(code == 1 and repeat.get("stage") == "claim"
-                      and repeat.get("reason") == "intent_already_exists"
+                if durable_tool_result:
+                    terminal = (repeat.get("stage") == "tool_result_recovery"
+                                and repeat.get("reason") == "durable_tool_result_exists")
+                else:
+                    terminal = (repeat.get("stage") == "claim"
+                                and repeat.get("reason") == "intent_already_exists")
+                check(code == 1 and terminal
                       and repeat.get("action_attempted") is False and count() == expected_count,
-                      f"{label}: replay/recovery must stop at durable intent without another spawn: {code} {repeat}")
+                      f"{label}: replay/recovery must stop before another spawn: {code} {repeat}")
 
             # Positive real child execution: exactly one spawn, validated response digest,
             # process metadata in evidence, and no response body outside the private report.
@@ -259,7 +270,32 @@ def run_gc06_native_process_lane() -> None:
                   f"positive process evidence must carry classification, metadata and digests: {evidence}")
             check(native.OP_TXN_OPEN in positive["transport"].calls,
                   "the real process action remains behind the actual IDLE gate")
-            repeat_and_check_no_spawn(positive, before + 1, "positive")
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "SELECT normalized_value::text, exact_response_bytes, response_digest, local_buffer_digest, "
+                    "       promoted_from_buffer, settlement_state "
+                    "FROM v29_exec.tool_result_records WHERE external_execution_id=%s AND attempt=1",
+                    (positive["execution_id"],))
+                positive_tool_row = cursor.fetchone()
+            conn.rollback()
+            expected_tool_body = {"kind": "tool_call", "result": {
+                "output": {"echo": "ok"}, "status": "ok", "usage": None}}
+            expected_tool_bytes = json.dumps(expected_tool_body, sort_keys=True, separators=(",", ":")).encode()
+            positive_files = sorted(path for path in Path(positive["evidence_dir"]).iterdir()
+                                    if path.name.startswith("tool-result-"))
+            check(positive_tool_row is not None
+                  and json.loads(positive_tool_row[0]) == expected_tool_body
+                  and positive_tool_row[1] is None
+                  and positive_tool_row[2] == evidence["response_digest"]
+                  and len(positive_tool_row[3]) == 64
+                  and positive_tool_row[4] is True
+                  and positive_tool_row[5] == "settled"
+                  and len(positive_files) == 1
+                  and positive_tool_row[3] in positive_files[0].name,
+                  f"positive ToolResultRecord is normalized, promoted and settled with digest-bound local bytes: {positive_tool_row}")
+            check(hashlib.sha256(expected_tool_bytes).hexdigest() == positive_tool_row[2],
+                  "the outcome response digest authenticates the exact canonical semantic body")
+            repeat_and_check_no_spawn(positive, before + 1, "positive", durable_tool_result=True)
             first_env = json.loads(Path(count_path).read_text().splitlines()[0])
             check(first_env["path"] == process.FIXED_CHILD_PATH
                   and not any(key.startswith("PG") for key in first_env["keys"]),
@@ -272,6 +308,22 @@ def run_gc06_native_process_lane() -> None:
             typed_evidence = _read_gc06_evidence(typed["evidence_dir"])
             check(typed_evidence["exit_code"] == 3 and typed_evidence["response_digest"],
                   f"typed error evidence must bind exit 3 and the validated frame digest: {typed_evidence}")
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "SELECT normalized_value, exact_response_bytes, response_digest, settlement_state "
+                    "FROM v29_exec.tool_result_records WHERE external_execution_id=%s AND attempt=1",
+                    (typed["execution_id"],))
+                typed_tool_row = cursor.fetchone()
+            conn.rollback()
+            typed_exact = bytes(typed_tool_row[1]) if typed_tool_row is not None and typed_tool_row[1] is not None else b""
+            typed_body = json.loads(typed_exact.decode()) if typed_exact else None
+            check(typed_tool_row is not None and typed_tool_row[0] is None
+                  and typed_body == {"kind": "tool_call", "result": {
+                      "output": {"error": {"code": "typed_error", "message": "bounded"}},
+                      "status": "error", "usage": None}}
+                  and typed_tool_row[2] == typed_evidence["response_digest"]
+                  and typed_tool_row[3] == "settled",
+                  f"typed error ToolResultRecord preserves exact semantic bytes and settles: {typed_tool_row}")
 
             # malformed frame, extra stdout frame, cap overflow, timeout, signal, and nonzero
             # without a valid frame are all SendUncertain but never rerun.
@@ -322,7 +374,70 @@ def run_gc06_native_process_lane() -> None:
             check(unknown["code"] == 3 and unknown["report"].get("stage") == "settle"
                   and unknown["report"].get("action_attempted") is True and count() == before + 1,
                   f"lost settle ACK must be reported after exactly one process action: {unknown['code']} {unknown['report']}")
-            repeat_and_check_no_spawn(unknown, before + 1, "unknown-settlement")
+            repeat_and_check_no_spawn(unknown, before + 1, "unknown-settlement", durable_tool_result=True)
+
+            # Corruption in the committed-op31/pre-settle window is caught outside the
+            # database transaction.  The execution remains receipted/pending rather than
+            # becoming a false settled success; after exact bytes are restored, crash
+            # recovery finishes settlement without another child spawn.
+            original_exact = {}
+            before = count()
+            def corrupt_after_outcome_commit(transport, evidence_dir):
+                def hook(op):
+                    if op != native.OP_RECORD_OUTCOME:
+                        return
+                    files = sorted(path for path in Path(evidence_dir).iterdir()
+                                   if path.name.startswith("tool-result-"))
+                    check(len(files) == 1, "op31 commit must follow exactly one durable tool-result file")
+                    original_exact["payload"] = files[0].read_bytes()
+                    original_exact["path"] = files[0]
+                    files[0].write_bytes(b"corrupted-after-op31\n")
+                transport.after_commit_hook = hook
+            corrupt_window = execute_case(
+                "success", configure_transport=corrupt_after_outcome_commit)
+            check(corrupt_window["code"] == 3
+                  and corrupt_window["report"].get("stage") == "tool_result_validation"
+                  and corrupt_window["report"].get("reason") == "tool_result_corrupt"
+                  and corrupt_window["report"].get("action_attempted") is True
+                  and count() == before + 1,
+                  f"op31/settle-window corruption must fail before settled success: {corrupt_window['code']} {corrupt_window['report']}")
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "SELECT settlement_state, effect_id::text FROM v29_exec.tool_result_records "
+                    "WHERE external_execution_id=%s AND attempt=1", (corrupt_window["execution_id"],))
+                corrupt_tool_row = cursor.fetchone()
+                cursor.execute("SELECT count(*) FROM v29_exec.settle_receipts WHERE execution_id=%s",
+                               (corrupt_window["execution_id"],))
+                corrupt_settle_count = cursor.fetchone()[0]
+                cursor.execute("SELECT core_state FROM v29_exec.execution_records WHERE execution_id=%s",
+                               (corrupt_window["execution_id"],))
+                corrupt_core_state = cursor.fetchone()[0]
+            conn.rollback()
+            check(corrupt_tool_row is not None and corrupt_tool_row[0] == "pending"
+                  and corrupt_settle_count == 0 and corrupt_core_state == "RECEIPTED",
+                  "pre-settle corruption leaves the committed outcome receipt pending, never settled")
+            repeat = corrupt_window["driver"].execute(
+                corrupt_window["record"], native.make_auth(owner, fence),
+                corrupt_window["evidence_dir"], corrupt_window["envelope"])
+            check(repeat[0] == 1 and repeat[1].get("stage") == "tool_result_recovery"
+                  and repeat[1].get("reason") == "durable_tool_result_corrupt"
+                  and count() == before + 1,
+                  f"corrupt durable bytes must close startup recovery without respawn: {repeat}")
+            original_exact["path"].write_bytes(original_exact["payload"])
+            recovered_window = recover_tool_result(
+                conn, execution_id=corrupt_window["execution_id"], attempt=1,
+                effect_id=corrupt_tool_row[1], evidence_dir=corrupt_window["evidence_dir"],
+                owner=owner, current_fence=fence)
+            conn.commit()
+            check(recovered_window["status"] == "Settled" and count() == before + 1,
+                  f"exact local bytes finish post-op31 settlement without rerunning: {recovered_window}")
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "SELECT settlement_state FROM v29_exec.tool_result_records WHERE external_execution_id=%s",
+                    (corrupt_window["execution_id"],))
+                recovered_state = cursor.fetchone()[0]
+            conn.rollback()
+            check(recovered_state == "settled", "recovery-settled ToolResultRecord is durable")
 
             # A non-executable runtime reaches spawn but the target never starts: typed
             # known-not-sent, local evidence only, no outcome publication, no second spawn.

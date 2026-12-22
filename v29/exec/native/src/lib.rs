@@ -14,6 +14,7 @@ pub mod pg_owner_ledger;
 pub mod process_security;
 #[cfg(feature = "v29_custody")]
 pub mod process_executor;
+#[cfg(feature = "v29_custody")]
 pub mod tool_result;
 
 #[cfg(feature = "v29_custody")]
@@ -779,7 +780,7 @@ pub unsafe extern "C" fn v29_owner_execute(
     // `approval_ref` is the only optional payload addition: when present it selects
     // the OA-EXPIRY-002 action-edge checkpoint while leaving all other payload shape
     // and permit/custody semantics unchanged.
-    let (expected_obligation_id, approval_binding, process_invocation_value) = match envelope_value {
+    let (expected_obligation_id, expected_effect_id, approval_binding, process_invocation_value) = match envelope_value {
         JsonValue::Object(envelope) => {
             let envelope_shape = envelope.len() == 6
                 && envelope.get("schema") == Some(&wire_string("v29-exec-seam/v1"))
@@ -820,6 +821,10 @@ pub unsafe extern "C" fn v29_owner_execute(
                         Some(JsonValue::String(value)) => value.clone(),
                         _ => fail!("input", "obligation_envelope_mismatch"),
                     };
+                    let effect_id = match payload.get("effect_id") {
+                        Some(JsonValue::String(value)) => value.clone(),
+                        _ => fail!("input", "obligation_envelope_mismatch"),
+                    };
                     let binding = if has_approval {
                         match (payload.get("approval_ref"), payload.get("run_id"), payload.get("compensation_policy_id")) {
                             (Some(JsonValue::String(approval_ref)), Some(JsonValue::String(run_id)), Some(JsonValue::String(policy_id))) => {
@@ -830,7 +835,7 @@ pub unsafe extern "C" fn v29_owner_execute(
                     } else {
                         None
                     };
-                    (obligation_id, binding, payload.get("process_invocation").cloned())
+                    (obligation_id, effect_id, binding, payload.get("process_invocation").cloned())
                 }
                 _ => fail!("input", "obligation_envelope_mismatch"),
             }
@@ -876,6 +881,23 @@ pub unsafe extern "C" fn v29_owner_execute(
             _ => fail!("input", "missing_action_deadline"),
         }
     };
+
+    // A durable local tool result for this exact execution/attempt is proof that a
+    // response production already occurred.  Startup must close into recovery before
+    // any ledger mutation or spawn; it must never overwrite the slot or run again.
+    let tool_result_buffer = tool_result::ToolResultBuffer::new(
+        evidence_dir,
+        record.execution_id(),
+        record.attempt(),
+    );
+    match tool_result_buffer.inspect() {
+        Ok(Some(_)) => fail!("tool_result_recovery", "durable_tool_result_exists"),
+        Ok(None) => {}
+        Err(tool_result::BufferError::Corrupt { .. }) => {
+            fail!("tool_result_recovery", "durable_tool_result_corrupt");
+        }
+        Err(_) => fail!("tool_result_recovery", "tool_result_probe_failed"),
+    }
 
     // Create-before-claim uses the existing canonical service entrypoint. Only a
     // validated fresh commit at generation 1 in state planned authorizes continuing:
@@ -1030,11 +1052,35 @@ pub unsafe extern "C" fn v29_owner_execute(
     // Exactly one action. Without an internal process invocation this remains the
     // deterministic offline fixture; with one, the vendored one-shot executor performs
     // the only real child-process external IO after every ledger/IDLE/clock gate above.
+    let mut tool_result_metadata: Option<(String, String, String)> = None;
     let (facts, action_attempted, legacy_fixture) = if let Some((prepared, root_specs)) = prepared_process {
         match prepared.execute_once(&boundary, &record, &root_specs) {
             Ok(result) => {
-                let facts = process_executor::evidence_facts(&result);
+                let mut facts = process_executor::evidence_facts(&result);
                 let attempted = facts.external_io_count > 0;
+                if matches!(facts.outcome, ExternalOutcome::RespondedOk | ExternalOutcome::RespondedError) {
+                    let Some(response) = result.report.response.as_ref() else {
+                        return report("tool_result_buffer", true, "process_response_unvalidated", 3, vec![], out, out_cap);
+                    };
+                    // The vendored observation's raw-frame digest has already been
+                    // validated inside execute_once.  The public V29 outcome digest
+                    // instead authenticates the deterministic semantic ToolResultRecord
+                    // body consumed by settlement projection; the raw frame remains
+                    // exact guard-local evidence authenticated by local_buffer_digest.
+                    let projection_bytes = process_executor::tool_result_projection_bytes(response);
+                    let response_digest = v25_core::digest::sha256_hex(&projection_bytes);
+                    facts.response_digest = Some(response_digest.clone());
+                    let buffered = match tool_result_buffer.write_exact_once(&result.report.stdout) {
+                        Ok(buffered) => buffered,
+                        Err(error) => {
+                            return report("tool_result_buffer", true, error.code(), 3, vec![], out, out_cap);
+                        }
+                    };
+                    let Some(path) = buffered.path.to_str().map(str::to_owned) else {
+                        return report("tool_result_buffer", true, "tool_result_path_not_utf8", 3, vec![], out, out_cap);
+                    };
+                    tool_result_metadata = Some((path, buffered.digest, response_digest));
+                }
                 (facts, attempted, false)
             }
             Err(error) => {
@@ -1141,12 +1187,22 @@ pub unsafe extern "C" fn v29_owner_execute(
     );
     let outcome_digest = outcome_record.digest_hex();
     let generation = ledger.outstanding_obligation_generation();
-    let outcome_request = owner_envelope(31, vec![
+    let mut outcome_entries = vec![
         ("evidence", evidence.canonical_value()),
         ("evidence_id", wire_string(&evidence_id)),
         ("obligation_generation", generation.map_or(JsonValue::Null, |value| wire_string(&value.to_string()))),
         ("outcome", wire_string(outcome.as_str())),
-    ]);
+    ];
+    if let Some((path, local_buffer_digest, response_digest)) = tool_result_metadata.as_ref() {
+        outcome_entries.push(("tool_result", wire_object(vec![
+            ("effect_id", wire_string(&expected_effect_id)),
+            ("local_buffer_digest", wire_string(local_buffer_digest)),
+            ("outcome", wire_string(outcome.as_str())),
+            ("path", wire_string(path)),
+            ("response_digest", wire_string(response_digest)),
+        ])));
+    }
+    let outcome_request = owner_envelope(31, outcome_entries);
     let outcome_reply = pg_owner_ledger::call(callback, 31, &outcome_request);
     let outcome_valid = match outcome_reply {
         Ok(ref reply) if reply.status() == "Committed" => {
@@ -1176,6 +1232,22 @@ pub unsafe extern "C" fn v29_owner_execute(
             if let Ok(next) = generation_text.parse::<u64>() {
                 ledger.set_obligation_generation_context(Some(next));
             }
+        }
+    }
+
+    // Settlement is the point at which the PostgreSQL row becomes visible as a
+    // settled tool result.  Re-authenticate the exact guard-local bytes before that
+    // callback, outside every database transaction; corruption in the op31/settle
+    // window must leave pending/quarantine recovery work, never a settled success.
+    if let Some((_path, local_buffer_digest, _response_digest)) = tool_result_metadata.as_ref() {
+        match tool_result_buffer.inspect() {
+            Ok(Some(current)) if &current.digest == local_buffer_digest => {}
+            Ok(Some(_)) => fail_after_action!("tool_result_validation", "tool_result_digest_mismatch"),
+            Ok(None) => fail_after_action!("tool_result_validation", "tool_result_file_missing"),
+            Err(tool_result::BufferError::Corrupt { .. }) => {
+                fail_after_action!("tool_result_validation", "tool_result_corrupt");
+            }
+            Err(_) => fail_after_action!("tool_result_validation", "tool_result_probe_failed"),
         }
     }
 
