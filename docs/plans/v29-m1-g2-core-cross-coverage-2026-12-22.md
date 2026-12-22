@@ -127,3 +127,43 @@
 - [Oracle brief](../designs/v29-g2-core-cross-coverage-oracle-brief-2026-12-22.md) 与其中列明的历史多里程碑导出：保留 M1 分层、22 行归属、最小输入、目标分区、负例、两个提交切分与保护性回归。源码细化了 gate argv/真实 profile、base 同次观察、source 与存储检查；M2/M3、G4.1、G5 的实作留后续，不纳入 M1。历史导出还承载后续计划材料，不改不删。
 - [2026-12-22 G2 覆盖复审](../reviews/v29-g2-coverage-reaudit-2026-12-22.md)：完整能力与 residual 分离，不把 scoped 候选变成 pass；旧 G3 closeout、GC-08 和 fixture 只解释边界，不参与证明。
 - 无待定产品问题。实现前若当前 lane、source 或 terminal 与计划不符，以实际源码和本次 scope 为准定位差异，不自动放宽合同。
+
+## 12. M1.4 提交版公开证据摘要
+
+本节为 §9 提交 2 的公开证据摘要。提交版 cross-coverage 在干净、同 HEAD（`84cc5eb81bdf3d24bf45c72cf8d49dad8c23f699`）的独立 worktree 实跑，运行前后 HEAD/tree/tracked source/candidate/binding set 一致，无源码漂移。私有 JSON 记录不提交，仅存于本地忽略目录。
+
+### 12.1 Cross-coverage 结果与绑定
+
+| 字段 | 值 |
+|---|---|
+| `run_id` | `85c24996-3d03-437e-9e57-6d1fb51ac33c` |
+| base 分区（closed / partial / open / non-claim） | `2/2/11/7` |
+| assessed 分区 | `2/7/6/7` |
+| core verdict | `incomplete` |
+| integrated verdict | `incomplete` |
+| `document_digest` | `d9c1087f7dbed563f5160b3bb66806f5cba40106293608f124eeab74a39551f4` |
+| `scope_digest` | `8825e38235c00e9cc8e9917b53bdee51921c5bb4f62072d643f11bc0cb7b1802` |
+| `matrix_digest` | `d127ba7a48119c7cfb0c88a85a981406712fe5d52b3e11d8f26d0944ad171487` |
+| `head` | `84cc5eb81bdf3d24bf45c72cf8d49dad8c23f699` |
+| `head_tree_digest` | `1c55111be817a3becebe813d542a7ce1867a5a9d63a83c31f0227431e2ccf9e3` |
+| `tracked_source_digest` | `4b0da8ee4980d245db1dabbdaa3e631c3f12051e2a33666d503d917b95ff3d65` |
+| `candidate_source_digest` | `28ae6bbbb83d3d8c36af185920a760438d3bb77e3917d899d38b41435e25bdc7` |
+| `binding_set_digest` | `54e503f9c4c9aa906308f7d661b9f0c792c165c8a0d9966ee2d7ff6cf764a8ab` |
+| base receipt `run_id` | `2cffa95c-0dbc-41e2-85e2-66146d68a9bb` |
+
+两个 verdict 按设计为 `incomplete`：**M1 完成不等于 G2 / G2-Core 关闭**。core 与 integrated 的残余行及 park/non-claim 归属不因本轮派生通过而升格。
+
+### 12.2 测试与保护性回归
+
+| 项目 | 实测结果 |
+|---|---|
+| 纯测试 `test_g2_cross_coverage.py` | 344 cases 通过 |
+| 保护性回归 G2 evidence（`test_g2_evidence.py`） | 405 cases 通过 |
+| 保护性回归 G2 accept（`test_g2_accept.py`） | 60 cases 通过 |
+| 保护性回归 pure | 344 cases 通过 |
+| full regression（`check_g3_regression.py --through G3-S8 --full`） | 24 gates / 1213 cases 通过，aggregate 19/19 |
+| G1 `execution_sha256` | `f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978` |
+| G2 结果 | `g2_accept=pass`、`g2_evidence=pass`，8/2585 |
+| G4 static/live | 四项（`test_agent_loop.py` 与 `test_terminal_barrier.py` 各 static/live）全部 pass |
+| G3 mutation | 80/80 registered mutants 检出，4 accepted residual 归属不变 |
+| `git diff --check` | 0 问题（退出码 0） |
