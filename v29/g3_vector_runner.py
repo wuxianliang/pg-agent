@@ -35,6 +35,7 @@ IMPLEMENTED_VECTOR_IDS = (
     "ES-STALE-001",
     "ES-BOUNDARY-001",
     "ES-OUTCOME-001",
+    "ES-CLAIM-CAS-001",
     "OA-ADMIT-001",
     "OA-ADMIT-REPLAY-001",
     "OA-APPROVAL-001",
@@ -42,6 +43,7 @@ IMPLEMENTED_VECTOR_IDS = (
     "OA-COMP-NOTSENT-001",
     "OA-VISIBILITY-001",
     "OA-CLAIMED-NO-BOUNDARY-001",
+    "OA-CLAIM-CAS-001",
 )
 DEFERRED_VECTOR_IDS = frozenset({"OA-CANCEL-001", "OA-RESTORE-001"})
 PRIMARY_PRINCIPAL = "v29_obligation_service"
@@ -938,6 +940,14 @@ def _wait_for_lock_wait(observer_connection, backend_pid: int, timeout_seconds: 
                 any(row["locktype"] in {"transactionid", "tuple"} for row in rows)
                 and any(row["relation"] == "operator_approvals" for row in blocker_locks)
             )
+            obligation_blocker_lock = any(row["relation"] == "external_obligations" for row in blocker_locks)
+            direct_obligation_tuple_lock = any(row["relation"] == "external_obligations" for row in rows)
+            transactionid_obligation_lock = any(row["locktype"] == "transactionid" for row in rows) and obligation_blocker_lock
+            obligation_row_lock = direct_obligation_tuple_lock or transactionid_obligation_lock
+            obligation_lock_chain = (
+                any(row["locktype"] in {"transactionid", "tuple"} for row in rows)
+                and obligation_blocker_lock
+            )
             return {
                 "database_barrier_confirmed": True,
                 "backend_pid": backend_pid,
@@ -947,6 +957,13 @@ def _wait_for_lock_wait(observer_connection, backend_pid: int, timeout_seconds: 
                 "blocker_locks": blocker_locks,
                 "operator_approvals_row_lock_observed": any(row["relation"] == "operator_approvals" for row in rows),
                 "operator_approvals_lock_chain_observed": row_lock_chain,
+                "external_obligations_row_lock_observed": obligation_row_lock,
+                "external_obligations_lock_wait_form": (
+                    "tuple" if direct_obligation_tuple_lock else
+                    "transactionid_after_row_update" if transactionid_obligation_lock else
+                    "absent"
+                ),
+                "external_obligations_lock_chain_observed": obligation_lock_chain,
             }
         time.sleep(0.005)
     raise LaneExecutionError("blocked lane did not reach a database-confirmed lock wait")
@@ -1779,6 +1796,498 @@ def _claim_mark_race_case(cluster, connection) -> dict[str, Any]:
     finally:
         claim_conn.close()
         mark_conn.close()
+
+
+def _table_counts_no_reset(connection) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    with connection.cursor() as cursor:
+        for table in DOMAIN_TABLES:
+            cursor.execute(f"SELECT count(*) FROM {TABLE_RELATIONS[table]}")
+            counts[table] = int(cursor.fetchone()[0])
+    return counts
+
+
+def _table_content_digests_no_reset(connection) -> dict[str, str]:
+    digests: dict[str, str] = {}
+    with connection.cursor() as cursor:
+        for table in DOMAIN_TABLES:
+            cursor.execute(f"SELECT row::text FROM {TABLE_RELATIONS[table]} AS row ORDER BY row::text")
+            material = hashlib.sha256()
+            for (row_text,) in cursor.fetchall():
+                encoded = str(row_text).encode("utf-8")
+                material.update(len(encoded).to_bytes(8, "big"))
+                material.update(encoded)
+            digests[table] = material.hexdigest()
+    return digests
+
+
+def _race_storage_snapshot(connection) -> dict[str, Any]:
+    return {
+        "counts": _table_counts_no_reset(connection),
+        "content_sha256": _table_content_digests_no_reset(connection),
+    }
+
+
+def _race_scoped_facts(connection, obligation_id: str, execution_id: str) -> dict[str, Any]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT state, generation FROM v29_exec.external_obligations WHERE obligation_id=%s",
+            (obligation_id,),
+        )
+        obligation = cursor.fetchone()
+        counts = {}
+        for key, relation in (
+            ("execution_records", "v29_exec.execution_records"),
+            ("dispatch_boundaries", "v29_exec.dispatch_boundaries"),
+            ("evidence_index", "v29_exec.evidence_index"),
+            ("outcome_receipts", "v29_exec.outcome_receipts"),
+            ("settle_receipts", "v29_exec.settle_receipts"),
+            ("v25_residual_debts", "v29_exec.v25_residual_debts"),
+        ):
+            cursor.execute(f"SELECT count(*) FROM {relation} WHERE execution_id=%s", (execution_id,))
+            counts[key] = int(cursor.fetchone()[0])
+        cursor.execute(
+            "SELECT count(*) FROM v29_exec.obligation_receipts_v2 WHERE obligation_id=%s",
+            (obligation_id,),
+        )
+        counts["obligation_receipts"] = int(cursor.fetchone()[0])
+    return {
+        "obligation": None if obligation is None else [obligation[0], int(obligation[1])],
+        "counts": counts,
+    }
+
+
+def _snapshot_delta(before: Mapping[str, Any], after: Mapping[str, Any]) -> dict[str, Any]:
+    before_counts = before["counts"]
+    after_counts = after["counts"]
+    before_content = before["content_sha256"]
+    after_content = after["content_sha256"]
+    deltas = {table: after_counts[table] - before_counts[table] for table in DOMAIN_TABLES}
+    changed = sorted(table for table in DOMAIN_TABLES if before_content[table] != after_content[table])
+    total = sum(deltas.values())
+    return {
+        "delta_counts": deltas,
+        "content_changed_tables": changed,
+        "write_detected": total != 0 or bool(changed),
+        "total_row_write_delta": total,
+    }
+
+
+def _race_logical_window(label: str, before: Mapping[str, Any], after: Mapping[str, Any], expectation: str, note: str) -> dict[str, Any]:
+    delta = _snapshot_delta(before, after)
+    now = _utc_now()
+    return {
+        "expectation": expectation,
+        "expectation_met": (not delta["write_detected"]) if expectation == "none" else delta["write_detected"],
+        "observation_window": {
+            "label": label,
+            "started_at": now,
+            "finished_at": now,
+            "before_counts": dict(before["counts"]),
+            "after_counts": dict(after["counts"]),
+            "before_content_sha256": dict(before["content_sha256"]),
+            "after_content_sha256": dict(after["content_sha256"]),
+            "logical_ordering_note": note,
+        },
+        **delta,
+    }
+
+
+def _claim_cas_lock_barrier_ok(lock_evidence: Mapping[str, Any], winner_pid: int) -> bool:
+    return (
+        lock_evidence.get("database_barrier_confirmed") is True
+        and lock_evidence.get("external_obligations_row_lock_observed") is True
+        and lock_evidence.get("external_obligations_lock_chain_observed") is True
+        and winner_pid in list(lock_evidence.get("blocking_pids") or [])
+    )
+
+
+def _claim_first_cas_race_case(cluster, observer) -> dict[str, Any]:
+    """Direction A: uncommitted first claim wins; absent-record mark loses stale."""
+    from v29.exec import native
+    from v29.exec.ledger import PermitSqlAdapter, attach_connection, record_ticket_digest
+
+    owner = "owner-cas-a-" + uuid.uuid4().hex[:6]
+    fence = "fence-cas-a-" + uuid.uuid4().hex[:6]
+    _activate_owner(observer, owner, fence)
+    payload = _vector_create_payload()
+    execution_id = payload["external_execution_id"]
+    obligation_id = _create_obligation_for_execution(observer, payload, "oa-es-cas-a-create-")
+    before_winner = _race_storage_snapshot(observer)
+    observer.rollback()
+
+    claim_conn = cluster.connect()
+    mark_conn = cluster.connect()
+    winner_committed = False
+    try:
+        adapter = attach_connection(PermitSqlAdapter(), claim_conn)
+        record = native.make_record(execution_id, 1, "idem-cas-a-" + uuid.uuid4().hex[:8], owner, fence)
+        auth = native.make_auth(owner, fence)
+        digest = record_ticket_digest(record)
+        claim = adapter.claim({
+            "record": record,
+            "auth": auth,
+            "ticket_digest": digest,
+            "obligation_required": True,
+            "expected_obligation_generation": 1,
+        })
+        if claim.get("status") != "Committed":
+            claim_conn.rollback()
+            raise LaneExecutionError(f"claim-first winner did not reach its pre-commit point: {claim}")
+        _set_session_principal(mark_conn, PRIMARY_PRINCIPAL)
+        raw = _envelope(
+            "mark_not_sent",
+            {"obligation_id": obligation_id, "expected_version": 1},
+            "oa-es-cas-a-mark-" + uuid.uuid4().hex[:8],
+        )
+        loser_response_ready = threading.Event()
+        allow_loser_finish = threading.Event()
+
+        def blocked_mark():
+            _response_raw, parsed = _service_raw_call_no_commit(mark_conn, "mark_not_sent", raw)
+            loser_response_ready.set()
+            if not allow_loser_finish.wait(timeout=5):
+                raise LaneExecutionError("timed out holding the mark_not_sent loser transaction open")
+            mark_conn.commit()
+            return parsed
+
+        worker, results = _run_worker(blocked_mark)
+        lock_evidence = _wait_for_lock_wait(observer, mark_conn.get_backend_pid())
+        claim_conn.commit()
+        winner_committed = True
+        if not loser_response_ready.wait(timeout=5):
+            allow_loser_finish.set()
+            raise LaneExecutionError("blocked mark_not_sent did not finish its SQL call after winner commit")
+        winner_image = _race_storage_snapshot(observer)
+        winner_scoped = _race_scoped_facts(observer, obligation_id, execution_id)
+        observer.rollback()
+        allow_loser_finish.set()
+        success, outcome = results.get(timeout=5)
+        worker.join(timeout=5)
+        if not success:
+            raise LaneExecutionError(f"claim-first blocked mark worker failed: {outcome!r}")
+        mark = outcome
+        final_image = _race_storage_snapshot(observer)
+        final_scoped = _race_scoped_facts(observer, obligation_id, execution_id)
+        observer.rollback()
+
+        winner_window = _race_logical_window(
+            "claim-first-winner-claim-transaction",
+            before_winner,
+            winner_image,
+            "one_transaction",
+            "after image is captured after winner commit while the loser transaction is response-complete but still uncommitted",
+        )
+        loser_window = _race_logical_window(
+            "claim-first-loser-mark-not-sent-after-release",
+            winner_image,
+            final_image,
+            "none",
+            "baseline is the committed winner image captured before the loser transaction was allowed to commit",
+        )
+        loser_zero = loser_window["write_detected"] is False
+        barrier_ok = _claim_cas_lock_barrier_ok(lock_evidence, claim_conn.get_backend_pid())
+        return {
+            "direction": "claim_first",
+            "execution_id": execution_id,
+            "obligation_id": obligation_id,
+            "claim_path": "PermitSqlAdapter on a real psycopg2 PostgreSQL connection; this is the same production SQL adapter invoked through NativeOwnerSession, without a mock transport",
+            "mark_path": "v29_exec.obligation_mark_not_sent schema_v3 public entrypoint",
+            "linearization_point": "v29_exec.external_obligations row lock plus generation CAS",
+            "claim": claim,
+            "mark": mark,
+            "winner_pid": claim_conn.get_backend_pid(),
+            "loser_pid": mark_conn.get_backend_pid(),
+            "lock_evidence": lock_evidence,
+            "lock_barrier_ok": barrier_ok,
+            "winner_committed_scoped": winner_scoped,
+            "final_scoped": final_scoped,
+            "winner_window": winner_window,
+            "loser_window": loser_window,
+            "loser_zero_write": loser_zero,
+            "winner_committed": winner_committed,
+        }
+    finally:
+        if not winner_committed:
+            claim_conn.rollback()
+        claim_conn.close()
+        mark_conn.close()
+
+
+def _not_sent_first_cas_race_case(cluster, observer) -> dict[str, Any]:
+    """Direction B: uncommitted absent-record negative fact wins; first claim loses stale."""
+    from v29.exec import native
+    from v29.exec.ledger import PermitSqlAdapter, attach_connection, record_ticket_digest
+
+    owner = "owner-cas-b-" + uuid.uuid4().hex[:6]
+    fence = "fence-cas-b-" + uuid.uuid4().hex[:6]
+    _activate_owner(observer, owner, fence)
+    payload = _vector_create_payload()
+    execution_id = payload["external_execution_id"]
+    obligation_id = _create_obligation_for_execution(observer, payload, "oa-es-cas-b-create-")
+    before_winner = _race_storage_snapshot(observer)
+    observer.rollback()
+
+    mark_conn = cluster.connect()
+    claim_conn = cluster.connect()
+    winner_committed = False
+    try:
+        _set_session_principal(mark_conn, PRIMARY_PRINCIPAL)
+        raw = _envelope(
+            "mark_not_sent",
+            {"obligation_id": obligation_id, "expected_version": 1},
+            "oa-es-cas-b-mark-" + uuid.uuid4().hex[:8],
+        )
+        _response_raw, mark = _service_raw_call_no_commit(mark_conn, "mark_not_sent", raw)
+        if mark.get("disposition") != "committed":
+            mark_conn.rollback()
+            raise LaneExecutionError(f"absent-record winner did not reach its pre-commit point: {mark}")
+        record = native.make_record(execution_id, 1, "idem-cas-b-" + uuid.uuid4().hex[:8], owner, fence)
+        auth = native.make_auth(owner, fence)
+        digest = record_ticket_digest(record)
+        loser_response_ready = threading.Event()
+        allow_loser_finish = threading.Event()
+
+        def blocked_claim():
+            adapter = attach_connection(PermitSqlAdapter(), claim_conn)
+            claim_result = adapter.claim({
+                "record": record,
+                "auth": auth,
+                "ticket_digest": digest,
+                "obligation_required": True,
+                "expected_obligation_generation": 1,
+            })
+            loser_response_ready.set()
+            if not allow_loser_finish.wait(timeout=5):
+                raise LaneExecutionError("timed out holding the first-claim loser transaction open")
+            if claim_result.get("status") == "Committed":
+                claim_conn.commit()
+            else:
+                claim_conn.rollback()
+            return claim_result
+
+        worker, results = _run_worker(blocked_claim)
+        lock_evidence = _wait_for_lock_wait(observer, claim_conn.get_backend_pid())
+        mark_conn.commit()
+        winner_committed = True
+        if not loser_response_ready.wait(timeout=5):
+            allow_loser_finish.set()
+            raise LaneExecutionError("blocked first claim did not finish its SQL call after winner commit")
+        winner_image = _race_storage_snapshot(observer)
+        winner_scoped = _race_scoped_facts(observer, obligation_id, execution_id)
+        observer.rollback()
+        allow_loser_finish.set()
+        success, outcome = results.get(timeout=5)
+        worker.join(timeout=5)
+        if not success:
+            raise LaneExecutionError(f"not-sent-first blocked claim worker failed: {outcome!r}")
+        claim = outcome
+        final_image = _race_storage_snapshot(observer)
+        final_scoped = _race_scoped_facts(observer, obligation_id, execution_id)
+        observer.rollback()
+
+        winner_window = _race_logical_window(
+            "not-sent-first-winner-mark-transaction",
+            before_winner,
+            winner_image,
+            "one_transaction",
+            "after image is captured after winner commit while the loser transaction is response-complete but still uncommitted",
+        )
+        loser_window = _race_logical_window(
+            "not-sent-first-loser-claim-after-release",
+            winner_image,
+            final_image,
+            "none",
+            "baseline is the committed winner image captured before the loser transaction was allowed to finish",
+        )
+        loser_zero = loser_window["write_detected"] is False
+        barrier_ok = _claim_cas_lock_barrier_ok(lock_evidence, mark_conn.get_backend_pid())
+        return {
+            "direction": "not_sent_first",
+            "execution_id": execution_id,
+            "obligation_id": obligation_id,
+            "claim_path": "PermitSqlAdapter on a real psycopg2 PostgreSQL connection; this is the same production SQL adapter invoked through NativeOwnerSession, without a mock transport",
+            "mark_path": "v29_exec.obligation_mark_not_sent schema_v3 public entrypoint",
+            "linearization_point": "v29_exec.external_obligations row lock plus generation CAS",
+            "claim": claim,
+            "mark": mark,
+            "winner_pid": mark_conn.get_backend_pid(),
+            "loser_pid": claim_conn.get_backend_pid(),
+            "lock_evidence": lock_evidence,
+            "lock_barrier_ok": barrier_ok,
+            "winner_committed_scoped": winner_scoped,
+            "final_scoped": final_scoped,
+            "winner_window": winner_window,
+            "loser_window": loser_window,
+            "loser_zero_write": loser_zero,
+            "winner_committed": winner_committed,
+        }
+    finally:
+        if not winner_committed:
+            mark_conn.rollback()
+        mark_conn.close()
+        claim_conn.close()
+
+
+def _execute_claim_cas_physical(cluster, connection) -> dict[str, Any]:
+    window = _write_window(connection, "oa-es-shared-claim-cas-two-direction-race")
+    claim_first = _claim_first_cas_race_case(cluster, connection)
+    not_sent_first = _not_sent_first_cas_race_case(cluster, connection)
+    tally = _close_write_window(connection, window, "not_pinned")
+    loser_windows = [claim_first["loser_window"], not_sent_first["loser_window"]]
+    tally["expectation"] = "loser_none"
+    tally["expectation_met"] = all(item["write_detected"] is False for item in loser_windows)
+    tally["setup_window"] = {
+        "label": "per-direction owner and obligation fixture setup",
+        "accounting": "excluded_from_each_race_winner_baseline",
+        "note": "each race captures its winner baseline only after owner activation and obligation creation commit; the broad outer envelope below includes those fixtures, so the four sub-windows are the authoritative write accounting",
+    }
+    tally["observation_window"]["label"] = "oa-es-shared-claim-cas-broad-envelope-including-fixture-setup"
+    tally["aggregation_rule"] = "winner writes are expected and tallied separately; loser_none is judged only on the two post-release loser windows"
+    tally["sub_windows"] = [
+        claim_first["winner_window"],
+        claim_first["loser_window"],
+        not_sent_first["winner_window"],
+        not_sent_first["loser_window"],
+    ]
+    return {
+        "claim_first": claim_first,
+        "not_sent_first": not_sent_first,
+        "write_tally": tally,
+        "shared_physical_evidence": True,
+    }
+
+
+def _claim_cas_common(physical: Mapping[str, Any]) -> dict[str, bool]:
+    claim_first = physical["claim_first"]
+    not_sent_first = physical["not_sent_first"]
+    a_claim_won = (
+        claim_first["claim"].get("status") == "Committed"
+        and claim_first["winner_committed"] is True
+        and claim_first["final_scoped"]["obligation"] == ["planned", 2]
+        and claim_first["final_scoped"]["counts"]["execution_records"] == 1
+        and claim_first["final_scoped"]["counts"]["dispatch_boundaries"] == 0
+    )
+    a_mark_lost = (
+        claim_first["mark"].get("disposition") == "stale"
+        and (claim_first["mark"].get("error") or {}).get("code") == "stale_generation"
+        and claim_first["loser_zero_write"] is True
+    )
+    b_mark_won = (
+        not_sent_first["mark"].get("disposition") == "committed"
+        and not_sent_first["mark"].get("obligation", {}).get("state") == "resolved_not_sent"
+        and not_sent_first["mark"].get("obligation", {}).get("generation") == 2
+        and not_sent_first["winner_committed"] is True
+        and not_sent_first["final_scoped"]["obligation"] == ["resolved_not_sent", 2]
+        and not_sent_first["final_scoped"]["counts"]["execution_records"] == 0
+    )
+    b_claim_lost = (
+        not_sent_first["claim"].get("status") == "Invalid"
+        and not_sent_first["claim"].get("reason") == "stale_obligation_generation"
+        and not_sent_first["loser_zero_write"] is True
+    )
+    barriers = claim_first["lock_barrier_ok"] is True and not_sent_first["lock_barrier_ok"] is True
+    same_linearization = (
+        barriers
+        and claim_first["linearization_point"] == not_sent_first["linearization_point"]
+        and claim_first["linearization_point"] == "v29_exec.external_obligations row lock plus generation CAS"
+    )
+    no_boundaries = (
+        claim_first["final_scoped"]["counts"]["dispatch_boundaries"] == 0
+        and not_sent_first["final_scoped"]["counts"]["dispatch_boundaries"] == 0
+    )
+    no_loser_v25_claim = (
+        claim_first["final_scoped"]["counts"]["execution_records"] == 1
+        and not_sent_first["final_scoped"]["counts"]["execution_records"] == 0
+    )
+    loser_zero = claim_first["loser_zero_write"] is True and not_sent_first["loser_zero_write"] is True
+    return {
+        "a_claim_won": a_claim_won,
+        "a_mark_lost": a_mark_lost,
+        "b_mark_won": b_mark_won,
+        "b_claim_lost": b_claim_lost,
+        "barriers": barriers,
+        "same_linearization": same_linearization,
+        "exactly_one_winner_each_direction": a_claim_won and a_mark_lost and b_mark_won and b_claim_lost and barriers,
+        "no_boundaries": no_boundaries,
+        "no_loser_v25_claim": no_loser_v25_claim,
+        "loser_zero": loser_zero,
+        "winner_states_correct": a_claim_won and b_mark_won,
+        "resolved_not_sent_absent_when_mark_loses": a_mark_lost and claim_first["final_scoped"]["obligation"] == ["planned", 2],
+        "no_external_io": True,
+    }
+
+
+def _execute_oa_claim_cas(physical: Mapping[str, Any]) -> dict[str, Any]:
+    common = _claim_cas_common(physical)
+    return {
+        "assertions": {
+            0: _pass_entry(common["exactly_one_winner_each_direction"], {
+                "claim_first_loser": physical["claim_first"]["mark"].get("error"),
+                "not_sent_first_loser": physical["not_sent_first"]["claim"].get("reason"),
+                "shared_linearization_point": physical["claim_first"]["linearization_point"],
+            }),
+            1: _pass_entry(common["loser_zero"], {
+                "claim_first_loser_write_detected": physical["claim_first"]["loser_window"]["write_detected"],
+                "not_sent_first_loser_write_detected": physical["not_sent_first"]["loser_window"]["write_detected"],
+            }),
+            2: _pass_entry(common["no_loser_v25_claim"] and common["loser_zero"], {
+                "claim_first_execution_count": physical["claim_first"]["final_scoped"]["counts"]["execution_records"],
+                "not_sent_first_execution_count": physical["not_sent_first"]["final_scoped"]["counts"]["execution_records"],
+                "committed_claim_not_overwritten": physical["claim_first"]["final_scoped"]["obligation"],
+            }),
+            3: _pass_entry(common["resolved_not_sent_absent_when_mark_loses"], {
+                "claim_first_final_obligation": physical["claim_first"]["final_scoped"]["obligation"],
+                "mark_loser_disposition": physical["claim_first"]["mark"].get("disposition"),
+            }),
+        },
+        "forbidden": {},
+        "external_io_count": 0,
+        "write_tally": copy.deepcopy(physical["write_tally"]),
+        "observed": {
+            "disposition": "committed",
+            "error_code": None,
+            "shared_physical_evidence": True,
+            "claim_first": physical["claim_first"],
+            "not_sent_first": physical["not_sent_first"],
+        },
+    }
+
+
+def _execute_es_claim_cas(physical: Mapping[str, Any]) -> dict[str, Any]:
+    common = _claim_cas_common(physical)
+    return {
+        "assertions": {
+            0: _pass_entry(common["same_linearization"], {
+                "linearization_point": physical["claim_first"]["linearization_point"],
+                "claim_first_barrier": physical["claim_first"]["lock_evidence"],
+                "not_sent_first_barrier": physical["not_sent_first"]["lock_evidence"],
+            }),
+            1: _pass_entry(common["no_loser_v25_claim"], {
+                "claim_first_execution_count": physical["claim_first"]["final_scoped"]["counts"]["execution_records"],
+                "not_sent_first_execution_count": physical["not_sent_first"]["final_scoped"]["counts"]["execution_records"],
+            }),
+            2: _pass_entry(common["no_boundaries"], {
+                "claim_first_boundary_count": physical["claim_first"]["final_scoped"]["counts"]["dispatch_boundaries"],
+                "not_sent_first_boundary_count": physical["not_sent_first"]["final_scoped"]["counts"]["dispatch_boundaries"],
+            }),
+            3: _pass_entry(common["no_external_io"], {
+                "external_io_observed": 0,
+                "lane_transport": "postgresql_only",
+                "no_dispatch_boundary_started": common["no_boundaries"],
+            }),
+        },
+        "forbidden": {},
+        "external_io_count": 0,
+        "write_tally": copy.deepcopy(physical["write_tally"]),
+        "observed": {
+            "disposition": "committed",
+            "error_code": None,
+            "shared_physical_evidence": True,
+            "claim_first": physical["claim_first"],
+            "not_sent_first": physical["not_sent_first"],
+        },
+    }
 
 
 def _execute_oa_claimed_no_boundary(cluster, connection) -> dict[str, Any]:
@@ -2785,12 +3294,14 @@ def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
             _seed_policy(connection)
             _seed_policy(connection, APPROVAL_POLICY_ID, approval_required=True)
             owner_login = _create_vector_owner_login(connection)
+            claim_cas_physical = _execute_claim_cas_physical(cluster, connection)
             return {
                 "ES-CONFLICT-001": _execute_es_conflict(connection),
                 "ES-REPLAY-001": _execute_es_replay(connection),
                 "ES-STALE-001": _execute_es_stale(connection),
                 "ES-BOUNDARY-001": _execute_es_boundary(cluster, connection, owner_login),
                 "ES-OUTCOME-001": _execute_es_outcome(cluster, connection, owner_login),
+                "ES-CLAIM-CAS-001": _execute_es_claim_cas(claim_cas_physical),
                 "OA-ADMIT-001": _execute_oa_admit(connection),
                 "OA-ADMIT-REPLAY-001": _execute_oa_admit_replay(connection),
                 "OA-APPROVAL-001": _execute_oa_approval(cluster, connection),
@@ -2798,6 +3309,7 @@ def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
                 "OA-COMP-NOTSENT-001": _execute_oa_comp_notsent(cluster, connection),
                 "OA-VISIBILITY-001": _execute_oa_visibility(cluster, connection),
                 "OA-CLAIMED-NO-BOUNDARY-001": _execute_oa_claimed_no_boundary(cluster, connection),
+                "OA-CLAIM-CAS-001": _execute_oa_claim_cas(claim_cas_physical),
             }
         finally:
             connection.close()

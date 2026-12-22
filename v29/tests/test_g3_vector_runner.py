@@ -116,12 +116,12 @@ def check_positive_batch() -> dict:
     by_id = {document["vector_id"]: document for document in documents}
     counts = outcome["public"]["counts"]
     check(len(documents) == 23, "runner emits one independent result document for each vector")
-    check(counts == {"pass": 11, "fail": 0, "not_run": 10, "not_applicable": 2},
-          f"crash-window-batch status partition mismatch: {counts}")
+    check(counts == {"pass": 13, "fail": 0, "not_run": 8, "not_applicable": 2},
+          f"claim-cas-batch status partition mismatch: {counts}")
     check({document["vector_id"] for document in documents if document["status"] == "pass"} == EXPECTED_PASS,
-          "exactly eleven lanes pass while OA approval/comp-terminal/effect-projection lanes remain not_run")
-    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 10,
-          "ten required vectors remain not_run")
+          "exactly thirteen lanes pass while OA approval/comp-terminal/effect-projection lanes remain not_run")
+    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 8,
+          "eight required vectors remain not_run")
     check({document["vector_id"] for document in documents if document["status"] == "not_applicable"} == {"OA-CANCEL-001", "OA-RESTORE-001"},
           "two deferred vectors remain not_applicable")
 
@@ -203,6 +203,53 @@ def check_positive_batch() -> dict:
     check(outcome_doc["write_tally"]["expectation_met"] is True and
           len(outcome_doc["write_tally"]["sub_windows"]) == 4,
           "ES outcome write tally proves ordered single writers")
+
+    oa_cas = by_id["OA-CLAIM-CAS-001"]
+    es_cas = by_id["ES-CLAIM-CAS-001"]
+    check(oa_cas["status"] == "pass" and es_cas["status"] == "pass",
+          "both OA and ES claim-CAS lanes pass")
+    check(oa_cas["missing_assertion_indices"] == [] and es_cas["missing_assertion_indices"] == [] and
+          oa_cas["missing_forbidden_indices"] == [] and es_cas["missing_forbidden_indices"] == [],
+          "claim-CAS assertion/forbidden frozen indices are fully covered")
+    check(all(row["status"] == "pass" for row in oa_cas["assertions"] + oa_cas["forbidden_probes"]) and
+          all(row["status"] == "pass" for row in es_cas["assertions"] + es_cas["forbidden_probes"]),
+          "claim-CAS assertion and forbidden rows all pass")
+    check(oa_cas["lane_evidence"].get("shared_physical_evidence") is True and
+          es_cas["lane_evidence"].get("shared_physical_evidence") is True and
+          oa_cas["lane_evidence"]["claim_first"] == es_cas["lane_evidence"]["claim_first"] and
+          oa_cas["lane_evidence"]["not_sent_first"] == es_cas["lane_evidence"]["not_sent_first"],
+          "OA and ES claim-CAS share the same physical race evidence while emitting separate vector mappings")
+    for vector_id, cas in (("OA-CLAIM-CAS-001", oa_cas), ("ES-CLAIM-CAS-001", es_cas)):
+        claim_first = cas["lane_evidence"]["claim_first"]
+        not_sent_first = cas["lane_evidence"]["not_sent_first"]
+        check(claim_first["claim"]["status"] == "Committed" and
+              claim_first["mark"]["disposition"] == "stale" and
+              claim_first["mark"]["error"]["code"] == "stale_generation" and
+              claim_first["final_scoped"]["obligation"] == ["planned", 2] and
+              claim_first["final_scoped"]["counts"]["execution_records"] == 1 and
+              claim_first["final_scoped"]["counts"]["dispatch_boundaries"] == 0,
+              vector_id + " claim-first direction has exactly one committed claim winner and a stale zero-write not-sent loser")
+        check(not_sent_first["mark"]["disposition"] == "committed" and
+              not_sent_first["mark"]["obligation"]["state"] == "resolved_not_sent" and
+              not_sent_first["mark"]["obligation"]["generation"] == 2 and
+              not_sent_first["claim"]["status"] == "Invalid" and
+              not_sent_first["claim"]["reason"] == "stale_obligation_generation" and
+              not_sent_first["final_scoped"]["obligation"] == ["resolved_not_sent", 2] and
+              not_sent_first["final_scoped"]["counts"]["execution_records"] == 0,
+              vector_id + " not-sent-first direction has exactly one negative-fact winner and a stale zero-write claim loser")
+        check(claim_first["lock_barrier_ok"] is True and not_sent_first["lock_barrier_ok"] is True and
+              claim_first["lock_evidence"]["database_barrier_confirmed"] is True and
+              not_sent_first["lock_evidence"]["database_barrier_confirmed"] is True,
+              vector_id + " both directions use database-confirmed PostgreSQL row-lock barriers")
+        check(len(cas["write_tally"].get("sub_windows", [])) == 4 and
+              cas["write_tally"]["sub_windows"][0]["write_detected"] is True and
+              cas["write_tally"]["sub_windows"][1]["write_detected"] is False and
+              cas["write_tally"]["sub_windows"][2]["write_detected"] is True and
+              cas["write_tally"]["sub_windows"][3]["write_detected"] is False and
+              cas["write_tally"]["expectation_met"] is True,
+              vector_id + " write tally separates winner and loser windows with both loser windows zero")
+        check(cas["external_io"]["observed_count"] == 0,
+              vector_id + " observes zero external IO")
 
     admit = by_id["OA-ADMIT-001"]
     check(admit["observed_result"] == {"disposition": "committed", "error_code": "approval_invalid"},
