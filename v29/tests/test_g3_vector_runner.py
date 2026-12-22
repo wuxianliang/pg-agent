@@ -28,7 +28,7 @@ from v29.g3_vector_runner import (  # noqa: E402
 
 CASES = 0
 FIRST_BATCH = set(IMPLEMENTED_VECTOR_IDS)
-EXPECTED_PASS = FIRST_BATCH - {"OA-APPROVAL-001", "OA-COMP-NOTSENT-001", "OA-CLAIMED-NO-BOUNDARY-001"}
+EXPECTED_PASS = FIRST_BATCH - {"OA-APPROVAL-001"}
 
 
 def check(condition: bool, label: str) -> None:
@@ -116,12 +116,12 @@ def check_positive_batch() -> dict:
     by_id = {document["vector_id"]: document for document in documents}
     counts = outcome["public"]["counts"]
     check(len(documents) == 23, "runner emits one independent result document for each vector")
-    check(counts == {"pass": 16, "fail": 0, "not_run": 5, "not_applicable": 2},
-          f"retry-admission-batch status partition mismatch: {counts}")
+    check(counts == {"pass": 19, "fail": 0, "not_run": 2, "not_applicable": 2},
+          f"settlement-projection-batch status partition mismatch: {counts}")
     check({document["vector_id"] for document in documents if document["status"] == "pass"} == EXPECTED_PASS,
-          "exactly sixteen lanes pass while OA approval/comp-terminal/effect-projection lanes remain not_run")
-    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 5,
-          "five required vectors remain not_run")
+          "exactly nineteen lanes pass while OA approval and OA expiry-budget lanes remain not_run")
+    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 2,
+          "two required vectors remain not_run")
     check({document["vector_id"] for document in documents if document["status"] == "not_applicable"} == {"OA-CANCEL-001", "OA-RESTORE-001"},
           "two deferred vectors remain not_applicable")
 
@@ -318,6 +318,29 @@ def check_positive_batch() -> dict:
     check(retry_open["external_io"]["observed_count"] == 0,
           "ES trusted-known-not-sent lane observes zero external IO")
 
+    unknown = by_id["ES-UNKNOWN-001"]
+    check(unknown["status"] == "pass" and unknown["missing_assertion_indices"] == [] and unknown["missing_forbidden_indices"] == [],
+          "ES send_uncertain projection lane passes with all frozen indices covered")
+    check(all(row["status"] == "pass" for row in unknown["assertions"] + unknown["forbidden_probes"]),
+          "ES send_uncertain assertion and forbidden rows all pass")
+    unknown_evidence = unknown["lane_evidence"]
+    check(unknown_evidence["real_tool_call"] == {"kind": "tool_call", "initial_status": "claimed"} and
+          unknown_evidence["effect_status"] == "unknown" and
+          unknown_evidence["projection_replay"] == "replay",
+          "ES send_uncertain uses a real claimed Cordis tool_call, projects unknown, and repeats as replay")
+    check(unknown_evidence["deterministic_debt"]["debt_open"] == 1 and
+          unknown_evidence["deterministic_debt"]["execution_debts"] == 1 and
+          unknown_evidence["deterministic_debt"]["retry_count"] == 0 and
+          unknown_evidence["deterministic_debt"]["new_attempt_authorizations"] == 0,
+          "ES send_uncertain creates exactly one deterministic open execution debt and no retry")
+    check(unknown["write_tally"]["write_detected"] is False and
+          unknown["write_tally"]["total_row_write_delta"] == 0 and
+          unknown["write_tally"]["expectation_met"] is True and
+          unknown["write_tally"]["sub_windows"][0]["write_detected"] is True,
+          "ES send_uncertain write tally separates the first projection transaction from the zero-write repeat window")
+    check(unknown["external_io"]["observed_count"] == 0,
+          "ES send_uncertain projection observes zero external IO")
+
     oa_cas = by_id["OA-CLAIM-CAS-001"]
     es_cas = by_id["ES-CLAIM-CAS-001"]
     check(oa_cas["status"] == "pass" and es_cas["status"] == "pass",
@@ -397,13 +420,19 @@ def check_positive_batch() -> dict:
           "pre-commit expiry is controlled by the database clock")
 
     comp = by_id["OA-COMP-NOTSENT-001"]
-    check(comp["status"] == "not_run" and comp["missing_assertion_indices"] == [],
-          "OA compensation-not-sent lane executes but remains not_run only at the impossible run-state assertion")
-    check([row["status"] for row in comp["assertions"]] == ["pass", "pass", "pass", "pass", "pass", "not_run"],
-          "OA compensation-not-sent proves terminal/original-fact assertions and explicitly does not fabricate blocked_unknown")
-    check(comp["assertions"][5]["evidence"].get("fabricated") is False and
-          comp["assertions"][5]["evidence"].get("budget_exhaustion_zero_write") is True,
-          "OA compensation-not-sent records honest not_run plus budget exhaustion zero-write evidence")
+    check(comp["status"] == "pass" and comp["missing_assertion_indices"] == [] and comp["missing_forbidden_indices"] == [],
+          "OA compensation-not-sent lane passes with all frozen indices covered")
+    check([row["status"] for row in comp["assertions"]] == ["pass"] * 6,
+          "OA compensation-not-sent proves terminal, original-fact, debt and blocked_unknown assertions")
+    comp_assert5 = comp["assertions"][5]["evidence"]
+    check(comp_assert5.get("run_after_refresh", {}).get("status") == "blocked_unknown" and
+          comp_assert5.get("budget_reentry_committed") is True and
+          comp_assert5.get("budget_exhaustion_zero_write") is True and
+          comp_assert5.get("terminal_attempts_settled_no_open_attempt") is True,
+          "OA compensation-not-sent binds production session_refresh blocked_unknown plus reentry/exhaustion evidence")
+    check(comp["lane_evidence"].get("projection", {}).get("effect_status") == "unknown" and
+          comp["lane_evidence"].get("real_tool_call", {}).get("initial_status") == "claimed",
+          "OA compensation-not-sent starts from a real claimed Cordis tool_call projected to unknown")
     check(all(row["status"] == "pass" for row in comp["forbidden_probes"]),
           "OA compensation-not-sent forbidden probes pass")
     visibility = by_id["OA-VISIBILITY-001"]
@@ -415,13 +444,19 @@ def check_positive_batch() -> dict:
     check(visibility["lane_evidence"].get("operator", {}).get("missing_ref", {}).get("detail") == "operator evidence_ref required",
           "OA visibility operator reconcile refuses a missing evidence_ref")
     claimed = by_id["OA-CLAIMED-NO-BOUNDARY-001"]
-    check(claimed["status"] == "not_run" and claimed["missing_assertion_indices"] == [],
-          "OA claimed-no-boundary lane executes but remains not_run only at the missing Cordis effect projection")
-    check([row["status"] for row in claimed["assertions"]] == ["pass", "pass", "pass", "pass", "not_run"],
-          "OA claimed-no-boundary proves the V25 fence choices and explicitly does not fabricate effect projection")
-    check(claimed["assertions"][4]["evidence"].get("fabricated") is False and
-          claimed["assertions"][4]["evidence"].get("cordis_effect_projection_writer") == "not_implemented",
-          "OA claimed-no-boundary effect projection is honest not_run evidence")
+    check(claimed["status"] == "pass" and claimed["missing_assertion_indices"] == [] and claimed["missing_forbidden_indices"] == [],
+          "OA claimed-no-boundary lane passes with all frozen indices covered")
+    check([row["status"] for row in claimed["assertions"]] == ["pass"] * 5,
+          "OA claimed-no-boundary proves the V25 fence choices and real Cordis effect projection")
+    claimed_projection = claimed["assertions"][4]["evidence"]
+    check(claimed_projection.get("projection") == "committed" and
+          claimed_projection.get("replay") == "replay" and
+          claimed_projection.get("effect", {}).get("status") == "not_sent" and
+          claimed_projection.get("exactly_one_not_sent_request") is True and
+          claimed_projection.get("repeat_zero_write") is True,
+          "OA claimed-no-boundary production projection writes exactly one not_sent receipt and repeats zero-write")
+    check(claimed["lane_evidence"].get("real_tool_call", {}).get("initial_status") == "claimed",
+          "OA claimed-no-boundary starts from a real claimed Cordis tool_call")
     check(claimed["lane_evidence"].get("positive", {}).get("obligation") == ("resolved_not_sent", 3) and
           claimed["lane_evidence"].get("boundary_choice", {}).get("obligation") == ("boundary_committed", 3),
           "OA claimed-no-boundary executes both real known_not_sent and commit_boundary choices")

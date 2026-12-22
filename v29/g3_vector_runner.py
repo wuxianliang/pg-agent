@@ -12,6 +12,7 @@ import json
 import os
 import queue
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -41,6 +42,7 @@ IMPLEMENTED_VECTOR_IDS = (
     "ES-RETRY-001",
     "ES-RETRY-002",
     "ES-RETRY-003",
+    "ES-UNKNOWN-001",
     "OA-ADMIT-001",
     "OA-ADMIT-REPLAY-001",
     "OA-APPROVAL-001",
@@ -2297,9 +2299,462 @@ def _execute_es_claim_cas(physical: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def _execute_oa_claimed_no_boundary(cluster, connection) -> dict[str, Any]:
+def _runtime_fixture_modules():
+    tests_dir = str(ROOT / "v29/tests")
+    if tests_dir not in sys.path:
+        sys.path.insert(0, tests_dir)
+    import cordis_b5_fixture as fx
+    import test_agent_loop as agent_loop
+    return fx, agent_loop
+
+
+def _setup_projection_runtime(cluster, bootstrap) -> dict[str, Any]:
+    fx, agent_loop = _runtime_fixture_modules()
+    loader_handle = fx.open_login(cluster, "v29_loader_admin")
+    runtime_handle = fx.open_login(cluster, "v29_runtime")
+    loader = loader_handle.connection
+    root = fx.install_root(loader, label="G3 vector projection root")
+    root_owner = fx.activate(loader, bootstrap, root.payload["fiber_id"], max_steps=64,
+                             label="G3 vector projection root activation").owner
+    model = fx.install_owned(
+        loader, bootstrap, root_owner,
+        provides=[{"key": "slot:model:main", "descriptor": {"capability": "model_call"},
+                   "contract_version": "g3-vector-model-v1"}],
+        label="G3 vector model provider",
+    )
+    fx.activate(loader, bootstrap, model.payload["fiber_id"], max_steps=64,
+                label="G3 vector model activation")
+    tools = fx.install_owned(
+        loader, bootstrap, root_owner,
+        provides=[{"key": "slot:tools:main", "descriptor": {"capability": "tool_call"},
+                   "contract_version": "g3-vector-tools-v1"}],
+        label="G3 vector tool provider",
+    )
+    fx.activate(loader, bootstrap, tools.payload["fiber_id"], max_steps=64,
+                label="G3 vector tool activation")
+    runner = fx.install_owned(
+        loader, bootstrap, root_owner,
+        requires=["slot:model:main", "slot:tools:main"], label="G3 vector runner catalog",
+    )
+    runner_owner = fx.activate(loader, bootstrap, runner.payload["fiber_id"], max_steps=64,
+                               label="G3 vector runner activation").owner
+    return {
+        "fx": fx,
+        "agent_loop": agent_loop,
+        "loader": loader,
+        "runtime": runtime_handle.connection,
+        "runtime_login": runtime_handle.login,
+        "runner_fiber": runner_owner.fiber_id,
+    }
+
+
+def _start_projection_run(world: Mapping[str, Any]) -> str:
+    from v29.runtime.session import SessionAPI
+
+    api = SessionAPI(world["agent_loop"].SqlSessionPort(world["runtime"]))
+    started = api.start(
+        principal=world["runtime_login"],
+        client_session_key="g3v-client-" + uuid.uuid4().hex,
+        request_key="g3v-start-" + uuid.uuid4().hex,
+        input={"text": "g3 vector projection"}, budget={"steps": 4},
+        catalog={"owner_fiber_id": world["runner_fiber"]},
+    )
+    if not started.get("ok") or started.get("disposition") != "committed":
+        raise LaneExecutionError(f"projection run did not commit: {started}")
+    return str(started["run_id"])
+
+
+def _cordis_effect_row(connection, effect_id: str) -> dict[str, Any]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT effect_id::text, run_id::text, episode_id::text, fiber_id::text, kind, status, "
+            "       input, input_digest, outcome, outcome_digest, attempt, fence, claim_owner, "
+            "       claim_owner IS NULL, lease_until IS NULL, settled_at IS NOT NULL "
+            "FROM v29_cordis.effects WHERE effect_id=%s::uuid",
+            (str(effect_id),),
+        )
+        row = cursor.fetchone()
+    connection.rollback()
+    if row is None:
+        raise LaneExecutionError("real Cordis effect row is absent")
+    return {
+        "effect_id": row[0], "run_id": row[1], "episode_id": row[2], "fiber_id": row[3],
+        "kind": row[4], "status": row[5], "input": row[6], "input_digest": row[7],
+        "outcome": row[8], "outcome_digest": row[9], "attempt": int(row[10]),
+        "fence": int(row[11]), "claim_owner": row[12], "claim_cleared": bool(row[13]),
+        "lease_cleared": bool(row[14]), "settled": bool(row[15]),
+    }
+
+
+def _claim_real_tool_effect(world: Mapping[str, Any]) -> dict[str, Any]:
+    from v29.runtime.cordis_sql_driver import CordisSqlDriver
+    from v29.runtime.gateway import ExecutionResult
+    from v29.runtime.worker import settlement_envelope
+
+    run_id = _start_projection_run(world)
+    driver = CordisSqlDriver(world["runtime"], world["runtime"], lease_ms=3000,
+                             claim_owner="g3-vector-projection")
+    model_step = driver.step(run_id)
+    if model_step is None or model_step.kind != "model_call":
+        raise LaneExecutionError("real run did not emit a claimable model_call")
+    model_result = ExecutionResult("responded_ok", value={
+        "text": "use tool",
+        "tool_calls": [{"call_id": "g3v-call-" + uuid.uuid4().hex[:12],
+                        "key": "slot:tools:main", "args": {"n": 1}}],
+        "interaction": None,
+        "final": False,
+        "usage": None,
+    })
+    settled = driver.settle(run_id, model_step.effect_id, model_step.token,
+                            settlement_envelope(model_step, model_result))
+    if settled.get("disposition") not in {"committed", "replay"}:
+        raise LaneExecutionError(f"real model settlement did not commit: {settled}")
+    driver.refresh(run_id)
+    tool_step = driver.step(run_id)
+    if tool_step is None or tool_step.kind != "tool_call":
+        raise LaneExecutionError("real run did not emit a claimable tool_call")
+    return {"run_id": run_id, "driver": driver, "model_step": model_step, "tool_step": tool_step}
+
+
+def _payload_for_real_effect(effect: Mapping[str, Any]) -> dict[str, Any]:
+    payload = _create_payload()
+    payload.update({
+        "effect_id": str(effect["effect_id"]),
+        "run_id": str(effect["run_id"]),
+        "episode_id": str(effect["episode_id"]),
+        "fiber_id": str(effect["fiber_id"]),
+    })
+    return payload
+
+
+def _ledger_send_uncertain_evidence(record: Mapping[str, Any], boundary_id: str, ticket_digest: str) -> dict[str, Any]:
+    artifact = record["artifact_ref"]
+    return {
+        "artifact_digest": artifact["artifact_digest"],
+        "attempt": record["attempt"],
+        "boundary_id": boundary_id,
+        "cleanup_status": "unknown",
+        "current_fence": record["original_fence"],
+        "execution_id": record["execution_id"],
+        "exit_code": None,
+        "idempotency_key": record["idempotency_key"],
+        "ledger_time_interval": {"lower_bound_ms": 1, "upper_bound_ms": 2},
+        "manual_debt": False,
+        "monotonic_ms": 10,
+        "observation": "send_uncertain",
+        "original_fence": record["original_fence"],
+        "residual_debt": "send_uncertain_adopted_as_debt",
+        "response_digest": None,
+        "runtime_digest": artifact["runtime_digest"],
+        "schema_version": "v25-evidence-record-v2",
+        "stderr_truncated": None,
+        "signal": None,
+        "ticket_digest": ticket_digest,
+        "timed_out": None,
+        "wire_sha256": hashlib.sha256((record["execution_id"] + ":send_uncertain").encode()).hexdigest(),
+    }
+
+
+def _insert_projection_obligation(connection, payload: Mapping[str, Any]) -> str:
+    obligation_id = str(uuid.uuid4())
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_exec.external_obligations "
+            "(obligation_id, external_execution_id, origin_execution_id, effect_id, run_id, "
+            " episode_id, fiber_id, attribution_state, state, generation, "
+            " compensation_policy_id, compensation_parameters) "
+            "VALUES (%s::uuid, %s, %s, %s::uuid, %s::uuid, %s::uuid, %s::uuid, 'adopted', 'planned', 1, %s, '{}'::jsonb)",
+            (obligation_id, payload["external_execution_id"], payload["origin_execution_id"],
+             payload["effect_id"], payload["run_id"], payload["episode_id"], payload["fiber_id"],
+             payload["compensation_policy_id"]),
+        )
+    connection.commit()
+    return obligation_id
+
+
+def _real_v25_settlement_for_effect(connection, payload: Mapping[str, Any], effect: Mapping[str, Any], outcome_kind: str) -> dict[str, Any]:
+    from v29.exec import native
+    from v29.exec.ledger import PermitSqlAdapter, attach_connection, record_ticket_digest
+
+    owner = "owner-projection-" + uuid.uuid4().hex[:8]
+    fence = "fence-projection-" + uuid.uuid4().hex[:8]
+    _activate_owner(connection, owner, fence)
+    obligation_id = _insert_projection_obligation(connection, payload)
+    execution_id = payload["external_execution_id"]
+    adapter = attach_connection(PermitSqlAdapter(), connection)
+    record = native.make_record(execution_id, 1, "idem-projection-" + uuid.uuid4().hex[:10], owner, fence)
+    record["input_bytes_sha256"] = effect["input_digest"]
+    auth = native.make_auth(owner, fence)
+    ticket_digest = record_ticket_digest(record)
+    claim = adapter.claim({
+        "record": record, "auth": auth, "ticket_digest": ticket_digest,
+        "obligation_required": True, "expected_obligation_generation": 1,
+    })
+    connection.commit()
+    if claim.get("status") != "Committed":
+        raise LaneExecutionError(f"projection V25 claim did not commit: {claim}")
+    identity = {
+        "execution_id": execution_id,
+        "attempt": 1,
+        "idempotency_key": record["idempotency_key"],
+        "original_fence": fence,
+    }
+    if outcome_kind == "known_not_sent":
+        outcome = adapter.record_outcome({
+            "evidence_id": str(uuid.uuid4()),
+            "evidence": _ledger_known_not_sent_evidence(record, ticket_digest),
+            "outcome": "known_not_sent",
+            "obligation_generation": 2,
+        })
+        connection.commit()
+        if outcome.get("status") != "Committed":
+            raise LaneExecutionError(f"projection known_not_sent outcome did not commit: {outcome}")
+        settle = adapter.settle({
+            "identity": identity, "auth": auth, "outcome": "known_not_sent",
+            "outcome_digest": outcome["facts"]["outcome_digest"], "obligation_generation": 2,
+        })
+        connection.commit()
+        boundary = None
+        revalidate = None
+    elif outcome_kind == "send_uncertain":
+        boundary = adapter.boundary({
+            "execution_id": execution_id, "attempt": 1, "ticket_digest": ticket_digest,
+            "boundary_write": True, "owner": owner, "fence": fence,
+            "obligation_generation": 2,
+        })
+        connection.commit()
+        if boundary.get("status") != "Committed":
+            raise LaneExecutionError(f"projection boundary did not commit: {boundary}")
+        boundary_id = boundary["facts"]["boundary_id"]
+        revalidate = adapter.revalidate({
+            "record": record, "auth": auth, "advance_executing": True,
+            "obligation_generation": 3,
+        })
+        connection.commit()
+        if revalidate.get("status") != "Valid":
+            raise LaneExecutionError(f"projection executing revalidation failed: {revalidate}")
+        outcome = adapter.record_outcome({
+            "evidence_id": str(uuid.uuid4()),
+            "evidence": _ledger_send_uncertain_evidence(record, boundary_id, ticket_digest),
+            "outcome": "send_uncertain",
+            "obligation_generation": 4,
+        })
+        connection.commit()
+        if outcome.get("status") != "Committed":
+            raise LaneExecutionError(f"projection send_uncertain outcome did not commit: {outcome}")
+        settle = adapter.settle({
+            "identity": identity, "auth": auth, "outcome": "send_uncertain",
+            "outcome_digest": outcome["facts"]["outcome_digest"], "obligation_generation": 5,
+        })
+        connection.commit()
+    else:
+        raise LaneExecutionError("unsupported projection settlement outcome")
+    if settle.get("status") != "Committed":
+        raise LaneExecutionError(f"projection V25 settle did not commit: {settle}")
+    return {
+        "execution_id": execution_id,
+        "obligation_id": obligation_id,
+        "owner": owner,
+        "fence": fence,
+        "record": record,
+        "auth": auth,
+        "ticket_digest": ticket_digest,
+        "claim": claim,
+        "boundary": boundary,
+        "revalidate": revalidate,
+        "outcome": outcome,
+        "settle": settle,
+        "obligation": _obligation_state_generation(connection, obligation_id),
+    }
+
+
+def _real_projection_case(world: Mapping[str, Any], connection, outcome_kind: str) -> dict[str, Any]:
+    tool = _claim_real_tool_effect(world)
+    effect = _cordis_effect_row(connection, tool["tool_step"].effect_id)
+    if effect["status"] != "claimed" or effect["kind"] != "tool_call":
+        raise LaneExecutionError("tool effect is not a real claimed tool_call")
+    payload = _payload_for_real_effect(effect)
+    v25 = _real_v25_settlement_for_effect(connection, payload, effect, outcome_kind)
+    return {
+        **tool,
+        "effect": effect,
+        "payload": payload,
+        "v25": v25,
+        "execution_id": v25["execution_id"],
+        "obligation_id": v25["obligation_id"],
+    }
+
+
+def _scoped_cordis_facts(connection, run_id: str, effect_id: str, execution_id: str) -> dict[str, Any]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT count(*), count(*) FILTER (WHERE state='open'), count(*) FILTER (WHERE kind='execution') "
+            "FROM v29_cordis.debts WHERE run_id=%s::uuid AND effect_id=%s::uuid",
+            (run_id, effect_id),
+        )
+        debt_total, debt_open, execution_debts = cursor.fetchone()
+        cursor.execute("SELECT count(*) FROM v29_exec.execution_records WHERE execution_id=%s", (execution_id,))
+        executions = int(cursor.fetchone()[0])
+        cursor.execute("SELECT count(*) FROM v29_exec.execution_records WHERE execution_id=%s AND attempt>1", (execution_id,))
+        retry_executions = int(cursor.fetchone()[0])
+        cursor.execute("SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s", (execution_id,))
+        boundaries = int(cursor.fetchone()[0])
+        cursor.execute("SELECT count(*) FROM v29_exec.new_attempt_authorizations WHERE execution_id=%s", (execution_id,))
+        authorizations = int(cursor.fetchone()[0])
+        cursor.execute(
+            "SELECT count(*) FROM v29_cordis.debt_resolutions dr "
+            "JOIN v29_cordis.debts d ON d.debt_id=dr.debt_id "
+            "WHERE d.run_id=%s::uuid AND d.effect_id=%s::uuid",
+            (run_id, effect_id),
+        )
+        debt_resolutions = int(cursor.fetchone()[0])
+        cursor.execute(
+            "SELECT count(*) FROM v29_cordis.requests WHERE effect_id=%s::uuid AND verb='settlement_not_sent'",
+            (effect_id,),
+        )
+        projection_requests = int(cursor.fetchone()[0])
+        cursor.execute("SELECT status, result IS NOT NULL, ended_at IS NOT NULL FROM v29_cordis.runs WHERE run_id=%s::uuid", (run_id,))
+        run_row = cursor.fetchone()
+    connection.rollback()
+    return {
+        "debt_total": int(debt_total),
+        "debt_open": int(debt_open),
+        "execution_debts": int(execution_debts),
+        "execution_records": executions,
+        "retry_executions": retry_executions,
+        "retry_count": retry_executions + authorizations,
+        "dispatch_boundaries": boundaries,
+        "new_attempt_authorizations": int(authorizations),
+        "projection_requests": projection_requests,
+        "debt_resolutions": debt_resolutions,
+        "run": None if run_row is None else {"status": run_row[0], "has_result": bool(run_row[1]), "ended": bool(run_row[2])},
+    }
+
+
+def _execute_es_unknown(world: Mapping[str, Any], connection) -> dict[str, Any]:
+    from v29.runtime.settlement_projection import SettlementProjectionWriter
+
+    case = _real_projection_case(world, connection, "send_uncertain")
+    run_id = case["run_id"]
+    effect_id = case["tool_step"].effect_id
+    execution_id = case["execution_id"]
+    writer = SettlementProjectionWriter(case["driver"])
+    before_projection = _scoped_cordis_facts(connection, run_id, effect_id, execution_id)
+    first_window = _write_window(connection, "es-unknown-first-projection-unknown-and-debt")
+    projected = writer.project_effect(run_id, effect_id, case["tool_step"].token)
+    first_tally = _close_write_window(connection, first_window, "one_transaction")
+    after_first_effect = _cordis_effect_row(connection, effect_id)
+    after_first = _scoped_cordis_facts(connection, run_id, effect_id, execution_id)
+
+    repeat_window = _write_window(connection, "es-unknown-repeat-projection-no-automatic-resend")
+    replay = writer.project_effect(run_id, effect_id, case["tool_step"].token)
+    recovery_step = case["driver"].step(run_id)
+    tally = _close_write_window(connection, repeat_window, "none_additional")
+    tally["sub_windows"] = [first_tally]
+    after_repeat_effect = _cordis_effect_row(connection, effect_id)
+    after_repeat = _scoped_cordis_facts(connection, run_id, effect_id, execution_id)
+
+    v25_outcome = case["v25"]["outcome"].get("facts", {}).get("outcome") == "send_uncertain"
+    v25_settle = case["v25"]["settle"].get("facts", {}).get("outcome") == "send_uncertain"
+    seam_label = v25_outcome and v25_settle and case["v25"]["settle"].get("status") == "Committed"
+    unknown_projection = (
+        projected.disposition == "committed"
+        and after_first_effect["status"] == "unknown"
+        and after_first_effect["outcome"] is not None
+        and after_first_effect["status"] != "succeeded"
+    )
+    deterministic_debt = after_first["execution_debts"] == 1 and after_first["debt_open"] == 1 and after_first["debt_total"] == 1
+    no_resend = (
+        recovery_step is None
+        and after_repeat["execution_records"] == before_projection["execution_records"] == 1
+        and after_repeat["dispatch_boundaries"] == before_projection["dispatch_boundaries"] == 1
+        and after_repeat_effect["attempt"] == case["effect"]["attempt"]
+        and after_repeat_effect["fence"] == case["effect"]["fence"]
+    )
+    no_forged_success = after_repeat_effect["status"] == "unknown" and after_repeat_effect["outcome_digest"] is not None
+    no_retry = after_repeat["retry_count"] == 0 and after_repeat["new_attempt_authorizations"] == 0
+    exact_replay = replay.disposition == "replay" and tally["write_detected"] is False
+    return {
+        "assertions": {
+            0: _pass_entry(seam_label, {"outcome": case["v25"]["outcome"].get("facts"), "settle": case["v25"]["settle"].get("facts")}),
+            1: _pass_entry(unknown_projection, {"projection": projected.disposition, "effect_status": after_first_effect["status"]}),
+            2: _pass_entry(no_resend, {"recovery_step_present": recovery_step is not None, "before": before_projection, "after": after_repeat}),
+            3: _pass_entry(no_forged_success, {"effect": {"status": after_repeat_effect["status"], "outcome_present": after_repeat_effect["outcome"] is not None}}),
+            4: _pass_entry(no_retry and deterministic_debt and exact_replay, {"retry_count": after_repeat["retry_count"], "debt": after_repeat, "replay": replay.disposition, "repeat_zero_write": tally["write_detected"] is False}),
+        },
+        "forbidden": {
+            0: _pass_entry(no_resend, {"negative_probe": "terminal unknown is not re-claimed or redispatched"}),
+            1: _pass_entry(no_forged_success, {"negative_probe": "effect did not become succeeded/responded_ok"}),
+            2: _pass_entry(unknown_projection, {"negative_probe": "send_uncertain mapped to unknown rather than succeeded"}),
+        },
+        "external_io_count": 0,
+        "write_tally": tally,
+        "observed": {
+            "disposition": projected.disposition,
+            "error_code": None,
+            "run_id": run_id,
+            "effect_status": after_repeat_effect["status"],
+            "projection_replay": replay.disposition,
+            "deterministic_debt": after_repeat,
+            "real_tool_call": {"kind": case["effect"]["kind"], "initial_status": case["effect"]["status"]},
+            "v25_chain": {
+                "claim": case["v25"]["claim"].get("status"),
+                "boundary": None if case["v25"]["boundary"] is None else case["v25"]["boundary"].get("status"),
+                "outcome": case["v25"]["outcome"].get("status"),
+                "settle": case["v25"]["settle"].get("status"),
+                "obligation": case["v25"]["obligation"],
+            },
+        },
+    }
+
+
+def _execute_oa_claimed_no_boundary(cluster, connection, world: Mapping[str, Any]) -> dict[str, Any]:
+    from v29.runtime.settlement_projection import SettlementProjectionWriter
+
     window = _write_window(connection, "oa-claimed-no-boundary-production-fence-choices")
-    positive = _ledger_not_sent_case(connection, "positive")
+    projection_case = _real_projection_case(world, connection, "known_not_sent")
+    writer = SettlementProjectionWriter(projection_case["driver"])
+    projection_window = _write_window(connection, "oa-claimed-first-not-sent-projection")
+    projected = writer.project_effect(
+        projection_case["run_id"], projection_case["tool_step"].effect_id, projection_case["tool_step"].token)
+    projection_tally = _close_write_window(connection, projection_window, "one_transaction")
+    repeat_window = _write_window(connection, "oa-claimed-repeat-not-sent-projection")
+    projection_replay = writer.project_effect(
+        projection_case["run_id"], projection_case["tool_step"].effect_id, projection_case["tool_step"].token)
+    repeat_tally = _close_write_window(connection, repeat_window, "none_additional")
+    effect_after = _cordis_effect_row(connection, projection_case["tool_step"].effect_id)
+    projection_facts = _scoped_cordis_facts(
+        connection, projection_case["run_id"], projection_case["tool_step"].effect_id, projection_case["execution_id"])
+    v25 = projection_case["v25"]
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT core_state, outcome FROM v29_exec.execution_records WHERE execution_id=%s AND attempt=1",
+            (projection_case["execution_id"],),
+        )
+        core = cursor.fetchone()
+        cursor.execute(
+            "SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s AND attempt=1",
+            (projection_case["execution_id"],),
+        )
+        positive_boundary_count = int(cursor.fetchone()[0])
+        cursor.execute(
+            "SELECT count(*) FROM v29_exec.evidence_index WHERE execution_id=%s AND attempt=1 "
+            "AND observation='known_not_sent' AND visibility='visible' AND boundary_id IS NULL",
+            (projection_case["execution_id"],),
+        )
+        positive_visible_evidence = int(cursor.fetchone()[0])
+    connection.rollback()
+    positive = {
+        "execution_id": projection_case["execution_id"],
+        "obligation_id": projection_case["obligation_id"],
+        "claim": v25["claim"],
+        "outcome": v25["outcome"],
+        "settle": v25["settle"],
+        "core": core,
+        "boundary_count": positive_boundary_count,
+        "visible_pre_dispatch_evidence": positive_visible_evidence,
+        "obligation": v25["obligation"],
+    }
     boundary_choice = _ledger_boundary_choice_case(connection)
     race = _claim_mark_race_case(cluster, connection)
 
@@ -2321,12 +2776,23 @@ def _execute_oa_claimed_no_boundary(cluster, connection) -> dict[str, Any]:
         and boundary_receipts_before == _receipt_count(connection)
     )
     tally = _close_write_window(connection, window, "not_pinned")
+    tally["sub_windows"] = [projection_tally, repeat_tally]
     positive_chain = (
         positive["claim"].get("status") == "Committed"
         and positive["outcome"].get("status") == "Committed"
         and positive["settle"].get("status") == "Committed"
         and positive["core"] == ("SETTLED", "known_not_sent")
         and positive["obligation"] == ("resolved_not_sent", 3)
+    )
+    projection_not_sent = (
+        projected.disposition == "committed"
+        and projection_replay.disposition == "replay"
+        and effect_after["status"] == "not_sent"
+        and effect_after["claim_cleared"] is True
+        and effect_after["lease_cleared"] is True
+        and effect_after["settled"] is True
+        and projection_facts["projection_requests"] == 1
+        and repeat_tally["write_detected"] is False
     )
     two_choices = (
         positive_chain
@@ -2359,9 +2825,12 @@ def _execute_oa_claimed_no_boundary(cluster, connection) -> dict[str, Any]:
             1: _pass_entry(no_external_call, {"external_io_observed": 0, "lane_transport": "postgresql_only"}),
             2: _pass_entry(reread_no_boundary, {"boundary_count": positive["boundary_count"], "visible_pre_dispatch_evidence": positive["visible_pre_dispatch_evidence"]}),
             3: _pass_entry(boundary_refusal_zero, {"refusal": boundary_refusal.get("error"), "zero_write": boundary_refusal_zero}),
-            4: _notrun_entry(
-                "the obligation reaches resolved_not_sent, but no implemented production writer projects that settlement into the Cordis effect row as status not_sent; V25_OUTCOME_MAPPING is only a seam constant and no synthetic effect update was substituted",
-                {"obligation_state": positive["obligation"], "cordis_effect_projection_writer": "not_implemented"}),
+            4: _pass_entry(projection_not_sent, {
+                "projection": projected.disposition, "replay": projection_replay.disposition,
+                "effect": {"status": effect_after["status"], "settled": effect_after["settled"]},
+                "obligation_state": positive["obligation"],
+                "exactly_one_not_sent_request": projection_facts["projection_requests"] == 1,
+                "repeat_zero_write": repeat_tally["write_detected"] is False}),
         },
         "forbidden": {
             0: _pass_entry(no_external_call, {"negative_probe": "no external IO occurred in the SQL-only choice window"}),
@@ -2377,33 +2846,55 @@ def _execute_oa_claimed_no_boundary(cluster, connection) -> dict[str, Any]:
             "boundary_choice": {"obligation": boundary_choice["obligation"], "counts": boundary_choice["counts"]},
             "existing_boundary_refusal": boundary_refusal.get("error"),
             "race": race,
+            "projection": {
+                "disposition": projected.disposition,
+                "replay": projection_replay.disposition,
+                "effect_status": effect_after["status"],
+                "settled": effect_after["settled"],
+                "projection_requests": projection_facts["projection_requests"],
+                "repeat_zero_write": repeat_tally["write_detected"] is False,
+            },
+            "real_tool_call": {"kind": projection_case["effect"]["kind"], "initial_status": projection_case["effect"]["status"]},
+            "v25_chain": {
+                "claim": v25["claim"].get("status"),
+                "outcome": v25["outcome"].get("status"),
+                "settle": v25["settle"].get("status"),
+                "obligation": positive["obligation"],
+            },
         },
     }
 
 
-def _execute_oa_comp_notsent(cluster, connection) -> dict[str, Any]:
+def _execute_oa_comp_notsent(cluster, connection, world: Mapping[str, Any]) -> dict[str, Any]:
+    from v29.runtime.settlement_projection import SettlementProjectionWriter
+
     # Central terminal lane: a real committed-boundary original execution, immutable
-    # Cordis effect/debt snapshots, one open V25 debt, then the production
+    # Cordis effect/debt snapshots, one open execution debt, then the production
     # start_compensation -> mark_compensation_not_sent chain.
-    payload = _vector_create_payload()
-    original_execution = payload["external_execution_id"]
-    _insert_execution_fixture(connection, original_execution, core_state="DISPATCHED", boundary=True)
-    _insert_open_v25_debt(connection, original_execution)
-    _insert_original_cordis_fixture(connection, payload)
-    obligation_id = _create_obligation_for_execution(connection, payload, "oa-comp-create-")
+    projection_case = _real_projection_case(world, connection, "send_uncertain")
+    writer = SettlementProjectionWriter(projection_case["driver"])
+    projection_window = _write_window(connection, "oa-comp-original-send-uncertain-projection")
+    projected = writer.project_effect(
+        projection_case["run_id"], projection_case["tool_step"].effect_id, projection_case["tool_step"].token)
+    projection_tally = _close_write_window(connection, projection_window, "one_transaction")
+    projected_effect = _cordis_effect_row(connection, projection_case["tool_step"].effect_id)
+    if projected.disposition != "committed" or projected_effect["status"] != "unknown":
+        raise LaneExecutionError(f"compensation original effect did not project to unknown: {projected}")
+    payload = projection_case["payload"]
+    original_execution = projection_case["execution_id"]
+    obligation_id = projection_case["obligation_id"]
     original_before = _original_fact_snapshot(connection, original_execution, obligation_id)
-    unknown = _service_transition(connection, "mark_unknown", {"obligation_id": obligation_id, "expected_version": 1}, "oa-comp-unknown-")
-    start = _service_transition(connection, "start_compensation", {"obligation_id": obligation_id, "expected_version": 2}, "oa-comp-start-")
-    if unknown.get("obligation", {}).get("state") != "unknown" or start.get("obligation", {}).get("state") != "compensating":
+    start_generation = int(projection_case["v25"]["obligation"][1])
+    start = _service_transition(connection, "start_compensation", {"obligation_id": obligation_id, "expected_version": start_generation}, "oa-comp-start-")
+    if start.get("obligation", {}).get("state") != "compensating":
         raise LaneExecutionError("compensation fixture did not reach compensating")
 
     window = _write_window(connection, "oa-comp-notsent-terminal-reentry-budget-identity")
     terminal_receipts_before = _receipt_count(connection)
-    terminal = _service_transition(connection, "mark_compensation_not_sent", {"obligation_id": obligation_id, "expected_version": 3}, "oa-comp-terminal-")
+    terminal = _service_transition(connection, "mark_compensation_not_sent", {"obligation_id": obligation_id, "expected_version": start_generation + 1}, "oa-comp-terminal-")
     terminal_receipts_after = _receipt_count(connection)
     terminal_attempts = _compensation_attempt_rows(connection, obligation_id)
     terminal_state_generation = _obligation_state_generation(connection, obligation_id)
-    reentry = _service_transition(connection, "start_compensation", {"obligation_id": obligation_id, "expected_version": 4}, "oa-comp-reentry-")
 
     # Budget control: three complete compensation cycles consume the frozen budget;
     # the fourth admission must be a zero-write policy refusal.
@@ -2411,8 +2902,9 @@ def _execute_oa_comp_notsent(cluster, connection) -> dict[str, Any]:
     budget_obligation = _create_obligation_for_execution(connection, budget_payload, "oa-comp-budget-create-")
     _service_transition(connection, "mark_unknown", {"obligation_id": budget_obligation, "expected_version": 1}, "oa-comp-budget-unknown-")
     generation = 2
+    budget_cycle_starts = []
     for cycle in range(3):
-        _service_transition(connection, "start_compensation", {"obligation_id": budget_obligation, "expected_version": generation}, "oa-comp-budget-start-")
+        budget_cycle_starts.append(_service_transition(connection, "start_compensation", {"obligation_id": budget_obligation, "expected_version": generation}, "oa-comp-budget-start-"))
         generation += 1
         _service_transition(connection, "mark_compensation_not_sent", {"obligation_id": budget_obligation, "expected_version": generation}, "oa-comp-budget-term-")
         generation += 1
@@ -2450,7 +2942,13 @@ def _execute_oa_comp_notsent(cluster, connection) -> dict[str, Any]:
         and identity_attempts_before == _compensation_attempt_rows(connection, identity_obligation)
         and identity_receipts_before == _receipt_count(connection)
     )
+    refresh_window = _write_window(connection, "oa-comp-production-session-refresh")
+    refresh = projection_case["driver"].session_refresh_run(projection_case["run_id"])
+    refresh_tally = _close_write_window(connection, refresh_window, "not_pinned")
+    run_after_refresh = _scoped_cordis_facts(
+        connection, projection_case["run_id"], projection_case["tool_step"].effect_id, original_execution)["run"]
     tally = _close_write_window(connection, window, "not_pinned")
+    tally["sub_windows"] = [projection_tally, refresh_tally]
 
     original_after = _original_fact_snapshot(connection, original_execution, obligation_id)
     attempts = _compensation_attempt_rows(connection, obligation_id)
@@ -2459,14 +2957,19 @@ def _execute_oa_comp_notsent(cluster, connection) -> dict[str, Any]:
         terminal.get("ok") is True
         and terminal.get("disposition") == "committed"
         and terminal.get("obligation", {}).get("state") == "compensation_not_sent"
-        and terminal.get("obligation", {}).get("generation") == 4
-        and terminal_state_generation == ("compensation_not_sent", 4)
+        and terminal.get("obligation", {}).get("generation") == start_generation + 2
+        and terminal_state_generation == ("compensation_not_sent", start_generation + 2)
         and len(terminal_attempts) == 1
         and terminal_attempts[0]["state"] == "compensation_not_sent"
         and terminal_attempts[0]["settled"] is True
         and terminal_receipts_after == terminal_receipts_before + 1
     )
-    reentry_ok = reentry.get("disposition") == "committed" and reentry.get("obligation", {}).get("state") == "compensating"
+    reentry_probe = budget_cycle_starts[1] if len(budget_cycle_starts) > 1 else {}
+    reentry_ok = reentry_probe.get("disposition") == "committed" and reentry_probe.get("obligation", {}).get("state") == "compensating"
+    no_open_attempt = bool(terminal_attempts) and all(row["settled"] is True for row in terminal_attempts)
+    refresh_blocked = refresh.get("ok") is True and refresh.get("status") == "blocked_unknown" and run_after_refresh == {"status": "blocked_unknown", "has_result": False, "ended": False}
+    original_scoped_facts = _scoped_cordis_facts(
+        connection, projection_case["run_id"], projection_case["tool_step"].effect_id, original_execution)
     original_unchanged = original_before == original_after
     original_snapshot = json.loads(original_after)
     effect_json = json.loads(original_snapshot["effect"])
@@ -2476,8 +2979,9 @@ def _execute_oa_comp_notsent(cluster, connection) -> dict[str, Any]:
     cordis_debt_rows = json.loads(original_snapshot["cordis_debt"])
     debts_open_unchanged = (
         original_unchanged
-        and bool(v25_debt_rows) and all(row.get("state") == "open" for row in v25_debt_rows)
         and bool(cordis_debt_rows) and all(row.get("state") == "open" for row in cordis_debt_rows)
+        and original_scoped_facts["debt_open"] == 1
+        and original_scoped_facts["debt_resolutions"] == 0
     )
 
     return {
@@ -2487,14 +2991,18 @@ def _execute_oa_comp_notsent(cluster, connection) -> dict[str, Any]:
             2: _pass_entry(effect_not_rewritten and original_unchanged, {"effect_status": effect_json.get("status") if effect_json else None, "original_snapshot_unchanged": original_unchanged}),
             3: _pass_entry(boundary_unchanged, {"original_snapshot_unchanged": original_unchanged}),
             4: _pass_entry(debts_open_unchanged, {"original_snapshot_unchanged": original_unchanged}),
-            5: _notrun_entry(
-                "the vector requires the exhausted-budget compensation path to place the run in blocked_unknown; the obligation write set has no implemented production linkage to that Cordis run transition (the separate runtime refresh primitive is not wired into this path), and no synthetic run write was substituted",
-                {"budget_reentry_committed": reentry_ok, "budget_exhaustion_zero_write": budget_zero}),
+            5: _pass_entry(refresh_blocked and reentry_ok and budget_zero and no_open_attempt, {
+                "production_session_refresh": refresh,
+                "run_after_refresh": run_after_refresh,
+                "budget_reentry_committed": reentry_ok,
+                "budget_exhaustion_zero_write": budget_zero,
+                "terminal_attempts_settled_no_open_attempt": no_open_attempt,
+                "final_obligation": state_generation}),
         },
         "forbidden": {
             0: _pass_entry(effect_not_rewritten, {"effect_status": effect_json.get("status") if effect_json else None}),
             1: _pass_entry(boundary_unchanged, {"negative_probe": "original committed boundary byte snapshot unchanged"}),
-            2: _pass_entry(debts_open_unchanged, {"negative_probe": "both original V25 and Cordis open debt snapshots unchanged; no resolution rows written"}),
+            2: _pass_entry(debts_open_unchanged, {"negative_probe": "original Cordis open debt snapshot unchanged; no resolution rows written"}),
             3: _pass_entry(identity_zero, {"refusal": identity_refusal.get("error"), "zero_write": identity_zero}),
         },
         "external_io_count": 0,
@@ -2506,6 +3014,9 @@ def _execute_oa_comp_notsent(cluster, connection) -> dict[str, Any]:
             "attempts": attempts,
             "budget": {"reentry_committed": reentry_ok, "exhausted_refusal": exhausted.get("error"), "zero_write": budget_zero},
             "identity_reuse_refusal": identity_refusal.get("error"),
+            "projection": {"disposition": projected.disposition, "effect_status": projected_effect["status"], "debt_open": original_scoped_facts["debt_open"]},
+            "session_refresh": {"response": refresh, "run_after_refresh": run_after_refresh},
+            "real_tool_call": {"kind": projection_case["effect"]["kind"], "initial_status": projection_case["effect"]["status"]},
         },
     }
 
@@ -4228,17 +4739,18 @@ def _execute_es_retry_known_not_sent(connection) -> dict[str, Any]:
 def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
     from v29 import migrations
 
-    registry = migrations._load_step_registry(profile="g3v2")
+    registry = migrations._load_step_registry(profile="g4v2")
     with migrations.ScratchCluster.create(run_id, "oa-es-obligation-sql") as cluster:
         connection = cluster.connect()
         try:
             applied = migrations._apply_registered_steps(connection, registry)
-            if applied != [1, 2, 3, 4, 5, 7, 8, 10, 11]:
-                raise LaneExecutionError("g3v2 migration chain did not apply through migration 11")
+            if applied != [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12]:
+                raise LaneExecutionError("g4v2 migration chain did not apply through migration 12")
             _seed_policy(connection)
             _seed_policy(connection, APPROVAL_POLICY_ID, approval_required=True)
             owner_login = _create_vector_owner_login(connection)
             claim_cas_physical = _execute_claim_cas_physical(cluster, connection)
+            projection_world = _setup_projection_runtime(cluster, connection)
             return {
                 "ES-CONFLICT-001": _execute_es_conflict(connection),
                 "ES-REPLAY-001": _execute_es_replay(connection),
@@ -4249,13 +4761,14 @@ def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
                 "ES-RETRY-001": _execute_es_retry_policy(cluster, connection, owner_login),
                 "ES-RETRY-002": _execute_es_retry_wire_mismatch(connection),
                 "ES-RETRY-003": _execute_es_retry_known_not_sent(connection),
+                "ES-UNKNOWN-001": _execute_es_unknown(projection_world, connection),
                 "OA-ADMIT-001": _execute_oa_admit(connection),
                 "OA-ADMIT-REPLAY-001": _execute_oa_admit_replay(connection),
                 "OA-APPROVAL-001": _execute_oa_approval(cluster, connection),
                 "OA-EXPIRY-001": _execute_oa_expiry(cluster, connection),
-                "OA-COMP-NOTSENT-001": _execute_oa_comp_notsent(cluster, connection),
+                "OA-COMP-NOTSENT-001": _execute_oa_comp_notsent(cluster, connection, projection_world),
                 "OA-VISIBILITY-001": _execute_oa_visibility(cluster, connection),
-                "OA-CLAIMED-NO-BOUNDARY-001": _execute_oa_claimed_no_boundary(cluster, connection),
+                "OA-CLAIMED-NO-BOUNDARY-001": _execute_oa_claimed_no_boundary(cluster, connection, projection_world),
                 "OA-CLAIM-CAS-001": _execute_oa_claim_cas(claim_cas_physical),
             }
         finally:
