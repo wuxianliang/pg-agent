@@ -16,12 +16,23 @@
 | G3 gate precondition | G3-S8 completion evidence in LoopX records `g3_accept=pass`; this is gate evidence, not full-scope G3 closure. G3s did not modify `v29/exec/**` and did not rerun G3 acceptance |
 | kernel mutation | none by G3s: zero DDL, zero new migration, zero `v29/cordis/schema_*` changes by G3s (the later exec-side versions 10/11 and Cordis projection version 12 are outside G3s) |
 
+## Final frozen-byte closeout evidence record (2026-12-22 18:00)
+
+This section is an **evidence-record-only documentation update**. It changes no code and is not itself part of the verified frozen bytes. On frozen HEAD `47deacf`, two consecutive complete closeout runs passed:
+
+- run A `g3-closeout-final-20261222T1800-a`: receipt digest `c9c3353fb73ffcc6aff158bc9f0c71d229f3597f7ed2f7caa534cf313aa2f88d`; coverage digest `7c923f5c892f7b3df1469cb04367d6642db60bc489ead4d5c57efd6e3f3f9912`;
+- run B `g3-closeout-final-20261222T1800-b`: receipt digest `8ae173f5d5339429c954d06beb9310806f7c911464373cdc589d42540d335bbc`; coverage digest `9657a8c81f56e14f880943df9329fffadb85771dcfd824ff39629676efc85112`.
+
+The two runs bind exactly the same `final_head`, HEAD tree digest, and tracked working-tree source digest. Each passed regression `24 gates / 1213 cases`, aggregate composition `19/19`, and vector partition `pass=21 / not_run=0 / deferred=2`. Run B's coverage rows are GC-01 through GC-11 all `pass`. Accordingly, GC-09/GC-10/GC-11 are active `pass`, and overall G3 may be stated as **full-scope closeout evidence complete for frozen HEAD `47deacf`**.
+
+This evidence status does not widen the technical claims: it does not imply G4/G5 readiness, exactly-once external effects, multi-host/cross-host behavior, universal clock agreement, independent lease provenance, live provider/network IO, hostile-native-caller resistance, or a general-purpose PostgreSQL `LedgerPort`. Because the present documentation-only delta changes tracked bytes, the resulting new HEAD must still receive two consecutive verification closeout runs; the final private receipt/coverage pair for the post-documentation tree will be the pair bound to that new HEAD, not the `47deacf` pair recorded here. Earlier stage-by-stage passages that describe preliminary implementation, `not_run`, or final-closeout-pending status are point-in-time history; the active closeout status is defined by this record and the closeout matrix's required rows, while the scoped production qualifiers remain unchanged.
+
 ## 0.1 Current G3 baseline note (2026-12-22)
 
 The G3 baseline beneath this appended segment is now a **measured 24 gates / 1213 cases**
 with aggregate composition **19/19** on the current integration tree. Preliminary closeout
 run `g3-closeout-prelim-20261222T1725` passed and bound the same 24/1213 plus aggregate
-19/19; final same-byte double-run evidence remains pending. Count composition: the earlier
+19/19; final same-byte double-run evidence is complete for frozen HEAD `47deacf`; verification on the post-documentation HEAD remains pending. Count composition: the earlier
 op33 native-owner +12 and registry +5 increments accounted for `1051→1068`. The GC-06-only
 intermediate projection was 1130 cases with process-wire at 72; that point-in-time count is
 retained. The pre-integration GC-07 projection was 1159 cases with process-wire at 81;
@@ -47,9 +58,9 @@ outside the G3s segment, not Cordis kernel mutations and not G3s vectors. GC-05 
 vector-lane execution evidence is now complete: all twenty-one required lanes pass,
 including `OA-EXPIRY-002`; `OA-CANCEL-001` and `OA-RESTORE-001` remain the two deferred
 `not_applicable_for_g3` rows. The runner partition is `pass=21` / `not_run=0` /
-`not_applicable=2` in the independent 358-case gate. This still does **not** make GC-05 or
-overall G3 pass: final frozen-byte receipt/regression binding, the full regression rerun,
-operator/restore scope outside the required lanes, and non-vector closeout rows remain open.
+`not_applicable=2` in the independent 358-case gate. At that pre-final point this did not make
+GC-05 or overall G3 pass. The subsequent frozen HEAD `47deacf` A/B closeout evidence is complete;
+operator/restore scope outside the required lanes remains a technical non-claim, not missing closeout evidence.
 
 Schema v3 and the PostgreSQL ledger adapter continue to provide production-partial
 approval/expiry, compensation/not-sent/visibility, absent-record not-sent CAS and retry
@@ -61,7 +72,8 @@ the strict request binds `approval_ref`, the exact action `boundary_ref`, obliga
 and policy; invalid/unknown checkpoint results fail closed before action with IDLE checks
 around the checkpoint.
 
-GC-06 is now **production partial**, not pass. `NativeOwnerExecute` accepts optional
+GC-06 is now **production partial**, not a general production pass, even though its frozen-byte
+closeout-evidence row passes on HEAD `47deacf`. `NativeOwnerExecute` accepts optional
 `process_invocation={descriptor,args}`; when absent, the legacy deterministic fixture
 fallback remains. The native wrapper binds typed descriptor/args, descriptor/input digests,
 the per-attempt reservation and the reconstructed invoke-frame digest before side effects.
@@ -75,9 +87,10 @@ does not respawn. The focused owner-entry gate is 92 cases (72 at the GC-06-only
 81 at the pre-integration GC-07 stage).
 This does not close the
 post-boundary `known_not_sent` ledger representation, complete replacement-window closure,
-GC-06 vector lanes, the remaining GC-07 scope, GC-09, GC-10 or GC-11.
+GC-06 vector lanes, or the remaining GC-07 production scope; the frozen-byte closeout pass does
+not widen those production claims.
 
-GC-07 is now **scoped production pass / overall partial**, not full pass, also outside the G3s segment. The real-process
+GC-07 is now **scoped production pass / overall production partial**, not a general full production pass, also outside the G3s segment. The real-process
 owner path durably writes validated exact raw response-frame bytes to a deterministic
 digest-addressed private guard-local file (`O_EXCL`, mode 0600), fsyncs file then directory,
 refuses same-key overwrite/respawn, carries closed op31 metadata, validates strict v25 response
@@ -92,10 +105,11 @@ never spawning or rerunning the child. The crash-after-child-before-op31 lane pr
 promotion/replay or quarantine/debt without respawn; the crash-after-op31-before-settle lane
 proves ordinary-path recovery-settle with spawn count unchanged. Those scoped lanes are
 evidence-backed production pass. Crash-before-op31 outcome receipt/settle reconstruction, the
-complete owner reconciler/worker loop, general provider shapes, GC-07 vectors and final
-frozen-byte regression remain open, so GC-07 overall remains partial.
+complete owner reconciler/worker loop, general provider shapes and GC-07 vectors remain open,
+so GC-07 overall remains production-partial; the frozen-byte closeout pass does not widen that
+production claim.
 
-GC-08 remains **overall partial** in the current tree, outside the G3s segment, although
+GC-08 remains **overall production partial** in the current tree, outside the G3s segment, although
 the scoped real-process projection lanes below are evidence-backed production pass.
 Additive migration 12 `0012_cordis_settlement_projection_v2` depends on `(7, 8)`, binds
 composer-generated `v29/cordis/schema_v3_projection.sql` through
@@ -112,11 +126,12 @@ stage; those historical counts are retained). Two real `g4v2` lanes now run prod
 `SessionAPI` → real claimed `tool_call` → `NativeOwnerExecute(process_invocation)` exactly once
 and project real-process `responded_ok`/`responded_error` to terminal Cordis `succeeded`/`failed`
 with exact replay and no additional spawn. Those scoped lanes are evidence-backed production
-pass. GC-08 does not alter G3s evidence and remains overall partial because general shapes,
-vector lanes, the full closeout scope and final GC-09..GC-11 evidence/double-run remain open.
+pass. GC-08 does not alter G3s evidence and remains production-partial because general shapes,
+vector lanes and the broader production scope remain open; the completed frozen-byte
+closeout evidence does not widen that production scope.
 
-GC-09 is also outside the G3s segment and is now **implementation pass (mechanics +
-preliminary live binding)**, not final frozen-byte closure. The current
+GC-09 is also outside the G3s segment and is now **pass for final frozen-byte evidence binding**
+on HEAD `47deacf`; this does not widen G3s. The current
 tree adds `v29-g3-closeout-receipt-v2` / `v29-g3-closeout-coverage-v2` and
 `v29/exec/accept.py --closeout`; the receipt binds final HEAD, HEAD tree digest, tracked
 working-tree source digest, Python/Rust/PostgreSQL/platform environment, the full `g4v2`
@@ -136,9 +151,13 @@ run passed with run id `g3-closeout-prelim-20261222T1725`: 24 gates / 1213 cases
 19/19, vector partition `pass=21` / `not_run=0` / `deferred=2`, receipt digest
 `2d2f3055fa7fcc94f25a1f60a517a3db17d561fabfee0b3df5fd5a35bec0c5bd`, and coverage digest
 `a5420b4c370a29ab34a6ecff1e419f7bdea0fac515682f5f49b839059888dadb`. Its coverage rows are
-GC-01..GC-10 `pass` and GC-11 `not_run`. GC-10 is pass for active-doc synchronization after
-this round. The preliminary pair is not final frozen-byte evidence; GC-11 remains pending,
-and the final same-byte double run will generate a new final receipt/coverage pair.
+GC-01..GC-10 `pass` and GC-11 `not_run`; that partition is preliminary history. Final runs A
+`g3-closeout-final-20261222T1800-a` (receipt `c9c3353fb73ffcc6aff158bc9f0c71d229f3597f7ed2f7caa534cf313aa2f88d`, coverage `7c923f5c892f7b3df1469cb04367d6642db60bc489ead4d5c57efd6e3f3f9912`) and B `g3-closeout-final-20261222T1800-b` (receipt `8ae173f5d5339429c954d06beb9310806f7c911464373cdc589d42540d335bbc`,
+coverage `9657a8c81f56e14f880943df9329fffadb85771dcfd824ff39629676efc85112`) both passed on frozen HEAD `47deacf` with identical final_head/tree/source
+binding, regression `24 gates / 1213 cases`, aggregate `19/19`, and vector partition `pass=21` /
+`not_run=0` / `deferred=2`; B coverage rows are GC-01..GC-11 all `pass`. GC-09/GC-10/GC-11 are
+therefore pass. The post-documentation HEAD still requires two verification closeouts, and its final
+private pair will be bound to that new HEAD.
 
 GC-03 accounting is behavioral rather than a fresh-evidence-digest byte freeze: the G1
 execution SHA remains unchanged and G2 must pass `g2_accept=pass` / `g2_evidence=pass`
@@ -236,11 +255,9 @@ G3s is an appended segment. Its completion must not be read as closing G3. **D-G
 split** on 2026-12-20 (`v29-g3-deviation-ledger.md`). At that time neither half was
 accepted: the engineering half had just received its fourth rejection and the wording half
 was being corrected with it. Since then both `01a` and `01b` have been accepted. That
-acceptance closes the permit-boundary deviation only. Overall G3 remains
-**not closed** because GC-05 through GC-08 remain partial/open and GC-11 is still pending
-final same-byte double-run evidence in `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md`;
-GC-09 is implementation pass (mechanics + preliminary live binding), and GC-10 is pass for
-active-doc synchronization after this round. R2/F7 is closed only within the
+acceptance closes the permit-boundary deviation only. Since then, frozen HEAD `47deacf` has
+completed full-scope closeout evidence through two consecutive final runs; GC-09/GC-10/GC-11 are
+pass in `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md`. R2/F7 is closed only within the
 private trusted-clock contract: the `1000 ppm` rate bound, no-forward-step database-clock
 behavior and lease provenance are premises, not universal clock or lease-provenance
 guarantees.
@@ -254,7 +271,7 @@ guarantees.
 
 **Dependency note for G4.** G4 (Agent Run: six verbs, model/tool loop, event modes,
 terminal barrier) is Cordis-level and does **not** consume dispatch permits. The D-G3-01
-acceptance removes the former open-deviation dependency caveat, but it does not make G3
-closed: any G4 document that restates the G3 baseline must carry the remaining GC-05
-through GC-08 plus the pending GC-11/final-byte qualifier, and must describe GC-09/GC-10 only
-in their bounded pass senses, rather than claiming full G3 closure.
+acceptance removes the former open-deviation dependency caveat. Any G4 document that restates the
+G3 baseline may record full-scope closeout evidence complete for frozen HEAD `47deacf`, but must
+also carry the binding non-claims and must not infer G4/G5 readiness, exactly-once effects,
+multi-host behavior, or universal clock agreement.
