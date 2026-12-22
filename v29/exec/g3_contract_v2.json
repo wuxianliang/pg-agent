@@ -27,7 +27,17 @@
   "g2_bound_controlled_exceptions": [
    "v29/migrations.py"
   ],
-  "meaning": "The permitted edit list is the complete closeout-owned mutable production/tooling set for the GC-05 successor implementation and the enumerated GC-08 projection implementation, plus the single explicitly guarded G2-bound root migration exception carried forward from v1. It is not execution credit and does not authorize semantic drift. G0 vectors, all other G1/G2 frozen surfaces, and existing schema_v1/schema_v2 SQL remain forbidden write surfaces. For GC-08, only the enumerated projection files beneath v29/cordis are controlled exceptions to the frozen Cordis surface; projection writes must pass through the existing/versioned advance writer and must never write effects or runs directly. For OA-EXPIRY-002, the enumerated native-owner files and gates are scoped only to the op33 compensation action-edge approval checkpoint with fail-closed behavior before the fixture action; permit, custody, and clock semantics must remain unmodified.",
+  "gc06_process_constraints": {
+   "clock_semantics_must_remain_unmodified": true,
+   "custody_semantics_must_remain_unmodified": true,
+   "generated_v25_sources_must_remain_unmodified": true,
+   "permit_semantics_must_remain_unmodified": true,
+   "real_native_process_execution_only": true,
+   "response_frame_validation_required": true,
+   "trusted_root_admission_required": true,
+   "vendored_process_invoke_executor_integration_only": true
+  },
+  "meaning": "The permitted edit list is the complete closeout-owned mutable production/tooling set for the GC-05 successor implementation and the enumerated GC-08 projection implementation, plus the single explicitly guarded G2-bound root migration exception carried forward from v1. It is not execution credit and does not authorize semantic drift. G0 vectors, all other G1/G2 frozen surfaces, and existing schema_v1/schema_v2 SQL remain forbidden write surfaces. For GC-08, only the enumerated projection files beneath v29/cordis are controlled exceptions to the frozen Cordis surface; projection writes must pass through the existing/versioned advance writer and must never write effects or runs directly. For OA-EXPIRY-002, the enumerated native-owner files and gates are scoped only to the op33 compensation action-edge approval checkpoint with fail-closed behavior before the fixture action; permit, custody, and clock semantics must remain unmodified. For GC-06, vendored ProcessInvokeExecutor integration is scoped only to real native process execution, trusted-root admission, and response frame validation; generated v25 sources and permit, custody, and clock semantics must remain unmodified.",
   "oa_expiry_op33_constraints": {
    "approval_checkpoint_only": true,
    "clock_semantics_must_remain_unmodified": true,
@@ -389,6 +399,48 @@
    "path": "v29/tests/test_g3_export_contract.py",
    "protected_by": ".venv/bin/python v29/tests/test_g3_export_contract.py",
    "reason": "OA-EXPIRY-002 closeout-owned export-contract gate may add only assertions for the op33 compensation action-edge approval checkpoint surface and fail-closed ordering before the fixture action. Existing permit, custody, clock, transaction, ledger, replay, and write-outcome export-contract coverage must not be weakened."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/native/Cargo.toml",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_process_security.py && .venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-06 native build wiring may be edited only to connect the vendored ProcessInvokeExecutor dependency for real native process execution, trusted-root admission, and response frame validation. Generated v25 sources, permit, custody, and clock semantics must not change."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/native/Cargo.lock",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_process_security.py && .venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-06 native lockfile may change only as the locked dependency result of connecting the vendored ProcessInvokeExecutor for real native process execution, trusted-root admission, and response frame validation. Generated v25 sources, permit, custody, and clock semantics must not change."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/native/src/process_security.rs",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_process_security.py && .venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-06 native process-security implementation may be edited only to enforce trusted-root admission and response frame validation around real native process execution through the vendored ProcessInvokeExecutor. Generated v25 sources, permit, custody, and clock semantics must not change."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/native/src/process_executor.rs",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_process_security.py && .venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-06 native process executor may be added only to adapt the vendored ProcessInvokeExecutor for real native process execution with trusted-root admission and response frame validation. Generated v25 sources, permit, custody, and clock semantics must not change."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/process.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_process_security.py && .venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-06 Python process bridge may be edited only to expose real native process execution using the vendored ProcessInvokeExecutor while preserving trusted-root admission and response frame validation. Generated v25 sources, permit, custody, and clock semantics must not change."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_process_wire.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-06 closeout-owned process-wire gate may add only positive and negative coverage for real native process execution through the vendored ProcessInvokeExecutor, trusted-root admission, and response frame validation. Generated v25 sources and existing permit, custody, and clock semantic coverage must not be weakened."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_process_security.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_process_security.py",
+   "reason": "GC-06 closeout-owned process-security gate may add only positive and negative coverage for trusted-root admission and response frame validation around real native process execution through the vendored ProcessInvokeExecutor. Generated v25 sources and existing permit, custody, and clock semantic coverage must not be weakened."
   },
   {
    "match": "exact",

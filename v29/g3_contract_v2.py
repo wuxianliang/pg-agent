@@ -57,6 +57,13 @@ EXPECTED_PERMITTED_EDITS = [
     ("exact", "v29/exec/native.py"),
     ("exact", "v29/tests/test_g3_native_owner.py"),
     ("exact", "v29/tests/test_g3_export_contract.py"),
+    ("exact", "v29/exec/native/Cargo.toml"),
+    ("exact", "v29/exec/native/Cargo.lock"),
+    ("exact", "v29/exec/native/src/process_security.rs"),
+    ("exact", "v29/exec/native/src/process_executor.rs"),
+    ("exact", "v29/exec/process.py"),
+    ("exact", "v29/tests/test_g3_process_wire.py"),
+    ("exact", "v29/tests/test_g3_process_security.py"),
     ("exact", "v29/g3_vector_runner.py"),
     ("exact", "v29/tests/test_g3_vector_runner.py"),
     ("exact", "v29/g3_evidence.py"),
@@ -107,6 +114,25 @@ OA_EXPIRY_OP33_SCOPED_PATHS = frozenset({
 EXPECTED_OA_EXPIRY_OP33_CONSTRAINTS = {
     "approval_checkpoint_only": True,
     "must_fail_closed_before_fixture_action": True,
+    "permit_semantics_must_remain_unmodified": True,
+    "custody_semantics_must_remain_unmodified": True,
+    "clock_semantics_must_remain_unmodified": True,
+}
+GC06_PROCESS_SCOPED_PATHS = frozenset({
+    "v29/exec/native/Cargo.toml",
+    "v29/exec/native/Cargo.lock",
+    "v29/exec/native/src/process_security.rs",
+    "v29/exec/native/src/process_executor.rs",
+    "v29/exec/process.py",
+    "v29/tests/test_g3_process_wire.py",
+    "v29/tests/test_g3_process_security.py",
+})
+EXPECTED_GC06_PROCESS_CONSTRAINTS = {
+    "vendored_process_invoke_executor_integration_only": True,
+    "real_native_process_execution_only": True,
+    "trusted_root_admission_required": True,
+    "response_frame_validation_required": True,
+    "generated_v25_sources_must_remain_unmodified": True,
     "permit_semantics_must_remain_unmodified": True,
     "custody_semantics_must_remain_unmodified": True,
     "clock_semantics_must_remain_unmodified": True,
@@ -293,6 +319,9 @@ def validate(root: str | Path) -> int:
     require_equal(policy.get("oa_expiry_op33_constraints") if type(policy) is dict else None,
                   EXPECTED_OA_EXPIRY_OP33_CONSTRAINTS,
                   "OA-EXPIRY-002 op33 approval-checkpoint constraints")
+    require_equal(policy.get("gc06_process_constraints") if type(policy) is dict else None,
+                  EXPECTED_GC06_PROCESS_CONSTRAINTS,
+                  "GC-06 process executor constraints")
     require("not execution credit" in str(policy.get("meaning", "")) if type(policy) is dict else False,
             "closeout write policy does not deny execution credit")
     require("single explicitly guarded G2-bound root migration exception" in str(policy.get("meaning", ""))
@@ -301,6 +330,10 @@ def validate(root: str | Path) -> int:
     require("existing/versioned advance writer" in str(policy.get("meaning", ""))
             if type(policy) is dict else False,
             "closeout write policy does not require the versioned advance writer")
+    require("real native process execution" in str(policy.get("meaning", ""))
+            and "response frame validation" in str(policy.get("meaning", ""))
+            if type(policy) is dict else False,
+            "closeout write policy does not scope GC-06 process execution")
 
     permitted = contract.get("permitted_edits")
     require(type(permitted) is list and len(permitted) == len(EXPECTED_PERMITTED_EDITS),
@@ -341,6 +374,18 @@ def validate(root: str | Path) -> int:
                         and "clock" in reason.lower()
                         and ("must not" in reason or "must remain" in reason),
                         f"OA-EXPIRY-002 edit does not prohibit permit/custody/clock semantic drift: {key[1]}")
+            if key[1] in GC06_PROCESS_SCOPED_PATHS:
+                require("ProcessInvokeExecutor" in reason
+                        and "real native process execution" in reason
+                        and "trusted-root admission" in reason
+                        and "response frame validation" in reason,
+                        f"GC-06 process edit is not scoped to vendored ProcessInvokeExecutor execution: {key[1]}")
+                lowered_reason = reason.lower()
+                require("generated v25 sources" in lowered_reason
+                        and "permit" in lowered_reason and "custody" in lowered_reason
+                        and "clock" in lowered_reason
+                        and ("must not" in lowered_reason or "must remain" in lowered_reason),
+                        f"GC-06 process edit does not prohibit generated-v25/permit/custody/clock semantic drift: {key[1]}")
             permitted_keys.append(key)
     require_equal(permitted_keys, EXPECTED_PERMITTED_EDITS, "closeout permitted edit set")
     require_equal(contract.get("frozen_evidence", {}).get("g1", {}).get("execution_sha256"),

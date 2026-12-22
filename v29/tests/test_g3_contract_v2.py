@@ -141,6 +141,29 @@ def main() -> int:
           and op33_constraints["custody_semantics_must_remain_unmodified"] is True
           and op33_constraints["clock_semantics_must_remain_unmodified"] is True,
           "positive OA-EXPIRY-002 policy preserves permit/custody/clock semantics")
+    for gc06_path in (
+        "v29/exec/native/Cargo.toml",
+        "v29/exec/native/Cargo.lock",
+        "v29/exec/native/src/process_security.rs",
+        "v29/exec/native/src/process_executor.rs",
+        "v29/exec/process.py",
+        "v29/tests/test_g3_process_wire.py",
+        "v29/tests/test_g3_process_security.py",
+    ):
+        check(("exact", gc06_path) in permitted_identity,
+              f"positive contract permits GC-06 process path {gc06_path}")
+    gc06_constraints = contract["closeout_write_policy"]["gc06_process_constraints"]
+    check(gc06_constraints["vendored_process_invoke_executor_integration_only"] is True,
+          "positive GC-06 policy is vendored-executor integration only")
+    check(gc06_constraints["real_native_process_execution_only"] is True
+          and gc06_constraints["trusted_root_admission_required"] is True
+          and gc06_constraints["response_frame_validation_required"] is True,
+          "positive GC-06 policy requires real execution, trusted root, and frame validation")
+    check(gc06_constraints["generated_v25_sources_must_remain_unmodified"] is True
+          and gc06_constraints["permit_semantics_must_remain_unmodified"] is True
+          and gc06_constraints["custody_semantics_must_remain_unmodified"] is True
+          and gc06_constraints["clock_semantics_must_remain_unmodified"] is True,
+          "positive GC-06 policy preserves v25 sources and permit/custody/clock semantics")
     check(("exact", "v29/tests/check_g3_d_g3_01_mutations.py") in permitted_identity,
           "positive contract permits narrowly scoped mutation-audit re-anchoring")
     for required_test_path in (
@@ -245,6 +268,43 @@ def main() -> int:
 
     expect_failure("weakened op33 fail-closed constraint rejected", CONTRACT_PATH,
                    weakened_op33_constraints, "OA-EXPIRY-002 op33 approval-checkpoint constraints")
+
+    def missing_process_executor_edit(document: dict) -> None:
+        document["permitted_edits"] = [
+            row for row in document["permitted_edits"]
+            if row.get("path") != "v29/exec/native/src/process_executor.rs"
+        ]
+
+    expect_failure("required GC-06 process executor edit missing", CONTRACT_PATH,
+                   missing_process_executor_edit, "closeout permitted edit count mismatch")
+
+    def weakened_process_reason(document: dict) -> None:
+        row = next(row for row in document["permitted_edits"]
+                   if row.get("path") == "v29/exec/native/src/process_executor.rs")
+        row["reason"] = "GC-06 native process integration may change process behavior."
+
+    expect_failure("unscoped GC-06 process reason rejected", CONTRACT_PATH,
+                   weakened_process_reason, "not scoped to vendored ProcessInvokeExecutor execution")
+
+    def weakened_process_constraints(document: dict) -> None:
+        constraints = document["closeout_write_policy"]["gc06_process_constraints"]
+        constraints["response_frame_validation_required"] = False
+
+    expect_failure("weakened GC-06 frame-validation constraint rejected", CONTRACT_PATH,
+                   weakened_process_constraints, "GC-06 process executor constraints")
+
+    def weakened_process_drift_guard(document: dict) -> None:
+        row = next(row for row in document["permitted_edits"]
+                   if row.get("path") == "v29/exec/process.py")
+        row["reason"] = (
+            "GC-06 Python process bridge may expose real native process execution using the "
+            "vendored ProcessInvokeExecutor while preserving trusted-root admission and "
+            "response frame validation."
+        )
+
+    expect_failure("GC-06 semantic-drift guard removal rejected", CONTRACT_PATH,
+                   weakened_process_drift_guard,
+                   "does not prohibit generated-v25/permit/custody/clock semantic drift")
 
     def frozen_cordis_schema_edit(document: dict) -> None:
         row = next(row for row in document["permitted_edits"]
