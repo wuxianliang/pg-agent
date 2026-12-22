@@ -19,12 +19,12 @@ not claim G4.
 | item | value |
 |---|---|
 | gate sequence | G3-S0 … G3-S8 (9 stages, 24 gates) |
-| accepted cases | 1209 measured (pre-GC-09 projection 1170; 1159 at the pre-integration GC-07 stage, 1130 at the GC-06-only stage, 1068 before the GC-06/GC-07 process/tool-result expansions, 1051 before op33; current-tree full regression has been measured; GC-09 final closeout/double-run evidence remains pending) |
+| accepted cases | 1213 active measured (1209 at the GC-09 implementation-partial stage is retained as point-in-time history; pre-GC-09 projection 1170; 1159 at the pre-integration GC-07 stage, 1130 at the GC-06-only stage, 1068 before the GC-06/GC-07 process/tool-result expansions, 1051 before op33; preliminary closeout run `g3-closeout-prelim-20261222T1725` passed at 24/1213 with aggregate 19/19; final same-byte closeout/double-run evidence remains pending) |
 | acceptance command | `.venv/bin/python v29/exec/accept.py` |
 | regression command | `.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full` |
 | legacy applied chain | `1,2,3,4,5,7,8` with the wasm hole at 6 unmarked |
 | additive successor chains | contract-v2 `g3v2` profile `1,2,3,4,5,7,8,10,11`; GC-08 `g4v2` profile `1,2,3,4,5,7,8,9,10,11,12`; versions 10–12 are additive and do not rewrite the legacy `g3`/`g4` profiles |
-| independent schema-v3 gate | `v29/tests/test_g3_schema_v3.py` — 454 cases; **not yet part of the 24-gate regression or the measured 1209-case total** |
+| independent schema-v3 gate | `v29/tests/test_g3_schema_v3.py` — 454 cases; **not yet part of the 24-gate regression or the measured 1213-case total** |
 | frozen G1 | `migration_accept=pass_green`, `vectors_pass=5`, `execution_sha256=f931811e…` |
 | G2 behavioral evidence | `g2_accept=pass`, `g2_evidence=pass`, `gates=8 cases=2585` |
 | controlled G2 exception | contract v2 explicitly permits bounded catalog/profile wiring in root `v29/migrations.py`; fresh G2 evidence digests may therefore change with source bytes while the behavioral pass lines above remain mandatory |
@@ -41,7 +41,7 @@ not claim G4.
 | S5 | `test_g3_registry.py`, `test_g3_sql_role_audit.py`, `test_g3_obligation.py`, `test_g3_pg_ledger.py` | 139 + 16 + 27 + 24 | version 8 applies on top of the kernel; the 18 entrypoints are real; create/replay/conflict, CAS, the closed transition matrix, the compensation budget and the operator/restore authorization all behave; no business role can write obligation state; the ledger port is thin and transactional, including `known_not_sent` settle dispatch without evidence-ready advancement. The registry gate also proves the additive version-10/11 catalog/profile wiring, the `g3v2` chain `1,2,3,4,5,7,8,10,11`, and the op33 approval-checkpoint function/ACL inventory; deep contract-v2 and retry-admission SQL semantics are separately gated by `test_g3_schema_v3.py` |
 | S6 | `test_g3_native_owner.py`, `test_g3_permit_authority.py`, `test_g3_export_contract.py`, `check_g3_d_g3_01_mutations.py` | 45 + 123 + 74 + 171 | the native owner runtime drives the ledger through callbacks: create precedes claim, a stale claim conflicts without advancing, a lost acknowledgement stays `unknown` and triggers a reconcile reread, and the idle guard flips with the transaction; the permit-rights path and its mutation audit are gated alongside (80 registered mutants killed, 4 independently accepted residual rows) |
 | S7 | `test_g3_process_wire.py`, `test_g3_process_security.py`, `test_g3_evidence_units.py`, `test_g3_tool_result.py` | 92 + 13 + 9 + 31 | the owner-entry process wire now drives a real private-fd Python child through vendored `ProcessInvokeExecutor` exactly once under trusted-root admission, validates descriptor/args/frame digests and strict response frames, preserves the legacy deterministic fixture fallback when optional `process_invocation` is absent, and proves replay/recovery does not respawn; trusted-root admission remains closed by default, evidence is append-only and fsynced with duplicates refused, and a tool result is promoted once and recovered without re-running |
-| S8 | `test_g3_registry_catalog.py`, `test_g3_seam.py`, `test_g3_end_to_end.py`, `test_g3_evidence.py`, `test_g3_accept.py` | 13 + 30 + 16 + 27 + 73 | the seam translates a closed envelope set and refuses everything else before SQL; one execution crosses seam → service → transition → ledger; the G3 receipt/coverage pair is domain-separated, self-verifying and written 0600 outside version control; the closeout v2 receipt/coverage schema and `accept.py --closeout` implementation are covered without claiming a completed closeout run |
+| S8 | `test_g3_registry_catalog.py`, `test_g3_seam.py`, `test_g3_end_to_end.py`, `test_g3_evidence.py`, `test_g3_accept.py` | 13 + 30 + 16 + 27 + 77 | the seam translates a closed envelope set and refuses everything else before SQL; one execution crosses seam → service → transition → ledger; the G3 receipt/coverage pair is domain-separated, self-verifying and written 0600 outside version control; the closeout v2 receipt/coverage schema and `accept.py --closeout` implementation are covered, with a preliminary completed run recorded but without claiming final frozen-byte closeout |
 
 ## 1.1 Additive contract-v2 / schema-v3 / retry-admission status (2026-12-22)
 
@@ -146,7 +146,7 @@ does not make GC-05 pass:
   expired/revoked/wrong-binding/wrong-or-missing consumed-boundary/malformed/unknown
   results fail closed before action. The checkpoint itself is not the vector evidence; the separate `OA-EXPIRY-002` lane is accounted in the vector summary below;
 - the independent gate `v29/tests/test_g3_schema_v3.py` passes 454 cases. It has not yet
-  been added to the 24-gate regression. The measured regression total is 24 gates / 1209
+  been added to the 24-gate regression. The measured regression total is 24 gates / 1213
   cases with aggregate composition 19/19. Historically the op33 native-owner +12 and
   registry +5 increments accounted for `1051→1068`. The GC-06-only intermediate projection
   was 1130 cases with `test_g3_process_wire.py` at 72; that point-in-time count is retained.
@@ -155,12 +155,14 @@ does not make GC-05 pass:
   `test_g3_tool_result.py` growing from 11 to 31 cases (+20), and
   `test_g3_toolchain.py` growing from 25 to 26 cases after the new v25-process assertion
   (+1), so the pre-GC-09 projection was `1068+81+1+20=1170`; that count is retained as
-  history. GC-09 then brought `test_g3_evidence.py` from 11 to 27 cases (+16) and
+  history. GC-09 initially brought `test_g3_evidence.py` from 11 to 27 cases (+16) and
   `test_g3_accept.py` from 50 to 73 cases (+23), an S8 increase of 39 cases, making the
-  active count 1209. `test_g3_native_owner.py`
-  remains 45 cases and `test_g3_registry.py` remains 139 cases. This 1209/19 total is the
-  measured full-regression result on the current integration tree; it is not by itself the
-  final GC-09 frozen-byte closeout/double-run evidence.
+  then-active count 1209; those accept-73/1209 figures are retained as implementation-partial
+  point-in-time history. Subsequent GC-11 prior-run proof tests brought accept 73→77 (+4),
+  so the active count is 1213 and the net S8 increase over pre-GC-09 is 43.
+  `test_g3_native_owner.py` remains 45 cases and `test_g3_registry.py` remains 139 cases.
+  This 1213/19 total is the active measured full-regression result on the current integration
+  tree; it is not by itself final GC-11 frozen-byte double-run evidence.
 
 Explicitly not closed by this stage: GC-05 overall remains partial even though required
 vector-lane execution evidence is now complete. The independent vector runner has
@@ -219,7 +221,7 @@ full GC-08 pass:
   Cordis `succeeded`/`failed`. The scoped lanes are evidence-backed production pass;
   the full general lifecycle/vector scope remains open.
 
-The measured main-regression total is **24 gates / 1209 cases** with aggregate composition **19/19** (GC-09 final closeout/double-run still pending);
+The measured main-regression total is **24 gates / 1213 cases** with aggregate composition **19/19** (preliminary closeout passed; final same-byte double-run still pending);
 `test_g3_schema_v3.py` remains an independent 454-case gate. The current vector partition
 is `pass=21`, `not_run=0`, `not_applicable=2`. `ES-UNKNOWN-001`,
 `OA-CLAIMED-NO-BOUNDARY-001` and `OA-COMP-NOTSENT-001` now have OA/ES vector pass
@@ -254,7 +256,7 @@ as **production partial** evidence, not a GC-06 pass:
   72 at the GC-06-only stage and 81 at the pre-integration GC-07 stage). The process-wire
   expansion now contributes +81; together with
   `test_g3_tool_result.py` growing from 11 to 31 (+20) and `test_g3_toolchain.py` growing
-  from 25 to 26 cases after the new v25-process assertion (+1), the pre-GC-09 projection was 1170 cases; GC-09 adds evidence 11→27 (+16) and accept 50→73 (+23), a total S8 increase of 39, so the active count is 1209 cases while
+  from 25 to 26 cases after the new v25-process assertion (+1), the pre-GC-09 projection was 1170 cases; GC-09 added evidence 11→27 (+16) and accept 50→73 (+23), a then-current S8 increase of 39 to 1209 cases. GC-11 prior-run proof tests then added accept 73→77 (+4), so the active count is 1213 cases while
   `test_g3_native_owner.py` stays 45, `test_g3_registry.py` stays 139 and the independent
   schema-v3 gate stays 454.
 
@@ -352,11 +354,12 @@ within scope. GC-07/GC-08 overall remain **partial** until the general body shap
 lanes, owner reconciler/worker loop, multi-host scope, final evidence binding, frozen-byte
 full regression and double-run rows (including GC-09 through GC-11) are closed.
 
-## 1.6 GC-09 closeout evidence binding (2026-12-22, implementation partial)
+## 1.6 GC-09 closeout evidence binding (2026-12-22, implementation pass / preliminary live binding)
 
 The current tree adds additive `v29-g3-closeout-receipt-v2` /
-`v29-g3-closeout-coverage-v2` and `v29/exec/accept.py --closeout`. This is implementation
-evidence only, not a completed closeout run. The v2 receipt shape binds run/verdict/start/
+`v29-g3-closeout-coverage-v2` and `v29/exec/accept.py --closeout`. The mechanism is
+implementation-pass evidence and one preliminary complete closeout run has now executed;
+neither fact makes the preliminary pair final frozen-byte evidence. The v2 receipt shape binds run/verdict/start/
 finish, final HEAD, the HEAD tree digest, the tracked working-tree source digest,
 Python/Rust/PostgreSQL/platform environment, the full `g4v2` applied chain
 `[1,2,3,4,5,7,8,9,10,11,12]` with reserved hole `6`, S0–S8 stage counts, full regression
@@ -377,11 +380,20 @@ writing, and a repeated run id is refused without modifying prior bytes. Public 
 carries only status/count/digest, not private evidence paths.
 
 Focused evidence is `v29/tests/test_g3_evidence.py` at **27 cases** and
-`v29/tests/test_g3_accept.py` at **73 cases** (accept previously 50). The active
-measured main-regression total is therefore recorded as **24 gates / 1209 cases**
-with aggregate composition **19/19**. No real complete `--closeout` run has been executed
-on final frozen bytes, no final v2 receipt/coverage pair exists, GC-09 remains
-**implementation partial**, and GC-10/GC-11 remain open.
+`v29/tests/test_g3_accept.py` at **77 cases** (73 was the implementation-partial
+point-in-time count; accept previously 50). The active measured main-regression total is
+**24 gates / 1213 cases** with aggregate composition **19/19**. The post-implementation-partial code delta is limited to GC-11 prior-run proof tests (accept 73→77, +4) and the pinned Rust environment correction. A real preliminary
+`--closeout` live-binding run executed and passed with run id
+`g3-closeout-prelim-20261222T1725`: 24 gates / 1213 cases, aggregate composition 19/19,
+vector partition `pass=21` / `not_run=0` / `deferred=2`, receipt digest
+`2d2f3055fa7fcc94f25a1f60a517a3db17d561fabfee0b3df5fd5a35bec0c5bd`, and coverage digest
+`a5420b4c370a29ab34a6ecff1e419f7bdea0fac515682f5f49b839059888dadb`. Its coverage rows are
+GC-01..GC-10 `pass` and GC-11 `not_run`. GC-09 is therefore **implementation pass
+(mechanics + preliminary live binding)** and GC-10 is **pass for active-doc synchronization
+after this round**. The preliminary pair is not final frozen-byte evidence: GC-11 remains
+**pending** until the same final commit bytes pass two consecutive complete
+regression/acceptance runs, and that final double run will generate a new final
+receipt/coverage pair.
 
 ## 2. What G3 reuses rather than rebuilds
 
@@ -434,7 +446,7 @@ through GC-11 remain open in
 
 ```bash
 export PATH="$HOME/.cargo/bin:$PATH"
-.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # current measured 24 gates / 1209 cases + aggregate composition 19/19 + G1/G2 behavioral evidence
+.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # current measured 24 gates / 1213 cases + aggregate composition 19/19 + G1/G2 behavioral evidence
 .venv/bin/python v29/exec/accept.py                             # the legacy G3 profile and its receipt pair
 .venv/bin/python v29/tests/test_g3_schema_v3.py                 # independent schema-v3/retry-admission gate: 454 cases, outside the 24-gate regression
 .venv/bin/python v29/tests/test_g3_pg_ledger.py                  # focused PostgreSQL ledger gate: 24 cases (also in the main regression)

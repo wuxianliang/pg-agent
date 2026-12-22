@@ -18,9 +18,10 @@
 
 ## 0.1 Current G3 baseline note (2026-12-22)
 
-The G3 baseline beneath this appended segment is now a **measured 24 gates / 1209 cases**
-with aggregate composition **19/19** on the current integration tree; GC-09 final
-closeout/double-run evidence remains pending. Count composition: the earlier
+The G3 baseline beneath this appended segment is now a **measured 24 gates / 1213 cases**
+with aggregate composition **19/19** on the current integration tree. Preliminary closeout
+run `g3-closeout-prelim-20261222T1725` passed and bound the same 24/1213 plus aggregate
+19/19; final same-byte double-run evidence remains pending. Count composition: the earlier
 op33 native-owner +12 and registry +5 increments accounted for `1051→1068`. The GC-06-only
 intermediate projection was 1130 cases with process-wire at 72; that point-in-time count is
 retained. The pre-integration GC-07 projection was 1159 cases with process-wire at 81;
@@ -29,8 +30,8 @@ that point-in-time count is also retained. The current increments are
 92 cases (+81), `test_g3_tool_result.py` growing from 11 to 31 cases (+20), and
 `test_g3_toolchain.py` growing from 25 to 26 cases after the new v25-process assertion
 (+1), hence the pre-GC-09 projection `1068+81+1+20=1170`; that count is retained as
-history. GC-09 then brought `test_g3_evidence.py` from 11 to 27 cases (+16) and
-`test_g3_accept.py` from 50 to 73 cases (+23), an S8 increase of 39 cases, making the active count 1209. `test_g3_native_owner.py` remains 45 cases,
+history. GC-09 initially brought `test_g3_evidence.py` from 11 to 27 cases (+16) and
+`test_g3_accept.py` from 50 to 73 cases (+23), an S8 increase of 39 cases, making the then-active count 1209; those accept-73/1209 figures are implementation-partial point-in-time history. Subsequent GC-11 prior-run proof tests brought accept 73→77 (+4), making the active count 1213. `test_g3_native_owner.py` remains 45 cases,
 `test_g3_registry.py` remains 139 cases, and `test_g3_pg_ledger.py` remains 24 cases. Independently,
 `v29/tests/test_g3_schema_v3.py` passes 454 cases for migration 10
 (`0010_exec_obligation_contract_v2`), migration 11 (`0011_exec_new_attempt_policy`),
@@ -114,7 +115,8 @@ with exact replay and no additional spawn. Those scoped lanes are evidence-backe
 pass. GC-08 does not alter G3s evidence and remains overall partial because general shapes,
 vector lanes, the full closeout scope and final GC-09..GC-11 evidence/double-run remain open.
 
-GC-09 is also outside the G3s segment and is only **implementation partial**. The current
+GC-09 is also outside the G3s segment and is now **implementation pass (mechanics +
+preliminary live binding)**, not final frozen-byte closure. The current
 tree adds `v29-g3-closeout-receipt-v2` / `v29-g3-closeout-coverage-v2` and
 `v29/exec/accept.py --closeout`; the receipt binds final HEAD, HEAD tree digest, tracked
 working-tree source digest, Python/Rust/PostgreSQL/platform environment, the full `g4v2`
@@ -127,9 +129,16 @@ regression/vector/focused/composer/chain-binding producers, rechecks HEAD/tree/s
 digests before and after, fails closed without a green pair on drift or missing/failing/
 `not_run` input, and writes private append-only `O_EXCL`/0600 evidence under a 0700
 directory with byte-for-byte readback validation; same-run-id rerun is refused. Focused
-counts are `test_g3_evidence.py` 27 cases (11→27, +16) and `test_g3_accept.py` 73 cases (50→73, +23),
-with the measured regression total now 24 gates / 1209 cases. No real complete closeout
-run has executed on final frozen bytes, no final v2 pair exists, and GC-10/GC-11 remain open.
+counts are `test_g3_evidence.py` 27 cases (11→27, +16) and `test_g3_accept.py` 77 cases
+(50→73, +23 at the implementation-partial point; then 73→77, +4 for GC-11 prior-run proof tests),
+with the active measured regression total now 24 gates / 1213 cases. The post-implementation-partial code delta is limited to GC-11 prior-run proof tests (accept 73→77, +4) and the pinned Rust environment correction. A real preliminary closeout
+run passed with run id `g3-closeout-prelim-20261222T1725`: 24 gates / 1213 cases, aggregate
+19/19, vector partition `pass=21` / `not_run=0` / `deferred=2`, receipt digest
+`2d2f3055fa7fcc94f25a1f60a517a3db17d561fabfee0b3df5fd5a35bec0c5bd`, and coverage digest
+`a5420b4c370a29ab34a6ecff1e419f7bdea0fac515682f5f49b839059888dadb`. Its coverage rows are
+GC-01..GC-10 `pass` and GC-11 `not_run`. GC-10 is pass for active-doc synchronization after
+this round. The preliminary pair is not final frozen-byte evidence; GC-11 remains pending,
+and the final same-byte double run will generate a new final receipt/coverage pair.
 
 GC-03 accounting is behavioral rather than a fresh-evidence-digest byte freeze: the G1
 execution SHA remains unchanged and G2 must pass `g2_accept=pass` / `g2_evidence=pass`
@@ -228,8 +237,10 @@ split** on 2026-12-20 (`v29-g3-deviation-ledger.md`). At that time neither half 
 accepted: the engineering half had just received its fourth rejection and the wording half
 was being corrected with it. Since then both `01a` and `01b` have been accepted. That
 acceptance closes the permit-boundary deviation only. Overall G3 remains
-**not closed** because the full-scope closeout rows GC-05 through GC-11 are still open in
-`docs/reviews/v29-g3-closeout-matrix-2026-12-22.md`. R2/F7 is closed only within the
+**not closed** because GC-05 through GC-08 remain partial/open and GC-11 is still pending
+final same-byte double-run evidence in `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md`;
+GC-09 is implementation pass (mechanics + preliminary live binding), and GC-10 is pass for
+active-doc synchronization after this round. R2/F7 is closed only within the
 private trusted-clock contract: the `1000 ppm` rate bound, no-forward-step database-clock
 behavior and lease provenance are premises, not universal clock or lease-provenance
 guarantees.
@@ -245,4 +256,5 @@ guarantees.
 terminal barrier) is Cordis-level and does **not** consume dispatch permits. The D-G3-01
 acceptance removes the former open-deviation dependency caveat, but it does not make G3
 closed: any G4 document that restates the G3 baseline must carry the remaining GC-05
-through GC-11 and private trusted-clock qualifiers rather than claiming full G3 closure.
+through GC-08 plus the pending GC-11/final-byte qualifier, and must describe GC-09/GC-10 only
+in their bounded pass senses, rather than claiming full G3 closure.

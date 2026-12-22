@@ -151,8 +151,8 @@ at the initial GC-08-only stage, and those historical counts are retained. It in
 seeded exact-record evidence, a GC-07 normalized production-shape positive, and two real
 `g4v2` process lanes that project `responded_ok`/`responded_error` to terminal
 `succeeded`/`failed`. GC-08 therefore remains
-**overall partial**, with scoped production-pass lanes. The current measured regression total is 24 gates / 1209
-cases with aggregate composition 19/19 (GC-09 final closeout/double-run still pending), the independent schema-v3 gate is 454 cases, and the vector partition is
+**overall partial**, with scoped production-pass lanes. The current measured regression total is 24 gates / 1213
+cases with aggregate composition 19/19 (preliminary closeout passed; final same-byte double-run still pending), the independent schema-v3 gate is 454 cases, and the vector partition is
 `pass=21`/`not_run=0`/`not_applicable=2`. `ES-UNKNOWN-001`,
 `OA-CLAIMED-NO-BOUNDARY-001` and `OA-COMP-NOTSENT-001` now have OA/ES vector pass evidence.
 That still does not close GC-08: general provider/model shapes, GC-08 vector lanes, the remaining GC-07 durable
@@ -180,8 +180,9 @@ replayed and replay/recovery does not respawn. The focused owner-entry gate is
 stage and 81 at the pre-integration GC-07 stage. Together with `test_g3_tool_result.py`
 growing from 11 to 31 and `test_g3_toolchain.py`
 growing from 25 to 26 cases after the new v25-process assertion, these account for the historical
-1068→1170 pre-GC-09 projection increase; GC-09 then adds evidence 11→27 (+16) and accept 50→73 (+23),
-a total S8 increase of 39, making the active count 1209.
+1068→1170 pre-GC-09 projection increase; GC-09 then added evidence 11→27 (+16) and accept 50→73 (+23),
+a then-current total S8 increase of 39 to 1209. GC-11 prior-run proof tests then added accept
+73→77 (+4), making the active count 1213.
 
 This qualifier must not be read as GC-06 pass. Post-boundary `known_not_sent` ledger
 representation, complete replacement-window closure, GC-06 vector lanes, the remaining GC-07 durable
@@ -251,7 +252,7 @@ GC-07/GC-08 remain partial pending general provider/model shapes, vector lanes, 
 owner reconciler/worker loop, multi-host scope, final evidence binding, frozen-byte full
 regression and double-run evidence.
 
-## GC-09 closeout evidence-binding qualifier (2026-12-22, implementation partial)
+## GC-09 closeout evidence-binding qualifier (2026-12-22, implementation pass / preliminary live binding)
 
 The inherited G3 baseline now includes additive `v29-g3-closeout-receipt-v2` /
 `v29-g3-closeout-coverage-v2` and `v29/exec/accept.py --closeout`. The receipt binds final
@@ -272,15 +273,24 @@ revalidated, and same-run-id rerun is refused without overwriting the first byte
 stdout carries only status/count/digest.
 
 Focused evidence is `test_g3_evidence.py` 27 cases (11→27, +16) and `test_g3_accept.py`
-73 cases (50→73, +23), with measured regression total now 24 gates / 1209 cases. This remains
-**implementation partial**, not GC-09 pass: no real complete closeout run has executed on
-final frozen bytes, no final v2 pair exists, and GC-10/GC-11 are not closed.
+77 cases (50→73, +23 at the implementation-partial point; then 73→77, +4 for GC-11
+prior-run proof tests), with active measured regression total now 24 gates / 1213 cases.
+The post-implementation-partial code delta is limited to GC-11 prior-run proof tests (accept 73→77, +4) and the pinned Rust environment correction. A real preliminary `--closeout` live-binding run passed with run id
+`g3-closeout-prelim-20261222T1725`: 24 gates / 1213 cases, aggregate composition 19/19,
+vector partition `pass=21` / `not_run=0` / `deferred=2`, receipt digest
+`2d2f3055fa7fcc94f25a1f60a517a3db17d561fabfee0b3df5fd5a35bec0c5bd`, and coverage digest
+`a5420b4c370a29ab34a6ecff1e419f7bdea0fac515682f5f49b839059888dadb`; coverage rows are
+GC-01..GC-10 `pass` and GC-11 `not_run`. GC-09 is therefore **implementation pass
+(mechanics + preliminary live binding)**, and GC-10 documentation synchronization is **pass**
+after this round. The preliminary pair is not final frozen-byte evidence: GC-11 remains
+**pending** until two consecutive complete regression/acceptance runs pass on exactly the
+same final commit bytes, and that final double run will generate a new final receipt/coverage pair.
 
 ## Inherited G3 qualifier (mandatory when restating the baseline)
 
 The G3 gates were green at the last completed full regression. The current integration tree
-measured regression total is **24 gates / 1209 cases** with aggregate composition **19/19** as
-of 2026-12-22, with GC-09 final closeout/double-run still pending (at G4 closeout they were 22 / 632;
+measured regression total is **24 gates / 1213 cases** with aggregate composition **19/19** as
+of 2026-12-22, with preliminary closeout passed and final same-byte double-run still pending (at G4 closeout they were 22 / 632;
 the intermediate D-G3-01 acceptance tree was 968; earlier growth included the R2/F7 clock repair, additive schema-v3 and
 retry-admission registry wiring, op33 native-owner checkpoint lanes, and op33 registry
 inventory/ACL checks; the immediately preceding GC-06-only projection was 1130 cases with
@@ -293,7 +303,9 @@ v25-process assertion. G3-S5 registry remains 139 cases, `test_g3_pg_ledger.py` 
 rejected the engineering half. The evidence-presentation findings were later repaired
 in `794c9f7`; re-review accepted A / engineering, and the original reviewer gave final
 B / documentation acceptance after the status-sync fixes in `47d330b`. Both halves are
-therefore accepted, but that does not close overall G3: GC-05 through GC-11 remain open.
+therefore accepted, but that does not close overall G3: GC-05 through GC-08 remain partial/open
+and GC-11 remains pending final same-byte double-run evidence; GC-09 is implementation pass
+(mechanics + preliminary live binding), and GC-10 is pass for active-doc synchronization after this round.
 R2/F7 is closed only within the private trusted-clock contract; the `1000 ppm` rate
 bound, no-forward-step database-clock behavior and lease provenance are premises, not
 universal clock or lease-provenance guarantees. The current baseline also includes the

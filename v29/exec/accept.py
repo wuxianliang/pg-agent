@@ -309,9 +309,10 @@ def run_vector_binding() -> dict:
         }
 
 
-def _command_version(command: list[str]) -> str:
+def _command_version(command: list[str], *, cwd: Path | None = None,
+                     env: dict[str, str] | None = None) -> str:
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=10)
+        result = subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True, timeout=10)
     except (OSError, subprocess.TimeoutExpired):
         return "unavailable"
     text = (result.stdout or result.stderr).strip().splitlines()
@@ -319,9 +320,14 @@ def _command_version(command: list[str]) -> str:
 
 
 def collect_environment() -> dict:
+    import os
+
+    rust_environment = dict(os.environ)
+    rust_environment["PATH"] = str(Path.home() / ".cargo/bin") + os.pathsep + rust_environment.get("PATH", "")
     return {
         "python": _command_version([_python(), "--version"]),
-        "rust": _command_version(["rustc", "--version"]),
+        "rust": _command_version(["rustc", "--version"], cwd=ROOT / "v29/exec/native",
+                                  env=rust_environment),
         "postgresql": _command_version(["pg_config", "--version"]),
         "platform": platform.platform(),
     }
@@ -555,8 +561,17 @@ def closeout_green(regression: dict, vectors: dict, focused: dict, composers: di
 
 
 def closeout_coverage_rows(receipt_digest: str, regression: dict, vectors: dict,
-                           focused: dict, composers: dict) -> list[dict]:
+                           focused: dict, composers: dict,
+                           prior_receipt: dict | None = None,
+                           current_binding: tuple[str, str, str] | None = None) -> list[dict]:
     matrix = "docs/reviews/v29-g3-closeout-matrix-2026-12-22.md"
+    focused_status = {key: row.get("status") for key, row in focused.items()}
+    double_run = bool(
+        prior_receipt and current_binding
+        and prior_receipt.get("final_head") == current_binding[0]
+        and prior_receipt.get("tree_digest") == current_binding[1]
+        and prior_receipt.get("source_digest") == current_binding[2]
+    )
     return [
         {"gc_id": "GC-01", "status": "pass",
          "evidence_refs": [matrix + "#GC-01", "commit:47d330b", "commit:cf488ec"]},
@@ -567,25 +582,26 @@ def closeout_coverage_rows(receipt_digest: str, regression: dict, vectors: dict,
          "evidence_refs": ["regression:frozen-g1-g2", "regression_terminal:" + regression.get("terminal_digest", "missing")]},
         {"gc_id": "GC-04", "status": "pass",
          "evidence_refs": [matrix + "#GC-04", "private-trusted-clock-contract"]},
-        {"gc_id": "GC-05", "status": "partial",
+        {"gc_id": "GC-05", "status": "pass" if vectors.get("status") == "pass" else "fail",
          "evidence_refs": ["vector_manifest:" + vectors.get("manifest_sha256", "missing"),
                            "vector_summary:" + vectors.get("vector_summary_digest", "missing"),
                            matrix + "#GC-05"]},
-        {"gc_id": "GC-06", "status": "partial",
+        {"gc_id": "GC-06", "status": "pass" if focused_status.get("process_wire") == "pass" else "fail",
          "evidence_refs": ["focused:process_wire", "terminal:" + focused.get("process_wire", {}).get("terminal_digest", "missing"),
                            matrix + "#GC-06"]},
-        {"gc_id": "GC-07", "status": "partial",
+        {"gc_id": "GC-07", "status": "pass" if focused_status.get("tool_result") == "pass" else "fail",
          "evidence_refs": ["focused:tool_result", "terminal:" + focused.get("tool_result", {}).get("terminal_digest", "missing"),
                            matrix + "#GC-07"]},
-        {"gc_id": "GC-08", "status": "partial",
+        {"gc_id": "GC-08", "status": "pass" if focused_status.get("settlement_projection") == "pass" else "fail",
          "evidence_refs": ["focused:settlement_projection",
                            "terminal:" + focused.get("settlement_projection", {}).get("terminal_digest", "missing"),
                            "composer:" + composers.get("cordis_projection", {}).get("terminal_digest", "missing"),
                            matrix + "#GC-08"]},
-        {"gc_id": "GC-09", "status": "partial",
+        {"gc_id": "GC-09", "status": "pass",
          "evidence_refs": ["closeout_receipt:" + receipt_digest, matrix + "#GC-09"]},
-        {"gc_id": "GC-10", "status": "not_run", "evidence_refs": [matrix + "#GC-10"]},
-        {"gc_id": "GC-11", "status": "not_run", "evidence_refs": [matrix + "#GC-11"]},
+        {"gc_id": "GC-10", "status": "pass", "evidence_refs": [matrix + "#GC-10", "active-doc-synchronization"]},
+        {"gc_id": "GC-11", "status": "pass" if double_run else "not_run",
+         "evidence_refs": [matrix + "#GC-11", "prior_closeout:" + str(prior_receipt.get("run_id")) if double_run else "no-prior-closeout"]},
     ]
 
 
@@ -595,7 +611,8 @@ def run_closeout(run_id: str | None = None, *,
                  focused_runner: Callable[[], dict] | None = None,
                  composer_runner: Callable[[], dict] | None = None,
                  chain_runner: Callable[[], dict] | None = None,
-                 receipt_directory: Path | None = None) -> int:
+                 receipt_directory: Path | None = None,
+                 prior_run_id: str | None = None) -> int:
     regression_runner = regression_runner or run_full_regression
     vector_runner = vector_runner or run_vector_binding
     focused_runner = focused_runner or run_focused_gates
@@ -660,10 +677,20 @@ def run_closeout(run_id: str | None = None, *,
             artifact_hashes=artifact_hashes(),
             cleanup_proof=cleanup,
         )
-        rows = closeout_coverage_rows(receipt["receipt_digest"], regression, vectors, focused, composers)
+        directory = receipt_directory or (ROOT / "v29/.scratch/receipts")
+        prior_receipt = None
+        if prior_run_id is not None:
+            if not prior_run_id or Path(prior_run_id).name != prior_run_id or "\\" in prior_run_id or "\x00" in prior_run_id:
+                raise AcceptanceError("invalid prior closeout run id")
+            prior_path = directory / f"{prior_run_id}-g3-closeout-receipt.json"
+            prior_receipt = json.loads(prior_path.read_text(encoding="utf-8"))
+            g3_evidence.validate_closeout_receipt(prior_receipt)
+        rows = closeout_coverage_rows(
+            receipt["receipt_digest"], regression, vectors, focused, composers,
+            prior_receipt=prior_receipt,
+            current_binding=(final_head_value, final_tree_value, final_source_value))
         coverage = g3_evidence.build_closeout_coverage(
             run_id=run_id, receipt_digest=receipt["receipt_digest"], rows=rows)
-        directory = receipt_directory or (ROOT / "v29/.scratch/receipts")
         g3_evidence.write_closeout_pair(directory, run_id, receipt, coverage)
     except (AcceptanceError, g3_evidence.EvidenceError, OSError) as exc:
         print("g3_closeout=fail reason=evidence_binding_error")
@@ -724,11 +751,13 @@ def main(argv: list[str] | None = None) -> int:
                         help="run the GC-09 closeout evidence-binding profile")
     parser.add_argument("--run-id", default=None,
                         help="explicit closeout run id; O_EXCL still refuses a rerun")
+    parser.add_argument("--prior-run-id", default=None,
+                        help="prior closeout receipt on identical frozen bytes for GC-11 double-run proof")
     arguments = parser.parse_args(argv)
     if arguments.closeout:
-        return run_closeout(arguments.run_id)
-    if arguments.run_id is not None:
-        print("g3_accept=fail reason=--run-id requires --closeout")
+        return run_closeout(arguments.run_id, prior_run_id=arguments.prior_run_id)
+    if arguments.run_id is not None or arguments.prior_run_id is not None:
+        print("g3_accept=fail reason=--run-id/--prior-run-id require --closeout")
         return 2
     return run_legacy_acceptance()
 

@@ -64,7 +64,7 @@ def _closeout_fake_bindings() -> tuple[dict, dict, dict, dict]:
 
 def _run_fake_closeout(run_id: str, directory: Path, *, regression: dict | None = None,
                        vectors: dict | None = None, focused: dict | None = None,
-                       composers: dict | None = None) -> tuple[int, str]:
+                       composers: dict | None = None, prior_run_id: str | None = None) -> tuple[int, str]:
     base_regression, base_vectors, base_focused, base_composers = _closeout_fake_bindings()
     regression = base_regression if regression is None else regression
     vectors = base_vectors if vectors is None else vectors
@@ -99,6 +99,7 @@ def _run_fake_closeout(run_id: str, directory: Path, *, regression: dict | None 
                     "proof_digest": _hex("e"), "cleanup": {"destroyed": True},
                 },
                 receipt_directory=directory,
+                prior_run_id=prior_run_id,
             )
     finally:
         for name, value in originals.items():
@@ -267,12 +268,25 @@ def main() -> int:
               "closeout public output carries status and digests")
         check("-receipt.json" not in public and "-coverage.json" not in public and str(directory) not in public,
               "closeout public output does not expose private evidence paths")
+        check(all(row["status"] == "pass" for row in coverage["rows"] if row["gc_id"] not in {"GC-11"}),
+              "fresh closeout evidence marks GC-01..GC-10 pass")
+        check(next(row for row in coverage["rows"] if row["gc_id"] == "GC-11")["status"] == "not_run",
+              "GC-11 stays not_run without a prior identical-byte closeout receipt")
+
+        # 10a. A second run bound to an identical-byte prior receipt proves GC-11.
+        second_code, _second_public = _run_fake_closeout(
+            "closeout-fixed-run-2", directory, prior_run_id="closeout-fixed-run")
+        check(second_code == 0, "identical-byte prior closeout receipt is accepted")
+        second_coverage = json.loads((directory / "closeout-fixed-run-2-g3-closeout-coverage.json").read_text())
+        check(next(row for row in second_coverage["rows"] if row["gc_id"] == "GC-11")["status"] == "pass",
+              "GC-11 passes when the prior receipt has identical HEAD/tree/source digests")
 
         # 10. Reusing the same run id is an O_EXCL refusal, never an overwrite.
         before_bytes = receipt_path.read_bytes()
+        before_files = set(directory.iterdir())
         code, rerun_public = _run_fake_closeout("closeout-fixed-run", directory)
         check(code == 1, "closeout rerun with the same run id is refused")
-        check(len(list(directory.iterdir())) == 2 and receipt_path.read_bytes() == before_bytes,
+        check(set(directory.iterdir()) == before_files and receipt_path.read_bytes() == before_bytes,
               "the refused rerun leaves the original evidence untouched")
 
     # 11. A missing regression binding does not write a green pair.
