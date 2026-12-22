@@ -42,6 +42,16 @@ MIGRATION_STEPS: tuple[MigrationStep, ...] = (
         domain="cordis",
         depends_on=(1, 2, 3, 4, 5),
     ),
+    # GC-08: additive settlement projection.  Version 12 depends on the frozen
+    # Cordis kernel (7) and the V25 exec ledger foundation (8), but never edits
+    # either frozen artifact.  The wasm hole at version 6 remains untouched.
+    MigrationStep(
+        version=12,
+        step_name="0012_cordis_settlement_projection_v2",
+        schema_filename="schema_v3_projection.sql",
+        domain="cordis",
+        depends_on=(7, 8),
+    ),
 )
 
 __all__ = ["MIGRATION_STEPS", "MigrationStep"]

@@ -220,30 +220,77 @@ Focused gate commands:
 uv run --frozen python v29/tests/test_g3_schema_v3.py
 uv run --frozen python v29/tests/test_g3_pg_ledger.py
 uv run --frozen python v29/tests/test_g3_vector_runner.py
+uv run --frozen python tools/compose_cordis_projection.py --check
+uv run --frozen python v29/tests/test_settlement_projection.py
 ```
 
 The schema-v3/retry-admission gate has 440 cases and is not yet included in the main
 24-gate regression. The main regression is 24 gates / 1051 cases: `test_g3_registry.py`
 has 134 cases, and the `test_g3_pg_ledger.py` growth from 13 to 24 accounts for the +11
 increase from the prior 1037; the registry growth from 131 to 134 accounts for the current
-+3 over 1048. The independent vector-runner gate has 304 cases and append-only result
-documents partitioned as `pass=14`, `not_run=7`, and `not_applicable=2`: `ES-CANON-001`,
++3 over 1048. The independent vector-runner gate has 325 cases and append-only result
+documents partitioned as `pass=16`, `not_run=5`, and `not_applicable=2`: `ES-CANON-001`,
 `ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`, `ES-STALE-001`, `OA-ADMIT-001`,
 `OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`, `OA-VISIBILITY-001`, `ES-BOUNDARY-001`,
-`ES-OUTCOME-001`, `OA-CLAIM-CAS-001`, `ES-CLAIM-CAS-001` and `ES-RETRY-001` pass; the
-other seven required OA/ES lanes (`ES-RETRY-002`, `ES-RETRY-003`, `ES-UNKNOWN-001`,
-`OA-APPROVAL-001`, `OA-CLAIMED-NO-BOUNDARY-001`, `OA-COMP-NOTSENT-001` and
-`OA-EXPIRY-002`) remain `not_run`; and `OA-CANCEL-001`/`OA-RESTORE-001` remain the two
-deferred rows. GC-05 remains **in progress / partial**. The new
-compensation/not-sent/visibility, absent-record not-sent CAS and migration-11 retry
-admission/redemption production semantics are focused SQL/ledger evidence only:
+`ES-OUTCOME-001`, `OA-CLAIM-CAS-001`, `ES-CLAIM-CAS-001`, `ES-RETRY-001`,
+`ES-RETRY-002` and `ES-RETRY-003` pass; the other five required OA/ES lanes
+(`ES-UNKNOWN-001`, `OA-APPROVAL-001`, `OA-CLAIMED-NO-BOUNDARY-001`,
+`OA-COMP-NOTSENT-001` and `OA-EXPIRY-002`) remain `not_run`; and
+`OA-CANCEL-001`/`OA-RESTORE-001` remain the two deferred rows. GC-05 remains
+**in progress / partial**. The compensation/not-sent/visibility and absent-record
+not-sent CAS production semantics remain focused SQL/ledger evidence:
 `OA-COMP-NOTSENT-001` and `OA-CLAIMED-NO-BOUNDARY-001` each remain `not_run` because one
-required assertion is still unproven, and `ES-RETRY-002`/`ES-RETRY-003` remain `not_run`.
-Approval/expiry vector evidence is partial; `OA-APPROVAL-001` remains `not_run` because
-its caller-side commit-visibility unknown witness is absent, and `OA-EXPIRY-002` is
-unexecuted. Unconfirmed-commit `unknown` still needs caller-side commit-visibility/vector
-evidence, and operator authoritative-reread / cancel interaction plus restore checklist /
-dispatch-reopen semantics remain open.
+required assertion is still unproven. Approval/expiry vector evidence is partial;
+`OA-APPROVAL-001` remains `not_run` because its caller-side commit-visibility unknown
+witness is absent, and `OA-EXPIRY-002` is unexecuted. Unconfirmed-commit `unknown` still
+needs caller-side commit-visibility/vector evidence, and operator authoritative-reread /
+cancel interaction plus restore checklist / dispatch-reopen semantics remain open.
+
+## GC-08 additive Cordis settlement projection (2026-12-22, production partial)
+
+The current tree also contains additive migration version 12
+`0012_cordis_settlement_projection_v2`, depending on `(7, 8)` and binding
+composer-generated `v29/cordis/schema_v3_projection.sql` through
+`v29/cordis/guarded_projection_manifest.json`. The separate `g4v2` profile applies
+`1,2,3,4,5,7,8,9,10,11,12`; legacy `g3`/`g4` profiles, frozen
+`v29/cordis/schema_v1.sql`/`schema_v2.sql`, and the version-6 wasm hole are unchanged.
+Unknown-version probes now use unregistered version 13 (`0013_unknown`).
+
+`v29_cordis.advance_v2` is a narrow versioned writer. `v=1` delegates to frozen
+`v29_cordis.advance`; `v=2/class=not_sent` accepts only the closed `{kind,request_key}`
+body, exact claimed token and matching model/tool kind, then writes terminal `not_sent`
+with null outcome/outcome digest. `not_sent` is therefore a versioned additive
+completion, not a direct runtime write into frozen `v29_cordis.effects`/`runs`:
+`v29/runtime/cordis_sql_driver.py`, `v29/runtime/settlement_projection.py` and worker code
+have no direct INSERT/UPDATE path to those tables, and settlement-terminal mutation goes
+only through `advance`/`advance_v2`. Receipts use existing `v29_cordis.requests` exact replay/conflict
+semantics; stale tokens, kind mismatch, closed-shape violations and conflicting payloads
+fail closed.
+
+The runtime projection writer runs only after a committed V25 settle receipt exists. It
+re-reads settle/outcome/execution/obligation/effect facts and validates identity,
+visibility, artifact/input digest, ticket/fence, settlement state and claim alignment.
+`send_uncertain` projects through frozen v1 `unknown`; `known_not_sent` projects through
+`advance_v2`. `responded_ok` and `responded_error` remain fail closed (`not_run` or
+refusal) when the exact settled ToolResultRecord is absent, noncanonical,
+digest/shape-mismatched, or lifecycle-unimplemented. Because the GC-07 durable
+ToolResultRecord lifecycle is still not implemented, those response classes are not
+production success/failure projection evidence and must never be fabricated.
+
+Worker recovery is projection-first. A claimed effect whose V25 settle fact already
+committed is recovery-only: it is projected or exactly replayed from durable facts and
+never re-sent as external IO. If the fact chain cannot be proved the worker fails closed
+or leaves recovery pending; legacy non-projection mode also no longer rewrites
+`known_not_sent` as model/tool failure. Focused evidence is the 92-case
+`v29/tests/test_settlement_projection.py` gate plus the composer exact-byte check. Its
+manually seeded exact-record positive is narrow writer evidence only, not GC-07 lifecycle
+evidence.
+
+GC-08 is **production partial**, not pass. It does not change the main regression
+(**24 gates / 1051 cases**, aggregate **19/19**), the independent 440-case schema-v3
+gate, or the vector partition (`pass=16` / `not_run=5` / `not_applicable=2`). The
+GC-08-relevant lanes `ES-UNKNOWN-001`, `OA-CLAIMED-NO-BOUNDARY-001` and
+`OA-COMP-NOTSENT-001` all remain `not_run`.
 
 Root `v29/migrations.py` is the controlled catalog/profile exception explicitly allowed by
 contract v2. Therefore fresh G2 evidence digests may change with that source even though
@@ -266,7 +313,7 @@ uv run --frozen python -m v29.cli slots --profile g3
 uv run --frozen python -m v29.cli slots --profile g3 --live
 ```
 
-The live slot gate runs on the legacy G3 scratch chain (`1,2,3,4,5,7,8`); the frozen kernel and the legacy `g1`/`g2`/`g3`/`g4` registry profiles are unchanged. A separate additive `g3v2` profile exists for the GC-05 contract-v2 successor described below and is not the G3s live profile. The static CLI mode does not connect to PostgreSQL. `--live` is explicitly opt-in and read-only: it reads target-selecting libpq environment variables or a PostgreSQL DSN environment variable when supplied, otherwise it creates a temporary scratch PostgreSQL 18.4 cluster, applies the selected registry profile, projects existing `contributions/pins`, and destroys the cluster with cleanup proof. Before projecting it verifies that the target migration ledger matches the requested profile and uses a read-only session. It prints a stable JSON projection and never prints a DSN, socket path or credential.
+The live slot gate runs on the legacy G3 scratch chain (`1,2,3,4,5,7,8`); the frozen kernel and the legacy `g1`/`g2`/`g3`/`g4` registry profiles are unchanged. Separate additive `g3v2` and `g4v2` profiles exist for the GC-05/GC-08 successors described in this README and are not the G3s live profile. The static CLI mode does not connect to PostgreSQL. `--live` is explicitly opt-in and read-only: it reads target-selecting libpq environment variables or a PostgreSQL DSN environment variable when supplied, otherwise it creates a temporary scratch PostgreSQL 18.4 cluster, applies the selected registry profile, projects existing `contributions/pins`, and destroys the cluster with cleanup proof. Before projecting it verifies that the target migration ledger matches the requested profile and uses a read-only session. It prints a stable JSON projection and never prints a DSN, socket path or credential.
 
 The G3s contract note is `docs/reviews/v29-g3s-contract-note.md`; the acceptance matrix and accepted scope limits are `docs/reviews/v29-g3s-conformance-matrix.md` and `docs/reviews/v29-g3s-deviation-ledger.md`.
 
@@ -274,10 +321,11 @@ The G3s contract note is `docs/reviews/v29-g3s-contract-note.md`; the acceptance
 ## G4 Agent Run
 
 G4 adds **version 9** (`0009_runtime_agent_run`, domain `runtime`, file
-`v29/runtime/schema_v1.sql`, explicit dependency edge `(5, 7, 8)`) and the
-`g4` registry profile. The applied chain is `1,2,3,4,5,7,8,9`; version 6 stays
+`v29/runtime/schema_v1.sql`, explicit dependency edge `(5, 7, 8)`) and the legacy
+`g4` registry profile. The legacy applied chain is `1,2,3,4,5,7,8,9`; version 6 stays
 the unmarked wasm hole. G1/G2/G3 profiles keep their existing version sets and
-digests.
+digests. The later GC-08 increment adds a distinct `g4v2` profile
+(`1,2,3,4,5,7,8,9,10,11,12`) without rewriting this legacy G4 acceptance profile.
 
 The G4 implementation is a port, not a second runtime:
 
@@ -333,13 +381,14 @@ but overall G3 closure and an end-to-end permit lifecycle through a general-purp
 `LedgerPort` are not claimed: GC-05 through GC-11 remain open. In particular, additive
 schema_v3/migrations 10+11/`g3v2` are only a partial contract-v2 SQL/profile core with
 production approval/expiry, compensation/not-sent/visibility, absent-record not-sent CAS
-and retry-admission/redemption semantics; vector execution is limited to fourteen required
-pass lanes, with seven required lanes still `not_run` and two rows deferred (`pass=14` /
-`not_run=7` / `not_applicable=2`). `OA-COMP-NOTSENT-001` and `OA-CLAIMED-NO-BOUNDARY-001`
-remain `not_run` despite their new production semantics because each has one unproven
-required assertion; `ES-RETRY-002` and `ES-RETRY-003` also remain `not_run` despite the
-migration-11 production admission/redemption branch. The `OA-APPROVAL-001` caller-side
-unknown witness, unconfirmed-commit, operator, and restore vector semantics remain open.
+and retry-admission/redemption semantics; migration 12/`g4v2` settlement projection is
+only GC-08 production-partial evidence. Vector execution is limited to sixteen required
+pass lanes, with five required lanes still `not_run` and two rows deferred (`pass=16` /
+`not_run=5` / `not_applicable=2`). `OA-COMP-NOTSENT-001` and `OA-CLAIMED-NO-BOUNDARY-001`
+remain `not_run` despite their production semantics because each has one unproven
+required assertion; they and `ES-UNKNOWN-001` are the GC-08-relevant lanes still not run.
+The `OA-APPROVAL-001` caller-side unknown witness, unconfirmed-commit, operator, and
+restore vector semantics remain open.
 R2/F7 is closed only within the private trusted-clock contract; the `1000 ppm` rate bound,
 no-forward-step database-clock behavior and lease provenance are premises, not universal clock
 or lease-provenance guarantees. The general-purpose PostgreSQL

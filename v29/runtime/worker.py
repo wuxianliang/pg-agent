@@ -109,7 +109,7 @@ class RuntimeWorker:
 
     def __init__(self, driver: DriverPort, gateway: Any = None, *,
                  max_steps: int = 16, terminal_barrier: Any = None,
-                 barrier_port: Any = None) -> None:
+                 barrier_port: Any = None, settlement_projection: Any = None) -> None:
         if type(max_steps) is not int or max_steps < 1:
             raise ValueError("max_steps")
         self.driver = driver
@@ -117,6 +117,10 @@ class RuntimeWorker:
         self.max_steps = max_steps
         self.terminal_barrier = terminal_barrier
         self.barrier_port = barrier_port
+        # Optional GC-08 projection writer.  When present it is the sole path
+        # from committed V25 settlement facts into Cordis; a missing fact chain
+        # fails closed rather than falling back to a fabricated outcome.
+        self.settlement_projection = settlement_projection
         self._owners: dict[str, ProviderOwner] = {}
 
     def _owner(self, run_id: str) -> ProviderOwner:
@@ -126,6 +130,29 @@ class RuntimeWorker:
                                        {"run_id": str(run_id)})
             self._owners[str(run_id)] = owner
         return owner
+
+    def _project(self, run_id: str, step: DriverStep) -> Any:
+        if self.settlement_projection is None:
+            return None
+        return self.settlement_projection.project_effect(run_id, step.effect_id, step.token)
+
+    @staticmethod
+    def _projection_disposition(projected: Any) -> str | None:
+        if projected is None:
+            return None
+        if isinstance(projected, Mapping):
+            value = projected.get("disposition")
+        else:
+            value = getattr(projected, "disposition", None)
+        return value if isinstance(value, str) else None
+
+    @staticmethod
+    def _projection_receipt(projected: Any) -> Mapping[str, Any]:
+        if isinstance(projected, Mapping):
+            value = projected.get("receipt")
+        else:
+            value = getattr(projected, "receipt", None)
+        return dict(value) if isinstance(value, Mapping) else {"disposition": RuntimeWorker._projection_disposition(projected)}
 
     def drive(self, run_id: str, *, run_barrier: bool = False) -> dict[str, Any]:
         run_id = str(run_id)
@@ -141,6 +168,36 @@ class RuntimeWorker:
             step = self.driver.step(run_id)
             if step is None:
                 break
+            # Crash recovery first: if V25 settlement is already committed for
+            # this claimed effect, project that durable fact and never resend
+            # the external action.  Projection itself performs no external IO.
+            recovered = self._project(run_id, step)
+            recovered_disposition = self._projection_disposition(recovered)
+            if recovered_disposition in {"committed", "replay"}:
+                trail.append({
+                    "effect_id": step.effect_id, "kind": step.kind,
+                    "disposition": "projection_recovery",
+                    "projection": recovered_disposition,
+                    "receipt": self._projection_receipt(recovered),
+                })
+                count += 1
+                continue
+            if recovered_disposition == "refused":
+                trail.append({
+                    "effect_id": step.effect_id, "kind": step.kind,
+                    "disposition": "projection_refused",
+                    "projection": recovered_disposition,
+                    "receipt": self._projection_receipt(recovered),
+                })
+                break
+            if step.context.get("projection_recovery_only"):
+                trail.append({
+                    "effect_id": step.effect_id, "kind": step.kind,
+                    "disposition": "projection_recovery_not_run",
+                    "projection": recovered_disposition or "not_configured",
+                })
+                break
+
             owner = self._owner(run_id)
             dispatch = GatewayDispatch(
                 effect_id=step.effect_id, run_id=run_id, kind=step.kind,
@@ -156,6 +213,43 @@ class RuntimeWorker:
                     residual_debt={"reason": "send_exception",
                                    "error_type": type(exc).__name__},
                 )
+
+            # In production projection mode the V25 owner must have committed
+            # its settle transaction before Cordis is updated.  If that fact is
+            # absent or the exact ToolResultRecord is unavailable, fail closed:
+            # leave the claim to expire/recover rather than fabricating success
+            # or converting known_not_sent into a failure.
+            if self.settlement_projection is not None:
+                projected = self._project(run_id, step)
+                projected_disposition = self._projection_disposition(projected)
+                if projected_disposition in {"committed", "replay"}:
+                    trail.append({
+                        "effect_id": step.effect_id, "kind": step.kind,
+                        "disposition": result.disposition,
+                        "projection": projected_disposition,
+                        "receipt": self._projection_receipt(projected),
+                    })
+                    count += 1
+                    continue
+                trail.append({
+                    "effect_id": step.effect_id, "kind": step.kind,
+                    "disposition": result.disposition,
+                    "projection": projected_disposition or "not_run",
+                    "receipt": self._projection_receipt(projected),
+                })
+                break
+
+            # Legacy non-projection drivers remain useful for the frozen G4 loop,
+            # but even there a definite not-sent result is never rewritten as a
+            # tool/model failure.  It remains claimed for the production V25 +
+            # projection path to recover from durable facts.
+            if result.disposition == "known_not_sent":
+                trail.append({
+                    "effect_id": step.effect_id, "kind": step.kind,
+                    "disposition": result.disposition, "projection": "not_configured",
+                })
+                break
+
             outcome = settlement_envelope(step, result)
             receipt = self.driver.settle(run_id, step.effect_id, step.token, outcome)
             trail.append({

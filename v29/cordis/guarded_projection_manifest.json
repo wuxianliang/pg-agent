@@ -1,0 +1,22 @@
+{
+ "base_sha256": "c55be1a2c0da4f2d8d51855efdc6a9c845e563e77bd588dfe3e866bc53fec275",
+ "direct_table_writes_forbidden": [
+  "v29_cordis.effects",
+  "v29_cordis.runs"
+ ],
+ "function_count": 1,
+ "functions": [
+  {
+   "name": "v29_cordis.advance_v2",
+   "signature": "advance_v2(uuid, bytea)"
+  }
+ ],
+ "owner": "v29_cordis_executor",
+ "schema": "v29-g4v2-guarded-projection-manifest-v1",
+ "search_path": "pg_catalog, v29_cordis, pg_temp",
+ "step_bytes": 7645,
+ "step_name": "0012_cordis_settlement_projection_v2",
+ "step_sha256": "db19c67862983e3552def7ee28f22a79dfab67557dd08b1341a62fb73bdb8f77",
+ "stub_replacements": [],
+ "version": 12
+}

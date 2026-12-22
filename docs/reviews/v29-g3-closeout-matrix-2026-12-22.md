@@ -1,6 +1,6 @@
 # V29 G3 full-scope closeout matrix
 
-日期：2026-12-22。基线：当前 HEAD `6f4a0a5` 的本轮工作树（D-G3-01 A/B acceptance、已实测的 R2/F7 clock repair、additive schema_v3 / migration 10+11 / `g3v2` profile、approval/expiry、compensation/not-sent/visibility、absent-record not-sent CAS 与 retry admission/redemption 生产语义，以及 16 条 required vector-runner pass evidence）。
+日期：2026-12-22。基线：当前 HEAD `6f4a0a5` 的本轮工作树（D-G3-01 A/B acceptance、已实测的 R2/F7 clock repair、additive schema_v3 / migration 10+11 / `g3v2` profile、approval/expiry、compensation/not-sent/visibility、absent-record not-sent CAS 与 retry admission/redemption 生产语义，以及 16 条 required vector-runner pass evidence；另含 GC-08 additive migration 12 / `g4v2` / `advance_v2` settlement projection、runtime writer、worker recovery 与 92-case focused gate）。
 
 性质：收口清单，不是新的 gate 证据。每条区分 **required / deferred / non-claim**；只有 required 行全部满足，且最终证据在同一冻结字节上复跑通过，才能声明原计划 full-scope G3 收口。
 
@@ -23,7 +23,7 @@
 | GC-05 | OA/ES vector-bound execution | **in progress / partial** | 第一阶段合同前置已建立；第二阶段落地 additive schema_v3 / migration 10 / `g3v2` profile 的 SQL 核心语义；第三阶段首批 5 条 ES vector-bound lanes 已有独立 append-only result documents；第五阶段 3 条 approval/expiry lanes（`OA-ADMIT-001`、`OA-ADMIT-REPLAY-001`、`OA-EXPIRY-001`）已 pass；`OA-APPROVAL-001` 的 revoke/boundary 行锁顺序证据已执行，但 assertion index 2 的 commit-visibility Request unknown 没有真实 caller-side witness，按 fail-closed 规则记 `not_run`。第六阶段已实现 compensation terminal writeback、compensation identity reuse refusal、`mark_not_sent` durable reread、classify/reconcile durable-fact 分类与 ledger `known_not_sent` 分派，但 `OA-COMP-NOTSENT-001`、`OA-CLAIMED-NO-BOUNDARY-001`、`OA-VISIBILITY-001` 仍 `not_run`；第七阶段 3 条 crash-window lanes 已执行：`OA-VISIBILITY-001` pass，`OA-COMP-NOTSENT-001` 与 `OA-CLAIMED-NO-BOUNDARY-001` 各只有一条当前写集无法真实证明的 required assertion 保持 `not_run`；第八阶段 `ES-BOUNDARY-001` 与 `ES-OUTCOME-001` 两条 V25 ledger/owner vector lanes 已 pass；第九阶段已实现 absent-record not-sent CAS production semantics partial；第十阶段 `ES-CLAIM-CAS-001` 与 `OA-CLAIM-CAS-001` 两条真实双连接/PostgreSQL row-lock barrier vector lanes 已 pass；第十一阶段 `ES-RETRY-001` ledger-key-only/no-wire-field retry-policy vector lane 已 pass，合计为 14 条 required lanes pass、7 条 required lanes `not_run`；第十二阶段 migration 11 已实现 retry admission/redemption production semantics partial（`new_attempt_authorizations`、peer-dedup binding、exact wire-byte check、trusted `known_not_sent` admission、attempt>1 obligation CAS redemption）；第十三阶段 `ES-RETRY-002` 与 `ES-RETRY-003` 两条 retry admission/redemption vector lanes 已 pass，合计为 16 条 required lanes pass、5 条 required lanes `not_run`。unconfirmed-commit 的 caller-side unknown 分层证据只有 OA-APPROVAL-001 内 honest `not_run` 子证据、不是 SQL/vector witness；operator authoritative-reread/cancel interaction、restore checklist/dispatch-reopen vector 语义均未关闭，GC-05 **不得判 pass**。完成标准仍是 21 required 有实际 assertion/forbidden/io/write evidence，2 deferred 不 silently drop |
 | GC-06 | native real process execution | **open** | vendored `ProcessInvokeExecutor` 进入 `v29_owner_execute`；typed descriptor/args 与 durable identity/digest 绑定；external IO 前 IDLE；最多一次 spawn；unknown 不重放 |
 | GC-07 | durable ToolResultRecord lifecycle | **open** | guard-local append/fsync → PG pending promotion → settle 同事务 settled；crash recovery 不重跑；digest mismatch quarantine/debt |
-| GC-08 | V25 settle → Cordis settlement/projection | **open** | 真实 Cordis `tool_call` effect 经既有 `advance` writer 进入 terminal outcome；V25 receipt、ToolResultRecord、Cordis effect 的 identity/digest 对齐；unknown 不伪造 success |
+| GC-08 | V25 settle → Cordis settlement/projection | **production partial** | 已落地 additive `advance_v2`/settlement projection：committed V25 settle fact 可投影为真实 Cordis terminal `not_sent`/`unknown`，receipt/identity/digest 对齐，重复投影 exact replay、不双写；`responded_*` 在 ToolResultRecord 缺失或 lifecycle 未生产实现时 fail closed/not_run、不伪造 success。仍未声明 GC-08 pass：GC-07 durable ToolResultRecord lifecycle 未关闭，vector lanes 无 pass 宣称 |
 | GC-09 | final receipt/evidence binding | **open** | receipt 绑定最终 HEAD/input/environment/artifact hashes、cleanup、vector execution 和完整 regression；写后重读校验；不覆盖旧证据 |
 | GC-10 | active docs match actual result | **open** | G3/G3s/G4 matrix、ledger、README、open-issues 不再保留 D-G3-01 open 或 R2/F7 parked 的过期陈述；历史报告不改写 |
 | GC-11 | final double run on frozen bytes | **open** | 同一最终提交字节连续两次完整 regression/acceptance 通过；公开报告只含状态、计数、digest |
@@ -212,6 +212,17 @@
 - manifest 状态边界：本阶段写集只允许 runner/test/closeout matrix，未改 freeze-amendment manifest 中这两行的 `implementation_status`；该 hard-pin/contract 版本边界与前阶段相同，不是 lane evidence 缺失。
 - 仍未关闭的 5 条 required OA/ES lanes：`ES-UNKNOWN-001`、`OA-APPROVAL-001`、`OA-CLAIMED-NO-BOUNDARY-001`、`OA-COMP-NOTSENT-001`、`OA-EXPIRY-002`。本节不改变生产 SQL/ledger/native/contract、freeze-amendment manifest、历史报告或 2 条 deferred rows 的处置。
 
+
+## 5.14 GC-08 production semantics partial（2026-12-22，Cordis settlement projection）
+
+本阶段只记录 GC-08 的 production semantics partial；它**不是** vector execution evidence，不宣称任何 GC-08/OA/ES vector lane pass，也不关闭 GC-07 durable ToolResultRecord lifecycle：
+
+- 新增 additive migration `0012_cordis_settlement_projection_v2`（version 12，依赖 7/8）与独立 `g4v2` profile `1,2,3,4,5,7,8,9,10,11,12`；legacy `g3`/`g4` profile version set 不变，version 6 wasm hole 不变，unknown probe 移到 version 13。migration 12 由 `tools/compose_cordis_projection.py` 生成并受 `guarded_projection_manifest.json` exact-byte 绑定；frozen `schema_v1.sql`/`schema_v2.sql` 未修改。
+- `v29_cordis.advance_v2` 是同 schema/owner 的窄 versioned writer：`v=1` 直接委托 frozen `v29_cordis.advance`；`v=2/class=not_sent` 只接受 closed `{kind,request_key}` body、精确 claimed token、model/tool kind 与 effect 一致时写入 terminal `not_sent`，outcome/outcome_digest 为 NULL，清 claim/lease 并记录 settled_at。该路径不写 successors/intents/events/unknown debt；`not_sent` 是 versioned additive completion，runtime 不直接 INSERT/UPDATE frozen `v29_cordis.effects`/`runs`，settlement terminal mutation 只经 frozen `advance` 或 additive `advance_v2`。receipt 只使用既有 `v29_cordis.requests` 的 exact replay/conflict 语义，stale token/kind mismatch/closed-shape violation均 fail closed。
+- 生产 runtime 侧新增 `CordisSqlDriver` 与 `SettlementProjectionWriter`：projection 只在 committed V25 settle receipt 存在后运行，重读 settle/outcome/execution/obligation/effect 并校验 identity/digest/claim alignment。`send_uncertain` 走 frozen v1 `advance` 的 `unknown`；`known_not_sent` 走 `advance_v2`；`responded_ok/error` 在 exact ToolResultRecord 缺失、digest/shape 不符或 lifecycle 未实现时为 `not_run`/refusal，绝不伪造 success。worker 在 dispatch 前优先 projection recovery；recovery-only effect 不重发 external IO，legacy direct path 也不再把 `known_not_sent` 改写为 failure。
+- 实测 focused evidence：`tools/compose_cordis_projection.py --check` pass；`v29/tests/test_settlement_projection.py` 通过 `92` cases，覆盖 v1 delegation、real tool_call not_sent、not_sent terminal/replay/stale/conflict、unknown debt/no-resend、缺失 ToolResultRecord fail-closed、identity digest mismatch、crash-after-settle recovery、双 worker 一 committed 一 replay、runtime direct effects/runs write negative probes、IDLE 连接状态与 exact-record positive projection。该 exact-record positive 是手工 seeded durable record 的 narrow writer proof，不是 GC-07 lifecycle evidence。
+- 未关闭：GC-07 guard-local append/fsync → PG pending promotion → settle-transaction settled lifecycle、digest quarantine/debt、native real process execution、GC-08 vector lanes、GC-09..GC-11。因而 GC-08 当前仅为 **production partial**，不是 pass。
+
 ## 6. 复现
 
 ```bash
@@ -222,4 +233,5 @@ export PATH="$HOME/.cargo/bin:$PATH"
 .venv/bin/python v29/tests/test_g3_contract_v2.py                       # independent 40-case contract-v2 freeze gate
 .venv/bin/python v29/tests/test_g3_pg_ledger.py                          # focused 24-case PostgreSQL ledger gate, included in the main regression
 .venv/bin/python v29/tests/test_g3_vector_runner.py                     # independent 325-case vector runner gate: pass=16 / not_run=5 / not_applicable=2
+.venv/bin/python v29/tests/test_settlement_projection.py                 # independent 92-case GC-08 settlement-projection gate
 ```

@@ -194,23 +194,68 @@ and concurrent losers create no new attempt.
 This status does **not** close GC-05 or all OA/ES vector semantics. The 440-case
 schema-v3/retry-admission gate is independent and outside the 24-gate regression. Vector
 execution is partial rather than absent: the independent vector runner has pass result
-documents for fourteen required lanes (`ES-CANON-001`, `ES-VERSION-001`, `ES-CONFLICT-001`,
+documents for sixteen required lanes (`ES-CANON-001`, `ES-VERSION-001`, `ES-CONFLICT-001`,
 `ES-REPLAY-001`, `ES-STALE-001`, `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`,
 `OA-VISIBILITY-001`, `ES-BOUNDARY-001`, `ES-OUTCOME-001`, `OA-CLAIM-CAS-001`,
-`ES-CLAIM-CAS-001` and `ES-RETRY-001`); the other seven required lanes remain `not_run`
-(`ES-RETRY-002`, `ES-RETRY-003`, `ES-UNKNOWN-001`, `OA-APPROVAL-001`,
+`ES-CLAIM-CAS-001`, `ES-RETRY-001`, `ES-RETRY-002` and `ES-RETRY-003`); the other five
+required lanes remain `not_run` (`ES-UNKNOWN-001`, `OA-APPROVAL-001`,
 `OA-CLAIMED-NO-BOUNDARY-001`, `OA-COMP-NOTSENT-001` and `OA-EXPIRY-002`), while
 `OA-CANCEL-001` and `OA-RESTORE-001` are the two deferred `not_applicable_for_g3` rows. The
-runner partition remains `pass=14`, `not_run=7`, `not_applicable=2`. `OA-COMP-NOTSENT-001`
-and `OA-CLAIMED-NO-BOUNDARY-001` each remain `not_run` because one required assertion is
-still outside the current production write set. Migration-11 retry admission is focused
-SQL/ledger gate evidence only: `ES-RETRY-002` and `ES-RETRY-003` remain `not_run`.
-`OA-APPROVAL-001` also remains `not_run` because its commit-visibility Request-unknown
-assertion lacks a real caller-side witness; that unknown witness is not closed.
-Approval/expiry vector evidence is partial (`OA-APPROVAL-001` still lacks pass evidence and
-`OA-EXPIRY-002` is unexecuted). Unconfirmed-commit `unknown` and the operator/restore vector
-lanes (including authoritative-reread/cancel interaction and restore checklist/dispatch-reopen
-behavior) remain open. GC-05 is **in progress / partial**.
+runner partition remains `pass=16`, `not_run=5`, `not_applicable=2` in the 325-case
+independent runner gate. `OA-COMP-NOTSENT-001` and `OA-CLAIMED-NO-BOUNDARY-001` each remain
+`not_run` because one required assertion is still outside the current production write set;
+they and `ES-UNKNOWN-001` are also the GC-08-relevant lanes left unexecuted by the
+settlement-projection increment. `OA-APPROVAL-001` also remains `not_run` because its
+commit-visibility Request-unknown assertion lacks a real caller-side witness; that unknown
+witness is not closed. Approval/expiry vector evidence is partial (`OA-APPROVAL-001` still
+lacks pass evidence and `OA-EXPIRY-002` is unexecuted). Unconfirmed-commit `unknown` and the
+operator/restore vector lanes (including authoritative-reread/cancel interaction and restore
+checklist/dispatch-reopen behavior) remain open. GC-05 is **in progress / partial**.
+
+
+### GC-08 additive Cordis settlement projection status (2026-12-22, production partial)
+
+The current tree adds migration version 12 `0012_cordis_settlement_projection_v2`
+(`depends_on=(7, 8)`), composer-generated `v29/cordis/schema_v3_projection.sql`, the
+exact-byte `v29/cordis/guarded_projection_manifest.json`, and the separate `g4v2` profile
+`1,2,3,4,5,7,8,9,10,11,12`. Legacy `g3`/`g4` profiles, the frozen Cordis schema files and
+the version-6 wasm hole are unchanged. This is additive GC-08 production evidence only;
+it does not close GC-07, GC-08 or any vector lane.
+
+`v29_cordis.advance_v2` is deliberately narrow and versioned. `v=1` delegates to frozen
+`v29_cordis.advance`; `v=2/class=not_sent` accepts only a closed `{kind,request_key}` body
+with the exact claimed token and matching effect kind, then commits terminal `not_sent`
+with null outcome/outcome digest. `not_sent` is therefore a versioned additive completion,
+not a direct runtime write into frozen `v29_cordis.effects` or `runs`: runtime code has no
+direct INSERT/UPDATE path to those tables, and settlement-terminal mutations go only
+through `advance`/`advance_v2`. Exact replay uses the existing `v29_cordis.requests` receipt;
+stale claims, kind mismatches, malformed closed shapes and request-payload conflicts fail
+closed.
+
+`v29/runtime/cordis_sql_driver.py` and `v29/runtime/settlement_projection.py` project a
+Cordis effect only after the committed V25 settle receipt exists. The writer re-reads
+settle/outcome/execution/obligation/effect facts and requires identity, artifact/input
+digest, visibility, settlement state, fence/ticket and claim alignment. `send_uncertain`
+uses the frozen v1 `unknown` writer; `known_not_sent` uses `advance_v2`. `responded_ok`
+and `responded_error` remain fail closed as `not_run` or refusal when the exact settled
+ToolResultRecord is absent, noncanonical, digest/shape-mismatched, or lifecycle-unimplemented.
+Because GC-07 durable ToolResultRecord production is still open, those two response classes
+are not claimed as production success/failure projection and must never be fabricated.
+
+Worker recovery now tries settlement projection before dispatch. A claimed effect whose V25
+settle fact is already committed is recovery-only: it is projected from durable facts and
+never re-sent as external IO. If projection cannot prove the fact chain it fails closed or
+leaves the claim for recovery; legacy non-projection mode likewise no longer converts
+`known_not_sent` into a synthetic model/tool failure. Focused evidence is the 92-case
+`v29/tests/test_settlement_projection.py` gate plus the composer exact-byte check. Its
+exact-record positive is manually seeded and is narrow writer evidence, not GC-07 lifecycle
+evidence.
+
+The main regression remains **24 gates / 1051 cases** with aggregate **19/19**, and the
+independent schema-v3 gate remains 440 cases. The vector partition is unchanged by this
+increment at `pass=16`, `not_run=5`, `not_applicable=2`; `ES-UNKNOWN-001`,
+`OA-CLAIMED-NO-BOUNDARY-001` and `OA-COMP-NOTSENT-001` remain `not_run`. GC-08 is therefore
+**production partial**, not pass.
 
 For GC-03 accounting, contract v2 explicitly permits the controlled catalog/profile
 exception in root `v29/migrations.py`. Consequently the active invariant is behavioral:
@@ -222,7 +267,7 @@ byte or fresh evidence digest is byte-identical.
 > Historical-record note: every dated review/candidate/scope-decision subsection below is a
 > point-in-time record. Its then-current counts and "open" / "parked" statements are preserved
 > unchanged; the active status is the 2026-12-22 summary, the R2/F7 disposition, and the
-> GC-05 additive schema-v3 status above.
+> GC-05 additive schema-v3 status and GC-08 settlement-projection status above.
 
 ### Review outcome (2026-12-20, fourth review)
 

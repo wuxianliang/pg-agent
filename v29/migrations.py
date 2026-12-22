@@ -139,6 +139,7 @@ ADVISORY_LOCK_KEY = 829051001
 PGINSTALL_SOURCE = Path("/Users/wxl/Projects/pgembed/src/pgembed/pginstall")
 G2_GUARDED_DDL_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "guarded_ddl_manifest.json"
 G4_GUARDED_DDL_MANIFEST_PATH = PACKAGE_ROOT / "runtime" / "guarded_ddl_manifest.json"
+G4V2_GUARDED_PROJECTION_MANIFEST_PATH = PACKAGE_ROOT / "cordis" / "guarded_projection_manifest.json"
 SCRATCH_ROOT = PACKAGE_ROOT / ".scratch"
 # PostgreSQL refuses a Unix socket path longer than 103 bytes.  A checkout under a
 # RepoPrompt worktree easily exceeds that, so sockets live in a short, per-run
@@ -172,6 +173,7 @@ MIGRATION_CATALOG_ENTRIES = (
     MigrationCatalogEntry(9, "0009_runtime_agent_run", "runtime", "registrar_file", ("schema_v1.sql",), (5, 7, 8), True, False, False),
     MigrationCatalogEntry(10, "0010_exec_obligation_contract_v2", "exec", "registrar_file", ("schema_v3.sql",), (8,), True, False, False),
     MigrationCatalogEntry(11, "0011_exec_new_attempt_policy", "exec", "registrar_file", ("schema_v3_retry.sql",), (10,), True, False, False),
+    MigrationCatalogEntry(12, "0012_cordis_settlement_projection_v2", "cordis", "registrar_file", ("schema_v3_projection.sql",), (7, 8), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -189,6 +191,10 @@ G4_REQUIRED_VERSIONS = tuple(sorted(set(G3_REQUIRED_VERSIONS) | {9}))
 # G3V2 layers the additive contract-v2 obligation successor on the legacy G3
 # chain.  The legacy g3 and g4 profiles keep their exact frozen version sets.
 G3V2_REQUIRED_VERSIONS = tuple(sorted(set(G3_REQUIRED_VERSIONS) | {10, 11}))
+# G4V2 is the GC-08 production chain: the complete legacy G4 chain plus the
+# additive V25 contract successors and the Cordis settlement projection.  It is
+# a distinct profile so G2/G3/G4 legacy acceptance keeps its exact frozen sets.
+G4V2_REQUIRED_VERSIONS = tuple(sorted(set(G4_REQUIRED_VERSIONS) | {10, 11, 12}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -196,6 +202,7 @@ REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g3": G3_REQUIRED_VERSIONS,
     "g4": G4_REQUIRED_VERSIONS,
     "g3v2": G3V2_REQUIRED_VERSIONS,
+    "g4v2": G4V2_REQUIRED_VERSIONS,
 }
 REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g1": frozenset(G1_REQUIRED_VERSIONS),
@@ -203,6 +210,7 @@ REGISTRY_PROFILE_ALLOWED_VERSIONS = {
     "g3": frozenset(G3_REQUIRED_VERSIONS),
     "g4": frozenset(G4_REQUIRED_VERSIONS),
     "g3v2": frozenset(G3V2_REQUIRED_VERSIONS),
+    "g4v2": frozenset(G4V2_REQUIRED_VERSIONS),
 }
 STEP_NAMES = {entry.version: entry.step_name for entry in MIGRATION_CATALOG_ENTRIES}
 REGISTRAR_BINDINGS = (
@@ -813,13 +821,22 @@ def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
         if 7 not in steps or 8 not in steps or 10 not in steps or 11 not in steps:
             raise MigrationConfigurationError("G3V2 profile requires versions 7, 8, 10 and 11")
         return
+    if profile == "g4v2":
+        present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
+        if present_holes:
+            raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
+        required = {7, 8, 9, 10, 11, 12}
+        missing = sorted(required - set(steps))
+        if missing:
+            raise MigrationConfigurationError(f"G4V2 profile requires versions {sorted(required)}; missing {missing}")
+        return
 
 
 def _load_step_registry(
     registrar_modules: Mapping[str, Any] | None = None,
     profile: str = "current",
 ) -> StepRegistry:
-    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4"}:
+    if profile not in {"current", "g1", "g2", "g3", "g3v2", "g4", "g4v2"}:
         raise MigrationConfigurationError("unknown migration registry profile")
     _validate_migration_catalog()
     allowed_versions = REGISTRY_PROFILE_ALLOWED_VERSIONS.get(profile)
@@ -2037,6 +2054,8 @@ def _apply_one_step(
                         _validate_g3_guarded_step(step)
                     elif step.version == 9:
                         _validate_g4_guarded_step(step)
+                    elif step.version == 12:
+                        _validate_g4v2_guarded_step(step)
                     else:
                         _validate_g2_guarded_step(step)
                 cursor.execute(step.buffer)
@@ -5177,6 +5196,60 @@ def _validate_g3_guarded_step(step: ExecutableStep) -> None:
         )
 
 
+def _load_g4v2_guarded_projection_manifest() -> dict[str, Any]:
+    """Load the exact reviewed inventory that admits GC-08 projection DDL."""
+    try:
+        raw = G4V2_GUARDED_PROJECTION_MANIFEST_PATH.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise MigrationConfigurationError("G4V2 guarded projection manifest is absent") from exc
+    try:
+        manifest = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise MigrationConfigurationError("G4V2 guarded projection manifest is not valid JSON") from exc
+    if not isinstance(manifest, dict) or manifest.get("schema") != "v29-g4v2-guarded-projection-manifest-v1":
+        raise MigrationConfigurationError("G4V2 guarded projection manifest schema is unsupported")
+    if manifest.get("version") != 12 or manifest.get("step_name") != "0012_cordis_settlement_projection_v2":
+        raise MigrationConfigurationError("G4V2 guarded projection manifest version or step is unsupported")
+    if not isinstance(manifest.get("step_sha256"), str) or re.fullmatch(r"[0-9a-f]{64}", manifest["step_sha256"]) is None:
+        raise MigrationConfigurationError("G4V2 guarded projection manifest digest is malformed")
+    functions = manifest.get("functions")
+    if not isinstance(functions, list) or len(functions) != 1:
+        raise MigrationConfigurationError("G4V2 guarded projection manifest must declare exactly one function")
+    entry = functions[0]
+    if not isinstance(entry, dict) or entry.get("name") != "v29_cordis.advance_v2" or not isinstance(entry.get("signature"), str):
+        raise MigrationConfigurationError("G4V2 guarded projection manifest function entry is malformed")
+    if manifest.get("owner") != "v29_cordis_executor":
+        raise MigrationConfigurationError("G4V2 guarded projection owner is not the cordis executor")
+    if manifest.get("stub_replacements") not in (None, []):
+        raise MigrationConfigurationError("G4V2 projection must not replace any frozen stub or writer")
+    return manifest
+
+
+def _validate_g4v2_guarded_step(step: ExecutableStep) -> None:
+    """Admit step 12 only as the byte-exact composed additive projection."""
+    manifest = _load_g4v2_guarded_projection_manifest()
+    if step.version != manifest["version"] or step.name != manifest["step_name"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded projection step identity does not match the manifest")
+    if _sha256_text(step.buffer) != manifest["step_sha256"]:
+        raise MigrationApplyError("guard_artifact_invalid", "guarded projection step bytes differ from the manifest digest")
+    expected = sorted((entry["name"].lower(), entry["signature"].lower()) for entry in manifest["functions"])
+    observed = sorted(_scan_guarded_step_functions(step.buffer))
+    if observed != expected:
+        raise MigrationApplyError(
+            "guard_artifact_invalid",
+            f"guarded projection function set differs from the manifest: {len(observed)} observed vs {len(expected)} declared",
+        )
+    normalized = _normalize_sql(step.buffer)
+    forbidden = (
+        r"\bINSERT\s+INTO\s+v29_cordis\.(effects|runs)\b",
+        r"\bUPDATE\s+v29_cordis\.runs\b",
+        r"\bDELETE\s+FROM\s+v29_cordis\.(effects|runs)\b",
+        r"CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+v29_cordis\.advance\s*\(",
+    )
+    if any(re.search(pattern, normalized, re.IGNORECASE) for pattern in forbidden):
+        raise MigrationApplyError("guard_artifact_invalid", "projection DDL contains a forbidden direct terminal-write or frozen-writer replacement")
+
+
 def _validate_g2_guarded_step(step: ExecutableStep) -> None:
     """Admit a post-G1 function-bearing step only when it matches the manifest exactly."""
     manifest = _load_g2_guarded_ddl_manifest()
@@ -5640,8 +5713,8 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             connection,
             registry,
             lambda cursor: cursor.execute(
-                # 10 is a real step since G3V2; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (12, '0012_unknown', %s)",
+                # Versions 10-12 are real steps; the probe uses a version no catalog names.
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (13, '0013_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",

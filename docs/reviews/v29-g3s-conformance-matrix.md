@@ -1,6 +1,6 @@
 # V29 G3s conformance matrix
 
-**Verdict: the G3s M1–M4 gates are green on this tree, with the accepted trust-boundary limits recorded in the deviation ledger.** G3s is an appended segment after G3; it does not rewrite G2/G3 artifacts, did not itself change the migration catalog, and does not claim G4/G5/G7 or a production runtime. The frozen `0007_cordis_kernel` and `guarded_ddl_manifest.json` remain byte-identical. A separate later GC-05 increment has added contract-v2 migration 10 outside the G3s segment; it does not retroactively make G3s a schema or vector-execution gate.
+**Verdict: the G3s M1–M4 gates are green on this tree, with the accepted trust-boundary limits recorded in the deviation ledger.** G3s is an appended segment after G3; it does not rewrite G2/G3 artifacts, did not itself change the migration catalog, and does not claim G4/G5/G7 or a production runtime. The frozen `0007_cordis_kernel` and `guarded_ddl_manifest.json` remain byte-identical. Separate later GC-05/GC-08 increments have added contract-v2 migrations 10/11 and settlement-projection migration 12 outside the G3s segment; they do not retroactively make G3s a schema or vector-execution gate.
 
 | item | value |
 |---|---|
@@ -12,9 +12,9 @@
 | static gate | `.venv/bin/python v29/tests/test_cordis_slots.py` — 63 cases, exit 0 |
 | live gate | `.venv/bin/python v29/tests/test_cordis_slots.py --live` — 277 cases, exit 0 on the G3 scratch PostgreSQL 18.4 chain |
 | CLI | `python -m v29.cli slots --profile g3` (static) and `--live` (read-only projection) |
-| applied chain (live) | legacy G3 chain `1,2,3,4,5,7,8`; version 6 remains the reserved wasm hole. The separate additive `g3v2` chain is `1,2,3,4,5,7,8,10,11` and is not the G3s live profile |
+| applied chain (live) | legacy G3 chain `1,2,3,4,5,7,8`; version 6 remains the reserved wasm hole. The separate additive `g3v2` chain is `1,2,3,4,5,7,8,10,11`, the GC-08 `g4v2` chain is `1,2,3,4,5,7,8,9,10,11,12`, and neither is the G3s live profile |
 | G3 gate precondition | G3-S8 completion evidence in LoopX records `g3_accept=pass`; this is gate evidence, not full-scope G3 closure. G3s did not modify `v29/exec/**` and did not rerun G3 acceptance |
-| kernel mutation | none by G3s: zero DDL, zero new migration, zero `v29/cordis/schema_*` changes (the later exec-side versions 10/11 are outside G3s) |
+| kernel mutation | none by G3s: zero DDL, zero new migration, zero `v29/cordis/schema_*` changes by G3s (the later exec-side versions 10/11 and Cordis projection version 12 are outside G3s) |
 
 ## 0.1 Current G3 baseline note (2026-12-22)
 
@@ -33,12 +33,13 @@ reread, and retry admission/redemption. That independent schema-v3 gate is not i
 This note does not widen G3s. The G3s live evidence above remains on the legacy G3 chain
 `1,2,3,4,5,7,8`; schema v3 and migration 11 are exec-side additive work, not a Cordis
 kernel mutation and not a G3s vector. GC-05 remains **in progress / partial**, but vector
-execution is no longer absent: fourteen required lanes pass (the first five ES lanes,
+execution is no longer absent: sixteen required lanes pass (the first five ES lanes,
 `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`, `OA-VISIBILITY-001`,
-`ES-BOUNDARY-001`, `ES-OUTCOME-001`, `OA-CLAIM-CAS-001`, `ES-CLAIM-CAS-001` and
-`ES-RETRY-001`), seven required OA/ES lanes remain `not_run`, and
-`OA-CANCEL-001`/`OA-RESTORE-001` are the two deferred `not_applicable_for_g3` rows. The
-runner partition is `pass=14` / `not_run=7` / `not_applicable=2`.
+`ES-BOUNDARY-001`, `ES-OUTCOME-001`, `OA-CLAIM-CAS-001`, `ES-CLAIM-CAS-001`,
+`ES-RETRY-001`, `ES-RETRY-002` and `ES-RETRY-003`), five required OA/ES lanes remain
+`not_run`, and `OA-CANCEL-001`/`OA-RESTORE-001` are the two deferred
+`not_applicable_for_g3` rows. The runner partition is `pass=16` / `not_run=5` /
+`not_applicable=2` in the independent 325-case gate.
 Schema v3 and the PostgreSQL ledger adapter now implement production approval/expiry,
 compensation/not-sent/visibility, and absent-record not-sent CAS semantics. Migration 11
 adds durable `v29_exec.new_attempt_authorizations`, closed `PeerDedupDescriptorBindingV1`
@@ -46,8 +47,8 @@ admission, exact cross-attempt peer-dedup wire-key byte checking (`wire_key_byte
 `SETTLED/known_not_sent` admission, and attempt>1 redemption on the `g3v2` chain only
 through the obligation row lock/generation CAS plus same-transaction SQL revalidation/atomic
 `issued -> consumed` transition. Frozen legacy chains without the authorization table keep
-their frozen direct-insert path. These are production SQL/ledger semantics only: `ES-RETRY-002` and
-`ES-RETRY-003` remain `not_run`. The absence branch is narrow: `mark_not_sent`/
+their frozen direct-insert path. `ES-RETRY-002` and `ES-RETRY-003` now have pass evidence at
+vector level. The absence branch is narrow: `mark_not_sent`/
 `reconcile_orphan` may write `planned -> resolved_not_sent` only when the obligation is
 still `planned`, explicit non-empty `expected_version` exactly matches the generation
 re-read under lock, the same transaction holds the obligation row lock/CAS,
@@ -63,6 +64,23 @@ has one unproven required assertion. `OA-APPROVAL-001` also remains `not_run` be
 caller-side commit-visibility unknown witness is absent. Unconfirmed-commit `unknown`,
 operator authoritative-reread/cancel interaction, and restore checklist/dispatch-reopen
 vector semantics are not closed.
+
+GC-08 is also only **production partial** in the current tree, outside the G3s segment.
+Additive migration 12 `0012_cordis_settlement_projection_v2` depends on `(7, 8)`, binds
+composer-generated `v29/cordis/schema_v3_projection.sql` through
+`guarded_projection_manifest.json`, and forms the distinct `g4v2` profile
+`1,2,3,4,5,7,8,9,10,11,12`; legacy `g3`/`g4` remain unchanged. `v29_cordis.advance_v2`
+delegates `v=1` to frozen `advance` and adds only the closed `v=2/class=not_sent`
+completion. That `not_sent` completion is versioned and additive: runtime code does not
+directly write frozen `v29_cordis.effects`/`runs`. `CordisSqlDriver` and
+`SettlementProjectionWriter` project only committed V25 settle facts; `send_uncertain`
+uses frozen v1 `unknown`, `known_not_sent` uses `advance_v2`, and `responded_ok/error`
+fail closed as `not_run`/refusal while the GC-07 ToolResultRecord lifecycle is absent or
+not exactly aligned. Worker recovery projects before dispatch and never re-sends a
+recovery-only effect. The focused `test_settlement_projection.py` gate is 92 cases. This
+does not alter G3s evidence, the 24-gate/1051-case regression, the 19/19 aggregate, the
+440-case schema-v3 gate, or the vector partition; `ES-UNKNOWN-001`,
+`OA-CLAIMED-NO-BOUNDARY-001` and `OA-COMP-NOTSENT-001` remain `not_run`.
 
 GC-03 accounting is behavioral rather than a fresh-evidence-digest byte freeze: the G1
 execution SHA remains unchanged and G2 must pass `g2_accept=pass` / `g2_evidence=pass`
