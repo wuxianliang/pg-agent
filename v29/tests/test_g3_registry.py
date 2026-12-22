@@ -49,9 +49,9 @@ def main() -> int:
     legacy_chain = migrations._load_step_registry(profile="g3")
     check(sorted(legacy_chain.steps) == [1, 2, 3, 4, 5, 7, 8], f"legacy g3 chain is unchanged, saw {sorted(legacy_chain.steps)}")
     chain = migrations._load_step_registry(profile="g3v2")
-    check(sorted(chain.steps) == [1, 2, 3, 4, 5, 7, 8, 10], f"g3v2 chain is 1,2,3,4,5,7,8,10, saw {sorted(chain.steps)}")
+    check(sorted(chain.steps) == [1, 2, 3, 4, 5, 7, 8, 10, 11], f"g3v2 chain is 1,2,3,4,5,7,8,10,11, saw {sorted(chain.steps)}")
     check(migrations.G3_REQUIRED_VERSIONS == (1, 2, 3, 4, 5, 7, 8), "G3 required versions remain frozen")
-    check(migrations.G3V2_REQUIRED_VERSIONS == (1, 2, 3, 4, 5, 7, 8, 10), "G3V2 required versions")
+    check(migrations.G3V2_REQUIRED_VERSIONS == (1, 2, 3, 4, 5, 7, 8, 10, 11), "G3V2 required versions")
     check(migrations.MIGRATION_CATALOG[10].step_name == "0010_exec_obligation_contract_v2", "version 10 catalog step name")
     check(migrations.MIGRATION_CATALOG[10].schema_filenames == ("schema_v3.sql",), "version 10 catalog schema file")
     check(migrations.MIGRATION_CATALOG[10].depends_on == (8,), "version 10 catalog dependency")
@@ -61,7 +61,7 @@ def main() -> int:
         connection = cluster.connect()
         try:
             applied = migrations._apply_registered_steps(connection, chain)
-            check(applied == [1, 2, 3, 4, 5, 7, 8, 10], f"the g3v2 chain applies, saw {applied}")
+            check(applied == [1, 2, 3, 4, 5, 7, 8, 10, 11], f"the g3v2 chain applies, saw {applied}")
             with connection.cursor() as cursor:
                 cursor.execute(
                     "SELECT p.proname, pg_get_function_identity_arguments(p.oid), "
@@ -69,7 +69,7 @@ def main() -> int:
                     "  FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                     " WHERE n.nspname = 'v29_exec'")
                 rows = {row[0]: row for row in cursor.fetchall()}
-            check(len(rows) == 33, f"33 functions in v29_exec after additive v3, saw {len(rows)}")
+            check(len(rows) == 47, f"47 functions in v29_exec after additive retry migration, saw {len(rows)}")
 
             for method in SERVICE:
                 name = "obligation_" + method
@@ -89,6 +89,13 @@ def main() -> int:
                 check(definer is True, f"{name} is SECURITY DEFINER")
                 check("search_path=v29_exec, v29_cordis, pg_catalog" in ",".join(config or ()),
                       f"{name} keeps the frozen search_path")
+
+            check("new_attempt_policy_apply" in rows and "new_attempt_authorization_redeem" in rows,
+                  "migration 11 installs the closed policy entrypoint and atomic redeemer")
+            check(rows["new_attempt_policy_apply"][2] == "v29_exec_owner" and rows["new_attempt_policy_apply"][3] is True,
+                  "new-attempt policy apply is owner-owned security definer")
+            check(rows["new_attempt_authorization_redeem"][2] == "v29_exec_owner" and rows["new_attempt_authorization_redeem"][3] is True,
+                  "new-attempt redeemer is owner-owned security definer")
 
             with connection.cursor() as cursor:
                 cursor.execute(

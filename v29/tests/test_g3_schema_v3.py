@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 import v29.migrations as migrations  # noqa: E402
-from v29.contracts.envelope import canonical_json_bytes, parse_response_envelope  # noqa: E402
+from v29.contracts.envelope import canonical_json_bytes, parse_canonical_json, parse_response_envelope  # noqa: E402
 from v29.exec import native  # noqa: E402
 from v29.exec.ledger import (  # noqa: E402
     PermitSqlAdapter,
@@ -215,6 +215,167 @@ def activate_owner(connection, owner: str, fence: str) -> None:
     connection.commit()
 
 
+def retry_descriptor() -> dict:
+    return {
+        "approval_id": "approval-retry",
+        "args_schema": {
+            "properties": {"dedup_key": "string", "input": "object"},
+            "required": ["input", "dedup_key"],
+            "schema_version": "v25-args-schema-v1",
+        },
+        "artifact_mode": "script", "artifact_path": "/tmp/retry-artifact.py",
+        "argv0": "/usr/bin/python3", "cwd": "/tmp", "env": {"LANG": "C"},
+        "limits": {"cleanup_margin_ms": 100, "max_action_deadline_ms": 900,
+                   "stderr_bytes": 1024, "stdout_bytes": 2048, "timeout_ms": 1000},
+        "profile": "v25-process-invoke-v1",
+        "resource": {"fd_policy": "stdio_only", "process_group": "new"},
+        "retry_policy": {"automatic_retry": "forbidden", "new_attempt": "requires_new_policy_commit",
+                         "schema_version": "v25-retry-policy-v1"},
+        "schema_version": "v25-process-descriptor-v1", "tool": "fixture.retry.tool",
+    }
+
+
+def retry_wire(execution_id: str, attempt: int, key: str = "same-key") -> dict:
+    return {
+        "args": {"dedup_key": key, "input": {"x": 1}},
+        "operation": "invoke", "reservation": "v25:%s:%s" % (execution_id, attempt),
+        "tool": "fixture.retry.tool", "v": 2,
+    }
+
+
+def domain_digest(domain: bytes, payload: bytes) -> str:
+    return hashlib.sha256(domain + b"\0" + payload).hexdigest()
+
+
+def retry_record(execution_id: str, attempt: int, descriptor_digest: str, wire: dict,
+                 owner: str, fence: str) -> dict:
+    input_digest = domain_digest(b"v25.input.v1", canonical_json_bytes(wire) + b"\n")
+    return {
+        "artifact_ref": {"approval_id": "approval-retry", "artifact_digest": "a" * 64,
+                         "artifact_mode": "script", "descriptor_digest": descriptor_digest,
+                         "runtime_digest": "b" * 64},
+        "attempt": attempt, "budget": {"max_units": 1},
+        "deadline": {"action_deadline_ms": 250}, "execution_id": execution_id,
+        "idempotency_key": "idem-" + execution_id,
+        "input_bytes_sha256": input_digest, "original_fence": fence, "original_owner": owner,
+        "retry_policy": {"automatic_retry": "forbidden", "new_attempt": "requires_new_policy_commit",
+                         "schema_version": "v25-retry-policy-v1"},
+    }
+
+
+def retry_policy_call(connection, raw: bytes, *, commit: bool = True) -> tuple[bytes, dict]:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT v29_exec.new_attempt_policy_apply(%s::bytea)", (raw,))
+        response = bytes(cursor.fetchone()[0])
+    if commit:
+        connection.commit()
+    return response, json.loads(response.decode("utf-8"))
+
+
+def retry_auth_count(connection, state: str | None = None) -> int:
+    sql = "SELECT count(*) FROM v29_exec.new_attempt_authorizations"
+    if state is not None:
+        sql += " WHERE state = " + repr(state)
+    with connection.cursor() as cursor:
+        cursor.execute(sql)
+        count = cursor.fetchone()[0]
+    connection.rollback()
+    return int(count)
+
+
+def retry_execution_auth_states(connection, execution_id: str) -> list[str]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT state FROM v29_exec.new_attempt_authorizations "
+            "WHERE execution_id = %s ORDER BY next_attempt",
+            (execution_id,))
+        states = [row[0] for row in cursor.fetchall()]
+    connection.rollback()
+    return states
+
+
+def make_retry_fixture(connection, execution_id: str | None = None) -> dict:
+    """Insert one trusted SETTLED known_not_sent attempt and derive exact retry inputs."""
+    execution_id = execution_id or ("exec-retry-" + uuid.uuid4().hex[:10])
+    owner = "owner-" + execution_id[-8:]
+    fence = "fence-" + execution_id[-8:]
+    obligation_id = str(uuid.uuid4())
+    activate_owner(connection, owner, fence)
+    descriptor = retry_descriptor()
+    descriptor_digest = domain_digest(b"v25.process.descriptor.v1", canonical_json_bytes(descriptor))
+    prior_wire = retry_wire(execution_id, 1)
+    next_wire = retry_wire(execution_id, 2)
+    prior_record = retry_record(execution_id, 1, descriptor_digest, prior_wire, owner, fence)
+    next_record = retry_record(execution_id, 2, descriptor_digest, next_wire, owner, fence)
+    prior_ticket = record_ticket_digest(prior_record)
+    prior_wire_sha = hashlib.sha256(canonical_json_bytes(prior_wire) + b"\n").hexdigest()
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_exec.execution_records "
+            "(execution_id, attempt, idempotency_key, original_fence, original_owner, artifact_digest, "
+            " artifact_mode, runtime_digest, approval_id, descriptor_digest, input_bytes_sha256, budget, "
+            " deadline, retry_policy, ticket_digest, core_state, outcome, outcome_digest, created_at_ms, updated_at_ms) "
+            "VALUES (%s,1,%s,%s,%s,%s,'script',%s,'approval-retry',%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,"
+            "'SETTLED','known_not_sent',%s,1,1)",
+            (execution_id, prior_record["idempotency_key"], fence, owner, "a" * 64, "b" * 64,
+             descriptor_digest, prior_record["input_bytes_sha256"],
+             canonical_json_bytes(prior_record["budget"]).decode(),
+             canonical_json_bytes(prior_record["deadline"]).decode(),
+             canonical_json_bytes(prior_record["retry_policy"]).decode(),
+             prior_ticket, "c" * 64))
+        cursor.execute(
+            "INSERT INTO v29_exec.external_obligations "
+            "(obligation_id, external_execution_id, origin_execution_id, effect_id, run_id, episode_id, fiber_id, "
+            " attribution_state, state, generation, compensation_policy_id, compensation_parameters) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,'unattributed','planned',1,%s,'{}'::jsonb)",
+            (obligation_id, execution_id, "origin-" + execution_id, str(uuid.uuid4()), str(uuid.uuid4()),
+             str(uuid.uuid4()), str(uuid.uuid4()), POLICY))
+        cursor.execute(
+            "INSERT INTO v29_exec.evidence_index "
+            "(evidence_id, execution_id, attempt, schema_version, idempotency_key, original_fence, current_fence, "
+            " ticket_digest, boundary_id, observation, response_digest, wire_sha256, monotonic_ms, "
+            " ledger_time_lower_bound_ms, ledger_time_upper_bound_ms, exit_code, signal, timed_out, stderr_truncated, "
+            " cleanup_status, manual_debt, residual_debt, artifact_digest, runtime_digest, visibility, retention_class, settlement_state) "
+            "VALUES (%s,%s,1,'v25-evidence-record-v2',%s,%s,%s,%s,NULL,'known_not_sent',NULL,%s,10,1,2,"
+            "NULL,NULL,NULL,NULL,'verified_clean',false,NULL,%s,%s,'visible','R3 observation JSONL','pending')",
+            (str(uuid.uuid4()), execution_id, prior_record["idempotency_key"], fence, fence,
+             prior_ticket, prior_wire_sha, "a" * 64, "b" * 64))
+    connection.commit()
+    payload = {
+        "descriptor": descriptor, "execution_id": execution_id, "next_attempt": 2,
+        "next_record": next_record, "next_wire": next_wire,
+        "peer_dedup_binding": {"descriptor_digest": descriptor_digest,
+                               "peer_promise": "same_key_non_repetition",
+                               "schema_version": "v29-peer-dedup-descriptor-binding-v1",
+                               "wire_key_field": "dedup_key"},
+        "policy_commit": True, "prior_attempt": 1, "prior_wire": prior_wire,
+    }
+    envelope_value = {"schema": "v29-new-attempt-policy/v1", "v": 1, "principal": "advisory",
+                      "request_key": "retry-" + uuid.uuid4().hex[:8],
+                      "method": "commit", "payload": payload}
+    return {"execution_id": execution_id, "owner": owner, "fence": fence,
+            "obligation_id": obligation_id, "expected_obligation_generation": 1,
+            "descriptor": descriptor, "descriptor_digest": descriptor_digest,
+            "prior_wire": prior_wire, "next_wire": next_wire,
+            "prior_record": prior_record, "next_record": next_record,
+            "payload": payload, "envelope": envelope_value,
+            "raw": canonical_json_bytes(envelope_value)}
+
+
+def retry_claim_request(fixture: dict) -> dict:
+    record = fixture["next_record"]
+    return {
+        "record": record, "auth": native.make_auth(fixture["owner"], fixture["fence"]),
+        "ticket_digest": record_ticket_digest(record),
+        "obligation_required": True,
+        "expected_obligation_generation": fixture["expected_obligation_generation"],
+    }
+
+
+def retry_claim(adapter, fixture: dict) -> dict:
+    return adapter.claim(retry_claim_request(fixture))
+
+
 def insert_restore_epoch(connection) -> str:
     restore_epoch_id = str(uuid.uuid4())
     with connection.cursor() as cursor:
@@ -347,6 +508,9 @@ def main() -> int:
     check(manifest["step"] == "0010_exec_obligation_contract_v2", "generated manifest names version-10 step")
     check(manifest["function_count"] == 26 and manifest["service_methods"] == 16,
           "manifest inventory carries the v3 helper surface plus sixteen service methods")
+    check(manifest["retry_step"]["step"] == "0011_exec_new_attempt_policy" and
+          manifest["retry_step"]["function_count"] == 14,
+          "manifest carries the additive retry step inventory")
     check(len(manifest["replaces_all"]) == 18, "eighteen same-signature entrypoints are replaced")
     check(manifest["cordis_approval_function_count"] == 4 and
           manifest["cordis_approval_functions"] == [
@@ -360,7 +524,11 @@ def main() -> int:
     check(entry.step_name == "0010_exec_obligation_contract_v2", "catalog names version 10")
     check(entry.schema_filenames == ("schema_v3.sql",), "catalog binds schema_v3.sql")
     check(entry.depends_on == (8,), "version 10 depends only on version 8")
-    check(migrations.G3V2_REQUIRED_VERSIONS == (1, 2, 3, 4, 5, 7, 8, 10), "g3v2 version set")
+    retry_entry = migrations.MIGRATION_CATALOG[11]
+    check(retry_entry.step_name == "0011_exec_new_attempt_policy" and
+          retry_entry.schema_filenames == ("schema_v3_retry.sql",) and retry_entry.depends_on == (10,),
+          "catalog binds schema_v3_retry.sql as version 11")
+    check(migrations.G3V2_REQUIRED_VERSIONS == (1, 2, 3, 4, 5, 7, 8, 10, 11), "g3v2 version set")
     check(migrations.G3_REQUIRED_VERSIONS == (1, 2, 3, 4, 5, 7, 8), "legacy g3 remains frozen")
     check(migrations.G4_REQUIRED_VERSIONS == (1, 2, 3, 4, 5, 7, 8, 9), "legacy g4 remains frozen")
     check(6 not in migrations.G3V2_REQUIRED_VERSIONS and 6 in migrations.G2_RESERVED_HOLE_VERSIONS,
@@ -380,7 +548,7 @@ def main() -> int:
     legacy_registry = migrations._load_step_registry(profile="g3")
     check(sorted(legacy_registry.steps) == [1, 2, 3, 4, 5, 7, 8], "legacy g3 registry excludes version 10")
     registry = migrations._load_step_registry(profile="g3v2")
-    check(sorted(registry.steps) == [1, 2, 3, 4, 5, 7, 8, 10], "g3v2 registry includes version 10")
+    check(sorted(registry.steps) == [1, 2, 3, 4, 5, 7, 8, 10, 11], "g3v2 registry includes versions 10 and 11")
 
     # Legacy g3 remains independently applicable on the schema_v2 implementation.
     with migrations.ScratchCluster.create(str(uuid.uuid4()), "g3v2-legacy-control") as legacy_cluster:
@@ -388,6 +556,39 @@ def main() -> int:
         try:
             applied = migrations._apply_registered_steps(legacy_connection, legacy_registry)
             check(applied == [1, 2, 3, 4, 5, 7, 8], f"legacy g3 chain still applies: {applied}")
+            with legacy_connection.cursor() as cursor:
+                cursor.execute("SELECT to_regclass('v29_exec.new_attempt_authorizations')")
+                legacy_retry_table = cursor.fetchone()[0]
+            legacy_connection.rollback()
+            check(legacy_retry_table is None,
+                  "legacy g3 chain does not gain the additive retry authorization table")
+
+            legacy_owner = "owner-legacy-retry-mode"
+            legacy_fence = "fence-legacy-retry-mode"
+            activate_owner(legacy_connection, legacy_owner, legacy_fence)
+            legacy_adapter = attach_connection(PermitSqlAdapter(), legacy_connection)
+            legacy_execution = "exec-legacy-retry-mode"
+            legacy_first = native.make_record(legacy_execution, 1, "idem-legacy-retry", legacy_owner, legacy_fence)
+            legacy_second = native.make_record(legacy_execution, 2, "idem-legacy-retry", legacy_owner, legacy_fence)
+            legacy_first_claim = legacy_adapter.claim({
+                "record": legacy_first,
+                "auth": native.make_auth(legacy_owner, legacy_fence),
+                "ticket_digest": record_ticket_digest(legacy_first),
+            })
+            legacy_connection.commit()
+            check(legacy_first_claim["status"] == "Committed",
+                  f"legacy first physical attempt commits: {legacy_first_claim}")
+            legacy_second_claim = legacy_adapter.claim({
+                "record": legacy_second,
+                "auth": native.make_auth(legacy_owner, legacy_fence),
+                "ticket_digest": record_ticket_digest(legacy_second),
+            })
+            legacy_connection.commit()
+            check(legacy_second_claim["status"] == "Committed" and
+                  legacy_second_claim["facts"]["attempt"] == 2,
+                  f"legacy frozen chain preserves distinct physical attempt insertion without migration-11 inputs: {legacy_second_claim}")
+            check(execution_fact_counts(legacy_connection, legacy_execution) == (2, 0),
+                  "legacy fallback writes exactly the first and second execution rows")
         finally:
             legacy_connection.close()
 
@@ -395,7 +596,7 @@ def main() -> int:
         connection = cluster.connect()
         try:
             applied = migrations._apply_registered_steps(connection, registry)
-            check(applied == [1, 2, 3, 4, 5, 7, 8, 10], f"g3v2 chain applies in order: {applied}")
+            check(applied == [1, 2, 3, 4, 5, 7, 8, 10, 11], f"g3v2 chain applies in order: {applied}")
             seed_policy(connection)
             seed_policy(connection, APPROVAL_POLICY, approval_required=True)
 
@@ -1636,6 +1837,253 @@ def main() -> int:
                   "restore exact replay derives replay rather than repeating committed bytes")
             check(receipt_count(connection) == restore_before + 1,
                   "restore exact replay adds no receipt row")
+
+            # Migration 11 partial production lanes: ES-RETRY-002/003 admission facts.
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT to_regclass('v29_exec.new_attempt_authorizations')")
+                g3v2_retry_table = cursor.fetchone()[0]
+            connection.rollback()
+            check(g3v2_retry_table is not None,
+                  "g3v2 chain installs the retry authorization table used by strict redemption mode")
+            # Earlier restore-admission gate fixtures intentionally leave an epoch row;
+            # clear that scratch fixture state so this section starts from a no-restore
+            # production-admission baseline.  A dedicated case below reintroduces one.
+            with connection.cursor() as cursor:
+                cursor.execute("DELETE FROM v29_exec.restore_epochs")
+            connection.commit()
+
+            def clone_json(value):
+                return json.loads(json.dumps(value))
+
+            # ES-RETRY-002: every structural condition is otherwise satisfied, but the
+            # peer-dedup wire-key decoded bytes differ across attempts.
+            mismatch = make_retry_fixture(connection)
+            # The reservation field is an existing wire field.  Canonical args remain
+            # byte-identical, while the exact per-attempt reservations necessarily carry
+            # different decoded bytes; this isolates the ES-RETRY-002 byte check.
+            mismatch_payload = clone_json(mismatch["payload"])
+            mismatch_payload["peer_dedup_binding"]["wire_key_field"] = "reservation"
+            mismatch_envelope = dict(mismatch["envelope"], payload=mismatch_payload,
+                                     request_key="retry-mismatch-" + uuid.uuid4().hex[:8])
+            mismatch_raw = canonical_json_bytes(mismatch_envelope)
+            _raw, mismatch_response = retry_policy_call(connection, mismatch_raw)
+            check(mismatch_response["ok"] is False and
+                  mismatch_response["error"]["code"] == "wire_key_bytes_differ",
+                  f"ES-RETRY-002 byte mismatch is Invalid wire_key_bytes_differ: {mismatch_response}")
+            check(retry_auth_count(connection) == 0 and
+                  execution_fact_counts(connection, mismatch["execution_id"]) == (1, 0),
+                  "wire-key refusal writes no authorization, new attempt, or boundary")
+
+            # Binding/descriptor bytes are part of admission authority.
+            bad_binding = make_retry_fixture(connection)
+            bad_payload = clone_json(bad_binding["payload"])
+            bad_payload["peer_dedup_binding"]["descriptor_digest"] = "0" * 64
+            bad_raw = canonical_json_bytes(dict(bad_binding["envelope"], payload=bad_payload,
+                                                request_key="retry-bad-binding-" + uuid.uuid4().hex[:8]))
+            _raw, bad_binding_response = retry_policy_call(connection, bad_raw)
+            check(bad_binding_response["ok"] is False and
+                  bad_binding_response["error"]["code"] == "invalid_args",
+                  "descriptor-digest binding mismatch is a zero-write invalid_args refusal")
+
+            # A retry-shaped claim without a durable authorization is fail-closed.
+            unauthorized = make_retry_fixture(connection)
+            unauthorized_adapter = attach_connection(PermitSqlAdapter(), connection)
+            unauthorized_claim = retry_claim(unauthorized_adapter, unauthorized)
+            connection.rollback()
+            check(unauthorized_claim["status"] == "Invalid" and
+                  unauthorized_claim["reason"] == "missing_new_attempt_authorization",
+                  f"attempt>1 without authorization fails closed: {unauthorized_claim}")
+            check(execution_fact_counts(connection, unauthorized["execution_id"]) == (1, 0),
+                  "unauthorized retry claim writes no new attempt or boundary")
+
+            # Retry redemption must never bypass the obligation CAS.  Even with a
+            # durable issued authorization, missing/false/empty CAS inputs are a
+            # pre-write Invalid at the Python ledger boundary.
+            cas_gate = make_retry_fixture(connection)
+            _raw, cas_gate_commit = retry_policy_call(connection, cas_gate["raw"])
+            check(cas_gate_commit["ok"] is True, "CAS gate fixture authorization commits")
+            cas_adapter = attach_connection(PermitSqlAdapter(), connection)
+            for label, mutate_request in (
+                ("missing_required", lambda request: request.pop("obligation_required")),
+                ("false_required", lambda request: request.__setitem__("obligation_required", False)),
+                ("missing_expected", lambda request: request.pop("expected_obligation_generation")),
+                ("null_expected", lambda request: request.__setitem__("expected_obligation_generation", None)),
+                ("zero_expected", lambda request: request.__setitem__("expected_obligation_generation", 0)),
+            ):
+                cas_request = retry_claim_request(cas_gate)
+                mutate_request(cas_request)
+                cas_refusal = cas_adapter.claim(cas_request)
+                connection.rollback()
+                check(cas_refusal["status"] == "Invalid" and
+                      cas_refusal["reason"] == "retry_obligation_cas_required",
+                      f"{label} retry claim is a zero-write obligation-CAS refusal: {cas_refusal}")
+            check(execution_fact_counts(connection, cas_gate["execution_id"]) == (1, 0) and
+                  retry_execution_auth_states(connection, cas_gate["execution_id"]) == ["issued"],
+                  "obligation-CAS input refusals neither redeem nor insert retry attempts")
+
+            # SQL redemption independently re-reads the obligation row: binding,
+            # planned state, and the exact post-CAS generation must all line up.
+            sql_gate = make_retry_fixture(connection)
+            _raw, sql_gate_commit = retry_policy_call(connection, sql_gate["raw"])
+            check(sql_gate_commit["ok"] is True, "SQL gate fixture authorization commits")
+
+            def direct_redeem(obligation_id: str, expected_generation: int) -> dict:
+                record = sql_gate["next_record"]
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        "SELECT v29_exec.new_attempt_authorization_redeem(%s, %s, %s::jsonb, %s, %s, %s, %s)",
+                        (sql_gate["execution_id"], 2, canonical_json_bytes(record).decode(),
+                         record_ticket_digest(record), obligation_id, expected_generation, 10))
+                    redemption = cursor.fetchone()[0]
+                connection.rollback()
+                if isinstance(redemption, str):
+                    redemption = json.loads(redemption)
+                return redemption
+
+            wrong_binding = direct_redeem(str(uuid.uuid4()), 1)
+            check(wrong_binding["ok"] is False and wrong_binding["reason"] == "obligation_binding_mismatch",
+                  f"SQL redemption rejects an obligation binding mismatch: {wrong_binding}")
+            without_cas = direct_redeem(sql_gate["obligation_id"], 1)
+            check(without_cas["ok"] is False and without_cas["reason"] == "obligation_cas_mismatch",
+                  f"SQL redemption rejects generation 1 when no Python CAS happened: {without_cas}")
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE v29_exec.external_obligations SET state = 'settled', generation = 2 "
+                    "WHERE obligation_id = %s",
+                    (sql_gate["obligation_id"],))
+            connection.commit()
+            wrong_state = direct_redeem(sql_gate["obligation_id"], 1)
+            check(wrong_state["ok"] is False and wrong_state["reason"] == "invalid_obligation_state",
+                  f"SQL redemption rejects a non-planned obligation state: {wrong_state}")
+            check(execution_fact_counts(connection, sql_gate["execution_id"]) == (1, 0) and
+                  retry_execution_auth_states(connection, sql_gate["execution_id"]) == ["issued"],
+                  "SQL obligation refusals neither consume authorization nor insert attempts")
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE v29_exec.external_obligations SET state = 'planned', generation = 1 "
+                    "WHERE obligation_id = %s",
+                    (sql_gate["obligation_id"],))
+            connection.commit()
+            sql_adapter = attach_connection(PermitSqlAdapter(), connection)
+            sql_positive = retry_claim(sql_adapter, sql_gate)
+            connection.commit()
+            check(sql_positive["status"] == "Committed" and
+                  execution_fact_counts(connection, sql_gate["execution_id"]) == (2, 0) and
+                  retry_execution_auth_states(connection, sql_gate["execution_id"]) == ["consumed"],
+                  f"SQL redemption succeeds only through the real Python obligation CAS path: {sql_positive}")
+
+            # ES-RETRY-003 positive: trusted visible known_not_sent plus exact identity,
+            # artifact, policy, frame, and peer-dedup facts admits exactly one attempt.
+            positive = make_retry_fixture(connection)
+            positive_raw = positive["raw"]
+            positive_response_raw, positive_response = retry_policy_call(connection, positive_raw)
+            check(positive_response["ok"] is True and positive_response["disposition"] == "committed" and
+                  positive_response["authorization"]["state"] == "issued",
+                  f"trusted known_not_sent positive commits authorization: {positive_response}")
+            check(canonical_json_bytes(parse_canonical_json(positive_response_raw)) == positive_response_raw,
+                  "retry authorization committed bytes are strict canonical JSON bytes")
+            check(retry_execution_auth_states(connection, positive["execution_id"]) == ["issued"],
+                  "positive authorization is durable in issued state")
+            replay_raw, replay_response = retry_policy_call(connection, positive_raw)
+            check(replay_response["ok"] is True and replay_response["disposition"] == "replay" and
+                  replay_raw != positive_response_raw,
+                  "same retry request-key exact replay derives stored replay bytes")
+            conflict_payload = clone_json(positive["payload"])
+            conflict_payload["policy_commit"] = False
+            conflict_raw = canonical_json_bytes(dict(positive["envelope"], payload=conflict_payload))
+            _raw, conflict_response = retry_policy_call(connection, conflict_raw)
+            check(conflict_response["ok"] is False and conflict_response["disposition"] == "conflict" and
+                  conflict_response["error"]["code"] == "request_conflict",
+                  "same request-key with a different payload is a durable conflict")
+            check(retry_execution_auth_states(connection, positive["execution_id"]) == ["issued"],
+                  "replay/conflict neither duplicate nor mutate authorization")
+
+            positive_adapter = attach_connection(PermitSqlAdapter(), connection)
+            retry_outcome = retry_claim(positive_adapter, positive)
+            connection.commit()
+            check(retry_outcome["status"] == "Committed",
+                  f"issued authorization redeems into attempt 2 atomically: {retry_outcome}")
+            check(execution_fact_counts(connection, positive["execution_id"]) == (2, 0) and
+                  retry_execution_auth_states(connection, positive["execution_id"]) == ["consumed"],
+                  "redemption inserts exactly one new attempt and consumes the authorization")
+            ack_loss = retry_claim(positive_adapter, positive)
+            connection.rollback()
+            check(ack_loss["status"] == "Invalid" and
+                  execution_fact_counts(connection, positive["execution_id"]) == (2, 0),
+                  "ACK-loss replay of the same claim creates no second attempt")
+
+            # The negative facts named by ES-RETRY-003 remain independently closed.
+            for label, mutate in (
+                ("send_uncertain", lambda ex: "UPDATE v29_exec.execution_records SET outcome='send_uncertain' WHERE execution_id='" + ex + "'"),
+                ("absent_evidence", lambda ex: "DELETE FROM v29_exec.evidence_index WHERE execution_id='" + ex + "'"),
+                ("peer_satisfied", lambda ex: "UPDATE v29_exec.evidence_index SET observation='responded_ok' WHERE execution_id='" + ex + "'"),
+            ):
+                negative_fixture = make_retry_fixture(connection)
+                with connection.cursor() as cursor:
+                    cursor.execute(mutate(negative_fixture["execution_id"]))
+                connection.commit()
+                negative_raw = negative_fixture["raw"]
+                _raw, negative_response = retry_policy_call(connection, negative_raw)
+                check(negative_response["ok"] is False and negative_response["error"]["code"] == "invalid_state",
+                      f"{label} does not authorize a retry: {negative_response}")
+                check(execution_fact_counts(connection, negative_fixture["execution_id"]) == (1, 0),
+                      f"{label} refusal writes no retry facts")
+
+            restore_negative = make_retry_fixture(connection)
+            insert_restore_epoch(connection)
+            _raw, restore_response = retry_policy_call(connection, restore_negative["raw"])
+            check(restore_response["ok"] is False and restore_response["error"]["code"] == "invalid_state" and
+                  "ambiguity" in restore_response["error"].get("detail", ""),
+                  "restore ambiguity refuses retry admission")
+            with connection.cursor() as cursor:
+                cursor.execute("DELETE FROM v29_exec.restore_epochs")
+            connection.commit()
+
+            boundary_negative = make_retry_fixture(connection)
+            prior_ticket = record_ticket_digest(boundary_negative["prior_record"])
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "INSERT INTO v29_exec.dispatch_boundaries "
+                    "(boundary_id, execution_id, attempt, ticket_digest, fence, committed_at_ms, authorization_expiry_ms) "
+                    "VALUES (%s,%s,1,%s,%s,2,60000)",
+                    ("boundary-" + boundary_negative["execution_id"], boundary_negative["execution_id"],
+                     prior_ticket, boundary_negative["fence"]))
+            connection.commit()
+            _raw, boundary_response = retry_policy_call(connection, boundary_negative["raw"])
+            check(boundary_response["ok"] is False and boundary_response["error"]["code"] == "invalid_state",
+                  "a prior dispatch boundary refuses retry admission")
+
+            # Two concurrent redemptions of one authorization have at most one winner.
+            race = make_retry_fixture(connection)
+            _raw, race_commit = retry_policy_call(connection, race["raw"])
+            check(race_commit["ok"] is True, "race fixture authorization commits")
+            race_connections = [cluster.connect(), cluster.connect()]
+            barrier = threading.Barrier(2)
+            def race_claim(index):
+                adapter = attach_connection(PermitSqlAdapter(), race_connections[index])
+                barrier.wait(timeout=10)
+                result = retry_claim(adapter, race)
+                if result["status"] == "Committed":
+                    race_connections[index].commit()
+                else:
+                    race_connections[index].rollback()
+                return result
+            workers = [run_thread(lambda index=index: race_claim(index)) for index in (0, 1)]
+            race_results = []
+            for worker, results in workers:
+                worker.join(timeout=20)
+                ok, value = results.get(timeout=5)
+                check(ok, f"retry race worker failed: {value}")
+                race_results.append(value)
+            for race_connection in race_connections:
+                race_connection.close()
+            check(sum(result["status"] == "Committed" for result in race_results) == 1 and
+                  sum(result["status"] == "Invalid" for result in race_results) == 1,
+                  f"two competing retry claims have exactly one winner: {race_results}")
+            check(execution_fact_counts(connection, race["execution_id"]) == (2, 0) and
+                  retry_auth_count(connection, "consumed") >= 1,
+                  "retry race writes one attempt and consumes one authorization")
+
         finally:
             connection.close()
 

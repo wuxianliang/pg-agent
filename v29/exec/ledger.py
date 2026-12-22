@@ -384,6 +384,23 @@ class PermitSqlAdapter:
         if digest != request["ticket_digest"]:
             return _reply("Invalid", reason="ticket_digest_mismatch")
         with self_connection_cursor(self) as cursor:
+            retry_policy_enforced = False
+            if attempt > 1:
+                # Migration 11 is additive: the frozen legacy g3 chain deliberately has
+                # no authorization table.  Feature detection must therefore happen in
+                # the same transaction before choosing between the frozen insert path
+                # and the new authorization+CAS path.
+                cursor.execute("SELECT to_regclass('v29_exec.new_attempt_authorizations')")
+                retry_policy_enforced = cursor.fetchone()[0] is not None
+                if retry_policy_enforced:
+                    retry_expected_generation = request.get("expected_obligation_generation")
+                    try:
+                        retry_expected_generation_valid = (
+                            retry_expected_generation is not None and int(retry_expected_generation) >= 1)
+                    except (TypeError, ValueError):
+                        retry_expected_generation_valid = False
+                    if request.get("obligation_required") is not True or not retry_expected_generation_valid:
+                        return _reply("Invalid", reason="retry_obligation_cas_required")
             owner = self._active_owner(cursor, auth["owner"], auth["current_fence"])
             if owner is None:
                 return _reply("Invalid", reason="stale_owner")
@@ -410,6 +427,28 @@ class PermitSqlAdapter:
             collision = cursor.fetchone()
             if collision is not None:
                 return _reply("Invalid", reason="identity_conflict")
+            if attempt > 1 and retry_policy_enforced:
+                # Retry admission is durable authority, not a wire hint.  Validate the
+                # exact proposed canonical record against an issued authorization before
+                # the obligation CAS so a refusal is genuinely zero-write.  The atomic
+                # SQL redemption below revalidates everything under the authorization
+                # row lock before inserting the attempt and consuming the authorization.
+                cursor.execute(
+                    "SELECT prior_attempt, state, next_record_digest, next_record::text "
+                    "  FROM v29_exec.new_attempt_authorizations "
+                    " WHERE execution_id = %s AND next_attempt = %s",
+                    (execution_id, attempt))
+                authorization = cursor.fetchone()
+                if authorization is None:
+                    return _reply("Invalid", reason="missing_new_attempt_authorization")
+                if authorization[1] != "issued":
+                    return _reply("Invalid", reason="authorization_already_consumed")
+                if int(authorization[0]) != attempt - 1:
+                    return _reply("Invalid", reason="authorization_attempt_mismatch")
+                if authorization[2] != digest:
+                    return _reply("Invalid", reason="authorization_record_mismatch")
+                if canonical_json_bytes(json.loads(authorization[3])) != canonical_json_bytes(record):
+                    return _reply("Invalid", reason="authorization_record_mismatch")
             if obligation_id is not None:
                 expected = int(request.get("expected_obligation_generation") or 0)
                 if state != "planned" or int(generation) != expected:
@@ -429,23 +468,36 @@ class PermitSqlAdapter:
             if now_ms < admit_after:
                 return _reply("Invalid", reason="stale_owner")
             artifact = record["artifact_ref"]
-            cursor.execute(
-                "INSERT INTO v29_exec.execution_records ("
-                + self.RECORD_COLUMNS.replace("input_bytes_sha256, budget", "input_bytes_sha256, budget")
-                + ", ticket_digest, core_state, outcome, outcome_digest, created_at_ms, updated_at_ms) "
-                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,'CLAIMED',NULL,NULL,%s,%s) "
-                # Bare conflict target: a concurrent duplicate can collide on EITHER
-                # (execution_id, attempt) or the canonical ticket unique constraint.
-                # Suppressing only one of them made the loser's outcome depend on the
-                # thread interleaving (Invalid vs a raised 23505 -> Conflict).
-                "ON CONFLICT DO NOTHING RETURNING execution_id",
-                (execution_id, attempt, record["idempotency_key"], record["original_fence"],
-                 record["original_owner"], artifact["artifact_digest"], artifact["artifact_mode"],
-                 artifact["runtime_digest"], artifact["approval_id"], artifact["descriptor_digest"],
-                 record["input_bytes_sha256"], canonical_json_bytes(record["budget"]).decode(),
-                 canonical_json_bytes(record["deadline"]).decode(),
-                 canonical_json_bytes(record["retry_policy"]).decode(), digest, now_ms, now_ms))
-            if cursor.rowcount != 1:
+            insert_conflict = False
+            if attempt == 1 or not retry_policy_enforced:
+                cursor.execute(
+                    "INSERT INTO v29_exec.execution_records ("
+                    + self.RECORD_COLUMNS.replace("input_bytes_sha256, budget", "input_bytes_sha256, budget")
+                    + ", ticket_digest, core_state, outcome, outcome_digest, created_at_ms, updated_at_ms) "
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,'CLAIMED',NULL,NULL,%s,%s) "
+                    # Bare conflict target: a concurrent duplicate can collide on EITHER
+                    # (execution_id, attempt) or the canonical ticket unique constraint.
+                    # Suppressing only one of them made the loser's outcome depend on the
+                    # thread interleaving (Invalid vs a raised 23505 -> Conflict).
+                    "ON CONFLICT DO NOTHING RETURNING execution_id",
+                    (execution_id, attempt, record["idempotency_key"], record["original_fence"],
+                     record["original_owner"], artifact["artifact_digest"], artifact["artifact_mode"],
+                     artifact["runtime_digest"], artifact["approval_id"], artifact["descriptor_digest"],
+                     record["input_bytes_sha256"], canonical_json_bytes(record["budget"]).decode(),
+                     canonical_json_bytes(record["deadline"]).decode(),
+                     canonical_json_bytes(record["retry_policy"]).decode(), digest, now_ms, now_ms))
+                insert_conflict = cursor.rowcount != 1
+            else:
+                cursor.execute(
+                    "SELECT v29_exec.new_attempt_authorization_redeem(%s, %s, %s::jsonb, %s, %s, %s, %s)",
+                    (execution_id, attempt, canonical_json_bytes(record).decode(), digest,
+                     obligation_id, expected, now_ms))
+                redemption = cursor.fetchone()[0]
+                if isinstance(redemption, str):
+                    redemption = json.loads(redemption)
+                if not redemption.get("ok"):
+                    return _reply("Invalid", reason=str(redemption.get("reason") or "authorization_redemption_refused"))
+            if insert_conflict:
                 # Disambiguate deterministically: the same attempt means this claim
                 # already exists; a different attempt with the same ticket means the
                 # identity is already bound elsewhere.

@@ -135,7 +135,7 @@ The G2 artifacts use the distinct schema IDs `v29-g2-receipt-v1` and `v29-g2-cov
 
 The Stage-0 statement that version 7 was a comment-only marker is historical. Current version 7 is the manifest-bound 174-function Cordis port plus the frozen `debt_resolve` replacement. A green B7 receipt proves migration acceptance and evidence generation only; matrix-derived coverage still contains `partial` and `not_run` rows, all §4e.1 parks remain visible, and **G2 is not closed**.
 
-## GC-05 additive contract-v2 / schema-v3 SQL core (partial)
+## GC-05 additive contract-v2 / schema-v3 / retry-admission SQL core (partial)
 
 The current tree contains the additive contract-v2 SQL/profile core for GC-05 and
 partial vector-runner evidence. The SQL/profile/ledger core by itself is not OA/ES vector
@@ -143,8 +143,10 @@ execution evidence; neither the core nor the partial vector batch is a separate 
 or a GC-05 pass:
 
 - migration version 10 is `0010_exec_obligation_contract_v2`, depends on `(8,)`, and
-  binds composer-generated `v29/exec/schema_v3.sql`;
-- the `g3v2` profile applies `1,2,3,4,5,7,8,10`; legacy `g3` and `g4` remain
+  binds composer-generated `v29/exec/schema_v3.sql`; migration version 11 is
+  `0011_exec_new_attempt_policy`, depends on `(10,)`, and binds composer-generated
+  `v29/exec/schema_v3_retry.sql`;
+- the `g3v2` profile applies `1,2,3,4,5,7,8,10,11`; legacy `g3` and `g4` remain
   `1,2,3,4,5,7,8` and `1,2,3,4,5,7,8,9` respectively, and version 6 remains the reserved
   wasm hole;
 - schema v3 preserves the step-0008 legacy tables/functions, adds
@@ -192,6 +194,25 @@ or a GC-05 pass:
   validation unchanged: the claimed/known-not-sent shape, no boundary, compatible visible
   pre-dispatch evidence, and no contradictory/unreadable evidence or attempt-set ambiguity
   are required.
+- migration 11 implements retry admission/redemption as focused production semantics:
+  durable `v29_exec.new_attempt_authorizations` plus the internal closed
+  `v29-new-attempt-policy/v1` commit API persist the exact canonical next record,
+  peer-dedup binding, input/wire-key digests, receipt and replay bytes. The closed
+  `PeerDedupDescriptorBindingV1` must match the exact approved process descriptor and may
+  select only `reservation` or a required string args field. Admission validates frozen v1
+  invoke frames, exact per-attempt reservations, descriptor args shape and canonical args
+  byte equality, and checks the selected peer-dedup wire-key decoded bytes exactly across
+  attempts; a mismatch is zero-write `Invalid/wire_key_bytes_differ`. Trusted positive
+  admission requires a prior `SETTLED/known_not_sent` attempt with compatible visible
+  evidence, no boundary/restore ambiguity, unchanged identity/artifact/retry policy and
+  explicit `policy_commit=true`; `send_uncertain`, absent evidence, peer-satisfied,
+  boundary-present and restore-ambiguous cases do not authorize. Migration 11 is additive:
+  frozen legacy chains without the authorization table keep the frozen direct-insert path,
+  while attempt>1 ledger claims on `g3v2` must supply obligation CAS inputs before any write
+  and then redeem only through the obligation row lock/generation CAS plus same-transaction
+  SQL `FOR UPDATE` revalidation,
+  exact post-CAS generation matching, execution insertion, and atomic authorization
+  `issued -> consumed` consumption.
 
 Focused gate commands:
 
@@ -201,27 +222,28 @@ uv run --frozen python v29/tests/test_g3_pg_ledger.py
 uv run --frozen python v29/tests/test_g3_vector_runner.py
 ```
 
-The schema-v3 gate has 393 cases and is not yet included in the main 24-gate regression.
-The main regression is 24 gates / 1048 cases: `test_g3_registry.py` has 131 cases, and
-the `test_g3_pg_ledger.py` growth from 13 to 24 accounts for the +11 increase from the
-prior 1037. The independent vector-runner gate has
-280 cases and append-only result documents partitioned as `pass=11`, `not_run=10`, and
-`not_applicable=2`: `ES-CANON-001`, `ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`,
-`ES-STALE-001`, `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`,
-`OA-VISIBILITY-001`, `ES-BOUNDARY-001` and `ES-OUTCOME-001` pass; the other ten required
-OA/ES lanes (`ES-CLAIM-CAS-001`, `ES-RETRY-001`, `ES-RETRY-002`, `ES-RETRY-003`,
-`ES-UNKNOWN-001`, `OA-APPROVAL-001`, `OA-CLAIM-CAS-001`, `OA-CLAIMED-NO-BOUNDARY-001`,
-`OA-COMP-NOTSENT-001` and `OA-EXPIRY-002`) remain `not_run`; and
-`OA-CANCEL-001`/`OA-RESTORE-001` remain the two deferred rows. GC-05 remains
-**in progress / partial**. The new compensation/not-sent/visibility and absent-record
-not-sent CAS production semantics are focused SQL/ledger evidence only:
+The schema-v3/retry-admission gate has 440 cases and is not yet included in the main
+24-gate regression. The main regression is 24 gates / 1051 cases: `test_g3_registry.py`
+has 134 cases, and the `test_g3_pg_ledger.py` growth from 13 to 24 accounts for the +11
+increase from the prior 1037; the registry growth from 131 to 134 accounts for the current
++3 over 1048. The independent vector-runner gate has 304 cases and append-only result
+documents partitioned as `pass=14`, `not_run=7`, and `not_applicable=2`: `ES-CANON-001`,
+`ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`, `ES-STALE-001`, `OA-ADMIT-001`,
+`OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`, `OA-VISIBILITY-001`, `ES-BOUNDARY-001`,
+`ES-OUTCOME-001`, `OA-CLAIM-CAS-001`, `ES-CLAIM-CAS-001` and `ES-RETRY-001` pass; the
+other seven required OA/ES lanes (`ES-RETRY-002`, `ES-RETRY-003`, `ES-UNKNOWN-001`,
+`OA-APPROVAL-001`, `OA-CLAIMED-NO-BOUNDARY-001`, `OA-COMP-NOTSENT-001` and
+`OA-EXPIRY-002`) remain `not_run`; and `OA-CANCEL-001`/`OA-RESTORE-001` remain the two
+deferred rows. GC-05 remains **in progress / partial**. The new
+compensation/not-sent/visibility, absent-record not-sent CAS and migration-11 retry
+admission/redemption production semantics are focused SQL/ledger evidence only:
 `OA-COMP-NOTSENT-001` and `OA-CLAIMED-NO-BOUNDARY-001` each remain `not_run` because one
-required assertion is still unproven, and `ES-CLAIM-CAS-001`/`OA-CLAIM-CAS-001` remain
-`not_run`. Approval/expiry vector evidence is partial; `OA-APPROVAL-001` remains
-`not_run` because its caller-side commit-visibility unknown witness is absent, and
-`OA-EXPIRY-002` is unexecuted. Unconfirmed-commit `unknown` still needs caller-side
-commit-visibility/vector evidence, and operator authoritative-reread / cancel interaction
-plus restore checklist / dispatch-reopen semantics remain open.
+required assertion is still unproven, and `ES-RETRY-002`/`ES-RETRY-003` remain `not_run`.
+Approval/expiry vector evidence is partial; `OA-APPROVAL-001` remains `not_run` because
+its caller-side commit-visibility unknown witness is absent, and `OA-EXPIRY-002` is
+unexecuted. Unconfirmed-commit `unknown` still needs caller-side commit-visibility/vector
+evidence, and operator authoritative-reread / cancel interaction plus restore checklist /
+dispatch-reopen semantics remain open.
 
 Root `v29/migrations.py` is the controlled catalog/profile exception explicitly allowed by
 contract v2. Therefore fresh G2 evidence digests may change with that source even though
@@ -298,7 +320,7 @@ added so a G3-side change cannot silently break G4) plus the frozen G1 vector re
 the G2 behavioral evidence.
 
 **G3 baseline qualifier.** Restating the baseline must keep this qualifier:
-the G3 gates are green at 24 gates / 1048 cases with the 19/19 aggregate and the
+the G3 gates are green at 24 gates / 1051 cases with the 19/19 aggregate and the
 G1 `execution_sha256` unchanged. G2 is a behavioral invariant here: contract v2 permits a
 controlled catalog/profile exception in root `v29/migrations.py`, so a fresh G2 evidence
 digest may change with that source while `g2_accept=pass`, `g2_evidence=pass`, and
@@ -309,15 +331,15 @@ in `794c9f7`; re-review accepted A / engineering, and the original reviewer gave
 documentation acceptance after the status-sync fixes in `47d330b`. Both halves are accepted,
 but overall G3 closure and an end-to-end permit lifecycle through a general-purpose PostgreSQL
 `LedgerPort` are not claimed: GC-05 through GC-11 remain open. In particular, additive
-schema_v3/migration 10/`g3v2` is only a partial contract-v2 SQL/profile core with
-production approval/expiry, compensation/not-sent/visibility and absent-record not-sent
-CAS semantics; vector execution is limited to eleven required pass lanes, with ten
-required lanes still `not_run` and two rows deferred (`pass=11` / `not_run=10` /
-`not_applicable=2`). `OA-COMP-NOTSENT-001` and `OA-CLAIMED-NO-BOUNDARY-001` remain
-`not_run` despite their new production semantics because each has one unproven required
-assertion; `ES-CLAIM-CAS-001` and `OA-CLAIM-CAS-001` also remain `not_run` despite the
-absent-record production branch. The `OA-APPROVAL-001` caller-side unknown witness,
-unconfirmed-commit, operator, and restore vector semantics remain open.
+schema_v3/migrations 10+11/`g3v2` are only a partial contract-v2 SQL/profile core with
+production approval/expiry, compensation/not-sent/visibility, absent-record not-sent CAS
+and retry-admission/redemption semantics; vector execution is limited to fourteen required
+pass lanes, with seven required lanes still `not_run` and two rows deferred (`pass=14` /
+`not_run=7` / `not_applicable=2`). `OA-COMP-NOTSENT-001` and `OA-CLAIMED-NO-BOUNDARY-001`
+remain `not_run` despite their new production semantics because each has one unproven
+required assertion; `ES-RETRY-002` and `ES-RETRY-003` also remain `not_run` despite the
+migration-11 production admission/redemption branch. The `OA-APPROVAL-001` caller-side
+unknown witness, unconfirmed-commit, operator, and restore vector semantics remain open.
 R2/F7 is closed only within the private trusted-clock contract; the `1000 ppm` rate bound,
 no-forward-step database-clock behavior and lease provenance are premises, not universal clock
 or lease-provenance guarantees. The general-purpose PostgreSQL

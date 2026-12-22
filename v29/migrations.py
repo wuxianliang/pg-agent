@@ -171,6 +171,7 @@ MIGRATION_CATALOG_ENTRIES = (
     MigrationCatalogEntry(8, "0008_exec_obligations", "exec", "registrar_file", ("schema_v2.sql",), (7,), True, False, False),
     MigrationCatalogEntry(9, "0009_runtime_agent_run", "runtime", "registrar_file", ("schema_v1.sql",), (5, 7, 8), True, False, False),
     MigrationCatalogEntry(10, "0010_exec_obligation_contract_v2", "exec", "registrar_file", ("schema_v3.sql",), (8,), True, False, False),
+    MigrationCatalogEntry(11, "0011_exec_new_attempt_policy", "exec", "registrar_file", ("schema_v3_retry.sql",), (10,), True, False, False),
 )
 MIGRATION_CATALOG = {entry.version: entry for entry in MIGRATION_CATALOG_ENTRIES}
 G1_REQUIRED_VERSIONS = tuple(entry.version for entry in MIGRATION_CATALOG_ENTRIES if entry.g1_required)
@@ -187,7 +188,7 @@ G3_REQUIRED_VERSIONS = tuple(sorted(set(G2_REQUIRED_VERSIONS) | {8}))
 G4_REQUIRED_VERSIONS = tuple(sorted(set(G3_REQUIRED_VERSIONS) | {9}))
 # G3V2 layers the additive contract-v2 obligation successor on the legacy G3
 # chain.  The legacy g3 and g4 profiles keep their exact frozen version sets.
-G3V2_REQUIRED_VERSIONS = tuple(sorted(set(G3_REQUIRED_VERSIONS) | {10}))
+G3V2_REQUIRED_VERSIONS = tuple(sorted(set(G3_REQUIRED_VERSIONS) | {10, 11}))
 G2_RESERVED_HOLE_VERSIONS = frozenset({6})
 REGISTRY_PROFILE_REQUIRED_VERSIONS = {
     "g1": G1_REQUIRED_VERSIONS,
@@ -809,8 +810,8 @@ def _check_profile_registration(profile: str, steps: Mapping[int, Any]) -> None:
         present_holes = sorted(version for version in G2_RESERVED_HOLE_VERSIONS if version in steps)
         if present_holes:
             raise MigrationConfigurationError(f"reserved-hole versions must not be registered {present_holes}")
-        if 7 not in steps or 8 not in steps or 10 not in steps:
-            raise MigrationConfigurationError("G3V2 profile requires versions 7, 8 and 10")
+        if 7 not in steps or 8 not in steps or 10 not in steps or 11 not in steps:
+            raise MigrationConfigurationError("G3V2 profile requires versions 7, 8, 10 and 11")
         return
 
 
@@ -2032,7 +2033,7 @@ def _apply_one_step(
             if step.version not in committed:
                 _validate_cross_schema_dependency(cursor, step.version)
                 if step.version > 5 and _post_g1_payload_requires_guard(step.buffer):
-                    if step.version in {8, 10}:
+                    if step.version in {8, 10, 11}:
                         _validate_g3_guarded_step(step)
                     elif step.version == 9:
                         _validate_g4_guarded_step(step)
@@ -5149,11 +5150,15 @@ def _validate_g3_guarded_step(step: ExecutableStep) -> None:
         raise MigrationApplyError("guard_artifact_invalid",
                                   f"{output_path.name} is not what compose_exec_schema produces")
 
-    # The single persisted manifest is owned by the additive contract-v2 step.
-    # Version 8 remains bound just as strongly to a fresh in-memory composition of
-    # its own source pair, which keeps the legacy profile byte-stable while allowing
-    # the successor step to carry the durable generated manifest.
-    manifest = recomposed_manifest if step.version == 8 else persisted_manifest
+    # The persisted manifest is owned by the additive contract-v2 step and carries
+    # the retry successor as a nested additive step entry.  Version 8 remains bound
+    # just as strongly to a fresh in-memory composition of its own source pair.
+    if step.version == 8:
+        manifest = recomposed_manifest
+    elif step.version == 11:
+        manifest = persisted_manifest.get("retry_step") or {}
+    else:
+        manifest = persisted_manifest
     if manifest.get("step") != step.name:
         raise MigrationApplyError("guard_artifact_invalid",
                                   f"guarded step {step.name} has no matching manifest step {manifest.get('step')}")
@@ -5636,7 +5641,7 @@ def _run_ledger_negative_matrix(run_id: str, registry: StepRegistry, proof_entri
             registry,
             lambda cursor: cursor.execute(
                 # 10 is a real step since G3V2; the probe uses a version no catalog names.
-                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (11, '0011_unknown', %s)",
+                "INSERT INTO v29_migrations.schema_migrations (version, name, digest) VALUES (12, '0012_unknown', %s)",
                 ("0" * 64,),
             ),
             "unknown_higher_version",
