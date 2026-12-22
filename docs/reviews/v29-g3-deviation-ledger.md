@@ -5,9 +5,9 @@
 **Active status (2026-12-22):** D-G3-01a and D-G3-01b are both **accepted**. R2/F7 is
 **closed only within the private trusted-clock contract** stated below; the `1000 ppm`
 rate bound, no-forward-step database-clock behavior inside the bounded horizon, and lease
-provenance are contract premises, not universal guarantees. The current regression
-accounting projection is `24 gates / 1170 cases`, with aggregate composition `19/19`;
-the focused gates are measured but the full current-tree regression rerun remains pending.
+provenance are contract premises, not universal guarantees. The current full regression is
+measured at `24 gates / 1209 cases`, with aggregate composition `19/19`; GC-09 final
+closeout/double-run evidence remains pending.
 Historically the op33 native-owner +12 and registry +5 increments accounted for
 `1051→1068`. The GC-06-only intermediate projection was `1130` with
 `test_g3_process_wire.py` at 72 cases; that point-in-time count is retained. The
@@ -17,7 +17,9 @@ increments are `test_g3_process_wire.py` growing from `11` to `92` cases (+81; t
 pre-integration count of 81/+70 is retained as history),
 `test_g3_tool_result.py` growing from `11` to `31` cases (+20), and
 `test_g3_toolchain.py` growing from `25` to `26` cases after the new v25-process assertion
-(+1), hence `1068+81+1+20=1170`. Focused counts otherwise
+(+1), hence the pre-GC-09 projection `1068+81+1+20=1170`; that count is retained as history.
+GC-09 then brought `test_g3_evidence.py` from 11 to 27 cases (+16) and `test_g3_accept.py` from 50 to 73
+cases (+23), an S8 increase of 39 cases, making the active count 1209. Focused counts otherwise
 remain native owner `45`, permit `123`, export `74`, G3-S5 registry `139`, PostgreSQL ledger `24`, and mutation
 audit `171 cases / 80 registered mutants killed / 4 accepted residual`.
 The independent additive schema-v3/retry-admission gate `v29/tests/test_g3_schema_v3.py`
@@ -109,8 +111,8 @@ and lease provenance remains a trusted private input. Consequently R2/F7 is clos
 private contract but is **not** a universal clock-agreement claim, not an independent
 lease-provenance claim, and not a cross-process/cross-host clock or lease result.
 
-Current supporting counts: projected full-regression total `24 gates / 1170 cases`,
-aggregate composition `19/19` (final full rerun pending); process-wire owner-entry gate
+Current supporting counts: measured full-regression total `24 gates / 1209 cases`,
+aggregate composition `19/19` (GC-09 final closeout/double-run still pending); process-wire owner-entry gate
 `92` cases (up from `11`; 81 was the pre-integration count), tool-result gate `31` cases (up from `11`), toolchain gate `26` cases (up from `25`), native owner `45`,
 permit `123`, export `74`, G3-S5 registry `139`, PostgreSQL ledger `24`, mutation audit `171 cases / 80 registered mutants killed /
 4 accepted residual`; independent schema-v3/retry-admission gate `454` cases outside the
@@ -277,7 +279,7 @@ those historical counts are retained. It includes manually seeded exact-record e
 GC-07 normalized production-shape row, and two real `g4v2` process lanes that project
 `responded_ok`/`responded_error` to terminal `succeeded`/`failed`.
 
-The projected main-regression total is **24 gates / 1170 cases** with aggregate composition **19/19** (final full rerun pending), and the
+The measured main-regression total is **24 gates / 1209 cases** with aggregate composition **19/19** (GC-09 final closeout/double-run still pending), and the
 independent schema-v3 gate is 454 cases. The initial migration-12 increment did not change
 the then-current `pass=16`/`not_run=5`/`not_applicable=2` partition; after the later vector
 stages the current partition is `pass=21`, `not_run=0`, `not_applicable=2`, and
@@ -316,8 +318,9 @@ or GC-09—GC-11:
 - focused owner-entry evidence is `v29/tests/test_g3_process_wire.py` at 92 cases (up from
   11; 72 at the GC-06-only stage and 81 at the pre-integration GC-07 stage), contributing
   +81; together with `test_g3_tool_result.py`
-  11→31 (+20) and the toolchain v25-process assertion expansion (`test_g3_toolchain.py` 25→26, +1), the active projected
-  regression total is 1170 while native owner 45, registry 139 and independent schema-v3 454
+  11→31 (+20) and the toolchain v25-process assertion expansion (`test_g3_toolchain.py` 25→26, +1), the pre-GC-09 projected
+  regression total was 1170; GC-09 adds evidence 11→27 (+16) and accept 50→73 (+23),
+  a total S8 increase of 39, so the active count is 1209, while native owner 45, registry 139 and independent schema-v3 454
   remain unchanged.
 
 The remaining GC-06 limits are explicit: post-boundary `known_not_sent` still lacks the
@@ -396,6 +399,34 @@ GC-07/GC-08 partial verdict:
 These lanes do not close general model/provider body shapes, GC-07/GC-08 vector lanes,
 multi-host/cross-host durability, the complete owner reconciler/worker loop, GC-09 evidence
 binding, GC-10 documentation finality or GC-11 frozen-byte double-run.
+
+### GC-09 closeout evidence-binding status (2026-12-22, implementation partial)
+
+The current tree adds additive `v29-g3-closeout-receipt-v2` /
+`v29-g3-closeout-coverage-v2` and `v29/exec/accept.py --closeout`. The closed v2 receipt
+binds run/verdict/start/finish, final HEAD, HEAD tree digest, tracked working-tree source
+digest, Python/Rust/PostgreSQL/platform environment, the complete `g4v2` chain
+`[1,2,3,4,5,7,8,9,10,11,12]` and reserved hole `6`, S0–S8 stage counts, full regression
+gates/cases/aggregate result/terminal digest, vector manifest SHA/summary digest/runner SHA
+and required/deferred/pass/not_run counts, schema_v3/settlement_projection/tool_result/
+process_wire focused terminals, both composer checks, key artifact hashes, cleanup proof,
+and a domain-separated receipt digest. Coverage fixes GC-01..GC-11 row order and requires
+closed status plus non-empty evidence refs per row.
+
+The `--closeout` implementation executes fresh full regression, the 23-vector runner, four
+focused gates, two composer `--check`s and a disposable `g4v2` chain apply/destroy cleanup
+proof. It parses only fresh terminal/JSON evidence, recomputes HEAD/tree/tracked-source
+digests before and after, and fails closed without a green pair on input drift, missing
+binding, required failure or vector `not_run`. Writes are append-only private `O_EXCL`/0600
+inside a 0700 directory, are reread byte-for-byte and revalidated, and same-run-id rerun is
+refused without changing the first evidence bytes. Public output contains only status,
+counts and digests.
+
+Focused evidence is `test_g3_evidence.py` **27 cases** and `test_g3_accept.py` **73 cases**
+(accept previously 50), with the measured regression total now **24 gates /
+1209 cases** and aggregate composition **19/19**. This is not a real complete closeout run:
+no final frozen-byte v2 pair exists, GC-09 remains **implementation partial**, and GC-10
+documentation finality and GC-11 double-run remain open.
 
 > Historical-record note: every dated review/candidate/scope-decision subsection below is a
 > point-in-time record. Its then-current counts and "open" / "parked" statements are preserved

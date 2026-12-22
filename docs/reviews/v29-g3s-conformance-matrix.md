@@ -18,9 +18,9 @@
 
 ## 0.1 Current G3 baseline note (2026-12-22)
 
-The G3 baseline beneath this appended segment is now a **projected 24 gates / 1170 cases**
-with aggregate composition **19/19**. The focused gates are measured, but a fresh full
-regression run on the current integration tree is still pending. Count composition: the earlier
+The G3 baseline beneath this appended segment is now a **measured 24 gates / 1209 cases**
+with aggregate composition **19/19** on the current integration tree; GC-09 final
+closeout/double-run evidence remains pending. Count composition: the earlier
 op33 native-owner +12 and registry +5 increments accounted for `1051→1068`. The GC-06-only
 intermediate projection was 1130 cases with process-wire at 72; that point-in-time count is
 retained. The pre-integration GC-07 projection was 1159 cases with process-wire at 81;
@@ -28,7 +28,9 @@ that point-in-time count is also retained. The current increments are
 `v29/tests/test_g3_process_wire.py` growing from 11 to
 92 cases (+81), `test_g3_tool_result.py` growing from 11 to 31 cases (+20), and
 `test_g3_toolchain.py` growing from 25 to 26 cases after the new v25-process assertion
-(+1), hence `1068+81+1+20=1170`. `test_g3_native_owner.py` remains 45 cases,
+(+1), hence the pre-GC-09 projection `1068+81+1+20=1170`; that count is retained as
+history. GC-09 then brought `test_g3_evidence.py` from 11 to 27 cases (+16) and
+`test_g3_accept.py` from 50 to 73 cases (+23), an S8 increase of 39 cases, making the active count 1209. `test_g3_native_owner.py` remains 45 cases,
 `test_g3_registry.py` remains 139 cases, and `test_g3_pg_ledger.py` remains 24 cases. Independently,
 `v29/tests/test_g3_schema_v3.py` passes 454 cases for migration 10
 (`0010_exec_obligation_contract_v2`), migration 11 (`0011_exec_new_attempt_policy`),
@@ -111,6 +113,23 @@ and project real-process `responded_ok`/`responded_error` to terminal Cordis `su
 with exact replay and no additional spawn. Those scoped lanes are evidence-backed production
 pass. GC-08 does not alter G3s evidence and remains overall partial because general shapes,
 vector lanes, the full closeout scope and final GC-09..GC-11 evidence/double-run remain open.
+
+GC-09 is also outside the G3s segment and is only **implementation partial**. The current
+tree adds `v29-g3-closeout-receipt-v2` / `v29-g3-closeout-coverage-v2` and
+`v29/exec/accept.py --closeout`; the receipt binds final HEAD, HEAD tree digest, tracked
+working-tree source digest, Python/Rust/PostgreSQL/platform environment, the full `g4v2`
+chain `[1,2,3,4,5,7,8,9,10,11,12]` plus reserved hole `6`, S0–S8/regression/aggregate
+terminals, vector manifest/summary/runner digests and counts, schema_v3, settlement
+projection, tool-result and process-wire focused terminals, both composer checks, artifact
+hashes, cleanup proof and a domain-separated digest. Coverage fixes GC-01..GC-11 rows in
+order with closed status and non-empty evidence refs. The closeout path runs fresh
+regression/vector/focused/composer/chain-binding producers, rechecks HEAD/tree/source
+digests before and after, fails closed without a green pair on drift or missing/failing/
+`not_run` input, and writes private append-only `O_EXCL`/0600 evidence under a 0700
+directory with byte-for-byte readback validation; same-run-id rerun is refused. Focused
+counts are `test_g3_evidence.py` 27 cases (11→27, +16) and `test_g3_accept.py` 73 cases (50→73, +23),
+with the measured regression total now 24 gates / 1209 cases. No real complete closeout
+run has executed on final frozen bytes, no final v2 pair exists, and GC-10/GC-11 remain open.
 
 GC-03 accounting is behavioral rather than a fresh-evidence-digest byte freeze: the G1
 execution SHA remains unchanged and G2 must pass `g2_accept=pass` / `g2_evidence=pass`

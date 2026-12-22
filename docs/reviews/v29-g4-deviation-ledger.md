@@ -151,8 +151,8 @@ at the initial GC-08-only stage, and those historical counts are retained. It in
 seeded exact-record evidence, a GC-07 normalized production-shape positive, and two real
 `g4v2` process lanes that project `responded_ok`/`responded_error` to terminal
 `succeeded`/`failed`. GC-08 therefore remains
-**overall partial**, with scoped production-pass lanes. The current regression projection is 24 gates / 1170
-cases with aggregate composition 19/19 (final full rerun pending), the independent schema-v3 gate is 454 cases, and the vector partition is
+**overall partial**, with scoped production-pass lanes. The current measured regression total is 24 gates / 1209
+cases with aggregate composition 19/19 (GC-09 final closeout/double-run still pending), the independent schema-v3 gate is 454 cases, and the vector partition is
 `pass=21`/`not_run=0`/`not_applicable=2`. `ES-UNKNOWN-001`,
 `OA-CLAIMED-NO-BOUNDARY-001` and `OA-COMP-NOTSENT-001` now have OA/ES vector pass evidence.
 That still does not close GC-08: general provider/model shapes, GC-08 vector lanes, the remaining GC-07 durable
@@ -179,8 +179,9 @@ replayed and replay/recovery does not respawn. The focused owner-entry gate is
 `v29/tests/test_g3_process_wire.py` at 92 cases, up from 11; it was 72 at the GC-06-only
 stage and 81 at the pre-integration GC-07 stage. Together with `test_g3_tool_result.py`
 growing from 11 to 31 and `test_g3_toolchain.py`
-growing from 25 to 26 cases after the new v25-process assertion, these account for the 1068→1170 active
-projection increase.
+growing from 25 to 26 cases after the new v25-process assertion, these account for the historical
+1068→1170 pre-GC-09 projection increase; GC-09 then adds evidence 11→27 (+16) and accept 50→73 (+23),
+a total S8 increase of 39, making the active count 1209.
 
 This qualifier must not be read as GC-06 pass. Post-boundary `known_not_sent` ledger
 representation, complete replacement-window closure, GC-06 vector lanes, the remaining GC-07 durable
@@ -250,11 +251,36 @@ GC-07/GC-08 remain partial pending general provider/model shapes, vector lanes, 
 owner reconciler/worker loop, multi-host scope, final evidence binding, frozen-byte full
 regression and double-run evidence.
 
+## GC-09 closeout evidence-binding qualifier (2026-12-22, implementation partial)
+
+The inherited G3 baseline now includes additive `v29-g3-closeout-receipt-v2` /
+`v29-g3-closeout-coverage-v2` and `v29/exec/accept.py --closeout`. The receipt binds final
+HEAD, HEAD tree digest, tracked working-tree source digest, Python/Rust/PostgreSQL/platform
+environment, the full `g4v2` chain `[1,2,3,4,5,7,8,9,10,11,12]` with reserved hole `6`,
+S0–S8 stage counts, regression/aggregate terminal facts, vector manifest/summary/runner
+digests and required/deferred/pass/not_run counts, schema_v3, settlement projection,
+tool-result and process-wire focused terminals, both composer checks, artifact hashes,
+cleanup proof and a domain-separated receipt digest. Coverage fixes GC-01..GC-11 row order
+and requires closed rows with non-empty evidence refs.
+
+The implementation runs fresh regression, vector, focused-gate, composer and disposable
+`g4v2` chain cleanup producers; it parses only fresh terminal/JSON evidence, recomputes
+HEAD/tree/tracked-source digests before and after, and fails closed without a green pair on
+input drift, missing binding, failure or vector `not_run`. Evidence files are private
+append-only `O_EXCL`/0600 beneath a 0700 directory, are reread byte-for-byte and
+revalidated, and same-run-id rerun is refused without overwriting the first bytes. Public
+stdout carries only status/count/digest.
+
+Focused evidence is `test_g3_evidence.py` 27 cases (11→27, +16) and `test_g3_accept.py`
+73 cases (50→73, +23), with measured regression total now 24 gates / 1209 cases. This remains
+**implementation partial**, not GC-09 pass: no real complete closeout run has executed on
+final frozen bytes, no final v2 pair exists, and GC-10/GC-11 are not closed.
+
 ## Inherited G3 qualifier (mandatory when restating the baseline)
 
 The G3 gates were green at the last completed full regression. The current integration tree
-accounting projection is **24 gates / 1170 cases** with aggregate composition **19/19** as
-of 2026-12-22, with the final full rerun still pending (at G4 closeout they were 22 / 632;
+measured regression total is **24 gates / 1209 cases** with aggregate composition **19/19** as
+of 2026-12-22, with GC-09 final closeout/double-run still pending (at G4 closeout they were 22 / 632;
 the intermediate D-G3-01 acceptance tree was 968; earlier growth included the R2/F7 clock repair, additive schema-v3 and
 retry-admission registry wiring, op33 native-owner checkpoint lanes, and op33 registry
 inventory/ACL checks; the immediately preceding GC-06-only projection was 1130 cases with

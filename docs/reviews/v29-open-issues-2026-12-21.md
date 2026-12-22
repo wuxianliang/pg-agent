@@ -1,6 +1,6 @@
 # V29 G0–G4 遗留问题清单
 
-日期：2026-12-21。基线：`9465c07`。2026-12-22 增补：同步当前工作树已实测的 R2/F7 clock repair、additive schema_v3 / migration 10+11 / `g3v2` profile、approval/expiry、compensation/not-sent/visibility、absent-record not-sent CAS、retry admission/redemption 生产语义与 op33 compensation action-edge approval checkpoint partial，以及 GC-08 additive migration 12 / `g4v2` / `advance_v2` settlement projection、runtime writer、worker recovery、vector-runner 结果与回归计数；再次增补 GC-06 vendored `ProcessInvokeExecutor` native owner wiring、GC-07 durable ToolResultRecord lifecycle、GC-07/GC-08 scoped production integration（`NativeOwnerExecute.recover`、两条 crash lanes、real-process responded projection）与 process/tool-result 扩展计数。本文件仍不是新证据。
+日期：2026-12-21。基线：`9465c07`。2026-12-22 增补：同步当前工作树已实测的 R2/F7 clock repair、additive schema_v3 / migration 10+11 / `g3v2` profile、approval/expiry、compensation/not-sent/visibility、absent-record not-sent CAS、retry admission/redemption 生产语义与 op33 compensation action-edge approval checkpoint partial，以及 GC-08 additive migration 12 / `g4v2` / `advance_v2` settlement projection、runtime writer、worker recovery、vector-runner 结果与回归计数；再次增补 GC-06 vendored `ProcessInvokeExecutor` native owner wiring、GC-07 durable ToolResultRecord lifecycle、GC-07/GC-08 scoped production integration（`NativeOwnerExecute.recover`、两条 crash lanes、real-process responded projection）与 process/tool-result 扩展计数；再增补 GC-09 closeout receipt/coverage v2、`accept.py --closeout` implementation-partial binding 与 `27/73` focused counts，并校正 full regression 实测为 `24 gates / 1209 cases`。本文件仍不是新证据。
 性质：**汇总文件**，不是新证据。每条都出自现有 deviation ledger / conformance matrix 的现行记录；§6 单列"记录可能已过期"的条目，并给出依据——那里只是标注，不做重新裁决。
 
 ## 0. 一页概览
@@ -10,7 +10,7 @@
 | G0 | candidate freeze，未签认 | D1、D2、D4–D10（D3 是 closed_artifact，不抵消 D1/D10） |
 | G1 | skeleton 有证据，**不是 gate pass** | 继承 D2、D4–D10；G1-R 另有 4 条 open |
 | G2 | **G2 is not closed** | 22 行中 2 pass / 2 partial / 11 not_run / 7 not_applicable；6 个 §4e.1 park；D-G2-10/14/15/17/18 仍 open |
-| G3 | active accounting projection 24 gate / 1170 例、aggregate composition 19/19；focused gates 已实测但最终 full regression 复跑仍 pending，**overall G3 not closed / 计划未完全满足** | 剩余 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11；D-G3-01a/b 已 accepted，R2/F7 仅在 private trusted-clock contract 内关闭，4 条残余已 accepted；schema_v3/migration 10+11/`g3v2` 与 op33 checkpoint 仅是 GC-05 partial SQL/profile/owner core；migration 12/`g4v2` settlement projection 的 scoped lanes 是 evidence-backed production pass 但 GC-08 整体仍 partial；GC-06 real-process owner wiring 仍是 production partial；GC-07/GC-08 的 scoped recovery/projection lanes 是 evidence-backed production pass，但整体仍 partial；21 条 required vector lanes pass、0 条 required `not_run`，2 条 deferred |
+| G3 | full regression 实测 24 gates / 1209 例、aggregate composition 19/19；GC-09 final closeout/double-run 仍 pending，**overall G3 not closed / 计划未完全满足** | 剩余 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11；D-G3-01a/b 已 accepted，R2/F7 仅在 private trusted-clock contract 内关闭，4 条残余已 accepted；schema_v3/migration 10+11/`g3v2` 与 op33 checkpoint 仅是 GC-05 partial SQL/profile/owner core；migration 12/`g4v2` settlement projection 的 scoped lanes 是 evidence-backed production pass 但 GC-08 整体仍 partial；GC-06 real-process owner wiring 仍是 production partial；GC-07/GC-08 的 scoped recovery/projection lanes 是 evidence-backed production pass，但整体仍 partial；21 条 required vector lanes pass、0 条 required `not_run`，2 条 deferred；GC-09 closeout v2/`--closeout` implementation partial 已落地但真实完整 closeout run 未执行，GC-10/GC-11 未关闭 |
 | G4 | S0–S3 绿，带明确 scope 限制 | D-G4-03…08 六条 open |
 
 ---
@@ -112,7 +112,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 ## 4. G3 遗留
 
-**判据：active accounting projection 为 24 gate / 1170 例，aggregate composition 19/19（15 G3 + 4 G4 gate；focused gates 已实测但最终 full regression 复跑仍 pending），G1 `execution_sha256=f931811e…` 未变，G2 `8/2585` 行为门禁通过——但 overall G3 not closed，计划未被完全满足；剩余 active closeout rows 为 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11。独立 gate `test_g3_schema_v3.py` 454 例尚未并入该 regression，不计入 1170。**
+**判据：full regression 实测为 24 gates / 1209 例，aggregate composition 19/19（15 G3 + 4 G4 gate；GC-09 final closeout/double-run 仍 pending），G1 `execution_sha256=f931811e…` 未变，G2 `8/2585` 行为门禁通过——但 overall G3 not closed，计划未被完全满足；剩余 active closeout rows 为 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11。独立 gate `test_g3_schema_v3.py` 454 例尚未并入该 regression，不计入 1209。**
 
 ### 4.1 D-G3-01（已拆分）
 
@@ -143,7 +143,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 - 第九阶段已把 absent-record not-sent CAS 生产语义纳入 schema_v3：仅在 obligation 仍为 `planned`、显式非空 `expected_version` 与持锁 reread 的 generation 精确一致、同一事务已持有 obligation row lock/CAS、`execution_count=0`、无 boundary、且无 restore/owner-generation ambiguity 时，`mark_not_sent` 与 `reconcile_orphan` 才能写入 `planned -> resolved_not_sent`。该 negative fact 与真实 `PermitSqlAdapter.claim` 的首次 claim 共用同一 obligation row linearization point；任一方向获胜后，败方零写且不生成 V25 claim/boundary。任何已记录 restore epoch 或 owner incarnation generation 链缺口都构成 ambiguity，结果是 zero-write `invalid_state` refusal。execution-present 分支的严格 evidence 校验不变：仍要求 claimed/known-not-sent shape、无 boundary、兼容的 visible pre-dispatch evidence，且无 contradictory/unreadable evidence 或 attempt-set ambiguity。该事实仍只是 focused SQL evidence，不是 vector execution evidence。
 - 第十二阶段已把 retry admission/redemption 生产语义纳入 migration 11 与 PostgreSQL ledger adapter：新增 durable `v29_exec.new_attempt_authorizations` 与内部 closed `v29-new-attempt-policy/v1` commit API；成功 admission 持久保存 exact canonical next record、binding、input/wire-key digests、receipt 与派生 replay bytes，exact replay 返回 stored replay，key 重用异 payload 为 conflict，refusal 对 authorization/attempt/boundary 零写。`PeerDedupDescriptorBindingV1` 只接受 closed fields，digest 必须等于 exact approved `ProcessDescriptorV1` canonical digest，`wire_key_field` 只能是 `reservation` 或 descriptor args schema 的 required string；admission 对 prior/next wire 做 frozen v1 invoke frame closure、exact per-attempt reservation、args schema/type/required validation、canonical args byte equality，并对选定 peer-dedup wire-key decoded bytes 做跨 attempt exact byte check，差异为 zero-write `Invalid/wire_key_bytes_differ`。trusted positive admission 仅在 prior `SETTLED/known_not_sent`、visible artifact-bound compatible evidence、无 boundary/contradictory/unreadable evidence、无 restore epoch/owner-generation gap、identity/artifact/policy 不变且显式 `policy_commit=true` 时发出；`send_uncertain`、absent evidence、peer satisfied、boundary present、restore ambiguity 均不授权。ledger `claim` 的 attempt 1 路径不变；migration 11 是 additive，frozen legacy chain 没有 authorization table 时保持 frozen direct-insert path，`g3v2` chain 上 attempt>1 才在任何写前强制 `obligation_required=true` 与正整数 `expected_obligation_generation`，随后 Python 在 obligation row lock 下赢得 planned-state generation CAS，SQL `new_attempt_authorization_redeem` 在同一事务 `FOR UPDATE` 重读 obligation，校验 execution/obligation binding 与 exact post-CAS generation，并在 authorization row lock 下原子 revalidate、insert execution、把 authorization 从 `issued` 消费为 `consumed`；无 authorization、已消费、mismatch、CAS loser 均零新 attempt。该事实在落地时只是 focused SQL/ledger evidence；第十三阶段 `ES-RETRY-002`/`ES-RETRY-003` 已取得 vector pass evidence。
 - 第十六阶段已把 compensation action-edge approval checkpoint 纳入 schema_v3 composition 与 owner path（production semantics partial）：`v29_exec.compensation_approval_checkpoint(bytea)` 的 strict closed request 含 `approval_ref/boundary_ref/obligation_id/run_id/compensation_policy_id`；函数锁定 exact approval row，校验 binding/revoked/expired，并要求 `consumed_boundary_ref` 等于本次 action boundary 的 exact `boundary_ref`（wrong/missing/other boundary 以 `approval_already_consumed` fail closed）。Python/Rust op33 仅在 create envelope 显式携带 `approval_ref` 时运行，位于 revalidate、首次 IDLE 检查与 action-edge clock 之后、fixture action/evidence write 之前，并在 checkpoint commit 后再次检查 IDLE；expired/revoked/wrong binding/wrong-or-missing consumed boundary/malformed/unknown 全部在 action 前 fail closed。该事实不是 `OA-EXPIRY-002` vector evidence。
-- 独立 gate `v29/tests/test_g3_schema_v3.py` 为 454 cases，尚未加入主 regression；`v29/tests/test_g3_pg_ledger.py` 为 24 cases。主 regression 的 active accounting projection 计为 24 gates / 1170 cases（非当前最终字节 full regression 复跑证据）。历史构成中 G3-S5 registry 从 100 增至 139（migration-11 wiring 后为 134，op33 inventory/ACL checks +5）、pg ledger 从 13 增至 24、native owner 因 op33 从 33 增至 45；op33 native-owner +12 与 registry +5 合计为 +17，即 1051→1068。GC-06-only 中间 projection 曾是 1130 cases、process-wire 72 cases，该 point-in-time 计数保留。GC-07 pre-integration projection 曾是 1159 cases、process-wire 81 cases，该 point-in-time 计数同样保留。当前增量是 `test_g3_process_wire.py` 从 11 增至 92（+81）、`test_g3_tool_result.py` 从 11 增至 31（+20）以及 `test_g3_toolchain.py` 因新增 v25-process assertion 从 25 增至 26（+1），所以 active projection 为 1068+81+1+20=1170；native owner 45、registry 139、schema_v3 454 不变。
+- 独立 gate `v29/tests/test_g3_schema_v3.py` 为 454 cases，尚未加入主 regression；`v29/tests/test_g3_pg_ledger.py` 为 24 cases。主 regression 当前实测为 24 gates / 1209 cases（该实测不是 GC-09 最终冻结字节 closeout/double-run evidence）。历史构成中 G3-S5 registry 从 100 增至 139（migration-11 wiring 后为 134，op33 inventory/ACL checks +5）、pg ledger 从 13 增至 24、native owner 因 op33 从 33 增至 45；op33 native-owner +12 与 registry +5 合计为 +17，即 1051→1068。GC-06-only 中间 projection 曾是 1130 cases、process-wire 72 cases，该 point-in-time 计数保留。GC-07 pre-integration projection 曾是 1159 cases、process-wire 81 cases，该 point-in-time 计数同样保留。当前增量是 `test_g3_process_wire.py` 从 11 增至 92（+81）、`test_g3_tool_result.py` 从 11 增至 31（+20）以及 `test_g3_toolchain.py` 因新增 v25-process assertion 从 25 增至 26（+1），所以 pre-GC-09 projection 为 1068+81+1+20=1170；native owner 45、registry 139、schema_v3 454 不变。GC-09 implementation 后 `test_g3_evidence.py` 从 11 增至 27（+16）、`test_g3_accept.py` 从 50 增至 73（+23），S8 合计 +39，当前实测总数更新为 1209；`1068+81+1+20=1170` 作为 pre-GC-09 历史基线保留。
 
 明确不关闭：vector execution 的 required lanes 已完整——`ES-CANON-001`、`ES-VERSION-001`、`ES-CONFLICT-001`、`ES-REPLAY-001`、`ES-STALE-001`、`OA-ADMIT-001`、`OA-ADMIT-REPLAY-001`、`OA-EXPIRY-001`、`OA-VISIBILITY-001`、`ES-BOUNDARY-001`、`ES-OUTCOME-001`、`OA-CLAIM-CAS-001`、`ES-CLAIM-CAS-001`、`ES-RETRY-001`、`ES-RETRY-002`、`ES-RETRY-003`、`ES-UNKNOWN-001`、`OA-CLAIMED-NO-BOUNDARY-001`、`OA-COMP-NOTSENT-001`、`OA-APPROVAL-001`、`OA-EXPIRY-002` 共 21 条 required lanes pass；`OA-CANCEL-001`/`OA-RESTORE-001` 两条仍为 deferred `not_applicable_for_g3`；runner partition 为 `pass=21` / `not_run=0` / `not_applicable=2`（independent runner gate 358 cases）。operator authoritative-reread/cancel-intent interaction、restore checklist row/dispatch reopen 等 required set 之外的 vector 语义仍未关闭。GC-05 因此只是 **vector lanes complete / overall partial**，不是 pass：最终同一冻结字节 receipt/regression binding、full regression 复跑与非 vector closeout rows 仍未完成。
 
@@ -167,7 +167,7 @@ real child 在 create-before-claim、boundary visibility、revalidate、trusted 
 exact scrubbed fixed-PATH、不用 shell。response validation 重解 strict frame、检查 cap、raw
 stdout digest、observation digest/wire hash 与 external-io count；unknown 不重放，replay/recovery
 不再 spawn。focused owner-entry gate `v29/tests/test_g3_process_wire.py` 为 **92 cases**
-（原 11，GC-06-only 阶段为 72，GC-07 pre-integration 阶段为 81），当前贡献 +81；连同 `test_g3_tool_result.py` 11→31（+20）与 toolchain gate 新增 v25-process assertion 带来的 25→26（+1），主 regression projection 到 1170。
+（原 11，GC-06-only 阶段为 72，GC-07 pre-integration 阶段为 81），当前贡献 +81；连同 `test_g3_tool_result.py` 11→31（+20）与 toolchain gate 新增 v25-process assertion 带来的 25→26（+1），pre-GC-09 regression projection 到 1170；GC-09 后当前实测计数为 1209。
 
 结论：GC-06 是 **production partial**，不是 pass。post-boundary `known_not_sent` 的完整
 frozen-ledger settlement representation、interpreter/cwd 到 `exec` 的完整 replacement-window
@@ -184,7 +184,7 @@ runtime 侧新增 `v29/runtime/cordis_sql_driver.py` 与 `v29/runtime/settlement
 
 worker recovery 在 dispatch 前优先 projection recovery：已 committed V25 settle fact 的 claimed effect 是 recovery-only，只从 durable facts 投影或 exact replay，绝不重发 external IO；fact chain 不能证明时 fail closed/留待 recovery；legacy non-projection path 也不再直接把 `known_not_sent` 改写成 model/tool failure。focused evidence 是 `v29/tests/test_settlement_projection.py` **130 cases**（pre-integration writer 阶段为 100，初始 GC-08-only 阶段为 92，历史计数保留）加 composer exact-byte check；其中包括手工 seeded exact-record narrow writer proof、GC-07 normalized production-shape positive，以及两条真实 `g4v2` process lanes 的 scoped production projection evidence。
 
-结论：GC-08 scoped real-process projection lanes 是 evidence-backed production pass，但 GC-08 整体仍是 **partial**，不是 full pass，也不关闭 GC-07 全量 scope。主 regression projection 为 **24 gates / 1170 cases**、aggregate composition **19/19**（final full rerun pending）；`test_g3_schema_v3.py` 为独立 **454 cases**；当前 vector partition 为 **pass=21 / not_run=0 / not_applicable=2**。GC-08 相关的 `ES-UNKNOWN-001`、`OA-CLAIMED-NO-BOUNDARY-001`、`OA-COMP-NOTSENT-001` 已有 OA/ES vector pass evidence，但这不关闭 GC-08；general shapes、GC-08 vector lanes、GC-07 剩余 lifecycle scope 与完整 GC-08 closeout scope 仍未关闭。
+结论：GC-08 scoped real-process projection lanes 是 evidence-backed production pass，但 GC-08 整体仍是 **partial**，不是 full pass，也不关闭 GC-07 全量 scope。主 regression 实测为 **24 gates / 1209 cases**、aggregate composition **19/19**（GC-09 final closeout/double-run 仍 pending）；`test_g3_schema_v3.py` 为独立 **454 cases**；当前 vector partition 为 **pass=21 / not_run=0 / not_applicable=2**。GC-08 相关的 `ES-UNKNOWN-001`、`OA-CLAIMED-NO-BOUNDARY-001`、`OA-COMP-NOTSENT-001` 已有 OA/ES vector pass evidence，但这不关闭 GC-08；general shapes、GC-08 vector lanes、GC-07 剩余 lifecycle scope 与完整 GC-08 closeout scope 仍未关闭。
 
 ### 4.6 GC-07 durable ToolResultRecord lifecycle（scoped production pass / overall partial）
 
@@ -208,6 +208,32 @@ settle callback 前 native 在数据库事务外重新认证 local exact bytes�
 - 实测 focused evidence：`test_g3_tool_result.py` **31 cases**（不变）、`test_g3_process_wire.py` **92 cases**、`test_settlement_projection.py` **130 cases**、`test_g3_pg_ledger.py` **24 cases**、`test_g3_contract_v2.py` **100 cases**。
 
 状态判定：GC-07 的 production recovery entry / exactly-once pending promotion / pre-settle recovery-settle scoped lanes 记 **production pass**；GC-08 的 real-process `responded_ok`/`responded_error` → ToolResultRecord settled → settlement projection scoped lanes 记 **production pass**。GC-07/GC-08 整体仍为 **partial**：general model_call/provider body shapes、GC-07/GC-08 vector lanes、multi-host/cross-host durability、完整 owner reconciler/worker loop、最终冻结字节 full regression/double-run 与 GC-09..GC-11 尚未关闭。
+
+### 4.8 GC-09 closeout receipt/coverage v2 与 `accept.py --closeout`（implementation partial）
+
+当前工作树新增 additive `v29-g3-closeout-receipt-v2` / `v29-g3-closeout-coverage-v2` 与
+`v29/exec/accept.py --closeout`。v2 receipt 的 closed shape 绑定 run/verdict/start/finish、
+最终 HEAD、HEAD tree digest、tracked working-tree source digest、Python/Rust/PostgreSQL/
+platform environment、完整 `g4v2` applied chain `[1,2,3,4,5,7,8,9,10,11,12]` 与 reserved
+hole `6`、S0–S8 stage counts、full regression gates/cases/aggregate result/terminal digest、
+vector manifest SHA/summary digest/runner SHA 与 required/deferred/pass/not_run counts、
+schema_v3/settlement_projection/tool_result/process_wire focused terminals、两个 composer
+checks、关键 artifact hashes、cleanup proof 与 domain-separated receipt digest。v2 coverage
+固定 GC-01..GC-11 行序，每行要求 closed status 与 non-empty evidence refs，并有独立
+coverage digest。
+
+`--closeout` 是 live binding path：执行 fresh full regression、23-vector runner、四个
+focused gates、两个 composer `--check` 与独立 disposable `g4v2` chain apply/destroy cleanup
+proof；只解析当次 terminal/JSON evidence，运行前后重算 HEAD/tree/tracked-source digest，
+任一输入漂移、binding 缺失、required fail 或 vector `not_run` 都 fail closed 且不写 green
+pair。evidence 写入是 append-only private `O_EXCL`/0600（directory 0700），写后按 bytes
+重读并重新 validate；相同 run id rerun 被拒绝且原 evidence bytes 不变。公开 stdout 只含
+status/count/digest，不暴露私有 evidence path。
+
+focused tests 实测：`v29/tests/test_g3_evidence.py` **27 cases**，
+`v29/tests/test_g3_accept.py` **73 cases**（accept `50→73`）；full regression 实测总数更新为 **24 gates / 1209 cases**、aggregate composition **19/19**。明确未关闭：
+尚未在最终冻结字节执行真实完整 `--closeout` run，未生成 final v2 closeout pair，GC-09 仅
+**implementation partial**；GC-10/GC-11 仍 open/not_run。
 
 ---
 
@@ -271,7 +297,7 @@ settle callback 前 native 在数据库事务外重新认证 local exact bytes�
 复现（仓库根，`export PATH="$HOME/.cargo/bin:$PATH"`）：
 
 ```bash
-.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # projected 24 gates / 1170 cases + aggregate composition 19/19
+.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # current measured 24 gates / 1209 cases + aggregate composition 19/19
 .venv/bin/python v29/tests/test_g3_export_contract.py                   # 74
 .venv/bin/python v29/tests/check_g3_d_g3_01_mutations.py                # 171 cases / 80 registered mutants killed / 4 accepted residual
 .venv/bin/python v29/tests/test_g3_schema_v3.py                         # 454 cases; independent schema-v3/retry-admission gate, not in --full regression yet
@@ -290,4 +316,4 @@ settle callback 前 native 在数据库事务外重新认证 local exact bytes�
 3. ~~**把 G4 gate 接入自动套件**（§6 #9）~~ —— 已于 2026-12-21 完成（aggregate 19/19）
 4. **G2**：`G2-PORT-PROTOCOLS`、`G2-SCANNER-DRIVER`、`G2-CONCURRENCY-BYPASS` 以及 D-G2-15/17/18 —— 这些是 G2 真正未闭合的部分，需要 G2 的专项工作（D-G2-14 已于 2026-12-21 关闭）
 5. **G4**：D-G4-03…08 是 scope 限制，需要各自的设计决定（若要实现 interaction 产出 / pending-steer 消费 / LISTEN-NOTIFY 等，会触及 frozen G2 writer 的边界）
-6. **G3 full-scope closeout**：继续处理 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11（GC-06 仍 production partial；GC-07/GC-08 scoped production lanes 已 evidence-backed pass，但整体仍 partial，general-shape/vector/reconciler/final-evidence scope 仍未关闭，GC-09..GC-11 未关闭）。R2/F7 不再作为 open 项：它仅在 private trusted-clock contract 内关闭，`1000 ppm` / no-forward-step / lease provenance 是 premises，不是 universal guarantee
+6. **G3 full-scope closeout**：继续处理 GC-05、GC-06、GC-07、GC-08、GC-09、GC-10、GC-11（GC-06 仍 production partial；GC-07/GC-08 scoped production lanes 已 evidence-backed pass，但整体仍 partial，general-shape/vector/reconciler/final-evidence scope 仍未关闭，GC-09 已落地 implementation-partial binding 但真实完整 closeout run 未执行，GC-10/GC-11 未关闭）。R2/F7 不再作为 open 项：它仅在 private trusted-clock contract 内关闭，`1000 ppm` / no-forward-step / lease provenance 是 premises，不是 universal guarantee
