@@ -986,6 +986,78 @@ class NativeOwnerExecute:
         self._lib.v29_owner_execute.argtypes = [
             LEDGER_CALL, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t]
 
+    def recover(self, record: dict, auth: dict, evidence_dir: str, obligation_envelope: dict) -> dict:
+        """Recover one durable process tool result without entering the spawn path.
+
+        This is the production restart entry for the crash window after a child has
+        produced a response but before PostgreSQL promotion/settlement is complete.
+        It performs no process preparation and no external IO: the digest-addressed
+        local file is the only response authority, and all PostgreSQL mutation goes
+        through `ledger.recover_tool_result` in one caller-visible transaction.
+        """
+        from v29.exec.tool_result import GuardLocalToolResultBuffer
+
+        execution_id = str(record.get("execution_id", "")) if isinstance(record, dict) else ""
+        attempt = int(record.get("attempt", 0)) if isinstance(record, dict) else 0
+        payload = obligation_envelope.get("payload") if isinstance(obligation_envelope, dict) else None
+        effect_id = str(payload.get("effect_id", "")) if isinstance(payload, dict) else ""
+        base = {
+            "action_attempted": False,
+            "effect_id": effect_id,
+            "execution_id": execution_id,
+            "attempt": attempt,
+            "spawn_attempted": False,
+        }
+        if not execution_id or attempt < 1 or not effect_id \
+                or not isinstance(payload, dict) or payload.get("external_execution_id") != execution_id:
+            return dict(base, status="Invalid", reason="recovery_identity_invalid")
+
+        probe_error = None
+        try:
+            slot = GuardLocalToolResultBuffer(evidence_dir, execution_id, attempt).inspect()
+        except (OSError, ValueError) as exc:
+            slot = None
+            probe_error = str(exc)
+        if slot is None and probe_error is None:
+            return dict(base, status="NoDurableToolResult", reason="tool_result_file_missing")
+
+        connection = self.transport._connection
+        if getattr(connection, "closed", 1) != 0 or connection.autocommit is not False:
+            return dict(base, status="Invalid", reason="recovery_connection_invalid")
+        if connection.get_transaction_status() != 0:
+            return dict(base, status="Invalid", reason="recovery_connection_non_idle")
+
+        try:
+            recovered = permit_ledger.recover_tool_result(
+                connection,
+                execution_id=execution_id,
+                attempt=attempt,
+                effect_id=effect_id,
+                evidence_dir=evidence_dir,
+                owner=auth.get("owner") if isinstance(auth, dict) else None,
+                current_fence=auth.get("current_fence") if isinstance(auth, dict) else None,
+            )
+            status = str(recovered.get("status", "Unknown"))
+            if status in {"Promoted", "Settled", "Replay", "Quarantined"}:
+                connection.commit()
+                durable = connection.get_transaction_status() == 0
+            else:
+                connection.rollback()
+                durable = False
+        except Exception as exc:  # noqa: BLE001 - recovery must fail closed, never respawn
+            try:
+                connection.rollback()
+            except Exception:
+                pass
+            return dict(base, status="Unknown", reason="recovery_outcome_unknown",
+                        detail=f"{type(exc).__name__}: {exc}")
+        report = dict(base)
+        report.update(recovered)
+        report["durable"] = bool(durable)
+        if probe_error is not None and "detail" not in report:
+            report["detail"] = probe_error
+        return report
+
     def execute(self, record: dict, auth: dict, evidence_dir: str, obligation_envelope: dict) -> tuple[int, dict]:
         payload = obligation_envelope.get("payload") if isinstance(obligation_envelope, dict) else None
         self.process_invocation = copy.deepcopy(payload.get("process_invocation")) if isinstance(payload, dict) else None

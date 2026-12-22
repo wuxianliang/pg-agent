@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import threading
 import uuid
 from pathlib import Path
@@ -27,6 +29,9 @@ from v29.runtime.gateway import FakeProviderGateway, GatewayDispatch
 from v29.runtime.settlement_projection import SettlementProjectionWriter
 from v29.runtime.worker import RuntimeWorker, settlement_envelope
 import test_agent_loop as agent_loop
+from v29.exec import native
+from v29.exec import process
+import test_g3_process_wire as process_wire
 
 CASES = 0
 POLICY = "0" * 64
@@ -73,9 +78,17 @@ def open_world() -> Any:
     )
     fx.activate(loader, bootstrap, tools.payload["fiber_id"], max_steps=64,
                 label="GC-08 tool activation")
+    process_tools = fx.install_owned(
+        loader, bootstrap, root_owner,
+        provides=[{"key": "gc08.process", "descriptor": {"capability": "tool_call"},
+                   "contract_version": "gc08-process-tools-v1"}],
+        label="GC-08 process tool provider",
+    )
+    fx.activate(loader, bootstrap, process_tools.payload["fiber_id"], max_steps=64,
+                label="GC-08 process tool activation")
     runner = fx.install_owned(
         loader, bootstrap, root_owner,
-        requires=["slot:model:main", "slot:tools:main"], label="GC-08 runner",
+        requires=["slot:model:main", "slot:tools:main", "gc08.process"], label="GC-08 runner",
     )
     runner_owner = fx.activate(loader, bootstrap, runner.payload["fiber_id"], max_steps=64,
                                label="GC-08 runner activation").owner
@@ -215,17 +228,19 @@ def claim_step(world: Any, run_id: str, connection: Any | None = None) -> tuple[
     return driver, step
 
 
-def claim_tool_step(world: Any) -> tuple[str, Any, Any]:
+def claim_tool_step(world: Any, tool_args: Mapping[str, Any] | None = None,
+                    tool_key: str = "slot:tools:main") -> tuple[str, Any, Any]:
     """Create a real Cordis tool_call through the frozen model->tool successor path."""
+    use_args = dict(tool_args) if tool_args is not None else {"n": 1}
     run_id, _api = start_run(world)
     driver = CordisSqlDriver(world.runtime, world.runtime, lease_ms=3000, claim_owner="gc08-worker")
     model_step = driver.step(run_id)
     check(model_step is not None and model_step.kind == "model_call", "tool fixture starts with a model claim")
     gateway = FakeProviderGateway(
         model_handler={"text": "use tool", "tool_calls": [
-            {"call_id": "gc08-call", "key": "slot:tools:main", "args": {"n": 1}}],
+            {"call_id": "gc08-call", "key": tool_key, "args": use_args}],
             "interaction": None, "final": False, "usage": None},
-        tool_handlers={"slot:tools:main": {"status": "ok", "output": {"value": 1}, "usage": None}},
+        tool_handlers={tool_key: {"status": "ok", "output": {"value": 1}, "usage": None}},
     )
     owner = gateway.start(run_id, {"run_id": run_id}, {"run_id": run_id})
     dispatch = GatewayDispatch(effect_id=model_step.effect_id, run_id=run_id, kind=model_step.kind,
@@ -239,6 +254,153 @@ def claim_tool_step(world: Any) -> tuple[str, Any, Any]:
     check(tool_step is not None and tool_step.kind == "tool_call",
           "frozen run successor emits a real claimed tool_call effect")
     return run_id, driver, tool_step
+
+
+def open_exec_owner_login(cluster: Any, owner: str, fence: int) -> Any:
+    login = f"v29_projection_exec_owner_{uuid.uuid4().hex[:8]}"
+    with cluster.connect() as bootstrap:
+        with bootstrap.cursor() as cursor:
+            cursor.execute("CREATE ROLE " + login + " LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS")
+            cursor.execute("GRANT v29_exec_owner TO " + login)
+    connection = cluster.connect(login=login)
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO v29_exec.owner_incarnations "
+            "(owner_id, fence, owner_generation, activated_at_ms, admit_after_ms, "
+            " max_action_deadline_ms, cleanup_margin_ms) VALUES (%s,%s,1,0,0,60000,1000)",
+            (owner, fence),
+        )
+    connection.commit()
+    return connection
+
+
+def run_real_process_projection_lane(world: Any, case: str) -> None:
+    label = "responded_ok" if case == "success" else "responded_error"
+    process_case = "success" if case == "success" else "typed_error"
+    interpreter = process_wire.gc06_fd_capable_python()
+    with tempfile.TemporaryDirectory() as tmp:
+        trusted = str(Path(tmp, "trusted-root").resolve())
+        os.makedirs(os.path.join(trusted, "private"), mode=0o700, exist_ok=True)
+        os.makedirs(os.path.join(trusted, "evidence"), mode=0o700, exist_ok=True)
+        artifact_path = os.path.join(trusted, f"gc08-{case}-tool.py")
+        Path(artifact_path).write_text(process_wire.GC06_CHILD_SCRIPT)
+        os.chmod(artifact_path, 0o600)
+        artifact_bytes = Path(artifact_path).read_bytes()
+        count_path = os.path.join(trusted, "private", f"gc08-{case}.count")
+        process_args = {"input": {"case": process_case, "count_path": count_path}}
+        tool_key = "gc08.process"
+        descriptor = process.make_process_descriptor(
+            artifact_path=artifact_path, argv0=interpreter, cwd=trusted,
+            approval_id=f"gc08-{case}-approval", tool=tool_key,
+            timeout_ms=350, max_action_deadline_ms=500, cleanup_margin_ms=300)
+        trusted_roots = process.trusted_root_entries([trusted, str(Path(interpreter).parent)])
+
+        def spawn_count() -> int:
+            if not os.path.exists(count_path):
+                return 0
+            return len(Path(count_path).read_text().splitlines())
+
+        run_id, driver, tool_step = claim_tool_step(world, process_args, tool_key=tool_key)
+        initial_effect = effect_row(world.bootstrap, tool_step.effect_id)
+        check(initial_effect["status"] == "claimed" and initial_effect["kind"] == "tool_call"
+              and isinstance(initial_effect["input"], Mapping)
+              and initial_effect["input"].get("key") == tool_key
+              and initial_effect["input"].get("args") == process_args,
+              f"{label} lane claims a real Cordis tool effect bound to the process args")
+
+        execution_id = "exec-gc08-" + case + "-" + uuid.uuid4().hex[:10]
+        owner = f"projection-process-owner-{case}-{uuid.uuid4().hex[:8]}"
+        fence = "fence-projection-" + uuid.uuid4().hex[:8]
+        invocation = process.make_process_invocation(descriptor, process_args)
+        record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+        record = process.bind_process_record(record, descriptor, artifact_bytes, process_args)
+        envelope = native.make_obligation_create_envelope(execution_id, POLICY)
+        envelope["payload"].update({
+            "effect_id": str(initial_effect["effect_id"]),
+            "run_id": str(initial_effect["run_id"]),
+            "episode_id": str(initial_effect["episode_id"]),
+            "fiber_id": str(initial_effect["fiber_id"]),
+        })
+        envelope = process.attach_process_invocation(envelope, invocation)
+        evidence_dir = os.path.join(trusted, "evidence", execution_id)
+        os.mkdir(evidence_dir, 0o700)
+
+        owner_connection = open_exec_owner_login(world.cluster, owner, fence)
+        try:
+            auth = native.make_auth(owner, fence)
+            transport = native.PermitAuthorityTransport(owner_connection)
+            execute_owner = native.NativeOwnerExecute(transport, trusted_roots=trusted_roots)
+            before = spawn_count()
+            code, report = execute_owner.execute(record, auth, evidence_dir, envelope)
+            check(code == 0 and report.get("stage") == "settled" and report.get("outcome") == label
+                  and report.get("action_attempted") is True and spawn_count() == before + 1,
+                  f"{label} real NativeOwnerExecute process commits once: {code} {report}")
+            with owner_connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT settlement_state, effect_id::text, response_digest, normalized_value IS NOT NULL, "
+                    "exact_response_bytes IS NOT NULL FROM v29_exec.tool_result_records "
+                    "WHERE external_execution_id=%s AND attempt=1",
+                    (execution_id,),
+                )
+                tool_record = cursor.fetchone()
+                cursor.execute(
+                    "SELECT input_bytes_sha256, outcome, core_state FROM v29_exec.execution_records "
+                    "WHERE execution_id=%s AND attempt=1",
+                    (execution_id,),
+                )
+                execution_record = cursor.fetchone()
+                cursor.execute(
+                    "SELECT count(*) FROM v29_exec.settle_receipts WHERE execution_id=%s AND attempt=1",
+                    (execution_id,),
+                )
+                settle_count = cursor.fetchone()[0]
+            owner_connection.rollback()
+            expected_input = process.process_input_bytes_sha256(
+                process.invoke_request_wire(descriptor, f"v25:{execution_id}:1", process_args))
+            success_normalized = case == "success"
+            check(tool_record is not None and tool_record[0] == "settled"
+                  and tool_record[1] == str(initial_effect["effect_id"]) and tool_record[2] is not None
+                  and bool(tool_record[3]) is success_normalized
+                  and bool(tool_record[4]) is not success_normalized,
+                  f"{label} ToolResultRecord is settled on the Cordis effect identity with the production byte shape")
+            check(execution_record is not None and execution_record[0] == expected_input
+                  and execution_record[1] == label and execution_record[2] == "SETTLED" and settle_count == 1,
+                  f"{label} execution identity, process input digest, outcome and settle receipt align")
+            op31_positions = [index for index, op in enumerate(transport.calls) if op == native.OP_RECORD_OUTCOME]
+            op23_positions = [index for index, op in enumerate(transport.calls) if op == native.OP_SETTLE]
+            check(len(op31_positions) == 1 and len(op23_positions) == 1
+                  and op31_positions[0] < op23_positions[0]
+                  and native.OP_TXN_OPEN in transport.calls,
+                  f"{label} owner ledger has one outcome write before one settle write behind the IDLE gate: {transport.calls}")
+
+            before_spawn_count = spawn_count()
+            before_requests = request_rows(world.bootstrap, str(initial_effect["effect_id"]))
+            writer = SettlementProjectionWriter(driver)
+            projected = writer.project_effect(str(initial_effect["run_id"]), str(initial_effect["effect_id"]),
+                                              dict(tool_step.token))
+            after_projection = effect_row(world.bootstrap, str(initial_effect["effect_id"]))
+            after_spawn_count = spawn_count()
+            after_requests = request_rows(world.bootstrap, str(initial_effect["effect_id"]))
+            expected_status = "succeeded" if case == "success" else "failed"
+            check(projected.disposition == "committed"
+                  and after_projection["status"] == expected_status and after_projection["outcome"] is not None
+                  and after_projection["outcome_digest"] is not None,
+                  f"{label} projection terminates the real effect as {expected_status}: {projected}")
+            check(after_spawn_count == before_spawn_count == 1 and after_requests == before_requests,
+                  f"{label} projection performs no process respawn and no extra receipt write outside the terminal mutation: "
+                  f"spawns={before_spawn_count}->{after_spawn_count} requests={len(before_requests)}->{len(after_requests)}")
+
+            first_terminal = dict(after_projection)
+            first_request_count = len(after_requests)
+            replay = writer.project_effect(str(initial_effect["run_id"]), str(initial_effect["effect_id"]),
+                                           dict(tool_step.token))
+            replayed_effect = effect_row(world.bootstrap, str(initial_effect["effect_id"]))
+            replay_requests = request_rows(world.bootstrap, str(initial_effect["effect_id"]))
+            check(replay.disposition == "replay" and replayed_effect == first_terminal
+                  and len(replay_requests) == first_request_count and spawn_count() == before_spawn_count,
+                  f"{label} repeated projection is idempotent replay without double terminal writes: {replay}")
+        finally:
+            owner_connection.close()
 
 def request_rows(connection: Any, effect_id: str) -> list[dict[str, Any]]:
     with connection.cursor() as cursor:
@@ -519,6 +681,12 @@ def live_checks() -> None:
         normalized_effect = effect_row(world.bootstrap, step9.effect_id)
         check(normalized_effect["status"] == "succeeded" and normalized_effect["outcome_digest"] is not None,
               "normalized responded_ok ToolResultRecord reaches terminal success without redispatch")
+
+        # End-to-end production lanes: a real claimed g4v2 tool effect is executed by
+        # NativeOwnerExecute's process path, settled in V25, then projected. Success and
+        # typed error both terminate exactly once; projection replay cannot respawn or double-write.
+        run_real_process_projection_lane(world, "success")
+        run_real_process_projection_lane(world, "error")
 
         # The runtime role cannot write authority tables directly; the production path
         # therefore cannot bypass the writers even if compromised code tries.

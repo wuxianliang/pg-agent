@@ -376,6 +376,144 @@ def run_gc06_native_process_lane() -> None:
                   f"lost settle ACK must be reported after exactly one process action: {unknown['code']} {unknown['report']}")
             repeat_and_check_no_spawn(unknown, before + 1, "unknown-settlement", durable_tool_result=True)
 
+            # Crash after the child response is durable but before op31 commits: recovery
+            # promotes the guard-local bytes exactly once without a second child action.
+            def rollback_outcome_commit(transport, _evidence_dir):
+                def hook(op):
+                    if op == native.OP_RECORD_OUTCOME:
+                        return False
+                    return None
+                transport.before_commit_hook = hook
+            before = count()
+            missing_op31 = execute_case("success", configure_transport=rollback_outcome_commit)
+            check(missing_op31["code"] == 3 and missing_op31["report"].get("stage") == "record_outcome"
+                  and missing_op31["report"].get("reason") == "outcome_handoff_unvalidated"
+                  and missing_op31["report"].get("action_attempted") is True and count() == before + 1,
+                  f"pre-op31 crash must happen after exactly one child action: {missing_op31['code']} {missing_op31['report']}")
+            missing_files = sorted(path for path in Path(missing_op31["evidence_dir"]).iterdir()
+                                   if path.name.startswith("tool-result-"))
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT count(*) FROM v29_exec.tool_result_records WHERE external_execution_id=%s",
+                               (missing_op31["execution_id"],))
+                missing_tool_count = cursor.fetchone()[0]
+                cursor.execute("SELECT count(*) FROM v29_exec.outcome_receipts WHERE execution_id=%s",
+                               (missing_op31["execution_id"],))
+                missing_outcome_count = cursor.fetchone()[0]
+                cursor.execute("SELECT count(*) FROM v29_exec.evidence_index WHERE execution_id=%s",
+                               (missing_op31["execution_id"],))
+                missing_evidence_count = cursor.fetchone()[0]
+            conn.rollback()
+            check(len(missing_files) == 1 and missing_tool_count == 0
+                  and missing_outcome_count == 0 and missing_evidence_count == 0,
+                  "pre-op31 crash leaves the local file durable and every PostgreSQL promotion row absent")
+            startup_repeat = missing_op31["driver"].execute(
+                missing_op31["record"], native.make_auth(owner, fence),
+                missing_op31["evidence_dir"], missing_op31["envelope"])
+            check(startup_repeat[0] == 1 and startup_repeat[1].get("stage") == "tool_result_recovery"
+                  and startup_repeat[1].get("reason") == "durable_tool_result_exists"
+                  and count() == before + 1,
+                  f"startup detection must stop before spawn/recovery mutation: {startup_repeat}")
+            promoted = missing_op31["driver"].recover(
+                missing_op31["record"], native.make_auth(owner, fence),
+                missing_op31["evidence_dir"], missing_op31["envelope"])
+            check(promoted.get("status") == "Promoted" and promoted.get("durable") is True
+                  and promoted.get("spawn_attempted") is False and count() == before + 1,
+                  f"production recovery promotes without rerunning: {promoted}")
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT count(*), max(settlement_state) FROM v29_exec.tool_result_records "
+                               "WHERE external_execution_id=%s AND attempt=1",
+                               (missing_op31["execution_id"],))
+                promote_count, promote_state = cursor.fetchone()
+            conn.rollback()
+            check(promote_count == 1 and promote_state == "pending",
+                  "pre-op31 recovery writes exactly one pending ToolResultRecord")
+            promoted_again = missing_op31["driver"].recover(
+                missing_op31["record"], native.make_auth(owner, fence),
+                missing_op31["evidence_dir"], missing_op31["envelope"])
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT count(*) FROM v29_exec.tool_result_records WHERE external_execution_id=%s",
+                               (missing_op31["execution_id"],))
+                promote_count_again = cursor.fetchone()[0]
+            conn.rollback()
+            check(promoted_again.get("status") == "Replay" and promote_count_again == 1
+                  and count() == before + 1,
+                  f"repeated pre-op31 recovery is exact replay without a second action: {promoted_again}")
+
+            # The same crash window with corrupted bytes is quarantine/debt, never promotion.
+            before_corrupt = count()
+            corrupt_op31 = execute_case("success", configure_transport=rollback_outcome_commit)
+            corrupt_files = sorted(path for path in Path(corrupt_op31["evidence_dir"]).iterdir()
+                                   if path.name.startswith("tool-result-"))
+            check(len(corrupt_files) == 1, "corrupt pre-op31 lane starts with one durable file")
+            corrupt_files[0].write_bytes(b"corrupted-before-recovery\n")
+            quarantined = corrupt_op31["driver"].recover(
+                corrupt_op31["record"], native.make_auth(owner, fence),
+                corrupt_op31["evidence_dir"], corrupt_op31["envelope"])
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT count(*) FROM v29_exec.v25_residual_debts WHERE execution_id=%s "
+                               "AND reason_code='tool_result_local_missing_or_corrupt'",
+                               (corrupt_op31["execution_id"],))
+                corrupt_debt_count = cursor.fetchone()[0]
+                cursor.execute("SELECT count(*) FROM v29_exec.tool_result_records WHERE external_execution_id=%s",
+                               (corrupt_op31["execution_id"],))
+                corrupt_tool_count = cursor.fetchone()[0]
+            conn.rollback()
+            check(quarantined.get("status") == "Quarantined" and corrupt_debt_count == 1
+                  and corrupt_tool_count == 0 and count() == before_corrupt + 1,
+                  f"corrupt recovery input becomes quarantine/debt without promotion or respawn: {quarantined}")
+
+            # Crash after op31 commits but before settle commits: the pending row and outcome
+            # receipt are already durable. Production recovery finishes ordinary settlement once.
+            def rollback_settle_commit(transport, _evidence_dir):
+                def hook(op):
+                    if op == native.OP_SETTLE:
+                        return False
+                    return None
+                transport.before_commit_hook = hook
+            before = count()
+            missing_settle = execute_case("success", configure_transport=rollback_settle_commit)
+            check(missing_settle["code"] == 3 and missing_settle["report"].get("stage") == "settle"
+                  and missing_settle["report"].get("reason") == "pre_commit_fault"
+                  and missing_settle["report"].get("action_attempted") is True and count() == before + 1,
+                  f"pre-settle crash must follow exactly one child action: {missing_settle['code']} {missing_settle['report']}")
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT settlement_state FROM v29_exec.tool_result_records "
+                               "WHERE external_execution_id=%s AND attempt=1",
+                               (missing_settle["execution_id"],))
+                missing_settle_tool_state = cursor.fetchone()[0]
+                cursor.execute("SELECT count(*) FROM v29_exec.outcome_receipts WHERE execution_id=%s",
+                               (missing_settle["execution_id"],))
+                outcome_before_recovery = cursor.fetchone()[0]
+                cursor.execute("SELECT count(*) FROM v29_exec.settle_receipts WHERE execution_id=%s",
+                               (missing_settle["execution_id"],))
+                settle_before_recovery = cursor.fetchone()[0]
+                cursor.execute("SELECT core_state FROM v29_exec.execution_records WHERE execution_id=%s",
+                               (missing_settle["execution_id"],))
+                core_before_recovery = cursor.fetchone()[0]
+            conn.rollback()
+            check(missing_settle_tool_state == "pending" and outcome_before_recovery == 1
+                  and settle_before_recovery == 0 and core_before_recovery == "RECEIPTED",
+                  "post-op31/pre-settle crash leaves exactly the pending outcome lifecycle")
+            settled_recovery = missing_settle["driver"].recover(
+                missing_settle["record"], native.make_auth(owner, fence),
+                missing_settle["evidence_dir"], missing_settle["envelope"])
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT settlement_state FROM v29_exec.tool_result_records "
+                               "WHERE external_execution_id=%s AND attempt=1",
+                               (missing_settle["execution_id"],))
+                settled_tool_state = cursor.fetchone()[0]
+                cursor.execute("SELECT count(*) FROM v29_exec.settle_receipts WHERE execution_id=%s",
+                               (missing_settle["execution_id"],))
+                settle_after_recovery = cursor.fetchone()[0]
+                cursor.execute("SELECT core_state FROM v29_exec.execution_records WHERE execution_id=%s",
+                               (missing_settle["execution_id"],))
+                core_after_recovery = cursor.fetchone()[0]
+            conn.rollback()
+            check(settled_recovery.get("status") == "Settled" and settled_tool_state == "settled"
+                  and settle_after_recovery == 1 and core_after_recovery == "SETTLED"
+                  and count() == before + 1,
+                  f"post-op31 recovery finishes settlement without rerunning: {settled_recovery}")
+
             # Corruption in the committed-op31/pre-settle window is caught outside the
             # database transaction.  The execution remains receipted/pending rather than
             # becoming a false settled success; after exact bytes are restored, crash
@@ -424,11 +562,9 @@ def run_gc06_native_process_lane() -> None:
                   and count() == before + 1,
                   f"corrupt durable bytes must close startup recovery without respawn: {repeat}")
             original_exact["path"].write_bytes(original_exact["payload"])
-            recovered_window = recover_tool_result(
-                conn, execution_id=corrupt_window["execution_id"], attempt=1,
-                effect_id=corrupt_tool_row[1], evidence_dir=corrupt_window["evidence_dir"],
-                owner=owner, current_fence=fence)
-            conn.commit()
+            recovered_window = corrupt_window["driver"].recover(
+                corrupt_window["record"], native.make_auth(owner, fence),
+                corrupt_window["evidence_dir"], corrupt_window["envelope"])
             check(recovered_window["status"] == "Settled" and count() == before + 1,
                   f"exact local bytes finish post-op31 settlement without rerunning: {recovered_window}")
             with conn.cursor() as cursor:

@@ -6,21 +6,25 @@
 **closed only within the private trusted-clock contract** stated below; the `1000 ppm`
 rate bound, no-forward-step database-clock behavior inside the bounded horizon, and lease
 provenance are contract premises, not universal guarantees. The current regression
-accounting projection is `24 gates / 1159 cases`, with aggregate composition `19/19`;
+accounting projection is `24 gates / 1170 cases`, with aggregate composition `19/19`;
 the focused gates are measured but the full current-tree regression rerun remains pending.
 Historically the op33 native-owner +12 and registry +5 increments accounted for
 `1051→1068`. The GC-06-only intermediate projection was `1130` with
-`test_g3_process_wire.py` at 72 cases; that point-in-time count is retained. The current
-increments are `test_g3_process_wire.py` growing from `11` to `81` cases (+70),
+`test_g3_process_wire.py` at 72 cases; that point-in-time count is retained. The
+pre-integration GC-07 projection was `1159` with process-wire at 81 cases, also retained as
+history. The current
+increments are `test_g3_process_wire.py` growing from `11` to `92` cases (+81; the prior
+pre-integration count of 81/+70 is retained as history),
 `test_g3_tool_result.py` growing from `11` to `31` cases (+20), and
 `test_g3_toolchain.py` growing from `25` to `26` cases after the new v25-process assertion
-(+1), hence `1068+70+1+20=1159`. Focused counts otherwise
+(+1), hence `1068+81+1+20=1170`. Focused counts otherwise
 remain native owner `45`, permit `123`, export `74`, G3-S5 registry `139`, PostgreSQL ledger `24`, and mutation
 audit `171 cases / 80 registered mutants killed / 4 accepted residual`.
 The independent additive schema-v3/retry-admission gate `v29/tests/test_g3_schema_v3.py`
 passes `454` cases but is not yet part of that regression. Overall G3 is still **not closed**: GC-05
-through GC-11 remain in `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md`. GC-06 and GC-07 are only
-production partial; GC-09, GC-10 and GC-11 remain open.
+through GC-11 remain in `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md`. GC-06 remains
+production partial. GC-07/GC-08 have scoped evidence-backed production-pass lanes but remain overall partial;
+GC-09, GC-10 and GC-11 remain open.
 
 Seven formal rejections are on record. The re-review of `794c9f7` accepted the engineering half (A); after four status-sync contradictions were corrected in `47d330b`, the original reviewer gave final acceptance to the documentation half (B). The root cause
 (`docs/reviews/v29-g3-d-g3-01-root-cause-2026-12-20.md`) is that the author's closure
@@ -105,9 +109,9 @@ and lease provenance remains a trusted private input. Consequently R2/F7 is clos
 private contract but is **not** a universal clock-agreement claim, not an independent
 lease-provenance claim, and not a cross-process/cross-host clock or lease result.
 
-Current supporting counts: projected full-regression total `24 gates / 1159 cases`,
+Current supporting counts: projected full-regression total `24 gates / 1170 cases`,
 aggregate composition `19/19` (final full rerun pending); process-wire owner-entry gate
-`81` cases (up from `11`), tool-result gate `31` cases (up from `11`), toolchain gate `26` cases (up from `25`), native owner `45`,
+`92` cases (up from `11`; 81 was the pre-integration count), tool-result gate `31` cases (up from `11`), toolchain gate `26` cases (up from `25`), native owner `45`,
 permit `123`, export `74`, G3-S5 registry `139`, PostgreSQL ledger `24`, mutation audit `171 cases / 80 registered mutants killed /
 4 accepted residual`; independent schema-v3/retry-admission gate `454` cases outside the
 regression.
@@ -231,7 +235,7 @@ partial**, not pass, because final receipt/regression binding, the full frozen-b
 and the non-vector closeout rows remain open.
 
 
-### GC-08 additive Cordis settlement projection status (2026-12-22, production partial)
+### GC-08 additive Cordis settlement projection status (2026-12-22, scoped production pass / overall partial)
 
 The current tree adds migration version 12 `0012_cordis_settlement_projection_v2`
 (`depends_on=(7, 8)`), composer-generated `v29/cordis/schema_v3_projection.sql`, the
@@ -257,27 +261,30 @@ digest, visibility, settlement state, fence/ticket and claim alignment. `send_un
 uses the frozen v1 `unknown` writer; `known_not_sent` uses `advance_v2`. `responded_ok`
 and `responded_error` remain fail closed as `not_run` or refusal when the exact settled
 ToolResultRecord is absent, noncanonical, digest/shape-mismatched, or lifecycle-misaligned.
-GC-07 now supplies a normalized production-shape record from the real process path, but the
-full lifecycle and real-process-to-real-Cordis binding remain open; those two response classes
-must still never be fabricated when the exact fact chain is absent.
+GC-07 now supplies normalized production-shape records from the real process path. The scoped
+real-process lanes described below project `responded_ok`/`responded_error` to terminal
+`succeeded`/`failed`; the full general lifecycle and all-provider scope remain open, and those
+two response classes must still never be fabricated when the exact fact chain is absent.
 
 Worker recovery now tries settlement projection before dispatch. A claimed effect whose V25
 settle fact is already committed is recovery-only: it is projected from durable facts and
 never re-sent as external IO. If projection cannot prove the fact chain it fails closed or
 leaves the claim for recovery; legacy non-projection mode likewise no longer converts
-`known_not_sent` into a synthetic model/tool failure. Focused evidence is the 100-case
-`v29/tests/test_settlement_projection.py` gate plus the composer exact-byte check; it was 92
-cases at the initial GC-08-only stage, and that historical count is retained. It includes
-manually seeded exact-record evidence and a GC-07 normalized production-shape row; both remain
-narrow writer evidence rather than the full end-to-end lifecycle proof.
+`known_not_sent` into a synthetic model/tool failure. Focused evidence is the 130-case
+`v29/tests/test_settlement_projection.py` gate plus the composer exact-byte check; it was 100
+cases at the pre-integration writer stage and 92 cases at the initial GC-08-only stage, and
+those historical counts are retained. It includes manually seeded exact-record evidence, a
+GC-07 normalized production-shape row, and two real `g4v2` process lanes that project
+`responded_ok`/`responded_error` to terminal `succeeded`/`failed`.
 
-The projected main-regression total is **24 gates / 1159 cases** with aggregate composition **19/19** (final full rerun pending), and the
+The projected main-regression total is **24 gates / 1170 cases** with aggregate composition **19/19** (final full rerun pending), and the
 independent schema-v3 gate is 454 cases. The initial migration-12 increment did not change
 the then-current `pass=16`/`not_run=5`/`not_applicable=2` partition; after the later vector
 stages the current partition is `pass=21`, `not_run=0`, `not_applicable=2`, and
 `ES-UNKNOWN-001`, `OA-CLAIMED-NO-BOUNDARY-001` and `OA-COMP-NOTSENT-001` now have OA/ES
-vector pass evidence. GC-08 is nevertheless **production partial**, not pass, because the remaining GC-07 scope
-and the full GC-08 closeout scope remain open.
+vector pass evidence. GC-08 is nevertheless **overall partial**: the scoped real-process
+projection lanes are evidence-backed production pass, but general shapes, vector lanes and
+the full GC-08 closeout scope remain open.
 
 For GC-03 accounting, contract v2 explicitly permits the controlled catalog/profile
 exception in root `v29/migrations.py`. Consequently the active invariant is behavioral:
@@ -306,10 +313,11 @@ or GC-09—GC-11:
   and optional op33, the real child is spawned exactly once. Strict response-frame decode,
   cap enforcement, raw stdout digest, observation digest/wire hash and external-IO count
   are validated; unknown is not replayed and replay/recovery does not respawn;
-- focused owner-entry evidence is `v29/tests/test_g3_process_wire.py` at 81 cases (up from
-  11; 72 at the GC-06-only stage), contributing +70; together with `test_g3_tool_result.py`
+- focused owner-entry evidence is `v29/tests/test_g3_process_wire.py` at 92 cases (up from
+  11; 72 at the GC-06-only stage and 81 at the pre-integration GC-07 stage), contributing
+  +81; together with `test_g3_tool_result.py`
   11→31 (+20) and the toolchain v25-process assertion expansion (`test_g3_toolchain.py` 25→26, +1), the active projected
-  regression total is 1159 while native owner 45, registry 139 and independent schema-v3 454
+  regression total is 1170 while native owner 45, registry 139 and independent schema-v3 454
   remain unchanged.
 
 The remaining GC-06 limits are explicit: post-boundary `known_not_sent` still lacks the
@@ -318,11 +326,11 @@ claim the full interpreter/cwd replacement window through `exec`, GC-06 vector l
 closed, and final frozen-byte full regression/double-run evidence is still pending. GC-06
 is therefore **production partial**, not pass.
 
-### GC-07 durable ToolResultRecord lifecycle status (2026-12-22, production partial)
+### GC-07 durable ToolResultRecord lifecycle status (2026-12-22, scoped production pass / overall partial)
 
 The current tree also implements the guard-local/PostgreSQL ToolResultRecord lifecycle on
-the real-process owner path. This is production-partial evidence only and does not close
-GC-07, GC-08 or GC-09—GC-11:
+the real-process owner path. This is scoped production-pass/overall-partial evidence and does not close
+GC-07, GC-08 or GC-09—GC-11 overall:
 
 - validated exact raw response-frame bytes are written once to a deterministic
   execution/attempt/payload-digest-addressed private file (`O_EXCL`, 0600); file fsync
@@ -342,20 +350,57 @@ GC-07, GC-08 or GC-09—GC-11:
   valid crash-before-PG bytes promote exactly once, repeats replay, post-outcome pending
   rows can finish through ordinary settlement, and corruption/digest/effect mismatch yields
   quarantine plus deterministic residual debt;
-- focused evidence is `test_g3_tool_result.py` 31 cases and `test_g3_process_wire.py` 81
+- focused evidence is `test_g3_tool_result.py` 31 cases and `test_g3_process_wire.py` 92
   cases, including op31/settle-window corruption, startup corrupt fail-closed/no-respawn,
   exact-byte restore/recovery-settle and strict decoder parity negatives.
 
-The remaining GC-07 limits are explicit: crash-before-op31 recovery does not yet reconstruct
-the missing evidence/outcome receipt/settle or automatically integrate the owner recovery loop;
-real-process-to-real-Cordis binding, general model/provider response shapes, GC-07 vector
-lanes and final frozen-byte regression/double-run evidence remain open. GC-07 is therefore
-**production partial**, not pass.
+The remaining GC-07 limits are explicit: crash-before-op31 recovery promotes the
+ToolResultRecord but does not reconstruct missing evidence/outcome receipt/settle; the
+complete owner reconciler/worker loop, general model/provider response shapes, GC-07 vector
+lanes, multi-host/cross-host durability and final frozen-byte regression/double-run evidence
+remain open. The production recovery-entry and two crash-window lanes below are evidence-backed
+scoped production pass, but GC-07 is therefore **overall partial**, not full pass.
+
+### GC-07/GC-08 scoped production integration status (2026-12-22)
+
+The newest scoped lanes are evidence-backed **production pass** without changing the overall
+GC-07/GC-08 partial verdict:
+
+- `NativeOwnerExecute.recover` is the production restart/recovery entry. It authenticates the
+  digest-addressed guard-local response and invokes `ledger.recover_tool_result`; it does not
+  enter process preparation, spawn a child or rerun external action. Non-IDLE, closed or
+  autocommit connections are refused; commit failure remains `Unknown` rather than license to
+  retry an external effect.
+- crash-after-child-before-op31: rollback before the op31 commit leaves exactly one local
+  digest-addressed response, zero PostgreSQL tool-result/outcome/evidence rows and spawn count
+  one. Startup fails closed as `tool_result_recovery/durable_tool_result_exists`; production
+  recovery returns `Promoted`, creates exactly one pending row, repeats as `Replay` without a
+  row-count or spawn-count increase, and corrupt bytes return `Quarantined` plus deterministic
+  residual debt.
+- crash-after-op31-before-settle: rollback before the settle commit leaves a durable pending
+  ToolResultRecord and visible outcome receipt with execution `RECEIPTED` and no settle
+  receipt. Production recovery uses the ordinary settle path, returns `Settled`, writes exactly
+  one settle receipt, advances execution to `SETTLED`, and keeps spawn count at one.
+- two real `g4v2` lanes use production `SessionAPI` and the frozen model→tool successor to
+  claim a real `tool_call` effect, then execute a real private-fd Python child exactly once
+  through `NativeOwnerExecute(process_invocation)`. `responded_ok` stores normalized production
+  shape and `responded_error` stores exact canonical semantic bytes; both settle with aligned
+  effect identity/digests. `SettlementProjectionWriter` accepts direct input-digest equality or
+  a deterministic rebuild/recompute of the domain-separated invoke-frame digest, and projects
+  the two lanes to terminal Cordis `succeeded`/`failed`. Projection does not spawn, repeated
+  projection is exact replay, and no terminal effect is double-written.
+- focused counts: `test_g3_tool_result.py` remains 31 cases; `test_g3_process_wire.py` is 92;
+  `test_settlement_projection.py` is 130; `test_g3_pg_ledger.py` is 24; and
+  `test_g3_contract_v2.py` is 100.
+
+These lanes do not close general model/provider body shapes, GC-07/GC-08 vector lanes,
+multi-host/cross-host durability, the complete owner reconciler/worker loop, GC-09 evidence
+binding, GC-10 documentation finality or GC-11 frozen-byte double-run.
 
 > Historical-record note: every dated review/candidate/scope-decision subsection below is a
 > point-in-time record. Its then-current counts and "open" / "parked" statements are preserved
-> unchanged; the active status is the 2026-12-22 summary, the R2/F7 disposition, and the
-> GC-05 additive schema-v3 status and GC-08 settlement-projection status above.
+> unchanged; the active status is the 2026-12-22 summary, the R2/F7 disposition, the
+> GC-05/GC-08 status sections, and the scoped GC-07/GC-08 integration status above.
 
 ### Review outcome (2026-12-20, fourth review)
 

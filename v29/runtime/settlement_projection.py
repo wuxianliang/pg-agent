@@ -18,6 +18,18 @@ from v29.contracts.envelope import canonical_json_bytes, parse_canonical_json
 PROJECTION_REQUEST_PREFIX = "cordis/settlement-projection/v1/"
 TERMINAL_EFFECT_STATUSES = frozenset({"succeeded", "failed", "unknown", "not_sent", "cancelled"})
 ALIGNED_OBLIGATION_STATES = frozenset({"settled", "resolved_not_sent", "resolved"})
+PROCESS_INPUT_DOMAIN = b"v25.input.v1\0"
+
+
+def _process_input_digest(execution_id: str, attempt: int, tool: str, args: Any) -> str:
+    frame = {
+        "args": args,
+        "operation": "invoke",
+        "reservation": f"v25:{execution_id}:{int(attempt)}",
+        "tool": tool,
+        "v": 2,
+    }
+    return _hex_bytes(PROCESS_INPUT_DOMAIN + canonical_json_bytes(frame) + b"\n")
 
 
 @dataclass(frozen=True)
@@ -100,7 +112,7 @@ class SettlementProjectionWriter:
                 "       sr.outcome_receipt_id, orc.outcome, orc.outcome_digest, orc.response_digest, orc.visible, "
                 "       er.core_state, er.outcome, er.outcome_digest, er.ticket_digest, er.original_fence, "
                 "       er.input_bytes_sha256, "
-                "       eff.run_id::text, eff.kind, eff.status, eff.input_digest, eff.outcome_digest, eff.attempt, eff.fence, eff.claim_owner "
+                "       eff.run_id::text, eff.kind, eff.status, eff.input_digest, eff.outcome_digest, eff.attempt, eff.fence, eff.claim_owner, eff.input "
                 "FROM v29_exec.settle_receipts sr "
                 "JOIN v29_exec.outcome_receipts orc ON orc.outcome_receipt_id=sr.outcome_receipt_id "
                 "JOIN v29_exec.execution_records er ON er.execution_id=sr.execution_id AND er.attempt=sr.attempt "
@@ -135,7 +147,7 @@ class SettlementProjectionWriter:
             "effect": {"run_id": str(row[17]), "kind": str(row[18]), "status": str(row[19]),
                        "input_digest": str(row[20]), "outcome_digest": row[21],
                        "attempt": int(row[22]), "fence": int(row[23]),
-                       "claim_owner": row[24]},
+                       "claim_owner": row[24], "input": row[25]},
             "obligation": {"execution_id": str(execution_id), "obligation_id": str(obligation_id),
                            "run_id": str(obligation_run_id), "effect_id": str(obligation_effect_id),
                            "state": str(obligation_state), "attribution_state": str(attribution)},
@@ -152,7 +164,8 @@ class SettlementProjectionWriter:
         obligation = facts["obligation"]
         if obligation["effect_id"] != str(effect_id) or obligation["run_id"] != str(run_id):
             return "obligation_effect_identity_mismatch"
-        if obligation["attribution_state"] != "adopted" or obligation["state"] not in ALIGNED_OBLIGATION_STATES:
+        if obligation["attribution_state"] not in {"adopted", "unattributed"} \
+                or obligation["state"] not in ALIGNED_OBLIGATION_STATES:
             return "obligation_not_settled"
         if outcome not in {"known_not_sent", "responded_ok", "responded_error", "send_uncertain"}:
             return "outcome_unknown_shape"
@@ -164,7 +177,16 @@ class SettlementProjectionWriter:
             return "execution_identity_mismatch"
         if effect["run_id"] != str(run_id) or effect["kind"] not in {"tool_call", "model_call"}:
             return "effect_identity_mismatch"
-        if effect["input_digest"] != execution["input_bytes_sha256"]:
+        input_aligned = effect["input_digest"] == execution["input_bytes_sha256"]
+        if not input_aligned and effect["kind"] == "tool_call" \
+                and isinstance(effect.get("input"), Mapping):
+            effect_input = effect["input"]
+            if isinstance(effect_input.get("key"), str) and isinstance(effect_input.get("args"), Mapping):
+                input_aligned = _process_input_digest(
+                    str(facts["execution_id"]), int(facts["attempt"]),
+                    str(effect_input["key"]), dict(effect_input["args"]),
+                ) == execution["input_bytes_sha256"]
+        if not input_aligned:
             return "input_digest_mismatch"
         if effect["status"] == "claimed":
             if effect["attempt"] != token.get("attempt") or effect["fence"] != token.get("fence") or effect["claim_owner"] != token.get("owner"):
