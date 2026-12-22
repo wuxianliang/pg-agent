@@ -37,7 +37,12 @@
    "trusted_root_admission_required": true,
    "vendored_process_invoke_executor_integration_only": true
   },
-  "meaning": "The permitted edit list is the complete closeout-owned mutable production/tooling set for the GC-05 successor implementation and the enumerated GC-08 projection implementation, plus the single explicitly guarded G2-bound root migration exception carried forward from v1. It is not execution credit and does not authorize semantic drift. G0 vectors, all other G1/G2 frozen surfaces, and existing schema_v1/schema_v2 SQL remain forbidden write surfaces. For GC-08, only the enumerated projection files beneath v29/cordis are controlled exceptions to the frozen Cordis surface; projection writes must pass through the existing/versioned advance writer and must never write effects or runs directly. For OA-EXPIRY-002, the enumerated native-owner files and gates are scoped only to the op33 compensation action-edge approval checkpoint with fail-closed behavior before the fixture action; permit, custody, and clock semantics must remain unmodified. For GC-06, vendored ProcessInvokeExecutor integration is scoped only to real native process execution, trusted-root admission, and response frame validation; generated v25 sources and permit, custody, and clock semantics must remain unmodified.",
+  "gc06_toolchain_dependency_constraints": {
+   "lock_digest_update_allowed": true,
+   "other_dependency_policy_must_not_be_relaxed": true,
+   "v25_process_path_dependency_declaration_only": true
+  },
+  "meaning": "The permitted edit list is the complete closeout-owned mutable production/tooling set for the GC-05 successor implementation and the enumerated GC-08 projection implementation, plus the single explicitly guarded G2-bound root migration exception carried forward from v1. It is not execution credit and does not authorize semantic drift. G0 vectors, all other G1/G2 frozen surfaces, and existing schema_v1/schema_v2 SQL remain forbidden write surfaces. For GC-08, only the enumerated projection files beneath v29/cordis are controlled exceptions to the frozen Cordis surface; projection writes must pass through the existing/versioned advance writer and must never write effects or runs directly. For OA-EXPIRY-002, the enumerated native-owner files and gates are scoped only to the op33 compensation action-edge approval checkpoint with fail-closed behavior before the fixture action; permit, custody, and clock semantics must remain unmodified. For GC-06, vendored ProcessInvokeExecutor integration is scoped only to real native process execution, trusted-root admission, and response frame validation; generated v25 sources and permit, custody, and clock semantics must remain unmodified. For the GC-06 toolchain gate, edits are limited to declaring the v25-process path dependency and updating the lock digest; other dependency policy must not be relaxed.",
   "oa_expiry_op33_constraints": {
    "approval_checkpoint_only": true,
    "clock_semantics_must_remain_unmodified": true,
@@ -441,6 +446,12 @@
    "path": "v29/tests/test_g3_process_security.py",
    "protected_by": ".venv/bin/python v29/tests/test_g3_process_security.py",
    "reason": "GC-06 closeout-owned process-security gate may add only positive and negative coverage for trusted-root admission and response frame validation around real native process execution through the vendored ProcessInvokeExecutor. Generated v25 sources and existing permit, custody, and clock semantic coverage must not be weakened."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_toolchain.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_toolchain.py",
+   "reason": "GC-06 toolchain dependency gate may be edited only to declare the v25-process path dependency and update the corresponding lock digest. Other dependency policy must not be relaxed."
   },
   {
    "match": "exact",

@@ -64,6 +64,7 @@ EXPECTED_PERMITTED_EDITS = [
     ("exact", "v29/exec/process.py"),
     ("exact", "v29/tests/test_g3_process_wire.py"),
     ("exact", "v29/tests/test_g3_process_security.py"),
+    ("exact", "v29/tests/test_g3_toolchain.py"),
     ("exact", "v29/g3_vector_runner.py"),
     ("exact", "v29/tests/test_g3_vector_runner.py"),
     ("exact", "v29/g3_evidence.py"),
@@ -127,6 +128,9 @@ GC06_PROCESS_SCOPED_PATHS = frozenset({
     "v29/tests/test_g3_process_wire.py",
     "v29/tests/test_g3_process_security.py",
 })
+GC06_TOOLCHAIN_SCOPED_PATHS = frozenset({
+    "v29/tests/test_g3_toolchain.py",
+})
 EXPECTED_GC06_PROCESS_CONSTRAINTS = {
     "vendored_process_invoke_executor_integration_only": True,
     "real_native_process_execution_only": True,
@@ -136,6 +140,11 @@ EXPECTED_GC06_PROCESS_CONSTRAINTS = {
     "permit_semantics_must_remain_unmodified": True,
     "custody_semantics_must_remain_unmodified": True,
     "clock_semantics_must_remain_unmodified": True,
+}
+EXPECTED_GC06_TOOLCHAIN_DEPENDENCY_CONSTRAINTS = {
+    "v25_process_path_dependency_declaration_only": True,
+    "lock_digest_update_allowed": True,
+    "other_dependency_policy_must_not_be_relaxed": True,
 }
 EXPECTED_FORBIDDEN_WRITE_PATTERNS = [
     "docs/designs/v29-g0/vectors/**",
@@ -322,6 +331,9 @@ def validate(root: str | Path) -> int:
     require_equal(policy.get("gc06_process_constraints") if type(policy) is dict else None,
                   EXPECTED_GC06_PROCESS_CONSTRAINTS,
                   "GC-06 process executor constraints")
+    require_equal(policy.get("gc06_toolchain_dependency_constraints") if type(policy) is dict else None,
+                  EXPECTED_GC06_TOOLCHAIN_DEPENDENCY_CONSTRAINTS,
+                  "GC-06 toolchain dependency constraints")
     require("not execution credit" in str(policy.get("meaning", "")) if type(policy) is dict else False,
             "closeout write policy does not deny execution credit")
     require("single explicitly guarded G2-bound root migration exception" in str(policy.get("meaning", ""))
@@ -334,6 +346,10 @@ def validate(root: str | Path) -> int:
             and "response frame validation" in str(policy.get("meaning", ""))
             if type(policy) is dict else False,
             "closeout write policy does not scope GC-06 process execution")
+    require("v25-process path dependency" in str(policy.get("meaning", ""))
+            and "dependency policy must not be relaxed" in str(policy.get("meaning", ""))
+            if type(policy) is dict else False,
+            "closeout write policy does not scope GC-06 toolchain dependency declaration")
 
     permitted = contract.get("permitted_edits")
     require(type(permitted) is list and len(permitted) == len(EXPECTED_PERMITTED_EDITS),
@@ -386,6 +402,13 @@ def validate(root: str | Path) -> int:
                         and "clock" in lowered_reason
                         and ("must not" in lowered_reason or "must remain" in lowered_reason),
                         f"GC-06 process edit does not prohibit generated-v25/permit/custody/clock semantic drift: {key[1]}")
+            if key[1] in GC06_TOOLCHAIN_SCOPED_PATHS:
+                require("v25-process path dependency" in reason and "lock digest" in reason,
+                        f"GC-06 toolchain edit is not scoped to v25-process dependency/lock-digest maintenance: {key[1]}")
+                lowered_reason = reason.lower()
+                require("dependency policy" in lowered_reason
+                        and "must not be relaxed" in lowered_reason,
+                        f"GC-06 toolchain edit does not prohibit other dependency-policy relaxation: {key[1]}")
             permitted_keys.append(key)
     require_equal(permitted_keys, EXPECTED_PERMITTED_EDITS, "closeout permitted edit set")
     require_equal(contract.get("frozen_evidence", {}).get("g1", {}).get("execution_sha256"),

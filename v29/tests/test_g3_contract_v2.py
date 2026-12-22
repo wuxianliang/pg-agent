@@ -152,6 +152,14 @@ def main() -> int:
     ):
         check(("exact", gc06_path) in permitted_identity,
               f"positive contract permits GC-06 process path {gc06_path}")
+    check(("exact", "v29/tests/test_g3_toolchain.py") in permitted_identity,
+          "positive contract permits GC-06 toolchain dependency declaration")
+    toolchain_row = next(row for row in contract["permitted_edits"]
+                         if row.get("path") == "v29/tests/test_g3_toolchain.py")
+    check("v25-process path dependency" in toolchain_row["reason"]
+          and "lock digest" in toolchain_row["reason"]
+          and "must not be relaxed" in toolchain_row["reason"],
+          "positive GC-06 toolchain reason is dependency-declaration scoped")
     gc06_constraints = contract["closeout_write_policy"]["gc06_process_constraints"]
     check(gc06_constraints["vendored_process_invoke_executor_integration_only"] is True,
           "positive GC-06 policy is vendored-executor integration only")
@@ -164,6 +172,12 @@ def main() -> int:
           and gc06_constraints["custody_semantics_must_remain_unmodified"] is True
           and gc06_constraints["clock_semantics_must_remain_unmodified"] is True,
           "positive GC-06 policy preserves v25 sources and permit/custody/clock semantics")
+    toolchain_constraints = contract["closeout_write_policy"]["gc06_toolchain_dependency_constraints"]
+    check(toolchain_constraints["v25_process_path_dependency_declaration_only"] is True
+          and toolchain_constraints["lock_digest_update_allowed"] is True,
+          "positive GC-06 toolchain policy allows only dependency declaration and lock digest update")
+    check(toolchain_constraints["other_dependency_policy_must_not_be_relaxed"] is True,
+          "positive GC-06 toolchain policy forbids broader dependency-policy relaxation")
     check(("exact", "v29/tests/check_g3_d_g3_01_mutations.py") in permitted_identity,
           "positive contract permits narrowly scoped mutation-audit re-anchoring")
     for required_test_path in (
@@ -278,6 +292,15 @@ def main() -> int:
     expect_failure("required GC-06 process executor edit missing", CONTRACT_PATH,
                    missing_process_executor_edit, "closeout permitted edit count mismatch")
 
+    def missing_toolchain_edit(document: dict) -> None:
+        document["permitted_edits"] = [
+            row for row in document["permitted_edits"]
+            if row.get("path") != "v29/tests/test_g3_toolchain.py"
+        ]
+
+    expect_failure("required GC-06 toolchain edit missing", CONTRACT_PATH,
+                   missing_toolchain_edit, "closeout permitted edit count mismatch")
+
     def weakened_process_reason(document: dict) -> None:
         row = next(row for row in document["permitted_edits"]
                    if row.get("path") == "v29/exec/native/src/process_executor.rs")
@@ -305,6 +328,34 @@ def main() -> int:
     expect_failure("GC-06 semantic-drift guard removal rejected", CONTRACT_PATH,
                    weakened_process_drift_guard,
                    "does not prohibit generated-v25/permit/custody/clock semantic drift")
+
+    def unscoped_toolchain_reason(document: dict) -> None:
+        row = next(row for row in document["permitted_edits"]
+                   if row.get("path") == "v29/tests/test_g3_toolchain.py")
+        row["reason"] = "GC-06 toolchain dependency gate may update dependency policy."
+
+    expect_failure("unscoped GC-06 toolchain reason rejected", CONTRACT_PATH,
+                   unscoped_toolchain_reason,
+                   "not scoped to v25-process dependency/lock-digest maintenance")
+
+    def relaxing_toolchain_reason(document: dict) -> None:
+        row = next(row for row in document["permitted_edits"]
+                   if row.get("path") == "v29/tests/test_g3_toolchain.py")
+        row["reason"] = (
+            "GC-06 toolchain dependency gate may declare the v25-process path dependency "
+            "and update the corresponding lock digest. Other dependency policy may be relaxed."
+        )
+
+    expect_failure("dependency-policy relaxation reason rejected", CONTRACT_PATH,
+                   relaxing_toolchain_reason,
+                   "does not prohibit other dependency-policy relaxation")
+
+    def weakened_toolchain_constraints(document: dict) -> None:
+        constraints = document["closeout_write_policy"]["gc06_toolchain_dependency_constraints"]
+        constraints["other_dependency_policy_must_not_be_relaxed"] = False
+
+    expect_failure("weakened GC-06 toolchain dependency constraint rejected", CONTRACT_PATH,
+                   weakened_toolchain_constraints, "GC-06 toolchain dependency constraints")
 
     def frozen_cordis_schema_edit(document: dict) -> None:
         row = next(row for row in document["permitted_edits"]
