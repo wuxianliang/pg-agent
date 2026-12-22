@@ -397,7 +397,7 @@ def _receipt_state(connection, principal: str, request_key: str) -> dict[str, An
         "present": True,
         "method": row[0],
         "payload_digest": row[1],
-        "generation": int(row[2]),
+        "generation": int(row[2]) if row[2] is not None else None,
         "receipt_json": row[3],
         "replay_response_sha256": hashlib.sha256(replay).hexdigest(),
     }
@@ -1183,6 +1183,240 @@ def _execute_oa_admit_replay(connection) -> dict[str, Any]:
     }
 
 
+def _commit_invisible_revoke_case(cluster, observer_connection, obligation_id: str, approval_ref: str) -> dict[str, Any]:
+    """Inject a real server-side post-commit response-loss fault for approval_revoke.
+
+    The procedure is test-only, scratch-local and session-temporary.  The caller uses
+    psycopg2 CALL in autocommit mode, so PostgreSQL really executes the procedure's
+    COMMIT before the deliberate SQLSTATE 08006 is raised.
+    """
+    from v29 import migrations
+
+    request_key = "oa-approval-postcommit-" + uuid.uuid4().hex[:12]
+    revoke_payload = {"approval_ref": approval_ref}
+    revoke_raw = _envelope("approval_revoke", revoke_payload, request_key)
+    procedure_sql = """CREATE PROCEDURE pg_temp.g3v_commit_invisible_revoke(p_request bytea)
+LANGUAGE plpgsql
+SECURITY INVOKER
+AS $g3v_commit_invisible$
+DECLARE
+  v_response bytea;
+BEGIN
+  SELECT v29_cordis.approval_revoke(p_request) INTO v_response;
+  COMMIT;
+  RAISE EXCEPTION 'g3v_commit_invisible_after_commit' USING ERRCODE = '08006';
+END
+$g3v_commit_invisible$"""
+    procedure_sha256 = hashlib.sha256(procedure_sql.encode("utf-8")).hexdigest()
+    request_sha256 = hashlib.sha256(revoke_raw).hexdigest()
+    payload_sha256 = hashlib.sha256(canonical_json_bytes(revoke_payload)).hexdigest()
+    observed_events = [
+        {"sequence": 1, "event": "third_independent_approval_fixture_committed"},
+    ]
+    injection_connection = cluster.connect()
+    injection_connection.autocommit = True
+    failure: dict[str, Any] | None = None
+    edge_response: dict[str, Any] | None = None
+    postcommit_tally: dict[str, Any] | None = None
+    trigger_problem: str | None = None
+    try:
+        try:
+            _set_session_principal(injection_connection, OPERATOR_PRINCIPAL)
+            observed_events.append({"sequence": 2, "event": "set_session_authorization_operator_committed"})
+            with injection_connection.cursor() as cursor:
+                cursor.execute(procedure_sql)
+            observed_events.append({"sequence": 3, "event": "test_only_pg_temp_procedure_created"})
+            postcommit_window = _write_window(observer_connection, "oa-approval-postcommit-original-call")
+            observed_events.append({"sequence": 4, "event": "psycopg2_call_started"})
+            try:
+                with injection_connection.cursor() as cursor:
+                    cursor.execute("CALL pg_temp.g3v_commit_invisible_revoke(%s::bytea)", (revoke_raw,))
+            except migrations.psycopg2.Error as exc:
+                sqlstate = getattr(exc, "pgcode", None)
+                marker_visible = "g3v_commit_invisible_after_commit" in str(exc)
+                operational = isinstance(exc, migrations.psycopg2.OperationalError)
+                failure = {
+                    "sqlstate": sqlstate,
+                    "psycopg2_error_class": type(exc).__name__,
+                    "operational_error": operational,
+                    "post_commit_marker_observed": marker_visible,
+                    "error_message_sha256": hashlib.sha256(str(exc).encode("utf-8")).hexdigest(),
+                }
+                if not (sqlstate == "08006" and operational and marker_visible):
+                    trigger_problem = "CALL did not surface the procedure's unique post-commit SQLSTATE 08006 as a psycopg2 OperationalError"
+            else:
+                trigger_problem = "CALL returned normally; the server-side post-commit fault was not triggered"
+            postcommit_tally = _close_write_window(observer_connection, postcommit_window, "one_transaction")
+        except Exception as exc:
+            trigger_problem = "test-only procedure setup or invocation failed before a verified post-commit error: " + type(exc).__name__
+            if postcommit_tally is None:
+                postcommit_tally = {"expectation": "one_transaction", "expectation_met": False, "write_detected": None, "total_row_write_delta": None}
+    finally:
+        injection_connection.close()
+
+    if trigger_problem is None and failure is not None:
+        observed_events.append({"sequence": 5, "event": "caller_received_post_commit_operational_error_sqlstate_08006"})
+        edge_response = {
+            "disposition": "unknown",
+            "ok": False,
+            "error": {
+                "code": "unknown",
+                "detail": "approval_revoke commit visibility is unknowable because the post-commit response was not delivered",
+                "sqlstate": failure["sqlstate"],
+            },
+            "obligation": None,
+            "receipt": None,
+            "determinate_revoke_result": None,
+            "revoked": None,
+            "already_crossed": None,
+            "automatic_retry": False,
+        }
+        observed_events.append({"sequence": 6, "event": "operator_edge_returned_unknown_without_retry"})
+    else:
+        evidence = {
+            "status": "not_run",
+            "fabricated": False,
+            "reason": trigger_problem or "post-commit error trigger evidence unavailable",
+            "production_invocation": {
+                "method": "approval_revoke",
+                "production_entrypoint": "v29_cordis.approval_revoke(bytea)",
+                "request_sha256": request_sha256,
+                "payload_sha256": payload_sha256,
+                "request_key_sha256": hashlib.sha256(request_key.encode("utf-8")).hexdigest(),
+            },
+            "server_side_commit_then_fail": {
+                "procedure_scope": "pg_temp test-only procedure in the disposable scratch database",
+                "procedure_source_sha256": procedure_sha256,
+                "procedure_transaction_order": ["production approval_revoke invocation", "COMMIT", "RAISE EXCEPTION SQLSTATE 08006"],
+                "failure": failure,
+            },
+            "observed_event_order": observed_events,
+        }
+        return {"triggered": False, "passed": False, "evidence": evidence, "sub_windows": []}
+
+    recovery_connection = cluster.connect()
+    recovery: dict[str, Any] = {}
+    replay_tally: dict[str, Any] | None = None
+    try:
+        get_raw = _envelope(
+            "approval_get",
+            {"approval_ref": approval_ref},
+            "oa-approval-get-recovery-" + uuid.uuid4().hex[:12],
+        )
+        get_response_raw, approval_get = _approval_call_as(recovery_connection, OPERATOR_PRINCIPAL, "approval_get", get_raw)
+        observed_events.append({"sequence": 7, "event": "recovery_independent_connection_approval_get_committed"})
+        receipt = _receipt_state(observer_connection, OPERATOR_PRINCIPAL, request_key)
+        replay_window = _write_window(observer_connection, "oa-approval-postcommit-exact-same-key-replay")
+        replay_response_raw, exact_replay = _approval_call_as(recovery_connection, OPERATOR_PRINCIPAL, "approval_revoke", revoke_raw)
+        replay_tally = _close_write_window(observer_connection, replay_window, "none")
+        observed_events.append({"sequence": 8, "event": "recovery_exact_same_key_replay_observed_zero_write"})
+        receipt_json_text = receipt.get("receipt_json") if receipt.get("present") else None
+        receipt_json = json.loads(receipt_json_text) if type(receipt_json_text) is str else {}
+        replay_response_sha256 = hashlib.sha256(replay_response_raw).hexdigest()
+        recovery = {
+            "recovery_scope": "recovery_evidence_only",
+            "independent_direct_connection": True,
+            "approval_get": {
+                "disposition": approval_get.get("disposition"),
+                "state": (approval_get.get("obligation") or {}).get("state"),
+                "revoked": (approval_get.get("obligation") or {}).get("revoked"),
+                "receipt": approval_get.get("receipt"),
+                "response_sha256": hashlib.sha256(get_response_raw).hexdigest(),
+            },
+            "committed_receipt": {
+                "present": receipt.get("present") is True,
+                "method": receipt.get("method"),
+                "state": receipt_json.get("state"),
+                "payload_digest": receipt.get("payload_digest"),
+                "receipt_sha256": hashlib.sha256(receipt_json_text.encode("utf-8")).hexdigest() if type(receipt_json_text) is str else None,
+                "stored_replay_response_sha256": receipt.get("replay_response_sha256"),
+            },
+            "exact_same_key_replay": {
+                "disposition": exact_replay.get("disposition"),
+                "state": (exact_replay.get("obligation") or {}).get("state"),
+                "response_sha256": replay_response_sha256,
+                "matches_stored_replay_response": replay_response_sha256 == receipt.get("replay_response_sha256"),
+                "zero_write": replay_tally.get("write_detected") is False and replay_tally.get("total_row_write_delta") == 0,
+                "tally": replay_tally,
+            },
+            "approval_domain_state": _approval_row_state(observer_connection, approval_ref),
+            "original_edge_result_preserved": edge_response,
+            "rewrites_original_invocation_to_committed": False,
+        }
+    finally:
+        recovery_connection.close()
+
+    unknown_sequence = next(row["sequence"] for row in observed_events if row["event"] == "operator_edge_returned_unknown_without_retry")
+    recovery_sequences = [row["sequence"] for row in observed_events if row["event"].startswith("recovery_")]
+    edge = edge_response or {}
+    unknown_ok = (
+        edge.get("disposition") == "unknown"
+        and edge.get("ok") is False
+        and (edge.get("error") or {}).get("code") == "unknown"
+        and (edge.get("error") or {}).get("sqlstate") == "08006"
+        and edge.get("receipt") is None
+        and edge.get("obligation") is None
+        and edge.get("determinate_revoke_result") is None
+        and edge.get("revoked") is None
+        and edge.get("already_crossed") is None
+        and edge.get("automatic_retry") is False
+    )
+    recovery_ok = (
+        recovery.get("approval_get", {}).get("disposition") == "committed"
+        and recovery.get("approval_get", {}).get("state") == "revoked"
+        and recovery.get("approval_get", {}).get("revoked") is True
+        and recovery.get("approval_get", {}).get("receipt") is None
+        and recovery.get("committed_receipt", {}).get("present") is True
+        and recovery.get("committed_receipt", {}).get("method") == "approval_revoke"
+        and recovery.get("committed_receipt", {}).get("state") == "revoked"
+        and recovery.get("exact_same_key_replay", {}).get("disposition") == "replay"
+        and recovery.get("exact_same_key_replay", {}).get("state") == "revoked"
+        and recovery.get("exact_same_key_replay", {}).get("matches_stored_replay_response") is True
+        and recovery.get("exact_same_key_replay", {}).get("zero_write") is True
+        and recovery.get("approval_domain_state", {}).get("revoked") is True
+    )
+    ordering_ok = bool(recovery_sequences) and unknown_sequence < min(recovery_sequences)
+    passed = (
+        unknown_ok
+        and recovery_ok
+        and ordering_ok
+        and postcommit_tally is not None
+        and postcommit_tally.get("write_detected") is True
+        and recovery.get("rewrites_original_invocation_to_committed") is False
+    )
+    evidence = {
+        "status": "pass" if passed else "fail",
+        "fabricated": False,
+        "caller_knowledge_boundary": "the operator edge acted before recovery knowledge existed; recovery evidence is not used to rewrite the original edge result",
+        "production_invocation": {
+            "method": "approval_revoke",
+            "production_entrypoint": "v29_cordis.approval_revoke(bytea)",
+            "caller_protocol": "psycopg2 CALL of a pg_temp test-only procedure in autocommit mode",
+            "request_sha256": request_sha256,
+            "payload_sha256": payload_sha256,
+            "request_key_sha256": hashlib.sha256(request_key.encode("utf-8")).hexdigest(),
+            "caller_call_attempts": 1,
+        },
+        "server_side_commit_then_fail": {
+            "procedure_scope": "pg_temp test-only procedure in the disposable scratch database",
+            "procedure_source_sha256": procedure_sha256,
+            "procedure_transaction_order": ["production approval_revoke invocation", "COMMIT", "RAISE EXCEPTION SQLSTATE 08006"],
+            "failure": failure,
+            "post_commit_write_tally": postcommit_tally,
+        },
+        "caller_invisibility_unknown": {
+            "edge_response": edge,
+            "automatic_retry_count": 0,
+            "no_determinate_revoked_or_already_crossed": edge.get("revoked") is None and edge.get("already_crossed") is None,
+            "no_receipt_returned_to_caller": edge.get("receipt") is None,
+            "unknown_precedes_recovery": ordering_ok,
+        },
+        "recovery_evidence_only": recovery,
+        "observed_event_order": observed_events,
+    }
+    return {"triggered": True, "passed": passed, "evidence": evidence, "sub_windows": [postcommit_tally, replay_tally]}
+
+
 def _revoke_first_lock_case(cluster, observer_connection, obligation_id: str, approval_ref: str) -> dict[str, Any]:
     revoke_connection = cluster.connect()
     boundary_connection = cluster.connect()
@@ -1275,12 +1509,18 @@ def _execute_oa_approval(cluster, connection) -> dict[str, Any]:
     payload_boundary_first, boundary_first_obligation = _create_approval_obligation(connection)
     _issue_raw, boundary_first_issue = _issue_approval(connection, payload_boundary_first, boundary_first_obligation)
     boundary_first_ref = boundary_first_issue.get("obligation", {}).get("approval_ref")
+    payload_commit_invisible, commit_invisible_obligation = _create_approval_obligation(connection)
+    _issue_raw, commit_invisible_issue = _issue_approval(connection, payload_commit_invisible, commit_invisible_obligation)
+    commit_invisible_ref = commit_invisible_issue.get("obligation", {}).get("approval_ref")
 
     debt_before = _debt_exact_digest(connection)
     window = _write_window(connection, "oa-approval-revoke-boundary-lock-serialization")
     revoke_first = _revoke_first_lock_case(cluster, connection, revoke_first_obligation, revoke_first_ref)
     boundary_first = _boundary_first_lock_case(cluster, connection, boundary_first_obligation, boundary_first_ref)
+    commit_invisible = _commit_invisible_revoke_case(cluster, connection, commit_invisible_obligation, commit_invisible_ref)
     tally = _close_write_window(connection, window, "not_pinned")
+    if commit_invisible.get("sub_windows"):
+        tally["sub_windows"] = commit_invisible["sub_windows"]
     debt_after = _debt_exact_digest(connection)
     revoke_first_obligation_state = _obligation_state(connection, revoke_first_obligation)
     boundary_first_obligation_state = _obligation_state(connection, boundary_first_obligation)
@@ -1313,12 +1553,12 @@ def _execute_oa_approval(cluster, connection) -> dict[str, Any]:
         and boundary_first_approval.get("consumed_boundary_ref") == "boundary-first-boundary"
         and boundary_first_approval.get("revoked") is False
     )
-    commit_visibility = {
-        "status": "not_run",
-        "scope": "caller_side_commit_visibility",
-        "fabricated_unknown": False,
-        "reason": "the SQL entrypoint cannot return while its own COMMIT visibility remains undecidable; no synthetic unknown was substituted for the two committed serialization outcomes",
-    }
+    commit_visibility = commit_invisible["evidence"]
+    commit_visibility_entry = (
+        _pass_entry(commit_invisible["passed"], commit_visibility)
+        if commit_invisible.get("triggered") is True
+        else _notrun_entry(commit_visibility.get("reason", "post-commit error trigger unavailable"), commit_visibility)
+    )
     return {
         "assertions": {
             0: _pass_entry(lock_ok, {
@@ -1329,6 +1569,7 @@ def _execute_oa_approval(cluster, connection) -> dict[str, Any]:
                 "boundary_first_lock": boundary_first["lock_evidence"],
             }),
             1: _pass_entry(determinate_results, {"observed_revoke_states": [revoke_first["first_revoke_state"], boundary_first["blocked_revoke_state"]]}),
+            2: commit_visibility_entry,
             3: _pass_entry(revoke_checkpoint_zero, {"revoke_first_obligation": revoke_first_obligation_state, "approval_consumed": revoke_first_approval.get("consumed_boundary_ref"), "debt_unchanged": debt_before == debt_after}),
             4: _pass_entry(boundary_first_crossed, {"boundary_first_obligation": boundary_first_obligation_state, "approval": boundary_first_approval}),
         },

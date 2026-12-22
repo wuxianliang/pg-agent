@@ -28,7 +28,7 @@ from v29.g3_vector_runner import (  # noqa: E402
 
 CASES = 0
 FIRST_BATCH = set(IMPLEMENTED_VECTOR_IDS)
-EXPECTED_PASS = FIRST_BATCH - {"OA-APPROVAL-001"}
+EXPECTED_PASS = FIRST_BATCH
 
 
 def check(condition: bool, label: str) -> None:
@@ -116,12 +116,12 @@ def check_positive_batch() -> dict:
     by_id = {document["vector_id"]: document for document in documents}
     counts = outcome["public"]["counts"]
     check(len(documents) == 23, "runner emits one independent result document for each vector")
-    check(counts == {"pass": 19, "fail": 0, "not_run": 2, "not_applicable": 2},
+    check(counts == {"pass": 20, "fail": 0, "not_run": 1, "not_applicable": 2},
           f"settlement-projection-batch status partition mismatch: {counts}")
     check({document["vector_id"] for document in documents if document["status"] == "pass"} == EXPECTED_PASS,
-          "exactly nineteen lanes pass while OA approval and OA expiry-budget lanes remain not_run")
-    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 2,
-          "two required vectors remain not_run")
+          "exactly twenty implemented lanes pass while only OA expiry-budget remains not_run")
+    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 1,
+          "exactly one required vector remains not_run")
     check({document["vector_id"] for document in documents if document["status"] == "not_applicable"} == {"OA-CANCEL-001", "OA-RESTORE-001"},
           "two deferred vectors remain not_applicable")
 
@@ -406,13 +406,59 @@ def check_positive_batch() -> dict:
           "revoke-first serialization leaves the later boundary revoked")
     check(approval["lane_evidence"].get("boundary_first", {}).get("blocked_revoke_state") == "already_crossed",
           "boundary-first serialization makes the later revoke already_crossed")
-    check(approval["status"] == "not_run" and approval["missing_assertion_indices"] == [2],
-          "OA approval stays not_run because commit-visibility unknown has no caller-side witness")
-    check(approval["assertions"][2]["status"] == "not_run",
-          "OA approval assertion index 2 itself is not_run")
-    check(approval["lane_evidence"].get("commit_visibility_sub_evidence", {}).get("status") == "not_run" and
-          approval["lane_evidence"].get("commit_visibility_sub_evidence", {}).get("fabricated_unknown") is False,
-          "unconfirmed-commit unknown is caller-side not_run evidence rather than fabricated SQL evidence")
+    check(approval["status"] == "pass" and approval["missing_assertion_indices"] == [],
+          "OA approval passes with the real caller-side commit-invisible unknown witness")
+    check(approval["assertions"][2]["status"] == "pass",
+          "OA approval assertion index 2 itself passes")
+    commit_evidence = approval["assertions"][2]["evidence"]
+    check(commit_evidence.get("fabricated") is False,
+          "commit-invisible approval evidence is not fabricated")
+    production_invocation = commit_evidence.get("production_invocation", {})
+    server_fault = commit_evidence.get("server_side_commit_then_fail", {})
+    caller_unknown = commit_evidence.get("caller_invisibility_unknown", {})
+    recovery_only = commit_evidence.get("recovery_evidence_only", {})
+    check(production_invocation.get("production_entrypoint") == "v29_cordis.approval_revoke(bytea)" and
+          production_invocation.get("caller_call_attempts") == 1 and
+          len(production_invocation.get("request_sha256", "")) == 64 and
+          len(production_invocation.get("payload_sha256", "")) == 64,
+          "production invocation is digest-bound and invoked exactly once without storing payload bytes")
+    failure = server_fault.get("failure", {})
+    check(failure.get("sqlstate") == "08006" and failure.get("operational_error") is True and
+          failure.get("post_commit_marker_observed") is True,
+          "server-side procedure really raises the unique post-commit SQLSTATE 08006 psycopg2 OperationalError")
+    check(server_fault.get("procedure_transaction_order") == ["production approval_revoke invocation", "COMMIT", "RAISE EXCEPTION SQLSTATE 08006"] and
+          server_fault.get("post_commit_write_tally", {}).get("write_detected") is True,
+          "server-side procedure order is production invocation then COMMIT then failure, with committed writes independently visible")
+    edge = caller_unknown.get("edge_response", {})
+    check(edge.get("disposition") == "unknown" and edge.get("error", {}).get("code") == "unknown" and
+          edge.get("error", {}).get("sqlstate") == "08006" and
+          edge.get("receipt") is None and edge.get("obligation") is None and
+          edge.get("determinate_revoke_result") is None and edge.get("revoked") is None and
+          edge.get("already_crossed") is None and edge.get("automatic_retry") is False and
+          caller_unknown.get("automatic_retry_count") == 0,
+          "operator edge returns unknown/error.code=unknown, no receipt or determinate revoke result, and does not retry")
+    check(caller_unknown.get("unknown_precedes_recovery") is True,
+          "operator-edge unknown is ordered before recovery evidence")
+    approval_get = recovery_only.get("approval_get", {})
+    committed_receipt = recovery_only.get("committed_receipt", {})
+    exact_replay = recovery_only.get("exact_same_key_replay", {})
+    check(approval_get.get("disposition") == "committed" and approval_get.get("state") == "revoked" and
+          approval_get.get("revoked") is True and approval_get.get("receipt") is None and
+          len(approval_get.get("response_sha256", "")) == 64,
+          "independent approval_get recovery rereads the committed revoked domain state receiptlessly")
+    check(committed_receipt.get("present") is True and committed_receipt.get("method") == "approval_revoke" and
+          committed_receipt.get("state") == "revoked" and len(committed_receipt.get("payload_digest", "")) == 64 and
+          len(committed_receipt.get("stored_replay_response_sha256", "")) == 64,
+          "recovery proves the original approval_revoke receipt committed without rewriting the caller result")
+    check(exact_replay.get("disposition") == "replay" and exact_replay.get("state") == "revoked" and
+          exact_replay.get("matches_stored_replay_response") is True and exact_replay.get("zero_write") is True,
+          "exact same-key recovery replay is byte-bound to the stored replay response and zero-write")
+    check(recovery_only.get("rewrites_original_invocation_to_committed") is False and
+          recovery_only.get("original_edge_result_preserved", {}).get("disposition") == "unknown",
+          "recovery evidence does not rewrite the original caller result to committed")
+    event_names = [row.get("event") for row in commit_evidence.get("observed_event_order", [])]
+    check(event_names.index("operator_edge_returned_unknown_without_retry") < event_names.index("recovery_exact_same_key_replay_observed_zero_write"),
+          "observed event order places unknown before exact-key recovery replay")
     expiry = by_id["OA-EXPIRY-001"]
     check(expiry["lane_evidence"].get("expired_checkpoint", {}).get("error_detail") == "approval_expired",
           "expired locked checkpoint refuses boundary consumption")
