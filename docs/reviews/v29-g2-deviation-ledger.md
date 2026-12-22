@@ -353,3 +353,15 @@ Remaining coverage is intentionally incomplete: 2 rows `pass`, 2 `partial`, 11 `
 
 This is an append-only closure: the B4 row at §4 (line 324) stays as the historical record of
 why the deviation existed. Closing it changes no frozen bytes and no gate count.
+
+## 8. Coverage re-adjudication against current G3/G4 evidence (2026-12-22)
+
+A read-only row audit is recorded in `docs/reviews/v29-g2-coverage-reaudit-2026-12-22.md`. It does not close any deviation or change the normative G2 coverage partition. The active findings are:
+
+- the `G4 authority is absent` reasons for successor readiness and successor creation are stale; G4 now has scoped barrier/successor evidence, but it is not yet bound by the G2 receipt contract;
+- pin/coeffect, event modes and concurrency bypass now have downstream scoped evidence and are candidates for `partial` after an explicit coverage-contract decision;
+- scanner/driver and the four port protocols remain `not_run`;
+- the debt-matrix park reason is refined from “no producer exists” to “no complete Cordis producer matrix”; G3 compensation/settlement evidence includes scoped lanes and explicit fixtures, not a general Cordis debt producer;
+- delivery completion, external inverse linkage and fresh execution install remain parked.
+
+The normative matrix rows and the 2 `pass` / 2 `partial` / 11 `not_run` / 7 `not_applicable` partition are unchanged until cross-gate evidence is bound or new G2 gates land.

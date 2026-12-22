@@ -71,16 +71,20 @@ The machine-readable rows below are the complete normative §4 criterion set. Th
 | row_id | section | criterion | source | coverage_rule | evidence_gates | declared_result |
 |---|---|---|---|---|---|---|
 | G2-COMMAND-API | 4 | install, scope, fiber, episode, and contribution command API on version 7 | design §5.1 plus the bounded root-install slice | partial | ["kernel", "install"] | partial |
-| G2-PIN-COEFFECT | 4 | pin and coeffect edge cases not covered by the accepted pin gate remain unproven | design §5.4 and the B5 pin evidence boundary | none | [] | not_run |
+| G2-PIN-COEFFECT | 4 | pin and coeffect edge cases not covered by the accepted pin gate or current G3s scoped pin evidence remain unproven | design §5.4 and the B5/G3s pin evidence boundary | none | [] | not_run |
 | G2-INVERSE-TEARDOWN | 4 | inverse, compensation, and teardown ordering | design §5.5 and the accepted inverse gate | all | ["inverse"] | pass |
-| G2-EVENT-MODES | 4 | event-mode rows not exercised by the accepted event gate remain unproven | design §5.6 and the B5 event evidence boundary | none | [] | not_run |
+| G2-EVENT-MODES | 4 | event-mode rows not exercised by the accepted event gate or current G4 barrier boundary remain unproven | design §5.6 and the B5/G4 event evidence boundary | none | [] | not_run |
 | G2-LIFECYCLE-DEBT | 4 | run lifecycle, dispose, and debt-ledger behavior beyond the bounded exercised slice | design §5.7 and §5.8 | partial | ["kernel", "debt"] | partial |
 | G2-SCANNER-DRIVER | 4 | keyset scanner and upgrade/dispose switch driver | v24/cordis/dp6/driver.py port target | none | [] | not_run |
-| G2-CONCURRENCY-BYPASS | 4 | write-path bypass exclusion beyond the exercised single-writer concurrency slice | single-writer concurrency criterion | none | [] | not_run |
+| G2-CONCURRENCY-BYPASS | 4 | write-path bypass exclusion beyond the exercised single-writer, role-ACL and runtime-static slices | single-writer concurrency plus D-G2-16/GC-08 evidence boundary | none | [] | not_run |
 | G2-RECEIPT-COVERAGE | 4 | G2 migration receipt and matrix-derived coverage conformance for deviation D-G2-02 | deviation D-G2-02 | receipt | ["kernel", "install", "pin", "inverse", "events", "debt", "concurrency", "operator"] | pass |
 | G2-PORT-PROTOCOLS | 4 | conformance of the four Cordis command, query, driver, and session-command port protocols | Cordis port protocol boundary | none | [] | not_run |
 
 The pre-B7 prose status table is superseded by the marked rows above, but its boundaries are preserved: episode and contribution writes remain outside the ownerless root-install evidence; pin/event residuals are not upgraded merely because bounded gates exist; concurrency bypass and direct-write exclusion remain separate from single-connection replay/conflict evidence.
+
+### 4.0 Coverage re-adjudication against current G3/G4 evidence (2026-12-22)
+
+The row-by-row audit is recorded in `docs/reviews/v29-g2-coverage-reaudit-2026-12-22.md`. It changes the evidence assessment, not the normative row results: the current G2 receipt contract binds only the eight G2 gates, so downstream G3s/G3/G4 evidence is not silently inserted into `evidence_gates`. In particular, the old `G4 authority is absent` reasons for successor readiness/creation are stale; G4 now has scoped barrier/successor evidence. Those rows, the debt-producer park and the remaining not-run rows keep their conservative declared results until the cross-gate evidence is bound through an explicit G2 coverage-contract change or new G2 gates.
 
 ## 4a. G2 slice B1 — preflight / identity / authorization layer
 
@@ -236,19 +240,19 @@ including `dispose_blocked unresolved_inverse=blocked_unknown ... zero_write=tru
 
 | row_id | section | criterion | source | coverage_rule | evidence_gates | declared_result |
 |---|---|---|---|---|---|---|
-| G2-PARK-SUCCESSOR-READY | 4e.1 | successor_ready_matrix is parked because G4 authority is absent | authoritative matrix §4e.1 park | none | [] | not_run |
-| G2-PARK-SUCCESSOR-CREATION | 4e.1 | successor_creation_matrix is parked because G4 authority is absent | authoritative matrix §4e.1 park | none | [] | not_run |
-| G2-PARK-DELIVERY-COMPLETION | 4e.1 | delivery_completion_matrix is parked because delivery declaration authority is absent | authoritative matrix §4e.1 park | none | [] | not_run |
-| G2-PARK-DEBT-MATRIX | 4e.1 | cleanup, compensation, settlement, and delivery debt matrices are parked because no producer exists | authoritative matrix §4e.1 park | none | [] | not_run |
-| G2-PARK-EXTERNAL-INVERSE | 4e.1 | external_inverse_link is parked because trusted effect-observation binding is absent | authoritative matrix §4e.1 park | none | [] | not_run |
-| G2-PARK-FRESH-INSTALL | 4e.1 | execution_fresh_install_admission is parked because chat_tool policy is rejected by preflight | authoritative matrix §4e.1 park | none | [] | not_run |
+| G2-PARK-SUCCESSOR-READY | 4e.1 | successor_ready_matrix has scoped G4 barrier evidence but is not yet bound into G2 coverage | G4 terminal barrier; cross-gate binding pending | none | [] | not_run |
+| G2-PARK-SUCCESSOR-CREATION | 4e.1 | successor_creation_matrix has scoped G4 terminal-steer evidence but is not yet bound into G2 coverage | G4 terminal barrier; cross-gate binding pending | none | [] | not_run |
+| G2-PARK-DELIVERY-COMPLETION | 4e.1 | delivery_completion_matrix remains parked because delivery declaration authority is absent | authoritative matrix §4e.1 park; G8 delivery owner | none | [] | not_run |
+| G2-PARK-DEBT-MATRIX | 4e.1 | cleanup, compensation, settlement, and delivery debt matrices remain parked because the complete Cordis producer matrix is absent | authoritative matrix §4e.1 park; G3/G4 scoped inputs | none | [] | not_run |
+| G2-PARK-EXTERNAL-INVERSE | 4e.1 | external_inverse_link remains parked because trusted effect-observation attempt-receipt binding is absent | authoritative matrix §4e.1 park; G2/G3 joint interface | none | [] | not_run |
+| G2-PARK-FRESH-INSTALL | 4e.1 | execution_fresh_install_admission remains parked because chat_tool policy is rejected by preflight | authoritative matrix §4e.1 park; G2 admission/G4 integration | none | [] | not_run |
 
-`test_cordis_debt.py` prints `[park]` for axes with no G2 authority; these are neither passes nor
-silently skipped: `successor_ready_matrix`, `successor_creation_matrix` (G4 authority),
-`delivery_completion_matrix` (no delivery declaration authority), `cleanup/compensation/settlement/
-delivery_debt_matrix` (no producer), `external_inverse_link` (no trusted effect-observation
-attempt-receipt binding), and `execution_fresh_install_admission` (chat_tool policy rejected by the
-B5 preflight).
+`test_cordis_debt.py` still prints the original `[park]` reasons as historical gate output. The
+2026-12-22 re-adjudication above supersedes their interpretation: successor readiness/creation now
+have scoped G4 evidence but lack G2 coverage binding; delivery declaration remains absent; the
+debt matrix lacks a complete Cordis producer set despite G3/G4 scoped inputs; external inverse
+linkage still lacks the trusted attempt-receipt binding; and fresh `chat_tool` admission remains
+rejected by the B5 preflight. None of these rows is a pass or a silently skipped case.
 
 ## 4f. G2 slice B6 — operator authority surface
 
