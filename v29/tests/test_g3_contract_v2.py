@@ -134,6 +134,28 @@ def main() -> int:
     ):
         check(("exact", required_test_path) in permitted_identity,
               f"positive contract permits closeout test path {required_test_path}")
+    for gc08_path in (
+        "v29/cordis/schema_v3_projection_base.sql",
+        "v29/cordis/schema_v3_projection.sql",
+        "v29/cordis/guarded_projection_manifest.json",
+        "v29/cordis/migrations.py",
+        "tools/compose_cordis_projection.py",
+        "v29/runtime/cordis_sql_driver.py",
+        "v29/runtime/settlement_projection.py",
+        "v29/runtime/worker.py",
+        "v29/tests/test_settlement_projection.py",
+    ):
+        check(("exact", gc08_path) in permitted_identity,
+              f"positive contract permits GC-08 projection path {gc08_path}")
+    projection_constraints = contract["closeout_write_policy"]["cordis_projection_constraints"]
+    check(projection_constraints["must_call_existing_versioned_advance_writer"] is True,
+          "positive GC-08 policy requires the versioned advance writer")
+    check(projection_constraints["direct_effects_table_writes_forbidden"] is True
+          and projection_constraints["direct_runs_table_writes_forbidden"] is True,
+          "positive GC-08 policy forbids direct effects/runs writes")
+    check(projection_constraints["frozen_cordis_schema_v1_v2_must_remain_unmodified"] is True
+          and projection_constraints["g2_evidence_must_remain_unmodified"] is True,
+          "positive GC-08 policy preserves frozen Cordis schema and G2 evidence")
 
     # Closeout write-set negatives: required paths cannot be omitted or substituted,
     # and frozen G0/G1/G2 surfaces cannot be smuggled into the mutable set.
@@ -172,6 +194,45 @@ def main() -> int:
 
     expect_failure("required mutation-audit edit missing", CONTRACT_PATH, missing_mutation_audit_edit,
                    "closeout permitted edit count mismatch")
+
+    def missing_projection_edit(document: dict) -> None:
+        document["permitted_edits"] = [
+            row for row in document["permitted_edits"]
+            if row.get("path") != "v29/runtime/settlement_projection.py"
+        ]
+
+    expect_failure("required GC-08 projection edit missing", CONTRACT_PATH, missing_projection_edit,
+                   "closeout permitted edit count mismatch")
+
+    def frozen_cordis_schema_edit(document: dict) -> None:
+        row = next(row for row in document["permitted_edits"]
+                   if row.get("path") == "v29/runtime/worker.py")
+        row["path"] = "v29/cordis/schema_v1.sql"
+
+    expect_failure("frozen Cordis schema in closeout edit set rejected", CONTRACT_PATH,
+                   frozen_cordis_schema_edit, "intersects forbidden frozen surface")
+
+    def dropped_cordis_exception(document: dict) -> None:
+        exceptions = document["closeout_write_policy"]["cordis_projection_controlled_exceptions"]
+        exceptions.remove("v29/cordis/migrations.py")
+
+    expect_failure("dropped Cordis projection exception rejected", CONTRACT_PATH,
+                   dropped_cordis_exception, "Cordis projection controlled exception paths")
+
+    def weakened_projection_constraints(document: dict) -> None:
+        constraints = document["closeout_write_policy"]["cordis_projection_constraints"]
+        constraints["must_call_existing_versioned_advance_writer"] = False
+
+    expect_failure("weakened advance-writer constraint rejected", CONTRACT_PATH,
+                   weakened_projection_constraints, "Cordis projection advance-writer constraints")
+
+    def weakened_worker_reason(document: dict) -> None:
+        row = next(row for row in document["permitted_edits"]
+                   if row.get("path") == "v29/runtime/worker.py")
+        row["reason"] = "GC-08 worker integration."
+
+    expect_failure("direct-write scope weakening rejected", CONTRACT_PATH,
+                   weakened_worker_reason, "does not require the versioned advance writer")
 
     def substituted_closeout_edit(document: dict) -> None:
         row = next(row for row in document["permitted_edits"]

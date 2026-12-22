@@ -1,5 +1,19 @@
 {
  "closeout_write_policy": {
+  "cordis_projection_constraints": {
+   "additive_projection_only": true,
+   "direct_effects_table_writes_forbidden": true,
+   "direct_runs_table_writes_forbidden": true,
+   "frozen_cordis_schema_v1_v2_must_remain_unmodified": true,
+   "g2_evidence_must_remain_unmodified": true,
+   "must_call_existing_versioned_advance_writer": true
+  },
+  "cordis_projection_controlled_exceptions": [
+   "v29/cordis/schema_v3_projection_base.sql",
+   "v29/cordis/schema_v3_projection.sql",
+   "v29/cordis/guarded_projection_manifest.json",
+   "v29/cordis/migrations.py"
+  ],
   "forbidden_frozen_surface_patterns": [
    "docs/designs/v29-g0/vectors/**",
    "v29/cordis/**",
@@ -13,7 +27,7 @@
   "g2_bound_controlled_exceptions": [
    "v29/migrations.py"
   ],
-  "meaning": "The permitted edit list is the complete closeout-owned mutable production/tooling set for the GC-05 successor implementation, plus the single explicitly guarded G2-bound root migration exception carried forward from v1. It is not execution credit and does not authorize semantic drift. G0 vectors, all other G1/G2 frozen surfaces, and existing schema_v1/schema_v2 SQL remain forbidden write surfaces.",
+  "meaning": "The permitted edit list is the complete closeout-owned mutable production/tooling set for the GC-05 successor implementation and the enumerated GC-08 projection implementation, plus the single explicitly guarded G2-bound root migration exception carried forward from v1. It is not execution credit and does not authorize semantic drift. G0 vectors, all other G1/G2 frozen surfaces, and existing schema_v1/schema_v2 SQL remain forbidden write surfaces. For GC-08, only the enumerated projection files beneath v29/cordis are controlled exceptions to the frozen Cordis surface; projection writes must pass through the existing/versioned advance writer and must never write effects or runs directly.",
   "permitted_edits_rule": "exact_closeout_owned_set_no_additions_removals_or_substitutions"
  },
  "entrypoints": {
@@ -404,6 +418,60 @@
    "path": "v29/tests/check_g3_d_g3_01_mutations.py",
    "protected_by": ".venv/bin/python v29/tests/check_g3_d_g3_01_mutations.py",
    "reason": "Closeout-owned D-G3-01 mutation audit may be edited only to re-anchor structural anchors and the closed line inventory after the schema_v3 migration-guard implementation change. It must not delete mutants, remove behaviors, lower case cardinality, or weaken residual-risk accounting."
+  },
+  {
+   "match": "exact",
+   "path": "v29/cordis/schema_v3_projection_base.sql",
+   "protected_by": ".venv/bin/python tools/compose_cordis_projection.py --check",
+   "reason": "GC-08 closeout-owned source SQL for the additive settlement projection. It may define only projection-specific objects through the schema_v3_projection composition path; frozen Cordis schema_v1/schema_v2 bytes and command/effect/run writer semantics remain unchanged."
+  },
+  {
+   "match": "exact",
+   "path": "v29/cordis/schema_v3_projection.sql",
+   "protected_by": ".venv/bin/python tools/compose_cordis_projection.py --check",
+   "reason": "GC-08 composer-generated projection SQL may change only as the byte-exact output of compose_cordis_projection; manual generated-output edits and edits to frozen schema_v1/schema_v2 SQL remain forbidden."
+  },
+  {
+   "match": "exact",
+   "path": "v29/cordis/guarded_projection_manifest.json",
+   "protected_by": ".venv/bin/python tools/compose_cordis_projection.py --check",
+   "reason": "GC-08 composer-generated projection manifest may change only as the byte-exact output of compose_cordis_projection; manual generated-output edits remain forbidden."
+  },
+  {
+   "match": "exact",
+   "path": "v29/cordis/migrations.py",
+   "protected_by": ".venv/bin/python v29/tests/test_settlement_projection.py",
+   "reason": "Existing Cordis migration registry may be edited only to register migration 0012 for the additive projection composition. It must not alter schema_v1/schema_v2 registrations or guard behavior, delete or reorder existing migrations, relax frozen-schema protections, or change writer semantics."
+  },
+  {
+   "match": "exact",
+   "path": "tools/compose_cordis_projection.py",
+   "protected_by": ".venv/bin/python tools/compose_cordis_projection.py --check",
+   "reason": "GC-08 closeout-owned composer for additive schema_v3_projection artifacts. It must compose projection source into generated projection artifacts rather than editing frozen Cordis schema_v1/schema_v2 bytes."
+  },
+  {
+   "match": "exact",
+   "path": "v29/runtime/cordis_sql_driver.py",
+   "protected_by": ".venv/bin/python v29/tests/test_settlement_projection.py",
+   "reason": "GC-08 runtime adapter may invoke only the existing/versioned advance writer API for projection writes. It must not write effects or runs tables directly, bypass writer invariants, or change command semantics."
+  },
+  {
+   "match": "exact",
+   "path": "v29/runtime/settlement_projection.py",
+   "protected_by": ".venv/bin/python v29/tests/test_settlement_projection.py",
+   "reason": "GC-08 settlement projection implementation may translate settlement facts only into calls to the existing/versioned advance writer. Direct writes to effects or runs tables are forbidden."
+  },
+  {
+   "match": "exact",
+   "path": "v29/runtime/worker.py",
+   "protected_by": ".venv/bin/python v29/tests/test_settlement_projection.py",
+   "reason": "GC-08 worker integration may invoke settlement projection only after existing command handling and must route projection mutation through the existing/versioned advance writer. Direct effects/runs writes and worker lifecycle semantic changes are forbidden."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_settlement_projection.py",
+   "protected_by": ".venv/bin/python v29/tests/test_settlement_projection.py",
+   "reason": "GC-08 closeout-owned projection gate. It must prove projection mutation reaches the existing/versioned advance writer and include negative probes rejecting direct effects/runs write paths."
   }
  ],
  "plan": "docs/designs/v29-g3-v25-execution-backend-implementation-plan-2026-12-19.md",

@@ -40,9 +40,9 @@ EXPECTED_COUNTS = {
 EVIDENCE_DIMENSIONS = ["assertions", "forbidden", "external_io", "writes"]
 SAFE_INTEGER_LIMIT = 2**53 - 1
 
-# GC-05 implementation is allowed to mutate only this exact closeout-owned set
-# plus the single guarded G2-bound root migration exception carried forward from
-# v1.  The schema_v3 entry is intentionally a bounded glob because the
+# GC-05/GC-08 implementation is allowed to mutate only this exact closeout-owned
+# set plus the single guarded G2-bound root migration exception carried forward
+# from v1.  The schema_v3 entry is intentionally a bounded glob because the
 # composer-owned successor SQL family does not exist yet.  Every other entry is
 # one exact path.
 EXPECTED_PERMITTED_EDITS = [
@@ -63,7 +63,35 @@ EXPECTED_PERMITTED_EDITS = [
     ("exact", "v29/tests/test_g3_registry.py"),
     ("exact", "v29/tests/test_contracts.py"),
     ("exact", "v29/tests/check_g3_d_g3_01_mutations.py"),
+    ("exact", "v29/cordis/schema_v3_projection_base.sql"),
+    ("exact", "v29/cordis/schema_v3_projection.sql"),
+    ("exact", "v29/cordis/guarded_projection_manifest.json"),
+    ("exact", "v29/cordis/migrations.py"),
+    ("exact", "tools/compose_cordis_projection.py"),
+    ("exact", "v29/runtime/cordis_sql_driver.py"),
+    ("exact", "v29/runtime/settlement_projection.py"),
+    ("exact", "v29/runtime/worker.py"),
+    ("exact", "v29/tests/test_settlement_projection.py"),
 ]
+EXPECTED_CORDIS_PROJECTION_CONTROLLED_EXCEPTIONS = [
+    "v29/cordis/schema_v3_projection_base.sql",
+    "v29/cordis/schema_v3_projection.sql",
+    "v29/cordis/guarded_projection_manifest.json",
+    "v29/cordis/migrations.py",
+]
+EXPECTED_CORDIS_PROJECTION_CONSTRAINTS = {
+    "additive_projection_only": True,
+    "must_call_existing_versioned_advance_writer": True,
+    "direct_effects_table_writes_forbidden": True,
+    "direct_runs_table_writes_forbidden": True,
+    "frozen_cordis_schema_v1_v2_must_remain_unmodified": True,
+    "g2_evidence_must_remain_unmodified": True,
+}
+GC08_ADVANCE_WRITER_SCOPED_PATHS = frozenset({
+    "v29/runtime/cordis_sql_driver.py",
+    "v29/runtime/settlement_projection.py",
+    "v29/runtime/worker.py",
+})
 EXPECTED_FORBIDDEN_WRITE_PATTERNS = [
     "docs/designs/v29-g0/vectors/**",
     "v29/cordis/**",
@@ -237,11 +265,20 @@ def validate(root: str | Path) -> int:
     require_equal(policy.get("forbidden_frozen_surface_patterns") if type(policy) is dict else None,
                   EXPECTED_FORBIDDEN_WRITE_PATTERNS,
                   "closeout forbidden frozen-surface patterns")
+    require_equal(policy.get("cordis_projection_controlled_exceptions") if type(policy) is dict else None,
+                  EXPECTED_CORDIS_PROJECTION_CONTROLLED_EXCEPTIONS,
+                  "Cordis projection controlled exception paths")
+    require_equal(policy.get("cordis_projection_constraints") if type(policy) is dict else None,
+                  EXPECTED_CORDIS_PROJECTION_CONSTRAINTS,
+                  "Cordis projection advance-writer constraints")
     require("not execution credit" in str(policy.get("meaning", "")) if type(policy) is dict else False,
             "closeout write policy does not deny execution credit")
     require("single explicitly guarded G2-bound root migration exception" in str(policy.get("meaning", ""))
             if type(policy) is dict else False,
             "closeout write policy does not scope the root migration exception")
+    require("existing/versioned advance writer" in str(policy.get("meaning", ""))
+            if type(policy) is dict else False,
+            "closeout write policy does not require the versioned advance writer")
 
     permitted = contract.get("permitted_edits")
     require(type(permitted) is list and len(permitted) == len(EXPECTED_PERMITTED_EDITS),
@@ -251,13 +288,28 @@ def validate(root: str | Path) -> int:
         for row in permitted:
             key = _permitted_edit_key(row)
             if key[0] == "exact":
-                require(not any(fnmatch.fnmatchcase(key[1], pattern)
-                                for pattern in EXPECTED_FORBIDDEN_WRITE_PATTERNS),
+                matching_patterns = [
+                    pattern for pattern in EXPECTED_FORBIDDEN_WRITE_PATTERNS
+                    if fnmatch.fnmatchcase(key[1], pattern)
+                ]
+                if key[1] in EXPECTED_CORDIS_PROJECTION_CONTROLLED_EXCEPTIONS:
+                    matching_patterns = [
+                        pattern for pattern in matching_patterns
+                        if pattern != "v29/cordis/**"
+                    ]
+                require(not matching_patterns,
                         f"closeout permitted edit intersects forbidden frozen surface: {key[1]}")
             require(type(row.get("protected_by")) is str and bool(row.get("protected_by")),
                     f"closeout permitted edit lacks protection command: {key[1]}")
             require(type(row.get("reason")) is str and bool(row.get("reason")),
                     f"closeout permitted edit lacks reason: {key[1]}")
+            reason = str(row.get("reason", ""))
+            if key[1] in GC08_ADVANCE_WRITER_SCOPED_PATHS:
+                require("existing/versioned advance writer" in reason,
+                        f"GC-08 projection edit does not require the versioned advance writer: {key[1]}")
+                require("effects" in reason and "runs" in reason
+                        and ("must not" in reason or "forbidden" in reason),
+                        f"GC-08 projection edit does not forbid direct effects/runs writes: {key[1]}")
             permitted_keys.append(key)
     require_equal(permitted_keys, EXPECTED_PERMITTED_EDITS, "closeout permitted edit set")
     require_equal(contract.get("frozen_evidence", {}).get("g1", {}).get("execution_sha256"),
