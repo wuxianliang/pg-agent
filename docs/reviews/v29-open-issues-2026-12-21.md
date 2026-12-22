@@ -12,7 +12,7 @@
 
 两次运行绑定完全相同的 `final_head`、HEAD tree digest 与 tracked working-tree source digest；每次均通过 regression `24 gates / 1213 cases`、aggregate composition `19/19`、vector partition `pass=21 / not_run=0 / deferred=2`。B 的 coverage rows 为 GC-01..GC-11 全部 `pass`。因此 GC-09/GC-10/GC-11 的现行状态为 `pass`，overall G3 可记为 **frozen HEAD `47deacf` 上 full-scope closeout evidence complete**。
 
-该证据状态不扩大技术声明：不推出 G4/G5 readiness，不声称 exactly-once external effect、multi-host/cross-host、universal clock agreement、独立 lease provenance、live provider/network IO、hostile-native-caller resistance 或 general-purpose PostgreSQL `LedgerPort`。由于本次 documentation-only delta 会改变 tracked bytes，新 HEAD 之后仍须连续两次 verification closeout；post-documentation tree 的最终私有 receipt/coverage pair 以新 HEAD 绑定的新 pair 为准，而不是此处记录的 `47deacf` pair。较早小节中的 `pending`、`not_run`、`implementation pass` 或 final-closeout `未关闭` 表述，凡描述最终 closeout 状态者均为 point-in-time 历史；现行 closeout 状态以本节和 closeout matrix 的 required rows 为准，production scope qualifiers 不受影响。
+该证据状态不扩大技术声明：不推出 G4/G5 readiness，不声称 exactly-once external effect、multi-host/cross-host、universal clock agreement、独立 lease provenance、live provider/network IO、hostile-native-caller resistance 或 general-purpose PostgreSQL `LedgerPort`。由于本次 documentation-only delta 会改变 tracked bytes，新 HEAD `298279b` 已连续完成两次 verification closeout；post-documentation tree 的最终私有 receipt/coverage pair 已绑定 `298279b`；`47deacf` pair 为前一次记录。较早小节中的 `pending`、`not_run`、`implementation pass` 或 final-closeout `未关闭` 表述，凡描述最终 closeout 状态者均为 point-in-time 历史；现行 closeout 状态以本节和 closeout matrix 的 required rows 为准，production scope qualifiers 不受影响。
 
 ## 0. 一页概览
 
@@ -21,7 +21,7 @@
 | G0 | candidate freeze，未签认 | D1、D2、D4–D10（D3 是 closed_artifact，不抵消 D1/D10） |
 | G1 | skeleton 有证据，**不是 gate pass** | 继承 D2、D4–D10；G1-R 另有 4 条 open |
 | G2 | **G2 is not closed** | 22 行中 2 pass / 2 partial / 11 not_run / 7 not_applicable；6 个 §4e.1 park；D-G2-10/14/15/17/18 仍 open |
-| G3 | frozen HEAD `47deacf` 上 full-scope closeout evidence complete；A/B 连续两次 closeout pass，regression 24 gates / 1213 例、aggregate 19/19、vector 21 pass/0 not_run/2 deferred；B coverage GC-01..GC-11 all pass；post-documentation 新 HEAD verification 仍待执行 | GC-09/GC-10/GC-11 均 pass；GC-05..GC-08 的 scoped/partial 技术边界仍保留但不是缺失 closeout evidence；D-G3-01a/b accepted；R2/F7 仅在 private trusted-clock contract 内关闭；不推 G4/G5、不声称 exactly-once/multi-host/universal clock |
+| G3 | frozen HEAD `47deacf` 上 full-scope closeout evidence complete；A/B 连续两次 closeout pass，regression 24 gates / 1213 例、aggregate 19/19、vector 21 pass/0 not_run/2 deferred；B coverage GC-01..GC-11 all pass；post-documentation 新 HEAD `298279b` verification 已完成 | GC-09/GC-10/GC-11 均 pass；GC-05..GC-08 的 scoped/partial 技术边界仍保留但不是缺失 closeout evidence；D-G3-01a/b accepted；R2/F7 仅在 private trusted-clock contract 内关闭；不推 G4/G5、不声称 exactly-once/multi-host/universal clock |
 | G4 | S0–S3 绿，带明确 scope 限制 | D-G4-03…08 六条 open |
 
 ---
@@ -123,7 +123,7 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 
 ## 4. G3 遗留
 
-**判据：frozen HEAD `47deacf` 上 full-scope closeout evidence complete。A/B 连续两次完整 closeout 均通过，绑定同一 final_head/tree/source；regression 24 gates / 1213 例、aggregate composition 19/19、vector partition pass=21/not_run=0/deferred=2；B coverage GC-01..GC-11 all pass。G1 `execution_sha256=f931811e…` 未变，G2 `8/2585` 行为门禁通过。GC-09/GC-10/GC-11 均 pass；GC-05..GC-08 的 scoped/partial production qualifiers 仍保留，但不再是缺失的 final closeout evidence。post-documentation 新 HEAD 仍待两次 verification closeout，最终私有 pair 以新 HEAD 为准。独立 gate `test_g3_schema_v3.py` 454 例尚未并入 regression，不计入 1213。**
+**判据：frozen HEAD `47deacf` 上 full-scope closeout evidence complete。A/B 连续两次完整 closeout 均通过，绑定同一 final_head/tree/source；regression 24 gates / 1213 例、aggregate composition 19/19、vector partition pass=21/not_run=0/deferred=2；B coverage GC-01..GC-11 all pass。G1 `execution_sha256=f931811e…` 未变，G2 `8/2585` 行为门禁通过。GC-09/GC-10/GC-11 均 pass；GC-05..GC-08 的 scoped/partial production qualifiers 仍保留，但不再是缺失的 final closeout evidence。post-documentation 新 HEAD `298279b` 已完成两次 verification closeout，最终私有 pair 以新 HEAD 为准。独立 gate `test_g3_schema_v3.py` 454 例尚未并入 regression，不计入 1213。**
 
 ### 4.1 D-G3-01（已拆分）
 
@@ -195,7 +195,7 @@ runtime 侧新增 `v29/runtime/cordis_sql_driver.py` 与 `v29/runtime/settlement
 
 worker recovery 在 dispatch 前优先 projection recovery：已 committed V25 settle fact 的 claimed effect 是 recovery-only，只从 durable facts 投影或 exact replay，绝不重发 external IO；fact chain 不能证明时 fail closed/留待 recovery；legacy non-projection path 也不再直接把 `known_not_sent` 改写成 model/tool failure。focused evidence 是 `v29/tests/test_settlement_projection.py` **130 cases**（pre-integration writer 阶段为 100，初始 GC-08-only 阶段为 92，历史计数保留）加 composer exact-byte check；其中包括手工 seeded exact-record narrow writer proof、GC-07 normalized production-shape positive，以及两条真实 `g4v2` process lanes 的 scoped production projection evidence。
 
-结论：GC-08 scoped real-process projection lanes 是 evidence-backed production pass，但 GC-08 在 production scope 上仍是 **partial**，不是 general full production pass，也不关闭 GC-07 全量 production scope。主 regression 实测为 **24 gates / 1213 cases**、aggregate composition **19/19**（preliminary closeout 已 pass；冻结 HEAD `47deacf` 的同字节双跑已完成；post-documentation 新 HEAD verification 仍待执行）；`test_g3_schema_v3.py` 为独立 **454 cases**；当前 vector partition 为 **pass=21 / not_run=0 / not_applicable=2**。GC-08 相关的 `ES-UNKNOWN-001`、`OA-CLAIMED-NO-BOUNDARY-001` 与 `OA-COMP-NOTSENT-001` 已有 OA/ES vector pass evidence；GC-08 closeout-evidence row 在 frozen HEAD `47deacf` 上 pass，但 general shapes、GC-08 vector lanes、GC-07 剩余 lifecycle scope 与 broader production scope 仍未关闭。
+结论：GC-08 scoped real-process projection lanes 是 evidence-backed production pass，但 GC-08 在 production scope 上仍是 **partial**，不是 general full production pass，也不关闭 GC-07 全量 production scope。主 regression 实测为 **24 gates / 1213 cases**、aggregate composition **19/19**（preliminary closeout 已 pass；冻结 HEAD `47deacf` 的同字节双跑已完成；post-documentation 新 HEAD `298279b` verification 已完成）；`test_g3_schema_v3.py` 为独立 **454 cases**；当前 vector partition 为 **pass=21 / not_run=0 / not_applicable=2**。GC-08 相关的 `ES-UNKNOWN-001`、`OA-CLAIMED-NO-BOUNDARY-001` 与 `OA-COMP-NOTSENT-001` 已有 OA/ES vector pass evidence；GC-08 closeout-evidence row 在 frozen HEAD `47deacf` 上 pass，但 general shapes、GC-08 vector lanes、GC-07 剩余 lifecycle scope 与 broader production scope 仍未关闭。
 
 ### 4.6 GC-07 durable ToolResultRecord lifecycle（scoped production pass / production qualifiers retained）
 
@@ -246,7 +246,7 @@ focused tests 实测：`v29/tests/test_g3_evidence.py` **27 cases**，
 
 preliminary closeout live-binding run 已真实执行并 pass，保留为 point-in-time history：run id `g3-closeout-prelim-20261222T1725`；receipt digest `2d2f3055fa7fcc94f25a1f60a517a3db17d561fabfee0b3df5fd5a35bec0c5bd`；coverage digest `a5420b4c370a29ab34a6ecff1e419f7bdea0fac515682f5f49b839059888dadb`；当时 coverage rows 为 GC-01..GC-10 `pass`、GC-11 `not_run`。
 
-最终冻结字节证据已在 HEAD `47deacf` 上连续两次通过：A `g3-closeout-final-20261222T1800-a`（receipt `c9c3353fb73ffcc6aff158bc9f0c71d229f3597f7ed2f7caa534cf313aa2f88d`，coverage `7c923f5c892f7b3df1469cb04367d6642db60bc489ead4d5c57efd6e3f3f9912`）与 B `g3-closeout-final-20261222T1800-b`（receipt `8ae173f5d5339429c954d06beb9310806f7c911464373cdc589d42540d335bbc`，coverage `9657a8c81f56e14f880943df9329fffadb85771dcfd824ff39629676efc85112`）。两次 final_head/tree/source 完全相同；每次 regression **24 gates / 1213 cases**、aggregate **19/19**、vector partition **pass=21 / not_run=0 / deferred=2**；B coverage rows 为 GC-01..GC-11 all `pass`。因此 GC-09/GC-10/GC-11 均为 **pass**，overall G3 为 frozen HEAD `47deacf` 上 **full-scope closeout evidence complete**。本次文档提交是 evidence record-only；post-documentation 新 HEAD 仍须连续两次 verification closeout，最终私有 pair 以新 HEAD 为准。
+最终冻结字节证据已在 HEAD `47deacf` 上连续两次通过：A `g3-closeout-final-20261222T1800-a`（receipt `c9c3353fb73ffcc6aff158bc9f0c71d229f3597f7ed2f7caa534cf313aa2f88d`，coverage `7c923f5c892f7b3df1469cb04367d6642db60bc489ead4d5c57efd6e3f3f9912`）与 B `g3-closeout-final-20261222T1800-b`（receipt `8ae173f5d5339429c954d06beb9310806f7c911464373cdc589d42540d335bbc`，coverage `9657a8c81f56e14f880943df9329fffadb85771dcfd824ff39629676efc85112`）。两次 final_head/tree/source 完全相同；每次 regression **24 gates / 1213 cases**、aggregate **19/19**、vector partition **pass=21 / not_run=0 / deferred=2**；B coverage rows 为 GC-01..GC-11 all `pass`。因此 GC-09/GC-10/GC-11 均为 **pass**，overall G3 为 frozen HEAD `47deacf` 上 **full-scope closeout evidence complete**。本次文档提交是 evidence record-only；post-documentation 新 HEAD `298279b` 已连续两次 verification closeout，最终私有 pair 以新 HEAD 为准。
 
 ---
 

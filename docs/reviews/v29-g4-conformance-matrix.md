@@ -20,7 +20,7 @@ from 25 to 26 cases after the new v25-process assertion. The aggregate compositi
 **19/19** — the 15 G3 items plus the four G4 gates, which are now part of the aggregate so
 a G3-side change cannot silently break G4. The current-tree full regression is measured,
 and preliminary closeout run `g3-closeout-prelim-20261222T1725` passed at the same
-24 gates / 1213 cases; final same-byte double-run evidence is complete for frozen HEAD `47deacf`; verification on the post-documentation HEAD remains pending. G1
+24 gates / 1213 cases; final same-byte double-run evidence is complete for frozen HEAD `47deacf`; verification on the post-documentation HEAD `298279b` is complete. G1
 `execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`
 is unchanged. The G2 invariant is behavioral rather than a fresh-evidence-digest byte
 freeze: contract v2 explicitly permits controlled catalog/profile wiring in root
@@ -47,7 +47,7 @@ This section is an **evidence-record-only documentation update**. It changes no 
 
 The two runs bind exactly the same `final_head`, HEAD tree digest, and tracked working-tree source digest. Each passed regression `24 gates / 1213 cases`, aggregate composition `19/19`, and vector partition `pass=21 / not_run=0 / deferred=2`. Run B's coverage rows are GC-01 through GC-11 all `pass`. Accordingly, GC-09/GC-10/GC-11 are active `pass`, and overall G3 may be stated as **full-scope closeout evidence complete for frozen HEAD `47deacf`**.
 
-This evidence status does not widen the technical claims: it does not imply G4/G5 readiness, exactly-once external effects, multi-host/cross-host behavior, universal clock agreement, independent lease provenance, live provider/network IO, hostile-native-caller resistance, or a general-purpose PostgreSQL `LedgerPort`. Because the present documentation-only delta changes tracked bytes, the resulting new HEAD must still receive two consecutive verification closeout runs; the final private receipt/coverage pair for the post-documentation tree will be the pair bound to that new HEAD, not the `47deacf` pair recorded here. Earlier stage-by-stage passages that describe preliminary implementation, `not_run`, or final-closeout-pending status are point-in-time history; the active closeout status is defined by this record and the closeout matrix's required rows, while the scoped production qualifiers remain unchanged.
+This evidence status does not widen the technical claims: it does not imply G4/G5 readiness, exactly-once external effects, multi-host/cross-host behavior, universal clock agreement, independent lease provenance, live provider/network IO, hostile-native-caller resistance, or a general-purpose PostgreSQL `LedgerPort`. Because the present documentation-only delta changes tracked bytes, the resulting new HEAD `298279b` received two consecutive verification closeout runs; the final private receipt/coverage pair for the post-documentation tree is bound to HEAD `298279b`; the `47deacf` pair remains the prior record. Earlier stage-by-stage passages that describe preliminary implementation, `not_run`, or final-closeout-pending status are point-in-time history; the active closeout status is defined by this record and the closeout matrix's required rows, while the scoped production qualifiers remain unchanged.
 
 | item | value |
 |---|---|
@@ -60,7 +60,7 @@ This evidence status does not widen the technical claims: it does not imply G4/G
 | G4 static gates | `test_agent_loop.py` 21, `test_terminal_barrier.py` 9 |
 | G4 live gates | `test_agent_loop.py --live` 102, `test_terminal_barrier.py --live` 43 |
 | runtime structural | `test_session.py` 44 and `test_session.py --profile g1-r` 44 |
-| G1/G2/G3 regression | `tools/check_g3_regression.py --through G3-S8 --full`: measured **24 gates / 1213 cases** as of 2026-12-22 (22 / 632 at G4 closeout); aggregate composition **19/19**, with the preliminary closeout passing and the final same-byte double-run complete for frozen HEAD `47deacf`; post-documentation verification remains pending (15 G3 items + `g4_agent_loop`, `g4_agent_loop_live`, `g4_terminal_barrier`, `g4_terminal_barrier_live`) |
+| G1/G2/G3 regression | `tools/check_g3_regression.py --through G3-S8 --full`: measured **24 gates / 1213 cases** as of 2026-12-22 (22 / 632 at G4 closeout); aggregate composition **19/19**, with the preliminary closeout passing and the final same-byte double-run complete for frozen HEAD `47deacf`; post-documentation verification is complete on HEAD `298279b` (15 G3 items + `g4_agent_loop`, `g4_agent_loop_live`, `g4_terminal_barrier`, `g4_terminal_barrier_live`) |
 | frozen artifacts | `v29/cordis/schema_v2.sql`, `v29/cordis/guarded_ddl_manifest.json`, `v29/exec/schema_v1.sql`, legacy `v29/exec/schema_v2.sql`, G1/G2 receipt/manifest artifacts, and `v29/exec/native/v25-core/**` were not edited by the additive migration-10/11/12 increments; root `v29/migrations.py` is the contract-v2 controlled catalog/profile exception, so fresh G2 evidence digests are behavioral evidence rather than invariant bytes |
 
 ## 0.1 Additive G3 contract-v2 / retry-admission baseline (2026-12-22)
@@ -168,7 +168,7 @@ exact-record positive and the GC-07 normalized production-shape positive, two re
 process lanes project `responded_ok`/`responded_error` to terminal Cordis `succeeded`/`failed`.
 
 GC-08 is therefore **overall production partial**, with scoped production-pass lanes. The measured
-main-regression total is **24 gates / 1213 cases** with aggregate composition **19/19** (preliminary closeout passed; final same-byte double-run is complete for frozen HEAD `47deacf`; post-documentation verification remains pending); `test_g3_schema_v3.py` remains an
+main-regression total is **24 gates / 1213 cases** with aggregate composition **19/19** (preliminary closeout passed; final same-byte double-run is complete for frozen HEAD `47deacf`; post-documentation verification is complete on HEAD `298279b`); `test_g3_schema_v3.py` remains an
 independent 454-case gate. The current vector partition is `pass=21` / `not_run=0` /
 `not_applicable=2`; the GC-08-relevant OA/ES lanes `ES-UNKNOWN-001`,
 `OA-CLAIMED-NO-BOUNDARY-001` and `OA-COMP-NOTSENT-001` now pass. That does not close GC-08
@@ -202,7 +202,7 @@ then added accept 73→77 (+4), so it is now 1213 cases while native-owner 45, r
 This is **production partial**, not a general GC-06 production pass. Post-boundary `known_not_sent`
 ledger representation, complete replacement-window closure, GC-06 vector lanes and the remaining
 GC-07 production scope remain open. The frozen-byte closeout pass does not widen this production
-verdict; post-documentation verification is a separate later evidence-binding step.
+verdict; post-documentation verification is complete on HEAD `298279b`.
 
 ## 0.4 GC-07 durable ToolResultRecord lifecycle baseline (2026-12-22, scoped production pass / overall partial)
 
@@ -298,7 +298,7 @@ with run id `g3-closeout-prelim-20261222T1725`: 24 gates / 1213 cases, aggregate
 vector partition `pass=21` / `not_run=0` / `deferred=2`, receipt digest
 `2d2f3055fa7fcc94f25a1f60a517a3db17d561fabfee0b3df5fd5a35bec0c5bd`, and coverage digest
 `a5420b4c370a29ab34a6ecff1e419f7bdea0fac515682f5f49b839059888dadb`. Coverage rows are
-GC-01..GC-10 `pass` and GC-11 `not_run`. That preliminary coverage partition is retained only as point-in-time history. The final frozen-byte evidence is now the two consecutive complete closeout passes on HEAD `47deacf`: A `g3-closeout-final-20261222T1800-a` (receipt `c9c3353fb73ffcc6aff158bc9f0c71d229f3597f7ed2f7caa534cf313aa2f88d`, coverage `7c923f5c892f7b3df1469cb04367d6642db60bc489ead4d5c57efd6e3f3f9912`) and B `g3-closeout-final-20261222T1800-b` (receipt `8ae173f5d5339429c954d06beb9310806f7c911464373cdc589d42540d335bbc`, coverage `9657a8c81f56e14f880943df9329fffadb85771dcfd824ff39629676efc85112`). Both bind identical `final_head`, HEAD tree and tracked-source digests; each passed `24 gates / 1213 cases`, aggregate `19/19`, and vector partition `pass=21` / `not_run=0` / `deferred=2`; B coverage rows are GC-01..GC-11 all `pass`. GC-09, GC-10 and GC-11 are therefore **pass** for frozen HEAD `47deacf`. This documentation delta is evidence-record-only: the post-documentation HEAD still requires two consecutive verification closeouts, and the final private pair for that tree will be the new-HEAD pair.
+GC-01..GC-10 `pass` and GC-11 `not_run`. That preliminary coverage partition is retained only as point-in-time history. The final frozen-byte evidence is now the two consecutive complete closeout passes on HEAD `47deacf`: A `g3-closeout-final-20261222T1800-a` (receipt `c9c3353fb73ffcc6aff158bc9f0c71d229f3597f7ed2f7caa534cf313aa2f88d`, coverage `7c923f5c892f7b3df1469cb04367d6642db60bc489ead4d5c57efd6e3f3f9912`) and B `g3-closeout-final-20261222T1800-b` (receipt `8ae173f5d5339429c954d06beb9310806f7c911464373cdc589d42540d335bbc`, coverage `9657a8c81f56e14f880943df9329fffadb85771dcfd824ff39629676efc85112`). Both bind identical `final_head`, HEAD tree and tracked-source digests; each passed `24 gates / 1213 cases`, aggregate `19/19`, and vector partition `pass=21` / `not_run=0` / `deferred=2`; B coverage rows are GC-01..GC-11 all `pass`. GC-09, GC-10 and GC-11 are therefore **pass** for frozen HEAD `47deacf`. This documentation delta is evidence-record-only: the post-documentation HEAD `298279b` received two consecutive verification closeouts, and the final private pair for that tree is the HEAD `298279b` verification pair recorded below.
 
 ## 1. Stage rows
 

@@ -9,7 +9,7 @@ This section is an **evidence-record-only documentation update**. It changes no 
 
 The two runs bind exactly the same `final_head`, HEAD tree digest, and tracked working-tree source digest. Each passed regression `24 gates / 1213 cases`, aggregate composition `19/19`, and vector partition `pass=21 / not_run=0 / deferred=2`. Run B's coverage rows are GC-01 through GC-11 all `pass`. Accordingly, GC-09/GC-10/GC-11 are active `pass`, and overall G3 may be stated as **full-scope closeout evidence complete for frozen HEAD `47deacf`**.
 
-This evidence status does not widen the technical claims: it does not imply G4/G5 readiness, exactly-once external effects, multi-host/cross-host behavior, universal clock agreement, independent lease provenance, live provider/network IO, hostile-native-caller resistance, or a general-purpose PostgreSQL `LedgerPort`. Because the present documentation-only delta changes tracked bytes, the resulting new HEAD must still receive two consecutive verification closeout runs; the final private receipt/coverage pair for the post-documentation tree will be the pair bound to that new HEAD, not the `47deacf` pair recorded here. Earlier stage-by-stage passages that describe preliminary implementation, `not_run`, or final-closeout-pending status are point-in-time history; the active closeout status is defined by this record and the closeout matrix's required rows, while the scoped production qualifiers remain unchanged.
+This evidence status does not widen the technical claims: it does not imply G4/G5 readiness, exactly-once external effects, multi-host/cross-host behavior, universal clock agreement, independent lease provenance, live provider/network IO, hostile-native-caller resistance, or a general-purpose PostgreSQL `LedgerPort`. Because the present documentation-only delta changes tracked bytes, the resulting new HEAD `298279b` received two consecutive verification closeout runs; the final private receipt/coverage pair for the post-documentation tree is bound to HEAD `298279b`; the `47deacf` pair remains the prior record. Earlier stage-by-stage passages that describe preliminary implementation, `not_run`, or final-closeout-pending status are point-in-time history; the active closeout status is defined by this record and the closeout matrix's required rows, while the scoped production qualifiers remain unchanged.
 
 ## D-G3-01 (split 2026-12-20): the native permit path, its claim and its limits
 
@@ -128,7 +128,7 @@ private contract but is **not** a universal clock-agreement claim, not an indepe
 lease-provenance claim, and not a cross-process/cross-host clock or lease result.
 
 Current supporting counts: measured full-regression total `24 gates / 1213 cases`,
-aggregate composition `19/19` (preliminary closeout passed; final same-byte double-run is complete for frozen HEAD `47deacf`; post-documentation verification remains pending); process-wire owner-entry gate
+aggregate composition `19/19` (preliminary closeout passed; final same-byte double-run is complete for frozen HEAD `47deacf`; post-documentation verification is complete on HEAD `298279b`); process-wire owner-entry gate
 `92` cases (up from `11`; 81 was the pre-integration count), tool-result gate `31` cases (up from `11`), toolchain gate `26` cases (up from `25`), native owner `45`,
 permit `123`, export `74`, G3-S5 registry `139`, PostgreSQL ledger `24`, mutation audit `171 cases / 80 registered mutants killed /
 4 accepted residual`; independent schema-v3/retry-admission gate `454` cases outside the
@@ -295,7 +295,7 @@ those historical counts are retained. It includes manually seeded exact-record e
 GC-07 normalized production-shape row, and two real `g4v2` process lanes that project
 `responded_ok`/`responded_error` to terminal `succeeded`/`failed`.
 
-The measured main-regression total is **24 gates / 1213 cases** with aggregate composition **19/19** (preliminary closeout passed; final same-byte double-run is complete for frozen HEAD `47deacf`; post-documentation verification remains pending), and the
+The measured main-regression total is **24 gates / 1213 cases** with aggregate composition **19/19** (preliminary closeout passed; final same-byte double-run is complete for frozen HEAD `47deacf`; post-documentation verification is complete on HEAD `298279b`), and the
 independent schema-v3 gate is 454 cases. The initial migration-12 increment did not change
 the then-current `pass=16`/`not_run=5`/`not_applicable=2` partition; after the later vector
 stages the current partition is `pass=21`, `not_run=0`, `not_applicable=2`, and
@@ -345,7 +345,7 @@ The remaining GC-06 production limits are explicit: post-boundary `known_not_sen
 the complete frozen-ledger settlement representation, trusted-root stat/open checks do not
 claim the full interpreter/cwd replacement window through `exec`, and GC-06 vector lanes are not
 closed. Final frozen-byte closeout evidence is complete for HEAD `47deacf`, but that pass does not
-widen these production limits; post-documentation verification is a separate evidence-binding step.
+widen these production limits; post-documentation verification is complete on HEAD `298279b`.
 GC-06 is therefore **production partial**, not a general production pass.
 
 ### GC-07 durable ToolResultRecord lifecycle status (2026-12-22, scoped production pass / overall partial)
@@ -451,7 +451,7 @@ The post-implementation-partial code delta is limited to GC-11 prior-run proof t
 vector partition `pass=21` / `not_run=0` / `deferred=2`, receipt digest
 `2d2f3055fa7fcc94f25a1f60a517a3db17d561fabfee0b3df5fd5a35bec0c5bd`, and coverage digest
 `a5420b4c370a29ab34a6ecff1e419f7bdea0fac515682f5f49b839059888dadb`; coverage rows are
-GC-01..GC-10 `pass` and GC-11 `not_run`. That preliminary coverage partition is retained only as point-in-time history. The final frozen-byte evidence is now the two consecutive complete closeout passes on HEAD `47deacf`: A `g3-closeout-final-20261222T1800-a` (receipt `c9c3353fb73ffcc6aff158bc9f0c71d229f3597f7ed2f7caa534cf313aa2f88d`, coverage `7c923f5c892f7b3df1469cb04367d6642db60bc489ead4d5c57efd6e3f3f9912`) and B `g3-closeout-final-20261222T1800-b` (receipt `8ae173f5d5339429c954d06beb9310806f7c911464373cdc589d42540d335bbc`, coverage `9657a8c81f56e14f880943df9329fffadb85771dcfd824ff39629676efc85112`). Both bind identical `final_head`, HEAD tree and tracked-source digests; each passed `24 gates / 1213 cases`, aggregate `19/19`, and vector partition `pass=21` / `not_run=0` / `deferred=2`; B coverage rows are GC-01..GC-11 all `pass`. GC-09, GC-10 and GC-11 are therefore **pass** for frozen HEAD `47deacf`. This documentation delta is evidence-record-only: the post-documentation HEAD still requires two consecutive verification closeouts, and the final private pair for that tree will be the new-HEAD pair.
+GC-01..GC-10 `pass` and GC-11 `not_run`. That preliminary coverage partition is retained only as point-in-time history. The final frozen-byte evidence is now the two consecutive complete closeout passes on HEAD `47deacf`: A `g3-closeout-final-20261222T1800-a` (receipt `c9c3353fb73ffcc6aff158bc9f0c71d229f3597f7ed2f7caa534cf313aa2f88d`, coverage `7c923f5c892f7b3df1469cb04367d6642db60bc489ead4d5c57efd6e3f3f9912`) and B `g3-closeout-final-20261222T1800-b` (receipt `8ae173f5d5339429c954d06beb9310806f7c911464373cdc589d42540d335bbc`, coverage `9657a8c81f56e14f880943df9329fffadb85771dcfd824ff39629676efc85112`). Both bind identical `final_head`, HEAD tree and tracked-source digests; each passed `24 gates / 1213 cases`, aggregate `19/19`, and vector partition `pass=21` / `not_run=0` / `deferred=2`; B coverage rows are GC-01..GC-11 all `pass`. GC-09, GC-10 and GC-11 are therefore **pass** for frozen HEAD `47deacf`. This documentation delta is evidence-record-only: the post-documentation HEAD `298279b` received two consecutive verification closeouts, and the final private pair for that tree is the HEAD `298279b` verification pair recorded below.
 
 > Historical-record note: every dated review/candidate/scope-decision subsection below is a
 > point-in-time record. Its then-current counts and "open" / "parked" statements are preserved

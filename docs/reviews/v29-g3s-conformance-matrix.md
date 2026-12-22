@@ -25,14 +25,14 @@ This section is an **evidence-record-only documentation update**. It changes no 
 
 The two runs bind exactly the same `final_head`, HEAD tree digest, and tracked working-tree source digest. Each passed regression `24 gates / 1213 cases`, aggregate composition `19/19`, and vector partition `pass=21 / not_run=0 / deferred=2`. Run B's coverage rows are GC-01 through GC-11 all `pass`. Accordingly, GC-09/GC-10/GC-11 are active `pass`, and overall G3 may be stated as **full-scope closeout evidence complete for frozen HEAD `47deacf`**.
 
-This evidence status does not widen the technical claims: it does not imply G4/G5 readiness, exactly-once external effects, multi-host/cross-host behavior, universal clock agreement, independent lease provenance, live provider/network IO, hostile-native-caller resistance, or a general-purpose PostgreSQL `LedgerPort`. Because the present documentation-only delta changes tracked bytes, the resulting new HEAD must still receive two consecutive verification closeout runs; the final private receipt/coverage pair for the post-documentation tree will be the pair bound to that new HEAD, not the `47deacf` pair recorded here. Earlier stage-by-stage passages that describe preliminary implementation, `not_run`, or final-closeout-pending status are point-in-time history; the active closeout status is defined by this record and the closeout matrix's required rows, while the scoped production qualifiers remain unchanged.
+This evidence status does not widen the technical claims: it does not imply G4/G5 readiness, exactly-once external effects, multi-host/cross-host behavior, universal clock agreement, independent lease provenance, live provider/network IO, hostile-native-caller resistance, or a general-purpose PostgreSQL `LedgerPort`. Because the present documentation-only delta changes tracked bytes, the resulting new HEAD `298279b` received two consecutive verification closeout runs; the final private receipt/coverage pair for the post-documentation tree is bound to HEAD `298279b`; the `47deacf` pair remains the prior record. Earlier stage-by-stage passages that describe preliminary implementation, `not_run`, or final-closeout-pending status are point-in-time history; the active closeout status is defined by this record and the closeout matrix's required rows, while the scoped production qualifiers remain unchanged.
 
 ## 0.1 Current G3 baseline note (2026-12-22)
 
 The G3 baseline beneath this appended segment is now a **measured 24 gates / 1213 cases**
 with aggregate composition **19/19** on the current integration tree. Preliminary closeout
 run `g3-closeout-prelim-20261222T1725` passed and bound the same 24/1213 plus aggregate
-19/19; final same-byte double-run evidence is complete for frozen HEAD `47deacf`; verification on the post-documentation HEAD remains pending. Count composition: the earlier
+19/19; final same-byte double-run evidence is complete for frozen HEAD `47deacf`; verification on the post-documentation HEAD `298279b` is complete. Count composition: the earlier
 op33 native-owner +12 and registry +5 increments accounted for `1051→1068`. The GC-06-only
 intermediate projection was 1130 cases with process-wire at 72; that point-in-time count is
 retained. The pre-integration GC-07 projection was 1159 cases with process-wire at 81;
@@ -156,7 +156,7 @@ GC-01..GC-10 `pass` and GC-11 `not_run`; that partition is preliminary history. 
 coverage `9657a8c81f56e14f880943df9329fffadb85771dcfd824ff39629676efc85112`) both passed on frozen HEAD `47deacf` with identical final_head/tree/source
 binding, regression `24 gates / 1213 cases`, aggregate `19/19`, and vector partition `pass=21` /
 `not_run=0` / `deferred=2`; B coverage rows are GC-01..GC-11 all `pass`. GC-09/GC-10/GC-11 are
-therefore pass. The post-documentation HEAD still requires two verification closeouts, and its final
+therefore pass. The post-documentation HEAD `298279b` received two verification closeouts, and its final
 private pair will be bound to that new HEAD.
 
 GC-03 accounting is behavioral rather than a fresh-evidence-digest byte freeze: the G1

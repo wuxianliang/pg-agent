@@ -13,7 +13,7 @@
 
 两次运行绑定完全相同的 `final_head`、HEAD tree digest 与 tracked working-tree source digest；每次均通过 regression `24 gates / 1213 cases`、aggregate composition `19/19`、vector partition `pass=21 / not_run=0 / deferred=2`。B 的 coverage rows 为 GC-01..GC-11 全部 `pass`。因此 GC-09/GC-10/GC-11 的现行状态为 `pass`，overall G3 可记为 **frozen HEAD `47deacf` 上 full-scope closeout evidence complete**。
 
-该证据状态不扩大技术声明：不推出 G4/G5 readiness，不声称 exactly-once external effect、multi-host/cross-host、universal clock agreement、独立 lease provenance、live provider/network IO、hostile-native-caller resistance 或 general-purpose PostgreSQL `LedgerPort`。由于本次 documentation-only delta 会改变 tracked bytes，新 HEAD 之后仍须连续两次 verification closeout；post-documentation tree 的最终私有 receipt/coverage pair 以新 HEAD 绑定的新 pair 为准，而不是此处记录的 `47deacf` pair。较早小节中的 `pending`、`not_run`、`implementation pass` 或 final-closeout `未关闭` 表述，凡描述最终 closeout 状态者均为 point-in-time 历史；现行 closeout 状态以本节和 closeout matrix 的 required rows 为准，production scope qualifiers 不受影响。
+该证据状态不扩大技术声明：不推出 G4/G5 readiness，不声称 exactly-once external effect、multi-host/cross-host、universal clock agreement、独立 lease provenance、live provider/network IO、hostile-native-caller resistance 或 general-purpose PostgreSQL `LedgerPort`。由于本次 documentation-only delta 会改变 tracked bytes，新 HEAD `298279b` 已连续完成两次 verification closeout；post-documentation tree 的最终私有 receipt/coverage pair 已绑定 `298279b`；`47deacf` pair 为前一次记录。较早小节中的 `pending`、`not_run`、`implementation pass` 或 final-closeout `未关闭` 表述，凡描述最终 closeout 状态者均为 point-in-time 历史；现行 closeout 状态以本节和 closeout matrix 的 required rows 为准，production scope qualifiers 不受影响。
 
 ## 1. 当前判定
 
@@ -365,7 +365,18 @@
 - B coverage rows：GC-01..GC-11 全部 `pass`。
 - 状态判定：GC-09 final receipt/evidence binding **pass**；GC-10 active-doc evidence synchronization **pass**；GC-11 final double run on frozen bytes **pass**。overall G3 为 frozen HEAD `47deacf` 上 **full-scope closeout evidence complete**。
 - 保留 non-claims：不推出 G4/G5 readiness，不声称 exactly-once external effect、multi-host/cross-host、universal clock agreement、独立 lease provenance、live provider/network IO、hostile-native-caller resistance 或 general-purpose PostgreSQL `LedgerPort`。
-- 后续边界：本次 documentation-only delta 会形成新 HEAD；新 HEAD 仍须连续两次 verification closeout。post-documentation tree 的最终私有 receipt/coverage pair 以新 HEAD 绑定的新 pair 为准，而不是上述 `47deacf` pair。
+- 后续边界：本次 documentation-only delta 会形成新 HEAD；新 HEAD 已连续完成两次 verification closeout。post-documentation tree 的最终私有 receipt/coverage pair 已绑定 `298279b`；上述 `47deacf` pair 为前一次记录。
+
+## 5.25 Post-documentation verification closeout（2026-12-22 19:10）
+
+在 GC-08 scope clarification 提交 `298279b` 上，连续两次 verification closeout 均通过；这是当前 HEAD 的最终私有证据：
+
+- A run：`g3-closeout-verify-20261222T1910-a`；receipt digest `2002f4f9b9d2804b7d690ce725efe9f892837a1a919c66870ae4f6649453ac84`；coverage digest `86b39884eb462cc7ae84f7cab2ad10d59c319192f7f1e91a0ffe2c18db045b5f`。
+- B run：`g3-closeout-verify-20261222T1910-b`；receipt digest `49e30c6180f2a404e2dfbc8200d4e113b40629b38b91abe53c8ba6c631291b14`；coverage digest `2d5c7a1efdee506b85401b0b3b42810e6a9728456fbfdf07e5d44c0e22eebd07`。
+- 两次运行绑定同一 `final_head=298279bdb6eadd52fda61972b6b2af0582bd752c`、HEAD tree digest `e3e7e0bb4a8ba39b4909b69f50d1dfeba8f95c401af3f96b48bab389b27de1e8` 与 tracked-source digest `26dd3433d3586ad47003ff9e85cb0ee5d656e229c0e9f5ce26e484f49f33b852`。
+- 每次 regression 均为 `24 gates / 1213 cases`，aggregate composition `19/19`，vector partition `pass=21` / `not_run=0` / `deferred=2`；环境为 Python 3.12.11、Rust 1.96.0、PostgreSQL 18.4、macOS arm64。
+- B coverage rows：GC-01..GC-11 全部 `pass`；因此 GC-09/GC-10/GC-11 在当前 HEAD `298279b` 上均为 **pass**，overall G3 full-scope closeout evidence complete。
+- 本次文档提交仅是 evidence record，不改变代码或生产 scope qualifiers。
 
 ## 6. 复现
 
