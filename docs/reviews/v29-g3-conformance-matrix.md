@@ -196,7 +196,7 @@ on HEAD `47deacf`; that does not close operator/restore semantics outside the re
 
 The working tree also contains the additive GC-08 production projection increment. This
 is focused production-writer/integration evidence, not OA/ES vector execution evidence and not a
-full GC-08 pass:
+general full GC-08 production pass:
 
 - migration version 12 is `0012_cordis_settlement_projection_v2`, depends on `(7, 8)`,
   and binds composer-generated `v29/cordis/schema_v3_projection.sql` through
