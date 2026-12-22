@@ -7,6 +7,7 @@ connection: the live PostgreSQL lifecycle is G3-S6's evidence, not this module's
 """
 from __future__ import annotations
 
+import copy
 import ctypes
 import pathlib
 import subprocess
@@ -955,17 +956,31 @@ def make_obligation_create_envelope(execution_id: str, policy_id: str, request_k
 
 
 class NativeOwnerExecute:
-    """Driver for the real native owner entry point."""
+    """Driver for the real native owner entry point.
 
-    def __init__(self, transport: PermitAuthorityTransport) -> None:
+    `trusted_roots` is local host execution context, not part of the durable process
+    invocation: entries are `(canonical_root_path, required_owner_uid)` tuples. It is
+    required by the native action slot whenever the internal create envelope carries
+    `payload.process_invocation`; legacy callers that omit it keep the deterministic
+    fixture path byte-for-byte.
+    """
+
+    def __init__(self, transport: PermitAuthorityTransport,
+                 trusted_roots: list[tuple[str, int]] | None = None) -> None:
         build(with_custody=True)
         self._lib = _library()
         self.transport = transport
+        self.trusted_roots = list(trusted_roots) if trusted_roots is not None else None
+        self.process_invocation = None
+        self.execute_context = None
         self._lib.v29_owner_execute.restype = ctypes.c_int64
         self._lib.v29_owner_execute.argtypes = [
             LEDGER_CALL, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t]
 
     def execute(self, record: dict, auth: dict, evidence_dir: str, obligation_envelope: dict) -> tuple[int, dict]:
+        payload = obligation_envelope.get("payload") if isinstance(obligation_envelope, dict) else None
+        self.process_invocation = copy.deepcopy(payload.get("process_invocation")) if isinstance(payload, dict) else None
+        self.execute_context = None
         request = {
             "schema": "v29-owner-execute/v1",
             "record": record,
@@ -973,6 +988,14 @@ class NativeOwnerExecute:
             "evidence_dir": evidence_dir,
             "obligation_envelope": obligation_envelope,
         }
+        if self.trusted_roots is not None:
+            self.execute_context = {
+                "trusted_roots": [
+                    {"owner_uid": int(owner_uid), "path": str(path)}
+                    for path, owner_uid in self.trusted_roots
+                ],
+            }
+            request["process_context"] = copy.deepcopy(self.execute_context)
         raw = _json_bytes(request)
         buffer = ctypes.create_string_buffer(65536)
         code = self._lib.v29_owner_execute(self.transport.callback, raw, len(raw), buffer, len(buffer))

@@ -6,16 +6,18 @@
 **closed only within the private trusted-clock contract** stated below; the `1000 ppm`
 rate bound, no-forward-step database-clock behavior inside the bounded horizon, and lease
 provenance are contract premises, not universal guarantees. The current regression
-accounting projection is `24 gates / 1068 cases`, with aggregate composition `19/19`;
-the focused gates are measured but the full op33-tree regression rerun remains pending.
-Focused counts are native owner `45` (up from `33`; op33 approval-checkpoint lanes +12),
-permit `123`, export `74`, G3-S5 registry `139` (the migration-11 wiring count was `134`;
-op33 inventory/ACL checks +5), PostgreSQL ledger `24`, and mutation audit `171 cases / 80
-registered mutants killed / 4 accepted residual`. Together the op33 native-owner and
-registry increments account for the +17 main-regression increase from 1051.
+accounting projection is `24 gates / 1130 cases`, with aggregate composition `19/19`;
+the focused gates are measured but the full current-tree regression rerun remains pending.
+Historically the op33 native-owner +12 and registry +5 increments accounted for
+`1051→1068`; the current increments are `test_g3_process_wire.py` growing from `11`
+to `72` cases (+61) and `test_g3_toolchain.py` growing from `25` to `26` cases after the
+new v25-process assertion (+1), hence `1068+61+1=1130`. Focused counts otherwise
+remain native owner `45`, permit `123`, export `74`, G3-S5 registry `139`, PostgreSQL ledger `24`, and mutation
+audit `171 cases / 80 registered mutants killed / 4 accepted residual`.
 The independent additive schema-v3/retry-admission gate `v29/tests/test_g3_schema_v3.py`
 passes `454` cases but is not yet part of that regression. Overall G3 is still **not closed**: GC-05
-through GC-11 remain in `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md`.
+through GC-11 remain in `docs/reviews/v29-g3-closeout-matrix-2026-12-22.md`. GC-06 is only
+production partial; GC-07, GC-09, GC-10 and GC-11 remain open.
 
 Seven formal rejections are on record. The re-review of `794c9f7` accepted the engineering half (A); after four status-sync contradictions were corrected in `47d330b`, the original reviewer gave final acceptance to the documentation half (B). The root cause
 (`docs/reviews/v29-g3-d-g3-01-root-cause-2026-12-20.md`) is that the author's closure
@@ -100,10 +102,12 @@ and lease provenance remains a trusted private input. Consequently R2/F7 is clos
 private contract but is **not** a universal clock-agreement claim, not an independent
 lease-provenance claim, and not a cross-process/cross-host clock or lease result.
 
-Current supporting counts: projected full-regression total `24 gates / 1068 cases`,
-aggregate composition `19/19` (final full rerun pending); native owner `45`, permit `123`, export `74`, G3-S5 registry `139`, PostgreSQL ledger
-`24`, mutation audit `171 cases / 80 registered mutants killed / 4 accepted residual`;
-independent schema-v3/retry-admission gate `454` cases outside the regression.
+Current supporting counts: projected full-regression total `24 gates / 1130 cases`,
+aggregate composition `19/19` (final full rerun pending); process-wire owner-entry gate
+`72` cases (up from `11`), toolchain gate `26` cases (up from `25`), native owner `45`,
+permit `123`, export `74`, G3-S5 registry `139`, PostgreSQL ledger `24`, mutation audit `171 cases / 80 registered mutants killed /
+4 accepted residual`; independent schema-v3/retry-admission gate `454` cases outside the
+regression.
 
 ### GC-05 additive schema-v3 / retry-admission status (2026-12-22, partial)
 
@@ -208,20 +212,20 @@ Expired, revoked, wrong-binding, wrong-or-missing consumed-boundary, malformed a
 results all fail closed before action. This is focused SQL/native evidence only.
 
 This status does **not** close GC-05 or all OA/ES vector semantics. The 454-case
-schema-v3/retry-admission gate is independent and outside the 24-gate regression. Vector
-execution is partial rather than absent: the independent vector runner has pass result
-documents for twenty required lanes (`ES-CANON-001`, `ES-VERSION-001`, `ES-CONFLICT-001`,
-`ES-REPLAY-001`, `ES-STALE-001`, `OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`,
-`OA-VISIBILITY-001`, `ES-BOUNDARY-001`, `ES-OUTCOME-001`, `OA-CLAIM-CAS-001`,
-`ES-CLAIM-CAS-001`, `ES-RETRY-001`, `ES-RETRY-002`, `ES-RETRY-003`, `ES-UNKNOWN-001`,
-`OA-CLAIMED-NO-BOUNDARY-001`, `OA-COMP-NOTSENT-001` and `OA-APPROVAL-001`). The only
-remaining required lane, `OA-EXPIRY-002`, is still `not_run`; `OA-CANCEL-001` and
-`OA-RESTORE-001` are the two deferred `not_applicable_for_g3` rows. The runner partition is
-`pass=20`, `not_run=1`, `not_applicable=2` in the 343-case independent runner gate. The op33
-checkpoint supplies production semantics needed by `OA-EXPIRY-002`, but the vector-bound lane
-itself has not been implemented or executed. Operator/restore vector lanes (including
-authoritative-reread/cancel interaction and restore checklist/dispatch-reopen behavior)
-remain open. GC-05 is **in progress / partial**.
+schema-v3/retry-admission gate is independent and outside the 24-gate regression. Required
+vector-lane execution evidence is now complete rather than absent: the independent vector
+runner has pass result documents for all twenty-one required lanes (`ES-CANON-001`,
+`ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`, `ES-STALE-001`, `OA-ADMIT-001`,
+`OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`, `OA-VISIBILITY-001`, `ES-BOUNDARY-001`,
+`ES-OUTCOME-001`, `OA-CLAIM-CAS-001`, `ES-CLAIM-CAS-001`, `ES-RETRY-001`, `ES-RETRY-002`,
+`ES-RETRY-003`, `ES-UNKNOWN-001`, `OA-CLAIMED-NO-BOUNDARY-001`, `OA-COMP-NOTSENT-001`,
+`OA-APPROVAL-001` and `OA-EXPIRY-002`). `OA-CANCEL-001` and `OA-RESTORE-001` remain the
+two deferred `not_applicable_for_g3` rows. The runner partition is `pass=21`, `not_run=0`,
+`not_applicable=2` in the 358-case independent runner gate. Operator/restore vector lanes
+outside the required G3 set (including authoritative-reread/cancel interaction and restore
+checklist/dispatch-reopen behavior) remain open. GC-05 is **vector lanes complete / overall
+partial**, not pass, because final receipt/regression binding, the full frozen-byte rerun
+and the non-vector closeout rows remain open.
 
 
 ### GC-08 additive Cordis settlement projection status (2026-12-22, production partial)
@@ -262,10 +266,10 @@ leaves the claim for recovery; legacy non-projection mode likewise no longer con
 exact-record positive is manually seeded and is narrow writer evidence, not GC-07 lifecycle
 evidence.
 
-The projected main-regression total is **24 gates / 1068 cases** with aggregate composition **19/19** (final full rerun pending), and the
+The projected main-regression total is **24 gates / 1130 cases** with aggregate composition **19/19** (final full rerun pending), and the
 independent schema-v3 gate is 454 cases. The initial migration-12 increment did not change
 the then-current `pass=16`/`not_run=5`/`not_applicable=2` partition; after the later vector
-stages the current partition is `pass=20`, `not_run=1`, `not_applicable=2`, and
+stages the current partition is `pass=21`, `not_run=0`, `not_applicable=2`, and
 `ES-UNKNOWN-001`, `OA-CLAIMED-NO-BOUNDARY-001` and `OA-COMP-NOTSENT-001` now have OA/ES
 vector pass evidence. GC-08 is nevertheless **production partial**, not pass, because GC-07
 and the full GC-08 closeout scope remain open.
@@ -276,6 +280,37 @@ the frozen G1 execution SHA remains `f931811e…`, and G2 must still pass
 `g2_accept=pass` plus `g2_evidence=pass` with `8 gates / 2585 cases`. A fresh G2 evidence
 digest may change when that permitted source changes; do not claim that every bound source
 byte or fresh evidence digest is byte-identical.
+
+
+### GC-06 native real-process owner wiring status (2026-12-22, production partial)
+
+The current tree also wires vendored `ProcessInvokeExecutor` into `v29_owner_execute` as
+GC-06 production-partial evidence. This is not a pass and does not close GC-07, GC-08
+or GC-09—GC-11:
+
+- optional internal create-envelope `process_invocation={descriptor,args}` selects the real
+  process path; absent invocation keeps the legacy deterministic offline fixture fallback;
+- the native wrapper validates exact descriptor/args shape, descriptor/input digest,
+  approval/mode binding, per-attempt reservation `v25:<execution_id>:<attempt>`, and the
+  reconstructed domain-separated invoke-frame digest before side effects;
+- host-local `process_context.trusted_roots` is not durable invocation input. At the action
+  edge interpreter/artifact/cwd must be canonical no-symlink trusted-root-contained paths
+  with owner/mode and stat/open device+inode consistency; the child receives an exact
+  scrubbed fixed-PATH environment and no shell;
+- after create-before-claim, boundary visibility, revalidation, trusted clock, actual IDLE
+  and optional op33, the real child is spawned exactly once. Strict response-frame decode,
+  cap enforcement, raw stdout digest, observation digest/wire hash and external-IO count
+  are validated; unknown is not replayed and replay/recovery does not respawn;
+- focused owner-entry evidence is `v29/tests/test_g3_process_wire.py` at 72 cases (up from
+  11), contributing +61; together with the toolchain v25-process assertion expansion
+  (`test_g3_toolchain.py` 25→26, +1), the active projected regression total is 1130 while
+  native owner 45, registry 139 and independent schema-v3 454 remain unchanged.
+
+The remaining GC-06 limits are explicit: post-boundary `known_not_sent` still lacks the
+complete frozen-ledger settlement representation, trusted-root stat/open checks do not
+claim the full interpreter/cwd replacement window through `exec`, GC-06 vector lanes are not
+closed, and final frozen-byte full regression/double-run evidence is still pending. GC-06
+is therefore **production partial**, not pass.
 
 > Historical-record note: every dated review/candidate/scope-decision subsection below is a
 > point-in-time record. Its then-current counts and "open" / "parked" statements are preserved

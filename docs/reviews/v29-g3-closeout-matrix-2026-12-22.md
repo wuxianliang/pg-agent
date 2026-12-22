@@ -1,13 +1,13 @@
 # V29 G3 full-scope closeout matrix
 
-日期：2026-12-22。基线：当前 HEAD `ad892ab` 的本轮工作树（D-G3-01 A/B acceptance、已实测的 R2/F7 clock repair、additive schema_v3 / migration 10+11 / `g3v2` profile、approval/expiry、compensation/not-sent/visibility、absent-record not-sent CAS、retry admission/redemption 生产语义与 op33 compensation action-edge approval checkpoint，以及 21 条 required vector-runner pass evidence；另含 GC-08 additive migration 12 / `g4v2` / `advance_v2` settlement projection、runtime writer、worker recovery 与 92-case focused gate）。
+日期：2026-12-22。基线：当前 HEAD `ad892ab` 的本轮工作树（D-G3-01 A/B acceptance、已实测的 R2/F7 clock repair、additive schema_v3 / migration 10+11 / `g3v2` profile、approval/expiry、compensation/not-sent/visibility、absent-record not-sent CAS、retry admission/redemption 生产语义与 op33 compensation action-edge approval checkpoint，以及 21 条 required vector-runner pass evidence；另含 GC-08 additive migration 12 / `g4v2` / `advance_v2` settlement projection、runtime writer、worker recovery、92-case focused gate，以及 GC-06 vendored `ProcessInvokeExecutor` native owner wiring / 72-case process-wire focused gate）。
 
 性质：收口清单，不是新的 gate 证据。每条区分 **required / deferred / non-claim**；只有 required 行全部满足，且最终证据在同一冻结字节上复跑通过，才能声明原计划 full-scope G3 收口。
 
 ## 1. 当前判定
 
 - D-G3-01a/01b：**accepted**。trusted-path custody 与 failure-monotone export 合同已关闭。
-- 现有回归：当前工作树的 active accounting projection 为 `24 gates / 1068 cases`，aggregate composition `19/19`；该总数由已实测的 native owner `45`（原 33，op33 checkpoint lanes +12）与 G3-S5 registry `139`（migration-11 wiring 后 134，op33 inventory/ACL checks +5）推算（原 1051 + 17），但尚不是 op33 最终字节上的 full regression 复跑证据；PostgreSQL ledger `24`（原 13）、permit `123`、export `74`、mutation audit `171 cases / 80 registered mutants killed / 4 accepted residual`，其余 focused counts 不变。独立 gate `v29/tests/test_g3_schema_v3.py` 实测 `454` cases（原 440），但尚未加入主 regression、不计入 1068。G1 execution SHA 不变，G2 `8/2585` 行为证据通过。
+- 现有回归：当前工作树的 active accounting projection 为 `24 gates / 1130 cases`，aggregate composition `19/19`。历史构成为原 `1051` 加上 op33 native owner `33→45`（+12）与 G3-S5 registry `134→139`（+5）得到 `1068`；当前 GC-06 接入把 `test_g3_process_wire.py` 从 `11` 扩展到 `72`（+61）；toolchain gate 新增 v25-process assertion 后 `test_g3_toolchain.py` 从 `25` 扩展到 `26`（+1），因此 active projection 为 `1068+61+1=1130`。native owner `45`、registry `139`、PostgreSQL ledger `24`、permit `123`、export `74`、mutation audit `171 cases / 80 registered mutants killed / 4 accepted residual` 不变；该总数仍不是当前 GC-06 最终字节上的 full regression 复跑证据。独立 gate `v29/tests/test_g3_schema_v3.py` 实测 `454` cases（原 440），但尚未加入主 regression、不计入 1130。G1 execution SHA 不变，G2 `8/2585` 行为证据通过。
 - R2/F7：独立复核对 clock repair 给出**限定 accept**。该 accept 只适用于 private trusted-clock contract；`1000 ppm` 最大速率差、bounded horizon 内 database clock **no forward step**、以及 lease provenance 都是合同 premises，不是被证明的 universal guarantee。
 - 整体 G3：**尚未收口**。现有 gates 绿色不等于原 stage plan 已完整交付。
 - 4 条 residual dispositions：已由 D-G3-01 独立复核接受；不是本轮 full-scope 收口阻塞，但不得改写成“全部行为均有 witness”。
@@ -17,13 +17,13 @@
 | id | 条件 | 当前状态 | 完成标准 |
 |---|---|---|---|
 | GC-01 | D-G3-01a/b accepted | **pass** | `47d330b` / `cf488ec` 已记录 A/B accept |
-| GC-02 | S0–S8 gates 全绿 | **pass at baseline** | 最终字节上重跑 `24 gates` 全绿；当前 baseline accounting projection 为 `1068 cases` / aggregate composition `19/19`，新增 gate/case 数同步，最终收口仍须最终字节 full regression 复跑 |
+| GC-02 | S0–S8 gates 全绿 | **pass at baseline** | 最终字节上重跑 `24 gates` 全绿；当前 baseline accounting projection 为 `1130 cases` / aggregate composition `19/19`，新增 gate/case 数同步，最终收口仍须最终字节 full regression 复跑 |
 | GC-03 | frozen G1 behavior 与 G2 behavioral evidence 保持 | **pass at baseline** | G1 SHA `f931811e…`；G2 `8/2585` + role audit `4565` 且 `g2_accept=pass` / `g2_evidence=pass`。root `v29/migrations.py` 是 contract v2 明确允许的 controlled catalog/profile exception；fresh G2 evidence digest 可随该源码变化但行为门禁必须通过。**不得再声称所有 bound source bytes 或 fresh evidence digests 完全不变** |
 | GC-04 | R2/F7 conservative action-edge clock | **pass（限定 private trusted-clock contract）** | op32 使用 millisecond ceiling；RTT/post-finish/rate margin 全部进入 checked upper bound；freshness 用 rate-adjusted total age；equality/first-overdue/overflow 有确定性证据；针对性 mutants 全 killed。`1000 ppm` rate premise、no-forward-step premise 与 lease provenance 是合同前提，不是 universal clock/lease guarantee |
 | GC-05 | OA/ES vector-bound execution | **vector lanes complete / overall partial** | 21 条 required OA/ES vector lanes 已全部执行并 pass，2 条 deferred rows 保持 `not_applicable` 且未 silently drop；第十六阶段落地 op33 production checkpoint semantics partial，第十七阶段 `OA-EXPIRY-002` vector-bound lane 已 pass 并补齐最后一条 required lane。由此 **GC-05 vector-lane execution evidence 已完整**；但 GC-05 整体仍 **不得判 pass**：最终收口仍等待同一冻结字节上的 receipt/regression binding、full regression 复跑以及矩阵中显式保留的非 vector 完成标准。完成标准仍是 21 required 有实际 assertion/forbidden/io/write evidence，2 deferred 不 silently drop |
-| GC-06 | native real process execution | **open** | vendored `ProcessInvokeExecutor` 进入 `v29_owner_execute`；typed descriptor/args 与 durable identity/digest 绑定；external IO 前 IDLE；最多一次 spawn；unknown 不重放 |
+| GC-06 | native real process execution | **production partial** | vendored `ProcessInvokeExecutor` 已进入 `v29_owner_execute` optional `process_invocation` 路径：typed descriptor/args 与 durable identity/digest/frame digest 绑定，trusted-root admission 后 real child exactly once，response frame/cap/stdout/observation digest 校验，external IO 前 IDLE，unknown 不重放，legacy fixture fallback 保留；仍不是 pass，post-boundary `known_not_sent` ledger 表示、完整 replacement-window closure、GC-06 vector lanes、GC-07/GC-09..GC-11 与最终冻结字节 regression 未关闭 |
 | GC-07 | durable ToolResultRecord lifecycle | **open** | guard-local append/fsync → PG pending promotion → settle 同事务 settled；crash recovery 不重跑；digest mismatch quarantine/debt |
-| GC-08 | V25 settle → Cordis settlement/projection | **production partial** | 已落地 additive `advance_v2`/settlement projection：committed V25 settle fact 可投影为真实 Cordis terminal `not_sent`/`unknown`，receipt/identity/digest 对齐，重复投影 exact replay、不双写；`responded_*` 在 ToolResultRecord 缺失或 lifecycle 未生产实现时 fail closed/not_run、不伪造 success。仍未声明 GC-08 pass：GC-07 durable ToolResultRecord lifecycle 未关闭，vector lanes 无 pass 宣称 |
+| GC-08 | V25 settle → Cordis settlement/projection | **production partial** | 已落地 additive `advance_v2`/settlement projection：committed V25 settle fact 可投影为真实 Cordis terminal `not_sent`/`unknown`，receipt/identity/digest 对齐，重复投影 exact replay、不双写；`responded_*` 在 ToolResultRecord 缺失或 lifecycle 未生产实现时 fail closed/not_run、不伪造 success。相关 `ES-UNKNOWN-001`/`OA-CLAIMED-NO-BOUNDARY-001`/`OA-COMP-NOTSENT-001` lanes 已 pass，但仍未声明 GC-08 pass：GC-07 durable ToolResultRecord lifecycle 与完整 GC-08 closeout scope 未关闭 |
 | GC-09 | final receipt/evidence binding | **open** | receipt 绑定最终 HEAD/input/environment/artifact hashes、cleanup、vector execution 和完整 regression；写后重读校验；不覆盖旧证据 |
 | GC-10 | active docs match actual result | **open** | G3/G3s/G4 matrix、ledger、README、open-issues 不再保留 D-G3-01 open 或 R2/F7 parked 的过期陈述；历史报告不改写 |
 | GC-11 | final double run on frozen bytes | **open** | 同一最终提交字节连续两次完整 regression/acceptance 通过；公开报告只含状态、计数、digest |
@@ -276,15 +276,31 @@
 - 实测 gate：`v29/tests/test_g3_vector_runner.py` 通过 `358` cases；23 条 result documents 状态分区为 `pass=21`、`fail=0`、`not_run=0`、`not_applicable=2`，summary digest `d2c812c2dc1d435c85ac80b89bf307a80a0025a73db2cc993e3b3e2e102d4d0b`。同轮独立复跑：`v29/tests/test_g3_native_owner.py` 通过 `45` cases；`v29/tests/test_g3_schema_v3.py` 通过 `454` cases；`v29/tests/test_g3_contract_v2.py` 通过 `68` cases。
 - 至此 GC-05 的 21 条 required vector lanes 全部有 pass evidence，2 条 deferred rows 仍 `not_applicable`。但本节**不宣称 full G3 closure，也不宣称 GC-05 整体 pass**：最终收口仍等待同一冻结字节上的 receipt/regression binding、full regression 复跑和矩阵其余 required rows；GC-08 ToolResultRecord lifecycle/native real process/remaining projection semantics 亦未由本节关闭。
 
+
+## 5.19 GC-06 production semantics partial（2026-12-22，native real process execution）
+
+本阶段只记录 GC-06 的 **production semantics partial**；它不是 full-scope closeout，也不宣称 GC-06 pass。写集限于 contract v2 允许的 native/Python/test/matrix 文件；generated v25 sources、schema SQL、contract v2、permit/custody/clock 语义未修改：
+
+- `NativeOwnerExecute` 现在解析并保存 internal create-envelope payload 中 optional `process_invocation={descriptor,args}`；native request 另带本地 host execution context `process_context.trusted_roots`。未提供 invocation 时仍走原 deterministic offline fixture action；process path 的 settled public report 才额外暴露 outcome，legacy report shape 不主动扩展。
+- native crate 通过 path dependency 使用 vendored `v25-process`，新 `process_executor.rs` 在任何 ledger/action side effect 前校验 exact canonical descriptor object、args schema、descriptor digest/mode/approval binding、per-attempt reservation `v25:<execution_id>:<attempt>`、constructed invoke request 的 domain-separated digest与二次 decode。`process_context` 不进 durable invocation，只在 action edge 构造 strict trusted roots。
+- action slot 在 create-before-claim、boundary visibility、revalidate、trusted clock、actual IDLE 与 optional op33 之后才执行 vendored `ProcessInvokeExecutor` exactly once。interpreter/artifact/cwd 都要求 canonical no-symlink path、trusted-root containment、owner/mode 与 stat/open device+inode consistency；child env 是 exact scrubbed env，PATH 固定，不用 shell。response validation 重解 strict frame、检查 cap、raw stdout digest 与 observation digest/wire hash/external-io count；EvidenceRecord 只写 classification、metadata、digest 与 cleanup/debt projection，不写 stdout/response body。
+- 实测 focused evidence：`cargo check --features v29_custody` 通过；`cargo test --features v29_custody` 通过（含 process wrapper cleanup-debt/spawn-not-started projection 2 tests）；vendored `v25-process` `cargo test` 通过 `68` tests；vendored E2 conformance 在 `/tmp/gc06-e2-q3jqtH` 输出 `pass=39/fail=0`、coverage complete、verdict pass_green，覆盖 artifact/runtime replacement、malformed/extra/cap frame、timeout/signal/spawn-not-started/cleanup failure 等 v25 vector lanes。
+- owner-entry PostgreSQL gate `v29/tests/test_g3_process_wire.py` 通过 `72` cases：真实 private-fd Python child success exactly one spawn、typed app error、malformed/extra stdout/output cap/timeout/signal/nonzero-no-valid-frame、same-process-group cleanup positive、lost settle ACK 后 replay 不再 spawn、spawn-not-started zero IO、malformed descriptor/args/descriptor-or-input digest mismatch、artifact tamper pre-spawn refusal、wrong owner/writable/symlink/cwd escape trusted-root negatives、missing roots、shell interpreter refusal、fixed-PATH/PG-env scrub evidence，以及 replay/recovery spawn count 不增加。`test_g3_native_owner.py` legacy fixture lane 通过 `45` cases，`test_g3_process_security.py` 通过 `13` cases，`test_g3_export_contract.py` 通过 `74` cases，`test_g3_contract_v2.py` 通过 `82` cases。
+- mutation audit `--skip-mutants` 实跑到 `cases=27`，但该模式按既有 fail-closed 设计打印 `validation-only mode is not acceptance` 并退出 2；本节只把它记为 inventory/self-test validation，不称为 green acceptance，也不宣称任何新增 mutant killed。
+- 明确未关闭/保留：visible boundary 之后的 `known_not_sent` 不能由 frozen ledger transition 表示，当前实现保留本地 evidence 后在 outcome publication 前 fail closed；这不是完整的 post-boundary not-sent settlement semantics。trusted-root stat/open replacement check 只覆盖 admission 内部一致性，artifact bytes 由 verified-fd 关闭 post-verify replacement，但 interpreter/cwd 到 `exec` 的完整 replacement-window closure 仍未宣称。GC-06 vector lanes、GC-07 durable ToolResultRecord lifecycle、GC-08 后续、GC-09..GC-11 与同一冻结字节 full regression/double-run 均未关闭。因而 GC-06 当前仅为 **production partial**，不是 pass。
+
 ## 6. 复现
 
 ```bash
 export PATH="$HOME/.cargo/bin:$PATH"
-.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # projected 24 gates / 1068 cases / aggregate composition 19/19
+.venv/bin/python tools/check_g3_regression.py --through G3-S8 --full   # projected 24 gates / 1130 cases / aggregate composition 19/19
 .venv/bin/python v29/exec/accept.py
 .venv/bin/python v29/tests/test_g3_schema_v3.py                         # independent 454-case schema-v3/retry-admission gate after op33
-.venv/bin/python v29/tests/test_g3_contract_v2.py                       # independent 68-case contract-v2 freeze gate
+.venv/bin/python v29/tests/test_g3_contract_v2.py                       # independent 82-case contract-v2 freeze gate
 .venv/bin/python v29/tests/test_g3_pg_ledger.py                          # focused 24-case PostgreSQL ledger gate, included in the main regression
 .venv/bin/python v29/tests/test_g3_vector_runner.py                     # independent 358-case vector runner gate: pass=21 / not_run=0 / not_applicable=2
 .venv/bin/python v29/tests/test_settlement_projection.py                 # independent 92-case GC-08 settlement-projection gate
+.venv/bin/python v29/tests/test_g3_process_wire.py                         # focused 72-case GC-06 owner-entry real-process gate
+cargo test --manifest-path v29/exec/native/Cargo.toml --features v29_custody
+cargo test --manifest-path v29/exec/native/v25-process/Cargo.toml          # vendored 68-test process crate gate
 ```

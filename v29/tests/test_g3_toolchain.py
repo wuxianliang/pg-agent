@@ -66,14 +66,16 @@ def main() -> int:
     check(result.returncode == 0, f"cargo build --locked --offline succeeds: {result.stderr.strip()[:200]}")
     check((CRATE / "target/release/libv29_exec_native.dylib").is_file(), "the cdylib exists after the build")
 
-    # The crate may depend on the vendored core (D-G3-01 closure) and nothing else. A
+    # The crate may depend on the vendored core (D-G3-01 closure) and the vendored
+    # process executor (GC-06), plus their declared pure-Rust support crates. A
     # database or network crate in this list would break the single-loader rule.
     lock = (CRATE / "Cargo.lock").read_text()
     packages = set(re.findall(r'^name = "([^"]+)"', lock, re.MULTILINE))
     check("v25-core" in packages, "the probe crate depends on the vendored core")
+    check("v25-process" in packages, "the probe crate depends on the vendored process executor")
     for forbidden in ("postgres", "postgresql", "sqlx", "tokio-postgres", "reqwest", "hyper"):
         check(forbidden not in packages, f"the crate has no {forbidden} dependency")
-    allowed = {"v29_exec_native", "v25-core", "sha2", "digest", "block-buffer", "crypto-common",
+    allowed = {"v29_exec_native", "v25-core", "v25-process", "sha2", "digest", "block-buffer", "crypto-common",
                "generic-array", "typenum", "cfg-if", "cpufeatures", "libc", "version_check"}
     unexpected = sorted(packages - allowed)
     check(unexpected == [], f"no undeclared dependency appeared, saw {unexpected}")

@@ -87,10 +87,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "v25-process"
+version = "0.0.0"
+dependencies = [
+ "libc",
+ "v25-core",
+]
+
+[[package]]
 name = "v29_exec_native"
 version = "0.1.0"
 dependencies = [
  "v25-core",
+ "v25-process",
 ]
 
 [[package]]

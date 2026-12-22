@@ -18,63 +18,55 @@
 
 ## 0.1 Current G3 baseline note (2026-12-22)
 
-The G3 baseline beneath this appended segment is now a **projected 24 gates / 1068 cases**
-with aggregate composition **19/19** (the op33 focused gates are measured, but a fresh full
-regression run on the final op33 tree is still pending); the G3-S5 registry gate is 139 cases (the additive version-10/11
-catalog/profile wiring had brought it to 134, and op33 approval-checkpoint inventory/ACL
-checks add 5), `test_g3_pg_ledger.py` is 24 cases, and `test_g3_native_owner.py`
-is now 45 cases (up from 33 because of the op33 approval-checkpoint lanes). Together the
-op33 native-owner +12 and registry +5 increments account for the 1051→1068
-main-regression increase. Independently,
+The G3 baseline beneath this appended segment is now a **projected 24 gates / 1130 cases**
+with aggregate composition **19/19**. The focused gates are measured, but a fresh full
+regression run on the current GC-06 tree is still pending. Count composition: the earlier
+op33 native-owner +12 and registry +5 increments accounted for `1051→1068`; the current
+increments are `v29/tests/test_g3_process_wire.py` growing from 11 to 72 cases (+61) and
+`test_g3_toolchain.py` growing from 25 to 26 cases after the new v25-process assertion
+(+1), hence `1068+61+1=1130`. `test_g3_native_owner.py` remains 45 cases,
+`test_g3_registry.py` remains 139 cases, and `test_g3_pg_ledger.py` remains 24 cases. Independently,
 `v29/tests/test_g3_schema_v3.py` passes 454 cases for migration 10
 (`0010_exec_obligation_contract_v2`), migration 11 (`0011_exec_new_attempt_policy`),
 generated `schema_v3.sql`/`schema_v3_retry.sql`, the `g3v2` profile
 `1,2,3,4,5,7,8,10,11`, strict canonical payload validation before `jsonb` normalization,
-method-aware replay identity `(session_user, request_key, method, strict payload digest)`,
-v2 committed/replay/stale/conflict/refusal shapes, read-only `obligation_get` authoritative
-reread, retry admission/redemption, and the compensation action-edge approval checkpoint.
-That independent schema-v3 gate is not in the 24-gate regression.
+method-aware replay identity, v2 response/refusal shapes, read-only `obligation_get`,
+retry admission/redemption, and the compensation action-edge approval checkpoint. That
+independent schema-v3 gate is not in the 24-gate regression.
 
 This note does not widen G3s. The G3s live evidence above remains on the legacy G3 chain
-`1,2,3,4,5,7,8`; schema v3 and migration 11 are exec-side additive work, not a Cordis
-kernel mutation and not a G3s vector. GC-05 remains **in progress / partial**, but vector
-execution is no longer absent: twenty required lanes pass (the first five ES lanes,
-`OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`, `OA-VISIBILITY-001`,
-`ES-BOUNDARY-001`, `ES-OUTCOME-001`, `OA-CLAIM-CAS-001`, `ES-CLAIM-CAS-001`,
-`ES-RETRY-001`, `ES-RETRY-002`, `ES-RETRY-003`, `ES-UNKNOWN-001`,
-`OA-CLAIMED-NO-BOUNDARY-001`, `OA-COMP-NOTSENT-001` and `OA-APPROVAL-001`). The sole
-remaining required OA/ES lane, `OA-EXPIRY-002`, remains `not_run`, and
-`OA-CANCEL-001`/`OA-RESTORE-001` are the two deferred `not_applicable_for_g3` rows. The
-runner partition is `pass=20` / `not_run=1` / `not_applicable=2` in the independent
-343-case gate.
-Schema v3 and the PostgreSQL ledger adapter now implement production approval/expiry,
-compensation/not-sent/visibility, and absent-record not-sent CAS semantics. Migration 11
-adds durable `v29_exec.new_attempt_authorizations`, closed `PeerDedupDescriptorBindingV1`
-admission, exact cross-attempt peer-dedup wire-key byte checking (`wire_key_bytes_differ` on mismatch), trusted
-`SETTLED/known_not_sent` admission, and attempt>1 redemption on the `g3v2` chain only
-through the obligation row lock/generation CAS plus same-transaction SQL revalidation/atomic
-`issued -> consumed` transition. Frozen legacy chains without the authorization table keep
-their frozen direct-insert path. `ES-RETRY-002` and `ES-RETRY-003` now have pass evidence at
-vector level. The absence branch is narrow: `mark_not_sent`/
-`reconcile_orphan` may write `planned -> resolved_not_sent` only when the obligation is
-still `planned`, explicit non-empty `expected_version` exactly matches the generation
-re-read under lock, the same transaction holds the obligation row lock/CAS,
-`execution_count=0`, no boundary exists, and no restore/owner-generation ambiguity is
-present. It shares the obligation-row linearization point with the first real
-`PermitSqlAdapter.claim`; the loser is zero-write. Recorded restore epochs and
-owner-generation-chain gaps fail closed. The execution-present branch keeps its strict
-evidence validation unchanged: the claimed/known-not-sent shape, no boundary, compatible
-visible pre-dispatch evidence, and no contradictory/unreadable evidence or attempt-set
-ambiguity are required. These are focused SQL/ledger gate evidence only.
-The op33 compensation action-edge approval checkpoint is production-partial evidence only:
-its strict request contains `approval_ref` and the action `boundary_ref` plus obligation,
-run and policy binding; SQL requires the consumed approval's `consumed_boundary_ref` to
-equal that exact boundary, and the owner path performs the checkpoint after revalidation,
-the initial IDLE check and the action-edge clock check, then re-checks IDLE after commit.
-Expired, revoked, wrong-binding, wrong-or-missing consumed-boundary, malformed and unknown
-results fail closed before action. This does not execute or close the `OA-EXPIRY-002`
-vector lane. Operator authoritative-reread/cancel interaction and restore
-checklist/dispatch-reopen vector semantics are not closed.
+`1,2,3,4,5,7,8`; schema v3, migration 11, migration 12 and the GC-06 native wiring are
+outside the G3s segment, not Cordis kernel mutations and not G3s vectors. GC-05 required
+vector-lane execution evidence is now complete: all twenty-one required lanes pass,
+including `OA-EXPIRY-002`; `OA-CANCEL-001` and `OA-RESTORE-001` remain the two deferred
+`not_applicable_for_g3` rows. The runner partition is `pass=21` / `not_run=0` /
+`not_applicable=2` in the independent 358-case gate. This still does **not** make GC-05 or
+overall G3 pass: final frozen-byte receipt/regression binding, the full regression rerun,
+operator/restore scope outside the required lanes, and non-vector closeout rows remain open.
+
+Schema v3 and the PostgreSQL ledger adapter continue to provide production-partial
+approval/expiry, compensation/not-sent/visibility, absent-record not-sent CAS and retry
+admission/redemption semantics. Migration 11 keeps frozen legacy chains unchanged where the
+authorization table is absent; on `g3v2`, attempt>1 redemption goes through the obligation
+row lock/generation CAS and same-transaction SQL revalidation/atomic consumption. The op33
+compensation action-edge approval checkpoint remains production-partial evidence only:
+the strict request binds `approval_ref`, the exact action `boundary_ref`, obligation, run
+and policy; invalid/unknown checkpoint results fail closed before action with IDLE checks
+around the checkpoint.
+
+GC-06 is now **production partial**, not pass. `NativeOwnerExecute` accepts optional
+`process_invocation={descriptor,args}`; when absent, the legacy deterministic fixture
+fallback remains. The native wrapper binds typed descriptor/args, descriptor/input digests,
+the per-attempt reservation and the reconstructed invoke-frame digest before side effects.
+At the action edge it constructs strict trusted roots from host-local
+`process_context.trusted_roots`, requires canonical no-symlink trusted-root containment,
+owner/mode and stat/open device+inode consistency, uses a scrubbed fixed-PATH environment
+without a shell, and invokes vendored `ProcessInvokeExecutor` for a real child exactly
+once. Response validation covers strict frame decode, caps, raw stdout digest,
+observation digest/wire hash and external-IO count; unknown is not replayed and recovery
+does not respawn. The focused owner-entry gate is 72 cases. This does not close the
+post-boundary `known_not_sent` ledger representation, complete replacement-window closure,
+GC-06 vector lanes, GC-07, GC-09, GC-10 or GC-11.
 
 GC-08 is also only **production partial** in the current tree, outside the G3s segment.
 Additive migration 12 `0012_cordis_settlement_projection_v2` depends on `(7, 8)`, binds
@@ -82,18 +74,12 @@ composer-generated `v29/cordis/schema_v3_projection.sql` through
 `guarded_projection_manifest.json`, and forms the distinct `g4v2` profile
 `1,2,3,4,5,7,8,9,10,11,12`; legacy `g3`/`g4` remain unchanged. `v29_cordis.advance_v2`
 delegates `v=1` to frozen `advance` and adds only the closed `v=2/class=not_sent`
-completion. That `not_sent` completion is versioned and additive: runtime code does not
-directly write frozen `v29_cordis.effects`/`runs`. `CordisSqlDriver` and
-`SettlementProjectionWriter` project only committed V25 settle facts; `send_uncertain`
-uses frozen v1 `unknown`, `known_not_sent` uses `advance_v2`, and `responded_ok/error`
-fail closed as `not_run`/refusal while the GC-07 ToolResultRecord lifecycle is absent or
-not exactly aligned. Worker recovery projects before dispatch and never re-sends a
-recovery-only effect. The focused `test_settlement_projection.py` gate is 92 cases. This
-does not alter G3s evidence. The current regression projection is 24 gates / 1068 cases with aggregate composition
-19/19 (final full rerun pending), the independent schema-v3 gate is 454 cases, and the vector partition is
-`pass=20`/`not_run=1`/`not_applicable=2`; `ES-UNKNOWN-001`,
-`OA-CLAIMED-NO-BOUNDARY-001` and `OA-COMP-NOTSENT-001` now have OA/ES vector pass evidence,
-while `OA-EXPIRY-002` remains the sole required `not_run` lane.
+completion. Runtime projection is fact-led and versioned: `send_uncertain` uses frozen v1
+`unknown`, `known_not_sent` uses `advance_v2`, and `responded_ok/error` fail closed while
+the GC-07 ToolResultRecord lifecycle is absent or not exactly aligned. Worker recovery
+projects before dispatch and never re-sends a recovery-only effect. The focused
+`test_settlement_projection.py` gate is 92 cases. GC-08 does not alter G3s evidence and
+does not close GC-07.
 
 GC-03 accounting is behavioral rather than a fresh-evidence-digest byte freeze: the G1
 execution SHA remains unchanged and G2 must pass `g2_accept=pass` / `g2_evidence=pass`

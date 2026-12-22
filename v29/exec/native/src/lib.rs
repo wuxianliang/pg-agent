@@ -12,6 +12,8 @@ pub mod pg_clock;
 #[cfg(feature = "v29_custody")]
 pub mod pg_owner_ledger;
 pub mod process_security;
+#[cfg(feature = "v29_custody")]
+pub mod process_executor;
 pub mod tool_result;
 
 #[cfg(feature = "v29_custody")]
@@ -750,9 +752,13 @@ pub unsafe extern "C" fn v29_owner_execute(
     let JsonValue::Object(root) = request_value else {
         fail!("input", "malformed_request");
     };
-    if root.len() != 5 || root.get("schema") != Some(&wire_string("v29-owner-execute/v1")) {
+    let has_process_context = root.contains_key("process_context");
+    if !(root.len() == 5 || (root.len() == 6 && has_process_context))
+        || root.get("schema") != Some(&wire_string("v29-owner-execute/v1"))
+    {
         fail!("input", "malformed_request");
     }
+    let process_context_value = root.get("process_context").cloned();
     let (Some(record_value), Some(auth_value), Some(JsonValue::String(evidence_dir)), Some(envelope_value)) = (
         root.get("record"), root.get("auth"), root.get("evidence_dir"), root.get("obligation_envelope"),
     ) else {
@@ -773,7 +779,7 @@ pub unsafe extern "C" fn v29_owner_execute(
     // `approval_ref` is the only optional payload addition: when present it selects
     // the OA-EXPIRY-002 action-edge checkpoint while leaving all other payload shape
     // and permit/custody semantics unchanged.
-    let (expected_obligation_id, approval_binding) = match envelope_value {
+    let (expected_obligation_id, approval_binding, process_invocation_value) = match envelope_value {
         JsonValue::Object(envelope) => {
             let envelope_shape = envelope.len() == 6
                 && envelope.get("schema") == Some(&wire_string("v29-exec-seam/v1"))
@@ -795,8 +801,9 @@ pub unsafe extern "C" fn v29_owner_execute(
                         "compensation_policy_id", "compensation_parameters",
                     ];
                     let has_approval = payload.contains_key("approval_ref");
-                    let exact_payload = (payload.len() == required.len()
-                        || (has_approval && payload.len() == required.len() + 1))
+                    let has_process_invocation = payload.contains_key("process_invocation");
+                    let optional_count = usize::from(has_approval) + usize::from(has_process_invocation);
+                    let exact_payload = payload.len() == required.len() + optional_count
                         && required.iter().all(|key| payload.contains_key(*key));
                     let strings_valid = [
                         "obligation_id", "external_execution_id", "origin_execution_id",
@@ -823,12 +830,35 @@ pub unsafe extern "C" fn v29_owner_execute(
                     } else {
                         None
                     };
-                    (obligation_id, binding)
+                    (obligation_id, binding, payload.get("process_invocation").cloned())
                 }
                 _ => fail!("input", "obligation_envelope_mismatch"),
             }
         }
         _ => fail!("input", "obligation_envelope_mismatch"),
+    };
+
+
+    let prepared_process = match process_invocation_value {
+        Some(invocation) => {
+            let Some(context_value) = process_context_value.as_ref() else {
+                fail!("input", "missing_process_context");
+            };
+            let root_specs = match process_executor::parse_process_context(context_value) {
+                Ok(specs) => specs,
+                Err(error) => fail!(error.stage, error.code),
+            };
+            match process_executor::PreparedProcessInvocation::new(&invocation, &record) {
+                Ok(prepared) => Some((prepared, root_specs)),
+                Err(error) => fail!(error.stage, error.code),
+            }
+        }
+        None => {
+            if process_context_value.is_some() {
+                fail!("input", "process_context_without_invocation");
+            }
+            None
+        }
     };
 
     let action_deadline_ms = {
@@ -997,11 +1027,47 @@ pub unsafe extern "C" fn v29_owner_execute(
         }
     }
 
-    // Exactly one deterministic offline fixture action. It is deliberately not network
-    // IO: its durable observation is the canonical evidence bytes, written and fsynced
-    // before the ledger may refer to them.
-    let response_seed = [boundary.boundary_id.as_bytes(), record.canonical_bytes().as_slice()].concat();
-    let response_digest = v25_core::digest::sha256_hex(&response_seed);
+    // Exactly one action. Without an internal process invocation this remains the
+    // deterministic offline fixture; with one, the vendored one-shot executor performs
+    // the only real child-process external IO after every ledger/IDLE/clock gate above.
+    let (facts, action_attempted, legacy_fixture) = if let Some((prepared, root_specs)) = prepared_process {
+        match prepared.execute_once(&boundary, &record, &root_specs) {
+            Ok(result) => {
+                let facts = process_executor::evidence_facts(&result);
+                let attempted = facts.external_io_count > 0;
+                (facts, attempted, false)
+            }
+            Err(error) => {
+                let mut extra = Vec::new();
+                if let Some(detail) = error.detail.as_deref() {
+                    extra.push(("detail", wire_string(detail)));
+                }
+                let validation_after_spawn = matches!(
+                    error.code,
+                    "process_report_missing" | "process_response_unvalidated"
+                );
+                return report(error.stage, validation_after_spawn, error.code, 1, extra, out, out_cap);
+            }
+        }
+    } else {
+        let response_seed = [boundary.boundary_id.as_bytes(), record.canonical_bytes().as_slice()].concat();
+        let response_digest = v25_core::digest::sha256_hex(&response_seed);
+        (process_executor::ProcessEvidenceFacts {
+            outcome: ExternalOutcome::RespondedOk,
+            observation: "responded_ok".to_owned(),
+            response_digest: Some(response_digest),
+            wire_sha256: String::new(),
+            exit_code: Some(0),
+            signal: None,
+            timed_out: Some(false),
+            stderr_truncated: Some(false),
+            cleanup_status: "verified_clean".to_owned(),
+            manual_debt: false,
+            residual_debt: None,
+            external_io_count: 0,
+        }, true, true)
+    };
+
     let evidence_seed = format!("{}:{}", record.execution_id(), record.attempt());
     let evidence_hex = v25_core::digest::sha256_hex(evidence_seed.as_bytes());
     let evidence_id = format!(
@@ -1017,61 +1083,87 @@ pub unsafe extern "C" fn v29_owner_execute(
         current_fence: auth.current_fence.clone(),
         ticket_digest: record.ticket_digest_hex(),
         boundary_id: boundary.boundary_id.clone(),
-        observation: "responded_ok".to_owned(),
-        response_digest: Some(response_digest.clone()),
-        wire_sha256: String::new(),
+        observation: facts.observation.clone(),
+        response_digest: facts.response_digest.clone(),
+        wire_sha256: facts.wire_sha256.clone(),
         monotonic_ms: 0,
         ledger_time_lower_bound_ms: Some(boundary.committed_at_ms),
         ledger_time_upper_bound_ms: boundary.committed_at_ms,
-        exit_code: Some(0),
-        signal: None,
-        timed_out: Some(false),
-        stderr_truncated: Some(false),
-        cleanup_status: "verified_clean".to_owned(),
-        manual_debt: false,
-        residual_debt: None,
+        exit_code: facts.exit_code,
+        signal: facts.signal.clone(),
+        timed_out: facts.timed_out,
+        stderr_truncated: facts.stderr_truncated,
+        cleanup_status: facts.cleanup_status.clone(),
+        manual_debt: facts.manual_debt,
+        residual_debt: facts.residual_debt.clone(),
         artifact_digest: record.artifact_ref().artifact_digest().to_owned(),
         runtime_digest: record.artifact_ref().runtime_digest().to_owned(),
     };
     let mut evidence = evidence;
-    evidence.wire_sha256 = v25_core::digest::sha256_hex(&evidence.canonical_bytes());
+    if legacy_fixture {
+        evidence.wire_sha256 = v25_core::digest::sha256_hex(&evidence.canonical_bytes());
+    }
     let payload = evidence.canonical_bytes();
     let mut store = match evidence_store::EvidenceStore::open(evidence_dir) {
         Ok(store) => store,
-        Err(_) => fail!("evidence_store", "evidence_store_open_failed"),
+        Err(_) => {
+            if action_attempted && !legacy_fixture {
+                return report("evidence_store", true, "evidence_store_open_failed", 3, vec![], out, out_cap);
+            }
+            fail!("evidence_store", "evidence_store_open_failed");
+        }
     };
     if store.append(&evidence_id, &payload).is_err() {
+        if action_attempted && !legacy_fixture {
+            return report("evidence_store", true, "evidence_append_failed", 3, vec![], out, out_cap);
+        }
         fail!("fixture_action", "evidence_append_failed");
     }
 
-    // The fixture action is durable from here on: every later failure report must
-    // carry action_attempted=true.
-    let outcome_record = OutcomeRecord::with_facts(ExternalOutcome::RespondedOk, Some(response_digest), false, false);
+    // A visible boundary plus a known-not-sent process proof cannot be represented by
+    // the frozen ledger transition (that transition is reserved for pre-dispatch
+    // no-boundary evidence). Keep the local report evidence durable but fail closed
+    // before outcome publication; there is no automatic retry or second spawn.
+    if facts.outcome == ExternalOutcome::KnownNotSent {
+        return report("process_action", action_attempted, &facts.observation, 1, vec![
+            ("outcome", wire_string(facts.outcome.as_str())),
+        ], out, out_cap);
+    }
+
+    // The action is durable from here on: every later failure report must carry
+    // action_attempted=true. Unknown settlement is reported, never replayed.
+    let outcome = facts.outcome;
+    let outcome_record = OutcomeRecord::with_facts(
+        outcome,
+        facts.response_digest.clone(),
+        facts.manual_debt,
+        facts.residual_debt.is_some(),
+    );
     let outcome_digest = outcome_record.digest_hex();
     let generation = ledger.outstanding_obligation_generation();
     let outcome_request = owner_envelope(31, vec![
         ("evidence", evidence.canonical_value()),
         ("evidence_id", wire_string(&evidence_id)),
         ("obligation_generation", generation.map_or(JsonValue::Null, |value| wire_string(&value.to_string()))),
-        ("outcome", wire_string("responded_ok")),
+        ("outcome", wire_string(outcome.as_str())),
     ]);
     let outcome_reply = pg_owner_ledger::call(callback, 31, &outcome_request);
     let outcome_valid = match outcome_reply {
         Ok(ref reply) if reply.status() == "Committed" => {
-            let facts = reply.facts();
-            let generation_valid = match (generation, facts.get("obligation_generation")) {
+            let facts_from_reply = reply.facts();
+            let generation_valid = match (generation, facts_from_reply.get("obligation_generation")) {
                 (Some(before), Some(JsonValue::String(after))) => {
                     after.parse::<u64>().ok() == before.checked_add(1)
                 }
                 (None, Some(JsonValue::Null)) => true,
                 _ => false,
             };
-            facts.len() == 6
-                && facts.get("evidence_id") == Some(&wire_string(&evidence_id))
-                && facts.get("outcome_digest") == Some(&wire_string(&outcome_digest))
-                && facts.get("outcome") == Some(&wire_string("responded_ok"))
-                && facts.get("ticket_digest") == Some(&wire_string(&record.ticket_digest_hex()))
-                && facts.get("boundary_id") == Some(&wire_string(&boundary.boundary_id))
+            facts_from_reply.len() == 6
+                && facts_from_reply.get("evidence_id") == Some(&wire_string(&evidence_id))
+                && facts_from_reply.get("outcome_digest") == Some(&wire_string(&outcome_digest))
+                && facts_from_reply.get("outcome") == Some(&wire_string(outcome.as_str()))
+                && facts_from_reply.get("ticket_digest") == Some(&wire_string(&record.ticket_digest_hex()))
+                && facts_from_reply.get("boundary_id") == Some(&wire_string(&boundary.boundary_id))
                 && generation_valid
         }
         _ => false,
@@ -1088,15 +1180,19 @@ pub unsafe extern "C" fn v29_owner_execute(
     }
 
     let identity = record.original_identity();
-    let (settle_result, _) = ledger.settle_with_export(&identity, &auth, ExternalOutcome::RespondedOk, &outcome_digest);
+    let (settle_result, _) = ledger.settle_with_export(&identity, &auth, outcome, &outcome_digest);
     match settle_result {
         SettleResult::Committed(receipt) => {
-            report("settled", true, "committed", 0, vec![
+            let mut extra = vec![
                 ("boundary_id", wire_string(&boundary.boundary_id)),
                 ("evidence_id", wire_string(&evidence_id)),
-                ("outcome_digest", wire_string(&outcome_digest)),
-                ("settle_receipt_id", wire_string(&receipt.receipt_id)),
-            ], out, out_cap)
+            ];
+            if !legacy_fixture {
+                extra.push(("outcome", wire_string(outcome.as_str())));
+            }
+            extra.push(("outcome_digest", wire_string(&outcome_digest)));
+            extra.push(("settle_receipt_id", wire_string(&receipt.receipt_id)));
+            report("settled", action_attempted, "committed", 0, extra, out, out_cap)
         }
         SettleResult::Replay(_) => fail_after_action!("settle", "settle_replay_after_action"),
         SettleResult::Conflict(reason) => fail_after_action!("settle", reason),

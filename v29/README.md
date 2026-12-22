@@ -138,9 +138,9 @@ The Stage-0 statement that version 7 was a comment-only marker is historical. Cu
 ## GC-05 additive contract-v2 / schema-v3 / retry-admission SQL core (partial)
 
 The current tree contains the additive contract-v2 SQL/profile core for GC-05 and
-partial vector-runner evidence. The SQL/profile/ledger core by itself is not OA/ES vector
-execution evidence; neither the core nor the partial vector batch is a separate G3 pass
-or a GC-05 pass:
+now-complete required vector-runner lane evidence. The SQL/profile/ledger core by itself
+is not OA/ES vector execution evidence; neither the core nor the completed required vector
+batch is a separate G3 pass or a GC-05 pass:
 
 - migration version 10 is `0010_exec_obligation_contract_v2`, depends on `(8,)`, and
   binds composer-generated `v29/exec/schema_v3.sql`; migration version 11 is
@@ -223,8 +223,8 @@ or a GC-05 pass:
   revalidation, the first IDLE check and the action-edge clock check but before the fixture
   action/evidence write, then checks IDLE again after checkpoint commit. Expired, revoked,
   wrong-binding, wrong-or-missing consumed-boundary, malformed and unknown results all fail
-  closed before action. This is focused SQL/native evidence, not `OA-EXPIRY-002` vector
-  evidence.
+  closed before action. The checkpoint itself is focused SQL/native evidence rather than
+  the vector lane; the separately executed `OA-EXPIRY-002` lane is summarized below.
 
 Focused gate commands:
 
@@ -234,32 +234,66 @@ uv run --frozen python v29/tests/test_g3_pg_ledger.py
 uv run --frozen python v29/tests/test_g3_vector_runner.py
 uv run --frozen python tools/compose_cordis_projection.py --check
 uv run --frozen python v29/tests/test_settlement_projection.py
+uv run --frozen python v29/tests/test_g3_process_wire.py
 ```
 
 The schema-v3/retry-admission gate has 454 cases and is not yet included in the main
-24-gate regression. The main-regression accounting projection is 24 gates / 1068 cases
-with aggregate composition 19/19; the op33 focused gates are measured, but a fresh full
-regression run on the final op33 tree is still pending. The count composition is:
-`test_g3_registry.py`
-has 139 cases (134 after the migration-11 wiring, plus 5 op33 approval-checkpoint
-inventory/ACL cases), `test_g3_pg_ledger.py` has 24 cases, and `test_g3_native_owner.py`
-is now 45 cases rather than 33 because the op33 approval-checkpoint lanes added 12 cases.
-Together those op33 native-owner and registry increments explain the 1051→1068 increase.
-The independent vector-runner gate has 343 cases and append-only
-result documents partitioned as `pass=20`, `not_run=1`, and `not_applicable=2`:
-`ES-CANON-001`, `ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`, `ES-STALE-001`,
-`OA-ADMIT-001`, `OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`, `OA-VISIBILITY-001`,
-`ES-BOUNDARY-001`, `ES-OUTCOME-001`, `OA-CLAIM-CAS-001`, `ES-CLAIM-CAS-001`,
-`ES-RETRY-001`, `ES-RETRY-002`, `ES-RETRY-003`, `ES-UNKNOWN-001`,
-`OA-CLAIMED-NO-BOUNDARY-001`, `OA-COMP-NOTSENT-001` and `OA-APPROVAL-001` pass.
-`OA-EXPIRY-002` is the only required lane still `not_run`; `OA-CANCEL-001` and
-`OA-RESTORE-001` remain the two deferred rows. GC-05 remains **in progress / partial**.
-The op33 checkpoint supplies only production semantics partial for that lane: the request
-carries the exact `boundary_ref`, consumed approval is checked against that exact boundary,
-invalid or unknown checkpoint results fail closed before action, and the owner path performs
-IDLE checks around the checkpoint. The vector-bound `OA-EXPIRY-002` lane itself has not been
-implemented or executed and must remain `not_run`. Operator authoritative-reread / cancel
-interaction plus restore checklist / dispatch-reopen semantics remain open.
+24-gate regression. The main-regression accounting projection is 24 gates / 1130 cases
+with aggregate composition 19/19; the focused gates are measured, but a fresh full
+regression run on the current GC-06 tree is still pending. The historical count composition
+is: `test_g3_registry.py` has 139 cases (134 after migration-11 wiring, plus 5 op33
+approval-checkpoint inventory/ACL cases), `test_g3_pg_ledger.py` has 24 cases, and
+`test_g3_native_owner.py` is 45 cases rather than 33 because the op33 approval-checkpoint
+lanes added 12 cases. Those op33 native-owner and registry increments explained the
+1051→1068 increase. The current increments are `test_g3_process_wire.py` growing from 11 to
+72 cases (+61) and `test_g3_toolchain.py` growing from 25 to 26 cases after the new
+v25-process assertion (+1), so the active projection is `1068+61+1=1130`; native-owner 45,
+registry 139 and independent schema-v3 454 are unchanged.
+
+The independent vector-runner gate has 358 cases and append-only result documents
+partitioned as `pass=21`, `not_run=0`, and `not_applicable=2`: `ES-CANON-001`,
+`ES-VERSION-001`, `ES-CONFLICT-001`, `ES-REPLAY-001`, `ES-STALE-001`, `OA-ADMIT-001`,
+`OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`, `OA-VISIBILITY-001`, `ES-BOUNDARY-001`,
+`ES-OUTCOME-001`, `OA-CLAIM-CAS-001`, `ES-CLAIM-CAS-001`, `ES-RETRY-001`, `ES-RETRY-002`,
+`ES-RETRY-003`, `ES-UNKNOWN-001`, `OA-CLAIMED-NO-BOUNDARY-001`, `OA-COMP-NOTSENT-001`,
+`OA-APPROVAL-001` and `OA-EXPIRY-002` pass. `OA-CANCEL-001` and `OA-RESTORE-001` remain
+the two deferred rows. GC-05 is **vector lanes complete / overall partial**, not pass:
+final frozen-byte receipt/regression binding, a full regression rerun and non-vector
+closeout rows remain open. Operator authoritative-reread / cancel interaction plus restore
+checklist / dispatch-reopen semantics outside the required G3 set also remain open.
+
+## GC-06 native real-process owner wiring (2026-12-22, production partial)
+
+The current tree wires vendored `ProcessInvokeExecutor` into `v29_owner_execute` as GC-06
+production-partial evidence. This is not a GC-06 pass:
+
+- optional internal create-envelope `process_invocation={descriptor,args}` selects the real
+  process path; absent invocation keeps the legacy deterministic offline fixture fallback
+  and does not widen the legacy report shape;
+- before ledger/action side effects, the native wrapper validates typed descriptor/args,
+  descriptor/input digest and approval/mode binding, per-attempt reservation
+  `v25:<execution_id>:<attempt>`, and the reconstructed domain-separated invoke-frame
+  digest. Host-local `process_context.trusted_roots` is action-edge context, not durable
+  invocation input;
+- after create-before-claim, boundary visibility, revalidation, trusted-clock, actual-IDLE
+  and optional op33 checks, the real child is spawned exactly once. Interpreter, artifact
+  and cwd must be canonical no-symlink trusted-root-contained paths with owner/mode and
+  stat/open device+inode consistency; the child receives an exact scrubbed fixed-PATH
+  environment and no shell;
+- response validation re-decodes the strict frame and checks caps, raw stdout digest,
+  observation digest/wire hash and external-IO count. Evidence records carry classification,
+  metadata, digests and cleanup/debt projection, not stdout/response bodies. Unknown is not
+  replayed and replay/recovery does not spawn a second child.
+
+Focused evidence is `v29/tests/test_g3_process_wire.py` at 72 cases (up from 11), including
+real private-fd Python child success, typed application errors, malformed/extra/capped
+output, timeout/signal/nonzero-without-valid-frame, cleanup, spawn-not-started, descriptor
+and input digest mismatch, artifact tamper, trusted-root escape/ownership/writability,
+missing roots, shell-interpreter refusal, fixed-PATH/PG-environment scrubbing, and
+replay/recovery spawn-count stability. GC-06 remains **production partial**: post-boundary
+`known_not_sent` ledger representation, complete replacement-window closure, GC-06 vector
+lanes, GC-07 durable ToolResultRecord lifecycle, GC-08 follow-on scope, GC-09/GC-10/GC-11
+and final frozen-byte regression/double-run evidence are not closed.
 
 ## GC-08 additive Cordis settlement projection (2026-12-22, production partial)
 
@@ -302,12 +336,12 @@ manually seeded exact-record positive is narrow writer evidence only, not GC-07 
 evidence.
 
 GC-08 is **production partial**, not pass. The current main-regression projection is
-**24 gates / 1068 cases** with aggregate composition **19/19** (final full rerun pending),
+**24 gates / 1130 cases** with aggregate composition **19/19** (final full rerun pending),
 the independent schema-v3 gate is
-454 cases, and the vector partition is `pass=20` / `not_run=1` / `not_applicable=2`. The
+454 cases, and the vector partition is `pass=21` / `not_run=0` / `not_applicable=2`. The
 GC-08-relevant OA/ES lanes `ES-UNKNOWN-001`, `OA-CLAIMED-NO-BOUNDARY-001` and
-`OA-COMP-NOTSENT-001` now pass, but that does not close GC-08; `OA-EXPIRY-002` remains
-the sole required `not_run` lane.
+`OA-COMP-NOTSENT-001` now pass, but that does not close GC-08; the GC-07 durable
+ToolResultRecord lifecycle and full GC-08 closeout scope remain open.
 
 Root `v29/migrations.py` is the controlled catalog/profile exception explicitly allowed by
 contract v2. Therefore fresh G2 evidence digests may change with that source even though
@@ -385,8 +419,8 @@ added so a G3-side change cannot silently break G4) plus the frozen G1 vector re
 the G2 behavioral evidence.
 
 **G3 baseline qualifier.** Restating the baseline must keep this qualifier:
-the G3 gates were green at the last completed full regression; the current op33-tree
-accounting projection is 24 gates / 1068 cases with aggregate composition 19/19, with the
+the G3 gates were green at the last completed full regression; the current GC-06-tree
+accounting projection is 24 gates / 1130 cases with aggregate composition 19/19, with the
 final full rerun still pending, and the G1 `execution_sha256` unchanged. G2 is a behavioral invariant here: contract v2 permits a
 controlled catalog/profile exception in root `v29/migrations.py`, so a fresh G2 evidence
 digest may change with that source while `g2_accept=pass`, `g2_evidence=pass`, and
@@ -401,13 +435,15 @@ schema_v3/migrations 10+11/`g3v2` are only a partial contract-v2 SQL/profile cor
 production approval/expiry, compensation/not-sent/visibility, absent-record not-sent CAS,
 retry-admission/redemption and op33 compensation action-edge approval checkpoint
 semantics; migration 12/`g4v2` settlement projection is only GC-08 production-partial
-evidence. Vector execution is limited to twenty required pass lanes, with
-`OA-EXPIRY-002` still the single required `not_run` lane and two rows deferred
-(`pass=20` / `not_run=1` / `not_applicable=2`). The op33 checkpoint request carries
-`boundary_ref`, validates exact-boundary consumption of the approval, fails closed before
-action on invalid/unknown results, and performs IDLE checks around the checkpoint, but it
-is not vector evidence and does not close `OA-EXPIRY-002`. Operator and restore vector
-semantics remain open.
+evidence. Required vector execution is now complete for the G3 required set: all
+twenty-one required lanes pass, including `OA-EXPIRY-002`, with two rows deferred
+(`pass=21` / `not_run=0` / `not_applicable=2`). This still does not close GC-05 overall,
+because final frozen-byte binding/full regression and non-vector closeout rows remain open.
+Operator and restore vector semantics outside the required G3 set remain open. GC-06 is
+production partial only: optional `process_invocation` wires descriptor/args and frame-digest
+binding through trusted-root admission to exactly one real child with strict response
+validation, while the legacy fixture fallback remains when invocation is absent; GC-06,
+GC-07, GC-09, GC-10 and GC-11 are not closed.
 
 R2/F7 is closed only within the private trusted-clock contract; the `1000 ppm` rate bound,
 no-forward-step database-clock behavior and lease provenance are premises, not universal clock

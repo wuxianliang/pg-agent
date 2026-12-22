@@ -12,9 +12,10 @@ path = "src/lib.rs"
 # The vendored core, by path: the probe crate proves the independent LedgerPort against
 # the same crate the reference conformance evidence covers.
 v25-core = { path = "v25-core", optional = true, features = ["v29_custody"] }
+v25-process = { path = "v25-process", optional = true }
 
 [features]
-v29_custody = ["dep:v25-core"]
+v29_custody = ["dep:v25-core", "dep:v25-process"]
 
 [profile.release]
 panic = "unwind"

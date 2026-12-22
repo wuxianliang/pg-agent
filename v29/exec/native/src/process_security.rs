@@ -31,6 +31,8 @@ pub enum Refusal {
     WritableByGroupOrWorld,
     NotRegularFile,
     Replaced,
+    Symlink,
+    NonCanonical,
 }
 
 impl Refusal {
@@ -44,6 +46,8 @@ impl Refusal {
             Refusal::WritableByGroupOrWorld => "writable_by_group_or_world",
             Refusal::NotRegularFile => "not_regular_file",
             Refusal::Replaced => "replaced",
+            Refusal::Symlink => "symlink_component",
+            Refusal::NonCanonical => "noncanonical_path",
         }
     }
 }
@@ -184,4 +188,117 @@ pub fn open_admitted(script: impl AsRef<Path>, roots: &[TrustedRoot]) -> Result<
         return Err(Refusal::Replaced);
     }
     Ok((handle, Admission::Admitted { root, resolved, device, inode }))
+}
+
+
+/// The object kind expected at a real launch path.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LaunchPathKind {
+    RegularFile,
+    Directory,
+}
+
+/// A strictly admitted launch path. Unlike the legacy admission probe above,
+/// this admission requires the descriptor-supplied path itself to be canonical:
+/// every component must resolve without a symlink, and the canonicalized bytes
+/// must be identical to the approved bytes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LaunchAdmission {
+    pub root: PathBuf,
+    pub resolved: PathBuf,
+    pub device: u64,
+    pub inode: u64,
+}
+
+fn has_symlink_component(path: &Path) -> bool {
+    let mut current = PathBuf::new();
+    for component in path.components() {
+        current.push(component.as_os_str());
+        if let Ok(metadata) = fs::symlink_metadata(&current) {
+            if metadata.file_type().is_symlink() {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+impl TrustedRoot {
+    /// Register a root for real process launch. The configured root bytes must
+    /// already be canonical and must not traverse a symlink; a symlinked root is
+    /// fail-closed rather than silently rewritten to another approved location.
+    pub fn new_strict(path: impl AsRef<Path>, owner_uid: u32) -> Result<TrustedRoot, Refusal> {
+        let raw = path.as_ref();
+        if !raw.is_absolute() {
+            return Err(Refusal::NotAbsolute);
+        }
+        if !lexical_clean(raw) {
+            return Err(Refusal::UncleanPath);
+        }
+        if has_symlink_component(raw) {
+            return Err(Refusal::Symlink);
+        }
+        let canonical = fs::canonicalize(raw).map_err(|_| Refusal::Missing)?;
+        if canonical != raw {
+            return Err(Refusal::NonCanonical);
+        }
+        TrustedRoot::new(raw, owner_uid)
+    }
+}
+
+/// Admit one interpreter, artifact, or working-directory path for a real launch.
+///
+/// The trusted root comparison is containment after strict canonical equality;
+/// ownership and non-writability are checked on the final object, and opening the
+/// object must yield the same device/inode admitted by the earlier stat. Legacy
+/// `admit` remains a probe API; this stricter API is the only one used by the
+/// production process executor.
+pub fn admit_launch_path(
+    path: impl AsRef<Path>,
+    kind: LaunchPathKind,
+    roots: &[TrustedRoot],
+) -> Result<LaunchAdmission, Refusal> {
+    let candidate = path.as_ref();
+    if !candidate.is_absolute() {
+        return Err(Refusal::NotAbsolute);
+    }
+    if !lexical_clean(candidate) {
+        return Err(Refusal::UncleanPath);
+    }
+    if has_symlink_component(candidate) {
+        return Err(Refusal::Symlink);
+    }
+    let resolved = fs::canonicalize(candidate).map_err(|_| Refusal::Missing)?;
+    if resolved != candidate {
+        return Err(Refusal::NonCanonical);
+    }
+    let root = roots
+        .iter()
+        .find(|candidate_root| candidate_root.contains(&resolved))
+        .ok_or(Refusal::Escape)?;
+    let metadata = fs::metadata(&resolved).map_err(|_| Refusal::Missing)?;
+    let kind_matches = match kind {
+        LaunchPathKind::RegularFile => metadata.is_file(),
+        LaunchPathKind::Directory => metadata.is_dir(),
+    };
+    if !kind_matches {
+        return Err(Refusal::NotRegularFile);
+    }
+    if metadata.uid() != root.owner_uid {
+        return Err(Refusal::WrongOwner);
+    }
+    if metadata.mode() & 0o022 != 0 {
+        return Err(Refusal::WritableByGroupOrWorld);
+    }
+    let handle = File::open(&resolved).map_err(|_| Refusal::Missing)?;
+    let opened = handle.metadata().map_err(|_| Refusal::Missing)?;
+    if opened.dev() != metadata.dev() || opened.ino() != metadata.ino() {
+        return Err(Refusal::Replaced);
+    }
+    Ok(LaunchAdmission {
+        root: root.path().to_path_buf(),
+        resolved,
+        device: metadata.dev(),
+        inode: metadata.ino(),
+    })
 }
