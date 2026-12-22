@@ -116,12 +116,12 @@ def check_positive_batch() -> dict:
     by_id = {document["vector_id"]: document for document in documents}
     counts = outcome["public"]["counts"]
     check(len(documents) == 23, "runner emits one independent result document for each vector")
-    check(counts == {"pass": 13, "fail": 0, "not_run": 8, "not_applicable": 2},
-          f"claim-cas-batch status partition mismatch: {counts}")
+    check(counts == {"pass": 14, "fail": 0, "not_run": 7, "not_applicable": 2},
+          f"retry-policy-batch status partition mismatch: {counts}")
     check({document["vector_id"] for document in documents if document["status"] == "pass"} == EXPECTED_PASS,
-          "exactly thirteen lanes pass while OA approval/comp-terminal/effect-projection lanes remain not_run")
-    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 8,
-          "eight required vectors remain not_run")
+          "exactly fourteen lanes pass while OA approval/comp-terminal/effect-projection lanes remain not_run")
+    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 7,
+          "seven required vectors remain not_run")
     check({document["vector_id"] for document in documents if document["status"] == "not_applicable"} == {"OA-CANCEL-001", "OA-RESTORE-001"},
           "two deferred vectors remain not_applicable")
 
@@ -203,6 +203,40 @@ def check_positive_batch() -> dict:
     check(outcome_doc["write_tally"]["expectation_met"] is True and
           len(outcome_doc["write_tally"]["sub_windows"]) == 4,
           "ES outcome write tally proves ordered single writers")
+
+    retry = by_id["ES-RETRY-001"]
+    check(retry["status"] == "pass", "ES retry-policy lane passes")
+    check(retry["missing_assertion_indices"] == [] and retry["missing_forbidden_indices"] == [],
+          "ES retry-policy assertion/forbidden frozen indices are fully covered")
+    check(all(row["status"] == "pass" for row in retry["assertions"] + retry["forbidden_probes"]),
+          "ES retry-policy assertion and forbidden rows all pass")
+    retry_evidence = retry["lane_evidence"]
+    check(retry_evidence["valid_control"]["reason"] == "stale_owner" and
+          retry_evidence["exact_shape_rejection"]["reason"] == "malformed_request" and
+          retry_evidence["descriptor_rejection"]["reason"] == "malformed_request",
+          "native valid control reaches SQL while both ledger-key-only retry policies are rejected by the closed parser")
+    check(retry_evidence["sql_negative"]["rejected_by_retry_policy_check"] is True and
+          retry_evidence["sql_negative"]["error"]["pgcode"] == "23514" and
+          retry_evidence["sql_negative"]["error"]["constraint_name"] == "execution_records_retry_policy_v1",
+          "schema_v3 execution_records retry_policy CHECK independently rejects the adapter-inferred ledger-key-only policy")
+    check(retry_evidence["callback_delta_after_valid_control"] == 0 and
+          retry_evidence["transaction_delta_after_valid_control"] == 0,
+          "forbidden retry-policy parse rejection happens before any new ledger callback or transaction")
+    check(all(value == 0 for value in retry_evidence["identity_counts_after"].values()) and
+          retry["write_tally"]["write_detected"] is False and
+          retry["write_tally"]["total_row_write_delta"] == 0 and
+          retry["write_tally"]["expectation_met"] is True,
+          "ES retry-policy lane has zero durable writes and opens no attempt")
+    frame_probe = retry_evidence["frame_probe"]["parsed"]
+    check(frame_probe["operation_acquire"].startswith("rejected:") and
+          frame_probe["operation_inspect"].startswith("rejected:") and
+          frame_probe["operation_invoke_control"] == "accepted",
+          "real v1 process-frame parser rejects acquire/inspect while retaining invoke")
+    check(frame_probe["attempt1_reservation_on_attempt2"].startswith("rejected:BoundaryExecutionMismatch") and
+          frame_probe["attempt2_reservation"] == "v25:frame-probe-exec:2",
+          "real executor boundary rejects reuse of an attempt-1 reservation on attempt 2")
+    check(retry["external_io"]["observed_count"] == 0,
+          "ES retry-policy observes zero external IO")
 
     oa_cas = by_id["OA-CLAIM-CAS-001"]
     es_cas = by_id["ES-CLAIM-CAS-001"]

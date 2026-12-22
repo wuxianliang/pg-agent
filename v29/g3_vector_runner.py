@@ -11,6 +11,8 @@ import hashlib
 import json
 import os
 import queue
+import subprocess
+import tempfile
 import threading
 import time
 import uuid
@@ -36,6 +38,7 @@ IMPLEMENTED_VECTOR_IDS = (
     "ES-BOUNDARY-001",
     "ES-OUTCOME-001",
     "ES-CLAIM-CAS-001",
+    "ES-RETRY-001",
     "OA-ADMIT-001",
     "OA-ADMIT-REPLAY-001",
     "OA-APPROVAL-001",
@@ -3281,6 +3284,426 @@ def _execute_es_outcome(cluster, connection, owner_login: str) -> dict[str, Any]
         owner_connection.close()
 
 
+def _run_v25_frame_closure_probe() -> dict[str, Any]:
+    # Run the real Rust v1 process-frame parser/executor boundary in an offline temp probe.
+    cargo_toml = f"""[package]
+name = "v25-frame-closure-probe"
+version = "0.0.0"
+edition = "2024"
+
+[dependencies]
+v25-core = {{ path = "{(ROOT / 'v29/exec/native/v25-core').as_posix()}" }}
+v25-process = {{ path = "{(ROOT / 'v29/exec/native/v25-process').as_posix()}" }}
+"""
+    main_rs = r"""use std::collections::BTreeMap;
+
+use v25_core::ports::Executor;
+use v25_core::strict_json::{JsonObject, JsonValue};
+use v25_core::types::{ArtifactMode, ArtifactRef, BoundaryReceipt, ExecutionRecord, RetryPolicy};
+use v25_process::descriptor::{ArgType, ArgsSchema, ProcessDescriptorV1, ProcessLimits};
+use v25_process::frame::decode_invoke_request;
+use v25_process::profile::ProcessInvokeExecutor;
+
+fn main() {
+    let args_schema = match ArgsSchema::new(
+        vec!["input".to_owned()],
+        BTreeMap::from([("input".to_owned(), ArgType::Any)]),
+    ) {
+        Ok(value) => value,
+        Err(err) => {
+            println!("args_schema_error={err}");
+            std::process::exit(3);
+        }
+    };
+    let descriptor = match ProcessDescriptorV1::new(
+        ArtifactMode::Script,
+        "frame-probe-approval",
+        "fixture.invoke",
+        "/bin/sh",
+        "/bin/sh",
+        "/",
+        BTreeMap::new(),
+        ProcessLimits {
+            timeout_ms: 100,
+            stdout_bytes: 1024,
+            stderr_bytes: 1024,
+            max_action_deadline_ms: 100,
+            cleanup_margin_ms: 100,
+        },
+        args_schema,
+    ) {
+        Ok(value) => value,
+        Err(err) => {
+            println!("descriptor_error={err}");
+            std::process::exit(3);
+        }
+    };
+    let tool = descriptor.tool().to_owned();
+    for operation in ["acquire", "inspect"] {
+        let wire = format!(
+            "{{\"args\":{{\"input\":{{}}}},\"operation\":\"{operation}\",\"reservation\":\"v25:frame-probe:2\",\"tool\":\"{tool}\",\"v\":2}}
+"
+        );
+        match decode_invoke_request(wire.as_bytes(), &descriptor) {
+            Err(err) => println!("operation_{operation}=rejected:{err}"),
+            Ok(_) => {
+                println!("operation_{operation}=accepted");
+                std::process::exit(2);
+            }
+        }
+    }
+    let invoke_wire = format!(
+        "{{\"args\":{{\"input\":{{\"case\":\"success\"}}}},\"operation\":\"invoke\",\"reservation\":\"v25:frame-probe:2\",\"tool\":\"{tool}\",\"v\":2}}
+"
+    );
+    if decode_invoke_request(invoke_wire.as_bytes(), &descriptor).is_err() {
+        println!("operation_invoke_control=rejected");
+        std::process::exit(2);
+    }
+    println!("operation_invoke_control=accepted");
+
+    let execution_id = "frame-probe-exec";
+    let mismatched_reservation = format!("v25:{execution_id}:1");
+    let args = JsonObject::from([(
+        "input".to_owned(),
+        JsonValue::Object(JsonObject::from([(
+            "case".to_owned(),
+            JsonValue::String("success".to_owned()),
+        )])),
+    )]);
+    let executor = match ProcessInvokeExecutor::new(
+        descriptor.clone(),
+        mismatched_reservation,
+        args,
+    ) {
+        Ok(value) => value,
+        Err(err) => {
+            println!("executor_construct_error={err}");
+            std::process::exit(3);
+        }
+    };
+    let artifact_ref = match ArtifactRef::new(
+        "1".repeat(64),
+        ArtifactMode::Script,
+        "2".repeat(64),
+        "frame-probe-approval",
+        descriptor.descriptor_digest(),
+    ) {
+        Ok(value) => value,
+        Err(err) => {
+            println!("artifact_ref_error={err}");
+            std::process::exit(3);
+        }
+    };
+    let record = match ExecutionRecord::new(
+        execution_id,
+        2,
+        "idem-frame-probe",
+        "fence-frame-probe",
+        "owner-frame-probe",
+        artifact_ref,
+        "0".repeat(64),
+        JsonValue::Object(JsonObject::new()),
+        JsonValue::Object(JsonObject::new()),
+        RetryPolicy::v1(),
+    ) {
+        Ok(value) => value,
+        Err(err) => {
+            println!("record_construct_error={err}");
+            std::process::exit(3);
+        }
+    };
+    let boundary = BoundaryReceipt {
+        boundary_id: "boundary-frame-probe".to_owned(),
+        execution_id: execution_id.to_owned(),
+        attempt: 2,
+        ticket_digest: record.ticket_digest_hex(),
+        fence: "fence-frame-probe".to_owned(),
+        committed_at_ms: 1,
+        authorization_expiry_ms: 1000,
+    };
+    let mut executor = executor;
+    match executor.execute(Some(&boundary), &record) {
+        Err(err) => println!("attempt1_reservation_on_attempt2=rejected:{err:?}"),
+        Ok(_) => {
+            println!("attempt1_reservation_on_attempt2=accepted");
+            std::process::exit(2);
+        }
+    }
+    println!("attempt2_reservation={}", format!("v25:{execution_id}:2"));
+}
+"""
+    environment = {
+        "PATH": os.environ.get("PATH", ""),
+        "HOME": os.environ.get("HOME", ""),
+        "TMPDIR": os.environ.get("TMPDIR", "/tmp"),
+        "CARGO_NET_OFFLINE": "true",
+    }
+    for key in ("CARGO_HOME", "RUSTUP_HOME"):
+        if os.environ.get(key):
+            environment[key] = os.environ[key]
+    try:
+        with tempfile.TemporaryDirectory(prefix="v29-g3-v25-frame-probe-") as temporary:
+            root = Path(temporary)
+            (root / "src").mkdir()
+            (root / "Cargo.toml").write_text(cargo_toml, encoding="utf-8")
+            (root / "src/main.rs").write_text(main_rs, encoding="utf-8")
+            completed = subprocess.run(
+                ["cargo", "run", "--offline", "--quiet"],
+                cwd=root,
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=180,
+            )
+            stdout_lines = completed.stdout.splitlines()
+            stderr_tail = completed.stderr[-1600:]
+            exit_code = completed.returncode
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        stdout_lines = []
+        stderr_tail = type(exc).__name__ + ": " + str(exc)
+        exit_code = None
+    parsed: dict[str, str] = {}
+    for line in stdout_lines:
+        if "=" in line:
+            key, value = line.split("=", 1)
+            parsed[key] = value
+    return {
+        "exit_code": exit_code,
+        "offline": True,
+        "stdout_lines": stdout_lines,
+        "stderr_tail": stderr_tail,
+        "parsed": parsed,
+        "probe_source_sha256": hashlib.sha256(main_rs.encode()).hexdigest(),
+    }
+
+
+def _retry_policy_sql_negative(connection, record: Mapping[str, Any]) -> dict[str, Any]:
+    execution_id = str(record["execution_id"])
+    attempt = int(record["attempt"])
+    before = _table_identity_counts(connection, execution_id)
+    retry_policy = json.dumps(record["retry_policy"], sort_keys=True, separators=(",", ":"))
+    ticket_digest = hashlib.sha256(("retry-policy-sql-negative:" + execution_id + ":" + str(attempt)).encode()).hexdigest()
+    error: dict[str, Any] = {}
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO v29_exec.execution_records "
+                "(execution_id, attempt, idempotency_key, original_fence, original_owner, artifact_digest, "
+                " artifact_mode, runtime_digest, approval_id, descriptor_digest, input_bytes_sha256, budget, "
+                " deadline, retry_policy, ticket_digest, core_state, outcome, outcome_digest, created_at_ms, updated_at_ms) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb,%s,'CLAIMED',NULL,NULL,1,1)",
+                (
+                    execution_id,
+                    attempt,
+                    record["idempotency_key"],
+                    record["original_fence"],
+                    record["original_owner"],
+                    record["artifact_ref"]["artifact_digest"],
+                    record["artifact_ref"]["artifact_mode"],
+                    record["artifact_ref"]["runtime_digest"],
+                    record["artifact_ref"]["approval_id"],
+                    record["artifact_ref"]["descriptor_digest"],
+                    record["input_bytes_sha256"],
+                    json.dumps(record["budget"], sort_keys=True, separators=(",", ":")),
+                    json.dumps(record["deadline"], sort_keys=True, separators=(",", ":")),
+                    retry_policy,
+                    ticket_digest,
+                ),
+            )
+    except Exception as exc:  # noqa: BLE001 - SQLSTATE and constraint identity are the evidence
+        error = {
+            "type": type(exc).__name__,
+            "pgcode": getattr(exc, "pgcode", None),
+            "constraint_name": getattr(getattr(exc, "diag", None), "constraint_name", None),
+        }
+    finally:
+        connection.rollback()
+    after = _table_identity_counts(connection, execution_id)
+    return {
+        "before_counts": before,
+        "after_counts": after,
+        "error": error,
+        "rejected_by_retry_policy_check": error.get("pgcode") == "23514" and error.get("constraint_name") == "execution_records_retry_policy_v1",
+        "rolled_back": True,
+    }
+
+
+def _execute_es_retry_policy(cluster, connection, owner_login: str) -> dict[str, Any]:
+    from v29.exec import native
+
+    owner_connection = cluster.connect(login=owner_login)
+    session = None
+    try:
+        execution_id = "exec-retry-policy-" + uuid.uuid4().hex[:12]
+        owner = "owner-retry-policy-" + uuid.uuid4().hex[:8]
+        fence = "fence-retry-policy-" + uuid.uuid4().hex[:8]
+        idempotency_key = "idem-retry-policy-" + uuid.uuid4().hex[:10]
+        valid_record = native.make_record(execution_id, 2, idempotency_key, owner, fence)
+        auth = native.make_auth(owner, fence)
+
+        exact_shape_record = copy.deepcopy(valid_record)
+        exact_shape_record["retry_policy"] = {
+            "schema_version": "v25-retry-policy-v1",
+            "automatic_retry": "adapter_inferred",
+            "new_attempt": "dedup_key=ledger_idempotency_key_only;wire_field=none",
+        }
+        descriptor_record = copy.deepcopy(valid_record)
+        descriptor_record["retry_policy"] = {
+            "schema_version": "v25-retry-policy-v1",
+            "automatic_retry": "forbidden",
+            "new_attempt": "requires_new_policy_commit",
+            "dedup_key": "ledger_idempotency_key_only",
+            "wire_field": None,
+        }
+
+        window = _write_window(connection, "es-retry-ledger-key-only-policy-rejection")
+        before_identity = _table_identity_counts(connection, execution_id)
+        transport = native.PermitAuthorityTransport(owner_connection)
+        session = native.NativeOwnerSession(transport)
+        control_code, control = session.claim(valid_record, auth)
+        callbacks_after_control = len(transport.calls)
+        transactions_after_control = transport.transactions
+        exact_code, exact_rejection = session.claim(exact_shape_record, auth)
+        descriptor_code, descriptor_rejection = session.claim(descriptor_record, auth)
+        callback_delta = len(transport.calls) - callbacks_after_control
+        transaction_delta = transport.transactions - transactions_after_control
+        sql_negative = _retry_policy_sql_negative(owner_connection, exact_shape_record)
+        after_identity = _table_identity_counts(connection, execution_id)
+        frame_probe = _run_v25_frame_closure_probe()
+        tally = _close_write_window(connection, window, "none")
+
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT count(*) FROM v29_exec.execution_records WHERE execution_id=%s AND attempt=2",
+                (execution_id,),
+            )
+            attempt2_rows = int(cursor.fetchone()[0])
+        connection.rollback()
+
+        parsed_frame = frame_probe.get("parsed", {})
+        control_reached_sql = (
+            control_code == 1
+            and control.get("status") == "Invalid"
+            and control.get("reason") == "stale_owner"
+            and callbacks_after_control == 1
+        )
+        exact_rejected = (
+            exact_code == 1
+            and exact_rejection.get("status") == "Invalid"
+            and exact_rejection.get("reason") == "malformed_request"
+        )
+        descriptor_rejected = (
+            descriptor_code == 1
+            and descriptor_rejection.get("status") == "Invalid"
+            and descriptor_rejection.get("reason") == "malformed_request"
+        )
+        sql_rejected = sql_negative["rejected_by_retry_policy_check"] is True
+        zero_callback = callback_delta == 0 and transaction_delta == 0
+        zero_write = tally["write_detected"] is False and tally["total_row_write_delta"] == 0
+        no_new_attempt = (
+            before_identity == after_identity
+            and all(value == 0 for value in after_identity.values())
+            and attempt2_rows == 0
+            and zero_callback
+            and zero_write
+        )
+        reservation_closed = (
+            frame_probe.get("exit_code") == 0
+            and parsed_frame.get("attempt1_reservation_on_attempt2", "").startswith("rejected:BoundaryExecutionMismatch")
+            and parsed_frame.get("attempt2_reservation") == "v25:frame-probe-exec:2"
+        )
+        frame_closed = (
+            frame_probe.get("exit_code") == 0
+            and parsed_frame.get("operation_acquire", "").startswith("rejected:operation has wrong constant value")
+            and parsed_frame.get("operation_inspect", "").startswith("rejected:operation has wrong constant value")
+            and parsed_frame.get("operation_invoke_control") == "accepted"
+        )
+        adapter_inferred_rejected = (
+            exact_shape_record["retry_policy"]["automatic_retry"] == "adapter_inferred"
+            and exact_rejected
+            and sql_rejected
+            and zero_callback
+            and zero_write
+        )
+        candidate_material = {
+            "execution_id": execution_id,
+            "attempt": 2,
+            "idempotency_key_sha256": hashlib.sha256(idempotency_key.encode()).hexdigest(),
+            "exact_shape_retry_policy": exact_shape_record["retry_policy"],
+            "descriptor_retry_policy": descriptor_record["retry_policy"],
+        }
+        return {
+            "assertions": {
+                0: _pass_entry(control_reached_sql and exact_rejected and descriptor_rejected and sql_rejected, {
+                    "valid_control": {"code": control_code, "status": control.get("status"), "reason": control.get("reason"), "callback_delta": callbacks_after_control},
+                    "exact_shape_rejection": {"code": exact_code, "status": exact_rejection.get("status"), "reason": exact_rejection.get("reason")},
+                    "descriptor_rejection": {"code": descriptor_code, "status": descriptor_rejection.get("status"), "reason": descriptor_rejection.get("reason")},
+                    "sql_negative": sql_negative,
+                    "production_entry": "NativeOwnerSession.claim record bytes parsed by the Rust closed RetryPolicy parser before any ledger callback",
+                }),
+                1: _pass_entry(no_new_attempt, {
+                    "before_identity_counts": before_identity,
+                    "after_identity_counts": after_identity,
+                    "attempt2_rows": attempt2_rows,
+                    "callback_delta_after_valid_control": callback_delta,
+                    "transaction_delta_after_valid_control": transaction_delta,
+                    "write_detected": tally["write_detected"],
+                }),
+                2: _pass_entry(reservation_closed, {
+                    "attempt1_reuse_probe": parsed_frame.get("attempt1_reservation_on_attempt2"),
+                    "attempt2_reservation": parsed_frame.get("attempt2_reservation"),
+                    "frame_probe_exit_code": frame_probe.get("exit_code"),
+                    "frame_probe_stdout": frame_probe.get("stdout_lines"),
+                }),
+                3: _pass_entry(frame_closed, {
+                    "acquire": parsed_frame.get("operation_acquire"),
+                    "inspect": parsed_frame.get("operation_inspect"),
+                    "invoke_control": parsed_frame.get("operation_invoke_control"),
+                    "frame_probe_exit_code": frame_probe.get("exit_code"),
+                    "frame_probe_source_sha256": frame_probe.get("probe_source_sha256"),
+                }),
+            },
+            "forbidden": {
+                0: _pass_entry(no_new_attempt, {
+                    "negative_probe": "neither ledger-key-only candidate opened execution attempt 2",
+                    "attempt2_rows": attempt2_rows,
+                    "identity_counts_after": after_identity,
+                    "zero_callback": zero_callback,
+                    "zero_write": zero_write,
+                }),
+                1: _pass_entry(adapter_inferred_rejected, {
+                    "negative_probe": "adapter-inferred automatic retry remained rejected before callback and by the independent SQL CHECK",
+                    "automatic_retry": exact_shape_record["retry_policy"]["automatic_retry"],
+                    "native_rejection": exact_rejection,
+                    "sql_negative": sql_negative,
+                    "zero_callback": zero_callback,
+                    "zero_write": zero_write,
+                }),
+            },
+            "external_io_count": 0,
+            "write_tally": tally,
+            "observed": {
+                "disposition": "rejected",
+                "error_code": None,
+                "candidate": candidate_material,
+                "valid_control": control,
+                "exact_shape_rejection": exact_rejection,
+                "descriptor_rejection": descriptor_rejection,
+                "callback_delta_after_valid_control": callback_delta,
+                "transaction_delta_after_valid_control": transaction_delta,
+                "sql_negative": sql_negative,
+                "frame_probe": frame_probe,
+                "identity_counts_before": before_identity,
+                "identity_counts_after": after_identity,
+            },
+        }
+    finally:
+        if session is not None:
+            session.close()
+        owner_connection.close()
+
+
 def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
     from v29 import migrations
 
@@ -3302,6 +3725,7 @@ def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
                 "ES-BOUNDARY-001": _execute_es_boundary(cluster, connection, owner_login),
                 "ES-OUTCOME-001": _execute_es_outcome(cluster, connection, owner_login),
                 "ES-CLAIM-CAS-001": _execute_es_claim_cas(claim_cas_physical),
+                "ES-RETRY-001": _execute_es_retry_policy(cluster, connection, owner_login),
                 "OA-ADMIT-001": _execute_oa_admit(connection),
                 "OA-ADMIT-REPLAY-001": _execute_oa_admit_replay(connection),
                 "OA-APPROVAL-001": _execute_oa_approval(cluster, connection),
