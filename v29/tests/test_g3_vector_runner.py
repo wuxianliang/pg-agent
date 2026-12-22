@@ -116,12 +116,12 @@ def check_positive_batch() -> dict:
     by_id = {document["vector_id"]: document for document in documents}
     counts = outcome["public"]["counts"]
     check(len(documents) == 23, "runner emits one independent result document for each vector")
-    check(counts == {"pass": 20, "fail": 0, "not_run": 1, "not_applicable": 2},
+    check(counts == {"pass": 21, "fail": 0, "not_run": 0, "not_applicable": 2},
           f"settlement-projection-batch status partition mismatch: {counts}")
     check({document["vector_id"] for document in documents if document["status"] == "pass"} == EXPECTED_PASS,
-          "exactly twenty implemented lanes pass while only OA expiry-budget remains not_run")
-    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 1,
-          "exactly one required vector remains not_run")
+          "exactly twenty-one implemented lanes pass with no required lane left not_run")
+    check(sum(1 for document in documents if document["g3_requirement"] == "required" and document["status"] == "not_run") == 0,
+          "no required vector remains not_run")
     check({document["vector_id"] for document in documents if document["status"] == "not_applicable"} == {"OA-CANCEL-001", "OA-RESTORE-001"},
           "two deferred vectors remain not_applicable")
 
@@ -465,6 +465,51 @@ def check_positive_batch() -> dict:
     check(expiry["lane_evidence"].get("precommit_expiry", {}).get("expiry_evidence", {}).get("database_clock_confirmed") is True,
           "pre-commit expiry is controlled by the database clock")
 
+    expiry_action = by_id["OA-EXPIRY-002"]
+    check(expiry_action["status"] == "pass" and expiry_action["missing_assertion_indices"] == [] and
+          expiry_action["missing_forbidden_indices"] == [],
+          "OA expiry action-checkpoint lane passes with all frozen indices covered")
+    check(len(expiry_action["assertions"]) == 5 and len(expiry_action["forbidden_probes"]) == 3,
+          "OA expiry action-checkpoint emits exactly five assertion and three forbidden rows")
+    check(all(row["status"] == "pass" for row in expiry_action["assertions"] + expiry_action["forbidden_probes"]),
+          "OA expiry action-checkpoint assertion and forbidden probes all pass")
+    expiry_lane = expiry_action["lane_evidence"]
+    expired_case = expiry_lane["expired"]
+    valid_case = expiry_lane["valid"]
+    revoked_case = expiry_lane["revoked"]
+    check(expired_case["report"].get("stage") == "approval_checkpoint" and
+          expired_case["report"].get("reason") == "approval_expired" and
+          expired_case["report"].get("action_attempted") is False and
+          expired_case["evidence_files"] == [],
+          "expired approval fails closed at op33 before any external action or evidence file")
+    check(expired_case["expiry_evidence"].get("database_clock_confirmed") is True,
+          "post-boundary expiry is confirmed against the database clock")
+    check(valid_case["report"].get("stage") == "settled" and
+          valid_case["report"].get("action_attempted") is True and
+          len(valid_case["evidence_files"]) == 1 and
+          valid_case["checkpoint"].get("status") == "Valid",
+          "valid control reaches the real action and settles through the same checkpoint path")
+    check(revoked_case["report"].get("stage") == "approval_checkpoint" and
+          revoked_case["report"].get("reason") == "approval_revoked" and
+          revoked_case["report"].get("action_attempted") is False and
+          revoked_case["evidence_files"] == [],
+          "revoked-after-boundary control fails closed at op33 without external action")
+    for case in (expired_case, valid_case, revoked_case):
+        check(case["create_envelope_carries_approval_ref"] is True and
+              case["approval_issue"].get("approval_ref_matches_create_envelope") is True and
+              case["boundary_consumption"].get("exact_boundary_consumed") is True and
+              len(case["boundary_rows"]) == 1,
+              case["label"] + " binds create-envelope approval_ref, production approval_issue and exact consumed boundary")
+    check(expired_case["obligation_final"].get("state") == "executing" and
+          revoked_case["obligation_final"].get("state") == "executing" and
+          valid_case["obligation_final"].get("state") == "settled",
+          "negative checkpoint cases preserve the executing obligation while the valid control settles")
+    check(all(case["compensation_attempts"] == [] for case in (expired_case, valid_case, revoked_case)) and
+          all(case["obligation_final"].get("state") != "resolved_not_sent" for case in (expired_case, valid_case, revoked_case)),
+          "OA expiry action-checkpoint performs no untrusted negative compensation or resolved_not_sent settlement")
+    check(len(expiry_action["write_tally"].get("sub_windows", [])) == 3,
+          "OA expiry action-checkpoint write tally carries the three independent action windows")
+
     comp = by_id["OA-COMP-NOTSENT-001"]
     check(comp["status"] == "pass" and comp["missing_assertion_indices"] == [] and comp["missing_forbidden_indices"] == [],
           "OA compensation-not-sent lane passes with all frozen indices covered")
@@ -511,7 +556,7 @@ def check_positive_batch() -> dict:
     check(all(row["status"] == "pass" for row in claimed["forbidden_probes"]),
           "OA claimed-no-boundary forbidden probes pass")
     for vector_id in ("OA-ADMIT-001", "OA-ADMIT-REPLAY-001", "OA-APPROVAL-001", "OA-EXPIRY-001",
-                      "OA-COMP-NOTSENT-001", "OA-VISIBILITY-001", "OA-CLAIMED-NO-BOUNDARY-001"):
+                      "OA-EXPIRY-002", "OA-COMP-NOTSENT-001", "OA-VISIBILITY-001", "OA-CLAIMED-NO-BOUNDARY-001"):
         tally = by_id[vector_id]["write_tally"]
         check(tally.get("setup_window", {}).get("accounting") == "excluded_before_baseline" and
               "observation_window" in tally,

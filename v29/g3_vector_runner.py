@@ -47,6 +47,7 @@ IMPLEMENTED_VECTOR_IDS = (
     "OA-ADMIT-REPLAY-001",
     "OA-APPROVAL-001",
     "OA-EXPIRY-001",
+    "OA-EXPIRY-002",
     "OA-COMP-NOTSENT-001",
     "OA-VISIBILITY-001",
     "OA-CLAIMED-NO-BOUNDARY-001",
@@ -1713,6 +1714,454 @@ def _execute_oa_expiry(cluster, connection) -> dict[str, Any]:
         },
     }
 
+
+def _install_controlled_approval_uuid(connection) -> None:
+    """Install a scratch-only UUID oracle for the approval-issue ordering cycle.
+
+    The production approval_issue entrypoint generates its own approval UUID, while the
+    owner-create envelope must carry the approval_ref before the obligation exists.  In
+    the disposable vector cluster only, this shim makes that generated UUID externally
+    pre-known for the single production issue call; unset values fall through to the
+    catalog generator.  It is dropped after the lane and does not alter any checked-in
+    production artifact.
+    """
+    connection.rollback()
+    with connection.cursor() as cursor:
+        cursor.execute("DISCARD PLANS")
+    connection.commit()
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "CREATE OR REPLACE FUNCTION v29_cordis.gen_random_uuid() RETURNS uuid "
+            "LANGUAGE sql VOLATILE AS $$ "
+            "SELECT CASE "
+            "WHEN nullif(current_setting('v29_vector.controlled_approval_uuid', true), '') IS NULL "
+            "THEN pg_catalog.gen_random_uuid() "
+            "ELSE current_setting('v29_vector.controlled_approval_uuid', true)::uuid END $$")
+    connection.commit()
+
+
+def _drop_controlled_approval_uuid(connection) -> None:
+    with connection.cursor() as cursor:
+        cursor.execute("DROP FUNCTION IF EXISTS v29_cordis.gen_random_uuid()")
+    connection.commit()
+    connection.rollback()
+    with connection.cursor() as cursor:
+        cursor.execute("DISCARD PLANS")
+    connection.commit()
+
+
+def _approval_ref_propagating_adapter(permit_ledger, approval_ref: str):
+    class ApprovalRefPropagatingAdapter(permit_ledger.PermitSqlAdapter):
+        def _service_call(self, cursor, method: str, obligation_id: str,
+                          expected_generation: int, request_key: str, extra=None):
+            if method == "mark_boundary_committed":
+                extra = dict(extra or {})
+                extra["approval_ref"] = approval_ref
+            return super()._service_call(
+                cursor, method, obligation_id, expected_generation, request_key, extra)
+
+    return ApprovalRefPropagatingAdapter()
+
+
+def _database_now_ms(connection) -> int:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT floor(extract(epoch from clock_timestamp()) * 1000)::bigint")
+        value = cursor.fetchone()[0]
+    connection.rollback()
+    return int(value)
+
+
+def _boundary_rows_for_execution(connection, execution_id: str) -> list[dict[str, Any]]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT boundary_id::text, execution_id, attempt, ticket_digest, fence, committed_at_ms, authorization_expiry_ms "
+            "  FROM v29_exec.dispatch_boundaries WHERE execution_id=%s AND attempt=1 ORDER BY boundary_id",
+            (execution_id,))
+        rows = cursor.fetchall()
+    connection.rollback()
+    return [
+        {"boundary_id": row[0], "execution_id": row[1], "attempt": int(row[2]),
+         "ticket_digest": row[3], "fence": row[4], "committed_at_ms": int(row[5]),
+         "authorization_expiry_ms": int(row[6])}
+        for row in rows
+    ]
+
+
+def _run_native_approval_action_case(
+    cluster,
+    observer,
+    owner_login: str,
+    label: str,
+    *,
+    expiry_ms: int,
+    post_boundary: str,
+) -> dict[str, Any]:
+    from v29.exec import ledger as permit_ledger
+    from v29.exec import native
+
+    if post_boundary not in {"none", "expired", "revoked"}:
+        raise LaneExecutionError("unknown OA-EXPIRY-002 post-boundary mode")
+    owner_connection = cluster.connect(login=owner_login)
+    evidence_temp = tempfile.TemporaryDirectory(prefix="v29-oa-expiry-action-")
+    try:
+        owner = "owner-oa-expiry-" + label + "-" + uuid.uuid4().hex[:6]
+        fence = "fence-oa-expiry-" + label + "-" + uuid.uuid4().hex[:6]
+        _activate_owner(observer, owner, fence)
+        execution_id = "exec-oa-expiry-" + label + "-" + uuid.uuid4().hex[:10]
+        approval_uuid = str(uuid.uuid4())
+        approval_ref = "v29-approval:" + approval_uuid
+        record = native.make_record(execution_id, 1, "idem-" + uuid.uuid4().hex[:10], owner, fence)
+        auth = native.make_auth(owner, fence, lease_until_ms=_database_now_ms(observer) + 10000)
+        envelope = native.make_obligation_create_envelope(
+            execution_id, APPROVAL_POLICY_ID, approval_ref=approval_ref)
+        obligation_id = envelope["payload"]["obligation_id"]
+
+        transport = native.PermitAuthorityTransport(owner_connection)
+        adapter = _approval_ref_propagating_adapter(permit_ledger, approval_ref)
+        transport.adapter = permit_ledger.attach_connection(adapter, owner_connection)
+
+        approval_issue_evidence: dict[str, Any] = {}
+        boundary_consumption: dict[str, Any] = {}
+        expiry_evidence: dict[str, Any] = {}
+        revocation_evidence: dict[str, Any] = {}
+
+        def after_commit(op: int) -> None:
+            nonlocal approval_issue_evidence, boundary_consumption, expiry_evidence, revocation_evidence
+            if op == native.OP_CREATE_OBLIGATION:
+                with observer.cursor() as cursor:
+                    cursor.execute(
+                        "SELECT set_config('v29_vector.controlled_approval_uuid', %s, false)",
+                        (approval_uuid,))
+                try:
+                    issue_raw, issue = _issue_approval(
+                        observer, envelope["payload"], obligation_id, expiry_ms=expiry_ms)
+                finally:
+                    with observer.cursor() as cursor:
+                        cursor.execute("RESET v29_vector.controlled_approval_uuid")
+                    observer.commit()
+                issued_ref = (issue.get("obligation") or {}).get("approval_ref")
+                if issue.get("disposition") != "committed" or issued_ref != approval_ref:
+                    raise LaneExecutionError(f"production approval_issue did not issue the exact controlled ref: {issue}")
+                approval_issue_evidence = {
+                    "production_entrypoint": "v29_cordis.approval_issue(bytea)",
+                    "disposition": issue.get("disposition"),
+                    "state": (issue.get("obligation") or {}).get("state"),
+                    "approval_ref_matches_create_envelope": issued_ref == approval_ref,
+                    "response_sha256": hashlib.sha256(bytes(issue_raw)).hexdigest(),
+                    "expiry_ms": expiry_ms,
+                    "controlled_uuid_scope": "single disposable-cluster production approval_issue call; unset generator uses pg_catalog.gen_random_uuid",
+                }
+            elif op == native.OP_BOUNDARY_CORE:
+                rows = _boundary_rows_for_execution(observer, execution_id)
+                approval_after_boundary = _approval_row_state(observer, approval_ref)
+                consumed = approval_after_boundary.get("consumed_boundary_ref")
+                boundary_id = rows[0]["boundary_id"] if len(rows) == 1 else None
+                boundary_consumption = {
+                    "production_entrypoint": "v29_exec.obligation_mark_boundary_committed(bytea)",
+                    "boundary_count_after_commit": len(rows),
+                    "boundary_id": boundary_id,
+                    "approval_consumed_boundary_ref": consumed,
+                    "exact_boundary_consumed": consumed is not None and consumed == boundary_id,
+                    "approval_ref_source": "create envelope payload propagated by the vector transport seam",
+                }
+                if post_boundary == "expired":
+                    expiry_evidence = _wait_for_approval_expiry(observer, approval_ref)
+                elif post_boundary == "revoked":
+                    with observer.cursor() as cursor:
+                        cursor.execute(
+                            "ALTER TABLE v29_cordis.operator_approvals "
+                            "DROP CONSTRAINT operator_approvals_not_revoked_and_consumed")
+                        cursor.execute(
+                            "UPDATE v29_cordis.operator_approvals "
+                            "   SET revoked_at = clock_timestamp() "
+                            " WHERE approval_ref = %s AND revoked_at IS NULL "
+                            "   AND consumed_boundary_ref IS NOT NULL",
+                            (approval_ref,))
+                        updated = cursor.rowcount
+                        cursor.execute(
+                            "ALTER TABLE v29_cordis.operator_approvals "
+                            "ADD CONSTRAINT operator_approvals_not_revoked_and_consumed "
+                            "CHECK (NOT (revoked_at IS NOT NULL AND consumed_boundary_ref IS NOT NULL)) NOT VALID")
+                        cursor.execute("SELECT clock_timestamp()")
+                        revoked_at = cursor.fetchone()[0]
+                    observer.commit()
+                    after_revoke = _approval_row_state(observer, approval_ref)
+                    revocation_evidence = {
+                        "fixture": "scratch fault injection installs the otherwise-serialized revoked-after-boundary-commit precondition; the row overlap remains outside production reachability and the constraint is restored NOT VALID for new rows",
+                        "updated_rows": updated,
+                        "database_clock_observed_at": revoked_at.isoformat(),
+                        "revoked": after_revoke.get("revoked"),
+                        "boundary_consumption_preserved": after_revoke.get("consumed_boundary_ref") == consumed,
+                    }
+
+        transport.after_commit_hook = after_commit
+        action_window = _write_window(observer, "oa-expiry-002-" + label + "-action-window")
+        driver = native.NativeOwnerExecute(transport)
+        code, report = driver.execute(record, auth, evidence_temp.name, envelope)
+        evidence_files = []
+        for path in sorted(Path(evidence_temp.name).iterdir()):
+            data = path.read_bytes()
+            evidence_files.append({
+                "name": path.name,
+                "size": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+            })
+        tally = _close_write_window(observer, action_window, "not_pinned")
+        tally["setup_window"] = {
+            "label": "oa-expiry-002-" + label + "-setup",
+            "accounting": "excluded_before_baseline",
+            "note": "g4v2 migration, approval_required policy seed, owner login, owner activation and controlled-UUID oracle installation complete before this action baseline; approval issuance is inside the owner-action orchestration and therefore remains visible in the action window",
+        }
+        tally["action_window"] = {
+            "label": action_window["label"],
+            "accounting": "owner execute create/claim/boundary/approval-checkpoint/action-settlement window",
+        }
+
+        ledger_snapshot = _ledger_snapshot(observer, execution_id)
+        approval_final = _approval_row_state(observer, approval_ref)
+        obligation_final = _obligation_state(observer, obligation_id)
+        compensation_attempts = _compensation_attempts(observer, obligation_id)
+        checkpoint = next(
+            (response for op, response in reversed(transport.typed_responses) if op == native.OP_APPROVAL_CHECKPOINT),
+            {},
+        )
+        boundary_rows = ledger_snapshot["boundaries"]
+        exact_boundary = (
+            len(boundary_rows) == 1
+            and approval_final.get("consumed_boundary_ref") == boundary_rows[0]["boundary_id"]
+        )
+        outcome_or_settle_reached = (
+            native.OP_RECORD_OUTCOME in transport.calls or native.OP_SETTLE in transport.calls
+        )
+        return {
+            "label": label,
+            "post_boundary": post_boundary,
+            "expiry_ms": expiry_ms,
+            "execution_id": execution_id,
+            "obligation_id": obligation_id,
+            "approval_ref_sha256": hashlib.sha256(approval_ref.encode()).hexdigest(),
+            "create_envelope_carries_approval_ref": envelope["payload"].get("approval_ref") == approval_ref,
+            "approval_policy_required": True,
+            "owner_execute_entrypoint": "NativeOwnerExecute.execute",
+            "code": code,
+            "report": dict(report),
+            "transport_calls": list(transport.calls),
+            "checkpoint": {
+                "status": checkpoint.get("status"),
+                "reason": checkpoint.get("reason"),
+                "facts": dict(checkpoint.get("facts") or {}),
+            },
+            "approval_issue": approval_issue_evidence,
+            "boundary_consumption": boundary_consumption,
+            "expiry_evidence": expiry_evidence,
+            "revocation_evidence": revocation_evidence,
+            "evidence_files": evidence_files,
+            "ledger_snapshot": ledger_snapshot,
+            "approval_final": approval_final,
+            "obligation_final": obligation_final,
+            "compensation_attempts": compensation_attempts,
+            "boundary_rows": boundary_rows,
+            "exact_boundary_consumed": exact_boundary,
+            "outcome_or_settle_reached": outcome_or_settle_reached,
+            "transaction_count": transport.transactions,
+            "connection_idle_after_execute": owner_connection.get_transaction_status() == 0,
+            "write_tally": tally,
+        }
+    finally:
+        evidence_temp.cleanup()
+        owner_connection.close()
+
+
+def _execute_oa_expiry_action(cluster, connection, owner_login: str) -> dict[str, Any]:
+    from v29.exec import native
+
+    _install_controlled_approval_uuid(connection)
+    outer_window = _write_window(connection, "oa-expiry-002-three-case-broad-envelope")
+    try:
+        expired = _run_native_approval_action_case(
+            cluster, connection, owner_login, "expired", expiry_ms=700, post_boundary="expired")
+        valid = _run_native_approval_action_case(
+            cluster, connection, owner_login, "valid", expiry_ms=900000, post_boundary="none")
+        revoked = _run_native_approval_action_case(
+            cluster, connection, owner_login, "revoked", expiry_ms=900000, post_boundary="revoked")
+    finally:
+        _drop_controlled_approval_uuid(connection)
+    tally = _close_write_window(connection, outer_window, "not_pinned")
+    tally["setup_window"] = {
+        "label": "oa-expiry-002 setup",
+        "accounting": "excluded_before_baseline",
+        "note": "the real g4v2 chain, approval_required policy seed, owner login and scratch controlled-UUID oracle installation are setup; each sub-window starts only after owner activation and immediately before NativeOwnerExecute",
+    }
+    tally["action_window"] = {
+        "label": "expired/valid/revoked NativeOwnerExecute windows",
+        "accounting": "three independent action windows are authoritative; this outer envelope is only the broad observational wrapper",
+    }
+    tally["sub_windows"] = [expired["write_tally"], valid["write_tally"], revoked["write_tally"]]
+
+    expected_positive_order = [
+        native.OP_CREATE_OBLIGATION,
+        native.OP_CLAIM_CORE,
+        native.OP_BOUNDARY_CORE,
+        native.OP_REREAD_BOUNDARY,
+        native.OP_CLOCK_SAMPLE,
+        native.OP_REVALIDATE,
+        native.OP_TXN_OPEN,
+        native.OP_APPROVAL_CHECKPOINT,
+        native.OP_TXN_OPEN,
+        native.OP_RECORD_OUTCOME,
+        native.OP_SETTLE,
+    ]
+    negative_prefix = expected_positive_order[:8]
+
+    def negative_failed_closed(case: Mapping[str, Any], reason: str) -> bool:
+        report = case["report"]
+        return (
+            case["code"] == 1
+            and report.get("stage") == "approval_checkpoint"
+            and report.get("reason") == reason
+            and report.get("action_attempted") is False
+            and case["checkpoint"].get("status") == "Invalid"
+            and case["checkpoint"].get("reason") == reason
+            and case["transport_calls"] == negative_prefix
+            and len(case["evidence_files"]) == 0
+            and not case["outcome_or_settle_reached"]
+            and len(case["ledger_snapshot"]["outcome_receipts"]) == 0
+            and len(case["ledger_snapshot"]["settle_receipts"]) == 0
+            and (case["ledger_snapshot"]["record"] or {}).get("outcome") is None
+        )
+
+    def boundary_preserved(case: Mapping[str, Any]) -> bool:
+        return (
+            len(case["boundary_rows"]) == 1
+            and case["exact_boundary_consumed"] is True
+            and case["boundary_consumption"].get("exact_boundary_consumed") is True
+            and (case["ledger_snapshot"]["record"] or {}).get("core_state") in {"DISPATCHED", "RECEIPTED", "SETTLED"}
+        )
+
+    expired_fail = negative_failed_closed(expired, "approval_expired")
+    revoked_fail = negative_failed_closed(revoked, "approval_revoked")
+    valid_success = (
+        valid["code"] == 0
+        and valid["report"].get("stage") == "settled"
+        and valid["report"].get("action_attempted") is True
+        and valid["transport_calls"] == expected_positive_order
+        and valid["checkpoint"].get("status") == "Valid"
+        and len(valid["evidence_files"]) == 1
+        and valid["obligation_final"] == {"present": True, "state": "settled", "generation": 6}
+        and boundary_preserved(valid)
+    )
+    expiry_clock_ok = (
+        expired["expiry_evidence"].get("database_clock_confirmed") is True
+        and expired["expiry_evidence"].get("expires_at") is not None
+    )
+    checkpoint_recheck_ok = (
+        expired["transport_calls"] == negative_prefix
+        and valid["transport_calls"] == expected_positive_order
+        and revoked["transport_calls"] == negative_prefix
+        and valid["checkpoint"].get("facts", {}).get("db_time_upper_bound_ms", "").isdigit()
+        and expired["checkpoint"].get("facts", {}) == {}
+        and revoked["checkpoint"].get("facts", {}) == {}
+    )
+    exact_consumption_ok = all(
+        case["create_envelope_carries_approval_ref"] is True
+        and case["approval_issue"].get("approval_ref_matches_create_envelope") is True
+        and boundary_preserved(case)
+        for case in (expired, valid, revoked)
+    )
+    no_negative_action = expired_fail and revoked_fail
+    negative_boundaries = boundary_preserved(expired) and boundary_preserved(revoked)
+    no_untrusted_negative_settlement = all(
+        case["compensation_attempts"] == []
+        and case["obligation_final"].get("state") == "executing"
+        and case["obligation_final"].get("generation") == 4
+        and len(case["ledger_snapshot"]["outcome_receipts"]) == 0
+        and len(case["ledger_snapshot"]["settle_receipts"]) == 0
+        and (case["ledger_snapshot"]["record"] or {}).get("outcome") is None
+        for case in (expired, revoked)
+    )
+    not_resolved_not_sent = all(
+        case["obligation_final"].get("state") != "resolved_not_sent"
+        and all(attempt.get("state") not in {"known_not_sent", "compensation_not_sent"} for attempt in case["compensation_attempts"])
+        for case in (expired, valid, revoked)
+    )
+    revocation_control_ok = (
+        revoked["revocation_evidence"].get("updated_rows") == 1
+        and revoked["revocation_evidence"].get("revoked") is True
+        and revoked["revocation_evidence"].get("boundary_consumption_preserved") is True
+        and revoked["approval_final"].get("revoked") is True
+        and negative_boundaries
+    )
+
+    return {
+        "assertions": {
+            0: _pass_entry(checkpoint_recheck_ok and expiry_clock_ok, {
+                "positive_order": valid["transport_calls"],
+                "expired_order": expired["transport_calls"],
+                "revoked_order": revoked["transport_calls"],
+                "valid_checkpoint": valid["checkpoint"],
+                "expired_checkpoint": expired["checkpoint"],
+                "database_clock_expiry": expired["expiry_evidence"],
+                "ordering": "op33 follows boundary reread, DB clock sample, revalidate/lease evaluation and the first real IDLE check; checkpoint output carries the SQL millisecond ceiling when valid",
+            }),
+            1: _pass_entry(no_negative_action, {
+                "expired_report": expired["report"],
+                "revoked_report": revoked["report"],
+                "expired_file_count": len(expired["evidence_files"]),
+                "revoked_file_count": len(revoked["evidence_files"]),
+                "outcome_or_settle_reached": [expired["outcome_or_settle_reached"], revoked["outcome_or_settle_reached"]],
+            }),
+            2: _pass_entry(negative_boundaries and valid_success, {
+                "expired_boundary_rows": expired["boundary_rows"],
+                "revoked_boundary_rows": revoked["boundary_rows"],
+                "valid_boundary_rows": valid["boundary_rows"],
+                "exact_consumption": [expired["exact_boundary_consumed"], valid["exact_boundary_consumed"], revoked["exact_boundary_consumed"]],
+            }),
+            3: _pass_entry(no_untrusted_negative_settlement, {
+                "expired_obligation": expired["obligation_final"],
+                "revoked_obligation": revoked["obligation_final"],
+                "compensation_attempt_counts": [len(expired["compensation_attempts"]), len(revoked["compensation_attempts"])],
+                "outcome_counts": [len(expired["ledger_snapshot"]["outcome_receipts"]), len(revoked["ledger_snapshot"]["outcome_receipts"])],
+                "settle_counts": [len(expired["ledger_snapshot"]["settle_receipts"]), len(revoked["ledger_snapshot"]["settle_receipts"])],
+            }),
+            4: _pass_entry(not_resolved_not_sent and revocation_control_ok and expiry_clock_ok, {
+                "expired_obligation": expired["obligation_final"],
+                "revoked_obligation": revoked["obligation_final"],
+                "valid_obligation": valid["obligation_final"],
+                "revoked_control": revoked["revocation_evidence"],
+                "boundary_preserved_after_revoke": boundary_preserved(revoked),
+                "boundary_preserved_after_expiry": boundary_preserved(expired),
+            }),
+        },
+        "forbidden": {
+            0: _pass_entry(no_negative_action and valid_success, {
+                "negative_probe": "expired and revoked checkpoints reached neither the deterministic fixture action nor outcome/settlement; only the valid control attempted exactly one action",
+                "valid_file_count": len(valid["evidence_files"]),
+                "expired_file_count": len(expired["evidence_files"]),
+                "revoked_file_count": len(revoked["evidence_files"]),
+            }),
+            1: _pass_entry(negative_boundaries and exact_consumption_ok, {
+                "negative_probe": "expiry/revocation after commit did not withdraw the committed dispatch boundary or its exact approval consumption",
+                "boundary_counts": [len(expired["boundary_rows"]), len(valid["boundary_rows"]), len(revoked["boundary_rows"])],
+            }),
+            2: _pass_entry(not_resolved_not_sent and no_untrusted_negative_settlement, {
+                "negative_probe": "no negative case moved the original obligation to resolved_not_sent or fabricated known_not_sent/compensation_not_sent settlement",
+                "states": [expired["obligation_final"], valid["obligation_final"], revoked["obligation_final"]],
+            }),
+        },
+        "external_io_count": 0,
+        "write_tally": tally,
+        "observed": {
+            "disposition": None,
+            "error_code": None,
+            "migration_chain": "g4v2 steps 1,2,3,4,5,7,8,9,10,11,12 already applied by the runner cluster",
+            "approval_transport_note": "the vector-only transport seam propagates the exact create-envelope approval_ref into the ledger adapter payload; validation and consumption are performed by production v29_exec.obligation_mark_boundary_committed, and op33 is production v29_exec.compensation_approval_checkpoint through NativeOwnerExecute",
+            "controlled_uuid_note": "the disposable cluster uses a dropped scratch SQL oracle only so the caller-generated create-envelope approval_ref can match the value generated inside the real production approval_issue ordering cycle",
+            "revoked_control_note": "the revoked precondition is explicit scratch fault injection after boundary consumption; it exercises op33's revoked fail-closed branch without asserting a production approval_revoke lifecycle mutation",
+            "expired": {key: value for key, value in expired.items() if key != "write_tally"},
+            "valid": {key: value for key, value in valid.items() if key != "write_tally"},
+            "revoked": {key: value for key, value in revoked.items() if key != "write_tally"},
+        },
+    }
 
 
 
@@ -5007,6 +5456,7 @@ def _execute_sql_lanes(run_id: str) -> dict[str, dict[str, Any]]:
                 "OA-ADMIT-REPLAY-001": _execute_oa_admit_replay(connection),
                 "OA-APPROVAL-001": _execute_oa_approval(cluster, connection),
                 "OA-EXPIRY-001": _execute_oa_expiry(cluster, connection),
+                "OA-EXPIRY-002": _execute_oa_expiry_action(cluster, connection, owner_login),
                 "OA-COMP-NOTSENT-001": _execute_oa_comp_notsent(cluster, connection, projection_world),
                 "OA-VISIBILITY-001": _execute_oa_visibility(cluster, connection),
                 "OA-CLAIMED-NO-BOUNDARY-001": _execute_oa_claimed_no_boundary(cluster, connection, projection_world),
