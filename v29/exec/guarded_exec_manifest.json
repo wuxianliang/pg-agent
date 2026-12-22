@@ -1,5 +1,5 @@
 {
- "adaptations_sha256": "49c1d30bd1f5f55dcef3724000ef0bc7e04aa48f457f665f5bc661a86f3c53f6",
+ "adaptations_sha256": "59f516f1460270b5c840145f21315816fc22d48da5ec0511e3bd77edc77adda3",
  "base_sha256": "bb2cce86370bd53057630ad49fa3be8b28658e12ba9c61885456192c9dbe85cd",
  "cordis_approval_function_count": 4,
  "cordis_approval_functions": [
@@ -108,6 +108,6 @@
  "schema": "v29-g3-guarded-exec-manifest-v1",
  "service_methods": 16,
  "step": "0010_exec_obligation_contract_v2",
- "step_bytes": 59678,
- "step_sha256": "e0626efbe95a64cdb4d44bce78e48c19db6331fa7d65d38109a6285bf3d8414c"
+ "step_bytes": 64477,
+ "step_sha256": "4253ebdd96f5c9696253786a30f217e75cfbd08ae9b5f9d113a6ecf6b7f3334e"
 }

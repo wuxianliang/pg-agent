@@ -1104,6 +1104,132 @@ ALTER FUNCTION v29_exec.restore_epoch_record_check(bytea) OWNER TO v29_exec_owne
 REVOKE ALL ON FUNCTION v29_exec.restore_epoch_record_check(bytea) FROM PUBLIC;
 
 
+-- OA-EXPIRY-002 additive action-edge approval checkpoint.  The function is
+-- internal to the exec owner transport rather than a contract-v2 service
+-- entrypoint.  It takes one strict canonical bytea request, locks exactly the
+-- named approval row, and returns a bytea fact object; it never consumes,
+-- revokes, or otherwise writes the approval.
+DO $checkpoint_helper$
+BEGIN
+  EXECUTE 'CREATE ' || $ddl$
+FUNCTION v29_exec.compensation_approval_checkpoint(p_request bytea)
+RETURNS bytea
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = v29_exec, v29_cordis, pg_catalog
+AS $checkpoint$
+DECLARE
+  request jsonb;
+  strict_error text;
+  key_count integer;
+  approval record;
+  obligation record;
+  v_approval_ref text;
+  v_obligation_id uuid;
+  v_run_id uuid;
+  v_policy_id text;
+  v_boundary_ref text;
+  now_ceiling_ms bigint;
+  expiry_ceiling_ms bigint;
+  invalid_reason text := NULL;
+  valid boolean := false;
+BEGIN
+  SELECT ceil(extract(epoch from clock_timestamp()) * 1000)::bigint INTO now_ceiling_ms;
+  strict_error := v29_exec.strict_canonical_error(p_request);
+  IF strict_error IS NOT NULL THEN
+    invalid_reason := 'malformed_request';
+  ELSE
+    BEGIN
+      request := convert_from(p_request, 'UTF8')::jsonb;
+    EXCEPTION WHEN others THEN
+      request := NULL;
+      invalid_reason := 'malformed_request';
+    END;
+  END IF;
+
+  IF invalid_reason IS NULL THEN
+    IF jsonb_typeof(request) <> 'object'
+       OR request->>'schema' IS DISTINCT FROM 'v29-exec-approval-checkpoint/v1' THEN
+      invalid_reason := 'malformed_request';
+    ELSE
+      SELECT count(*) INTO key_count FROM jsonb_object_keys(request) AS key(name);
+      IF key_count <> 6 OR EXISTS (
+        SELECT 1 FROM jsonb_object_keys(request) AS key(name)
+         WHERE key.name NOT IN ('schema', 'approval_ref', 'boundary_ref', 'obligation_id', 'run_id', 'compensation_policy_id')
+      ) THEN
+        invalid_reason := 'malformed_request';
+      END IF;
+    END IF;
+  END IF;
+
+  IF invalid_reason IS NULL THEN
+    v_approval_ref := request->>'approval_ref';
+    v_boundary_ref := request->>'boundary_ref';
+    v_policy_id := request->>'compensation_policy_id';
+    BEGIN
+      v_obligation_id := (request->>'obligation_id')::uuid;
+      v_run_id := (request->>'run_id')::uuid;
+    EXCEPTION WHEN others THEN
+      invalid_reason := 'malformed_request';
+    END;
+    IF invalid_reason IS NULL
+       AND (v_approval_ref IS NULL
+            OR v_approval_ref !~ '^v29-approval:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+            OR v_boundary_ref IS NULL OR v_boundary_ref !~ '[^[:space:]]'
+            OR v_policy_id IS NULL OR v_policy_id !~ '[^[:space:]]') THEN
+      invalid_reason := 'approval_missing';
+    END IF;
+  END IF;
+
+  IF invalid_reason IS NULL THEN
+    SELECT * INTO approval FROM v29_cordis.operator_approvals
+     WHERE operator_approvals.approval_ref = v_approval_ref
+     FOR UPDATE;
+    IF NOT FOUND THEN
+      invalid_reason := 'approval_missing';
+    ELSE
+      SELECT * INTO obligation FROM v29_exec.external_obligations
+       WHERE obligation_id = v_obligation_id;
+      IF NOT FOUND
+         OR obligation.run_id <> v_run_id
+         OR obligation.compensation_policy_id <> v_policy_id
+         OR approval.obligation_id <> v_obligation_id
+         OR approval.run_id <> v_run_id
+         OR approval.compensation_policy_id <> v_policy_id THEN
+        invalid_reason := 'approval_wrong_binding';
+      ELSIF approval.revoked_at IS NOT NULL THEN
+        invalid_reason := 'approval_revoked';
+      ELSIF approval.consumed_boundary_ref IS DISTINCT FROM v_boundary_ref THEN
+        invalid_reason := 'approval_already_consumed';
+      ELSE
+        -- The row-lock wait is part of the checkpoint window: sample the trusted
+        -- clock only after the lock has been acquired, never before it.
+        SELECT ceil(extract(epoch from clock_timestamp()) * 1000)::bigint INTO now_ceiling_ms;
+        expiry_ceiling_ms := ceil(extract(epoch from approval.created_at) * 1000)::bigint + approval.expiry_ms;
+        IF now_ceiling_ms >= expiry_ceiling_ms THEN
+          invalid_reason := 'approval_expired';
+        ELSE
+          valid := true;
+        END IF;
+      END IF;
+    END IF;
+  END IF;
+
+  RETURN convert_to((jsonb_build_object(
+    'approval_ref', v_approval_ref,
+    'db_time_upper_bound_ms', now_ceiling_ms::text,
+    'reason', invalid_reason,
+    'schema', 'v29-exec-approval-checkpoint-result/v1',
+    'valid', valid
+  ))::text, 'UTF8');
+END $checkpoint$;
+  $ddl$;
+END $checkpoint_helper$;
+
+ALTER FUNCTION v29_exec.compensation_approval_checkpoint(bytea) OWNER TO v29_exec_owner;
+REVOKE ALL ON FUNCTION v29_exec.compensation_approval_checkpoint(bytea) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION v29_exec.compensation_approval_checkpoint(bytea) TO v29_exec_owner;
+
 -- Operator approval production surface.  The implementation helper is internal to
 -- v29_cordis; the three frozen bytea entrypoints below keep their original owner,
 -- security-definer mode, search_path and v29_operator-only execute grant.

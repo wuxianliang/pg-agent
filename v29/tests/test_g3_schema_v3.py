@@ -1053,6 +1053,100 @@ def main() -> int:
             check(approval_row(connection, valid_ref)["consumed_boundary_ref"] is None,
                   "start_compensation validates but does not consume the approval before boundary")
 
+            # OA-EXPIRY-002 action-edge checkpoint: direct production SQL semantics.
+            # It is a read-only short transaction over one locked approval row, not a
+            # compensation lifecycle admission and never consumes the approval.
+            def checkpoint_call(payload_for_checkpoint, obligation_for_checkpoint, ref_for_checkpoint, boundary_ref):
+                checkpoint_request = canonical_json_bytes({
+                    "schema": "v29-exec-approval-checkpoint/v1",
+                    "approval_ref": ref_for_checkpoint,
+                    "boundary_ref": boundary_ref,
+                    "obligation_id": obligation_for_checkpoint,
+                    "run_id": payload_for_checkpoint["run_id"],
+                    "compensation_policy_id": payload_for_checkpoint["compensation_policy_id"],
+                })
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT v29_exec.compensation_approval_checkpoint(%s::bytea)",
+                                   (checkpoint_request,))
+                    checkpoint_raw = bytes(cursor.fetchone()[0])
+                connection.commit()
+                return json.loads(checkpoint_raw.decode("utf-8"))
+
+            payload_checkpoint, checkpoint_obligation = create_approval_obligation()
+            _raw, checkpoint_issue = issue_approval(payload_checkpoint, checkpoint_obligation)
+            checkpoint_ref = checkpoint_issue["obligation"]["approval_ref"]
+            checkpoint_valid_boundary = "checkpoint-valid-boundary"
+            _raw, checkpoint_valid_consume = call(
+                connection, "mark_boundary_committed",
+                {"obligation_id": checkpoint_obligation, "expected_version": 1,
+                 "approval_ref": checkpoint_ref, "boundary_ref": checkpoint_valid_boundary},
+                "checkpoint-valid-consume-" + uuid.uuid4().hex[:8])
+            check(checkpoint_valid_consume["disposition"] == "committed",
+                  "op33 valid consumed fixture consumes through the existing boundary surface")
+            checkpoint_valid = checkpoint_call(
+                payload_checkpoint, checkpoint_obligation, checkpoint_ref, checkpoint_valid_boundary)
+            check(checkpoint_valid["schema"] == "v29-exec-approval-checkpoint-result/v1" and
+                  checkpoint_valid["valid"] is True and checkpoint_valid["reason"] is None and
+                  checkpoint_valid["approval_ref"] == checkpoint_ref and
+                  checkpoint_valid["db_time_upper_bound_ms"].isdigit(),
+                  f"op33 SQL checkpoint validates an approval consumed by the exact action boundary: {checkpoint_valid}")
+            check(approval_row(connection, checkpoint_ref)["consumed_boundary_ref"] == checkpoint_valid_boundary,
+                  "op33 SQL checkpoint accepts the exact consumed boundary without consuming again")
+
+            payload_checkpoint_expired, checkpoint_expired_obligation = create_approval_obligation()
+            _raw, checkpoint_expired_issue = issue_approval(
+                payload_checkpoint_expired, checkpoint_expired_obligation, expiry_ms=1)
+            checkpoint_expired_ref = checkpoint_expired_issue["obligation"]["approval_ref"]
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE v29_cordis.operator_approvals SET consumed_boundary_ref = 'checkpoint-expired-boundary' "
+                    "WHERE approval_ref = %s", (checkpoint_expired_ref,))
+            connection.commit()
+            time.sleep(0.02)
+            checkpoint_expired = checkpoint_call(
+                payload_checkpoint_expired, checkpoint_expired_obligation, checkpoint_expired_ref,
+                "checkpoint-expired-boundary")
+            check(checkpoint_expired["valid"] is False and checkpoint_expired["reason"] == "approval_expired",
+                  f"op33 SQL checkpoint uses trusted DB ceiling expiry fail-closed: {checkpoint_expired}")
+
+            payload_checkpoint_revoked, checkpoint_revoked_obligation = create_approval_obligation()
+            _raw, checkpoint_revoked_issue = issue_approval(payload_checkpoint_revoked, checkpoint_revoked_obligation)
+            checkpoint_revoked_ref = checkpoint_revoked_issue["obligation"]["approval_ref"]
+            _raw, _checkpoint_revoke = approval_call(
+                connection, "approval_revoke", "approval_revoke", {"approval_ref": checkpoint_revoked_ref},
+                "checkpoint-revoke-" + uuid.uuid4().hex[:8])
+            checkpoint_revoked = checkpoint_call(
+                payload_checkpoint_revoked, checkpoint_revoked_obligation, checkpoint_revoked_ref,
+                "checkpoint-revoked-boundary")
+            check(checkpoint_revoked["valid"] is False and checkpoint_revoked["reason"] == "approval_revoked",
+                  f"op33 SQL checkpoint refuses a revoked approval: {checkpoint_revoked}")
+
+            payload_checkpoint_wrong, checkpoint_wrong_obligation = create_approval_obligation()
+            payload_checkpoint_other, checkpoint_other_obligation = create_approval_obligation()
+            _raw, checkpoint_other_issue = issue_approval(payload_checkpoint_other, checkpoint_other_obligation)
+            checkpoint_wrong_ref = checkpoint_other_issue["obligation"]["approval_ref"]
+            checkpoint_wrong = checkpoint_call(
+                payload_checkpoint_wrong, checkpoint_wrong_obligation, checkpoint_wrong_ref,
+                "checkpoint-wrong-binding-boundary")
+            check(checkpoint_wrong["valid"] is False and checkpoint_wrong["reason"] == "approval_wrong_binding",
+                  f"op33 SQL checkpoint refuses approval bound to another obligation/run/policy: {checkpoint_wrong}")
+
+            payload_checkpoint_consumed, checkpoint_consumed_obligation = create_approval_obligation()
+            _raw, checkpoint_consumed_issue = issue_approval(payload_checkpoint_consumed, checkpoint_consumed_obligation)
+            checkpoint_consumed_ref = checkpoint_consumed_issue["obligation"]["approval_ref"]
+            _raw, checkpoint_consume_boundary = call(
+                connection, "mark_boundary_committed",
+                {"obligation_id": checkpoint_consumed_obligation, "expected_version": 1,
+                 "approval_ref": checkpoint_consumed_ref, "boundary_ref": "checkpoint-consumed-boundary"},
+                "checkpoint-consume-" + uuid.uuid4().hex[:8])
+            check(checkpoint_consume_boundary["disposition"] == "committed",
+                  "op33 consumed fixture consumes through the existing boundary surface")
+            checkpoint_consumed = checkpoint_call(
+                payload_checkpoint_consumed, checkpoint_consumed_obligation, checkpoint_consumed_ref,
+                "checkpoint-other-boundary")
+            check(checkpoint_consumed["valid"] is False and checkpoint_consumed["reason"] == "approval_already_consumed",
+                  f"op33 SQL checkpoint refuses an approval consumed by another boundary: {checkpoint_consumed}")
+
             _payload_mismatch, mismatch_obligation = create_unknown_approval_obligation()
             mismatch_before = (receipt_count(connection), len(compensation_attempts(connection, mismatch_obligation)))
             _raw, policy_mismatch = call(

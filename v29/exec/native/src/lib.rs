@@ -770,7 +770,10 @@ pub unsafe extern "C" fn v29_owner_execute(
     // The obligation create envelope is caller-supplied but must name this record's
     // execution identity and the exact obligation identity whose acknowledgement can
     // authorize continuing.  A generated or foreign obligation id is not a binding.
-    let expected_obligation_id = match envelope_value {
+    // `approval_ref` is the only optional payload addition: when present it selects
+    // the OA-EXPIRY-002 action-edge checkpoint while leaving all other payload shape
+    // and permit/custody semantics unchanged.
+    let (expected_obligation_id, approval_binding) = match envelope_value {
         JsonValue::Object(envelope) => {
             let envelope_shape = envelope.len() == 6
                 && envelope.get("schema") == Some(&wire_string("v29-exec-seam/v1"))
@@ -791,7 +794,9 @@ pub unsafe extern "C" fn v29_owner_execute(
                         "effect_id", "run_id", "episode_id", "fiber_id",
                         "compensation_policy_id", "compensation_parameters",
                     ];
-                    let exact_payload = payload.len() == required.len()
+                    let has_approval = payload.contains_key("approval_ref");
+                    let exact_payload = (payload.len() == required.len()
+                        || (has_approval && payload.len() == required.len() + 1))
                         && required.iter().all(|key| payload.contains_key(*key));
                     let strings_valid = [
                         "obligation_id", "external_execution_id", "origin_execution_id",
@@ -799,13 +804,26 @@ pub unsafe extern "C" fn v29_owner_execute(
                     ].iter().all(|key| matches!(payload.get(*key), Some(JsonValue::String(value)) if !value.is_empty()));
                     let identity_matches = matches!(payload.get("external_execution_id"), Some(JsonValue::String(value)) if value == record.execution_id());
                     let parameters_valid = matches!(payload.get("compensation_parameters"), Some(JsonValue::Object(_)));
-                    if !(exact_payload && strings_valid && identity_matches && parameters_valid) {
+                    let approval_valid = !has_approval
+                        || matches!(payload.get("approval_ref"), Some(JsonValue::String(value)) if !value.is_empty());
+                    if !(exact_payload && strings_valid && identity_matches && parameters_valid && approval_valid) {
                         fail!("input", "obligation_envelope_mismatch");
                     }
-                    match payload.get("obligation_id") {
+                    let obligation_id = match payload.get("obligation_id") {
                         Some(JsonValue::String(value)) => value.clone(),
                         _ => fail!("input", "obligation_envelope_mismatch"),
-                    }
+                    };
+                    let binding = if has_approval {
+                        match (payload.get("approval_ref"), payload.get("run_id"), payload.get("compensation_policy_id")) {
+                            (Some(JsonValue::String(approval_ref)), Some(JsonValue::String(run_id)), Some(JsonValue::String(policy_id))) => {
+                                Some((approval_ref.clone(), run_id.clone(), policy_id.clone()))
+                            }
+                            _ => fail!("input", "obligation_envelope_mismatch"),
+                        }
+                    } else {
+                        None
+                    };
+                    (obligation_id, binding)
                 }
                 _ => fail!("input", "obligation_envelope_mismatch"),
             }
@@ -953,6 +971,29 @@ pub unsafe extern "C" fn v29_owner_execute(
         }
         Err(pg_clock::ClockBoundError::IntervalOverflow) => {
             fail!("clock_check", "clock_interval_overflow");
+        }
+    }
+
+    // OA-EXPIRY-002 additive checkpoint.  No approval reference means the historical
+    // flow is bit-for-bit unchanged; a supplied reference must validate immediately
+    // before the fixture action.  The callback's short SQL transaction must itself be
+    // entered and left while the controlled connection is IDLE.
+    if let Some((approval_ref, run_id, compensation_policy_id)) = approval_binding.as_ref() {
+        match pg_owner_ledger::approval_checkpoint(
+            callback,
+            approval_ref,
+            &boundary.boundary_id,
+            &expected_obligation_id,
+            run_id,
+            compensation_policy_id,
+        ) {
+            pg_owner_ledger::ApprovalCheckpointResult::Valid { .. } => {}
+            pg_owner_ledger::ApprovalCheckpointResult::Invalid(reason) => fail!("approval_checkpoint", reason),
+            pg_owner_ledger::ApprovalCheckpointResult::Unknown(reason) => fail!("approval_checkpoint", reason),
+        }
+        let idle_after_checkpoint = callback(pg_ledger::OP_TXN_OPEN, std::ptr::null(), 0, std::ptr::null_mut(), 0);
+        if idle_after_checkpoint != 0 {
+            fail!("approval_checkpoint", "non_idle_connection");
         }
     }
 

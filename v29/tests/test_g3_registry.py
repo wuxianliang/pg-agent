@@ -69,7 +69,7 @@ def main() -> int:
                     "  FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                     " WHERE n.nspname = 'v29_exec'")
                 rows = {row[0]: row for row in cursor.fetchall()}
-            check(len(rows) == 47, f"47 functions in v29_exec after additive retry migration, saw {len(rows)}")
+            check(len(rows) == 48, f"48 functions in v29_exec after additive retry migration and op33 checkpoint, saw {len(rows)}")
 
             for method in SERVICE:
                 name = "obligation_" + method
@@ -96,6 +96,14 @@ def main() -> int:
                   "new-attempt policy apply is owner-owned security definer")
             check(rows["new_attempt_authorization_redeem"][2] == "v29_exec_owner" and rows["new_attempt_authorization_redeem"][3] is True,
                   "new-attempt redeemer is owner-owned security definer")
+
+            check("compensation_approval_checkpoint" in rows, "op33 approval checkpoint exists")
+            _, arguments, owner, definer, config = rows["compensation_approval_checkpoint"]
+            check(arguments == "p_request bytea", "op33 approval checkpoint keeps the closed bytea signature")
+            check(owner == "v29_exec_owner", "op33 approval checkpoint is owned by the exec owner")
+            check(definer is True, "op33 approval checkpoint is SECURITY DEFINER")
+            check("search_path=v29_exec, v29_cordis, pg_catalog" in ",".join(config or ()),
+                  "op33 approval checkpoint keeps the frozen search_path")
 
             with connection.cursor() as cursor:
                 cursor.execute(

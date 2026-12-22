@@ -1,17 +1,20 @@
 # V29 G4 conformance matrix
 
 **Verdict: the G4 S0–S2 gates are green on this tree, and the frozen G1
-vector result, G2 behavioral evidence and G3 regression are green — but G4 is delivered with explicit scope limits recorded in
+vector result, G2 behavioral evidence and the last completed G3 regression are green — but G4 is delivered with explicit scope limits recorded in
 the deviation ledger.** G4 closes one session → one run → model/tool → terminal
 and the batch/terminal/unknown/blocked_unknown matrix. It does not claim live
 provider IO, wasm, a general-purpose PostgreSQL `LedgerPort`, or G5–G8.
 
-The G3 **gates** remain green: **24 gates / 1051 cases** as of 2026-12-22 (at G4
+The G3 **gates** were green at the last completed full regression. For the current op33
+tree the active accounting projection is **24 gates / 1068 cases** as of 2026-12-22 (at G4
 closeout they were 22 gates / 632 cases; the intermediate D-G3-01a acceptance tree
 was 968 cases, and the current growth includes the R2/F7 clock repair, additive
-schema-v3/retry-admission registry wiring, and the expanded PostgreSQL ledger gate), and the full
-aggregate is **19/19** — the 15 G3 items plus the four G4 gates, which are now part
-of the aggregate so a G3-side change cannot silently break G4. G1
+schema-v3/retry-admission registry wiring, the expanded PostgreSQL ledger gate, and the
+op33 native-owner checkpoint lanes and registry inventory/ACL checks), and the aggregate composition is **19/19** — the
+15 G3 items plus the four G4 gates, which are now part of the aggregate so a G3-side
+change cannot silently break G4. The focused op33 gates are measured, but a fresh full
+regression run on the final op33 tree is still pending. G1
 `execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`
 is unchanged. The G2 invariant is behavioral rather than a fresh-evidence-digest byte
 freeze: contract v2 explicitly permits controlled catalog/profile wiring in root
@@ -39,7 +42,7 @@ live cases green.
 | G4 static gates | `test_agent_loop.py` 21, `test_terminal_barrier.py` 9 |
 | G4 live gates | `test_agent_loop.py --live` 102, `test_terminal_barrier.py --live` 43 |
 | runtime structural | `test_session.py` 44 and `test_session.py --profile g1-r` 44 |
-| G1/G2/G3 regression | `tools/check_g3_regression.py --through G3-S8 --full`: **24 gates / 1051 cases** as of 2026-12-22 (22 / 632 at G4 closeout); aggregate **19/19** (15 G3 items + `g4_agent_loop`, `g4_agent_loop_live`, `g4_terminal_barrier`, `g4_terminal_barrier_live`) |
+| G1/G2/G3 regression | `tools/check_g3_regression.py --through G3-S8 --full`: projected **24 gates / 1068 cases** as of 2026-12-22 (22 / 632 at G4 closeout); aggregate composition **19/19**, final full rerun pending (15 G3 items + `g4_agent_loop`, `g4_agent_loop_live`, `g4_terminal_barrier`, `g4_terminal_barrier_live`) |
 | frozen artifacts | `v29/cordis/schema_v2.sql`, `v29/cordis/guarded_ddl_manifest.json`, `v29/exec/schema_v1.sql`, legacy `v29/exec/schema_v2.sql`, G1/G2 receipt/manifest artifacts, and `v29/exec/native/v25-core/**` were not edited by the additive migration-10/11/12 increments; root `v29/migrations.py` is the contract-v2 controlled catalog/profile exception, so fresh G2 evidence digests are behavioral evidence rather than invariant bytes |
 
 ## 0.1 Additive G3 contract-v2 / retry-admission baseline (2026-12-22)
@@ -57,16 +60,19 @@ zero-write conflict, stale generation/invalid state is zero-write stale, and val
 policy failures are zero-write `{v,ok,error}` refusals. `obligation_get` is a read-only
 authoritative reread that does not occupy a request receipt.
 
-Evidence boundary: G3-S5 registry is now 134 cases, `test_g3_pg_ledger.py` is 24 cases,
-and the full regression is 24 gates / 1051 cases. The deeper independent gate
-`v29/tests/test_g3_schema_v3.py` passes 440 cases but is not yet part of that regression.
+Evidence boundary: G3-S5 registry is now 139 cases, `test_g3_pg_ledger.py` is 24 cases,
+`test_g3_native_owner.py` is 45 cases (up from 33 for op33), and the full regression is
+24 gates / 1068 cases (a projection pending the final full rerun). The deeper independent gate
+`v29/tests/test_g3_schema_v3.py` passes 454 cases but is not yet part of that regression.
 GC-05 remains **in progress / partial**. Vector execution is partial rather than absent:
-sixteen required lanes pass (the first five ES lanes, `OA-ADMIT-001`,
+twenty required lanes pass (the first five ES lanes, `OA-ADMIT-001`,
 `OA-ADMIT-REPLAY-001`, `OA-EXPIRY-001`, `OA-VISIBILITY-001`, `ES-BOUNDARY-001`,
 `ES-OUTCOME-001`, `OA-CLAIM-CAS-001`, `ES-CLAIM-CAS-001`, `ES-RETRY-001`,
-`ES-RETRY-002` and `ES-RETRY-003`), the other five required OA/ES lanes remain `not_run`,
-and `OA-CANCEL-001`/`OA-RESTORE-001` remain the two deferred rows. The runner partition is
-`pass=16` / `not_run=5` / `not_applicable=2` in the independent 325-case gate. Schema v3
+`ES-RETRY-002`, `ES-RETRY-003`, `ES-UNKNOWN-001`, `OA-CLAIMED-NO-BOUNDARY-001`,
+`OA-COMP-NOTSENT-001` and `OA-APPROVAL-001`). `OA-EXPIRY-002` is the only required OA/ES
+lane still `not_run`, and `OA-CANCEL-001`/`OA-RESTORE-001` remain the two deferred rows.
+The runner partition is `pass=20` / `not_run=1` / `not_applicable=2` in the independent
+343-case gate. Schema v3
 and the PostgreSQL ledger adapter now implement production approval/expiry,
 compensation/not-sent/visibility, and absent-record not-sent CAS semantics. Migration 11
 adds durable `v29_exec.new_attempt_authorizations` and a closed internal retry-admission
@@ -78,7 +84,7 @@ boundary/restore ambiguity, and attempt>1 redemption on the `g3v2` chain is forc
 the obligation row lock/generation CAS plus same-transaction SQL revalidation and atomic
 `issued -> consumed` consumption. Frozen legacy chains without the authorization table keep
 their frozen direct-insert path. `ES-RETRY-002` and `ES-RETRY-003` now pass as vector lanes;
-this does not close the remaining unknown/compensation lanes.
+this does not close `OA-EXPIRY-002` or GC-05.
 
 The absence branch is allowed only when the obligation is still `planned`, explicit
 non-empty `expected_version` exactly matches the generation re-read under lock, the same
@@ -88,12 +94,16 @@ linearization point with the first real `PermitSqlAdapter.claim`, and the loser 
 zero-write. Execution-present `mark_not_sent` validation is unchanged and still strict:
 the claimed/known-not-sent shape, no boundary, compatible visible pre-dispatch evidence,
 and no contradictory/unreadable evidence or attempt-set ambiguity are required. These are
-focused SQL/ledger gate evidence only: `OA-COMP-NOTSENT-001` and
-`OA-CLAIMED-NO-BOUNDARY-001` remain `not_run` because each still has one unproven required
-assertion. `OA-APPROVAL-001` remains `not_run` because its caller-side commit-visibility
-unknown witness is absent. This matrix does not claim closure of unconfirmed-commit
-`unknown`, operator authoritative-reread/cancel interaction, or restore
-checklist/dispatch-reopen vector semantics.
+focused SQL/ledger gate evidence only. The op33 compensation action-edge approval
+checkpoint is also production-partial evidence: the strict request carries `approval_ref`
+and the exact action `boundary_ref` plus obligation/run/policy binding; SQL validates the
+binding, revocation and expiry and requires the approval's `consumed_boundary_ref` to
+equal that exact boundary. The owner path orders op33 after revalidation, the first IDLE
+check and the action-edge clock check, then re-checks IDLE after the checkpoint commit;
+expired, revoked, wrong-binding, wrong-or-missing consumed-boundary, malformed and unknown
+results fail closed before action. This does not execute or close `OA-EXPIRY-002`. This
+matrix does not claim closure of operator authoritative-reread/cancel interaction or
+restore checklist/dispatch-reopen vector semantics.
 
 ## 0.2 Additive GC-08 Cordis settlement projection baseline (2026-12-22, production partial)
 
@@ -135,17 +145,18 @@ mode also no longer rewrites `known_not_sent` as failure. Focused evidence is
 check. The manually seeded exact-record positive is narrow writer evidence only, not
 GC-07 lifecycle evidence.
 
-GC-08 is therefore **production partial**, not pass. The main regression remains
-**24 gates / 1051 cases** with aggregate **19/19**; `test_g3_schema_v3.py` remains an
-independent 440-case gate. The vector partition is unchanged at `pass=16` / `not_run=5` /
-`not_applicable=2`; the GC-08-relevant lanes `ES-UNKNOWN-001`,
-`OA-CLAIMED-NO-BOUNDARY-001` and `OA-COMP-NOTSENT-001` all remain `not_run`.
+GC-08 is therefore **production partial**, not pass. The projected main-regression total is
+**24 gates / 1068 cases** with aggregate composition **19/19** (final full rerun pending); `test_g3_schema_v3.py` remains an
+independent 454-case gate. The current vector partition is `pass=20` / `not_run=1` /
+`not_applicable=2`; the GC-08-relevant OA/ES lanes `ES-UNKNOWN-001`,
+`OA-CLAIMED-NO-BOUNDARY-001` and `OA-COMP-NOTSENT-001` now pass, while `OA-EXPIRY-002`
+remains the sole required `not_run` lane.
 
 ## 1. Stage rows
 
 | stage | commit | gate(s) | result | what it proves |
 |---|---|---|---|---|
-| G4-S0 | `8aad06f` | plan + baseline double run | pass | the deep plan is on disk; the measured baseline at G4-S0 was G3 22/632 (current regression count 24/1051), aggregate 15/15, G1 digest unchanged |
+| G4-S0 | `8aad06f` | plan + baseline double run | pass | the deep plan is on disk; the measured baseline at G4-S0 was G3 22/632 (current projected regression count 24/1068), aggregate 15/15, G1 digest unchanged |
 | G4-S1 | `5952124` | `test_agent_loop.py` (static/live), `test_session.py`, regression | pass | version 9 applies/replays; one session starts, drives model → tool batch → model → terminal; replay/conflict, cursor/wait, unknown/blocked_unknown and the five public writes work |
 | G4-S2 | `0b18db2` | `test_terminal_barrier.py` (static/live), `test_agent_loop.py --live`, regression | pass | six durable barrier stages, digest recomputation, replay, blocking debt, teardown uncertainty, terminal successor linearization, cross-run cursor redirect, and terminal_blocked |
 | G4-S3 | this closeout commit | final double run (G4 gates + G3 regression) | pass | matrix, deviation ledger, README and final evidence are consistent with the green tree |

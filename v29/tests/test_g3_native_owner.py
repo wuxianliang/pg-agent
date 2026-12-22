@@ -177,7 +177,7 @@ def main() -> int:
                 expected_order = [native.OP_CREATE_OBLIGATION, native.OP_CLAIM_CORE, native.OP_BOUNDARY_CORE,
                                   native.OP_REREAD_BOUNDARY, native.OP_CLOCK_SAMPLE, native.OP_REVALIDATE, native.OP_TXN_OPEN,
                                   native.OP_RECORD_OUTCOME, native.OP_SETTLE]
-                check(transport.calls[:9] == expected_order,
+                check(transport.calls[:9] == expected_order and native.OP_APPROVAL_CHECKPOINT not in transport.calls,
                       f"owner callback order must be create-before-claim and gated handoffs: {transport.calls[:9]}")
                 check(transport.transactions == 8 and conn.get_transaction_status() == 0,
                       f"positive owner path must end IDLE after eight committed typed transactions: tx={transport.transactions} status={conn.get_transaction_status()}")
@@ -434,6 +434,145 @@ def main() -> int:
                       f"a moderate measured round-trip time inside the freshness limit must still settle: {code} {report}")
             conn.close()
 
+        import contextlib
+
+        @contextlib.contextmanager
+        def approval_cluster_execute(expired: bool):
+            """Yield one live fresh g3v2 owner execution with a timed approval fixture.
+
+            The approval reference is fixed before execute because it is part of the
+            create envelope.  The after-create hook uses the bootstrap connection only
+            as fixture setup to insert that exact bound approval row once op30 has
+            committed the obligation; the op33 path itself remains the unprivileged
+            owner transport.
+            """
+            registry_v2 = migrations._load_step_registry(profile="g3v2")
+            with migrations.ScratchCluster.create(str(uuid.uuid4()), "g3-native-approval") as cluster_v2:
+                boot_v2 = cluster_v2.connect()
+                conn = None
+                try:
+                    migrations._apply_registered_steps(boot_v2, registry_v2)
+                    login_v2 = "v29p_owner" + uuid.uuid4().hex[:8]
+                    with boot_v2.cursor() as cursor:
+                        cursor.execute(
+                            "CREATE ROLE " + login_v2 + " LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS")
+                        cursor.execute("GRANT v29_exec_owner TO " + login_v2)
+                        cursor.execute(
+                            "INSERT INTO v29_cordis.compensation_policies "
+                            "(compensation_policy_id, policy_version, template, template_canonical_bytes, "
+                            " unknown_safe, approval_required, created_by) "
+                            "VALUES (%s, 'g3v2', '{}'::jsonb, convert_to('{}', 'UTF8'), true, false, 'seed')",
+                            (POLICY,))
+                    boot_v2.commit()
+
+                    conn = cluster_v2.connect(login=login_v2)
+                    owner = "owner-approval-" + uuid.uuid4().hex[:6]
+                    fence = "fence-approval-" + uuid.uuid4().hex[:6]
+                    activate(conn, owner, fence)
+                    execution_id = "exec-approval-" + uuid.uuid4().hex[:10]
+                    record = native.make_record(execution_id, 1, "idem-" + execution_id, owner, fence)
+                    db_now = int(scalar(conn, "SELECT floor(extract(epoch from clock_timestamp()) * 1000)::bigint"))
+                    auth = native.make_auth(owner, fence, lease_until_ms=db_now + 10000)
+                    approval_ref = "v29-approval:" + str(uuid.uuid4())
+                    envelope = native.make_obligation_create_envelope(
+                        execution_id, POLICY, approval_ref=approval_ref)
+                    payload = envelope["payload"]
+
+                    def insert_approval_after_create(op):
+                        if op == native.OP_CREATE_OBLIGATION:
+                            with boot_v2.cursor() as cursor:
+                                cursor.execute(
+                                    "INSERT INTO v29_cordis.operator_approvals "
+                                    "(approval_ref, run_id, obligation_id, compensation_policy_id, issued_by, expiry_ms, created_at) "
+                                    "VALUES (%s,%s,%s,%s,'approval-fixture',%s,clock_timestamp() - interval '2 seconds')",
+                                    (approval_ref, payload["run_id"], payload["obligation_id"], POLICY,
+                                     1 if expired else 900000))
+                            boot_v2.commit()
+                            return
+                        if op == native.OP_BOUNDARY_CORE:
+                            with boot_v2.cursor() as cursor:
+                                cursor.execute(
+                                    "SELECT boundary_id FROM v29_exec.dispatch_boundaries "
+                                    "WHERE execution_id=%s AND attempt=1", (execution_id,))
+                                boundary_row = cursor.fetchone()
+                                if boundary_row is None:
+                                    raise RuntimeError("approval fixture missing committed boundary")
+                                cursor.execute(
+                                    "UPDATE v29_cordis.operator_approvals SET consumed_boundary_ref=%s "
+                                    "WHERE approval_ref=%s", (str(boundary_row[0]), approval_ref))
+                                if cursor.rowcount != 1:
+                                    raise RuntimeError("approval fixture failed to consume exact boundary")
+                            boot_v2.commit()
+
+                    transport = native.PermitAuthorityTransport(conn)
+                    transport.after_commit_hook = insert_approval_after_create
+                    driver = native.NativeOwnerExecute(transport)
+                    with tempfile.TemporaryDirectory(prefix="v29-owner-evidence-") as evidence_dir:
+                        code, report = driver.execute(record, auth, evidence_dir, envelope)
+                        yield {
+                            "code": code, "report": report, "files": sorted(Path(evidence_dir).iterdir()),
+                            "transport": transport, "connection": conn,
+                            "execution_id": execution_id, "approval_ref": approval_ref,
+                        }
+                finally:
+                    if conn is not None:
+                        conn.close()
+                    boot_v2.close()
+
+        def run_approval_checkpoint_valid_action() -> None:
+            with approval_cluster_execute(expired=False) as result:
+                code = result["code"]; report = result["report"]
+                conn = result["connection"]; execution_id = result["execution_id"]
+                transport = result["transport"]
+                check(code == 0 and report.get("stage") == "settled" and report.get("action_attempted") is True,
+                      f"valid op33 approval checkpoint must continue to the original fixture action and settle: {code} {report}")
+                check(len(result["files"]) == 1 and result["files"][0].is_file() and result["files"][0].stat().st_size > 0,
+                      "valid op33 lane preserves exactly one offline evidence file")
+                expected_order = [native.OP_CREATE_OBLIGATION, native.OP_CLAIM_CORE, native.OP_BOUNDARY_CORE,
+                                  native.OP_REREAD_BOUNDARY, native.OP_CLOCK_SAMPLE, native.OP_REVALIDATE,
+                                  native.OP_TXN_OPEN, native.OP_APPROVAL_CHECKPOINT, native.OP_TXN_OPEN,
+                                  native.OP_RECORD_OUTCOME, native.OP_SETTLE]
+                check(transport.calls == expected_order,
+                      f"op33 callback order must be after revalidate/IDLE and before outcome/action settlement: {transport.calls}")
+                check(transport.transactions == 9 and conn.get_transaction_status() == 0,
+                      f"valid op33 adds exactly one short committed checkpoint transaction and ends IDLE: tx={transport.transactions}")
+                check(scalar(conn, "SELECT count(*) FROM v29_exec.dispatch_boundaries WHERE execution_id=%s", (execution_id,)) == 1,
+                      "valid op33 lane preserves the single committed boundary")
+                obligation = row(conn,
+                                 "SELECT state, generation FROM v29_exec.external_obligations WHERE external_execution_id=%s",
+                                 (execution_id,))
+                check(obligation == ("settled", 6),
+                      f"valid op33 lane preserves the original obligation CAS chain and never marks it resolved_not_sent: {obligation}")
+
+        def run_approval_checkpoint_expired_no_action() -> None:
+            with approval_cluster_execute(expired=True) as result:
+                code = result["code"]; report = result["report"]
+                conn = result["connection"]; execution_id = result["execution_id"]
+                transport = result["transport"]
+                check(code == 1 and report.get("stage") == "approval_checkpoint"
+                      and report.get("reason") == "approval_expired" and report.get("action_attempted") is False,
+                      f"expired op33 approval must fail closed before the fixture action: {code} {report}")
+                check(len(result["files"]) == 0,
+                      "expired op33 lane writes zero evidence files because the fixture action is never attempted")
+                check(native.OP_APPROVAL_CHECKPOINT in transport.calls and native.OP_RECORD_OUTCOME not in transport.calls
+                      and native.OP_SETTLE not in transport.calls,
+                      f"expired op33 stops at the checkpoint and reaches neither outcome nor settlement: {transport.calls}")
+                boundary = row(conn,
+                               "SELECT boundary_id, ticket_digest, fence FROM v29_exec.dispatch_boundaries "
+                               "WHERE execution_id=%s AND attempt=1", (execution_id,))
+                check(boundary is not None and boundary[2].startswith("fence-approval-"),
+                      f"expired op33 preserves the already committed boundary rather than rolling it back: {boundary}")
+                execution = row(conn,
+                                "SELECT core_state, outcome FROM v29_exec.execution_records WHERE execution_id=%s AND attempt=1",
+                                (execution_id,))
+                check(execution is not None and execution[1] is None,
+                      f"expired op33 writes no outcome for the original execution: {execution}")
+                obligation = row(conn,
+                                 "SELECT state, generation FROM v29_exec.external_obligations WHERE external_execution_id=%s",
+                                 (execution_id,))
+                check(obligation is not None and obligation[0] != "resolved_not_sent",
+                      f"expired op33 must not mark the original obligation resolved_not_sent: {obligation}")
+
         lane_runners = (
             ("positive_execute_repeat", run_positive_execute_repeat),
             ("boundary_ack_loss", run_boundary_ack_loss),
@@ -446,6 +585,8 @@ def main() -> int:
             ("clock_rtt_in_action_bound", run_clock_rtt_in_action_bound),
             ("clock_rtt_moderate_passes", run_clock_rtt_moderate_passes),
             ("thread_affinity", run_thread_affinity),
+            ("approval_checkpoint_valid_action", run_approval_checkpoint_valid_action),
+            ("approval_checkpoint_expired_no_action", run_approval_checkpoint_expired_no_action),
         )
         selected_lane = os.environ.get("G3_WITNESS_LANE")
         if selected_lane:

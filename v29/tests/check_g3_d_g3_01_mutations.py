@@ -47,7 +47,7 @@ SUITES = {
     },
     "native": {
         "script": "v29/tests/test_g3_native_owner.py",
-        "cases": 33,
+        "cases": 45,
     },
     "export": {
         "script": "v29/tests/test_g3_export_contract.py",
@@ -80,6 +80,8 @@ NATIVE_ASSERTION_LINES = frozenset((
     170,175,180,182,187,194,202,204,
     224,227,230,252,284,286,307,325,
     345,364,387,388,412,433,
+    527,529,535,537,539,544,552,555,
+    557,563,568,573,
 ))
 EXPORT_ASSERTION_LINES = frozenset((
     383,391,393,394,397,400,404,421,

@@ -376,10 +376,12 @@ OP_REREAD_BOUNDARY = 26
 OP_CREATE_OBLIGATION = 30
 OP_RECORD_OUTCOME = 31
 OP_CLOCK_SAMPLE = 32
+OP_APPROVAL_CHECKPOINT = 33
 
 WIRE_SCHEMA = permit_ledger.WIRE_SCHEMA
 TYPED_OPS = {OP_CLAIM_CORE, OP_BOUNDARY_CORE, OP_REVALIDATE, OP_SETTLE, OP_RECONCILE,
-             OP_REREAD_RECORD, OP_REREAD_BOUNDARY, OP_CREATE_OBLIGATION, OP_RECORD_OUTCOME, OP_CLOCK_SAMPLE}
+             OP_REREAD_RECORD, OP_REREAD_BOUNDARY, OP_CREATE_OBLIGATION, OP_RECORD_OUTCOME, OP_CLOCK_SAMPLE,
+             OP_APPROVAL_CHECKPOINT}
 COMMIT_STATUSES = {"Committed", "Replay", "Valid", "Adopted", "Debt"}
 
 
@@ -529,6 +531,12 @@ def validate_typed_request(op: int, request) -> None:
         require_exact_object(request, {"schema", "op", "evidence_id", "evidence", "outcome",
                                        "obligation_generation"}, "request")
         validate_evidence(request["evidence"])
+    elif op == OP_APPROVAL_CHECKPOINT:
+        require_exact_object(request, {"schema", "op", "approval_ref", "boundary_ref", "obligation_id", "run_id",
+                                       "compensation_policy_id"}, "request")
+        for field in ("approval_ref", "boundary_ref", "obligation_id", "run_id", "compensation_policy_id"):
+            if not isinstance(request[field], str) or not request[field]:
+                raise ValueError(f"invalid_{field}")
     elif op == OP_CLOCK_SAMPLE:
         require_exact_object(request, {"schema", "op"}, "request")
     else:
@@ -715,6 +723,8 @@ class PermitAuthorityTransport(LedgerTransport):
             return self.adapter.record_outcome(request)
         if op == OP_CLOCK_SAMPLE:
             return self.adapter.clock_sample(request)
+        if op == OP_APPROVAL_CHECKPOINT:
+            return self.adapter.approval_checkpoint(request)
         raise ValueError("unknown_operation")
 
     def _create_obligation(self, envelope):
@@ -733,8 +743,12 @@ class PermitAuthorityTransport(LedgerTransport):
         # The canonical service disposition is part of the validated contract: a replayed
         # create is honestly reported as Replay and carries no fresh action authority.
         status = "Committed" if disposition == "committed" else "Replay"
+        facts = response.get("result")
+        if facts is None and isinstance(response.get("obligation"), dict):
+            obligation = response["obligation"]
+            facts = {key: obligation.get(key) for key in ("generation", "state", "obligation_id")}
         return {"schema": WIRE_SCHEMA, "status": status, "reason": None,
-                "facts": response.get("result") or {}}
+                "facts": facts or {}}
 
     def _without_sql(self, op, out, out_cap, status, reason):
         return self._write_typed(op, out, out_cap, status, reason)
@@ -911,12 +925,13 @@ class PermitAuthority:
         raise RuntimeError("the old probe round trip was removed; use NativeOwnerSession")
 
 
-def make_obligation_create_envelope(execution_id: str, policy_id: str, request_key: str | None = None) -> dict:
+def make_obligation_create_envelope(execution_id: str, policy_id: str, request_key: str | None = None,
+                                    approval_ref: str | None = None) -> dict:
     """Build the full payload for the existing canonical obligation_create service."""
     import uuid as _uuid
     def uid(name: str) -> str:
         return str(_uuid.uuid5(_uuid.NAMESPACE_URL, "v29-g3:" + execution_id + ":" + name))
-    return {
+    envelope = {
         "schema": "v29-exec-seam/v1",
         "v": 1,
         "principal": "v29-owner",
@@ -934,6 +949,9 @@ def make_obligation_create_envelope(execution_id: str, policy_id: str, request_k
             "compensation_parameters": {},
         },
     }
+    if approval_ref is not None:
+        envelope["payload"]["approval_ref"] = approval_ref
+    return envelope
 
 
 class NativeOwnerExecute:

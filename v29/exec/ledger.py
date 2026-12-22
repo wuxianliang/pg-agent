@@ -806,6 +806,51 @@ class PermitSqlAdapter:
             "obligation_generation": None,
         }
 
+    def approval_checkpoint(self, request: dict):
+        """Run the OA-EXPIRY-002 action-edge approval checkpoint in SQL.
+
+        The SQL function owns the approval row lock and trusted-clock expiry judgement.
+        This adapter only validates the closed result shape and projects it onto the
+        owner-port wire: Valid with bounded clock facts, or Invalid with the SQL reason.
+        """
+        sql_request = {
+            "schema": "v29-exec-approval-checkpoint/v1",
+            "approval_ref": request["approval_ref"],
+            "boundary_ref": request["boundary_ref"],
+            "obligation_id": request["obligation_id"],
+            "run_id": request["run_id"],
+            "compensation_policy_id": request["compensation_policy_id"],
+        }
+        with self_connection_cursor(self) as cursor:
+            cursor.execute(
+                "SELECT v29_exec.compensation_approval_checkpoint(%s::bytea)",
+                (canonical_json_bytes(sql_request),))
+            raw = cursor.fetchone()[0]
+            if isinstance(raw, memoryview):
+                raw = raw.tobytes()
+            result = json.loads(bytes(raw).decode("utf-8"))
+        if not isinstance(result, dict) or set(result) != {
+                "schema", "approval_ref", "db_time_upper_bound_ms", "reason", "valid"}:
+            return _reply("Unknown", reason="approval_checkpoint_response_unvalidated")
+        if result.get("schema") != "v29-exec-approval-checkpoint-result/v1":
+            return _reply("Unknown", reason="approval_checkpoint_response_unvalidated")
+        if result.get("approval_ref") != request["approval_ref"]:
+            return _reply("Unknown", reason="approval_checkpoint_response_unvalidated")
+        upper = result.get("db_time_upper_bound_ms")
+        if not isinstance(upper, str) or not upper.isdigit() or int(upper) > 2**63 - 1:
+            return _reply("Unknown", reason="approval_checkpoint_response_unvalidated")
+        if result.get("valid") is True:
+            if result.get("reason") is not None:
+                return _reply("Unknown", reason="approval_checkpoint_response_unvalidated")
+            return _reply("Valid", facts={
+                "approval_ref": request["approval_ref"],
+                "db_time_upper_bound_ms": upper,
+            })
+        reason = result.get("reason")
+        if result.get("valid") is not False or not isinstance(reason, str) or not reason:
+            return _reply("Unknown", reason="approval_checkpoint_response_unvalidated")
+        return _reply("Invalid", reason=reason)
+
     def clock_sample(self, request: dict):
         del request
         with self_connection_cursor(self) as cursor:

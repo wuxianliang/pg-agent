@@ -26,6 +26,7 @@ pub const OP_RECONCILE: u32 = 24;
 pub const OP_REREAD_RECORD: u32 = 25;
 pub const OP_REREAD_BOUNDARY: u32 = 26;
 pub const OP_CLOCK_SAMPLE: u32 = 32;
+pub const OP_APPROVAL_CHECKPOINT: u32 = 33;
 
 pub const WIRE_SCHEMA: &str = "v29-exec-owner-port/v1";
 static PERMIT_COUNTER: AtomicU64 = AtomicU64::new(1);
@@ -234,6 +235,17 @@ fn invalid_reason(reason: Option<&str>) -> &'static str {
         "concurrent_connection_use" => "concurrent_connection_use",
         "obligation_create_refused" => "obligation_create_refused",
         "invalid_create_envelope" => "invalid_create_envelope",
+        _ => "invalid_response",
+    }
+}
+
+fn approval_invalid_reason(reason: Option<&str>) -> &'static str {
+    match reason.unwrap_or("invalid_response") {
+        "approval_missing" => "approval_missing",
+        "approval_wrong_binding" => "approval_wrong_binding",
+        "approval_already_consumed" => "approval_already_consumed",
+        "approval_revoked" => "approval_revoked",
+        "approval_expired" => "approval_expired",
         _ => "invalid_response",
     }
 }
@@ -456,6 +468,59 @@ fn evidence_from_json(value: &JsonValue) -> Option<EvidenceRecord> {
         artifact_digest: json_string_field(root.get("artifact_digest")?)?,
         runtime_digest: json_string_field(root.get("runtime_digest")?)?,
     })
+}
+
+/// Typed outcome of the OA-EXPIRY-002 action-edge approval checkpoint.
+///
+/// This is deliberately outside the frozen `LedgerPort` trait: it is an additional
+/// production checkpoint, not a permit/custody operation.  `Valid` is constructed only
+/// after the exact response projection and binding have been validated.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ApprovalCheckpointResult {
+    Valid { db_time_upper_bound_ms: u64 },
+    Invalid(&'static str),
+    Unknown(&'static str),
+}
+
+pub(crate) fn approval_checkpoint(
+    callback: LedgerCall,
+    approval_ref: &str,
+    boundary_ref: &str,
+    obligation_id: &str,
+    run_id: &str,
+    compensation_policy_id: &str,
+) -> ApprovalCheckpointResult {
+    let request = envelope(OP_APPROVAL_CHECKPOINT, vec![
+        ("approval_ref", string(approval_ref)),
+        ("boundary_ref", string(boundary_ref)),
+        ("compensation_policy_id", string(compensation_policy_id)),
+        ("obligation_id", string(obligation_id)),
+        ("run_id", string(run_id)),
+    ]);
+    let Ok(reply) = call(callback, OP_APPROVAL_CHECKPOINT, &request) else {
+        return ApprovalCheckpointResult::Unknown("approval_checkpoint_wire_unknown");
+    };
+    match reply.status.as_str() {
+        "Valid" => {
+            if reply.reason.is_some()
+                || !exact_fact_keys(&reply.facts, &["approval_ref", "db_time_upper_bound_ms"])
+                || get_string(&reply.facts, "approval_ref").as_deref() != Some(approval_ref)
+            {
+                return ApprovalCheckpointResult::Unknown("approval_checkpoint_response_unvalidated");
+            }
+            let Some(db_time_upper_bound_ms) = get_bounded_u64_string(&reply.facts, "db_time_upper_bound_ms") else {
+                return ApprovalCheckpointResult::Unknown("approval_checkpoint_response_unvalidated");
+            };
+            ApprovalCheckpointResult::Valid { db_time_upper_bound_ms }
+        }
+        "Invalid" => {
+            if !reply.facts.is_empty() {
+                return ApprovalCheckpointResult::Unknown("approval_checkpoint_response_unvalidated");
+            }
+            ApprovalCheckpointResult::Invalid(approval_invalid_reason(reply.reason.as_deref()))
+        }
+        _ => ApprovalCheckpointResult::Unknown("approval_checkpoint_response_unvalidated"),
+    }
 }
 
 /// A `LedgerPort` that owns permit issuance and keeps exactly one outstanding claim.
