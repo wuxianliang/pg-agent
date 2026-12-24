@@ -1,6 +1,6 @@
 # V29 M2：Cordis Ports — Real Authority Slice
 
-日期：2026-12-24 · 状态：实施计划，M2-A 已实现并通过 live；D-G2-17 前置修复已完成 · 源码基线：`40260a6` + 本分支 D-G2-17 successor contract v3 变更。
+日期：2026-12-24 · 状态：M2-A…E 已实现并通过 scoped gates；Driver prepare/finish 保持 partial；D-G2-17 前置修复已完成 · 源码基线：`40260a6` + 本分支 D-G2-17 successor contract v3 变更。
 
 ## 1. 目标、边界与源码证据
 
