@@ -22,7 +22,7 @@
 
 | 里程碑 / 依赖 | 独占写集（另含本项 M 号的 review；M9 见本行） | 退出条件 |
 |---|---|---|
-| M4 Driver 合同修订，先行 | `docs/designs/v29-g2-driver-core-v2.md`, `v29/tests/test_g2_driver_core_v2.py` | §3 能力与拒绝面、GC-08 边界和 legacy 隔离全部可查；不改 M2 production adapter 或 Protocol 签名。 |
+| M4 Driver 合同修订，先行 | `docs/designs/v29-g2-driver-core-v2.md`, `v29/runtime/cordis_sql_driver.py`, `v29/tests/test_m2_driver_port.py`, `v29/tests/test_g2_driver_core_v2.py` | §3 能力与拒绝面、GC-08 边界和 legacy 隔离全部可查；`finish` 在 commit 前事务内重读已写结果与 frozen snapshot，并逐字段核验适配器收到的 reply；不一致必须 rollback，不得发布成功。 |
 | M5 durable upgrade，依赖 M4 边界与 M3 locked primitive | `v29/cordis/upgrade_switch.py`, `v29/tests/test_g2_upgrade_switch.py` | §4 全链从新进程仅用 DB 恢复；确认真正 `disposed`，旧地址释放不算退役；没有 stale write。依赖 M6 通用 scanner 前，测试可调用 M5 的生产 step，不能手写 reducer。 |
 | M6 本地 lifecycle/recovery，依赖 M5，并复用 M3 | `v29/cordis/lifecycle_scanner.py`, `v29/cordis/lifecycle_driver.py`, `v29/tests/test_g2_lifecycle_recovery.py` | §5 事件和自产债务闭环；生产有界 `run_once` 可推进已授权 phase，不靠测试脚本拼续步。 |
 | M7 command/coeffect/bypass 与偏差对账，依赖 M6 | `v29/tests/test_g2_core_matrices.py`, `v29/tests/vectors/g2-core-matrices-v2.json`, `docs/designs/v29-g2-advance-reconciliation-v2.md` | §5 矩阵无未分类格、§7 各偏差有技术处置；测试用实际 port/SQL。若发现产品缺口，按 §1 单列修复，不把 gate-only 提交说成里程碑完成。 |
@@ -41,6 +41,8 @@ M5/M6 默认不改 `_LockedCommandExecution` 或现有 dispose 模块；如公�
 | `driver_v2.prepare_recovery` | claimed + durable receipt 只出 `projection_only` typed recovery 引用，无 dispatch/handle；由现有 GC-08 `project_effect` 重验完整 durable facts，独立证明有效 projection 与缺证/拒绝。 | 不从 receipt join 推断可发送或已结算；拒绝回落到发送。GC-08 为生产 projection 权威（`advance_v2` not_sent，不等于 failure），不是 `finish` 实装证据。 |
 | `driver_v2.finish_legacy` | 仅明确 opt-in 且与 V25 owner 互斥的可信 legacy/no-V25 lane；闭 `{handle,result}`、真实 `ExecutionResult`、实例/线程/owner/run/effect/fence/attempt 绑定，一次性消费；`responded_ok/error/send_uncertain` → success/failure/unknown；重读已写入结果与冻结 snapshot，型别/状态/回复验毕后 commit。 | 不接受 dict 假造 token、arbitrary envelope 或 projection-only handle；`known_not_sent` 只证拒绝、零 settle、仍 claimed，消费 handle，不可改成 failure；拒绝 stale/foreign/consumed handle；重启不恢复可发送 handle。 |
 | `driver_v2.boundary` | writer/observer 入口及成功出口 IDLE；busy 零接管；precommit 失败 rollback；commit unknown 弃连接、隔离 run，独立观察原 effect/receipt，不自动重 claim/settle/send；真实“未提交/已提交 ACK 丢失”均验证。 | `refresh` 不在四 Protocol 范围；M2 `prepare`/`finish` 在原口径仍 partial；D-M2-01/02 不标 production 已修。 |
+
+**M4 实证修订（2026-12-25）。** 首次 Orchestrate 在 `9577211` 记录的真实故障探针证明：`SqlCordisDriverPort.finish` 只验证 `advance_v2` 回包的 bytea/JSON/effect ID 形状，没有在提交前重读已写结果与 frozen snapshot；故障注入可让适配器返回持久状态中不存在的 `emitted` successor。为满足本节原有退出条件，M4 独占写集显式增加 `v29/runtime/cordis_sql_driver.py` 与 `v29/tests/test_m2_driver_port.py`。修复必须在同一 writer 事务内、commit 前重读受保护 effect/run/snapshot 及真实 successor 事实，逐字段比较 normalized reply；任何不一致回滚并不发布 settled。不得用 postcommit 断言、test-only adapter 或削弱 reply validator 代替。新增 M4 gate 必须包含该故障向量及 reverse 对照（真实 reply 与持久状态一致时仍可提交）。
 
 其余三个 port 不收窄成类型存在：M2 Command 验 3 kinds 和 5 reconcile actions / closed bytes / error/replay/conflict/zero writes；Query 验两种点查及不可见与缺失同字节、无写、无 RLS 声称（read-only 不适用 mutating replay/conflict）；Session 验 start/poll/wait/cancel/steer/respond、原 bytes、既有绑定与 receipt、poll/wait 无新 mutation receipt；各验证 ACL、精确 transaction ownership 和 commit-unknown（仅变更操作）。
 
