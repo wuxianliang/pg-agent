@@ -19,20 +19,24 @@ Candidate contract consumed by the M3 driver
 * ``scope_id``, ``identity``, ``version``, ``owner_fiber_id`` and
   ``owner_episode_id``: immutable install correlation fields used for exact
   re-verification and diagnostics, not for a Python lifecycle planner.
-* ``root_dispose_effect_id``/``root_dispose_request_actor``: the first committed
-  dispose command that produced the install's initial ``requested`` progress
-  event.  This is the logical dispose-chain root/authorization actor.  Chains
-  whose root or continuation actor differs from the fixed runtime writer remain
-  visible so the driver can classify ``refused(actor_mismatch)`` instead of
-  silently losing recovery evidence.
+* ``root_dispose_verb``/``root_dispose_effect_id``/
+  ``root_dispose_request_actor``: the constant ``command_dispose`` verb and the
+  first committed dispose command that produced the install's initial
+  ``requested`` progress event.  This is the logical dispose-chain
+  root/authorization actor.  Chains whose root or continuation actor differs
+  from the fixed runtime writer remain visible so the driver can classify
+  ``refused(actor_mismatch)`` instead of silently losing recovery evidence.
 * ``dispose_step_anchor``: canonical digest produced by
   :func:`derive_dispose_step_anchor`.  Its fixed v1 material covers the latest
   immutable install-progress identity (``global_seq`` preferred, otherwise the
   initial succeeded dispose effect) plus canonical identity/status/digest facts
   for every persisted continuation in the install's dispose chains.  It uses no
-  timestamp, reply revision, scanner cursor, or mutable state alone.  The driver
-  may import the pure helper and recompute the same digest under the Cordis G
-  lock from equivalent locked SELECTs.
+  timestamp, reply revision, scanner cursor, or mutable state alone.
+* ``progress_global_seq``, ``progress_effect_id``, ``progress_payload_digest``,
+  ``initial_dispose_effect_id`` and ``continuation_facts``: the exact raw anchor
+  constituents.  A driver can pass them directly to the exported pure helper,
+  and can independently reselect the same authoritative shape under the Cordis
+  G lock to prove that the digest still matches before any write.
 * ``ready_continuations``: all currently untouched ready ``command_reconcile``
   continuations, sorted by effect id.  Each item exposes the persisted
   effect/parent/ordinal, actor, reserved request key, exact decoded payload and
@@ -172,7 +176,11 @@ dispose_roots AS (
   JOIN v29_cordis.effects e
     ON e.kind = 'command_dispose'
    AND e.parent_effect_id IS NULL
-   AND e.input->>'install_id' = p.install_id::text
+   AND CASE
+     WHEN (e.input->>'install_id') ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+     THEN (e.input->>'install_id')::uuid = p.install_id
+     ELSE false
+   END
 ),
 continuation_chain(
   install_id, effect_id, parent_effect_id, ordinal, status, input, input_digest,
@@ -317,6 +325,13 @@ LEFT JOIN LATERAL (
     AND ev.entity_id = p.install_id
     AND ev.event_kind = 'install_dispose_progress'
     AND ev.payload->>'phase' = 'requested'
+    AND ef.kind = 'command_dispose'
+    AND ef.parent_effect_id IS NULL
+    AND CASE
+      WHEN (ef.input->>'install_id') ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+      THEN (ef.input->>'install_id')::uuid = p.install_id
+      ELSE false
+    END
   ORDER BY ev.global_seq ASC
   LIMIT 1
 ) root_progress ON true
@@ -347,6 +362,7 @@ LEFT JOIN debt_counts ON debt_counts.install_id = p.install_id
 ORDER BY p.install_id"""
 
 HEX64_LOWER = re.compile(r"^[0-9a-f]{64}$")
+ROOT_DISPOSE_VERB = "command_dispose"
 EFFECT_STATUSES = frozenset({"ready", "claimed", "succeeded", "failed", "not_sent", "unknown", "cancelled"})
 CONTINUATION_FACT_KEYS = frozenset(
     {
@@ -379,6 +395,19 @@ READY_CONTINUATION_KEYS = frozenset(
 
 
 @dataclass(frozen=True)
+class DisposeContinuationFact:
+    """Immutable continuation identity/status fact used as anchor material."""
+
+    effect_id: str
+    parent_effect_id: str
+    ordinal: int
+    status: str
+    input_digest: str
+    outcome_digest: str | None
+    request_actor: str
+
+
+@dataclass(frozen=True)
 class DisposeContinuation:
     effect_id: str
     request_actor: str
@@ -398,9 +427,15 @@ class CordisDisposeCandidate:
     version: str
     owner_fiber_id: str | None
     owner_episode_id: str | None
+    root_dispose_verb: str
     root_dispose_effect_id: str
     root_dispose_request_actor: str
     dispose_step_anchor: str
+    progress_global_seq: int | None
+    progress_effect_id: str | None
+    progress_payload_digest: str | None
+    initial_dispose_effect_id: str
+    continuation_facts: tuple[DisposeContinuationFact, ...]
     ready_continuations: tuple[DisposeContinuation, ...]
     active_pin_count: int
     unknown_effect_count: int
@@ -477,7 +512,7 @@ def _optional_count(value: Any) -> int:
     return value
 
 
-def _validate_continuation_fact(value: Any) -> dict[str, Any]:
+def _validate_continuation_fact(value: Any) -> DisposeContinuationFact:
     if type(value) is not dict or set(value) != set(CONTINUATION_FACT_KEYS):
         raise _invalid_reply()
     effect_id = require_uuid_text(value["effect_id"], operation=DISPOSE_SCAN_OPERATION, error_code="invalid_reply")
@@ -495,27 +530,39 @@ def _validate_continuation_fact(value: Any) -> dict[str, Any]:
     if outcome_digest is not None:
         outcome_digest = _require_hex64(outcome_digest)
     request_actor = _required_actor(value["request_actor"])
+    return DisposeContinuationFact(
+        effect_id=effect_id,
+        parent_effect_id=parent_effect_id,
+        ordinal=ordinal,
+        status=status,
+        input_digest=input_digest,
+        outcome_digest=outcome_digest,
+        request_actor=request_actor,
+    )
+
+
+def _continuation_fact_material(fact: DisposeContinuationFact) -> dict[str, Any]:
     return {
-        "effect_id": effect_id,
-        "parent_effect_id": parent_effect_id,
-        "ordinal": ordinal,
-        "status": status,
-        "input_digest": input_digest,
-        "outcome_digest": outcome_digest,
-        "request_actor": request_actor,
+        "effect_id": fact.effect_id,
+        "parent_effect_id": fact.parent_effect_id,
+        "ordinal": fact.ordinal,
+        "status": fact.status,
+        "input_digest": fact.input_digest,
+        "outcome_digest": fact.outcome_digest,
+        "request_actor": fact.request_actor,
     }
 
 
-def _canonical_fact_list(value: Any) -> tuple[dict[str, Any], ...]:
+def _canonical_fact_list(value: Any) -> tuple[DisposeContinuationFact, ...]:
     if value is None:
         return ()
     if type(value) is not list:
         raise _invalid_reply()
     facts = tuple(_validate_continuation_fact(item) for item in value)
-    effect_ids = [item["effect_id"] for item in facts]
+    effect_ids = [item.effect_id for item in facts]
     if len(set(effect_ids)) != len(effect_ids):
         raise _invalid_reply()
-    return tuple(sorted(facts, key=lambda item: item["effect_id"]))
+    return tuple(sorted(facts, key=lambda item: item.effect_id))
 
 
 def _validate_ready_continuation(value: Any) -> DisposeContinuation:
@@ -590,49 +637,91 @@ def _canonical_ready_list(value: Any) -> tuple[DisposeContinuation, ...]:
     return tuple(sorted(continuations, key=lambda item: item.effect_id))
 
 
+def _anchor_uuid(value: Any, field: str) -> str:
+    try:
+        return require_uuid_text(value, operation="dispose_scanner.anchor")
+    except PortError:
+        raise ValueError(f"{field} must be canonical lowercase UUID text") from None
+
+
+def _validated_anchor_fact(item: DisposeContinuationFact | dict[str, Any]) -> DisposeContinuationFact:
+    if isinstance(item, DisposeContinuationFact):
+        item = _continuation_fact_material(item)
+    try:
+        return _validate_continuation_fact(item)
+    except PortError as exc:
+        if exc.code == "invalid_reply":
+            raise ValueError("invalid continuation fact") from None
+        raise
+
+
 def derive_dispose_step_anchor(
     *,
     install_id: str,
     progress_global_seq: int | None,
     progress_effect_id: str | None,
     progress_payload_digest: str | None,
-    initial_dispose_effect_id: str | None,
-    continuation_facts: tuple[dict[str, Any], ...],
+    initial_dispose_effect_id: str,
+    continuation_facts: tuple[DisposeContinuationFact | dict[str, Any], ...] | list[DisposeContinuationFact | dict[str, Any]],
 ) -> str:
     """Derive the deterministic canonical v1 dispose-step anchor.
 
-    The input shape is fixed.  ``continuation_facts`` must be sorted by
-    ``effect_id`` and each item must contain exactly ``effect_id``,
-    ``parent_effect_id``, ``ordinal``, ``status``, ``input_digest``,
-    ``outcome_digest`` and ``request_actor`` as validated from authoritative
-    continuation rows.  When ``progress_global_seq`` is present the progress
-    component is ``{"global_seq", "effect_id", "payload_digest"}``; otherwise
-    it is exactly ``{"effect_id": initial_dispose_effect_id}``.  The complete
-    canonical material is ``{"v": 1, "install_id", "progress",
-    "continuations"}`` and its digest is ``canonical_digest``.  No timestamp,
-    reply revision, scanner cursor, or mutable status by itself is key material;
-    status appears only together with the immutable effect identity/digest of a
-    durable continuation step.
+    ``continuation_facts`` may contain ``DisposeContinuationFact`` instances
+    (the scanner candidate representation) or exact mappings with
+    ``effect_id``, ``parent_effect_id``, ``ordinal``, ``status``,
+    ``input_digest``, ``outcome_digest`` and ``request_actor``.  Both forms are
+    fully revalidated and canonicalized in ascending ``effect_id`` order.  When
+    ``progress_global_seq`` is present the progress component is
+    ``{"global_seq", "effect_id", "payload_digest"}``; otherwise it is exactly
+    ``{"effect_id": initial_dispose_effect_id}``.  The complete canonical
+    material is ``{"v": 1, "install_id", "progress", "continuations"}`` and
+    its digest is ``canonical_digest``.  No timestamp, reply revision, scanner
+    cursor, or mutable status by itself is key material; status appears only
+    together with the immutable effect identity/digest of a durable step.
+
+    Raises ``ValueError`` for malformed or internally inconsistent material;
+    in particular, progress effect/payload identity must be present exactly
+    when ``progress_global_seq`` is present, and the initial dispose effect is
+    mandatory fallback identity.
     """
 
+    install_id = _anchor_uuid(install_id, "install_id")
+    initial_dispose_effect_id = _anchor_uuid(initial_dispose_effect_id, "initial_dispose_effect_id")
+    if not isinstance(continuation_facts, (tuple, list)):
+        raise ValueError("continuation_facts must be a tuple or list")
+    normalized = [_validated_anchor_fact(item) for item in continuation_facts]
+    effect_ids = [item.effect_id for item in normalized]
+    if len(set(effect_ids)) != len(effect_ids):
+        raise ValueError("duplicate continuation fact effect_id")
+    normalized.sort(key=lambda item: item.effect_id)
+
     if progress_global_seq is not None:
+        if type(progress_global_seq) is not int or not 1 <= progress_global_seq <= SAFE_INTEGER_MAX:
+            raise ValueError("progress_global_seq must be a positive safe integer")
+        if progress_effect_id is None or progress_payload_digest is None:
+            raise ValueError("progress effect identity and payload digest are required with progress_global_seq")
+        progress_effect_id = _anchor_uuid(progress_effect_id, "progress_effect_id")
+        if type(progress_payload_digest) is not str or HEX64_LOWER.fullmatch(progress_payload_digest) is None:
+            raise ValueError("progress_payload_digest must be lowercase sha256 hex")
         progress: dict[str, Any] = {
             "global_seq": progress_global_seq,
             "effect_id": progress_effect_id,
             "payload_digest": progress_payload_digest,
         }
     else:
+        if progress_effect_id is not None or progress_payload_digest is not None:
+            raise ValueError("progress effect identity and payload digest require progress_global_seq")
         progress = {"effect_id": initial_dispose_effect_id}
     material = {
         "v": 1,
         "install_id": install_id,
         "progress": progress,
-        "continuations": list(continuation_facts),
+        "continuations": [_continuation_fact_material(item) for item in normalized],
     }
     try:
         return canonical_digest(material)
-    except (CanonicalJSONError, ValueError, TypeError, RecursionError):
-        raise _invalid_reply() from None
+    except (CanonicalJSONError, ValueError, TypeError, RecursionError) as exc:
+        raise ValueError("invalid dispose-step anchor material") from exc
 
 
 def _verify_scanner_table_authority(connection: Any) -> None:
@@ -850,6 +939,8 @@ class CordisDisposeScanner:
             raise _invalid_reply()
         if progress_global_seq is not None and (progress_effect_id is None or progress_payload_digest is None):
             raise _invalid_reply()
+        if progress_global_seq is None and (progress_effect_id is not None or progress_payload_digest is not None):
+            raise _invalid_reply()
         continuation_facts = _canonical_fact_list(continuation_facts_raw)
         ready_continuations = _canonical_ready_list(ready_continuations_raw)
         anchor = derive_dispose_step_anchor(
@@ -868,9 +959,15 @@ class CordisDisposeScanner:
             version=version,
             owner_fiber_id=owner_fiber_id,
             owner_episode_id=owner_episode_id,
+            root_dispose_verb=ROOT_DISPOSE_VERB,
             root_dispose_effect_id=root_effect_id,
             root_dispose_request_actor=root_actor,
             dispose_step_anchor=anchor,
+            progress_global_seq=progress_global_seq,
+            progress_effect_id=progress_effect_id,
+            progress_payload_digest=progress_payload_digest,
+            initial_dispose_effect_id=initial_dispose_effect_id,
+            continuation_facts=continuation_facts,
             ready_continuations=ready_continuations,
             active_pin_count=_optional_count(active_pin_count),
             unknown_effect_count=_optional_count(unknown_effect_count),
@@ -888,6 +985,8 @@ __all__ = [
     "SCANNER_TABLE_AUTHORITY_PROBE_SQL",
     "DISPOSE_SCAN_COLUMNS",
     "DISPOSE_SCAN_SQL",
+    "ROOT_DISPOSE_VERB",
+    "DisposeContinuationFact",
     "DisposeContinuation",
     "CordisDisposeCandidate",
     "DisposeScanPage",

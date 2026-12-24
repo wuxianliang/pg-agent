@@ -33,6 +33,7 @@ from v29.cordis.dispose_scanner import (  # noqa: E402
     SCANNER_TABLE_AUTHORITY_PROBE_SQL,
     SCANNER_TABLES,
     CordisDisposeScanner,
+    DisposeContinuationFact,
     derive_dispose_step_anchor,
 )
 from v29.cordis.sql_command_port import command_effect_id  # noqa: E402
@@ -299,8 +300,10 @@ def check_static_success_and_transactions() -> None:
     check(candidate.scope_id == STATIC_SCOPE_ID and candidate.identity == "m3-static-install" and candidate.version == "1",
           "candidate exposes immutable install correlation fields")
     check(candidate.owner_fiber_id is None and candidate.owner_episode_id is None, "root owner fields are a null pair")
-    check(candidate.root_dispose_effect_id == STATIC_ROOT_DISPOSE_ID and candidate.root_dispose_request_actor == STATIC_CHAIN_ACTOR,
-          "root dispose chain identity and actor remain visible")
+    check(candidate.root_dispose_verb == "command_dispose"
+          and candidate.root_dispose_effect_id == STATIC_ROOT_DISPOSE_ID
+          and candidate.root_dispose_request_actor == STATIC_CHAIN_ACTOR,
+          "root dispose verb, chain identity and actor remain visible")
     fact = continuation_fact(effect_id, payload)
     expected_anchor = derive_dispose_step_anchor(
         install_id=STATIC_INSTALL_ID,
@@ -311,6 +314,18 @@ def check_static_success_and_transactions() -> None:
         continuation_facts=(fact,),
     )
     check(candidate.dispose_step_anchor == expected_anchor, "candidate anchor exactly matches exported pure derivation")
+    recomputed_from_candidate = derive_dispose_step_anchor(
+        install_id=candidate.install_id,
+        progress_global_seq=candidate.progress_global_seq,
+        progress_effect_id=candidate.progress_effect_id,
+        progress_payload_digest=candidate.progress_payload_digest,
+        initial_dispose_effect_id=candidate.initial_dispose_effect_id,
+        continuation_facts=candidate.continuation_facts,
+    )
+    check(recomputed_from_candidate == candidate.dispose_step_anchor,
+          "raw candidate constituents recompute the same anchor")
+    check(len(candidate.continuation_facts) == 1 and candidate.continuation_facts[0].effect_id == effect_id,
+          "candidate exposes immutable continuation fact constituents")
     check(len(candidate.ready_continuations) == 1, "ready real continuation is projected")
     actual = candidate.ready_continuations[0]
     check(actual.effect_id == effect_id and actual.request_key == request_key, "continuation preserves deterministic effect/key identity")
@@ -364,6 +379,43 @@ def check_static_anchor_contract() -> None:
         progress_payload_digest=None,
     ))
     check(fallback != first, "initial-effect fallback is distinct anchor material")
+
+    second_fact = dict(fact_ready, effect_id="00000000-0000-4000-8000-000000000105")
+    forward = derive_dispose_step_anchor(**dict(base, continuation_facts=(fact_ready, second_fact)))
+    reverse = derive_dispose_step_anchor(**dict(base, continuation_facts=[second_fact, fact_ready]))
+    check(forward == reverse and forward != first, "continuation facts are canonicalized in stable effect-id order")
+    object_form = derive_dispose_step_anchor(**dict(
+        base,
+        continuation_facts=(DisposeContinuationFact(**fact_ready),),
+    ))
+    check(object_form == first, "validated fact objects and exact mappings derive identical anchors")
+
+    def expect_anchor_error(label: str, **overrides: Any) -> None:
+        kwargs = dict(base)
+        kwargs.update(overrides)
+        try:
+            derive_dispose_step_anchor(**kwargs)
+        except ValueError:
+            check(True, label)
+        else:
+            check(False, label)
+
+    expect_anchor_error("duplicate continuation effect identity rejected", continuation_facts=(fact_ready, fact_ready))
+    expect_anchor_error(
+        "caller-built fact object is revalidated",
+        continuation_facts=(DisposeContinuationFact(**dict(fact_ready, status="bogus")),),
+    )
+    expect_anchor_error("missing initial dispose identity rejected", initial_dispose_effect_id=None)
+    expect_anchor_error("progress global seq requires effect identity", progress_effect_id=None)
+    expect_anchor_error(
+        "orphan progress identity without global seq rejected",
+        progress_global_seq=None,
+        progress_payload_digest=None,
+    )
+    expect_anchor_error(
+        "uppercase install identity rejected",
+        install_id="aaaaaaaa-0000-4000-8000-000000000101".upper(),
+    )
 
 
 def check_static_rejections() -> None:
@@ -419,6 +471,9 @@ def check_static_rejections() -> None:
     row = list(static_scan_row())
     row[11] = None
     malformed.append(("missing progress payload digest", tuple(row)))
+    row = list(static_scan_row(event_progress=False))
+    row[10] = STATIC_ROOT_DISPOSE_ID
+    malformed.append(("orphan progress effect without global seq", tuple(row)))
     for label, bad_row in malformed:
         bad_scanner, bad_observer = make_static_scanner(connection=FakeScannerConnection(scan_rows=[bad_row]))
         expect_port_error("invalid_reply", bad_scanner.scan_page, label)
@@ -595,9 +650,16 @@ def run_g2_core_live() -> tuple[str, tuple[int, ...], bool]:
         first_dispose = dispose_unique(loader.connection, simple_install_id, "m3 core initial dispose")
         initial_candidate = candidate_by_id(scan_all(scanner), simple_install_id)
         check_live(initial_candidate.state == "dispose_pending", "legal dispose_pending intent is discovered")
-        check_live(initial_candidate.root_dispose_effect_id == str(first_dispose.effect_id)
+        check_live(initial_candidate.root_dispose_verb == "command_dispose"
+                   and initial_candidate.root_dispose_effect_id == str(first_dispose.effect_id)
                    and initial_candidate.root_dispose_request_actor == loader.login,
-                   "loader-created chain remains visible with logical root actor exposed")
+                   "loader-created chain remains visible with logical root verb/actor exposed")
+        check_live(initial_candidate.initial_dispose_effect_id == str(first_dispose.effect_id)
+                   and initial_candidate.progress_global_seq is not None
+                   and initial_candidate.progress_effect_id == str(first_dispose.effect_id)
+                   and initial_candidate.progress_payload_digest is not None,
+                   "candidate exposes exact raw install-progress anchor constituents")
+        check_live(initial_candidate.continuation_facts == (), "initial dispose request has no continuation facts")
         check_live(initial_candidate.ready_continuations == (), "initial dispose request has no fabricated continuation")
         check_live(initial_candidate.active_pin_count == 0, "absence of pins is diagnostic only, not authorization")
         check_live(len(initial_candidate.dispose_step_anchor) == 64 and initial_candidate.dispose_step_anchor.islower(),
@@ -608,6 +670,27 @@ def run_g2_core_live() -> tuple[str, tuple[int, ...], bool]:
                    and initial_candidate.owner_fiber_id == owner.fiber_id
                    and initial_candidate.owner_episode_id == owner.episode_id,
                    "candidate exposes immutable install identity and owner correlation fields")
+
+        upper_install_id, _upper_fiber_id, _upper_install = install_owned_unique(
+            loader.connection,
+            bootstrap,
+            owner,
+            "m3-core-uppercase-dispose",
+        )
+        upper_dispose = dispose_unique(loader.connection, upper_install_id.upper(), "m3 uppercase initial dispose")
+        upper_candidate = candidate_by_id(scan_all(scanner), upper_install_id)
+        check_live(upper_candidate.root_dispose_effect_id == str(upper_dispose.effect_id)
+                   and upper_candidate.root_dispose_request_actor == loader.login
+                   and upper_candidate.initial_dispose_effect_id == str(upper_dispose.effect_id),
+                   "schema-legal uppercase install UUID spellings remain discoverable")
+        check_live(upper_candidate.dispose_step_anchor == derive_dispose_step_anchor(
+            install_id=upper_candidate.install_id,
+            progress_global_seq=upper_candidate.progress_global_seq,
+            progress_effect_id=upper_candidate.progress_effect_id,
+            progress_payload_digest=upper_candidate.progress_payload_digest,
+            initial_dispose_effect_id=upper_candidate.initial_dispose_effect_id,
+            continuation_facts=upper_candidate.continuation_facts,
+        ), "uppercase-root candidate anchor remains exactly reproducible")
 
         restart_scanner = CordisDisposeScanner(readonly_b.connection)
         restarted_candidate = candidate_by_id(scan_all(restart_scanner), simple_install_id)
@@ -657,6 +740,26 @@ def run_g2_core_live() -> tuple[str, tuple[int, ...], bool]:
                    and after_second.root_dispose_request_actor == loader.login
                    and after_second.root_dispose_effect_id == str(active_first.effect_id),
                    "logical root and continuation actors are exposed without cross-actor filtering")
+        recomputed_live_anchor = derive_dispose_step_anchor(
+            install_id=after_second.install_id,
+            progress_global_seq=after_second.progress_global_seq,
+            progress_effect_id=after_second.progress_effect_id,
+            progress_payload_digest=after_second.progress_payload_digest,
+            initial_dispose_effect_id=after_second.initial_dispose_effect_id,
+            continuation_facts=after_second.continuation_facts,
+        )
+        check_live(recomputed_live_anchor == after_second.dispose_step_anchor,
+                   "live candidate raw constituents recompute its anchor exactly")
+        check_live(len(after_second.continuation_facts) == 1, "live candidate exposes the persisted continuation fact")
+        continuation_fact_live = after_second.continuation_facts[0]
+        check_live(continuation_fact_live.effect_id == actual.effect_id
+                   and continuation_fact_live.parent_effect_id == actual.parent_effect_id
+                   and continuation_fact_live.ordinal == actual.ordinal
+                   and continuation_fact_live.status == "ready"
+                   and continuation_fact_live.input_digest == canonical_digest(actual.payload)
+                   and continuation_fact_live.outcome_digest is None
+                   and continuation_fact_live.request_actor == actual.request_actor,
+                   "continuation fact carries exact durable identity, status, digest and actor")
         check_live(after_second.dispose_step_anchor != after_first.dispose_step_anchor,
                    "ready continuation allocation changes the dispose-step anchor")
         check_live(str(active_first.effect_id) != str(active_second.effect_id), "dispose steps have distinct durable identities")
