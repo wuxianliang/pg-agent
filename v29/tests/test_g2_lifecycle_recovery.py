@@ -85,7 +85,7 @@ def mark_lane(lane: str, *, consumption_fixture: bool = False) -> None:
     PASSED_LANES.add(lane)
     fixture = " fixture=consumption-only" if consumption_fixture else ""
     print(
-        f"[lane] {lane} pass oracle=ordered-full-snapshot+canonical-bytes+allocator+no-unexpected-delta"
+        f"[lane] {lane} pass oracle=ordered-full-snapshot+canonical-bytes+allocator+row-exact-no-unexpected-delta"
         f" scanner=real{fixture}"
     )
 
@@ -144,6 +144,8 @@ def static_scanner_source_and_sql() -> None:
         check("%S::TEXT IS NULL OR" in normalized, f"static scanner: {kind} has an opaque keyset boundary")
     check("jsonb_build_object" in KIND_SQL["listener_recovery"] and "lease_expired" in KIND_SQL["listener_recovery"],
           "static scanner: listener recovery exposes durable facts and conservative expiry bit")
+    check("%s::boolean OR d.state <> 'resolved'" in KIND_SQL["debt"] and "include_resolved_debt" in production,
+          "static scanner: terminal resolved debt visibility is an explicit scan projection option")
 
 
 def static_driver_source_and_contract() -> None:
@@ -168,6 +170,9 @@ def static_driver_source_and_contract() -> None:
           "static driver: unknown recovery requires explicit same-owner crash/lost-result evidence")
     check("BLOCKING_DEBT_STATES" in production and '"resolved"' not in production.split("BLOCKING_DEBT_STATES =", 1)[1].split(")", 1)[0],
           "static driver: production readiness excludes resolved debt from run_once blockers")
+    check("include_resolved_debt=False" in production and "_scan_position" in production
+          and "next_cursor_position" in production and 'outcome = "deferred"' in production,
+          "static driver: arbitration filters terminal debt and continues fair bounded scans without empty blockers")
     check("type_code != 17" in production and "self._runner.discarded" in production
           and "commit_unknown" in production and "mirrors its transaction boundary" in production,
           "static driver: settlement boundary aligns runner discard, bytea type, and commit-unknown protections")
@@ -224,6 +229,8 @@ def static_advance_response_contract() -> None:
     wrong_effect = dict(success)
     wrong_effect["effect_id"] = "00000000-0000-4000-8000-000000000124"
     negatives.append(wrong_effect)
+    bad_error_reason = {"v": 1, "error": {"code": "stale_claim", "detail": {"reason": 17}}}
+    negatives.append(bad_error_reason)
     for value in negatives:
         try:
             validate_advance_response(canonical_json_bytes(value), expected_effect_id=effect_id)
@@ -241,6 +248,12 @@ def static_test_hygiene() -> None:
           "static hygiene: lock/expiry waits are observable database predicates, not sleeps")
     check("[lane]" in source and " pass" in source,
           "static hygiene: successful live lanes emit stable lane markers")
+    table_allowlist_fragment = "allowed" + "_tables"
+    check("row_level_snapshot_diff" in source and "delta_validator" in source and table_allowlist_fragment not in source,
+          "static hygiene: write oracle is row-level exact-delta validation, not table allowlists")
+    check("validate_unknown_listener_delta" in source and "validate_inverse_close_delta" in source
+          and "validate_resolution_delta" in source and "xmin_changed" in source,
+          "static hygiene: settlement/close/resolution write lanes pin exact mutation identities and row-version evidence")
 
 
 def check_static() -> None:
@@ -335,9 +348,9 @@ def host_fixture(chain: fx.ScratchChain, writer: Any, owner: fx.OwnerRef, mode: 
     return {"owner": owner, "install": install, "dispatch": dispatch, "children": children, "fiber_id": install.payload["fiber_id"]}
 
 
-def lifecycle_pair(writer: Any, observer: Any, *, page_size: int = 256) -> tuple[CordisLifecycleScanner, CordisLifecycleDriver]:
+def lifecycle_pair(writer: Any, observer: Any, *, page_size: int = 256, max_pages: int = 8) -> tuple[CordisLifecycleScanner, CordisLifecycleDriver]:
     scanner = CordisLifecycleScanner(observer, page_size=page_size)
-    driver = CordisLifecycleDriver(SqlCommandPort(writer), observer)
+    driver = CordisLifecycleDriver(SqlCommandPort(writer), observer, max_pages=max_pages)
     return scanner, driver
 
 
@@ -495,13 +508,450 @@ def oracle_zero_write(chain: fx.ScratchChain, operation: Callable[[], Any], labe
     return result
 
 
-def oracle_write(chain: fx.ScratchChain, operation: Callable[[], Any], label: str, *, allowed_tables: frozenset[str]) -> Any:
+class DynamicValue:
+    def __init__(self, kind: str) -> None:
+        self.kind = kind
+
+
+DYNAMIC_TIMESTAMP = DynamicValue("timestamp")
+DYNAMIC_TEXT = DynamicValue("text")
+DYNAMIC_UUID = DynamicValue("uuid")
+
+
+def _dynamic_valid(value: Any, kind: str) -> bool:
+    if kind == "timestamp":
+        if type(value) is not str or not value.strip():
+            return False
+        try:
+            from datetime import datetime
+            datetime.fromisoformat(value)
+            return True
+        except ValueError:
+            return False
+    if kind == "text":
+        return type(value) is str and bool(value.strip())
+    if kind == "uuid":
+        if type(value) is not str:
+            return False
+        try:
+            return str(uuid.UUID(value)) == value
+        except (ValueError, AttributeError):
+            return False
+    return False
+
+
+def _snapshot_row_key(table: str, row: dict[str, Any]) -> Any:
+    if table in fx.SNAPSHOT_TABLES:
+        key = row_identity(table, row)
+    else:
+        key = canonical_json_bytes(row)
+    return key
+
+
+def row_level_snapshot_diff(before: dict[str, list[dict[str, Any]]], after: dict[str, list[dict[str, Any]]]) -> dict[str, dict[str, dict[Any, Any]]]:
+    """Exact row-level mutation projection over the complete ordered closure snapshot.
+
+    ``row_xmin`` is not a logical field, but it is still used to detect physical
+    row mutation.  Expected updates therefore validate exact logical changed
+    fields while requiring the row version to have changed exactly once at the
+    declared row identity.
+    """
+
+    diff: dict[str, dict[str, dict[Any, Any]]] = {}
+    for table in sorted(set(before) | set(after)):
+        before_rows: dict[Any, dict[str, Any]] = {}
+        after_rows: dict[Any, dict[str, Any]] = {}
+        for row in before.get(table, []):
+            key = _snapshot_row_key(table, row)
+            if key in before_rows:
+                raise AssertionError(f"{table}: duplicate before-snapshot row identity")
+            before_rows[key] = row
+        for row in after.get(table, []):
+            key = _snapshot_row_key(table, row)
+            if key in after_rows:
+                raise AssertionError(f"{table}: duplicate after-snapshot row identity")
+            after_rows[key] = row
+        inserted = {key: after_rows[key] for key in sorted(after_rows.keys() - before_rows.keys(), key=repr)}
+        deleted = {key: before_rows[key] for key in sorted(before_rows.keys() - after_rows.keys(), key=repr)}
+        updated: dict[Any, dict[str, Any]] = {}
+        for key in sorted(before_rows.keys() & after_rows.keys(), key=repr):
+            old = before_rows[key]
+            new = after_rows[key]
+            if old == new:
+                continue
+            logical_old = {field: value for field, value in old.items() if field != "row_xmin"}
+            logical_new = {field: value for field, value in new.items() if field != "row_xmin"}
+            fields = {
+                field: {"before": logical_old.get(field), "after": logical_new.get(field)}
+                for field in sorted(set(logical_old) | set(logical_new))
+                if logical_old.get(field) != logical_new.get(field)
+            }
+            updated[key] = {
+                "before": old,
+                "after": new,
+                "logical_fields": fields,
+                "xmin_changed": old.get("row_xmin") != new.get("row_xmin"),
+            }
+        if inserted or deleted or updated:
+            diff[table] = {"inserted": inserted, "deleted": deleted, "updated": updated}
+    return diff
+
+
+def _table_diff(diff: dict[str, dict[str, dict[Any, Any]]], table: str) -> dict[str, dict[Any, Any]]:
+    return diff.get(table, {"inserted": {}, "deleted": {}, "updated": {}})
+
+
+def expect_table_shape(diff: dict[str, dict[str, dict[Any, Any]]], table: str, label: str, *, inserted: int = 0, updated: int = 0, deleted: int = 0) -> dict[str, dict[Any, Any]]:
+    part = _table_diff(diff, table)
+    check_live(len(part["inserted"]) == inserted and len(part["updated"]) == updated and len(part["deleted"]) == deleted,
+               f"{label}: {table} exact mutation shape inserted={len(part['inserted'])} updated={len(part['updated'])} deleted={len(part['deleted'])}")
+    return part
+
+
+def expect_delta_tables(diff: dict[str, dict[str, dict[Any, Any]]], expected: frozenset[str], label: str) -> None:
+    check_live(set(diff) == set(expected), f"{label}: exact changed-table closure {sorted(diff)} != {sorted(expected)}")
+    for table in diff:
+        check_live(not diff[table]["deleted"], f"{label}: {table} has no deleted rows")
+
+
+def expect_update(diff: dict[str, dict[str, dict[Any, Any]]], table: str, key: Any, expected: dict[str, tuple[Any, Any]], label: str) -> dict[str, Any]:
+    entry = _table_diff(diff, table)["updated"].get(key)
+    check_live(entry is not None, f"{label}: expected {table} update at row identity {key!r}")
+    if entry is None:
+        raise AssertionError(label)
+    fields = entry["logical_fields"]
+    check_live(set(fields) == set(expected), f"{label}: {table} exact logical changed fields {sorted(fields)} != {sorted(expected)}")
+    check_live(entry["xmin_changed"] is True, f"{label}: {table} expected update has row-version evidence")
+    for field, (before_expected, after_expected) in expected.items():
+        actual = fields[field]
+        for position, want in (("before", before_expected), ("after", after_expected)):
+            if isinstance(want, DynamicValue):
+                check_live(_dynamic_valid(actual[position], want.kind), f"{label}: {table}.{field} {position} is valid {want.kind}")
+            else:
+                check_live(actual[position] == want, f"{label}: {table}.{field} {position} exact value")
+    return entry
+
+
+def single_insert(diff: dict[str, dict[str, dict[Any, Any]]], table: str, label: str) -> dict[str, Any]:
+    inserted = _table_diff(diff, table)["inserted"]
+    check_live(len(inserted) == 1, f"{label}: exactly one inserted {table} row")
+    row = next(iter(inserted.values()))
+    check_live(type(row.get("row_xmin")) is str and row["row_xmin"].strip(), f"{label}: inserted {table} row has row-version evidence")
+    return row
+
+
+def expect_allocator_increment(diff: dict[str, dict[str, dict[Any, Any]]], label: str) -> int:
+    entry = _table_diff(diff, "event_allocator")["updated"].get((True,))
+    check_live(entry is not None, f"{label}: allocator singleton update exists")
+    if entry is None:
+        raise AssertionError(label)
+    fields = entry["logical_fields"]
+    check_live(set(fields) == {"next_global_seq"} and entry["xmin_changed"] is True,
+               f"{label}: allocator changes only next_global_seq with row-version evidence")
+    before = fields["next_global_seq"]["before"]
+    after = fields["next_global_seq"]["after"]
+    check_live(type(before) is int and type(after) is int and after == before + 1,
+               f"{label}: allocator advances exactly one ordered global sequence")
+    return after
+
+
+def expect_progress_event(diff: dict[str, dict[str, dict[Any, Any]]], *, effect_id: str, dispatch_id: str, mode: str, sealed: bool, allocator_after: int, label: str) -> None:
+    row = single_insert(diff, "events", label)
+    check_live(_dynamic_valid(row["event_id"], "uuid") and _dynamic_valid(row["created_at"], "timestamp"),
+               f"{label}: progress event dynamic identity/timestamp valid")
+    expected_payload = {
+        "bailed": False,
+        "dispatch_id": dispatch_id,
+        "effect_id": effect_id,
+        "joined": 1,
+        "mode": mode,
+        "ordinal": 0,
+        "sealed": sealed,
+    }
+    check_live(row["global_seq"] == allocator_after - 1 and row["effect_id"] == effect_id
+               and row["entity_type"] == "effect" and row["entity_id"] == dispatch_id and row["entity_seq"] == 1
+               and row["event_kind"] == "dispatch_progress" and row["payload"] == expected_payload
+               and row["payload_digest"] == canonical_digest(expected_payload),
+               f"{label}: exactly one canonical dispatch-progress row")
+
+
+def expect_settlement_effect(diff: dict[str, dict[str, dict[Any, Any]]], *, effect_id: str, envelope: dict[str, Any], owner: str, label: str) -> dict[str, Any]:
+    status = {"success": "succeeded", "unknown": "unknown", "failed": "failed"}[envelope["class"]]
+    return expect_update(
+        diff,
+        "effects",
+        (effect_id,),
+        {
+            "status": ("claimed", status),
+            "outcome": (None, envelope),
+            "outcome_digest": (None, canonical_digest(envelope)),
+            "settled_at": (None, DYNAMIC_TIMESTAMP),
+            "claim_owner": (owner, None),
+            "lease_until": (DYNAMIC_TIMESTAMP, None),
+        },
+        label + " settlement-effect",
+    )
+
+
+def expect_parent_blocked_unknown(diff: dict[str, dict[str, dict[Any, Any]]], *, parent_effect_id: str, mode: str, label: str) -> None:
+    part = _table_diff(diff, "effects")
+    entry = part["updated"].get((parent_effect_id,))
+    check_live(entry is not None, f"{label}: terminal blocked parent update exists")
+    if entry is None:
+        raise AssertionError(label)
+    fields = entry["logical_fields"]
+    check_live(set(fields) == {"outcome", "outcome_digest", "settled_at", "status"},
+               f"{label}: parent terminal update exact fields")
+    check_live(fields["status"]["before"] == "ready" and fields["status"]["after"] == "succeeded"
+               and fields["settled_at"]["before"] is None and _dynamic_valid(fields["settled_at"]["after"], "timestamp"),
+               f"{label}: parent terminal status/timestamp exact")
+    outcome = fields["outcome"]["after"]
+    check_live(fields["outcome"]["before"] is None and fields["outcome_digest"]["after"] == canonical_digest(outcome)
+               and outcome.get("class") == "success" and outcome.get("body", {}).get("kind") == "dispatch"
+               and outcome.get("body", {}).get("result", {}).get("classification") == "blocked_unknown"
+               and outcome.get("body", {}).get("result", {}).get("mode") == mode,
+               f"{label}: parent outcome is exact blocked_unknown dispatch classification")
+
+
+def expect_unknown_debt_insert(diff: dict[str, dict[str, dict[Any, Any]]], *, kind: str, effect_id: str | None, run_id: str | None, label: str) -> dict[str, Any]:
+    row = single_insert(diff, "debts", label)
+    check_live(_dynamic_valid(row["debt_id"], "uuid") and _dynamic_valid(row["created_at"], "timestamp")
+               and _dynamic_valid(row["updated_at"], "timestamp"),
+               f"{label}: debt dynamic id/timestamps valid")
+    check_live(row["kind"] == kind and row["state"] == "open" and row["effect_id"] == effect_id and row["run_id"] == run_id
+               and row["external_obligation_id"] is None and row["evidence_ref"] is None
+               and row["resolved_at"] is None and row["resolution_ref"] is None
+               and row["reason_code"] == ("inverse_unknown_debt" if kind == "inverse" else "unknown_effect_debt")
+               and type(row["principal"]) is str and row["principal"].strip()
+               and row["created_at"] == row["updated_at"],
+               f"{label}: inserted debt stable fields exact")
+    return row
+
+
+def validate_unknown_listener_delta(
+    diff: dict[str, dict[str, dict[Any, Any]]],
+    _result: Any,
+    *,
+    effect_id: str,
+    envelope: dict[str, Any],
+    owner: str,
+    dispatch_id: str,
+    mode: str,
+    parent_update: bool,
+    sealed: bool,
+    label: str,
+) -> None:
+    expect_delta_tables(diff, frozenset({"effects", "events", "event_allocator", "debts"}), label)
+    expect_table_shape(diff, "effects", label, inserted=0, updated=2 if parent_update else 1)
+    expect_table_shape(diff, "debts", label, inserted=1)
+    expect_table_shape(diff, "events", label, inserted=1)
+    expect_table_shape(diff, "event_allocator", label, updated=1)
+    effect_entry = expect_settlement_effect(diff, effect_id=effect_id, envelope=envelope, owner=owner, label=label)
+    if parent_update:
+        expect_parent_blocked_unknown(diff, parent_effect_id=dispatch_id, mode=mode, label=label)
+    allocator_after = expect_allocator_increment(diff, label)
+    expect_progress_event(diff, effect_id=effect_id, dispatch_id=dispatch_id, mode=mode, sealed=sealed,
+                          allocator_after=allocator_after, label=label)
+    debt = expect_unknown_debt_insert(diff, kind="dispatch", effect_id=effect_id, run_id=None, label=label)
+    check_live(debt["fiber_id"] == effect_entry["after"]["fiber_id"] and debt["episode_id"] == effect_entry["after"]["episode_id"]
+               and debt["principal"] == effect_entry["after"]["request_actor"],
+               f"{label}: dispatch debt binds exactly to the unknown listener fiber/episode/actor")
+
+
+def validate_success_listener_delta(
+    diff: dict[str, dict[str, dict[Any, Any]]],
+    _result: Any,
+    *,
+    effect_id: str,
+    envelope: dict[str, Any],
+    owner: str,
+    dispatch_id: str,
+    mode: str,
+    sealed: bool,
+    label: str,
+) -> None:
+    sequential_insert = mode in {"serial", "bail", "waterfall"}
+    expect_delta_tables(diff, frozenset({"effects", "events", "event_allocator"}), label)
+    expect_table_shape(diff, "effects", label, inserted=1 if sequential_insert else 0, updated=1)
+    expect_table_shape(diff, "events", label, inserted=1)
+    expect_table_shape(diff, "event_allocator", label, updated=1)
+    effect_entry = expect_settlement_effect(diff, effect_id=effect_id, envelope=envelope, owner=owner, label=label)
+    allocator_after = expect_allocator_increment(diff, label)
+    expect_progress_event(diff, effect_id=effect_id, dispatch_id=dispatch_id, mode=mode, sealed=sealed,
+                          allocator_after=allocator_after, label=label)
+    if sequential_insert:
+        row = single_insert(diff, "effects", label)
+        settled = effect_entry["after"]
+        check_live(_dynamic_valid(row["effect_id"], "uuid") and _dynamic_valid(row["created_at"], "timestamp")
+                   and row["kind"] == "listener_call" and row["status"] == "ready"
+                   and row["parent_effect_id"] == dispatch_id and row["ordinal"] == int(settled["ordinal"]) + 1
+                   and row["fiber_id"] == settled["fiber_id"] and row["episode_id"] == settled["episode_id"]
+                   and row["request_actor"] == settled["request_actor"] and row["run_id"] is None
+                   and row["attempt"] == 0 and row["fence"] == 0 and row["claim_owner"] is None
+                   and row["lease_until"] is None and row["outcome"] is None and row["outcome_digest"] is None
+                   and row["settled_at"] is None and row["input_digest"] == canonical_digest(row["input"]),
+                   f"{label}: success materializes exactly one untouched next sequential listener")
+
+
+def validate_execution_unknown_delta(
+    diff: dict[str, dict[str, dict[Any, Any]]],
+    _result: Any,
+    *,
+    effect_id: str,
+    envelope: dict[str, Any],
+    owner: str,
+    run_id: str,
+    label: str,
+) -> None:
+    expect_delta_tables(diff, frozenset({"effects", "debts"}), label)
+    expect_table_shape(diff, "effects", label, updated=1)
+    expect_table_shape(diff, "debts", label, inserted=1)
+    effect_entry = expect_settlement_effect(diff, effect_id=effect_id, envelope=envelope, owner=owner, label=label)
+    debt = expect_unknown_debt_insert(diff, kind="execution", effect_id=effect_id, run_id=run_id, label=label)
+    check_live(debt["fiber_id"] == effect_entry["after"]["fiber_id"] and debt["episode_id"] == effect_entry["after"]["episode_id"]
+               and debt["principal"] == effect_entry["after"]["request_actor"],
+               f"{label}: execution debt binds exactly to the unknown model fiber/episode/actor")
+
+
+def validate_resolution_delta(
+    diff: dict[str, dict[str, dict[Any, Any]]],
+    _result: Any,
+    *,
+    debt_id: str,
+    before_state: str,
+    before_resolution_ref: str | None,
+    resolution_kind: str,
+    resolution_ref: str,
+    principal: str,
+    label: str,
+) -> None:
+    expect_delta_tables(diff, frozenset({"debts", "debt_resolutions"}), label)
+    expect_table_shape(diff, "debts", label, updated=1)
+    expect_table_shape(diff, "debt_resolutions", label, inserted=1)
+    update = expect_update(
+        diff,
+        "debts",
+        (debt_id,),
+        {
+            "state": (before_state, resolution_kind),
+            "resolution_ref": (before_resolution_ref, resolution_ref),
+            "resolved_at": (None if before_state == "open" else DYNAMIC_TIMESTAMP, DYNAMIC_TIMESTAMP),
+            "updated_at": (DYNAMIC_TIMESTAMP, DYNAMIC_TIMESTAMP),
+        },
+        label + " debt-update",
+    )
+    fields = update["logical_fields"]
+    from datetime import datetime
+    resolved_after = datetime.fromisoformat(fields["resolved_at"]["after"])
+    updated_after = datetime.fromisoformat(fields["updated_at"]["after"])
+    check_live(abs((updated_after - resolved_after).total_seconds()) <= 1.0,
+               f"{label}: debt resolution timestamps are same-row atomic clock values")
+    row = single_insert(diff, "debt_resolutions", label)
+    expected_payload = {"resolution_kind": resolution_kind, "resolution_ref": resolution_ref, "evidence_ref": "ev-" + resolution_ref}
+    check_live(_dynamic_valid(row["resolution_id"], "uuid") and _dynamic_valid(row["created_at"], "timestamp")
+               and row["debt_id"] == debt_id and row["principal"] == principal
+               and row["resolution_kind"] == resolution_kind and row["resolution_ref"] == resolution_ref
+               and row["evidence_ref"] == "ev-" + resolution_ref and row["payload"] == expected_payload
+               and row["payload_digest"] == canonical_digest(expected_payload),
+               f"{label}: exactly one canonical resolution history row")
+
+
+def validate_inverse_close_delta(
+    diff: dict[str, dict[str, dict[Any, Any]]],
+    result: Any,
+    *,
+    continuation: Any,
+    fiber_id: str,
+    label: str,
+) -> None:
+    expect_delta_tables(diff, frozenset({"contributions", "debts", "effects", "episodes", "event_allocator", "events", "requests"}), label)
+    expect_table_shape(diff, "contributions", label, updated=2)
+    expect_table_shape(diff, "debts", label, inserted=1)
+    expect_table_shape(diff, "effects", label, updated=1)
+    expect_table_shape(diff, "episodes", label, updated=1)
+    expect_table_shape(diff, "event_allocator", label, updated=1)
+    expect_table_shape(diff, "events", label, inserted=1)
+    expect_table_shape(diff, "requests", label, inserted=1)
+
+    contribution_entries = list(_table_diff(diff, "contributions")["updated"].values())
+    check_live(all(entry["before"]["fiber_id"] == fiber_id and entry["before"]["state"] == "active" for entry in contribution_entries),
+               f"{label}: close withdraws exactly the fixture fiber active contributions")
+    for entry in sorted(contribution_entries, key=lambda item: int(item["before"]["seq"])):
+        fields = entry["logical_fields"]
+        check_live(set(fields) == {"state", "withdrawn_at"}
+                   and fields["state"]["before"] == "active" and fields["state"]["after"] == "withdrawn"
+                   and fields["withdrawn_at"]["before"] is None and _dynamic_valid(fields["withdrawn_at"]["after"], "timestamp")
+                   and entry["xmin_changed"] is True,
+                   f"{label}: contribution withdrawal exact field mutation")
+    withdrawn_ids = sorted(entry["before"]["contribution_id"] for entry in contribution_entries)
+
+    effect_entry = expect_update(
+        diff,
+        "effects",
+        (continuation.effect_id,),
+        {
+            "status": ("ready", "succeeded"),
+            "outcome": (None, continuation.envelope),
+            "outcome_digest": (None, canonical_digest(continuation.envelope)),
+            "settled_at": (None, DYNAMIC_TIMESTAMP),
+        },
+        label + " close-effect",
+    )
+    episode_id = effect_entry["after"]["episode_id"]
+    episode_entry = expect_update(
+        diff,
+        "episodes",
+        (episode_id,),
+        {
+            "state": ("active", "closing"),
+            "outcome": (None, "ok"),
+        },
+        label + " episode-close",
+    )
+    debt = expect_unknown_debt_insert(diff, kind="inverse", effect_id=None, run_id=None, label=label)
+    check_live(debt["fiber_id"] == fiber_id and debt["episode_id"] == episode_id
+               and debt["principal"] == effect_entry["after"]["request_actor"],
+               f"{label}: inverse debt binds exactly to closing fiber/episode/actor")
+
+    allocator_after = expect_allocator_increment(diff, label)
+    event = single_insert(diff, "events", label)
+    expected_payload = {
+        "control_seq": int(continuation.payload["expected_control_seq"]) - 1,
+        "episode_id": episode_id,
+        "epoch": int(episode_entry["before"]["epoch"]),
+        "failure": None,
+        "outcome": "ok",
+        "reason": "target_drift",
+        "withdrawn_ids": withdrawn_ids,
+    }
+    check_live(_dynamic_valid(event["event_id"], "uuid") and _dynamic_valid(event["created_at"], "timestamp"),
+               f"{label}: episode_closing event dynamic identity/timestamp valid")
+    check_live(event["global_seq"] == allocator_after - 1 and event["effect_id"] == continuation.effect_id
+               and event["entity_type"] == "fiber" and event["entity_id"] == fiber_id
+               and event["event_kind"] == "episode_closing",
+               f"{label}: episode_closing event exact identity/ordering fields")
+    check_live(event["payload"] == expected_payload and event["payload_digest"] == canonical_digest(expected_payload),
+               f"{label}: episode_closing event exact canonical payload; actual={event['payload']!r} expected={expected_payload!r}")
+
+    request = single_insert(diff, "requests", label)
+    actor = effect_entry["after"]["request_actor"]
+    check_live(_dynamic_valid(request["created_at"], "timestamp")
+               and request["principal"] == str(fx.principal_id(actor)) and request["request_key"] == continuation.request_key
+               and request["verb"] == continuation.kind and request["effect_id"] == continuation.effect_id
+               and request["request_canonical_bytes"] == canonical_json_bytes(continuation.payload).hex()
+               and request["request_digest"] == canonical_digest(continuation.payload)
+               and request["request_state"] == "committed" and request["reconcile_attempts"] == 0
+               and request["last_reconcile_at"] is None and request["resolved_at"] is None
+               and request["response_envelope"] == result.response,
+               f"{label}: exactly one canonical continuation request row")
+
+
+def oracle_write(chain: fx.ScratchChain, operation: Callable[[], Any], label: str, *, delta_validator: Callable[[dict[str, dict[str, dict[Any, Any]]], Any], None]) -> Any:
     before = ordered_full_snapshot(chain, label)
     result = operation()
     after = ordered_full_snapshot(chain, label)
-    changed = {table for table in before if before[table] != after[table]}
-    check_live(changed <= allowed_tables,
-               f"{label}: no unexpected delta outside {sorted(allowed_tables)}; changed={sorted(changed)}")
+    diff = row_level_snapshot_diff(before, after)
+    delta_validator(diff, result)
     return result
 
 
@@ -616,7 +1066,11 @@ def lane_crash_unknown(chain: fx.ScratchChain, runtime: Any, readonly: Any, mode
         chain,
         lambda: driver.run_once(scanner, recovery_evidence=evidence),
         label + " evidenced recovery write",
-        allowed_tables=frozenset({"effects", "events", "event_allocator", "debts"}),
+        delta_validator=lambda diff, op_result: validate_unknown_listener_delta(
+            diff, op_result, effect_id=child["effect_id"], envelope=unknown_envelope(token), owner=token["owner"],
+            dispatch_id=fixture["dispatch"]["effect_id"], mode=mode,
+            parent_update=mode in {"serial", "bail", "waterfall"}, sealed=mode != "parallel", label=label,
+        ),
     )
     check_live(result.outcome == "progressed" and result.step is not None and result.step.advance_called is True,
                f"{label}: bounded run_once performs one recovery advance: {result!r}")
@@ -654,7 +1108,15 @@ def lane_busy_foreign_stale(chain: fx.ScratchChain, runtime: Any, readonly: Any,
         foreign.connection.close()
 
     success_envelope = fx.success({"kind": "listener_call", "result": {"value": {"winner": mode}}}, token)
-    _raw, settled, _request = fx.advance(runtime.connection, child["effect_id"], success_envelope, label=label + " real success")
+    _raw, settled, _request = oracle_write(
+        chain,
+        lambda: fx.advance(runtime.connection, child["effect_id"], success_envelope, label=label + " real success"),
+        label + " busy-success full-oracle",
+        delta_validator=lambda diff, op_result: validate_success_listener_delta(
+            diff, op_result, effect_id=child["effect_id"], envelope=success_envelope, owner=token["owner"],
+            dispatch_id=fixture["dispatch"]["effect_id"], mode=mode, sealed=mode == "emit", label=label,
+        ),
+    )
     check_live(settled.get("disposition") == "committed", f"{label}: real same-owner settlement commits")
     stale = zero_write_step(chain, driver, candidate, label + " stale zero-write")
     check_live(stale.outcome == "deferred" and stale.reason == "stale_claim" and stale.advance_called is False,
@@ -724,39 +1186,52 @@ def lane_settle_race(chain: fx.ScratchChain, runtime: Any, readonly: Any, mode: 
     envelope = unknown_envelope(token)
     progress_before = len(progress_rows(chain, fixture["dispatch"]["effect_id"]))
 
-    blocker = chain.cluster.connect()
-    driver_conn = chain.cluster.connect(login=runtime.login)
-    settle_conn = chain.cluster.connect(login=runtime.login)
-    try:
-        blocker.rollback()
-        with blocker.cursor() as cursor:
-            cursor.execute("SELECT pg_backend_pid()")
-            blocker_pid = int(cursor.fetchone()[0])
-            cursor.execute("SELECT pg_advisory_xact_lock(24,1)")
-        driver_pid = backend_pid(driver_conn)
-        settle_pid = backend_pid(settle_conn)
-        _scanner2, race_driver = lifecycle_pair(driver_conn, readonly.connection)
-        barrier = threading.Barrier(3)
-        driver_box = threaded_after_barrier(
-            barrier,
-            f"{label}-driver",
-            lambda: race_driver.step(candidate, recovery_evidence=evidence),
-        )
-        settle_box = threaded_after_barrier(barrier, f"{label}-settle", lambda: fx.advance(settle_conn, child["effect_id"], envelope, label=label + " direct unknown"))
-        barrier.wait()
-        wait_for_g_waiter(chain, driver_pid, blocker_pid, label + " driver")
-        wait_for_g_waiter(chain, settle_pid, blocker_pid, label + " settle")
-        blocker.rollback()
-        driver_result = finish_thread(driver_box, label + " driver")
-        settle_result = finish_thread(settle_box, label + " settle")
-    finally:
+    def run_settlement_race() -> tuple[Any, Any]:
+        blocker = chain.cluster.connect()
+        driver_conn = chain.cluster.connect(login=runtime.login)
+        settle_conn = chain.cluster.connect(login=runtime.login)
         try:
             blocker.rollback()
-        except Exception:
-            pass
-        blocker.close()
-        driver_conn.close()
-        settle_conn.close()
+            with blocker.cursor() as cursor:
+                cursor.execute("SELECT pg_backend_pid()")
+                blocker_pid = int(cursor.fetchone()[0])
+                cursor.execute("SELECT pg_advisory_xact_lock(24,1)")
+            driver_pid = backend_pid(driver_conn)
+            settle_pid = backend_pid(settle_conn)
+            _scanner2, race_driver = lifecycle_pair(driver_conn, readonly.connection)
+            barrier = threading.Barrier(3)
+            driver_box = threaded_after_barrier(
+                barrier,
+                f"{label}-driver",
+                lambda: race_driver.step(candidate, recovery_evidence=evidence),
+            )
+            settle_box = threaded_after_barrier(barrier, f"{label}-settle", lambda: fx.advance(settle_conn, child["effect_id"], envelope, label=label + " direct unknown"))
+            barrier.wait()
+            wait_for_g_waiter(chain, driver_pid, blocker_pid, label + " driver")
+            wait_for_g_waiter(chain, settle_pid, blocker_pid, label + " settle")
+            blocker.rollback()
+            driver_result = finish_thread(driver_box, label + " driver")
+            settle_result = finish_thread(settle_box, label + " settle")
+            return driver_result, settle_result
+        finally:
+            try:
+                blocker.rollback()
+            except Exception:
+                pass
+            blocker.close()
+            driver_conn.close()
+            settle_conn.close()
+
+    driver_result, settle_result = oracle_write(
+        chain,
+        run_settlement_race,
+        label + " settlement-race full-oracle",
+        delta_validator=lambda diff, op_result: validate_unknown_listener_delta(
+            diff, op_result, effect_id=child["effect_id"], envelope=envelope, owner=token["owner"],
+            dispatch_id=fixture["dispatch"]["effect_id"], mode=mode,
+            parent_update=mode in {"serial", "bail", "waterfall"}, sealed=mode != "parallel", label=label,
+        ),
+    )
 
     _raw, settle_response, _request = settle_result
     if driver_result.outcome == "progressed":
@@ -782,7 +1257,16 @@ def lane_replay_restart(chain: fx.ScratchChain, runtime: Any, readonly: Any, mod
     wait_lease_expired(chain, child["effect_id"], label)
     scanner, driver = lifecycle_pair(runtime.connection, readonly.connection)
     candidate = scan_one(scanner, "listener_recovery", child["effect_id"], label)
-    result = driver.run_once(scanner, recovery_evidence=evidence)
+    result = oracle_write(
+        chain,
+        lambda: driver.run_once(scanner, recovery_evidence=evidence),
+        label + " restart-initial-recovery full-oracle",
+        delta_validator=lambda diff, op_result: validate_unknown_listener_delta(
+            diff, op_result, effect_id=child["effect_id"], envelope=unknown_envelope(token), owner=token["owner"],
+            dispatch_id=fixture["dispatch"]["effect_id"], mode=mode,
+            parent_update=mode in {"serial", "bail", "waterfall"}, sealed=mode != "parallel", label=label,
+        ),
+    )
     check_live(result.outcome == "progressed" and result.step is not None and result.step.work_id == child["effect_id"],
                f"{label}: initial recovery progressed")
     stored = fx._effect_row(chain.bootstrap, child["effect_id"])["outcome"]
@@ -847,7 +1331,10 @@ def produce_dispatch_debt(chain: fx.ScratchChain, runtime: Any, readonly: Any, o
         chain,
         lambda: fx.advance(runtime.connection, child["effect_id"], envelope, label=label + " committed unknown"),
         label + " production full-oracle",
-        allowed_tables=frozenset({"effects", "events", "event_allocator", "debts"}),
+        delta_validator=lambda diff, op_result: validate_unknown_listener_delta(
+            diff, op_result, effect_id=child["effect_id"], envelope=envelope, owner=token["owner"],
+            dispatch_id=fixture["dispatch"]["effect_id"], mode="parallel", parent_update=True, sealed=True, label=label,
+        ),
     )
     check_live(response.get("disposition") == "committed", f"{label}: unknown settlement committed")
     debts = debt_rows(chain, kind="dispatch", effect_id=child["effect_id"])
@@ -911,7 +1398,10 @@ def produce_execution_debt(chain: fx.ScratchChain, runtime: Any, readonly: Any, 
         chain,
         lambda: fx.advance(runtime.connection, model["effect_id"], envelope, label=label + " committed unknown"),
         label + " production full-oracle",
-        allowed_tables=frozenset({"effects", "events", "event_allocator", "debts"}),
+        delta_validator=lambda diff, op_result: validate_execution_unknown_delta(
+            diff, op_result, effect_id=model["effect_id"], envelope=envelope, owner=token["owner"],
+            run_id=model["run_id"], label=label,
+        ),
     )
     check_live(response.get("disposition") == "committed", f"{label}: execution unknown committed")
     debts = debt_rows(chain, kind="execution", effect_id=model["effect_id"])
@@ -956,7 +1446,9 @@ def produce_inverse_debt(chain: fx.ScratchChain, runtime: Any, readonly: Any, ow
         chain,
         lambda: fx.apply_child(chain.login_connection, continuation, label=label + " close-start"),
         label + " production full-oracle",
-        allowed_tables=frozenset({"fibers", "episodes", "contributions", "pins", "effects", "events", "event_allocator", "requests", "debts"}),
+        delta_validator=lambda diff, op_result: validate_inverse_close_delta(
+            diff, op_result, continuation=continuation, fiber_id=install.payload["fiber_id"], label=label,
+        ),
     )
     check_live(close_result.response.get("disposition") == "committed", f"{label}: close-start committed")
     debts = [row for row in debt_rows(chain, kind="inverse") if str(row["fiber_id"]) == install.payload["fiber_id"]]
@@ -1123,28 +1615,44 @@ def concurrent_resolution(chain: fx.ScratchChain, probe: dict[str, Any], scanner
                    f"{label}: pre-resolution scanner consumption is zero-write")
         pid_a = backend_pid(operator_a.connection)
         pid_b = backend_pid(operator_b.connection)
-        with operator_a.connection.cursor() as cursor:
-            cursor.execute("SELECT v29_cordis.debt_resolve(%s::bytea)", (request_a,))
-            raw_a = bytes(cursor.fetchone()[0])
-        box: dict[str, Any] = {"value": None, "error": None}
 
-        def second() -> None:
-            try:
-                box["value"] = run_resolution_thread(operator_b.connection, request_b)
-            except BaseException as exc:
-                box["error"] = exc
+        def run_resolution_race() -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+            with operator_a.connection.cursor() as cursor:
+                cursor.execute("SELECT v29_cordis.debt_resolve(%s::bytea)", (request_a,))
+                raw_a = bytes(cursor.fetchone()[0])
+            box: dict[str, Any] = {"value": None, "error": None}
 
-        thread = threading.Thread(target=second, name=label, daemon=True)
-        thread.start()
-        wait_for_g_waiter(chain, pid_b, pid_a, label)
-        before_rows = resolution_rows(chain, debt_id)
-        operator_a.connection.commit()
-        thread.join(15)
-        check_live(not thread.is_alive(), f"{label}: second resolution finished")
-        if box["error"] is not None:
-            raise AssertionError(f"{label}: second resolution thread failed: {box['error']!r}")
-        first = parse_canonical_json(raw_a)
-        second_response = box["value"]
+            def second() -> None:
+                try:
+                    box["value"] = run_resolution_thread(operator_b.connection, request_b)
+                except BaseException as exc:
+                    box["error"] = exc
+
+            thread = threading.Thread(target=second, name=label, daemon=True)
+            thread.start()
+            wait_for_g_waiter(chain, pid_b, pid_a, label)
+            before_rows = resolution_rows(chain, debt_id)
+            operator_a.connection.commit()
+            thread.join(15)
+            check_live(not thread.is_alive(), f"{label}: second resolution finished")
+            if box["error"] is not None:
+                raise AssertionError(f"{label}: second resolution thread failed: {box['error']!r}")
+            return parse_canonical_json(raw_a), box["value"], before_rows
+
+        before_resolution_ref = one(
+            chain.bootstrap,
+            "SELECT resolution_ref FROM v29_cordis.debts WHERE debt_id=%s::uuid",
+            (debt_id,),
+        )["resolution_ref"]
+        first, second_response, before_rows = oracle_write(
+            chain,
+            run_resolution_race,
+            label + " concurrent-resolution write full-oracle",
+            delta_validator=lambda diff, op_result: validate_resolution_delta(
+                diff, op_result, debt_id=debt_id, before_state="accepted_unknown", before_resolution_ref=before_resolution_ref,
+                resolution_kind="resolved", resolution_ref=ref_a, principal=str(fx.principal_id(operator_a.login)), label=label,
+            ),
+        )
         check_live(first.get("disposition") == "committed" and first.get("result", {}).get("state") == "resolved",
                    f"{label}: first resolution commits resolved")
         check_live(second_response.get("error", {}).get("code") == "already_terminal",
@@ -1224,7 +1732,17 @@ def run_debt_kind(chain: fx.ScratchChain, runtime: Any, readonly: Any, operator:
         [("UPDATE v29_cordis.debts SET state='open' WHERE debt_id=%s::uuid", (debt_id,))],
     )
 
-    accepted = resolve_debt(operator, debt_id, "accepted_unknown", "m6-accept-" + uuid.uuid4().hex[:10])
+    accepted_ref = "m6-accept-" + uuid.uuid4().hex[:10]
+    accepted = oracle_write(
+        chain,
+        lambda: resolve_debt(operator, debt_id, "accepted_unknown", accepted_ref),
+        f"m6-{kind}-accepted-resolution full-oracle",
+        delta_validator=lambda diff, op_result: validate_resolution_delta(
+            diff, op_result, debt_id=debt_id, before_state="open", before_resolution_ref=None,
+            resolution_kind="accepted_unknown", resolution_ref=accepted_ref, principal=str(fx.principal_id(operator.login)),
+            label=f"m6-{kind}-accepted-resolution",
+        ),
+    )
     check_live(accepted.get("result", {}).get("state") == "accepted_unknown", f"m6-{kind}: operator accepted_unknown commits")
     observe_debt_state(chain, scanner, driver, debt_id, kind, "accepted_unknown", probe)
     concurrent_resolution(chain, probe, scanner, driver)
@@ -1256,13 +1774,88 @@ def run_debt_live() -> tuple[tuple[int, ...], bool]:
 # ------------------------- production delegation smoke ---------------------
 
 
+def seed_resolved_debt_metadata(chain: fx.ScratchChain, count: int, label: str) -> list[str]:
+    """Fixture-only terminal debt metadata used to prove scan fairness."""
+
+    statements: list[tuple[str, tuple[Any, ...]]] = []
+    debt_ids: list[str] = []
+    principal = str(fx.principal_id("v29_operator"))
+    for index in range(count):
+        debt_id = str(uuid.uuid4())
+        resolution_id = str(uuid.uuid4())
+        ref = f"{label}-resolved-{index}-{uuid.uuid4().hex[:12]}"
+        payload = {"resolution_kind": "resolved", "resolution_ref": ref, "evidence_ref": "ev-" + ref}
+        debt_ids.append(debt_id)
+        statements.append((
+            "INSERT INTO v29_cordis.debts "
+            "(debt_id, kind, state, principal, reason_code, resolved_at, resolution_ref) "
+            "VALUES (%s::uuid, 'dispatch', 'resolved', %s, 'm6_scan_fairness', now(), %s)",
+            (debt_id, principal, ref),
+        ))
+        statements.append((
+            "INSERT INTO v29_cordis.debt_resolutions "
+            "(resolution_id, debt_id, principal, resolution_kind, resolution_ref, evidence_ref, payload, payload_digest) "
+            "VALUES (%s::uuid, %s::uuid, %s, 'resolved', %s, %s, %s::jsonb, %s)",
+            (
+                resolution_id,
+                debt_id,
+                principal,
+                ref,
+                "ev-" + ref,
+                canonical_json_bytes(payload).decode("utf-8"),
+                canonical_digest(payload),
+            ),
+        ))
+    debt_gate._mutate_bootstrap(chain.bootstrap, statements)
+    return debt_ids
+
+
+def run_scan_fairness_regression(chain: fx.ScratchChain, runtime: Any, readonly: Any, owner: fx.OwnerRef) -> None:
+    """Terminal resolved metadata ahead of listener work cannot exhaust arbitration."""
+
+    label = "m6-scan-fairness"
+    seeded_ids = seed_resolved_debt_metadata(chain, 7, label)
+    fixture = host_fixture(chain, runtime.connection, owner, "emit", label, listeners=1)
+    child = fixture["children"][0]
+    _token, evidence = fake_worker_crash(chain, runtime, child["effect_id"], 1, label)
+    wait_lease_expired(chain, child["effect_id"], label)
+    page_size = 2
+    max_pages = 2
+    scanner, driver = lifecycle_pair(runtime.connection, readonly.connection, page_size=page_size, max_pages=max_pages)
+    visible = scan_all(scanner)
+    visible_resolved = {item.work_id for item in visible if item.work_kind == "debt" and item.facts.get("state") == "resolved"}
+    check_live(set(seeded_ids) <= visible_resolved,
+               f"{label}: default real scanner keeps all terminal resolved metadata visible")
+    positions = {(item.work_kind, item.work_id): index for index, item in enumerate(visible)}
+    seeded_positions = [positions[("debt", debt_id)] for debt_id in seeded_ids]
+    listener_position = positions[("listener_recovery", child["effect_id"])]
+    check_live(len(seeded_ids) > page_size * max_pages and max(seeded_positions) < listener_position,
+               f"{label}: regression fixture places more than one bounded scan round of resolved debt ahead of later work")
+    result = oracle_write(
+        chain,
+        lambda: driver.run_once(scanner, recovery_evidence=evidence),
+        label + " arbitration full-oracle",
+        delta_validator=lambda diff, op_result: validate_unknown_listener_delta(
+            diff, op_result, effect_id=child["effect_id"], envelope=unknown_envelope(_token), owner=_token["owner"],
+            dispatch_id=fixture["dispatch"]["effect_id"], mode="emit", parent_update=False, sealed=True, label=label,
+        ),
+    )
+    check_live(result.outcome == "progressed" and result.step is not None
+               and result.step.work_kind == "listener_recovery" and result.step.work_id == child["effect_id"],
+               f"{label}: terminal resolved metadata cannot starve later listener recovery: {result!r}")
+    check_live(result.pages == 1 and result.scanned == 1 and result.blocked_debt_ids == ()
+               and result.next_cursor_position is None,
+               f"{label}: resolved metadata consumes no driver scan/page blocking budget: {result!r}")
+
+
 def run_production_smoke_live() -> tuple[tuple[int, ...], bool]:
-    """Non-lane smoke: continuation, dispose, upgrade, and ensure delegation."""
+    """Non-lane smoke: scan fairness, continuation, dispose, upgrade, and ensure delegation."""
     with fx.scratch_chain("m6-production-smoke") as chain:
         runtime = fx.open_login(chain.cluster, "v29_runtime")
         readonly = fx.open_login(chain.cluster, "v29_readonly")
         try:
             owner = install_root_world(chain, runtime.connection, "m6-smoke-root")
+            run_scan_fairness_regression(chain, runtime, readonly, owner)
             continuation_install = fx.install_owned(runtime.connection, chain.bootstrap, owner, label="m6 smoke continuation install")
             first = fx.reconcile(runtime.connection, continuation_install.payload["fiber_id"], "on", 0, label="m6 smoke continuation on")
             check_live(first.response.get("disposition") == "committed", "smoke continuation: initial on commits")

@@ -117,6 +117,7 @@ SELECT 'debt'::text AS work_kind, d.debt_id::text AS work_id, jsonb_build_object
 FROM v29_cordis.debts d
 LEFT JOIN v29_cordis.effects e ON e.effect_id=d.effect_id
 WHERE d.kind IN ('dispatch','execution','inverse')
+  AND (%s::boolean OR d.state <> 'resolved')
   AND (%s::text IS NULL OR d.debt_id::text > %s::text)
 ORDER BY d.debt_id::text
 LIMIT %s::integer
@@ -496,18 +497,43 @@ class CordisLifecycleScanner:
             self._discarded = True
             raise PortError("db_failure", LIFECYCLE_SCAN_OPERATION, connection_usable=False, terminal=True)
 
-    def _scan_kind(self, cursor: Any, kind: str, cursor_kind: str | None, cursor_id: str | None, limit: int) -> list[Any]:
+    def _scan_kind(
+        self,
+        cursor: Any,
+        kind: str,
+        cursor_kind: str | None,
+        cursor_id: str | None,
+        limit: int,
+        include_resolved_debt: bool,
+    ) -> list[Any]:
         if limit <= 0 or (cursor_kind is not None and kind < cursor_kind):
             return []
         same = cursor_kind == kind
         boundary = cursor_id if same else None
-        cursor.execute(KIND_SQL[kind], (boundary, boundary, limit))
+        params: tuple[Any, ...]
+        if kind == "debt":
+            params = (include_resolved_debt, boundary, boundary, limit)
+        else:
+            params = (boundary, boundary, limit)
+        cursor.execute(KIND_SQL[kind], params)
         rows = cursor.fetchall()
         return list(rows) if type(rows) is not list else rows
 
-    def scan_page(self, cursor_position: tuple[str, str] | None = None) -> LifecycleScanPage:
-        """Return one merged keyset page in one readonly transaction."""
+    def scan_page(
+        self,
+        cursor_position: tuple[str, str] | None = None,
+        *,
+        include_resolved_debt: bool = True,
+    ) -> LifecycleScanPage:
+        """Return one merged keyset page in one readonly transaction.
 
+        Terminal resolved debt is visible by default for audit/operator scans.
+        Driver arbitration may opt out of that metadata projection so terminal
+        rows cannot consume its bounded actionable-work scan budget.
+        """
+
+        if type(include_resolved_debt) is not bool:
+            raise PortError("invalid_request", LIFECYCLE_SCAN_OPERATION)
         cursor_kind = cursor_id = None
         if cursor_position is not None:
             if not isinstance(cursor_position, tuple) or len(cursor_position) != 2:
@@ -529,7 +555,7 @@ class CordisLifecycleScanner:
                         raise _invalid_reply()
                     merged: list[tuple[str, str, dict[str, Any]]] = []
                     for kind in WORK_KINDS:
-                        merged.extend(self._scan_kind(cursor, kind, cursor_kind, cursor_id, self._page_size))
+                        merged.extend(self._scan_kind(cursor, kind, cursor_kind, cursor_id, self._page_size, include_resolved_debt))
                     merged.sort(key=lambda row: (row[0], row[1]))
                     merged = merged[: self._page_size]
                 candidates = tuple(_validate_candidate(row) for row in merged)

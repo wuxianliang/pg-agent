@@ -120,6 +120,7 @@ class LifecycleRunResult:
     scanned: int
     pages: int
     blocked_debt_ids: tuple[str, ...]
+    next_cursor_position: tuple[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -212,7 +213,12 @@ def validate_advance_response(raw: bytes, *, expected_effect_id: str) -> dict[st
         error = value["error"]
         if type(error) is not dict or set(error) != {"code", "detail"} or error["code"] not in COMMAND_ERROR_CODES:
             raise _invalid_reply()
-        if type(error["detail"]) is not dict or not (error["detail"] == {} or set(error["detail"]) == {"reason"}):
+        detail = error["detail"]
+        valid_detail = type(detail) is dict and (
+            detail == {}
+            or (set(detail) == {"reason"} and type(detail["reason"]) is str)
+        )
+        if not valid_detail:
             raise _invalid_reply()
         return value
     required = {"v", "disposition", "effect_id", "emitted", "revision", "claim"}
@@ -462,6 +468,11 @@ class CordisLifecycleDriver:
         self._principal_id = command_port.principal_id
         self._max_pages = max_pages
         self._lock = threading.Lock()
+        self._run_lock = threading.Lock()
+        self._scan_position: tuple[str, str] | None = None
+        self._scan_blocked_debt_ids: tuple[str, ...] = ()
+        self._scan_deferred_pending = False
+        self._scan_evidence: frozenset[ListenerRecoveryEvidence] | None = None
         self._discarded = False
         self._dispose_scanner: CordisDisposeScanner | None = None
         self._dispose_driver: CordisDisposeDriver | None = None
@@ -849,47 +860,99 @@ class CordisLifecycleDriver:
         *,
         recovery_evidence: tuple[ListenerRecoveryEvidence, ...] | None = None,
     ) -> LifecycleRunResult:
-        """Bounded scan/consume round; scanner pagination is not completion state."""
+        """Bounded scan/consume round; scanner pagination is not completion state.
 
-        scanned = 0
-        pages = 0
-        blocked_debts: list[str] = []
-        position = cursor_position
+        Resolved debt is terminal audit metadata, not actionable or blocking
+        work, so arbitration scans the same real keyset projection with that
+        metadata filtered out.  A multi-round sweep carries only ephemeral scan
+        position, accumulated blockers, pending-deferred facts, and the evidence
+        fingerprint that made those facts valid.  The position never denotes
+        completion, authorization, or durable progress; finishing a sweep or
+        executing work starts the next sweep anew.
+        """
+
         evidence = self._recovery_evidence if recovery_evidence is None else _validated_recovery_evidence(recovery_evidence)
-        while pages < self._max_pages:
-            page = scanner.scan_page(position)
-            pages += 1
-            scanned += len(page.candidates)
-            if not page.candidates:
-                outcome = "blocked" if blocked_debts else "idle"
-                return LifecycleRunResult(outcome, None, scanned, pages, tuple(blocked_debts))
-            for candidate in page.candidates:
-                if candidate.work_kind == "debt":
-                    if candidate.facts.get("state") in BLOCKING_DEBT_STATES:
-                        blocked_debts.append(candidate.work_id)
-                    continue
-                if candidate.work_kind == "listener_recovery":
-                    witness, _mismatched = self._matching_recovery_evidence(candidate, evidence)
-                    if (
-                        candidate.facts.get("claim_owner") != self._writer_login
-                        or candidate.facts.get("lease_expired") is not True
-                        or witness is None
-                    ):
+        if not self._run_lock.acquire(blocking=False):
+            raise PortError("connection_not_idle", LIFECYCLE_DRIVER_RUN_OPERATION)
+        try:
+            scanned = 0
+            pages = 0
+            if cursor_position is not None:
+                position = cursor_position
+                blocked_debts: list[str] = []
+                deferred_pending = False
+            elif self._scan_position is not None and self._scan_evidence == evidence:
+                position = self._scan_position
+                blocked_debts = list(self._scan_blocked_debt_ids)
+                deferred_pending = self._scan_deferred_pending
+            else:
+                position = None
+                blocked_debts = []
+                deferred_pending = False
+            end_reached = False
+            while pages < self._max_pages:
+                page = scanner.scan_page(position, include_resolved_debt=False)
+                pages += 1
+                scanned += len(page.candidates)
+                if not page.candidates:
+                    end_reached = True
+                    position = None
+                    break
+                for candidate in page.candidates:
+                    if candidate.work_kind == "debt":
+                        if candidate.facts.get("state") in BLOCKING_DEBT_STATES and candidate.work_id not in blocked_debts:
+                            blocked_debts.append(candidate.work_id)
                         continue
-                if candidate.work_kind == "continuation" and candidate.facts.get("request_actor") != self._writer_login:
-                    continue
-                result = self.step(candidate, recovery_evidence=tuple(evidence))
-                if candidate.work_kind == "upgrade_phase" and result.outcome == "complete":
-                    continue
-                outcome = result.outcome if result.outcome in RUN_OUTCOMES else "blocked"
-                return LifecycleRunResult(outcome, result, scanned, pages, tuple(blocked_debts))
-            if len(page.candidates) < scanner.page_size:
-                break
-            position = (page.next_work_kind, page.next_work_id) if page.next_work_kind is not None else None
-            if position is None:
-                break
-        outcome = "blocked" if blocked_debts or scanned else "idle"
-        return LifecycleRunResult(outcome, None, scanned, pages, tuple(blocked_debts))
+                    if candidate.work_kind == "listener_recovery":
+                        witness, _mismatched = self._matching_recovery_evidence(candidate, evidence)
+                        if candidate.facts.get("claim_owner") != self._writer_login:
+                            continue
+                        if candidate.facts.get("lease_expired") is not True or witness is None:
+                            deferred_pending = True
+                            continue
+                    if candidate.work_kind == "continuation" and candidate.facts.get("request_actor") != self._writer_login:
+                        continue
+                    result = self.step(candidate, recovery_evidence=tuple(evidence))
+                    if candidate.work_kind == "upgrade_phase" and result.outcome == "complete":
+                        continue
+                    self._scan_position = None
+                    self._scan_blocked_debt_ids = ()
+                    self._scan_deferred_pending = False
+                    self._scan_evidence = None
+                    outcome = result.outcome if result.outcome in RUN_OUTCOMES else "blocked"
+                    return LifecycleRunResult(outcome, result, scanned, pages, tuple(blocked_debts))
+                if len(page.candidates) < scanner.page_size:
+                    end_reached = True
+                    position = None
+                    break
+                next_position = (page.next_work_kind, page.next_work_id) if page.next_work_kind is not None else None
+                if next_position is None:
+                    end_reached = True
+                    position = None
+                    break
+                position = next_position
+            if end_reached:
+                continuation = None
+                self._scan_position = None
+                self._scan_blocked_debt_ids = ()
+                self._scan_deferred_pending = False
+                self._scan_evidence = None
+                if blocked_debts:
+                    outcome = "blocked"
+                elif deferred_pending:
+                    outcome = "deferred"
+                else:
+                    outcome = "idle"
+            else:
+                continuation = position
+                self._scan_position = continuation
+                self._scan_blocked_debt_ids = tuple(blocked_debts)
+                self._scan_deferred_pending = deferred_pending
+                self._scan_evidence = evidence
+                outcome = "deferred"
+            return LifecycleRunResult(outcome, None, scanned, pages, tuple(blocked_debts), continuation)
+        finally:
+            self._run_lock.release()
 
 
 __all__ = [

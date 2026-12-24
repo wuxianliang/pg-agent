@@ -129,3 +129,20 @@ Protective regression evidence included `locked_g=true`, `locked_zero_write=true
 M6 completes only the scoped local lifecycle/recovery milestone. It does not claim M7, command/coeffect/bypass matrices, integrated closure, or complete recovery semantics for externally owned work. Scanner cursors remain positions rather than durable completion state. Unknown remains explicitly uncertain; the driver does not fabricate success, not-sent, redispatch, or automatic debt resolution.
 
 No known M6 blocker remains open.
+
+## 7. Second re-review remediation（B2/B4/B5）
+
+第二次独立复核指出三项残余：resolved debt 仍消耗 `run_once` scan budget、部分 positive lane 未真正包在 full oracle 中、settlement validator 的 `error.detail.reason` 类型校验漂移。本轮在 `c623243` 上修复并重新实跑：
+
+- `LifecycleRunResult.next_cursor_position` 与 driver 内部 ephemeral sweep state 保存 keyset 位置、blockers、deferred 与 evidence fingerprint；resolved debt 在 driver arbitration 扫描中被过滤，不再消耗 actionable-work page budget。7 条 resolved debt 位于后续 listener candidate 之前、超过 `2×2` page budget 的回归证明后续工作仍可被发现和处理。
+- 所有 47 条 lane 的 positive write 均包在 `ordered_full_snapshot`/canonical bytes/allocator/row-exact/no-unexpected-delta oracle 中；busy success、settlement race、restart recovery、concurrent resolution 不再只有 Universal marker。
+- settlement reply validator 对 `error.detail.reason` 强制 string，并增加非 string 负例。
+
+最终实测：
+
+```text
+[passed] g2-lifecycle-recovery; static_cases=50; live_cases=0; live=no; cleanup=not_applicable
+[passed] g2-lifecycle-recovery; static_cases=50; live_cases=43785; live=yes; lanes=47; cleanup=pass
+```
+
+保护回归再次全部 exit 0：M2 command static 311 / live 266；M2 boundary live 20；M3 scanner 97、driver 77、recovery 293；M5 upgrade 18 lanes / 145 live。所有 live cleanup proof 为 true。
