@@ -20,7 +20,7 @@
 |---|---|---|
 | G0 | candidate freeze，未签认 | D1、D2、D4–D10（D3 是 closed_artifact，不抵消 D1/D10） |
 | G1 | skeleton 有证据，**不是 gate pass** | 继承 D2、D4–D10；G1-R 另有 4 条 open |
-| G2 | **G2 is not closed** | 22 行中 2 pass / 2 partial / 11 not_run / 7 not_applicable；6 个 §4e.1 park 已于 2026-12-22 复审（successor 两项旧理由失效，debt-matrix 理由收窄）；D-G2-10/15/17/18 仍 open |
+| G2 | **G2 is not closed** | 22 行中 2 pass / 2 partial / 11 not_run / 7 not_applicable；6 个 §4e.1 park 已于 2026-12-22 复审（successor 两项旧理由失效，debt-matrix 理由收窄）；M3 已提供 keyset/deferred/dispose-recovery 直接证据，但 M1 cross-coverage v1 尚未绑定；D-G2-10/15/17/18 仍 open |
 | G3 | frozen HEAD `47deacf` 上 full-scope closeout evidence complete；A/B 连续两次 closeout pass，regression 24 gates / 1213 例、aggregate 19/19、vector 21 pass/0 not_run/2 deferred；B coverage GC-01..GC-11 all pass；post-documentation 新 HEAD `298279b` verification 已完成 | GC-09/GC-10/GC-11 均 pass；GC-05..GC-08 的 scoped/partial 技术边界仍保留但不是缺失 closeout evidence；D-G3-01a/b accepted；R2/F7 仅在 private trusted-clock contract 内关闭；不推 G4/G5、不声称 exactly-once/multi-host/universal clock |
 | G4 | S0–S3 绿，带明确 scope 限制 | D-G4-03…08 六条 open |
 
@@ -327,6 +327,6 @@ preliminary closeout live-binding run 已真实执行并 pass，保留为 point-
 1. **D-G3-01a**：已在 `47d330b` 完成最终确认，A/B 均为 accept；从 open 清单移除
 2. **文档对齐**（§6 #1–#8）：一次提交把 G0/G1-R/G2/G3/G4 里过期的 gate 数与状态说明对齐，避免下游误读"已关闭"
 3. ~~**把 G4 gate 接入自动套件**（§6 #9）~~ —— 已于 2026-12-21 完成（aggregate 19/19）
-4. **G2**：先按 `docs/reviews/v29-g2-coverage-reaudit-2026-12-22.md` 决定跨 gate 证据的绑定方式，再补 `G2-PORT-PROTOCOLS`、`G2-SCANNER-DRIVER`、pin/event/concurrency 残余与 D-G2-10/15/17/18；successor ready/creation 已转交 G4 证据绑定，delivery/external-inverse/fresh-install 继续 park（D-G2-14 已于 2026-12-21 关闭）
+4. **G2**：M3 已交付 dispose scanner/driver/recovery 直接证据；下一步先决定 cross-coverage v2 的显式绑定方式，再实现 `G2-SCANNER-DRIVER` 剩余的 upgrade、补 `G2-PORT-PROTOCOLS`、pin/event/concurrency 残余与 D-G2-10/15/17/18。successor ready/creation 已转交 G4 证据绑定，delivery/external-inverse/fresh-install 继续 park（D-G2-14 已于 2026-12-21 关闭）
 5. **G4**：D-G4-03…08 是 scope 限制，需要各自的设计决定（若要实现 interaction 产出 / pending-steer 消费 / LISTEN-NOTIFY 等，会触及 frozen G2 writer 的边界）
 6. ~~**G3 post-documentation verification**~~：frozen HEAD `47deacf` 的 full-scope closeout evidence 已完成（GC-09/GC-10/GC-11 pass；B coverage GC-01..GC-11 all pass）；post-documentation HEAD `298279b` 的连续两次 verification closeout 也已完成，最终私有 receipt/coverage pair 以该 HEAD 为准。GC-05..GC-08 的 general-shape/vector/reconciler/multi-host 等 scope qualifiers 仍不得扩大；R2/F7 仅在 private trusted-clock contract 内关闭，`1000 ppm` / no-forward-step / lease provenance 是 premises，不是 universal guarantee

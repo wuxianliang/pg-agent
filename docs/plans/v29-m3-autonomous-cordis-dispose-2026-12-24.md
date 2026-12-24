@@ -1,6 +1,6 @@
 # V29 M3 — First Autonomous Cordis Lifecycle: Dispose
 
-日期：2026-12-24 · 状态：Deep Plan（待 Orchestrate 实施）· 源码基线：`dbcf7ff`。
+日期：2026-12-24 · 状态：M3-A…E 已实现并通过 focused gates + 26/1318 保护回归 · 源码基线：`dbcf7ff`；实现提交：`777875e`、`b79ef56`、`9bf63d1`、`06cfdcd`、`4716a31`。
 
 ## 1. 目标与交付边界
 

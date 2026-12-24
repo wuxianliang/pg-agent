@@ -666,3 +666,36 @@ Focused gates:
 
 M2 does not add these gates to the 26-gate / 1318-case protective regression
 denominator. The existing G1/G2/G3/G4 baseline remains mandatory.
+
+## M3 First Autonomous Cordis Lifecycle — Dispose
+
+M3 adds the first production lifecycle scanner/driver slice. `CordisDisposeScanner`
+uses a verified read-only observer and stable keyset pagination to discover only
+persisted `dispose_pending` intent. `CordisDisposeDriver` re-validates the candidate
+under the same Cordis G lock used by `advance`, then calls the real writer at most
+once. It never writes domain tables directly and never implements a second
+lifecycle reducer.
+
+The driver consumes persisted `command_reconcile` continuations or derives a stable
+`command_dispose` key from an install-progress plus continuation-chain anchor. It
+classifies each step as `idle`, `progressed`, `replay`, `deferred`, `refused` or
+`unknown`. Commit-ACK loss discards the writer; recovery uses a fresh read-only
+observer and never automatically replays the unknown attempt. M3 is restricted to
+one runtime writer identity and same-actor dispose chains; loader-created chains
+remain visible but are refused rather than consumed across identities.
+
+Focused gates:
+
+```bash
+.venv/bin/python v29/tests/test_m3_dispose_scanner.py --live
+.venv/bin/python v29/tests/test_m3_dispose_driver.py --live
+.venv/bin/python v29/tests/test_m3_dispose_recovery.py --live
+```
+
+M3 covers keyset discovery, zero-write deferral, pin/inverse/debt barriers,
+restart, crash-before/after-commit, lost ACK and competing drivers. It does not
+implement upgrade, external inverse linkage, fresh `chat_tool` admission or a
+blanket G2 close. The M1 cross-coverage v1 gate set remains frozen; M3 evidence is
+recorded for a future explicit binding contract rather than silently extending the
+current manifest. See `docs/reviews/v29-m3-conformance-matrix-2026-12-24.md` and
+`docs/reviews/v29-m3-deviation-ledger-2026-12-24.md`.
