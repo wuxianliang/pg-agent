@@ -1,0 +1,892 @@
+{
+ "closeout_write_policy": {
+  "cordis_projection_constraints": {
+   "additive_projection_only": true,
+   "direct_effects_table_writes_forbidden": true,
+   "direct_runs_table_writes_forbidden": true,
+   "frozen_cordis_schema_v1_v2_must_remain_unmodified": true,
+   "g2_evidence_must_remain_unmodified": true,
+   "must_call_existing_versioned_advance_writer": true
+  },
+  "cordis_projection_controlled_exceptions": [
+   "v29/cordis/schema_v3_projection_base.sql",
+   "v29/cordis/schema_v3_projection.sql",
+   "v29/cordis/guarded_projection_manifest.json",
+   "v29/cordis/migrations.py"
+  ],
+  "forbidden_frozen_surface_patterns": [
+   "docs/designs/v29-g0/vectors/**",
+   "v29/cordis/**",
+   "v29/g1_vector_runner.py",
+   "v29/tests/test_g1_*.py",
+   "v29/g2_evidence.py",
+   "v29/tests/test_g2_*.py",
+   "v29/exec/schema_v1.sql",
+   "v29/exec/schema_v2*"
+  ],
+  "g2_bound_controlled_exceptions": [
+   "v29/migrations.py"
+  ],
+  "gc06_process_constraints": {
+   "clock_semantics_must_remain_unmodified": true,
+   "custody_semantics_must_remain_unmodified": true,
+   "generated_v25_sources_must_remain_unmodified": true,
+   "permit_semantics_must_remain_unmodified": true,
+   "real_native_process_execution_only": true,
+   "response_frame_validation_required": true,
+   "trusted_root_admission_required": true,
+   "vendored_process_invoke_executor_integration_only": true
+  },
+  "gc06_toolchain_dependency_constraints": {
+   "lock_digest_update_allowed": true,
+   "other_dependency_policy_must_not_be_relaxed": true,
+   "v25_process_path_dependency_declaration_only": true
+  },
+  "gc07_tool_result_constraints": {
+   "clock_semantics_must_remain_unmodified": true,
+   "crash_recovery_quarantine_required": true,
+   "custody_semantics_must_remain_unmodified": true,
+   "guard_local_append_fsync_only": true,
+   "permit_semantics_must_remain_unmodified": true,
+   "pg_pending_promotion_required": true,
+   "response_forgery_forbidden": true,
+   "settle_must_be_same_transaction": true
+  },
+  "meaning": "The permitted edit list is the complete closeout-owned mutable production/tooling set for the GC-05 successor implementation and the enumerated GC-08 projection implementation, plus the single explicitly guarded G2-bound root migration exception carried forward from v1. It is not execution credit and does not authorize semantic drift. G0 vectors, all other G1/G2 frozen surfaces, and existing schema_v1/schema_v2 SQL remain forbidden write surfaces. For GC-08, only the enumerated projection files beneath v29/cordis are controlled exceptions to the frozen Cordis surface; projection writes must pass through the existing/versioned advance writer and must never write effects or runs directly. For OA-EXPIRY-002, the enumerated native-owner files and gates are scoped only to the op33 compensation action-edge approval checkpoint with fail-closed behavior before the fixture action; permit, custody, and clock semantics must remain unmodified. For GC-06, vendored ProcessInvokeExecutor integration is scoped only to real native process execution, trusted-root admission, and response frame validation; generated v25 sources and permit, custody, and clock semantics must remain unmodified. For the GC-06 toolchain gate, edits are limited to declaring the v25-process path dependency and updating the lock digest; other dependency policy must not be relaxed. For GC-07, durable ToolResultRecord lifecycle edits are scoped only to guard-local append/fsync, PG pending promotion, settle in the same transaction as settled state, and crash recovery/quarantine; permit, custody, and clock semantics must remain unmodified and responses must not be forged.",
+  "oa_expiry_op33_constraints": {
+   "approval_checkpoint_only": true,
+   "clock_semantics_must_remain_unmodified": true,
+   "custody_semantics_must_remain_unmodified": true,
+   "must_fail_closed_before_fixture_action": true,
+   "permit_semantics_must_remain_unmodified": true
+  },
+  "permitted_edits_rule": "exact_closeout_owned_set_no_additions_removals_or_substitutions"
+ },
+ "d_g2_17_amendment": {
+  "constraints": {
+   "check_function_bodies_override_forbidden": true,
+   "generated_sql_only_via_repository_composer": true,
+   "historical_contracts_byte_preserved": true,
+   "legacy_profiles_and_version_6_hole_preserved": true,
+   "m2_untracked_files_untouched": true,
+   "no_new_migration_table_grant_or_rls": true,
+   "no_real_provider_or_network": true
+  },
+  "current_forbidden_pins": {
+   "v29/cordis/guarded_ddl_manifest.json": "92af36570dd4f09781e3c60fc134487ab9751071ff3a9a2a5ea663d8baf96908",
+   "v29/cordis/schema_v2.sql": "ede25cddc96d91ce087866eb85fdf76ff5dea2be592945c1141b9d42e27b8fd8"
+  },
+  "predecessor_forbidden_pins": {
+   "v29/cordis/guarded_ddl_manifest.json": "ebc26faf6d6550a51aee104bbbd6fc6ce222461c905cd6a3fa6d00c0e04002ac",
+   "v29/cordis/schema_v2.sql": "1e9b2a00f7813ccb35aee553a92b185ba94f1e3d4d65b7c84042ad2dc2351fab"
+  },
+  "record_path": "docs/reviews/v29-g3-d-g2-17-contract-amendment-2026-12-24.md",
+  "status": "active_after_gates_pass",
+  "transition_only_allowlist": [
+   "tools/port_v24_cordis.py",
+   "tools/compose_schema_v2.py",
+   "v29/cordis/schema_v2_base.sql",
+   "v29/cordis/schema_v2.sql",
+   "v29/cordis/guarded_ddl_manifest.json",
+   "v29/tests/test_cordis_port_rewriter.py",
+   "v29/tests/test_g3_contract.py",
+   "v29/tests/test_g3_contract_v2.py",
+   "v29/g3_contract_v2.py",
+   "v29/g3_contract_v3.py",
+   "v29/tests/test_g3_contract_v3.py",
+   "v29/exec/g3_contract_v3.json",
+   "tools/check_g3_regression.py",
+   "docs/reviews/v29-g3-d-g2-17-contract-amendment-2026-12-24.md",
+   "docs/reviews/v29-g2-deviation-ledger.md",
+   "docs/reviews/v29-g2-conformance-matrix.md",
+   "docs/reviews/v29-g2-open-items-investigation-2026-12-21.md"
+  ]
+ },
+ "entrypoints": {
+  "count": 18,
+  "methods": [
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_create"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_boundary_committed"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_executing"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_evidence_ready"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_settled"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_visibility_unknown"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_unknown"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_start_compensation"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_compensated"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_compensation_failed"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_compensation_not_sent"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_mark_not_sent"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_resolve"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_classify_visibility"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_reconcile_orphan"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "service",
+    "name": "obligation_get"
+   },
+   {
+    "grant_required": true,
+    "grantees": [],
+    "kind": "operator",
+    "name": "operator_obligation_reconcile"
+   },
+   {
+    "grant_required": false,
+    "grantees": [],
+    "kind": "restore",
+    "name": "restore_epoch_record_check"
+   }
+  ],
+  "not_v25_core_methods": true,
+  "schema": "v29_exec",
+  "signature": "request_canonical bytea -> bytea"
+ },
+ "ffi": {
+  "live_lifecycle_proved_in": "G3-S6",
+  "negatives": [
+   "nested_call",
+   "wrong_thread",
+   "rust_panic",
+   "python_exception",
+   "buffer_cleanup",
+   "commit",
+   "rollback",
+   "idle",
+   "unknown_commit"
+  ],
+  "protocol_proved_in": "G3-S1",
+  "s1_must_not_claim_live_evidence": true
+ },
+ "forbidden_edits": [
+  {
+   "path": "v29/g2_evidence.py",
+   "sha256": "cd63161ea17519610d062551b2975019fb3e5afb51fe4e10fee40124ccdd3647"
+  },
+  {
+   "path": "v29/cordis/schema_v1.sql",
+   "sha256": "3257e13595393073c349b6e4e9c65e1ee196d80ef1448041f98a3abcabae097c"
+  },
+  {
+   "path": "v29/cordis/schema_v2.sql",
+   "sha256": "ede25cddc96d91ce087866eb85fdf76ff5dea2be592945c1141b9d42e27b8fd8"
+  },
+  {
+   "path": "v29/cordis/guarded_ddl_manifest.json",
+   "sha256": "92af36570dd4f09781e3c60fc134487ab9751071ff3a9a2a5ea663d8baf96908"
+  },
+  {
+   "path": "v29/exec/schema_v1.sql",
+   "sha256": "bac2690530ec55ebba3dd5ed881802617f39df188f26c1f36cd88fceae0916da"
+  }
+ ],
+ "frozen_evidence": {
+  "cordis_gates": [
+   "v29/tests/test_cordis_b5_kernel.py",
+   "v29/tests/test_cordis_install.py",
+   "v29/tests/test_cordis_pin.py",
+   "v29/tests/test_cordis_inverse.py",
+   "v29/tests/test_cordis_debt.py",
+   "v29/tests/test_cordis_events.py",
+   "v29/tests/test_cordis_concurrency.py",
+   "v29/tests/test_cordis_operator.py",
+   "v29/tests/test_cordis_role_audit.py"
+  ],
+  "g1": {
+   "command": ".venv/bin/python -m v29.migrations accept",
+   "execution_sha256": "f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978",
+   "required_line": "migration_accept=pass_green",
+   "vectors": ".venv/bin/python v29/tests/test_g1_vector_runner.py"
+  },
+  "g2": {
+   "command": ".venv/bin/python -m v29.migrations accept --profile g2",
+   "required_lines": [
+    "g2_accept=pass",
+    "g2_evidence=pass"
+   ]
+  }
+ },
+ "gate_sequence": [
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S0",
+   "gates": [
+    "v29/tests/test_g3_contract.py",
+    "v29/tests/test_g3_contract_v2.py",
+    "v29/tests/test_g3_contract_v3.py"
+   ],
+   "stage": "G3-S0"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S1",
+   "gates": [
+    "v29/tests/test_g3_toolchain.py",
+    "v29/tests/test_g3_native_probe.py"
+   ],
+   "stage": "G3-S1"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S2",
+   "gates": [
+    "v29/tests/test_g3_port_manifest.py",
+    "v29/tests/test_g3_v25_core.py"
+   ],
+   "stage": "G3-S2"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S3",
+   "gates": [
+    "v29/tests/test_g3_v25_process.py"
+   ],
+   "stage": "G3-S3"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S4",
+   "gates": [
+    "v29/tests/test_g3_v25_owner.py"
+   ],
+   "stage": "G3-S4"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S5",
+   "gates": [
+    "v29/tests/test_g3_registry.py",
+    "v29/tests/test_g3_sql_role_audit.py",
+    "v29/tests/test_g3_obligation.py",
+    "v29/tests/test_g3_pg_ledger.py"
+   ],
+   "stage": "G3-S5"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S6",
+   "gates": [
+    "v29/tests/check_g3_d_g3_01_mutations.py",
+    "v29/tests/test_g3_export_contract.py",
+    "v29/tests/test_g3_native_owner.py",
+    "v29/tests/test_g3_permit_authority.py"
+   ],
+   "stage": "G3-S6"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S7",
+   "gates": [
+    "v29/tests/test_g3_process_wire.py",
+    "v29/tests/test_g3_process_security.py",
+    "v29/tests/test_g3_evidence_units.py",
+    "v29/tests/test_g3_tool_result.py"
+   ],
+   "stage": "G3-S7"
+  },
+  {
+   "acceptance": ".venv/bin/python tools/check_g3_regression.py --through G3-S8 --full",
+   "gates": [
+    "v29/tests/test_g3_registry_catalog.py",
+    "v29/tests/test_g3_seam.py",
+    "v29/tests/test_g3_end_to_end.py",
+    "v29/tests/test_g3_evidence.py",
+    "v29/tests/test_g3_accept.py"
+   ],
+   "stage": "G3-S8"
+  }
+ ],
+ "goal": "v29-g3-execution",
+ "implementation_truth": {
+  "current_sql_is_not_compliant_with_this_successor": true,
+  "known_current_sql_divergences": [
+   "obligation_receipts still admits legacy storage tokens deferred and invalid",
+   "SQL wraps conflict, stale, and zero-write refusal categories in the invalid disposition",
+   "SQL has no distinct zero-write refusal error object; refusals are forced through a disposition-bearing response helper",
+   "payload digest input is derived after jsonb normalization rather than strict pre-digest canonical-byte validation",
+   "SQL compares method during replay lookup, but that method-aware comparison is not sufficient because the digest input is still jsonb-normalized rather than strict canonical payload bytes"
+  ],
+  "production_semantics_changed": false,
+  "sql_changed": false,
+  "vector_lanes_implemented": false
+ },
+ "permit_custody": {
+  "authority_functions": 2,
+  "clone_impl_forbidden": true,
+  "delegation_forbidden": true,
+  "feature_matrix_required": true,
+  "hook_count": 4,
+  "independent_port_outside_core": true,
+  "read_only_functions": 2,
+  "second_consumption_must_fail": false,
+  "second_consumption_returns_original_boundary": true,
+  "serialize_impl_forbidden": true
+ },
+ "permitted_edits": [
+  {
+   "match": "exact",
+   "path": "v29/migrations.py",
+   "protected_by": ".venv/bin/python -m v29.migrations accept --profile g2",
+   "reason": "Shared G2-bound migration orchestrator may change only for the schema_v3 catalog/profile wiring already anticipated by v1. It cannot be byte-frozen; the G2 evidence is protected by re-running accept --profile g2 and comparing artifact digests through tools/check_g3_regression.py."
+  },
+  {
+   "match": "glob",
+   "path_pattern": "v29/exec/schema_v3*",
+   "protected_by": ".venv/bin/python tools/compose_exec_schema.py --check",
+   "reason": "Bounded closeout-owned successor SQL family. GC-05 may add schema_v3 source/generated files only through the composer; existing schema_v1/schema_v2 production SQL remains unedited."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/guarded_exec_manifest.json",
+   "protected_by": ".venv/bin/python tools/compose_exec_schema.py --check",
+   "reason": "Composer-generated manifest may change only as the byte-exact output of the schema_v3 composition path; manual generated-output edits remain forbidden."
+  },
+  {
+   "match": "exact",
+   "path": "tools/compose_exec_schema.py",
+   "protected_by": ".venv/bin/python tools/compose_exec_schema.py --check",
+   "reason": "Closeout-owned SQL composer must be extended to compose the schema_v3 successor step rather than editing production schema_v2 bytes."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_schema_v3.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_schema_v3.py",
+   "reason": "Closeout-owned static/composition gate for the schema_v3 successor SQL family."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/ledger.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_pg_ledger.py",
+   "reason": "Closeout-owned ledger adapter may be edited only to accept the contract-v2 public response shape {v,ok,disposition,error,obligation,receipt} alongside the existing schema+result path needed by native owner work. Clock behavior, transaction boundaries, ledger semantics, principal/replay identity, and write outcomes must not change."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/native/src/lib.rs",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_native_owner.py && .venv/bin/python v29/tests/test_g3_export_contract.py",
+   "reason": "OA-EXPIRY-002 native owner implementation may be edited only to add the op33 compensation action-edge approval checkpoint and fail closed before the fixture action. Permit, custody, clock, transaction, ledger, replay, and write-outcome semantics must not change."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/native/src/pg_owner_ledger.rs",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_native_owner.py && .venv/bin/python v29/tests/test_g3_export_contract.py",
+   "reason": "OA-EXPIRY-002 native owner ledger implementation may be edited only to add the op33 compensation action-edge approval checkpoint and fail closed before the fixture action. Permit, custody, clock, transaction, ledger, replay, and write-outcome semantics must not change."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/native.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_native_owner.py && .venv/bin/python v29/tests/test_g3_export_contract.py",
+   "reason": "OA-EXPIRY-002 Python/native bridge may be edited only to expose and wire the op33 compensation action-edge approval checkpoint and its fail-closed behavior before the fixture action. Permit, custody, clock, transaction, ledger, replay, and write-outcome semantics must not change."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_native_owner.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_native_owner.py",
+   "reason": "OA-EXPIRY-002 closeout-owned native-owner gate may add only positive and negative coverage for the op33 compensation action-edge approval checkpoint, including fail-closed proof before the fixture action. Existing permit, custody, clock, transaction, ledger, replay, and write-outcome semantic coverage must not be weakened."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_export_contract.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_export_contract.py",
+   "reason": "OA-EXPIRY-002 closeout-owned export-contract gate may add only assertions for the op33 compensation action-edge approval checkpoint surface and fail-closed ordering before the fixture action. Existing permit, custody, clock, transaction, ledger, replay, and write-outcome export-contract coverage must not be weakened."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/native/Cargo.toml",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_process_security.py && .venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-06 native build wiring may be edited only to connect the vendored ProcessInvokeExecutor dependency for real native process execution, trusted-root admission, and response frame validation. Generated v25 sources, permit, custody, and clock semantics must not change."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/native/Cargo.lock",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_process_security.py && .venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-06 native lockfile may change only as the locked dependency result of connecting the vendored ProcessInvokeExecutor for real native process execution, trusted-root admission, and response frame validation. Generated v25 sources, permit, custody, and clock semantics must not change."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/native/src/process_security.rs",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_process_security.py && .venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-06 native process-security implementation may be edited only to enforce trusted-root admission and response frame validation around real native process execution through the vendored ProcessInvokeExecutor. Generated v25 sources, permit, custody, and clock semantics must not change."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/native/src/process_executor.rs",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_process_security.py && .venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-06 native process executor may be added only to adapt the vendored ProcessInvokeExecutor for real native process execution with trusted-root admission and response frame validation. Generated v25 sources, permit, custody, and clock semantics must not change."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/process.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_process_security.py && .venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-06 Python process bridge may be edited only to expose real native process execution using the vendored ProcessInvokeExecutor while preserving trusted-root admission and response frame validation. Generated v25 sources, permit, custody, and clock semantics must not change."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_process_wire.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-06 closeout-owned process-wire gate may add only positive and negative coverage for real native process execution through the vendored ProcessInvokeExecutor, trusted-root admission, and response frame validation. Generated v25 sources and existing permit, custody, and clock semantic coverage must not be weakened."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_process_security.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_process_security.py",
+   "reason": "GC-06 closeout-owned process-security gate may add only positive and negative coverage for trusted-root admission and response frame validation around real native process execution through the vendored ProcessInvokeExecutor. Generated v25 sources and existing permit, custody, and clock semantic coverage must not be weakened."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_toolchain.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_toolchain.py",
+   "reason": "GC-06 toolchain dependency gate may be edited only to declare the v25-process path dependency and update the corresponding lock digest. Other dependency policy must not be relaxed."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/native/src/tool_result.rs",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_tool_result.py && .venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-07 native ToolResultRecord implementation may be edited only for durable ToolResultRecord lifecycle guard-local append/fsync, PG pending promotion, settle in the same transaction as settled state, and crash recovery/quarantine. Permit, custody, and clock semantics must not change, and the implementation must not forge responses."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/tool_result.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_tool_result.py && .venv/bin/python v29/tests/test_g3_process_wire.py",
+   "reason": "GC-07 Python ToolResultRecord bridge may be edited only for durable ToolResultRecord lifecycle guard-local append/fsync, PG pending promotion, settle in the same transaction as settled state, and crash recovery/quarantine. Permit, custody, and clock semantics must not change, and the implementation must not forge responses."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_tool_result.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_tool_result.py",
+   "reason": "GC-07 closeout-owned ToolResultRecord gate may add only coverage for durable ToolResultRecord lifecycle guard-local append/fsync, PG pending promotion, settle in the same transaction as settled state, and crash recovery/quarantine. Permit, custody, and clock semantics must not change, and the implementation must not forge responses."
+  },
+  {
+   "match": "exact",
+   "path": "v29/g3_vector_runner.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_vector_runner.py",
+   "reason": "Closeout-owned OA/ES vector execution runner."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_vector_runner.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_vector_runner.py",
+   "reason": "Closeout-owned vector-runner gate and negative matrix."
+  },
+  {
+   "match": "exact",
+   "path": "v29/g3_evidence.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_evidence.py",
+   "reason": "Closeout-owned public evidence builder for vector execution."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_evidence.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_evidence.py",
+   "reason": "Closeout-owned evidence gate for OA/ES vector execution artifacts."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/accept.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_accept.py",
+   "reason": "Closeout-owned thin G3 acceptance entrypoint."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_accept.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_accept.py",
+   "reason": "Closeout-owned acceptance gate for the thin G3 profile."
+  },
+  {
+   "match": "exact",
+   "path": "tools/check_g3_regression.py",
+   "protected_by": ".venv/bin/python tools/check_g3_regression.py --through G3-S0",
+   "reason": "Closeout-owned regression sequencer must learn the vector-runner, acceptance, and evidence gates."
+  },
+  {
+   "match": "exact",
+   "path": "v29/exec/migrations.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_registry.py",
+   "reason": "Closeout-owned declarative exec migration registry must register the schema_v3 successor step. The G2-bound root v29/migrations.py remains only a separately guarded controlled exception."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_g3_registry.py",
+   "protected_by": ".venv/bin/python v29/tests/test_g3_registry.py",
+   "reason": "Closeout-owned registry gate may add only the catalog assertions needed for registering version 10."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_contracts.py",
+   "protected_by": ".venv/bin/python v29/tests/test_contracts.py",
+   "reason": "Existing contract gate may be edited only to move the unknown-version probe from version 10 to version 11 after schema_v3 registration; no broader contract relaxation is permitted."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/check_g3_d_g3_01_mutations.py",
+   "protected_by": ".venv/bin/python v29/tests/check_g3_d_g3_01_mutations.py",
+   "reason": "Closeout-owned D-G3-01 mutation audit may be edited only to re-anchor structural anchors and the closed line inventory after the schema_v3 migration-guard implementation change. It must not delete mutants, remove behaviors, lower case cardinality, or weaken residual-risk accounting."
+  },
+  {
+   "match": "exact",
+   "path": "v29/cordis/schema_v3_projection_base.sql",
+   "protected_by": ".venv/bin/python tools/compose_cordis_projection.py --check",
+   "reason": "GC-08 closeout-owned source SQL for the additive settlement projection. It may define only projection-specific objects through the schema_v3_projection composition path; frozen Cordis schema_v1/schema_v2 bytes and command/effect/run writer semantics remain unchanged."
+  },
+  {
+   "match": "exact",
+   "path": "v29/cordis/schema_v3_projection.sql",
+   "protected_by": ".venv/bin/python tools/compose_cordis_projection.py --check",
+   "reason": "GC-08 composer-generated projection SQL may change only as the byte-exact output of compose_cordis_projection; manual generated-output edits and edits to frozen schema_v1/schema_v2 SQL remain forbidden."
+  },
+  {
+   "match": "exact",
+   "path": "v29/cordis/guarded_projection_manifest.json",
+   "protected_by": ".venv/bin/python tools/compose_cordis_projection.py --check",
+   "reason": "GC-08 composer-generated projection manifest may change only as the byte-exact output of compose_cordis_projection; manual generated-output edits remain forbidden."
+  },
+  {
+   "match": "exact",
+   "path": "v29/cordis/migrations.py",
+   "protected_by": ".venv/bin/python v29/tests/test_settlement_projection.py",
+   "reason": "Existing Cordis migration registry may be edited only to register migration 0012 for the additive projection composition. It must not alter schema_v1/schema_v2 registrations or guard behavior, delete or reorder existing migrations, relax frozen-schema protections, or change writer semantics."
+  },
+  {
+   "match": "exact",
+   "path": "tools/compose_cordis_projection.py",
+   "protected_by": ".venv/bin/python tools/compose_cordis_projection.py --check",
+   "reason": "GC-08 closeout-owned composer for additive schema_v3_projection artifacts. It must compose projection source into generated projection artifacts rather than editing frozen Cordis schema_v1/schema_v2 bytes."
+  },
+  {
+   "match": "exact",
+   "path": "v29/runtime/cordis_sql_driver.py",
+   "protected_by": ".venv/bin/python v29/tests/test_settlement_projection.py",
+   "reason": "GC-08 runtime adapter may invoke only the existing/versioned advance writer API for projection writes. It must not write effects or runs tables directly, bypass writer invariants, or change command semantics."
+  },
+  {
+   "match": "exact",
+   "path": "v29/runtime/settlement_projection.py",
+   "protected_by": ".venv/bin/python v29/tests/test_settlement_projection.py",
+   "reason": "GC-08 settlement projection implementation may translate settlement facts only into calls to the existing/versioned advance writer. Direct writes to effects or runs tables are forbidden."
+  },
+  {
+   "match": "exact",
+   "path": "v29/runtime/worker.py",
+   "protected_by": ".venv/bin/python v29/tests/test_settlement_projection.py",
+   "reason": "GC-08 worker integration may invoke settlement projection only after existing command handling and must route projection mutation through the existing/versioned advance writer. Direct effects/runs writes and worker lifecycle semantic changes are forbidden."
+  },
+  {
+   "match": "exact",
+   "path": "v29/tests/test_settlement_projection.py",
+   "protected_by": ".venv/bin/python v29/tests/test_settlement_projection.py",
+   "reason": "GC-08 closeout-owned projection gate. It must prove projection mutation reaches the existing/versioned advance writer and include negative probes rejecting direct effects/runs write paths."
+  }
+ ],
+ "plan": "docs/designs/v29-g3-v25-execution-backend-implementation-plan-2026-12-19.md",
+ "replay_identity": {
+  "different_session_user": "distinct_request_not_replay",
+  "envelope_principal_is_advisory": true,
+  "exact_replay_requires_all_tuple_components_equal": true,
+  "jsonb_normalization_is_not_identity": true,
+  "method_aware": true,
+  "method_aware_is_successor_semantics": true,
+  "principal_binding": "session_user",
+  "same_session_user_same_request_key_different_method_or_payload": "conflict",
+  "strict_canonical_payload": "the exact canonical UTF-8 payload bytes after strict validation and before digesting",
+  "tuple": [
+   "session_user",
+   "request_key",
+   "method",
+   "strict_canonical_payload"
+  ]
+ },
+ "replay_principal": {
+  "binding": "session_user",
+  "envelope_principal_is_advisory": true,
+  "rule": "a replayed request must be attributed to the same session_user that first committed it"
+ },
+ "schema": "v29-g3-contract-v3",
+ "strict_canonical_json": {
+  "digest_input": "strict canonical payload bytes exactly as validated",
+  "jsonb_normalization_must_not_mask_input_bytes": true,
+  "object_key_order": "UTF-8 byte order",
+  "rejections": [
+   "invalid_utf8",
+   "malformed_json",
+   "duplicate_object_keys",
+   "object_keys_not_in_utf8_byte_order",
+   "insignificant_whitespace",
+   "floating_point_numbers",
+   "exponent_numbers",
+   "unsafe_integers_outside_53_bit_safe_range",
+   "alternate_or_unnecessary_escape_forms",
+   "lone_surrogates",
+   "noncanonical_bytes"
+  ],
+  "separators": "compact , and : with no insignificant whitespace",
+  "validation_timing": "validate strict canonical request/payload bytes before computing payload_digest and before any SQL jsonb cast or normalization"
+ },
+ "successor_lineage": {
+  "amendment_scope": [
+   "D-G2-17 deterministic effect_id projection",
+   "creation-time function body checking",
+   "generated schema_v2 and guarded manifest digest refresh"
+  ],
+  "inheritance": "All v2 vocabularies, entrypoints, frozen evidence, gate sequence, permitted_edits, and closeout constraints are inherited unchanged except the two explicitly superseded forbidden-edit digests.",
+  "predecessor_files_must_remain_byte_identical": true,
+  "supersedes_path": "v29/exec/g3_contract_v2.json",
+  "supersedes_schema": "v29-g3-contract-v2",
+  "supersedes_sha256": "19233b4522e85fefd1f425ad325e86c63e986e16c5be6f65e1997f82c99c6cbb",
+  "v1_byte_preserved": true,
+  "v1_path": "v29/exec/g3_contract_v1.json",
+  "v1_sha256": "d71ec1a601f697dba85b4af22f0e95787ddad60cb32e07d7ce92719982979a20",
+  "v2_byte_preserved": true
+ },
+ "vector_freeze_amendment": {
+  "counts": {
+   "deferred": 2,
+   "es_required": 12,
+   "es_total": 12,
+   "oa_required": 9,
+   "oa_total": 11,
+   "required": 21,
+   "total": 23
+  },
+  "gc05_claim": "in_progress_partial_not_pass",
+  "path": "docs/reviews/v29-g3-oa-es-vector-freeze-amendment-v1.json",
+  "schema": "v29-g3-oa-es-vector-freeze-amendment-v1",
+  "status": "contract binding only; vector lanes and production semantics are not implemented by this stage"
+ },
+ "vocabularies": {
+  "cordis_command": {
+   "command_kinds": [
+    "command_install",
+    "command_reconcile",
+    "command_dispose"
+   ],
+   "effect_kinds": [
+    "command_install",
+    "command_reconcile",
+    "command_dispose",
+    "dispatch",
+    "listener_call",
+    "model_call",
+    "tool_call",
+    "run_start",
+    "host_io",
+    "inverse",
+    "compensation",
+    "barrier"
+   ],
+   "outcome_classes": [
+    "command",
+    "claim",
+    "success",
+    "failure",
+    "unknown"
+   ],
+   "scope_note": "Cordis command/effect/outcome vocabulary is internal command authority vocabulary, not exec-seam response disposition vocabulary.",
+   "terminal_outcome_labels": [
+    "succeeded",
+    "failed",
+    "not_sent",
+    "unknown"
+   ],
+   "writer": "v29_cordis.advance(uuid,bytea)"
+  },
+  "exec_obligation_wire": {
+   "closed": true,
+   "envelope_schema": "v29-exec-seam/v1",
+   "methods": {
+    "external_obligation_service": [
+     "create",
+     "mark_boundary_committed",
+     "mark_executing",
+     "mark_evidence_ready",
+     "mark_settled",
+     "mark_visibility_unknown",
+     "mark_unknown",
+     "start_compensation",
+     "mark_compensated",
+     "mark_compensation_failed",
+     "mark_compensation_not_sent",
+     "mark_not_sent",
+     "resolve",
+     "classify_visibility",
+     "reconcile_orphan",
+     "get"
+    ],
+    "ledger_port": [
+     "claim",
+     "commit_boundary",
+     "revalidate",
+     "settle",
+     "reconcile_original",
+     "reread_record",
+     "reread_boundary"
+    ],
+    "owner_ledger_port": [
+     "probe_visibility",
+     "active_owner_incarnation",
+     "reread_core_state",
+     "record_outcome_receipt"
+    ]
+   },
+   "non_disposition_tokens": {
+    "claimed": "internal execution lifecycle state; never a successor wire disposition",
+    "deferred": "vector scheduling/deferral status; never a successor wire disposition",
+    "invalid": "forbidden successor wire disposition; malformed and policy failures are represented by refusal error objects instead"
+   },
+   "response_dispositions": [
+    "committed",
+    "replay",
+    "conflict",
+    "stale",
+    "unknown"
+   ],
+   "zero_write_refusal_error_object": {
+    "category_error_codes": {
+     "malformed": "invalid_args",
+     "not_found_or_denied": "not_found_or_denied",
+     "permission_denied": "permission_denied",
+     "policy_mismatch": "policy_mismatch"
+    },
+    "error_optional_keys": [
+     "detail"
+    ],
+    "error_required_keys": [
+     "code",
+     "retryable"
+    ],
+    "forbidden_keys": [
+     "disposition",
+     "obligation",
+     "receipt"
+    ],
+    "invalid_disposition_forbidden": true,
+    "no_disposition": true,
+    "ok": false,
+    "required_keys": [
+     "v",
+     "ok",
+     "error"
+    ],
+    "zero_write": true
+   }
+  },
+  "receipt_storage": {
+   "conflict_stale_unknown_note": "conflict and stale are zero-write comparisons, and unknown means the commit outcome is not yet authoritative; none is stored as an obligation request-receipt disposition",
+   "derived_not_stored_dispositions": [
+    "replay",
+    "conflict",
+    "stale",
+    "unknown"
+   ],
+   "durably_stored_request_result_dispositions": [
+    "committed"
+   ],
+   "forbidden_legacy_storage_tokens": [
+    "claimed",
+    "deferred",
+    "invalid"
+   ],
+   "replay_derivation": "an exact identity match returns the previously committed stored result as wire replay; replay is not a second durable write",
+   "scope": "v29_exec obligation request-receipt storage only; domain facts, outcome receipts, debt, and compensation-attempt evidence are separate storage facts",
+   "zero_write_refusals_have_no_row_and_no_disposition": true
+  }
+ },
+ "wire_result_mapping": {
+  "approval_invalid_after_admission": {
+   "disposition": "committed",
+   "durability": "compensation attempt, budget accounting, and failure receipt commit in one transaction",
+   "error_code": "approval_invalid"
+  },
+  "exact_replay": {
+   "additional_writes": "none",
+   "disposition": "replay"
+  },
+  "first_durable_success": {
+   "disposition": "committed"
+  },
+  "identity_conflict": {
+   "disposition": "conflict",
+   "domain_writes": "none"
+  },
+  "illegal_state": {
+   "disposition": "stale",
+   "domain_writes": "none",
+   "error_code": "invalid_state"
+  },
+  "stale_generation": {
+   "disposition": "stale",
+   "domain_writes": "none",
+   "error_code": "stale_generation"
+  },
+  "unconfirmed_commit": {
+   "disposition": "unknown",
+   "recovery": "authoritative reread; never replay external IO and never forge success"
+  }
+ }
+}

@@ -680,6 +680,62 @@ def _rewrite_cte_projection_consumers(text: str) -> str:
     return _apply_replacements(text, replacements)
 
 
+def _union_projection_renames(query: str) -> tuple[str, str] | None:
+    """Prove one UNION output column is the same physical column in every arm.
+
+    The output name comes from the first arm.  An outer reference to that name
+    must use the v29 physical name when every arm projects the same source
+    column after the mechanical table rename (for example ``p.id`` becoming
+    ``p.effect_id``).  Mixed, aliased, or unresolvable projections are rejected.
+    """
+    masked = mask_noncode(query)
+    arms = re.split(r"\bUNION\b(?:\s+ALL\b)?", masked, flags=re.I)
+    if len(arms) < 2:
+        return None
+    proven: tuple[str, str] | None = None
+    for arm in arms:
+        select_list = _select_list_text(arm)
+        if select_list is None:
+            return None
+        items = _split_top_level_commas(select_list)
+        if len(items) != 1:
+            return None
+        reference = _simple_column_reference(items[0])
+        if reference is None:
+            return None
+        qualifier, column, output = reference
+        aliases = _relation_aliases(arm)
+        if qualifier is not None:
+            table = aliases.get(qualifier)
+        else:
+            tables = set(aliases.values())
+            table = next(iter(tables)) if len(tables) == 1 else None
+        if table is None:
+            return None
+        renamed = mapped_column(table, column)
+        original = column
+        if renamed is None:
+            # Projection consumers are rewritten after physical columns have
+            # already been ported.  Accept an already-v29 column only when it
+            # is a proven rename target for this relation.
+            inverse = [source for source, target in TABLE_COLUMN_RENAMES.get(table, {}).items()
+                       if target == column]
+            if len(inverse) != 1:
+                return None
+            renamed = column
+            original = inverse[0]
+        if output != column:
+            # An explicit UNION output alias is a stable logical name, not a
+            # physical column that outer consumers should have rewritten.
+            return None
+        current = (renamed, original)
+        if proven is None:
+            proven = current
+        elif proven != current:
+            return None
+    return proven
+
+
 def _rewrite_derived_projection_consumers(text: str) -> str:
     replacements: list[tuple[int, int, str]] = []
     for span_start, span_end in _statement_spans(text):
@@ -692,10 +748,21 @@ def _rewrite_derived_projection_consumers(text: str) -> str:
             if node is None:
                 continue
             inner = fragment[open_pos + 1 : node.end - 1]
-            proof = _proven_projection_source(inner)
-            if proof is None:
-                continue
-            output, source = proof
+            # UNION derives its output names from the first arm.  When every
+            # arm proves the same physical rename, outer consumers must follow
+            # that renamed physical column rather than the old output name.
+            proof = _union_projection_renames(inner)
+            if proof is not None:
+                output, source = proof
+            else:
+                if re.search(r"\bUNION\b", mask_noncode(inner), re.I):
+                    # A single-arm proof is not evidence for a UNION's output
+                    # contract; mixed or unresolvable arms must fail closed.
+                    continue
+                proof = _proven_projection_source(inner)
+                if proof is None:
+                    continue
+                output, source = proof
             outer_node = node.parent
             if outer_node is None:
                 continue
@@ -706,8 +773,29 @@ def _rewrite_derived_projection_consumers(text: str) -> str:
             ]
             if not select_candidates:
                 continue
+            # The derived table's own alias is visible throughout the outer
+            # query.  Handle both ``alias.source`` and unqualified references;
+            # the latter are safe only in the existing scoped projection proof.
+            alias = _read_word(masked, _skip_space(masked, node.end))
+            outer_aliases: set[str] = set()
+            if alias is not None:
+                word, _word_start, word_end = alias
+                if word.upper() == "AS":
+                    alias_name = _read_word(masked, word_end)
+                    if alias_name is not None and alias_name[0].upper() not in ALIAS_STOP_WORDS:
+                        outer_aliases.add(alias_name[0].lower())
+                elif word.upper() not in ALIAS_STOP_WORDS:
+                    outer_aliases.add(word.lower())
             ranges = [(select_candidates[-1], open_pos), (node.end, len(fragment))]
             for range_start, range_end in ranges:
+                for derived_alias in outer_aliases:
+                    qualified = re.compile(
+                        rf"\b{re.escape(derived_alias)}\.({re.escape(source)})(?![A-Za-z0-9_])", re.I
+                    )
+                    for match in qualified.finditer(masked, range_start, range_end):
+                        replacements.append(
+                            (span_start + match.start(1), span_start + match.end(1), output)
+                        )
                 bare = re.compile(
                     rf"(?<![A-Za-z0-9_$.]){re.escape(source)}(?![A-Za-z0-9_])", re.I
                 )
@@ -1090,8 +1178,45 @@ def load_functions() -> dict[str, dict]:
     return defs
 
 
+def strongly_connected_components(nodes: set[str], calls: dict[str, set[str]]) -> list[list[str]]:
+    """Deterministic Tarjan SCC decomposition of the remaining call graph."""
+    index = 0
+    indices: dict[str, int] = {}
+    low: dict[str, int] = {}
+    stack: list[str] = []
+    on_stack: set[str] = set()
+    components: list[list[str]] = []
+
+    def visit(name: str) -> None:
+        nonlocal index
+        indices[name] = low[name] = index
+        index += 1
+        stack.append(name)
+        on_stack.add(name)
+        for dependency in sorted(calls.get(name, set()) & nodes):
+            if dependency not in indices:
+                visit(dependency)
+                low[name] = min(low[name], low[dependency])
+            elif dependency in on_stack:
+                low[name] = min(low[name], indices[dependency])
+        if low[name] == indices[name]:
+            component: list[str] = []
+            while True:
+                member = stack.pop()
+                on_stack.remove(member)
+                component.append(member)
+                if member == name:
+                    break
+            components.append(sorted(component))
+
+    for name in sorted(nodes):
+        if name not in indices:
+            visit(name)
+    return sorted(components, key=lambda component: component[0])
+
+
 def order_selected(defs: dict[str, dict], names: list[str]) -> tuple[list[str], list[str]]:
-    """Topologically order selected SQL-language functions deterministically."""
+    """Topologically order functions and report real residual SCCs, not guesses."""
     notes: list[str] = []
     selected = set(names)
     missing = sorted(selected - set(defs))
@@ -1114,9 +1239,33 @@ def order_selected(defs: dict[str, dict], names: list[str]) -> tuple[list[str], 
                 pending.remove(name)
                 progressed = True
         if not progressed:
-            ordered.extend(pending)
-            notes.append(f"dependency cycle among {sorted(pending)[:5]}")
-            break
+            remaining = set(pending)
+            emitted_cycle = False
+            for component in strongly_connected_components(remaining, calls):
+                cyclic = len(component) > 1 or component[0] in calls.get(component[0], set())
+                if not cyclic:
+                    continue
+                emitted_cycle = True
+                languages = [
+                    "plpgsql" if re.search(r"\bLANGUAGE\s+plpgsql\b", defs[name]["body"], re.I)
+                    else "sql" if re.search(r"\bLANGUAGE\s+sql\b", defs[name]["body"], re.I)
+                    else "unknown"
+                    for name in component
+                ]
+                if any(language != "plpgsql" for language in languages):
+                    notes.append(f"unresolved SQL-language dependency SCC {component}")
+                else:
+                    notes.append(f"PL/pgSQL dependency SCC {component}")
+                ordered.extend(component)
+                done.update(component)
+                pending = [name for name in pending if name not in component]
+            if not emitted_cycle:
+                notes.append(f"unresolved acyclic dependency group {sorted(pending)}")
+                ordered.extend(pending)
+                break
+            # PL/pgSQL call targets are resolved at execution, so the residual
+            # SCC is creation-order independent.  Resume topological placement
+            # of every downstream SQL-language function normally.
     return ordered, notes
 
 

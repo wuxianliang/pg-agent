@@ -85,10 +85,19 @@ def _static() -> None:
     # Forbidden edits are byte-pinned and still present.
     forbidden = contract["forbidden_edits"]
     check(len(forbidden) == 5, f"five evidence-critical files stay byte-frozen, saw {len(forbidden)}")
+    successor = json.loads((ROOT / "v29/exec/g3_contract_v3.json").read_text())
+    historical_pins = successor["d_g2_17_amendment"]["predecessor_forbidden_pins"]
     for row in forbidden:
         path = ROOT / row["path"]
         check(path.is_file(), f"frozen file {row['path']} exists")
-        check(_sha(row["path"]) == row["sha256"], f"frozen file {row['path']} is byte-identical")
+        if row["path"] in historical_pins:
+            # v1 remains a historical contract after the explicit v3 amendment.
+            # Its original pin must match the recorded predecessor exactly; v3's
+            # active gate checks the replacement bytes and unchanged pins live.
+            check(row["sha256"] == historical_pins[row["path"]],
+                  f"historical frozen pin {row['path']} matches v3 lineage")
+        else:
+            check(_sha(row["path"]) == row["sha256"], f"frozen file {row['path']} is byte-identical")
 
     # A file that a later gate must extend cannot be byte-frozen; it is protected by
     # re-running the frozen gate instead, which the regression runner does every stage.

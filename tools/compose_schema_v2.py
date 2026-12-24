@@ -541,8 +541,8 @@ def semantic_deferrals(blocks: dict[str, str]) -> dict[str, object]:
 def render() -> tuple[str, dict, dict[str, object]]:
     base_text = BASE.read_text()
     prefix, base_interior, suffix = split_step_file(base_text, str(BASE.relative_to(ROOT)))
-    if base_interior.count("SET LOCAL check_function_bodies = off;") != 1:
-        fail("base must contain exactly one SET LOCAL check_function_bodies = off;")
+    if "check_function_bodies" in mask_noncode(base_interior):
+        fail("base must not override PostgreSQL function body checking")
     base_interior = strip_reviewed_acls(base_interior)
 
     names = SELECTION.read_text().splitlines()
@@ -570,6 +570,9 @@ def render() -> tuple[str, dict, dict[str, object]]:
         fail(f"generated inventory mismatch: {len(generated_blocks)} of {len(names)} selected")
     if diagnostics:
         fail("rewriter diagnostics: " + "; ".join(item.render() for item in diagnostics[:10]))
+    unresolved_ordering = [note for note in ordering_notes if note.startswith("unresolved")]
+    if unresolved_ordering:
+        fail("unresolved function dependency ordering: " + "; ".join(unresolved_ordering))
     mechanical_generated_text = "".join(generated_blocks[name].rstrip("\n") + "\n" for name in ordered)
     generated_text = "".join(
         adaptations.get(name, generated_blocks[name]).rstrip("\n") + "\n" for name in ordered

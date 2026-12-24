@@ -1,12 +1,12 @@
 # V29 M2：Cordis Ports — Real Authority Slice
 
-日期：2026-12-24 · 状态：实施计划，未执行 gate · 源码基线：`40260a6`。
+日期：2026-12-24 · 状态：实施计划，M2-A 已实现并通过 live；D-G2-17 前置修复已完成 · 源码基线：`40260a6` + 本分支 D-G2-17 successor contract v3 变更。
 
 ## 1. 目标、边界与源码证据
 
 交付四个现存 Protocol 的生产实现映射：Command 的显式生命周期命令、Query 的最小可见投影、Session 的既有六动词、Driver 的真实 claim／恢复交接与受限 legacy finish。每个生产 adapter 与自己的 static/live gate 原子交付；只有真实 scratch SQL 权限、数据、事务及负例都通过才声称覆盖。`d878ae7` 已被 `40260a6` revert，不作为设计或验收依据。M1 的两个 `incomplete` 不因 M2 变更，M2 也不等于 G2/G2-Core 关闭。
 
-不恢复 28-method API；不新增 scope/fiber/episode/contribution 写入口、migration/表/触发器/GRANT/RLS/DDL；不做 scanner、auto-dispose、upgrade、后台重试或 V25 owner 重造。不改四 Protocol、G2 冻结 SQL/manifest、M1 scope/evidence、G3 registry/aggregate 或 G4 既有测试。只在私有 disposable PostgreSQL 做真实 DB 验证，不碰真实 provider、网络服务或生产库。显式 dispose 和显式续步是原 SQL 命令，不是自动推进。
+不恢复 28-method API；不新增 scope/fiber/episode/contribution 写入口、migration/表/触发器/GRANT/RLS/DDL；不做 scanner、auto-dispose、upgrade、后台重试或 V25 owner 重造。M2 本身不改四 Protocol、G2 冻结 SQL/manifest、M1 scope/evidence、G3 registry/aggregate 或 G4 既有测试。用户已另行批准 D-G2-17 前置修复：它通过显式 v3 successor contract 更新两份 G2 live pins，并把 G3 regression 基线从 24 gates / 1213 cases 提升到 26 gates / 1318 cases；该变更不属于 M2 adapter 写集。只在私有 disposable PostgreSQL 做真实 DB 验证，不碰真实 provider、网络服务或生产库。显式 dispose 和显式续步是原 SQL 命令，不是自动推进。
 
 | 事实 | 权威位置及实施影响 |
 |---|---|
@@ -81,7 +81,7 @@ payload 键沿用 `runtime/session.py:365–451`：`start={request_key,session_i
 
 **保护性回归（候选字节上实跑，不修改 runner）**
 
-1. `uv run --frozen python tools/check_g3_regression.py --through G3-S8 --full`：必须得到 **24 gates / 1213 cases**, aggregate **19/19**，G1 `migration_accept=pass_green`、`vectors_pass=5`、`execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`，G2 `g2_accept=pass`／`g2_evidence=pass` **8/2585**；核对 G4 `test_agent_loop.py` 与 `test_terminal_barrier.py` 各自 static/live 四项在 full transcript 中均通过（`tools/check_g3_regression.py:35–136`、M1 计划 §10）。若 runner 没执行实际 live，不凭 exit code 认绿；分别补跑二脚本无 flag 和 `--live`。不把 M2 或 standalone GC-08 增加到 24/1213，也不跑 G3 closeout 来覆盖既有 evidence。
+1. `uv run --frozen python tools/check_g3_regression.py --through G3-S8 --full`：D-G2-17 v3 基线必须得到 **26 gates / 1318 cases**, aggregate **19/19**，G1 `migration_accept=pass_green`、`vectors_pass=5`、`execution_sha256=f931811e0826bd0e88f9d73491f8b035244295759ad1df07fdea6b03da1b0978`，G2 `g2_accept=pass`／`g2_evidence=pass` **8/2585**；核对 G4 `test_agent_loop.py` 与 `test_terminal_barrier.py` 各自 static/live 四项在 full transcript 中均通过（`tools/check_g3_regression.py:35–136`、M1 计划 §10）。若 runner 没执行实际 live，不凭 exit code 认绿；分别补跑二脚本无 flag 和 `--live`。不把 M2 或 standalone GC-08 增加到 26/1318，也不跑 G3 closeout 来覆盖既有 evidence。
 2. Driver 切片及整体验收额外运行 `uv run --frozen python v29/tests/test_settlement_projection.py`（既有独立 GC-08 本地 gate，基线 130，含真实本地进程 fixture、无 provider/network），确认原 projection 回收、v2 not_sent/replay、旧调用路径无回归；计数单列。`uv run --frozen python v29/tests/test_session.py`（G4 DB-free 结构）及 `uv run --frozen python v29/tests/test_g2_cross_coverage.py`（M1 validator 回归）单列，不重生成或重封 M1 evidence。
 3. `git diff --check`、逐路径审查（含 untracked/staged），与 `40260a6` 对照 Protocol、SQL/composer/manifest、M1 scope/evidence 和全部既有 gate/runner 都不动；每个生产 SQL 调用检查 static allowlist、事务、登录、profile、无敏感输出。记录命令、日期、实际 source/HEAD、gate 状态／计数和清理证明；公开只存状态/数值/digest、coverage/残余，详细 trace 若需保留用 ignored 私有目录新文件 0700/0600，不覆盖既存 evidence。
 

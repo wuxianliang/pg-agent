@@ -1,7 +1,7 @@
 -- v29-migration-step: 0007_cordis_kernel
--- Ported helpers reference each other in any order inside this single
--- transaction, so creation-time body validation is disabled for the step.
-SET LOCAL check_function_bodies = off;
+-- Creation-time function body checking stays enabled.  The only residual
+-- PL/pgSQL call SCC is creation-order independent; SQL bodies are topologically
+-- ordered and checked by PostgreSQL during this step.
 -- G2 slice B1: pure preflight, identity and authorization layer of the ported
 -- v24_cordis.advance kernel.
 --
