@@ -38,7 +38,6 @@ from v29.cordis.sql_query_port import (  # noqa: E402
     COMMAND_RECEIPT_SQL,
     CURRENT_RUN_COLUMNS,
     CURRENT_RUN_SQL,
-    NOT_FOUND_BYTES,
     OBSERVER_AUTHORITY_PROBE_SQL,
     OBSERVER_PROFILE_CHAINS,
     OBSERVER_PROFILE_PROBE_SQL,
@@ -54,6 +53,7 @@ STATIC_OBSERVER_LOGIN = "v29c_abcdef0123456789abcd"
 STATIC_EFFECT_ID = "ce88685a-a646-6fc3-38cc-dfc754b0ac10"
 STATIC_RUN_ID = "ce88685a-a646-6fc3-38cc-dfc754b0ac11"
 STATIC_SESSION_ID = "ce88685a-a646-6fc3-38cc-dfc754b0ac12"
+EXPECTED_NOT_FOUND_BYTES = b'{"error":{"code":"not_found_or_denied"},"v":1}'
 
 
 def check(condition: bool, label: str) -> None:
@@ -355,8 +355,10 @@ def check_static_success_and_readonly_transactions() -> None:
           "current-run read transaction ends by rollback")
 
     port, observer, _subject = make_static_port(receipt_rows=[])
+    check(EXPECTED_NOT_FOUND_BYTES == canonical_json_bytes({"v": 1, "error": {"code": "not_found_or_denied"}}),
+          "independent expected not-found bytes equal canonical spec envelope")
     missing = port.query(command_request_bytes("missing"))
-    check(missing == NOT_FOUND_BYTES, "missing receipt returns the fixed not-found bytes")
+    check(missing == EXPECTED_NOT_FOUND_BYTES, "missing receipt returns the fixed not-found bytes")
     denied = port.query(command_request_bytes("other-principal-key"))
     check(denied == missing, "missing and not-visible receipt responses are byte-identical")
     check([sql for sql, _ in observer.execute_log].count(COMMAND_RECEIPT_SQL) == 2,
@@ -565,6 +567,42 @@ def live_counts(observer: Any) -> dict[str, int]:
     return {name: int(rows[0][name]) for name in ("requests", "effects", "events", "runs", "session_bindings")}
 
 
+def live_state_snapshot(observer: Any) -> dict[str, list[tuple[Any, ...]]]:
+    """Owner-observed full relevant row state (not just cardinalities)."""
+    queries = {
+        "requests": (
+            "SELECT principal, request_key, verb, encode(request_canonical_bytes, 'hex'),"
+            " request_digest, effect_id::text, response_envelope::text, request_state,"
+            " reconcile_attempts, last_reconcile_at, resolved_at"
+            " FROM v29_cordis.requests ORDER BY principal, request_key"
+        ),
+        "events": (
+            "SELECT event_id::text, global_seq, effect_id::text, entity_type, entity_id::text,"
+            " entity_seq, event_kind, payload::text, payload_digest"
+            " FROM v29_cordis.events ORDER BY global_seq"
+        ),
+        "effects": (
+            "SELECT effect_id::text, kind, status, attempt, fence, outcome::text, settled_at"
+            " FROM v29_cordis.effects ORDER BY effect_id"
+        ),
+        "session_bindings": (
+            "SELECT session_id::text, principal, client_session_key, current_run_id::text,"
+            " current_run_request_key, binding_generation, updated_at, closed_at"
+            " FROM v29_cordis.session_bindings ORDER BY session_id"
+        ),
+        "runs": (
+            "SELECT run_id::text, status, driving_generation, state::text, remaining_steps,"
+            " terminal_digest, result::text, cancel_intent::text, ended_at"
+            " FROM v29_cordis.runs ORDER BY run_id"
+        ),
+    }
+    snapshot: dict[str, list[tuple[Any, ...]]] = {}
+    for table, sql in queries.items():
+        rows = fx._read_dicts(observer, sql)
+        snapshot[table] = [tuple(row.values()) for row in rows]
+    return snapshot
+
+
 def unique_root_payload(identity: str) -> dict[str, Any]:
     payload = copy.deepcopy(fx.ROOT_INSTALL_PAYLOAD)
     payload["install_id"] = str(uuid.uuid4())
@@ -649,6 +687,7 @@ def permission_probe(observer_connection: Any, login: str, authority_observer: A
 def run_g2_live() -> tuple[str, tuple[int, ...], bool]:
     import v29.migrations as migrations
 
+    cases_start = LIVE_CASES
     cluster = migrations.ScratchCluster.create(str(uuid.uuid4()), "m2-query-g2")
     connections: list[Any] = []
     cleanup_ok = False
@@ -690,7 +729,7 @@ def run_g2_live() -> tuple[str, tuple[int, ...], bool]:
         payload_b = unique_owned_payload(owner_a, "m2 query g2 subject B")
         response_b = execute_command(command_b, payload_b, shared_key, "subject B shared-key install")
 
-        before_counts = live_counts(bootstrap)
+        state_before_own_reads = live_state_snapshot(bootstrap)
         own_a = live_query(query_a, command_request_bytes(shared_key), "subject A shared-key query")
         own_b = live_query(query_b, command_request_bytes(shared_key), "subject B shared-key query")
         check_live(own_a["result"]["effect_id"] == response_a["effect_id"]
@@ -700,18 +739,22 @@ def run_g2_live() -> tuple[str, tuple[int, ...], bool]:
         check_live(own_b["result"]["effect_id"] == response_b["effect_id"]
                    and own_b["result"]["effect_id"] != own_a["result"]["effect_id"],
                    f"subject B receives its distinct own shared-key receipt: {own_b}")
-        check_live(live_counts(bootstrap) == before_counts, "g2 successful receipt queries write no receipt/effect/event/run/binding facts")
+        check_live(live_state_snapshot(bootstrap) == state_before_own_reads,
+                   "g2 successful receipt queries leave requests/events/effects/runs/bindings state unchanged")
 
         b_only_key = "m2/query/b-only/" + uuid.uuid4().hex
         b_only_payload = unique_owned_payload(owner_a, "m2 query g2 B-only")
         response_b_only = execute_command(command_b, b_only_payload, b_only_key, "subject B-only install")
+        state_before_denied_missing = live_state_snapshot(bootstrap)
         cross_raw = query_a.query(command_request_bytes(b_only_key))
         missing_raw = query_a.query(command_request_bytes("m2/query/missing/" + uuid.uuid4().hex))
-        check_live(cross_raw == NOT_FOUND_BYTES, "existing but cross-subject receipt returns fixed not-found bytes")
+        check_live(cross_raw == EXPECTED_NOT_FOUND_BYTES, "existing but cross-subject receipt returns fixed not-found bytes")
         check_live(missing_raw == cross_raw, "cross-subject and truly missing receipt bytes are identical")
         visible_b = live_query(query_b, command_request_bytes(b_only_key), "subject B-only receipt query")
         check_live(visible_b["result"]["effect_id"] == response_b_only["effect_id"],
                    "same cross-subject key remains visible to its owning subject")
+        check_live(live_state_snapshot(bootstrap) == state_before_denied_missing,
+                   "g2 denied/missing and owner receipt queries leave DB state unchanged")
 
         pending_key = "m2/query/pending/" + uuid.uuid4().hex
         pending_bytes = canonical_json_bytes({"fixture": "pending"})
@@ -729,15 +772,18 @@ def run_g2_live() -> tuple[str, tuple[int, ...], bool]:
                 ),
             )
         bootstrap.commit()
+        state_before_pending_read = live_state_snapshot(bootstrap)
         pending = live_query(query_a, command_request_bytes(pending_key), "pending fixture receipt query")
         check_live(pending["result"] == {"kind": "command_install", "effect_id": None, "request_state": "pending"},
                    f"pending receipt projects SQL NULL effect and exact state: {pending}")
-        check_live(True, "committed state covered by real public command SQL; pending state covered by explicit fixture row")
+        check_live(live_state_snapshot(bootstrap) == state_before_pending_read,
+                   "g2 pending receipt read leaves DB state unchanged")
 
         print(
             "[evidence] m2-query-live profile=g2 applied="
             + ",".join(str(version) for version in applied)
-            + f" shared_key_isolation=true cross_missing_byte_identical=true pending=true committed=true live_cases={LIVE_CASES}"
+            + " shared_key_isolation=true cross_missing_byte_identical=true pending=true committed=true"
+            + f" zero_mutation_state_snapshot=true live_cases={LIVE_CASES - cases_start}"
         )
         outcome = ("g2", applied)
     finally:
@@ -759,6 +805,7 @@ def run_g4_live() -> tuple[str, tuple[int, ...], bool]:
     import test_agent_loop as ag
     import test_terminal_barrier as barrier_gate
 
+    cases_start = LIVE_CASES
     world = ag._open_world()
     extra_connections: list[Any] = []
     cleanup_ok = False
@@ -800,11 +847,14 @@ def run_g4_live() -> tuple[str, tuple[int, ...], bool]:
         old_run = str(start_a["run_id"])
         session_a = str(start_a["session_id"])
 
+        state_before_pre_successor_read = live_state_snapshot(world.bootstrap)
         before_successor = live_query(query_a, run_request_bytes(session_a), "pre-successor current run query")
         check_live(before_successor["result"]["run_id"] == old_run
                    and before_successor["result"]["binding_generation"] == 1
                    and before_successor["result"]["status"].startswith("terminal_"),
                    f"pre-successor query returns only the terminal current run: {before_successor}")
+        check_live(live_state_snapshot(world.bootstrap) == state_before_pre_successor_read,
+                   "g4 pre-successor current-run read leaves DB state unchanged")
 
         run_row = barrier_gate._run_row(world.bootstrap, old_run)
         expected_generation = int(run_row[1])
@@ -822,7 +872,7 @@ def run_g4_live() -> tuple[str, tuple[int, ...], bool]:
         successor_run = str(accepted["run_id"])
         check_live(successor_run != old_run, "steer successor is a new run")
 
-        after_scenario_counts = live_counts(world.bootstrap)
+        after_scenario_state = live_state_snapshot(world.bootstrap)
         after_successor_raw = query_a.query(run_request_bytes(session_a))
         after_successor = parse_canonical_json(after_successor_raw)
         check_live(after_successor["result"]["run_id"] == successor_run
@@ -838,21 +888,21 @@ def run_g4_live() -> tuple[str, tuple[int, ...], bool]:
                    f"second runtime sees its own current binding: {own_b}")
         unauthorized_raw = query_a.query(run_request_bytes(str(start_b["session_id"])))
         missing_raw = query_a.query(run_request_bytes(str(uuid.uuid4())))
-        check_live(unauthorized_raw == NOT_FOUND_BYTES, "existing foreign-runtime binding returns fixed not-found bytes")
+        check_live(unauthorized_raw == EXPECTED_NOT_FOUND_BYTES, "existing foreign-runtime binding returns fixed not-found bytes")
         check_live(missing_raw == unauthorized_raw, "foreign-runtime and missing current-run bytes are identical")
-        check_live(live_counts(world.bootstrap) == after_scenario_counts,
-                   "g4 current-run read transactions produce zero receipt/event/run/binding mutations")
+        check_live(live_state_snapshot(world.bootstrap) == after_scenario_state,
+                   "g4 successful/foreign/missing current-run reads leave receipt/event/effect/run/binding state unchanged")
 
         permission_probe(readonly_a_handle.connection, readonly_a_handle.login, world.bootstrap)
         permission_probe(readonly_b_handle.connection, readonly_b_handle.login, world.bootstrap)
-        check_live(live_counts(world.bootstrap) == after_scenario_counts,
-                   "permission probes remain zero-write after rollback")
+        check_live(live_state_snapshot(world.bootstrap) == after_scenario_state,
+                   "permission probes leave full DB state unchanged after rollback")
 
         print(
             "[evidence] m2-query-live profile=g4 applied="
             + ",".join(str(version) for version in applied)
             + " cross_missing_byte_identical=true steer_successor_current_only=true"
-            + f" zero_write_reads=true acl_probe=insufficient_privilege live_cases={LIVE_CASES}"
+            + f" zero_mutation_state_snapshot=true acl_probe=insufficient_privilege live_cases={LIVE_CASES - cases_start}"
         )
         outcome = ("g4", applied)
     finally:
