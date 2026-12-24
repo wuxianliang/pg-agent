@@ -46,6 +46,7 @@ M2  focused gates（`test_m2_*_port.py`）不在 1318 分母中；M3 不得修�
 8. **未知不重放**：`commit_unknown` 后丢弃连接；只在新只读连接上核对权威 receipt/state，不自动重发、不换 key。
 9. **无外部 IO**：M3 不调用 provider、network、子进程或 V25 owner；所有动作都是 DB-only Cordis 命令。
 10. **权限不扩张**：复用现有 runtime/readonly SELECT 与 runtime/loader advance EXECUTE；禁止 bootstrap/superuser fallback。
+11. **M3 writer 固定为 runtime login**：现有 all-table SELECT 授予 runtime/readonly，loader 只有 installs 表读权限；且 continuation 要求 `effects.request_actor = session_user`。因此 M3 driver 固定使用一个已验证 runtime writer，scanner 使用独立 readonly observer。只消费 root dispose actor 与 continuation actor 都等于该 runtime login 的链；loader 创建的链可见但返回 `refused(actor_mismatch)`，不得跨 actor 消费。该范围限制不需要 DDL。
 
 ## 4. 组件设计
 
@@ -71,7 +72,7 @@ LIMIT page_size
 - 当前 ready 的真实 `command_reconcile` continuation（effect_id、request_actor、reserved request_key、canonical payload、parent/ordinal）；
 - 只用于诊断/分类的 pin、unknown effect、unknown inverse、open/reconciling debt 计数或 IDs。
 
-候选查询不得以可变 `state`、时间戳或 reply `revision` 单独作为游标；不得使用 OFFSET。页尾游标只表示扫描位置，不表示工作完成。进程重启无本地 checkpoint，从空游标重新扫描，依靠持久状态与幂等 receipt 消除重复推进。
+候选查询不得以可变 `state`、时间戳或 reply `revision` 单独作为游标；不得使用 OFFSET。页尾游标只表示扫描位置，不表示工作完成。进程重启无本地 checkpoint，从空游标重新扫描，依靠持久状态与幂等 receipt 消除重复推进。候选同时暴露 root dispose command 的 `request_actor`；driver 只处理与固定 runtime writer 相同的链，其他链保持可见但 refused，不跨 actor 恢复。
 
 ### 4.2 `CordisDisposeDriver`
 
@@ -80,15 +81,17 @@ LIMIT page_size
 Driver 消费 scanner candidate，选择且仅选择一条真实步骤：
 
 1. **ready continuation 优先**：使用 SQL 已持久化的 effect_id、actor、reserved request_key 和 exact payload；actor 必须等于当前 writer login，否则 refused/不可见。
-2. **无 ready continuation**：使用 `command_dispose`，payload 精确 `{install_id}`；request key 由 install_id + 当前不可变 progress anchor 派生，例如 `cordis/m3/dispose/<install_id>/<anchor>`。同一 anchor 始终同一 key。
+2. **无 ready continuation**：使用 `command_dispose`，payload 精确 `{install_id}`；request key 由 install_id + 当前不可变 dispose-step anchor 派生，例如 `cordis/m3/dispose/<install_id>/<anchor>`。同一 anchor 始终同一 key。
 3. **installed**：不动作；scanner 根本不产出该候选。
+
+`dispose-step anchor` 不能只用 `install_dispose_progress`。continuation 提交可能只产生 `contributions_released`、`pins_released` 或 `episode_closed` 而不产生新的 install progress event。anchor 必须同时覆盖当前 dispose 链的最新持久步骤事实：最近 install progress 的不可变 identity，加上该 install 相关最新 continuation effect 的 identity/终态。实现时使用固定 canonical 结构求 digest，不使用 reply revision、时间戳或可变状态单独作 key。ready continuation 本身始终以其持久 effect_id 作为步骤身份。
 
 Driver 不调用公开 `SqlCommandPort.execute`，因为它自拥有事务且入口要求 IDLE。相反，在 `sql_command_port.py` 中提取最小内部 locked primitive：
 
 - 复用 `parse_command_request`、`build_sql_command_envelope`、`command_effect_id`、`validate_command_response`；
 - 提供一个仅模块内可用的 context/helper，要求调用方已经持有 G `(24,1)`，并在同一事务中执行固定 SQL；
 - 不新增公共 wire 方法，不改变公开 `execute` 的事务语义；
-- helper 不自行 commit；由 driver 的单一事务边界在响应验证后 commit，异常时 rollback；
+- helper/context 自己拥有完整事务边界：入口 IDLE、取得 G、执行与 bytea 形状检查、precommit rollback、响应验证后 commit、commit 异常或非 IDLE 时 discard 并返回 `commit_unknown`；driver 不得在外部再包一层 commit/rollback；
 - 若无法证明锁已被当前事务持有，fail closed。
 
 ### 4.3 并发与稳定 key 算法
@@ -99,7 +102,7 @@ Driver 不调用公开 `SqlCommandPort.execute`，因为它自拥有事务且入
 2. 重读 install 与最新 progress anchor。
 3. 若 anchor 与 scanner 快照不同：不调用 advance；返回 `deferred`（stale candidate），下一轮重新发现。
 4. 若存在 ready continuation：重验 effect/parent/ordinal/actor/payload/status 仍完全一致；使用原 effect_id 与原 reserved key。
-5. 若使用稳定 dispose key：先查同一 principal/kind/key 的 receipt；有 receipt 时以同 key 调用 advance 取得权威 replay，或直接按 receipt 分类为 `replay`，不得换 key。
+5. 若使用稳定 dispose key：先查同一 principal/key 的 receipt。`requests` 的主键是 `(principal,request_key)`，不是 `(principal,kind,key)`；必须精确匹配 verb、effect_id、canonical request payload bytes、`request_state='committed'` 和权威 response envelope。只有完整匹配才分类为 `replay`/已完成；`pending`/`unknown` 保持 `unknown`，任何 bytes/verb/effect 不匹配保持 `refused`/conflict。不得为恢复 unknown attempt 自动再次调用 advance。
 6. 无 receipt 且重验通过：调用 advance 恰好一次。
 7. 提交前验证响应；提交后根据响应和持久状态分类。
 
@@ -113,8 +116,8 @@ Driver 不调用公开 `SqlCommandPort.execute`，因为它自拥有事务且入
 | `progressed` | advance committed，且目标状态/anchor 出现预期持久进展 | 仅 SQL 本次写入 |
 | `replay` | 同 key/continuation 已存在，权威响应为 replay 或 receipt 已证明完成 | 无新增领域写入 |
 | `deferred` | SQL disposition=deferred，或 pin/effect/run/unknown inverse/debt 阻塞，或 candidate anchor 已过期 | 本次零写 |
-| `refused` | 非法候选、actor 不匹配、权限/身份/请求不合法、确定性 stale/terminal | 本次零写 |
-| `unknown` | commit ACK 丢失、连接状态不明、提交结果不可判定 | 不假设成功或失败；弃连接，后续只读对账 |
+| `refused` | 非法候选、actor 不匹配、权限/身份/请求不合法、确定性 stale/terminal；或 SQL 确定性 `unsupported`（如 `host_io`，SQLSTATE `0A000`）并附稳定 reason，scanner 不将其当 transient 重试 | 本次零写 |
+| `unknown` | commit ACK 丢失、连接状态不明、提交结果不可判定；或 receipt 为 `pending`/`unknown` | 不假设成功或失败；弃连接，后续只读对账 |
 
 `debt_resolve` 只更新 debt/resolution 台账，不释放 unknown contribution、不结算 unknown effect。M3 必须分别验证“台账已 resolve”和“物理阻塞仍存在”，后者继续 deferred。
 
@@ -122,7 +125,7 @@ Driver 不调用公开 `SqlCommandPort.execute`，因为它自拥有事务且入
 
 - **crash before commit**：事务回滚；重启 scanner 重新看到原 candidate/anchor。
 - **crash after commit**：重启 scanner 看到新 state/anchor 或 ready continuation；同 key replay，不重复 inverse。
-- **lost ACK**：driver 返回 `unknown` 并 discard 原连接；下一轮用新 observer 查询同一 request key 的 receipt 和 install/effect 状态。读不到不证明未提交。
+- **lost ACK**：driver 返回 `unknown` 并 discard 原连接；不得自动重放该 attempt。下一轮用新 observer 只读分类：稳定 dispose key 可按 `principal + request_key LIKE 'cordis/m3/dispose/<install_id>/%'` 从未决 requests 重新发现；continuation 按持久 effect_id 查询。只有权威 committed receipt 且 exact bytes/identity 匹配，才归类为已完成；`pending`/`unknown` 继续保持 unknown，读不到不证明未提交。后续新步骤必须在持久事实证明前一步完成后，基于新 anchor 才允许调用 advance。
 - **stale candidate**：anchor/continuation 已变化时零写 deferred，不操作旧 generation。
 - **双 driver**：同一逻辑步骤最多一个 commit；另一个 replay/refused/deferred。测试必须用 PostgreSQL lock observation/barrier，不依赖固定 sleep。
 - **重启**：无进程内状态依赖；scanner 从头扫描，driver 从持久 receipt/state 继续。
