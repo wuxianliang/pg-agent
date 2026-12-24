@@ -657,11 +657,11 @@ binding. See `docs/reviews/v29-m2-conformance-matrix-2026-12-24.md` and
 Focused gates:
 
 ```bash
-.venv/bin/python v29/tests/test_m2_port_boundary.py
-.venv/bin/python v29/tests/test_m2_command_port.py --live
-.venv/bin/python v29/tests/test_m2_query_port.py --live
-.venv/bin/python v29/tests/test_m2_session_port.py --live
-.venv/bin/python v29/tests/test_m2_driver_port.py --live
+uv run --frozen python v29/tests/test_m2_port_boundary.py
+uv run --frozen python v29/tests/test_m2_command_port.py --live
+uv run --frozen python v29/tests/test_m2_query_port.py --live
+uv run --frozen python v29/tests/test_m2_session_port.py --live
+uv run --frozen python v29/tests/test_m2_driver_port.py --live
 ```
 
 M2 does not add these gates to the 26-gate / 1318-case protective regression
