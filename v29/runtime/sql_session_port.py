@@ -9,12 +9,18 @@ in the frozen ``v29_cordis`` SQL functions.
 from __future__ import annotations
 
 import hashlib
+import re
+import threading
+import uuid
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Callable
 
 from v29.cordis.sql_port_boundary import (
+    MAX_WIRE_BYTES,
+    TRANSACTION_STATUS_IDLE,
     PortError,
     SqlByteaTransactionRunner,
+    classify_precommit_error,
     WRITER_IDENTITY_PROBE_SQL,
     WRITER_MEMBERSHIP_PROBE_SQL,
     connection_is_open,
@@ -24,7 +30,6 @@ from v29.cordis.sql_port_boundary import (
     require_exact_keys,
     require_int_range,
     require_object,
-    require_uuid_text,
     sqlstate_of,
     transaction_status,
 )
@@ -88,6 +93,11 @@ PAYLOAD_KEYS = {
     "respond": RESPOND_KEYS,
 }
 SQL_BIGINT_MAX = 9223372036854775807
+# G4 SQL json_uuid accepts standard hyphenated UUID text in either letter
+# case.  The adapter validates that shape but never rewrites caller bytes.
+SESSION_UUID_TEXT = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+)
 
 
 @dataclass(frozen=True)
@@ -120,6 +130,19 @@ def _object(value: Any) -> dict[str, Any]:
     return value
 
 
+def _session_uuid(value: Any) -> str:
+    if type(value) is not str or SESSION_UUID_TEXT.fullmatch(value) is None:
+        raise _invalid()
+    return value
+
+
+def _same_uuid(left: Any, right: Any) -> bool:
+    try:
+        return uuid.UUID(left) == uuid.UUID(right)
+    except (AttributeError, TypeError, ValueError):
+        return False
+
+
 def _budget(value: Any) -> None:
     budget = _object(value)
     # Domain range/admission remains SQL's decision, but bool is never an int.
@@ -136,14 +159,15 @@ def _request_key(value: Any) -> None:
 def _cursor(value: Any) -> None:
     cursor = _object(value)
     require_exact_keys(cursor, CURSOR_KEYS, operation=SESSION_OPERATION)
-    # Cursor owns the original G4 cursor field semantics.  Its historical
-    # version check accepts bool through equality, so close that hole here.
+    # Cursor owns the original G4 cursor field semantics, including
+    # nonnegative generations.  Its historical version check accepts bool
+    # through equality, so close only that hole here.
     if type(cursor["v"]) is not int or cursor["v"] != CONTRACT_VERSION:
         raise _invalid()
     for name in ("session_id", "run_id"):
-        require_uuid_text(cursor[name], operation=SESSION_OPERATION)
+        _session_uuid(cursor[name])
     for name in ("binding_generation", "registration_generation"):
-        require_int_range(cursor[name], 1, SQL_BIGINT_MAX, operation=SESSION_OPERATION)
+        require_int_range(cursor[name], 0, SQL_BIGINT_MAX, operation=SESSION_OPERATION)
     for name in ("epoch_no", "after_event_seq", "after_revision"):
         require_int_range(cursor[name], 0, SQL_BIGINT_MAX, operation=SESSION_OPERATION)
     _text(cursor["incarnation_id"])
@@ -166,12 +190,12 @@ def _validate_payload(method: str, payload: Any) -> None:
         _text(payload["client_session_key"])
         if len(payload["client_session_key"]) > 512:
             raise _invalid()
-        require_uuid_text(payload["session_id"], operation=SESSION_OPERATION)
+        _session_uuid(payload["session_id"])
         _object(payload["input"])
         _budget(payload["budget"])
         _object(payload["catalog"])
     elif method in {"poll", "wait"}:
-        require_uuid_text(payload["session_id"], operation=SESSION_OPERATION)
+        _session_uuid(payload["session_id"])
         _text(payload["incarnation_id"])
         if method == "wait":
             _cursor(payload["cursor"])
@@ -180,8 +204,8 @@ def _validate_payload(method: str, payload: Any) -> None:
             _cursor(payload["cursor"])
     else:
         _request_key(payload["request_key"])
-        require_uuid_text(payload["session_id"], operation=SESSION_OPERATION)
-        require_uuid_text(payload["expected_run_id"], operation=SESSION_OPERATION)
+        _session_uuid(payload["session_id"])
+        _session_uuid(payload["expected_run_id"])
         require_int_range(
             payload["expected_generation"], 0, SQL_BIGINT_MAX,
             operation=SESSION_OPERATION,
@@ -193,7 +217,7 @@ def _validate_payload(method: str, payload: Any) -> None:
             _object(payload["successor_input"])
             _budget(payload["successor_budget"])
         elif method == "respond":
-            require_uuid_text(payload["interaction_id"], operation=SESSION_OPERATION)
+            _session_uuid(payload["interaction_id"])
             _object(payload["response"])
 
 
@@ -234,29 +258,51 @@ def validate_session_response(raw: bytes, request: dict[str, Any]) -> None:
         raise _invalid_reply()
     method = request["method"]
     payload = request["payload"]
-    if "session_id" in response and response["session_id"] != payload["session_id"]:
+    if "session_id" in response and not _same_uuid(response["session_id"], payload["session_id"]):
         raise _invalid_reply()
-    if method in {"cancel", "respond"} and "run_id" in response:
-        if response["run_id"] != payload["expected_run_id"]:
+    if not response["ok"]:
+        # Domain refusals report the authoritative current state.  In
+        # particular, a stale control response may legitimately name a current
+        # run different from the caller's expected run, so only successful
+        # responses are correlated more tightly below.
+        return
+
+    required = {"session_id", "run_id", "binding_generation", "snapshot"}
+    if method in {"poll", "wait"}:
+        required |= {"cursor", "events"}
+        if method == "wait":
+            required.add("wake")
+    else:
+        # Every successful receipt-producing G4 branch uses this exact
+        # delivery state, including its byte-preserving replay.
+        required.add("delivery")
+    if method == "cancel":
+        required.add("control")
+    if not required <= set(response):
+        raise _invalid_reply()
+    if method not in {"poll", "wait"} and response["delivery"] != "accepted":
+        raise _invalid_reply()
+    if method in {"cancel", "respond"}:
+        if not _same_uuid(response["run_id"], payload["expected_run_id"]):
             raise _invalid_reply()
     # A successful terminal steer deliberately returns the successor run; its
     # replay must preserve that identity rather than rewrite it to the old run.
-    if method == "steer" and "run_id" in response and not response["ok"]:
-        if response["run_id"] != payload["expected_run_id"]:
+    # The request does not carry binding state that could distinguish those two
+    # legitimate branches locally, so SQL remains the authority for run choice.
+    if method in {"poll", "wait"}:
+        cursor = response["cursor"]
+        if (not _same_uuid(cursor["session_id"], response["session_id"])
+                or not _same_uuid(cursor["run_id"], response["run_id"])
+                or cursor["binding_generation"] != response["binding_generation"]):
             raise _invalid_reply()
-    if method == "start" and response["ok"] and "run_id" not in response:
-        raise _invalid_reply()
-    if method in {"cancel", "steer", "respond"} and response["ok"]:
-        if not {"run_id", "snapshot"} <= set(response):
+        if cursor["incarnation_id"] != payload["incarnation_id"]:
             raise _invalid_reply()
-    if method in {"poll", "wait"} and response["ok"]:
-        if not {"run_id", "snapshot", "cursor", "events"} <= set(response):
-            raise _invalid_reply()
-        if response["cursor"]["incarnation_id"] != payload["incarnation_id"]:
-            raise _invalid_reply()
-    if method == "wait" and response["ok"]:
-        wake = response.get("wake")
-        if type(wake) is not dict or type(wake.get("ready")) is not bool:
+        events = response["events"]
+        for event in events:
+            if (event["entity_type"] != "run"
+                    or not _same_uuid(event["entity_id"], response["run_id"])):
+                raise _invalid_reply()
+        if events and cursor["after_event_seq"] != max(event["global_seq"] for event in events):
             raise _invalid_reply()
 
 
@@ -326,13 +372,131 @@ def verify_session_writer(connection: Any) -> VerifiedSessionWriter:
     return VerifiedSessionWriter(session_user=login, database_encoding=encoding)
 
 
+class _SessionTransactionRunner(SqlByteaTransactionRunner):
+    """Session-local transaction boundary with read rollback finalization.
+
+    The shared runner is owned by the Command slice and intentionally remains
+    unchanged here.  This subclass preserves its row/type validation and
+    pre-commit cleanup semantics exactly, then applies the Session contract:
+    read-only poll/wait end by rollback while receipt-bearing verbs commit.
+    """
+
+    def execute_session_bytea(
+        self,
+        *,
+        sql: str,
+        params: tuple[Any, ...],
+        validate_reply: Callable[[bytes], None],
+        correlation: str | None,
+        read_only: bool,
+        max_reply_bytes: int = MAX_WIRE_BYTES,
+    ) -> bytes:
+        self.ensure_idle(correlation=correlation)
+
+        def invalid_reply() -> PortError:
+            return PortError("invalid_reply", SESSION_OPERATION, correlation=correlation)
+
+        try:
+            with self._connection.cursor() as cursor:
+                cursor.execute(sql, params)
+                description = getattr(cursor, "description", None)
+                if not isinstance(description, (tuple, list)) or len(description) != 1:
+                    raise invalid_reply()
+                column = description[0]
+                type_code = getattr(column, "type_code", column[1] if len(column) > 1 else None)
+                if type_code != 17:
+                    raise invalid_reply()
+                row = cursor.fetchone()
+                if row is None or not isinstance(row, (tuple, list)) or len(row) != 1:
+                    raise invalid_reply()
+                extra = cursor.fetchone()
+                if extra is not None:
+                    raise invalid_reply()
+            raw_value = row[0]
+            if type(raw_value) is bytes:
+                raw = raw_value
+            elif isinstance(raw_value, memoryview):
+                raw = raw_value.tobytes()
+            else:
+                raise invalid_reply()
+            if len(raw) == 0 or len(raw) > max_reply_bytes:
+                raise invalid_reply()
+            validate_reply(raw)
+        except PortError as exc:
+            rollback_ok = self._rollback_after_precommit_failure(correlation=correlation)
+            if not rollback_ok:
+                raise PortError(
+                    "db_failure", SESSION_OPERATION, correlation=correlation,
+                    connection_usable=False, terminal=True,
+                ) from None
+            raise PortError(exc.code, exc.operation, correlation=exc.correlation) from None
+        except BaseException as exc:
+            code = classify_precommit_error(exc)
+            rollback_ok = self._rollback_after_precommit_failure(correlation=correlation)
+            if not rollback_ok:
+                raise PortError(
+                    "db_failure", SESSION_OPERATION, correlation=correlation,
+                    connection_usable=False, terminal=True,
+                ) from None
+            raise PortError(code, SESSION_OPERATION, correlation=correlation) from None
+
+        if read_only:
+            try:
+                self._connection.rollback()
+            except BaseException:
+                self._discarded = True
+                raise PortError(
+                    "db_failure", SESSION_OPERATION, correlation=correlation,
+                    connection_usable=False, terminal=True,
+                ) from None
+            if transaction_status(self._connection) != TRANSACTION_STATUS_IDLE:
+                self._discarded = True
+                raise PortError(
+                    "db_failure", SESSION_OPERATION, correlation=correlation,
+                    connection_usable=False, terminal=True,
+                )
+            return raw
+
+        try:
+            self._connection.commit()
+        except BaseException as exc:
+            state = sqlstate_of(exc)
+            # statement_completion_unknown is explicit non-proof, and the
+            # operator-intervention class (including 57014 cancellation) can
+            # race the point at which the server made the commit durable.
+            ambiguous_state = state == "40003" or (state is not None and state.startswith("57"))
+            definite_server_rejection = (
+                state is not None
+                and not state.startswith("08")
+                and not ambiguous_state
+                and connection_is_open(self._connection)
+                and transaction_status(self._connection) == TRANSACTION_STATUS_IDLE
+            )
+            if definite_server_rejection:
+                raise PortError("db_failure", SESSION_OPERATION, correlation=correlation) from None
+            self._discarded = True
+            raise PortError(
+                "commit_unknown", SESSION_OPERATION, correlation=correlation,
+                connection_usable=False, terminal=True,
+            ) from None
+
+        if transaction_status(self._connection) != TRANSACTION_STATUS_IDLE:
+            self._discarded = True
+            raise PortError(
+                "commit_unknown", SESSION_OPERATION, correlation=correlation,
+                connection_usable=False, terminal=True,
+            )
+        return raw
+
+
 class SqlSessionPort:
     """Dedicated-connection production implementation of the Session port."""
 
     def __init__(self, connection: Any) -> None:
         self._connection = connection
         self._identity = verify_session_writer(connection)
-        self._runner = SqlByteaTransactionRunner(connection, operation=SESSION_OPERATION)
+        self._runner = _SessionTransactionRunner(connection, operation=SESSION_OPERATION)
+        self._invocation_lock = threading.Lock()
 
     @property
     def session_user(self) -> str:
@@ -345,10 +509,11 @@ class SqlSessionPort:
     def send(self, request_canonical: bytes) -> bytes:
         request = parse_session_request(request_canonical)
         method = request["method"]
-        payload = request["payload"]
         # A digest is bounded and safe even for the ABI's 512-character keys;
         # never echo caller key/text into the stable error surface.
         correlation = hashlib.sha256(request_canonical).hexdigest()
+        if not self._invocation_lock.acquire(blocking=False):
+            raise PortError("connection_not_idle", SESSION_OPERATION, correlation=correlation)
 
         def validate(raw: bytes) -> None:
             try:
@@ -358,14 +523,18 @@ class SqlSessionPort:
                     exc.code, SESSION_OPERATION, correlation=correlation,
                 ) from None
 
-        # Exactly one SELECT and one owned transaction.  No sleep, retries,
-        # implicit reconnection, connection acquisition or caller transaction.
-        return self._runner.execute_bytea(
-            sql=SESSION_SQL[method],
-            params=(request_canonical,),
-            validate_reply=validate,
-            correlation=correlation,
-        )
+        try:
+            # Exactly one SELECT and one owned transaction.  No sleep, retries,
+            # implicit reconnection, connection acquisition or caller transaction.
+            return self._runner.execute_session_bytea(
+                sql=SESSION_SQL[method],
+                params=(request_canonical,),
+                validate_reply=validate,
+                correlation=correlation,
+                read_only=method in {"poll", "wait"},
+            )
+        finally:
+            self._invocation_lock.release()
 
 
 __all__ = [

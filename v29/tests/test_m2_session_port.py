@@ -9,6 +9,7 @@ provider/network, DDL, GRANT or RLS changes are added by this gate.
 from __future__ import annotations
 
 import sys
+import threading
 import uuid
 from pathlib import Path
 from typing import Any
@@ -40,7 +41,16 @@ SESSION = "00000000-0000-4000-8000-0000000000c1"
 RUN = "00000000-0000-4000-8000-0000000000c2"
 INTERACTION = "00000000-0000-4000-8000-0000000000c3"
 FIBER = "00000000-0000-4000-8000-0000000000c4"
+SUCCESSOR = "00000000-0000-4000-8000-0000000000c5"
 INCARNATION = "m2-session-incarnation"
+EXPECTED_SESSION_SQL = {
+    "start": "SELECT v29_cordis.session_start(%s::bytea)",
+    "poll": "SELECT v29_cordis.session_poll(%s::bytea)",
+    "wait": "SELECT v29_cordis.session_wait(%s::bytea)",
+    "cancel": "SELECT v29_cordis.session_cancel(%s::bytea)",
+    "steer": "SELECT v29_cordis.session_steer(%s::bytea)",
+    "respond": "SELECT v29_cordis.session_respond(%s::bytea)",
+}
 
 
 def check(condition: bool, label: str) -> None:
@@ -53,17 +63,32 @@ def check(condition: bool, label: str) -> None:
 def check_live(condition: bool, label: str) -> None:
     global LIVE_CASES
     LIVE_CASES += 1
-    check(condition, label)
+    if not condition:
+        raise AssertionError(label)
 
 
 def expect_error(code: str, fn: Any, label: str) -> PortError:
+    global STATIC_CASES
+    STATIC_CASES += 1
     try:
         fn()
     except PortError as exc:
-        check(exc.code == code, f"{label}: expected {code}, got {exc.code}")
+        if exc.code != code:
+            raise AssertionError(f"{label}: expected {code}, got {exc.code}")
         return exc
-    check(False, f"{label}: expected PortError {code}")
-    raise AssertionError("unreachable")
+    raise AssertionError(f"{label}: expected PortError {code}")
+
+
+def expect_live_error(code: str, fn: Any, label: str) -> PortError:
+    global LIVE_CASES
+    LIVE_CASES += 1
+    try:
+        fn()
+    except PortError as exc:
+        if exc.code != code:
+            raise AssertionError(f"{label}: expected {code}, got {exc.code}")
+        return exc
+    raise AssertionError(f"{label}: expected PortError {code}")
 
 
 def authority_rows() -> list[tuple[Any, ...]]:
@@ -115,10 +140,10 @@ def cursor_value() -> dict[str, Any]:
     }
 
 
-def snapshot_value() -> dict[str, Any]:
+def snapshot_value(status: str = "running", driving_generation: int = 1) -> dict[str, Any]:
     import hashlib
     snapshot = {
-        "status": "running", "scope_id": FIBER, "driving_generation": 1,
+        "status": status, "scope_id": FIBER, "driving_generation": driving_generation,
         "waiting_interaction_id": None,
     }
     snapshot["digest"] = hashlib.sha256(
@@ -133,6 +158,33 @@ def start_reply() -> bytes:
         "run_id": RUN, "binding_generation": 1, "snapshot": snapshot_value(),
         "delivery": "accepted", "error": None,
     })
+
+
+def cancel_control() -> dict[str, Any]:
+    return {
+        "cancel_requested": True, "cancel_accepted": True,
+        "provider_interrupted": False, "run_terminal": False,
+    }
+
+
+def cancel_reply() -> bytes:
+    value = parse_canonical_json(start_reply())
+    value["control"] = cancel_control()
+    return canonical_json_bytes(value)
+
+
+def advanced_write_reply() -> bytes:
+    value = parse_canonical_json(start_reply())
+    value["snapshot"] = snapshot_value(driving_generation=2)
+    return canonical_json_bytes(value)
+
+
+def event_value(global_seq: int = 1, *, entity_id: str = RUN,
+                payload_digest: str = "0" * 64) -> dict[str, Any]:
+    return {
+        "global_seq": global_seq, "entity_type": "run", "entity_id": entity_id,
+        "seq": 1, "kind": "receipt", "payload_digest": payload_digest,
+    }
 
 
 def poll_reply() -> bytes:
@@ -178,19 +230,33 @@ def static_port(reply: bytes | None = None) -> tuple[SqlSessionPort, FakeSession
 
 def check_static_whitelist_and_binding() -> None:
     check(set(SESSION_SQL) == SESSION_METHODS, "literal whitelist has exactly the six verbs")
-    check(SESSION_STATEMENTS == frozenset(f"SELECT v29_cordis.session_{m}(%s::bytea)" for m in SESSION_METHODS),
+    check(SESSION_SQL == EXPECTED_SESSION_SQL,
+          "each verb maps independently to its exact complete literal SQL")
+    check(SESSION_STATEMENTS == frozenset(EXPECTED_SESSION_SQL.values()),
           "six statements are complete literal SQL")
     for method in sorted(SESSION_METHODS):
-        reply = poll_reply() if method in {"poll", "wait"} else start_reply()
+        if method in {"poll", "wait"}:
+            reply = poll_reply()
+        elif method == "cancel":
+            reply = cancel_reply()
+        elif method in {"steer", "respond"}:
+            reply = advanced_write_reply()
+        else:
+            reply = start_reply()
         port, connection = static_port(reply)
         raw_request = canonical_json_bytes(request(method))
         raw = port.send(raw_request)
         check(raw == reply, f"{method}: exact reply bytes published")
         calls = connection.execute_log
-        check(len(calls) == 1 and calls[0][0] == SESSION_SQL[method], f"{method}: exactly one literal SELECT")
+        check(len(calls) == 1 and calls[0][0] == EXPECTED_SESSION_SQL[method],
+              f"{method}: exactly one literal SELECT")
         check(calls[0][1] == (raw_request,), f"{method}: original canonical bytes are the sole bind")
-        check(connection.commit_count == 1 and connection.rollback_count == 0,
-              f"{method}: one successful commit and no rollback")
+        if method in {"poll", "wait"}:
+            check(connection.commit_count == 0 and connection.rollback_count == 1,
+                  f"{method}: verified read ends by rollback, never commit")
+        else:
+            check(connection.commit_count == 1 and connection.rollback_count == 0,
+                  f"{method}: one successful commit and no rollback")
         check(connection.get_transaction_status() == 0, f"{method}: successful exit is IDLE")
     # The method can never become an SQL identifier or parameter.
     port, connection = static_port()
@@ -242,7 +308,6 @@ def check_static_request_closure() -> None:
                                                           if k != next(iter(base["payload"]))})),
         ])
     mutations.extend([
-        ("start uppercase uuid", request("start", session_id=SESSION.upper())),
         ("start malformed uuid", request("start", session_id="x" * 32)),
         ("start bool budget", request("start", budget={"steps": True})),
         ("start input list", request("start", input=[])),
@@ -268,6 +333,24 @@ def check_static_request_closure() -> None:
               f"{label}: zero SQL/commit")
     check(parse_session_request(canonical_json_bytes(request("poll", cursor=cursor_value())))["method"] == "poll",
           "original cursor mapping is accepted by the adapter")
+    upper_session = SESSION.upper()
+    upper_start = canonical_json_bytes(request("start", session_id=upper_session))
+    parsed_upper = parse_session_request(upper_start)
+    check(parsed_upper["payload"]["session_id"] == upper_session,
+          "SQL-accepted uppercase UUID text is neither rejected nor rewritten")
+    port, connection = static_port()
+    check(port.send(upper_start) == start_reply(),
+          "response UUID correlation compares identity, not input letter case")
+    check(connection.execute_log[0][1] == (upper_start,),
+          "uppercase caller request bytes are bound byte-for-byte")
+    upper_cursor = dict(cursor_value(), session_id=SESSION.upper(), run_id=RUN.upper())
+    parsed_cursor = parse_session_request(canonical_json_bytes(request("poll", cursor=upper_cursor)))
+    check(parsed_cursor["payload"]["cursor"] == upper_cursor,
+          "uppercase cursor UUID fields retain caller spelling")
+    zero_generation_cursor = dict(cursor_value(), binding_generation=0, registration_generation=0)
+    parsed_zero = parse_session_request(canonical_json_bytes(request("poll", cursor=zero_generation_cursor)))
+    check(parsed_zero["payload"]["cursor"] == zero_generation_cursor,
+          "facade-valid nonnegative cursor generations are not narrowed locally")
 
 
 def check_static_response_and_faults() -> None:
@@ -291,15 +374,48 @@ def check_static_response_and_faults() -> None:
         ("bool response version", canonical_json_bytes(dict(value, v=True)), "start"),
         ("unknown response key", canonical_json_bytes(dict(value, foreign=1)), "start"),
         ("missing start run", canonical_json_bytes({k: v for k, v in value.items() if k != "run_id"}), "start"),
+        ("missing start session", canonical_json_bytes({k: v for k, v in value.items() if k != "session_id"}), "start"),
+        ("missing start binding", canonical_json_bytes({k: v for k, v in value.items() if k != "binding_generation"}), "start"),
+        ("missing start snapshot", canonical_json_bytes({k: v for k, v in value.items() if k != "snapshot"}), "start"),
+        ("missing start delivery", canonical_json_bytes({k: v for k, v in value.items() if k != "delivery"}), "start"),
         ("wrong start session", canonical_json_bytes(dict(value, session_id=RUN)), "start"),
         ("bad digest", canonical_json_bytes(dict(value, snapshot=dict(value["snapshot"], digest="0" * 64))), "start"),
         ("unknown disposition", canonical_json_bytes(dict(value, disposition="sent")), "start"),
         ("ok with error", canonical_json_bytes(dict(value, error={"code": "unknown", "retryable": False})), "start"),
         ("noncanonical reply", b'{"v":1,"ok":true,"disposition":"committed","session_id":"' + SESSION.encode() + b'","run_id":"' + RUN.encode() + b'","binding_generation":1,"snapshot":' + canonical_json_bytes(snapshot_value()) + b',"delivery":"accepted"}', "start"),
     ])
+    cancel_value = parse_canonical_json(cancel_reply())
+    for field in ("session_id", "run_id", "binding_generation", "snapshot", "delivery", "control"):
+        malformed.append((
+            f"cancel missing {field}",
+            canonical_json_bytes({k: v for k, v in cancel_value.items() if k != field}),
+            "cancel",
+        ))
+    write_value = parse_canonical_json(advanced_write_reply())
+    for control_method in ("steer", "respond"):
+        for field in ("session_id", "run_id", "binding_generation", "snapshot", "delivery"):
+            malformed.append((
+                f"{control_method} missing {field}",
+                canonical_json_bytes({k: v for k, v in write_value.items() if k != field}),
+                control_method,
+            ))
+    for control_method in ("cancel", "respond"):
+        wrong_run_value = cancel_value if control_method == "cancel" else write_value
+        malformed.append((
+            f"{control_method} authoritative run mismatch",
+            canonical_json_bytes(dict(wrong_run_value, run_id=SUCCESSOR)),
+            control_method,
+        ))
     poll = parse_canonical_json(good_poll)
     malformed.extend([
         ("bad cursor keys", canonical_json_bytes(dict(poll, cursor={"v": 1})), "poll"),
+        ("cursor session mismatch", canonical_json_bytes(dict(poll, cursor=dict(cursor_value(), session_id=RUN))), "poll"),
+        ("cursor run mismatch", canonical_json_bytes(dict(poll, cursor=dict(cursor_value(), run_id=SESSION))), "poll"),
+        ("cursor binding mismatch", canonical_json_bytes(dict(poll, cursor=dict(cursor_value(), binding_generation=2))), "poll"),
+        ("response binding mismatch", canonical_json_bytes(dict(poll, binding_generation=2)), "poll"),
+        ("foreign event entity", canonical_json_bytes(dict(poll, events=[event_value(1, entity_id=SUCCESSOR)],
+                                                         cursor=dict(cursor_value(), after_event_seq=1))), "poll"),
+        ("event cursor not advanced", canonical_json_bytes(dict(poll, events=[event_value(1)])), "poll"),
         ("bad cursor bool version", canonical_json_bytes(dict(poll, cursor=dict(cursor_value(), v=True))), "poll"),
         ("bad cursor incarnation", canonical_json_bytes(dict(poll, cursor=dict(cursor_value(), incarnation_id="other"))), "poll"),
         ("bad event shape", canonical_json_bytes(dict(poll, events=[{"global_seq": 1}])), "poll"),
@@ -311,6 +427,36 @@ def check_static_response_and_faults() -> None:
         ])), "poll"),
         ("wait missing wake", canonical_json_bytes({k: v for k, v in poll.items() if k != "wake"}), "wait"),
     ])
+    nonempty = dict(poll, events=[event_value(7)], cursor=dict(cursor_value(), after_event_seq=7))
+    port, connection = static_port(canonical_json_bytes(nonempty))
+    check(port.send(canonical_json_bytes(request("poll"))) == canonical_json_bytes(nonempty),
+          "valid nonempty event window with advanced cursor is accepted")
+    terminal_read = dict(poll,
+                         snapshot=snapshot_value("terminal_success"),
+                         control={"cancel_requested": False, "cancel_accepted": False,
+                                  "provider_interrupted": False, "run_terminal": True},
+                         debt={"open_debt_ids": [], "summary": {
+                             "delivery": 0, "dispatch": 0, "inverse": 0, "compensation": 0,
+                             "execution": 0, "cleanup": 0, "settlement": 0,
+                         }})
+    port, connection = static_port(canonical_json_bytes(terminal_read))
+    check(port.send(canonical_json_bytes(request("poll"))) == canonical_json_bytes(terminal_read),
+          "legitimate optional read control/debt fields are preserved")
+    successor_value = dict(value, run_id=SUCCESSOR, binding_generation=2)
+    port, connection = static_port(canonical_json_bytes(successor_value))
+    check(port.send(canonical_json_bytes(request("steer"))) == canonical_json_bytes(successor_value),
+          "legitimate terminal steer successor identity is accepted")
+    for control_method in ("cancel", "steer", "respond"):
+        stale_reply = canonical_json_bytes({
+            "v": 1, "ok": False, "disposition": "stale", "session_id": SESSION,
+            "run_id": SUCCESSOR, "binding_generation": 2, "snapshot": snapshot_value(),
+            "error": {"code": "stale_generation", "retryable": True},
+        })
+        port, connection = static_port(stale_reply)
+        check(port.send(canonical_json_bytes(request(control_method))) == stale_reply,
+              f"{control_method}: legitimate stale reply may report the authoritative current run")
+        check(connection.commit_count == 1 and connection.rollback_count == 0,
+              f"{control_method}: valid domain error still commits its receipt transaction")
     long_key_port, _long_key_connection = static_port(malformed[0][1])
     long_key_error = expect_error("invalid_reply", lambda: long_key_port.send(canonical_json_bytes(
         request("start", request_key="x" * 512))), "long key error correlation")
@@ -351,6 +497,27 @@ def check_static_response_and_faults() -> None:
         check(connection.commit_count == 0 and connection.rollback_count == 1, f"{label}: rollback once")
 
     port, connection = static_port()
+    connection.commit_error = boundary.FakeDbError(pgcode="40001")
+    connection.commit_error_status = 0
+    connection.commit_error_closed = 0
+    exc = expect_error("db_failure", lambda: port.send(canonical_json_bytes(request("start"))),
+                       "definite serialization commit rejection")
+    check(exc.connection_usable and connection.commit_count == 1 and connection.rollback_count == 0,
+          "proven commit rejection remains classified db_failure without a retry")
+
+    for label, pgcode in (("statement completion unknown", "40003"),
+                          ("cancellation race", "57014"),
+                          ("operator-intervention class race", "57P01"),
+                          ("unproven local exception", None)):
+        port, connection = static_port()
+        connection.commit_error = boundary.FakeDbError(pgcode=pgcode)
+        connection.commit_error_status = 0
+        connection.commit_error_closed = 0
+        exc = expect_error("commit_unknown", lambda: port.send(canonical_json_bytes(request("start"))), label)
+        check(not exc.connection_usable and connection.commit_count == 1 and connection.rollback_count == 0,
+              f"{label}: ambiguous open/IDLE commit outcome discards without rollback/retry")
+
+    port, connection = static_port()
     connection.commit_error = boundary.FakeDbError(pgcode="08006")
     connection.commit_error_status = 4
     connection.commit_error_closed = 1
@@ -382,8 +549,8 @@ def check_static_external_wait_loop() -> None:
     result = api.wait(SESSION, cursor_value(), 20, poll_interval_ms=10)
     check(result["ok"] and len(sleep_states) == 2, "SessionAPI owns the external poll/sleep loop")
     check(all(state == 0 for state in sleep_states), "injected sleep observes IDLE between adapter calls")
-    check(connection.commit_count == 3 and connection.rollback_count == 0,
-          "each external wait poll owns exactly one committed transaction")
+    check(connection.commit_count == 0 and connection.rollback_count == 3,
+          "each external wait poll owns exactly one read transaction ended by rollback")
     check(connection.get_transaction_status() == 0, "external wait loop exits IDLE")
 
 
@@ -410,9 +577,74 @@ def check_static_idle_and_authority() -> None:
               f"{label}: authority probe rolls back")
     connection = FakeSessionConnection()
     rows = authority_rows()
-    rows[0] = ("start", True, False, "v29_cordis_executor", True)
+    original_method = rows[0][0]
+    rows[0] = (original_method, True, False, "v29_cordis_executor", True)
     connection.authority_rows = rows
     expect_error("authority_unavailable", lambda: SqlSessionPort(connection), "missing EXECUTE")
+
+
+def check_static_invocation_guard() -> None:
+    port, connection = static_port()
+    nested: list[PortError | None] = []
+
+    def handler(sql: str, params: tuple[Any, ...] | None) -> tuple[list[Any], int]:
+        if sql == EXPECTED_SESSION_SQL["start"] and not nested:
+            try:
+                port.send(canonical_json_bytes(request("poll")))
+            except PortError as exc:
+                nested.append(exc)
+            else:
+                nested.append(None)
+        return [(memoryview(start_reply()),)], 17
+
+    connection.handler = handler
+    raw = port.send(canonical_json_bytes(request("start")))
+    check(raw == start_reply(), "outer invocation completes after nested rejection")
+    check(len(nested) == 1 and nested[0] is not None,
+          "reentrant overlapping invocation is rejected deterministically")
+    check(nested[0].code == "connection_not_idle",
+          "overlap fails closed without waiting on the invocation lock")
+    check(sum(1 for sql, _params in connection.execute_log if sql in SESSION_STATEMENTS) == 1,
+          "overlapping invocation touches no shared connection or transaction")
+
+    # Prove the same nonblocking exclusion for genuinely overlapping threads:
+    # the worker thread is inside the session statement while the foreground
+    # invocation is rejected before any second cursor/transaction exists.
+    port, connection = static_port()
+    entered = threading.Event()
+    release = threading.Event()
+    outer_result: list[bytes] = []
+    outer_errors: list[BaseException] = []
+
+    def blocking_handler(sql: str, params: tuple[Any, ...] | None) -> tuple[list[Any], int]:
+        if sql == EXPECTED_SESSION_SQL["start"]:
+            entered.set()
+            if not release.wait(2.0):
+                raise RuntimeError("test synchronization failed")
+        return [(memoryview(start_reply()),)], 17
+
+    def run_outer() -> None:
+        try:
+            outer_result.append(port.send(canonical_json_bytes(request("start"))))
+        except BaseException as exc:
+            outer_errors.append(exc)
+
+    connection.handler = blocking_handler
+    worker = threading.Thread(target=run_outer)
+    worker.start()
+    check(entered.wait(2.0), "threaded overlap reaches the in-flight session statement")
+    try:
+        overlap = expect_error("connection_not_idle", lambda: port.send(canonical_json_bytes(request("poll"))),
+                               "threaded overlapping invocation")
+    finally:
+        release.set()
+        worker.join(2.0)
+    check(not worker.is_alive() and not outer_errors and outer_result == [start_reply()],
+          "threaded outer invocation completes once the overlap is rejected")
+    check(overlap.code == "connection_not_idle" and overlap.correlation is not None,
+          "threaded overlap is deterministic and digest-correlated")
+    check(sum(1 for sql, _params in connection.execute_log if sql in SESSION_STATEMENTS) == 1,
+          "threaded overlap touches no connection, cursor, or transaction")
 
 
 class RecordingPort:
@@ -521,7 +753,7 @@ def check_live_faults(world: Any, api: SessionAPI) -> None:
     }
     # Replace the facade-generated client key to match the exact bytes we count.
     raw = canonical_json_bytes({"v": 1, "method": "start", "payload": start_payload})
-    expect_error("db_failure", lambda: recording.send(raw), "live execute failure rollback")
+    expect_live_error("db_failure", lambda: recording.send(raw), "live execute failure rollback")
     check_live(world.runtime.get_transaction_status() == 0, "live execute failure leaves connection IDLE")
     with world.bootstrap.cursor() as cursor:
         cursor.execute("SELECT count(*) FROM v29_cordis.requests WHERE principal=%s AND request_key=%s",
@@ -542,7 +774,7 @@ def check_live_faults(world: Any, api: SessionAPI) -> None:
         "input": {"text": "bad reply"}, "budget": {"steps": 1},
         "catalog": {"owner_fiber_id": world.runner_fiber},
     }})
-    expect_error("invalid_reply", lambda: bad_recording.send(bad_raw), "live bad response digest")
+    expect_live_error("invalid_reply", lambda: bad_recording.send(bad_raw), "live bad response digest")
     with world.bootstrap.cursor() as cursor:
         cursor.execute("SELECT count(*) FROM v29_cordis.requests WHERE request_key=%s", (bad_key,))
         check_live(cursor.fetchone()[0] == 0, "invalid response leaves zero receipts")
@@ -563,14 +795,14 @@ def check_live_faults(world: Any, api: SessionAPI) -> None:
         "client_session_key": unknown_key, "input": {"text": "unknown"},
         "budget": {"steps": 1}, "catalog": {"owner_fiber_id": world.runner_fiber},
     }})
-    expect_error("commit_unknown", lambda: unknown_recording.send(unknown_raw),
+    expect_live_error("commit_unknown", lambda: unknown_recording.send(unknown_raw),
                  "live commit unknown before server commit")
     check_live(unknown_transport.commit_calls == 1, "commit attempted exactly once; no automatic retry")
     with world.bootstrap.cursor() as cursor:
         cursor.execute("SELECT count(*) FROM v29_cordis.requests WHERE request_key=%s", (unknown_key,))
         check_live(cursor.fetchone()[0] == 0, "server did not commit: no receipt exists")
     world.bootstrap.rollback()
-    expect_error("authority_unavailable", lambda: unknown_recording.send(unknown_raw),
+    expect_live_error("authority_unavailable", lambda: unknown_recording.send(unknown_raw),
                  "live discarded port refuses second call")
     check_live(unknown_transport.commit_calls == 1, "discarded port performs no second SQL/commit")
     world.runtime.close()
@@ -596,7 +828,7 @@ def check_live_faults(world: Any, api: SessionAPI) -> None:
         request_key=committed_key, input={"text": "ack committed"},
         budget={"steps": 1}, catalog={"owner_fiber_id": world.runner_fiber},
     )
-    expect_error("commit_unknown", lambda: committed_recording.send(capture[0]),
+    expect_live_error("commit_unknown", lambda: committed_recording.send(capture[0]),
                  "live ACK lost after real commit")
     check_live(ack_transport.commit_calls == 1 and committed_recording.requests == [capture[0]],
                "ACK loss does not replay the request")
@@ -631,6 +863,47 @@ def check_live_faults(world: Any, api: SessionAPI) -> None:
 
 def check_live_six_verbs(world: Any) -> None:
     import cordis_b5_fixture as fx
+
+    def run_state(run_id: str) -> str:
+        with world.bootstrap.cursor() as cursor_db:
+            cursor_db.execute(
+                "SELECT to_jsonb(r)::text FROM v29_cordis.runs r WHERE r.run_id=%s::uuid",
+                (run_id,),
+            )
+            row = cursor_db.fetchone()
+        world.bootstrap.rollback()
+        if row is None or type(row[0]) is not str:
+            raise AssertionError("authoritative run row missing")
+        return row[0]
+
+    def request_count(principal: str, request_key: str) -> int:
+        with world.bootstrap.cursor() as cursor_db:
+            cursor_db.execute(
+                "SELECT count(*) FROM v29_cordis.requests WHERE principal=%s AND request_key=%s",
+                (principal, request_key),
+            )
+            count = cursor_db.fetchone()[0]
+        world.bootstrap.rollback()
+        return int(count)
+
+    def total_request_count() -> int:
+        with world.bootstrap.cursor() as cursor_db:
+            cursor_db.execute("SELECT count(*) FROM v29_cordis.requests")
+            count = cursor_db.fetchone()[0]
+        world.bootstrap.rollback()
+        return int(count)
+
+    def run_event_rows(run_id: str) -> list[tuple[Any, ...]]:
+        with world.bootstrap.cursor() as cursor_db:
+            cursor_db.execute(
+                "SELECT global_seq, entity_type, entity_id::text, entity_seq, event_kind, payload_digest "
+                "FROM v29_cordis.events WHERE entity_type='run' AND entity_id=%s::uuid ORDER BY global_seq",
+                (run_id,),
+            )
+            rows = cursor_db.fetchall()
+        world.bootstrap.rollback()
+        return list(rows)
+
     recording = RecordingPort(SqlSessionPort(world.runtime))
     api = SessionAPI(recording, incarnation_id=INCARNATION)
     client_key = "m2-live-client"
@@ -667,11 +940,15 @@ def check_live_six_verbs(world: Any) -> None:
     polled = api.poll(sid)
     check_live(polled["ok"] and polled["events"] == [], "live poll returns the real empty event window")
     cursor = polled["cursor"]
+    zero_cursor = dict(cursor, binding_generation=0, registration_generation=0)
+    zero_decision = api.poll(sid, zero_cursor)
+    check_live(not zero_decision["ok"] and zero_decision["error"]["code"] == "invalid_args",
+               "facade-valid zero-generation cursor reaches SQL's authoritative domain refusal")
     waited_event = api.wait(sid, cursor, 0)
     check_live(waited_event["ok"] and not waited_event["wake"]["ready"]
                and waited_event["wake"]["reason"] == "none", "live wait reports no wake without events/terminal state")
     empty = api.poll(sid, waited_event["cursor"])
-    check_live(empty["ok"] and empty["events"] == [], "live poll cursor suppresses already delivered events")
+    check_live(empty["ok"] and empty["events"] == [], "live empty-window cursor remains stable")
     with world.bootstrap.cursor() as cursor_db:
         cursor_db.execute("SELECT count(*) FROM v29_cordis.requests WHERE verb IN ('poll','wait')")
         check_live(cursor_db.fetchone()[0] == 0, "poll/wait create no mutation receipts")
@@ -687,10 +964,45 @@ def check_live_six_verbs(world: Any) -> None:
     epoch_wait = api.wait(sid, waited_event["cursor"], 0)
     check_live(not epoch_wait["ok"] and epoch_wait["error"]["code"] == "cursor_stale",
                "old cursor after active steer is stale")
+
     stale = api.cancel(session_id=sid, expected_run_id=run, expected_generation=1,
                        request_key="m2-stale-cancel-" + uuid.uuid4().hex)
     check_live(not stale["ok"] and stale["error"]["code"] == "stale_generation",
                "cancel rejects stale generation")
+
+    # A stale steer uses an otherwise valid target and leaves the authoritative
+    # run state byte-for-byte unchanged; the domain refusal is not a receipt.
+    stale_steer_key = "m2-stale-steer-" + uuid.uuid4().hex
+    before_stale_steer = run_state(run)
+    stale_steer = api.steer(session_id=sid, instruction="stale redirect", expected_run_id=run,
+                            expected_generation=1, successor_input={"text": "stale"},
+                            successor_budget={"steps": 2}, request_key=stale_steer_key)
+    check_live(not stale_steer["ok"] and stale_steer["error"]["code"] == "stale_generation",
+               "steer rejects a stale generation exactly")
+    check_live(run_state(run) == before_stale_steer,
+               "stale steer leaves generation/epoch/pending steer/status unchanged")
+    check_live(request_count(world.runtime_login, stale_steer_key) == 0,
+               "stale steer writes no receipt row")
+
+    # A different runtime LOGIN cannot steer the first principal's otherwise
+    # valid current target, and the denial leaves no durable request.
+    foreign = fx.open_login(world.cluster, "v29_runtime")
+    foreign_steer_key = "m2-foreign-steer-" + uuid.uuid4().hex
+    try:
+        foreign_api = SessionAPI(SqlSessionPort(foreign.connection), incarnation_id=INCARNATION)
+        before_foreign_steer = run_state(run)
+        denied_steer = foreign_api.steer(session_id=sid, instruction="foreign redirect",
+                                         expected_run_id=run, expected_generation=2,
+                                         successor_input={"text": "foreign"}, successor_budget={"steps": 2},
+                                         request_key=foreign_steer_key)
+        check_live(not denied_steer["ok"] and denied_steer["error"]["code"] == "not_found_or_denied",
+                   "foreign runtime LOGIN cannot steer another principal's session")
+        check_live(run_state(run) == before_foreign_steer,
+                   "foreign steer leaves authoritative state unchanged")
+        check_live(request_count(foreign.login, foreign_steer_key) == 0,
+                   "foreign steer writes no receipt row")
+    finally:
+        foreign.connection.close()
 
     # Cancel succeeds at the current generation; verify real intent/event row.
     before_cancel = api.poll(sid)
@@ -709,38 +1021,46 @@ def check_live_six_verbs(world: Any) -> None:
                                   request_key=cancel_key)
     check_live(cancelled_replay["disposition"] == "replay", "cancel exact request replay is idempotent")
 
-    # Wrong interaction is a stable SQL domain refusal with zero new effects.
+    # At the correct generation, a run with no waiting interaction rejects a
+    # wrong interaction as interaction_mismatch rather than a conflated error.
+    current_generation = cancelled["snapshot"]["driving_generation"]
     wrong = api.respond(session_id=sid, interaction_id=INTERACTION, response={"answer": "no"},
-                        expected_run_id=run, expected_generation=generation,
+                        expected_run_id=run, expected_generation=current_generation,
                         request_key="m2-wrong-interaction-" + uuid.uuid4().hex)
-    check_live(not wrong["ok"] and wrong["error"]["code"] in {"stale_generation", "interaction_mismatch"},
-               "respond rejects stale generation/wrong interaction")
+    check_live(not wrong["ok"] and wrong["error"]["code"] == "interaction_mismatch",
+               "respond rejects wrong interaction at correct generation")
     with world.bootstrap.cursor() as cursor_db:
         cursor_db.execute("SELECT count(*) FROM v29_cordis.effects WHERE run_id=%s::uuid AND kind='model_call'",
                           (run,))
         check_live(cursor_db.fetchone()[0] == 1, "rejected controls create no extra model effects")
     world.bootstrap.rollback()
 
-    # A separate runtime LOGIN is denied the first login's binding.
+    # A separate runtime LOGIN is denied the first login's binding even when
+    # the run/generation target is otherwise valid.
     foreign = fx.open_login(world.cluster, "v29_runtime")
+    foreign_cancel_key = "m2-foreign-cancel-" + uuid.uuid4().hex
     try:
         foreign_api = SessionAPI(SqlSessionPort(foreign.connection), incarnation_id=INCARNATION)
         denied_poll = foreign_api.poll(sid)
         check_live(not denied_poll["ok"] and denied_poll["error"]["code"] == "not_found_or_denied",
                    "foreign runtime LOGIN cannot poll another principal's session")
         denied_cancel = foreign_api.cancel(session_id=sid, expected_run_id=run,
-                                           expected_generation=generation,
-                                           request_key="m2-foreign-" + uuid.uuid4().hex)
+                                           expected_generation=current_generation,
+                                           request_key=foreign_cancel_key)
         check_live(not denied_cancel["ok"] and denied_cancel["error"]["code"] == "not_found_or_denied",
                    "foreign runtime LOGIN cannot cancel another principal's session")
+        check_live(request_count(foreign.login, foreign_cancel_key) == 0,
+                   "foreign cancel writes no receipt row")
     finally:
         foreign.connection.close()
 
-    # Real worker/fake gateway drives terminal_success and publishes the frozen
-    # barrier.  Worker setup is reused; the steer under test is production.
+    # Real worker/fake gateway drives terminal_success.  Its durable effect
+    # receipts are also real run events, so capture the pre-worker cursor before
+    # those writes and use it to prove exact delivery, advancement and suppression.
     term_api = SessionAPI(SqlSessionPort(world.runtime), incarnation_id=INCARNATION)
     driver = ag.SqlDriver(world.runtime, world.bootstrap)
     term_start = ag._start(term_api, world.runtime_login, world.runner_fiber, steps=3)
+    pre_worker_cursor = api_cursor(term_api, term_start)
     def final_model(dispatch: Any, context: Any) -> dict[str, Any]:
         return {"text": "finished", "tool_calls": [], "interaction": None,
                 "final": True, "usage": None}
@@ -748,27 +1068,67 @@ def check_live_six_verbs(world: Any) -> None:
                               max_steps=4).drive(term_start["run_id"])
     check_live(result["terminal"] and result["status"] == "terminal_success",
                "real terminal run setup reaches terminal_success")
+
+    db_event_rows = run_event_rows(term_start["run_id"])
+    expected_events = [
+        {"global_seq": int(row[0]), "entity_type": row[1], "entity_id": row[2],
+         "seq": int(row[3]), "kind": row[4], "payload_digest": row[5]}
+        for row in db_event_rows
+    ]
+    check_live(0 < len(expected_events) <= 64
+               and all(len(row["payload_digest"]) == 64 for row in expected_events),
+               "terminal worker readback: nonempty real run events with digests")
+
+    receipts_before_reads = total_request_count()
+    event_poll = term_api.poll(term_start["session_id"], pre_worker_cursor)
+    check_live(event_poll["ok"] and event_poll["events"] == expected_events,
+               "poll returns the exact durable nonempty event row projection")
+    check_live(event_poll["cursor"]["session_id"] == term_start["session_id"]
+               and event_poll["cursor"]["run_id"] == term_start["run_id"]
+               and event_poll["cursor"]["binding_generation"] == 1,
+               "nonempty poll cursor retains session/run/binding identity")
+    check_live(event_poll["cursor"]["after_event_seq"] == expected_events[-1]["global_seq"],
+               "nonempty poll cursor advances exactly through the delivered events")
+    check_live(event_poll["cursor"]["after_event_seq"] > pre_worker_cursor["after_event_seq"],
+               "nonempty poll cursor advances beyond the pre-worker cursor")
+    event_wait = term_api.wait(term_start["session_id"], pre_worker_cursor, 0)
+    check_live(event_wait["ok"] and event_wait["wake"]["ready"]
+               and event_wait["wake"]["reason"] == "terminal"
+               and event_wait["events"] == expected_events,
+               "wait exposes the same authoritative event window with a terminal wake")
+    suppressed = term_api.poll(term_start["session_id"], event_poll["cursor"])
+    check_live(suppressed["ok"] and suppressed["events"] == []
+               and suppressed["cursor"]["after_event_seq"] == event_poll["cursor"]["after_event_seq"],
+               "advanced cursor suppresses already delivered events without regressing")
+    check_live(total_request_count() == receipts_before_reads,
+               "nonempty poll/wait/suppression reads create zero additional receipts")
     with world.bootstrap.cursor() as cursor_db:
-        cursor_db.execute("SELECT event_kind, payload_digest FROM v29_cordis.events "
-                          "WHERE entity_type='run' AND entity_id=%s::uuid ORDER BY global_seq",
-                          (term_start["run_id"],))
-        terminal_events = cursor_db.fetchall()
-        check_live(bool(terminal_events) and all(len(row[1]) == 64 for row in terminal_events),
-                   "worker terminal setup readback: real event rows/digests")
+        cursor_db.execute("SELECT count(*) FROM v29_cordis.requests WHERE verb IN ('poll','wait')")
+        check_live(cursor_db.fetchone()[0] == 0, "nonempty read path still has no poll/wait receipts")
     world.bootstrap.rollback()
-    terminal_wait = term_api.wait(term_start["session_id"], api_cursor(term_api, term_start), 0)
-    check_live(terminal_wait["ok"] and terminal_wait["wake"]["ready"]
-               and terminal_wait["wake"]["reason"] == "terminal", "live wait wakes on terminal run")
+
     early = term_api.steer(session_id=term_start["session_id"], instruction="continue",
                            expected_run_id=term_start["run_id"],
                            expected_generation=term_start["snapshot"]["driving_generation"],
                            successor_input={"text": "next"}, successor_budget={"steps": 2},
-                           request_key="m2-terminal-steer-" + uuid.uuid4().hex)
+                           request_key="m2-terminal-steer-early-" + uuid.uuid4().hex)
     check_live(not early["ok"] and early["error"]["code"] == "teardown_pending",
                "terminal steer refuses before readiness")
+
     check_live(driver.barrier_stage(term_start["run_id"], "drain") is not None,
                "terminal barrier drain setup")
-    for stage in ("recheck", "assemble", "publish", "teardown", "ready_for_successor"):
+    for stage in ("recheck", "assemble"):
+        check_live(driver.barrier_stage(term_start["run_id"], stage) is not None,
+                   f"terminal barrier {stage} setup")
+    before_publish_count = len(run_event_rows(term_start["run_id"]))
+    check_live(driver.barrier_stage(term_start["run_id"], "publish") is not None,
+               "terminal barrier publish setup")
+    published_rows = run_event_rows(term_start["run_id"])
+    check_live(len(published_rows) == before_publish_count + 1
+               and published_rows[-1][4] == "receipt",
+               "barrier publish appends exactly one authoritative receipt event")
+
+    for stage in ("teardown", "ready_for_successor"):
         check_live(driver.barrier_stage(term_start["run_id"], stage) is not None,
                    f"terminal barrier {stage} setup")
     old_run = term_start["run_id"]
@@ -797,6 +1157,15 @@ def check_live_six_verbs(world: Any) -> None:
                and successor_replay["run_id"] == successor["run_id"],
                "terminal steer replay preserves successor identity")
 
+    superseded = term_api.poll(term_start["session_id"], event_poll["cursor"])
+    check_live(not superseded["ok"] and superseded["error"]["code"] == "redirected",
+               "cursor from the superseded binding is redirected exactly")
+    check_live(superseded["cursor"]["session_id"] == term_start["session_id"]
+               and superseded["cursor"]["run_id"] == successor["run_id"]
+               and superseded["cursor"]["binding_generation"] == 2
+               and superseded["cursor"]["after_event_seq"] == 0,
+               "redirected cursor identifies the successor binding and restarts its window")
+
     # Establish an authoritative waiting interaction using the old fixture's
     # explicit setup, then prove the production respond verb mutates real rows.
     respond_api = SessionAPI(SqlSessionPort(world.runtime), incarnation_id=INCARNATION)
@@ -816,12 +1185,47 @@ def check_live_six_verbs(world: Any) -> None:
     interaction_wait = respond_api.wait(respond_start["session_id"], api_cursor(respond_api, respond_start), 0)
     check_live(interaction_wait["ok"] and interaction_wait["wake"]["reason"] == "interaction",
                "live wait wakes on interaction")
+
+    # Correct interaction but wrong generation isolates stale_generation.
+    stale_respond_key = "m2-stale-respond-" + uuid.uuid4().hex
+    before_stale_respond = run_state(respond_start["run_id"])
+    stale_respond = respond_api.respond(session_id=respond_start["session_id"],
+                                        interaction_id=interaction_id, response={"answer": "yes"},
+                                        expected_run_id=respond_start["run_id"], expected_generation=2,
+                                        request_key=stale_respond_key)
+    check_live(not stale_respond["ok"] and stale_respond["error"]["code"] == "stale_generation",
+               "respond rejects stale generation exactly with the real interaction id")
+    check_live(run_state(respond_start["run_id"]) == before_stale_respond,
+               "stale respond leaves waiting state and generation unchanged")
+    check_live(request_count(world.runtime_login, stale_respond_key) == 0,
+               "stale respond writes no receipt row")
+
     wrong_wait = respond_api.respond(session_id=respond_start["session_id"],
                                      interaction_id=str(uuid.uuid4()), response={"answer": "yes"},
                                      expected_run_id=respond_start["run_id"], expected_generation=1,
                                      request_key="m2-wrong-id-" + uuid.uuid4().hex)
     check_live(not wrong_wait["ok"] and wrong_wait["error"]["code"] == "interaction_mismatch",
                "respond rejects wrong interaction id at correct generation")
+
+    # The same otherwise valid interaction target is invisible to a foreign runtime login.
+    foreign = fx.open_login(world.cluster, "v29_runtime")
+    foreign_respond_key = "m2-foreign-respond-" + uuid.uuid4().hex
+    try:
+        foreign_api = SessionAPI(SqlSessionPort(foreign.connection), incarnation_id=INCARNATION)
+        before_foreign_respond = run_state(respond_start["run_id"])
+        denied_respond = foreign_api.respond(session_id=respond_start["session_id"],
+                                             interaction_id=interaction_id, response={"answer": "yes"},
+                                             expected_run_id=respond_start["run_id"], expected_generation=1,
+                                             request_key=foreign_respond_key)
+        check_live(not denied_respond["ok"] and denied_respond["error"]["code"] == "not_found_or_denied",
+                   "foreign runtime LOGIN cannot respond to another principal's interaction")
+        check_live(run_state(respond_start["run_id"]) == before_foreign_respond,
+                   "foreign respond leaves authoritative waiting state unchanged")
+        check_live(request_count(foreign.login, foreign_respond_key) == 0,
+                   "foreign respond writes no receipt row")
+    finally:
+        foreign.connection.close()
+
     responded = respond_api.respond(session_id=respond_start["session_id"], interaction_id=interaction_id,
                                     response={"answer": "yes"}, expected_run_id=respond_start["run_id"],
                                     expected_generation=1, request_key="m2-respond-" + uuid.uuid4().hex)
@@ -842,19 +1246,43 @@ def api_cursor(api: SessionAPI, start: dict[str, Any]) -> dict[str, Any]:
     return api.poll(start["session_id"])["cursor"]
 
 
-def run_live() -> None:
+def run_live() -> str:
+    import v29.migrations as migrations
     world = ag._open_world()
+    applied_text = "unread"
+    cleanup_text = "unavailable"
     try:
         check_live(world.runtime.get_transaction_status() == 0 and not world.runtime.autocommit,
                    "fixture runtime connection is dedicated idle non-autocommit")
-        check_live(tuple(__import__("v29.migrations", fromlist=["G4_REQUIRED_VERSIONS"]).G4_REQUIRED_VERSIONS)
-                   == (1, 2, 3, 4, 5, 7, 8, 9), "live G4 sparse migration chain")
+        registry = migrations._load_step_registry(profile="g4")
+        with world.bootstrap.cursor() as cursor_db:
+            cursor_db.execute("SELECT version, name, digest FROM v29_migrations.schema_migrations ORDER BY version")
+            ledger_rows = [(int(row[0]), str(row[1]), str(row[2])) for row in cursor_db.fetchall()]
+        world.bootstrap.rollback()
+        applied = tuple(row[0] for row in ledger_rows)
+        check_live(applied == migrations.G4_REQUIRED_VERSIONS == (1, 2, 3, 4, 5, 7, 8, 9),
+                   "live G4 ledger readback has the exact sparse migration chain")
+        check_live(all(row[1] == registry.steps[row[0]].name and row[2] == registry.steps[row[0]].digest
+                       for row in ledger_rows),
+                   "live migration ledger names/digests match the loaded g4 profile registry")
+        applied_text = ",".join(str(version) for version in applied)
         check_live_six_verbs(world)
         check_live_faults(world, SessionAPI(SqlSessionPort(world.runtime), incarnation_id=INCARNATION))
         check_live(world.runtime.get_transaction_status() == 0, "final runtime connection IDLE")
     finally:
         world.close()
-        check_live(bool(world.cluster.cleanup_proof), "disposable ScratchCluster cleanup proof exists")
+        proof = dict(world.cluster.cleanup_proof)
+        check_live(migrations._cleanup_proof_ok(proof),
+                   "disposable ScratchCluster cleanup proof is complete")
+        cleanup_text = (
+            f"pg_ctl={proof.get('pg_ctl_returncode')},"
+            f"pid_absent={proof.get('postmaster_pid_absent')},"
+            f"root_removed={proof.get('root_removed')},"
+            f"socket_removed={proof.get('socket_removed')},"
+            f"destroyed={proof.get('destroyed')}"
+        )
+    return (f"profile=g4 applied={applied_text} digest_readback=exact "
+            f"cleanup={cleanup_text}")
 
 
 def main() -> int:
@@ -866,11 +1294,15 @@ def main() -> int:
     check_static_request_closure()
     check_static_response_and_faults()
     check_static_idle_and_authority()
+    check_static_invocation_guard()
     check_static_external_wait_loop()
+    evidence = None
     if args == ["--live"]:
-        run_live()
+        evidence = run_live()
     mode = "static+live" if args else "static"
-    print(f"[passed] v29 m2 session port; mode={mode}; cases={STATIC_CASES}; live_cases={LIVE_CASES}")
+    if evidence is not None:
+        print(f"[evidence] m2-session-live {evidence}")
+    print(f"[passed] v29 m2 session port; mode={mode}; static_cases={STATIC_CASES}; live_cases={LIVE_CASES}")
     return 0
 
 
