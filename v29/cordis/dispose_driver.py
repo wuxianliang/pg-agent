@@ -1061,7 +1061,10 @@ class CordisDisposeDriver:
         selection: DisposeStepSelection | None = None
         try:
             if self.discarded:
-                raise PortError("authority_unavailable", DISPOSE_DRIVER_STEP_OPERATION, terminal=True)
+                raise PortError(
+                    "authority_unavailable", DISPOSE_DRIVER_STEP_OPERATION,
+                    connection_usable=False, terminal=True,
+                )
             ensure_idle_connection(self._observer_connection, operation=DISPOSE_DRIVER_STEP_OPERATION)
             if not _validate_candidate(candidate):
                 return self._result("refused", None, reason="invalid_candidate")
