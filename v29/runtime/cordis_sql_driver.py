@@ -17,12 +17,14 @@ from typing import Any, Mapping
 from v29.contracts.envelope import canonical_json_bytes, parse_canonical_json, validate_json_value
 from v29.cordis.sql_port_boundary import (
     MAX_WIRE_BYTES,
+    SQL_BODY_MAX_DEPTH,
     PortError,
     WRITER_IDENTITY_PROBE_SQL,
     WRITER_MEMBERSHIP_PROBE_SQL,
     classify_precommit_error,
     connection_is_open,
     ensure_idle_connection,
+    json_depth,
     parse_wire_bytes,
     reject_sql_canonical_divergence,
     require_exact_keys,
@@ -237,6 +239,8 @@ DRIVER_ERROR_CODES = frozenset({
 SETTLEMENT_RESPONSE_REASONS = frozenset({"start_failed", "owner_closing", "replay_right_missing"})
 PROVEN_COMMIT_ABORT_SQLSTATES = frozenset({"0A000", "40001", "40P01", "42501"})
 CLAIM_LOCK_SQL = "SELECT pg_advisory_xact_lock(24, 1)"
+WRITER_TRANSACTION_ISOLATION_SQL = "SET TRANSACTION ISOLATION LEVEL READ COMMITTED"
+WRITER_TRANSACTION_ISOLATION_PROBE_SQL = "SHOW transaction_isolation"
 OBSERVER_TRANSACTION_BEGIN_SQL = "START TRANSACTION READ ONLY"
 READ_ONLY_TRANSACTION_SQL = "START TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
 READ_ONLY_PROBE_SQL = "SELECT current_setting('transaction_read_only')"
@@ -642,13 +646,21 @@ def _end_constructor_probes(connection: Any, observer: Any, *, operation: str) -
     """Attempt finalization of both probe transactions independently."""
     failed = False
     for conn in (connection, observer):
+        retire = False
         try:
             conn.rollback()
         except BaseException:
             failed = True
+            retire = True
         else:
             if transaction_status(conn) != 0 or not connection_is_open(conn):
                 failed = True
+                retire = True
+        if retire:
+            try:
+                conn.close()
+            except BaseException:
+                pass
     if failed:
         raise _driver_error("db_failure", operation, connection_usable=False, terminal=True) from None
 
@@ -760,6 +772,31 @@ def _check_payload(value: Any, *, operation: str, error_code: str = "invalid_req
         raise _driver_error(error_code, operation) from None
 
 
+def _check_driver_context_payload(value: Any) -> None:
+    """Validate assembled dispatch context without the Command-body key ceiling.
+
+    The context is provider-facing structured data, not a SQL command body.  It
+    therefore retains JSON validity, canonical-divergence, aggregate-depth and
+    aggregate-byte bounds, while the explicit history-row bound is enforced by
+    ``_context`` and the Command-specific cumulative object-key ceiling is not
+    applied.
+    """
+    error_code = "invalid_reply"
+    try:
+        validate_json_value(value)
+    except BaseException:
+        raise _driver_error(error_code) from None
+    require_object(value, operation=DRIVER_OPERATION, error_code=error_code)
+    try:
+        if json_depth(value) > SQL_BODY_MAX_DEPTH or len(canonical_json_bytes(value)) > MAX_WIRE_BYTES:
+            raise PortError(error_code, DRIVER_OPERATION)
+        reject_sql_canonical_divergence(value, operation=DRIVER_OPERATION)
+    except PortError:
+        raise _driver_error(error_code) from None
+    except BaseException:
+        raise _driver_error(error_code) from None
+
+
 class SqlCordisDriverPort:
     """M2-D prepare/finish bridge over real Cordis claim and settle primitives.
 
@@ -854,6 +891,20 @@ class SqlCordisDriverPort:
     @staticmethod
     def _proven_commit_abort(state: str | None) -> bool:
         return state is not None and (state.startswith("23") or state in PROVEN_COMMIT_ABORT_SQLSTATES)
+
+    def _require_writer_read_committed(self, cursor: Any, operation: str) -> None:
+        """Establish and verify the writer isolation before its first data statement."""
+        cursor.execute(WRITER_TRANSACTION_ISOLATION_SQL)
+        if transaction_status(self.connection) == 0:
+            raise _driver_error("invalid_reply", operation)
+        cursor.execute(WRITER_TRANSACTION_ISOLATION_PROBE_SQL)
+        rows = cursor.fetchall()
+        if (type(rows) is not list or len(rows) != 1
+                or not isinstance(rows[0], (tuple, list)) or len(rows[0]) != 1):
+            raise _driver_error("invalid_reply", operation)
+        isolation = str(rows[0][0]).replace("_", " ").lower()
+        if isolation != "read committed":
+            raise _driver_error("invalid_reply", operation)
 
     def _commit(self, conn: Any, run_id: str, operation: str) -> None:
         correlation = self._correlation(run_id)
@@ -979,7 +1030,7 @@ class SqlCordisDriverPort:
             history.append({"effect_id": row[0], "kind": row[1], "status": row[2],
                             "input": row[3], "outcome": row[4]})
         context = {"run_input": run_input, "pending_steer": pending_steer, "history": history}
-        _check_payload(context, operation=DRIVER_OPERATION, error_code="invalid_reply")
+        _check_driver_context_payload(context)
         return context
 
     def _advance(self, effect_id: str, envelope: Mapping[str, Any], run_id: str, operation: str,
@@ -1028,6 +1079,7 @@ class SqlCordisDriverPort:
     def _claim_transaction(self, run_id: str, effect_id: str, kind: str, effect_input: Mapping[str, Any]) -> tuple[str, dict[str, Any] | None]:
         envelope = {"v": 1, "class": "claim", "claim": None, "body": {"lease_ms": self.lease_ms}}
         with self.connection.cursor() as cursor:
+            self._require_writer_read_committed(cursor, DRIVER_OPERATION)
             cursor.execute(CLAIM_LOCK_SQL)
             locks = cursor.fetchall()
             if (type(locks) is not list or len(locks) != 1
@@ -1285,6 +1337,7 @@ class SqlCordisDriverPort:
         require_sql_body_limits(outcome, operation=FINISH_OPERATION)
         reject_sql_canonical_divergence(outcome, operation=FINISH_OPERATION)
         with self.connection.cursor() as cursor:
+            self._require_writer_read_committed(cursor, FINISH_OPERATION)
             cursor.execute(CLAIM_LOCK_SQL)
             locks = cursor.fetchall()
             if (type(locks) is not list or len(locks) != 1

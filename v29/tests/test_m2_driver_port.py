@@ -13,6 +13,7 @@ import hashlib
 import json
 import sys
 import threading
+import time
 import uuid
 from dataclasses import FrozenInstanceError
 from pathlib import Path
@@ -128,6 +129,7 @@ class FakeDriverConnection(boundary.FakeConnection):
         self.observer_write_negative = False
         self.writer_select_positive = True
         self.read_only = True
+        self.read_committed = True
         self.handler = self._handle
 
     def _handle(self, sql: str, params: tuple[Any, ...] | None) -> tuple[list[Any], int]:
@@ -146,8 +148,12 @@ class FakeDriverConnection(boundary.FakeConnection):
             return [self.database_row], 25
         if sql == OBSERVER_TRANSACTION_BEGIN_SQL or sql == READ_ONLY_TRANSACTION_SQL:
             return [], 0
+        if sql == "SET TRANSACTION ISOLATION LEVEL READ COMMITTED":
+            return [], 0
         if sql == READ_ONLY_PROBE_SQL:
             return [("on" if self.read_only else "off",)], 25
+        if sql == "SHOW transaction_isolation":
+            return [("read committed" if self.read_committed else "repeatable read",)], 25
         if sql == OBSERVER_AUTHORITY_PROBE_SQL:
             return [(s, t, self.observer_positive) for s, t in (
                 ("v29_cordis", "effects"), ("v29_cordis", "runs"), ("v29_cordis", "session_bindings"),
@@ -242,7 +248,21 @@ def static_wire_and_authority() -> None:
            "first constructor rollback failure is terminal")
     check(writer.rollback_count == 1 and reader.rollback_count == 1,
           "first rollback failure still attempts observer cleanup")
+    check(writer.close_count == 1 and reader.close_count == 0,
+          "failed constructor rollback retires only the affected writer")
     check(reader.get_transaction_status() == 0, "observer constructor cleanup independently reaches IDLE")
+
+    # A rollback that returns without proving IDLE is not sufficient evidence;
+    # that physical session is retired while the other remains independently usable.
+    writer, reader = FakeDriverConnection(), FakeDriverConnection(reader=True)
+    writer.after_rollback_status = 2
+    expect("db_failure", lambda: SqlCordisDriverPort(writer, reader),
+           "unconfirmed constructor rollback state is terminal")
+    check(writer.rollback_count == 1 and reader.rollback_count == 1,
+          "unconfirmed writer state still attempts observer cleanup")
+    check(writer.close_count == 1 and reader.close_count == 0,
+          "unconfirmed constructor rollback retires only the affected writer")
+    check(reader.get_transaction_status() == 0, "observer remains IDLE after writer retirement")
 
 
 def static_prepare() -> None:
@@ -267,6 +287,10 @@ def static_prepare() -> None:
     check(frozen, "private claim authority record is immutable")
     check(writer.commit_count == 1 and reader.rollback_count == 1, "claim commit and observer snapshot ended")
     check(writer.get_transaction_status() == reader.get_transaction_status() == 0, "claim leaves both IDLE")
+    check(writer.execute_log[0][0] == "SET TRANSACTION ISOLATION LEVEL READ COMMITTED"
+          and writer.execute_log[1][0] == "SHOW transaction_isolation"
+          and writer.execute_log[2][0] == CLAIM_LOCK_SQL,
+          "writer establishes verified READ COMMITTED before lock")
     check(any(sql == CLAIM_LOCK_SQL for sql, _ in writer.execute_log), "claim takes advance advisory lock")
     check(any(sql == DRIVER_TARGET_SQL for sql, _ in writer.execute_log), "locked visibility recheck")
     expect("unsupported", lambda: port.finish({"handle": handle, "result": ExecutionResult("send_uncertain")}),
@@ -305,6 +329,22 @@ def static_prepare() -> None:
     thread.start(); thread.join()
     check(thread_errors == [("invalid_handle", "driver.finish"), ("invalid_handle", "driver.prepare")],
           "owner thread object is bound with correct operation names")
+
+    port, writer, reader = static_port()
+    writer.read_committed = False
+    expect("invalid_reply", lambda: port.prepare({"run_id": RUN}), "non-READ-COMMITTED writer transaction rejected")
+    check(not any(sql == CLAIM_LOCK_SQL for sql, _ in writer.execute_log),
+          "isolation mismatch never reaches advisory lock")
+
+    compact_history = [(EFFECT, "model_call", "succeeded", {}, None) for _ in range(64)]
+    port, writer, reader = static_port()
+    reader.history_rows = compact_history
+    prepared = port.prepare({"run_id": RUN})
+    check(len(prepared["dispatch"].context["history"]) == 64,
+          "compact valid 64-row history is accepted")
+    port, writer, reader = static_port()
+    reader.history_rows = compact_history + [(EFFECT, "model_call", "succeeded", {}, None)]
+    expect("invalid_reply", lambda: port.prepare({"run_id": RUN}), "65-row history is rejected")
 
     port, writer, reader = static_port()
     reader.ready = False
@@ -750,6 +790,10 @@ class CursorProxy:
         return self.cursor.__exit__(exc_type, exc, tb)
 
     def execute(self, sql: str, params: tuple[Any, ...] | None = None) -> None:
+        if sql == CLAIM_LOCK_SQL:
+            hook = getattr(self.connection, "before_lock_execute", None)
+            if hook is not None:
+                hook()
         if sql == "SELECT v29_cordis.advance_v2(%s::uuid, %s::bytea)":
             self.connection.advance_count += 1
         return self.cursor.execute(sql, params)
@@ -1123,6 +1167,67 @@ def live_commit_ack_boundary() -> None:
         close_world(world)
 
 
+def live_writer_isolation_recheck() -> None:
+    """A lock-wait insertion must be visible to the post-lock READ COMMITTED recheck."""
+    world = open_world()
+    holder = None
+    try:
+        run_id, _api = start(world)
+        target = row(world, "SELECT effect_id::text FROM v29_cordis.effects "
+                            "WHERE run_id=%s::uuid AND kind='model_call' AND status='ready'", (run_id,))[0]
+        with world.runtime.cursor() as cursor:
+            cursor.execute("SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        world.runtime.commit()
+
+        holder = world.cluster.connect()
+        with holder.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(24,1)")
+            cursor.fetchall()
+        proxy = ConnectionProxy(world.runtime)
+        lock_entered = threading.Event()
+        proxy.before_lock_execute = lock_entered.set
+        backend_pid = world.runtime.info.backend_pid
+        outputs: list[Any] = []
+        errors: list[BaseException] = []
+
+        def lane() -> None:
+            try:
+                lane_port = SqlCordisDriverPort(proxy, world.reader)
+                outputs.append(lane_port.prepare({"run_id": run_id}))
+            except BaseException as exc:
+                errors.append(exc)
+
+        thread = threading.Thread(target=lane)
+        thread.start()
+        live(lock_entered.wait(timeout=5), "writer reaches advisory lock acquisition")
+        deadline = time.monotonic() + 5
+        waiting = False
+        while time.monotonic() < deadline and not waiting:
+            with world.bootstrap.cursor() as cursor:
+                cursor.execute("SELECT count(*) FROM pg_locks "
+                               "WHERE pid=%s AND locktype='advisory' AND NOT granted", (backend_pid,))
+                waiting = int(cursor.fetchone()[0]) > 0
+            world.bootstrap.rollback()
+            if not waiting:
+                time.sleep(0.01)
+        live(waiting, "writer is objectively waiting for the held advisory lock")
+        facts = gc08.effect_row(world.bootstrap, target)
+        gc08.seed_v25_settlement(world, facts, "responded_ok")
+        holder.rollback()
+        thread.join(timeout=10)
+        live(not thread.is_alive() and not errors, "lock-wait writer lane finishes")
+        live(outputs == [{"disposition": "no_work"}],
+             "obligation committed during lock wait is visible to post-lock recheck")
+        state = effect(world, target)
+        live(state[0] == "ready" and int(state[1]) == 0 and int(state[2]) == 0,
+             "post-lock no_work does not claim obligated effect")
+    finally:
+        if holder is not None:
+            holder.rollback()
+            holder.close()
+        close_world(world)
+
+
 def live_expiry_competition() -> None:
     world = open_world()
     try:
@@ -1448,6 +1553,7 @@ def main() -> int:
         live_tool_error()
         live_error_and_unknown()
         live_commit_ack_boundary()
+        live_writer_isolation_recheck()
         live_expiry_competition()
         live_finish_negatives()
         live_refused_claim()
