@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import threading
+import uuid
 from dataclasses import dataclass
 from typing import Any, Mapping
 
@@ -319,10 +320,42 @@ WHERE b.principal=%s AND b.current_run_id=%s::uuid
     WHERE ob.effect_id=e.effect_id AND ob.run_id=e.run_id
   )
 """
-
-
-def _driver_error(code: str, operation: str = DRIVER_OPERATION, **kwargs: Any) -> PortError:
-    return PortError(code, operation, **kwargs)
+ADVANCE_V2_SQL = "SELECT v29_cordis.advance_v2(%s::uuid, %s::bytea)"
+# Transaction-local reread used by finish before any commit.  Every query is
+# read through the writer connection while the advisory lock is still held, so
+# the rows are the exact persisted state of this transaction.
+DRIVER_FINISH_EFFECT_SQL = """
+SELECT e.effect_id::text, e.run_id::text, e.fiber_id::text, e.episode_id::text,
+       e.kind, e.status, e.input, e.input_digest, e.outcome, e.outcome_digest,
+       e.attempt, e.fence, e.claim_owner, e.lease_until IS NULL,
+       e.settled_at IS NOT NULL, e.request_actor,
+       r.status, r.state, r.remaining_steps, r.result, r.ended_at IS NOT NULL,
+       r.owner_fiber_id::text, r.owner_episode_id::text
+FROM v29_cordis.effects e
+JOIN v29_cordis.runs r ON r.run_id=e.run_id
+WHERE e.effect_id=%s::uuid
+"""
+DRIVER_FINISH_SUCCESSORS_SQL = """
+SELECT effect_id::text, ordinal, kind, status, input, input_digest,
+       run_id::text, fiber_id::text, episode_id::text, request_actor
+FROM v29_cordis.effects
+WHERE parent_effect_id=%s::uuid
+ORDER BY ordinal, effect_id
+"""
+DRIVER_FINISH_PINS_SQL = """
+SELECT p.pin_id::text, p.key, p.consumer_run_id::text, p.contribution_id::text,
+       p.provider_fiber_id::text, p.provider_episode_id::text, p.provider_epoch,
+       p.contract_digest, p.frozen_descriptor, p.released_at IS NULL,
+       c.contract_version, c.released_at IS NULL, provider_ep.epoch,
+       owner_ep.committed_view, c.fiber_id::text, c.episode_id::text, c.descriptor
+FROM v29_cordis.pins p
+JOIN v29_cordis.runs r ON r.run_id=p.consumer_run_id
+JOIN v29_cordis.episodes owner_ep ON owner_ep.episode_id=r.owner_episode_id
+JOIN v29_cordis.contributions c ON c.contribution_id=p.contribution_id
+JOIN v29_cordis.episodes provider_ep ON provider_ep.episode_id=c.episode_id
+WHERE p.consumer_run_id=%s::uuid
+ORDER BY p.key, p.pin_id
+"""
 
 
 def _parse_reply(raw: Any, *, operation: str) -> dict[str, Any]:
@@ -514,6 +547,144 @@ def _check_payload(value: Any, *, operation: str) -> None:
     reject_sql_canonical_divergence(value, operation=operation)
 
 
+def _finish_invalid() -> None:
+    raise _driver_error("invalid_reply", FINISH_OPERATION)
+
+
+def _finish_require(condition: bool) -> None:
+    if not condition:
+        _finish_invalid()
+
+
+def _finish_digest(value: Any) -> str:
+    try:
+        return hashlib.sha256(canonical_json_bytes(value)).hexdigest()
+    except Exception:
+        _finish_invalid()
+    raise AssertionError("unreachable")
+
+
+def _finish_hex64(value: Any) -> str:
+    if (type(value) is not str or len(value) != 64
+            or any(char not in "0123456789abcdef" for char in value)):
+        _finish_invalid()
+    return value
+
+
+def _finish_uuid(value: Any) -> str:
+    return require_uuid_text(value, operation=FINISH_OPERATION, error_code="invalid_reply")
+
+
+def _finish_contract(value: Any) -> None:
+    if type(value) is not dict or set(value) != {"contract_version", "handler_digest"}:
+        _finish_invalid()
+    if type(value["contract_version"]) is not str or not 1 <= len(value["contract_version"]) <= 128:
+        _finish_invalid()
+    _finish_hex64(value["handler_digest"])
+
+
+def _finish_input_ref(value: Any) -> tuple[str, str]:
+    if type(value) is not dict:
+        _finish_invalid()
+    pin_id = _finish_uuid(value.get("pin_id"))
+    key = value.get("key")
+    if type(key) is not str or not 1 <= len(key) <= 128:
+        _finish_invalid()
+    _finish_contract(value.get("contract"))
+    return pin_id, key
+
+
+def _finish_successor_input(kind: str, value: Any, run_id: str) -> None:
+    pin_id, _key = _finish_input_ref(value)
+    _finish_uuid(pin_id)
+    if value.get("v") != 1 or value.get("run_id") != run_id:
+        _finish_invalid()
+    if kind == "model_call":
+        if set(value) != {"v", "run_id", "pin_id", "key", "digests", "contract"}:
+            _finish_invalid()
+        digests = value["digests"]
+        if type(digests) is not dict or set(digests) != {"policy", "schema", "toolset"}:
+            _finish_invalid()
+        for digest in digests.values():
+            _finish_hex64(digest)
+        return
+    if kind == "tool_call":
+        if (set(value) != {"v", "run_id", "pin_id", "key", "descriptor_digest", "call_id", "args", "contract"}
+                or type(value["args"]) is not dict
+                or type(value["call_id"]) is not str or not 1 <= len(value["call_id"]) <= 512):
+            _finish_invalid()
+        _finish_hex64(value["descriptor_digest"])
+        return
+    _finish_invalid()
+
+
+def _finish_successor_id(actor: str, parent: str, ordinal: int, kind: str) -> str:
+    principal = str(uuid.UUID(hashlib.md5(actor.encode("utf-8")).hexdigest()))
+    request_key = f"cordis/reconcile/{parent}/{ordinal}"
+    digest = hashlib.sha256(f"{principal}:{kind}:{request_key}".encode("utf-8")).hexdigest()[:32]
+    return str(uuid.UUID(digest))
+
+
+def _finish_validate_pin_rows(rows: Any, run_id: str) -> dict[str, tuple[Any, ...]]:
+    if type(rows) is not list:
+        _finish_invalid()
+    pins: dict[str, tuple[Any, ...]] = {}
+    for row in rows:
+        if not isinstance(row, (tuple, list)) or len(row) != 17:
+            _finish_invalid()
+        pin_id = _finish_uuid(row[0])
+        if pin_id in pins:
+            _finish_invalid()
+        for index in (2, 3, 4, 5, 14, 15):
+            _finish_uuid(row[index])
+        if type(row[1]) is not str or not 1 <= len(row[1]) <= 128:
+            _finish_invalid()
+        if type(row[6]) is not int or type(row[12]) is not int or row[6] != row[12]:
+            _finish_invalid()
+        _finish_hex64(row[7])
+        if type(row[8]) is not dict or type(row[16]) is not dict or row[8] != row[16]:
+            _finish_invalid()
+        if type(row[9]) is not bool or type(row[11]) is not bool:
+            _finish_invalid()
+        if type(row[10]) is not str or not 1 <= len(row[10]) <= 128:
+            _finish_invalid()
+        if type(row[13]) is not dict:
+            _finish_invalid()
+        _finish_require(row[2] == run_id)
+        _finish_require(row[4] == row[14] and row[5] == row[15])
+        _finish_require(row[7] == _finish_digest(row[10]))
+        _finish_require(row[11] is True)
+        view = row[13].get(row[1])
+        if type(view) is not dict or set(view) != {
+            "contribution_id", "provider_fiber_id", "provider_episode_id",
+            "provider_epoch", "descriptor_digest", "contract_version",
+        }:
+            _finish_invalid()
+        _finish_require(view["contribution_id"] == row[3])
+        _finish_require(view["provider_fiber_id"] == row[4])
+        _finish_require(view["provider_episode_id"] == row[5])
+        _finish_require(view["provider_epoch"] == row[6])
+        _finish_hex64(view["descriptor_digest"])
+        _finish_require(view["contract_version"] == row[10])
+        pins[pin_id] = tuple(row)
+    return pins
+
+
+def _finish_validate_pin_ref(value: Mapping[str, Any], pins: Mapping[str, tuple[Any, ...]], *, active: bool) -> None:
+    pin_id, key = _finish_input_ref(value)
+    row = pins.get(pin_id)
+    if row is None:
+        _finish_invalid()
+    _finish_require(row[1] == key)
+    if active:
+        _finish_require(row[9] is True)
+    view = row[13][key]
+    contract = value["contract"]
+    _finish_require(contract["contract_version"] == view["contract_version"])
+    if "descriptor_digest" in value:
+        _finish_require(value["descriptor_digest"] == view["descriptor_digest"])
+
+
 class SqlCordisDriverPort:
     """M2-D prepare/finish bridge over real Cordis claim and settle primitives.
 
@@ -663,7 +834,7 @@ class SqlCordisDriverPort:
         reject_sql_canonical_divergence(envelope, operation=operation)
         request = canonical_json_bytes(envelope)
         with self.connection.cursor() as cursor:
-            cursor.execute("SELECT v29_cordis.advance_v2(%s::uuid, %s::bytea)", (effect_id, request))
+            cursor.execute(ADVANCE_V2_SQL, (effect_id, request))
             description = getattr(cursor, "description", None)
             if not isinstance(description, (tuple, list)) or len(description) != 1:
                 raise _driver_error("invalid_reply", operation)
@@ -818,6 +989,104 @@ class SqlCordisDriverPort:
             if result.disposition == "responded_error" and result.value.get("status") != "error":
                 raise _driver_error("invalid_request", FINISH_OPERATION)
 
+    def _validate_finish_state(self, handle: PreparedDriverHandle, outcome: Mapping[str, Any],
+                               response: Mapping[str, Any]) -> None:
+        """Compare the normalized writer reply with protected transaction-local facts."""
+        with self.connection.cursor() as cursor:
+            cursor.execute(DRIVER_FINISH_EFFECT_SQL, (handle.effect_id,))
+            effect_rows = cursor.fetchall()
+            cursor.execute(DRIVER_FINISH_SUCCESSORS_SQL, (handle.effect_id,))
+            successor_rows = cursor.fetchall()
+            cursor.execute(DRIVER_FINISH_PINS_SQL, (handle.run_id,))
+            pin_rows = cursor.fetchall()
+        if type(effect_rows) is not list or len(effect_rows) != 1:
+            _finish_invalid()
+        row = effect_rows[0]
+        if not isinstance(row, (tuple, list)) or len(row) != 23:
+            _finish_invalid()
+        for index in (0, 1, 2, 3, 21, 22):
+            _finish_uuid(row[index])
+        _finish_require(row[0] == handle.effect_id)
+        _finish_require(row[1] == handle.run_id)
+        _finish_require(row[2] == row[21] and row[3] == row[22])
+        _finish_require(row[4] == handle.kind)
+        _finish_require(type(row[6]) is dict and row[6] == handle.step.input)
+        _finish_require(row[7] == _finish_digest(row[6]))
+        _finish_require(row[10] == handle.token["attempt"] and row[11] == handle.token["fence"])
+        if type(row[15]) is not str or not 1 <= len(row[15]) <= 63:
+            _finish_invalid()
+        _finish_require(row[16] in {"running", "terminal_success", "terminal_failure"})
+        _finish_require(type(row[17]) is dict)
+        _finish_require(type(row[18]) is int and 0 <= row[18] <= 9223372036854775807)
+        _finish_require(type(row[20]) is bool)
+        if row[16] == "running":
+            _finish_require(row[19] is None and row[20] is False)
+        else:
+            _finish_require(type(row[19]) is dict and row[20] is True)
+
+        pins = _finish_validate_pin_rows(pin_rows, handle.run_id)
+        _finish_validate_pin_ref(handle.step.input, pins, active=False)
+
+        if "error" in response:
+            # A domain refusal is valid only if the protected row is still the
+            # exact pre-settlement claim.  An error substituted after a real
+            # settlement must roll back rather than publish a false refusal.
+            _finish_require(row[5] == "claimed")
+            _finish_require(row[8] is None and row[9] is None)
+            _finish_require(row[12] == handle.token["owner"])
+            _finish_require(row[13] is False and row[14] is False)
+            _finish_require(row[16] == "running" and row[19] is None and row[20] is False)
+            _finish_require(successor_rows == [])
+            return
+
+        expected_status = {"success": "succeeded", "failure": "failed", "unknown": "unknown"}[outcome["class"]]
+        _finish_require(row[5] == expected_status)
+        stored_outcome = {key: value for key, value in outcome.items() if key != "receipt_key"}
+        _finish_require(type(row[8]) is dict and row[8] == stored_outcome)
+        _finish_require(row[9] == _finish_digest(stored_outcome))
+        _finish_require(row[12] is None and row[13] is True and row[14] is True)
+        # The locked target was claimed immediately before advance.  A terminal
+        # row written by this call is therefore a first commit, not a replay.
+        _finish_require(response.get("v") == 1)
+        _finish_require(response.get("disposition") == "committed")
+        _finish_require(response.get("effect_id") == handle.effect_id)
+        _finish_require(type(response.get("emitted")) is list)
+        _finish_require(response.get("revision") == 0)
+        _finish_require(response.get("claim") is None)
+        _finish_require(not ({"input", "execution", "ready_effects", "reason"} & set(response)))
+
+        if type(successor_rows) is not list:
+            _finish_invalid()
+        ordered: list[tuple[int, str]] = []
+        ordinals: set[int] = set()
+        ids: set[str] = set()
+        for child in successor_rows:
+            if not isinstance(child, (tuple, list)) or len(child) != 10:
+                _finish_invalid()
+            child_id = _finish_uuid(child[0])
+            if child_id in ids:
+                _finish_invalid()
+            ids.add(child_id)
+            if type(child[1]) is not int or not 0 <= child[1] <= 15 or child[1] in ordinals:
+                _finish_invalid()
+            ordinals.add(child[1])
+            if child[2] not in {"model_call", "tool_call"}:
+                _finish_invalid()
+            _finish_require(child[3] == "ready")
+            _finish_require(type(child[4]) is dict)
+            _finish_successor_input(child[2], child[4], handle.run_id)
+            _finish_require(child[5] == _finish_digest(child[4]))
+            _finish_require(child[6] == handle.run_id)
+            _finish_require(child[7] == row[2] and child[8] == row[3])
+            _finish_require(child[9] == row[15])
+            _finish_require(child_id == _finish_successor_id(row[15], handle.effect_id, child[1], child[2]))
+            _finish_validate_pin_ref(child[4], pins, active=True)
+            ordered.append((child[1], child_id))
+        ordered.sort()
+        _finish_require(response["emitted"] == [child_id for _ordinal, child_id in ordered])
+        if row[16] in {"terminal_success", "terminal_failure"}:
+            _finish_require(not ordered)
+
     def finish(self, result: Mapping[str, Any]) -> dict[str, Any]:
         self._owner()
         request = require_object(result, operation=FINISH_OPERATION)
@@ -867,6 +1136,7 @@ class SqlCordisDriverPort:
                 if len(targets) != 1 or tuple(targets[0]) != (handle.effect_id, handle.kind):
                     raise _driver_error("invalid_reply", FINISH_OPERATION, correlation=correlation)
                 response = self._advance(handle.effect_id, outcome, handle.run_id, FINISH_OPERATION)
+                self._validate_finish_state(handle, outcome, response)
             except PortError as exc:
                 self._rollback(self.connection, handle.run_id)
                 if exc.code == "commit_unknown":

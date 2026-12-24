@@ -1,81 +1,110 @@
-# V29 G2 closure — M4 INCOMPLETE
+# V29 G2 closure — M4 review
 
-Source under test: `rp/v29-g2-closure` at `1e96db774ef3da16496981a33d7435daf8d70364`, clean before the probe. Run from the worktree root with `/Users/wxl/Projects/pg-agent/.venv/bin/python`. PostgreSQL `18.4` from `/Users/wxl/Projects/pgembed/src/pgembed/pginstall`. Authority: [deep plan §3](../plans/v29-g2-closure-deep-plan-2026-12-25.md#3-m4driver-精确版本化收窄).
+日期：2026-12-25
+结论：**M4 COMPLETE for the scoped driver-core-v2 milestone**；这不是 G2 Core 或 integrated closure 结论。
+Base：`rp/v29-g2-closure` at `5ddbc12`；本 review 对应其后的 M4 patch。运行目录为 worktree root，解释器为 `/Users/wxl/Projects/pg-agent/.venv/bin/python`。Live 使用 disposable PostgreSQL scratch clusters 与 fake typed callbacks；无真实 provider/network IO。Authority: [deep plan §3](../plans/v29-g2-closure-deep-plan-2026-12-25.md#3-m4driver-精确版本化收窄).
 
-## Stop condition: `driver_v2.finish_legacy`
+## 1. Blocker and production fix
 
-§3 requires the written result and frozen snapshot to be reread and validated before commit. [`SqlCordisDriverPort.finish`](../../v29/runtime/cordis_sql_driver.py#L821-L890) rechecks the **claimed** target under G, then calls `_advance`. The latter checks the returned bytea shape, parsed reply, and effect ID. `finish` then accepts `committed`/`replay` and commits without rereading the written result and the frozen snapshot. Validation inside the frozen reducer does not cross-check the reply received by the adapter against that state.
-
-The live probe below starts a real session, takes a real M2 claim, and calls the existing fake gateway once (the fixture asserts both DB connections are IDLE during the callback). The only fault is on the writer cursor's returned bytes, **after** real `advance_v2` executes: replace the emitted list with a syntactically valid UUID. A separate connection reads the committed state. The probe checks that `finish` did not report a settled reply with a nonexistent successor. No production code, SQL, ACL, or provider is replaced.
-
-```bash
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="v29/tests:." /Users/wxl/Projects/pg-agent/.venv/bin/python - <<'PY'
-import uuid
-import test_m2_driver_port as m2
-from v29.contracts.envelope import canonical_json_bytes, parse_canonical_json
-
-advance = "SELECT v29_cordis.advance_v2(%s::uuid, %s::bytea)"
-invented = str(uuid.uuid4())
-world = m2.open_world()
-
-class ReplyFault(m2.gc08.migrations.psycopg2.extensions.cursor):
-    def execute(self, sql, params=None):
-        self.replace_reply = sql == advance
-        return super().execute(sql, params)
-
-    def fetchone(self):
-        row = super().fetchone()
-        if row is None or not self.replace_reply:
-            return row
-        reply = parse_canonical_json(bytes(row[0]))
-        assert reply["disposition"] == "committed"
-        reply["emitted"] = [invented]
-        return (memoryview(canonical_json_bytes(reply)),)
-
-try:
-    run, _ = m2.start(world)
-    port = m2.new_port(world, legacy=True)
-    prepared = port.prepare({"run_id": run})
-    result = m2.fake_gateway(world, run, prepared)
-    world.runtime.cursor_factory = ReplyFault
-    try:
-        reply = port.finish({"handle": prepared["handle"], "result": result})
-    finally:
-        world.runtime.cursor_factory = None
-    effect = m2.effect(world, prepared["handle"].effect_id)
-    exists = m2.row(world, "SELECT EXISTS (SELECT 1 FROM v29_cordis.effects WHERE effect_id=%s::uuid)", (invented,))[0]
-    print(f"finish={reply['disposition']}; returned_invented_successor={invented in reply['receipt']['emitted']}; successor_exists={exists}; effect_status={effect[0]}")
-finally:
-    m2.close_world(world)
-    print(f"cleanup_proof={world.cluster.cleanup_proof}")
-assert not (reply["disposition"] == "settled" and invented in reply["receipt"]["emitted"] and not exists), "M4 finish committed a reply inconsistent with persisted state"
-PY
-```
-
-Exit **1**; one live fault scenario, one failing M4 assertion, zero M4 lane passes:
+修复前已实证：fault cursor 只在真实 `advance_v2` 后替换 writer cursor 返回的 emitted UUID，旧 `SqlCordisDriverPort.finish` 仍输出：
 
 ```text
 finish=settled; returned_invented_successor=True; successor_exists=False; effect_status=succeeded
-cleanup_proof={'pg_ctl_returncode': 0, 'postmaster_pid_absent': True, 'root_removed': True, 'socket_removed': True, 'destroyed': True}
 AssertionError: M4 finish committed a reply inconsistent with persisted state
 ```
 
-A postcommit assertion cannot supply the missing precommit check. Adding the check in a test-only adapter would not test the production path. A successor change needs transaction-local reread and comparison against the persisted result, frozen snapshot, and reply, with rollback on mismatch before any success is published. That is outside M4's write set.
+本次生产修复位于 `v29/runtime/cordis_sql_driver.py`。`finish` 在同一 writer transaction 中执行 `advance_v2` 后、`_commit` 前，使用同一 connection 做 SELECT-only transaction-local reread，并逐字段比较 adapter-visible reply 与受保护事实：
 
-## Protective regressions
+1. target effect + run：identity、kind/status、input/outcome 及 canonical digest、attempt/fence、claim/lease/settled flags、request actor、run status/state/budget/result/end flags；
+2. complete ordered successor set：parent 下真实 child rows、唯一 ordinal、kind/status/input/digest/run/owner binding/request actor，并重算 deterministic successor UUID；
+3. frozen snapshot：pin、contribution、provider episode epoch、owner episode `committed_view`、frozen descriptor、contract version/digest；target 与 successor input 的 pin/key/contract 引用必须与该 snapshot 一致，successor pin 必须 active。
 
-Run from repo root (`PYTHONDONTWRITEBYTECODE=1`), each exited **0**:
+normalized success reply 要求 `v=1`、`disposition=committed`、target `effect_id`、ordered `emitted`、`revision=0`、`claim=NULL`，且 model/tool finish reply 不得带 `input/execution/ready_effects/reason`。invented、omitted、reordered、duplicate successor，substituted `replay`，revision drift，wrong outcome/status，或 error-after-write 均 mismatch；mismatch 走既有 `invalid_reply` rollback path，不 publish settled success。genuine error reply 只有在 reread 证明 target 仍是 exact pre-settlement claim、无 outcome/digest、无 successor 且 run 未结束时才可 commit 为 `refused`。
+
+底层 closed union 仍保留 `replay`；但 finish target precheck 要求 serialized lane 上 effect 仍为 `claimed`，所以 driver-core-v2 finish 不存在合法 replay publication。该 lane 将 replay fail-closed 为 inconsistent state，而不是扩展底层 replay 语义。实现没有修改 schema/DDL、没有新增 reducer/direct DML/general SQL port、没有扩权。
+
+## 2. M4 gate evidence
+
+设计文档：`docs/designs/v29-g2-driver-core-v2.md`。
+新 gate：`v29/tests/test_g2_driver_core_v2.py`。
+
+静态命令实跑退出码 0：
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 /Users/wxl/Projects/pg-agent/.venv/bin/python v29/tests/test_g2_driver_core_v2.py
+```
+
+输出：
+
+```text
+[lane] driver_v2.prepare_claim pass
+[lane] driver_v2.prepare_recovery pass
+[lane] driver_v2.finish_legacy pass
+[lane] driver_v2.boundary pass
+[counts] static_cases=164 live_cases=0
+[passed] g2-driver-core-v2; live=no; lanes=4; cleanup=not_applicable
+```
+
+live 命令实跑退出码 0：
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 /Users/wxl/Projects/pg-agent/.venv/bin/python v29/tests/test_g2_driver_core_v2.py --live
+```
+
+输出：
+
+```text
+[lane] driver_v2.prepare_claim pass
+[lane] driver_v2.prepare_recovery pass
+[lane] driver_v2.finish_legacy pass
+[lane] driver_v2.boundary pass
+[counts] static_cases=169 live_cases=126
+[passed] g2-driver-core-v2; live=yes; lanes=4; cleanup=pass
+```
+
+四个 lane 均通过；无 lane 被跳过。live marker 的 `cleanup=pass` 由 gate 对每个 scratch world 的 cleanup proof 断言支持。
+
+### Required mutation and reverse control
+
+`driver_v2.finish_legacy` 的 live mutation lane 使用 production `SqlCordisDriverPort.finish`、真实 SessionAPI start/prepare、真实 g4v2 migration chain、actual runtime/readonly LOGINs 和一次 fake typed gateway callback。fault cursor 只在真实 `advance_v2` 执行后替换返回 bytea 中的 emitted successor；没有替换 SQL reducer、production adapter、ACL 或 provider。实测覆盖：
+
+- `PortError.code == "invalid_reply"`；
+- rollback 后 parent effect 仍为 `claimed`，`outcome IS NULL` 且未 settled；
+- run snapshot 恢复到 pre-finish 状态；
+- 无 real successor、无 invented successor、无 durable event；
+- writer/observer connections IDLE；
+- one-use handle 已消费，不能重用；
+- scratch cleanup proof 通过。
+
+reverse control 不注入 fault：truthful reply commit 后，返回的 ordered `emitted` 与数据库中按 ordinal 重读的 child effect IDs 完全相等，parent success/outcome 持久化，且 exactly one event receipt 存在。
+
+### Other live boundary cells actually covered
+
+同一 gate 还覆盖 restart/no-old-handle isolation、two-connection one-winner competition、foreign cancel terminal、ready obligation、ambiguous durable facts、permission refusal、GC-08 projection recovery、tool error/unknown lanes，以及真实 commit ACK boundary：
+
+- connection loss before commit：独立 observer 看到原 claim 保留，无 successor/event；
+- ACK loss after real commit：独立 observer 看到 exactly one settled effect/outcome、real successor/event；
+- 两种 `commit_unknown` 都 discard writer/quarantine run，不自动 retry/reclaim/replay。
+
+## 3. Protective regressions
+
+以下命令均从 worktree root 实跑，退出码 0：
 
 | Command | Final output |
 |---|---|
-| `/Users/wxl/Projects/pg-agent/.venv/bin/python v29/tests/test_m2_driver_port.py --live` | `PASS static_cases=128 live_cases=74 mode=live` |
-| `/Users/wxl/Projects/pg-agent/.venv/bin/python v29/tests/test_settlement_projection.py` | `[passed] v29 settlement projection; cases=130` (combined static/live count) |
-| `/Users/wxl/Projects/pg-agent/.venv/bin/python v29/tests/test_m3_dispose_recovery.py --live` | `[passed] v29 m3 dispose recovery checks; static_cases=37; live_cases=293; live=yes; cleanup_proof=true,true,true,true; exit_code=0` |
+| `PYTHONDONTWRITEBYTECODE=1 /Users/wxl/Projects/pg-agent/.venv/bin/python v29/tests/test_m2_driver_port.py --live` | `PASS static_cases=128 live_cases=74 mode=live` |
+| `PYTHONDONTWRITEBYTECODE=1 /Users/wxl/Projects/pg-agent/.venv/bin/python v29/tests/test_settlement_projection.py` | `[passed] v29 settlement projection; cases=130` |
+| `PYTHONDONTWRITEBYTECODE=1 /Users/wxl/Projects/pg-agent/.venv/bin/python v29/tests/test_m3_dispose_recovery.py --live` | `[passed] v29 m3 dispose recovery checks; static_cases=37; live_cases=293; live=yes; cleanup_proof=true,true,true,true; exit_code=0` |
 
-The M2 and settlement-projection commands assert scratch cleanup in their fixtures; their final markers do not separately print cleanup. M3 emitted `crash_restart` (84), `lost_ack` (97), `competition` (89), and `lock_order` (23), each with `cleanup_proof=true`. These markers belong to the protective regressions, not M4.
+M3 live lanes分别输出 `crash_restart=84`、`lost_ack=97`、`competition=89`、`lock_order=23`，每个 lane `cleanup_proof=true`。M2 与 settlement projection 的 scratch cleanup 由 fixture 内断言强制执行，final marker 不单独打印 proof payload。
 
-## M4 status
+## 4. Lane verdicts
 
-- `driver_v2.finish_legacy`: unmet (above). The probe exercised explicit legacy opt-in with no V25 owner in the fixture; it does not establish the full legacy/V25 exclusion matrix.
-- `driver_v2.prepare_claim`, `driver_v2.prepare_recovery`, `driver_v2.boundary`: no M4 verdict. The probe's successful claim and callback IDLE check do not establish those lanes. GC-08 `project_effect` remains the production projection authority, not evidence for `finish`.
-- `v29-g2-driver-core-v2` spec and new static/`--live` gate were not published or run. No `[lane]` or M4 `[passed]` marker was emitted. The v1 criterion, evidence, outstanding obligations, and D-M2-01/02 remain unchanged. Neither Core nor integrated closure follows from this probe or from the protective regressions.
+- `driver_v2.prepare_claim`：**met**。static/live lane 通过，包含 authority、foreign/copied/stale handle、competition、cancel/terminal、ready-obligation 与 permission refusal cells。
+- `driver_v2.prepare_recovery`：**met**。valid/refused/missing GC-08 recovery matrix 保持 projection-only/zero dispatch；projection authority 未被 legacy finish 替代。
+- `driver_v2.finish_legacy`：**met**。production precommit reread/compare/rollback 由 static reply faults、genuine error reverse control、live invented-successor fault、truthful reverse control 与 restart isolation 实证。
+- `driver_v2.boundary`：**met**。busy/busy-entry、rollback、commit_unknown before/after real commit、one-use handle、restart 与 IDLE boundary cells 通过。
+
+## 5. Remaining boundary
+
+M4 只关闭 scoped driver-core-v2 milestone。它没有声称 G2 Core 或 integrated closure 完成；没有改变 v1 criterion/evidence/outstanding obligations；没有关闭 D-M2-01/02；没有支持 listener/interaction successor shape；也没有把 legacy refresh/owner projection 移入 `SqlCordisDriverPort`。这些仍需后续 milestone 独立验证。
