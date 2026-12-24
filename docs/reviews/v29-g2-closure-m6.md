@@ -80,7 +80,7 @@ The three reconciling lanes additionally carry `fixture=consumption-only`.
 Final marker:
 
 ```text
-[passed] g2-lifecycle-recovery; static_cases=45; live_cases=38012; live=yes; lanes=47; cleanup=pass
+[passed] g2-lifecycle-recovery; static_cases=46; live_cases=38878; live=yes; lanes=47; cleanup=pass
 ```
 
 Representative live assertions include:
@@ -107,8 +107,8 @@ All commands were run from the worktree root and exited 0.
 | Command | Final output |
 |---|---|
 | `python3 -m py_compile v29/cordis/lifecycle_driver.py v29/cordis/lifecycle_scanner.py v29/tests/test_g2_lifecycle_recovery.py` | exit 0 |
-| `uv run --frozen python v29/tests/test_g2_lifecycle_recovery.py` | `[passed] g2-lifecycle-recovery; static_cases=45; live_cases=0; live=no; cleanup=not_applicable` |
-| `uv run --frozen python v29/tests/test_g2_lifecycle_recovery.py --live` | `[passed] g2-lifecycle-recovery; static_cases=45; live_cases=38012; live=yes; lanes=47; cleanup=pass` |
+| `uv run --frozen python v29/tests/test_g2_lifecycle_recovery.py` | `[passed] g2-lifecycle-recovery; static_cases=46; live_cases=0; live=no; cleanup=not_applicable` |
+| `uv run --frozen python v29/tests/test_g2_lifecycle_recovery.py --live` | `[passed] g2-lifecycle-recovery; static_cases=46; live_cases=38878; live=yes; lanes=47; cleanup=pass` |
 | `uv run --frozen python v29/tests/test_m2_command_port.py` | `[passed] v29 m2 command port checks; cases=311; live_cases=0; live=no` |
 | `uv run --frozen python v29/tests/test_m2_command_port.py --live` | `[passed] v29 m2 command port checks; cases=581; live_cases=266; live=yes` |
 | `uv run --frozen python v29/tests/test_m2_port_boundary.py` | `[passed] v29 m2 port boundary checks; cases=445; live_cases=0; live=no` |
