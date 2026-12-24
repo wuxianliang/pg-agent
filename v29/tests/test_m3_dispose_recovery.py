@@ -199,9 +199,23 @@ class PreCommitDropProxy:
     def _is_commit_query(payload: bytes) -> bool:
         return payload.rstrip(b"\x00; \t\r\n").upper() == b"COMMIT"
 
+    @staticmethod
+    def _terminate_socket(sock: socket.socket | None) -> None:
+        if sock is None:
+            return
+        try:
+            sock.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+        try:
+            sock.close()
+        except OSError:
+            pass
+
     def _run(self) -> None:
         client: socket.socket | None = None
         upstream: socket.socket | None = None
+        pump: threading.Thread | None = None
         try:
             assert self._listener is not None
             self.ready.set()
@@ -267,10 +281,9 @@ class PreCommitDropProxy:
                 if dropped:
                     self.commit_frame_dropped.set()
                     for sock in (client, upstream):
-                        try:
-                            sock.close()
-                        except OSError:
-                            pass
+                        self._terminate_socket(sock)
+                    if pump is not None:
+                        pump.join(timeout=2)
                     break
                 if forward:
                     upstream.sendall(forward)
@@ -280,11 +293,9 @@ class PreCommitDropProxy:
             self.ready.set()
         finally:
             for sock in (client, upstream):
-                if sock is not None:
-                    try:
-                        sock.close()
-                    except OSError:
-                        pass
+                self._terminate_socket(sock)
+            if pump is not None and pump.is_alive():
+                pump.join(timeout=2)
 
 
 @dataclass
@@ -783,11 +794,19 @@ def race_driver_steps(
     ]
     for thread in threads:
         thread.start()
-    barrier.wait()
-    lock_rows = wait_for_advisory_waiters(observer, pids, len(entries), label)
-    control_connection.rollback()
+    lock_rows: list[dict[str, Any]] = []
+    wait_error: BaseException | None = None
+    try:
+        barrier.wait()
+        lock_rows = wait_for_advisory_waiters(observer, pids, len(entries), label)
+    except BaseException as exc:
+        wait_error = exc
+    finally:
+        control_connection.rollback()
     for thread in threads:
         thread.join(timeout=20)
+    if wait_error is not None:
+        raise wait_error
     check_live(all(not thread.is_alive() for thread in threads), f"{label}: race threads finish after G release")
     errors = [(outcome.name, outcome.error) for outcome in outcomes if outcome.error is not None]
     check_live(not errors, f"{label}: race threads return results rather than errors: {errors}")
@@ -870,6 +889,8 @@ def run_precommit_drop_step(
                        f"{label}: pre-COMMIT socket loss classifies commit_unknown")
             check_live(result.request_key == key and result.effect_id == effect_id,
                        f"{label}: pre-COMMIT unknown exposes the selected {kind} identity")
+            check_live(result.receipt_state is None and result.receipt_exact is None,
+                       f"{label}: pre-COMMIT observer sees no settled or exact receipt")
             check_live(int(getattr(proxied, "closed", 0)) != 0,
                        f"{label}: pre-COMMIT socket drop closed the original writer backend")
             check_live(handle.driver.discarded is True, f"{label}: pre-COMMIT unknown discards writer")
@@ -1503,7 +1524,7 @@ def run_g2_lost_ack_live() -> tuple[str, tuple[int, ...], bool]:
     print(
         "[evidence] m3-recovery-live lane=lost_ack profile=g2 applied="
         + ",".join(str(version) for version in chain.applied)
-        + " uncommitted=true committed=true new_observer=true pending_unknown=true dead_writer_refused=true"
+        + " uncommitted=true committed=true continuation_ack=true new_observer=true pending_unknown=true dead_writer_refused=true"
         + f" live_cases={LIVE_CASES - cases_start} cleanup_proof={str(cleanup_ok).lower()}"
     )
     return "g2", chain.applied, cleanup_ok
