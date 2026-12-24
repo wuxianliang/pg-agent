@@ -16,8 +16,11 @@ from typing import Any
 from v29.contracts.envelope import SAFE_INTEGER_MAX, canonical_json_bytes
 from v29.cordis.sql_port_boundary import (
     MAX_WIRE_BYTES,
+    TRANSACTION_STATUS_IDLE,
     PortError,
     SqlByteaTransactionRunner,
+    classify_precommit_error,
+    ensure_idle_connection,
     parse_wire_bytes,
     principal_id_for_login,
     reject_sql_canonical_divergence,
@@ -25,11 +28,21 @@ from v29.cordis.sql_port_boundary import (
     require_int_range,
     require_sql_body_limits,
     require_uuid_text,
+    transaction_status,
     verify_command_writer,
 )
 
 COMMAND_EXECUTE_SQL = "SELECT v29_cordis.advance(%s::uuid, %s::bytea)"
 COMMAND_OPERATION = "command.execute"
+LOCKED_COMMAND_OPERATION = "command.locked_execute"
+CORDIS_G_LOCK_ACQUIRE_SQL = "SELECT pg_advisory_xact_lock(24,1)"
+CORDIS_G_LOCK_PROOF_SQL = (
+    "SELECT txid_current(), EXISTS ("
+    "SELECT 1 FROM pg_locks "
+    "WHERE locktype='advisory' AND classid=24 AND objid=1 AND objsubid=2 "
+    "AND mode='ExclusiveLock' AND granted AND pid=pg_backend_pid()"
+    ")"
+)
 
 COMMAND_KINDS = frozenset({"command_install", "command_reconcile", "command_dispose"})
 COMMAND_DISPOSITIONS = frozenset({"committed", "replay", "deferred"})
@@ -330,6 +343,231 @@ class SqlCommandPort:
             validate_reply=validate,
             correlation=correlation,
         )
+
+
+class _LockedCommandExecution:
+    """One internal writer transaction holding the Cordis G lock.
+
+    The context is deliberately not a second public Command wire method.  It is
+    bound to an already verified :class:`SqlCommandPort`, validates the closed
+    wire before touching the connection, acquires G ``(24,1)`` on entry, and
+    yields while the driver performs its own fixed revalidation SELECTs on
+    ``connection``.  ``execute()`` re-proves both the original transaction ID
+    and the granted exclusive advisory lock immediately before exactly one
+    frozen ``advance`` call, validates the closed response before commit, and
+    owns the commit.  Exiting the context without ``execute()`` is the
+    driver's zero-write path and ends in rollback.  The driver must never call
+    commit or rollback around this object.
+    """
+
+    def __init__(self, port: SqlCommandPort, request_canonical: bytes) -> None:
+        request = parse_command_request(request_canonical)
+        kind = request["kind"]
+        request_key = request["request_key"]
+        payload = request["payload"]
+        self._effect_id = command_effect_id(port.principal_id, kind, request_key)
+        envelope = build_sql_command_envelope(kind, request_key, payload)
+        self._request_bytes = canonical_json_bytes(envelope)
+        self._correlation = str(self._effect_id)
+        self._runner = port._runner
+        self._connection = self._runner._connection
+        self._entered = False
+        self._finished = False
+        self._executed = False
+        self._discarded = False
+        self._lock_txid: int | None = None
+
+    @property
+    def connection(self) -> Any:
+        """Connection exposed only for in-context driver revalidation SELECTs."""
+
+        return self._connection
+
+    @property
+    def effect_id(self) -> uuid.UUID:
+        return self._effect_id
+
+    def _discard(self) -> None:
+        self._discarded = True
+        self._runner.discard()
+
+    def _rollback_to_idle(self) -> bool:
+        try:
+            self._connection.rollback()
+        except BaseException:
+            self._discard()
+            return False
+        if transaction_status(self._connection) != TRANSACTION_STATUS_IDLE:
+            self._discard()
+            return False
+        return True
+
+    def _raise_precommit(self, error: PortError) -> None:
+        self._entered = False
+        self._finished = True
+        rollback_ok = self._rollback_to_idle()
+        if not rollback_ok:
+            raise PortError(
+                "db_failure",
+                LOCKED_COMMAND_OPERATION,
+                correlation=self._correlation,
+                connection_usable=False,
+                terminal=True,
+            ) from None
+        raise PortError(error.code, error.operation, correlation=error.correlation) from None
+
+    def _prove_g_lock(self) -> int:
+        with self._connection.cursor() as cursor:
+            cursor.execute(CORDIS_G_LOCK_PROOF_SQL)
+            row = cursor.fetchone()
+            extra = cursor.fetchone()
+        if (
+            row is None
+            or not isinstance(row, (tuple, list))
+            or len(row) != 2
+            or extra is not None
+        ):
+            raise PortError("invalid_reply", LOCKED_COMMAND_OPERATION, correlation=self._correlation)
+        txid, held = row
+        if type(txid) is not int or txid <= 0 or type(held) is not bool:
+            raise PortError("invalid_reply", LOCKED_COMMAND_OPERATION, correlation=self._correlation)
+        if not held:
+            raise PortError("db_failure", LOCKED_COMMAND_OPERATION, correlation=self._correlation)
+        return txid
+
+    def __enter__(self) -> "_LockedCommandExecution":
+        if self._entered or self._finished:
+            raise PortError(
+                "authority_unavailable",
+                LOCKED_COMMAND_OPERATION,
+                correlation=self._correlation,
+                connection_usable=False,
+                terminal=True,
+            )
+        ensure_idle_connection(
+            self._connection,
+            operation=LOCKED_COMMAND_OPERATION,
+            correlation=self._correlation,
+            discarded=self._discarded or self._runner.discarded,
+        )
+        try:
+            with self._connection.cursor() as cursor:
+                cursor.execute(CORDIS_G_LOCK_ACQUIRE_SQL)
+            self._lock_txid = self._prove_g_lock()
+        except PortError as exc:
+            self._raise_precommit(exc)
+        except BaseException as exc:
+            self._raise_precommit(
+                PortError(
+                    classify_precommit_error(exc),
+                    LOCKED_COMMAND_OPERATION,
+                    correlation=self._correlation,
+                )
+            )
+        self._entered = True
+        return self
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> bool:
+        if self._finished:
+            return False
+        self._entered = False
+        self._finished = True
+        if not self._rollback_to_idle():
+            raise PortError(
+                "db_failure",
+                LOCKED_COMMAND_OPERATION,
+                correlation=self._correlation,
+                connection_usable=False,
+                terminal=True,
+            ) from None
+        return False
+
+    def _require_active_execution(self) -> None:
+        if (
+            not self._entered
+            or self._finished
+            or self._executed
+            or self._discarded
+            or self._runner.discarded
+            or self._lock_txid is None
+        ):
+            raise PortError(
+                "authority_unavailable",
+                LOCKED_COMMAND_OPERATION,
+                correlation=self._correlation,
+                connection_usable=False,
+                terminal=True,
+            )
+
+    def execute(self) -> bytes:
+        """Validate and commit the one prepared command inside the locked transaction."""
+
+        self._require_active_execution()
+        self._executed = True
+        try:
+            txid = self._prove_g_lock()
+            if txid != self._lock_txid:
+                raise PortError("db_failure", LOCKED_COMMAND_OPERATION, correlation=self._correlation)
+            with self._connection.cursor() as cursor:
+                cursor.execute(COMMAND_EXECUTE_SQL, (str(self._effect_id), self._request_bytes))
+                description = getattr(cursor, "description", None)
+                if not isinstance(description, (tuple, list)) or len(description) != 1:
+                    raise PortError("invalid_reply", COMMAND_OPERATION, correlation=self._correlation)
+                column = description[0]
+                type_code = getattr(column, "type_code", column[1] if len(column) > 1 else None)
+                if type_code != 17:
+                    raise PortError("invalid_reply", COMMAND_OPERATION, correlation=self._correlation)
+                row = cursor.fetchone()
+                if row is None or not isinstance(row, (tuple, list)) or len(row) != 1:
+                    raise PortError("invalid_reply", COMMAND_OPERATION, correlation=self._correlation)
+                extra = cursor.fetchone()
+                if extra is not None:
+                    raise PortError("invalid_reply", COMMAND_OPERATION, correlation=self._correlation)
+            raw_value = row[0]
+            if type(raw_value) is bytes:
+                raw = raw_value
+            elif isinstance(raw_value, memoryview):
+                raw = raw_value.tobytes()
+            else:
+                raise PortError("invalid_reply", COMMAND_OPERATION, correlation=self._correlation)
+            if len(raw) == 0 or len(raw) > MAX_WIRE_BYTES:
+                raise PortError("invalid_reply", COMMAND_OPERATION, correlation=self._correlation)
+            validate_command_response(raw, expected_effect_id=self._effect_id)
+        except PortError as exc:
+            self._raise_precommit(exc)
+        except BaseException as exc:
+            self._raise_precommit(
+                PortError(
+                    classify_precommit_error(exc),
+                    LOCKED_COMMAND_OPERATION,
+                    correlation=self._correlation,
+                )
+            )
+
+        self._entered = False
+        self._finished = True
+        try:
+            self._connection.commit()
+        except BaseException:
+            self._discard()
+            raise PortError(
+                "commit_unknown",
+                LOCKED_COMMAND_OPERATION,
+                correlation=self._correlation,
+                connection_usable=False,
+                terminal=True,
+            ) from None
+
+        if transaction_status(self._connection) != TRANSACTION_STATUS_IDLE:
+            self._discard()
+            raise PortError(
+                "commit_unknown",
+                LOCKED_COMMAND_OPERATION,
+                correlation=self._correlation,
+                connection_usable=False,
+                terminal=True,
+            ) from None
+        return raw
 
 
 __all__ = [
