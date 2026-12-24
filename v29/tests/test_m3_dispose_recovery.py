@@ -533,6 +533,21 @@ def stable_attempt_identity(candidate: Any, principal: uuid.UUID) -> tuple[str, 
     return key, effect_id, payload
 
 
+def attempt_identity(candidate: Any, principal: uuid.UUID) -> tuple[str, str, dict[str, Any], str]:
+    """Return the driver's selected step identity without sharing process state."""
+
+    if candidate.ready_continuations:
+        continuation = candidate.ready_continuations[0]
+        return (
+            continuation.request_key,
+            continuation.effect_id,
+            copy.deepcopy(continuation.payload),
+            "command_reconcile",
+        )
+    key, effect_id, payload = stable_attempt_identity(candidate, principal)
+    return key, effect_id, payload, "command_dispose"
+
+
 def receipt_rows_by_dispose_prefix(observer: Any, principal: uuid.UUID, install_id: str) -> list[dict[str, Any]]:
     pattern = f"{DISPOSE_REQUEST_KEY_PREFIX}/{install_id}/%"
     return fx._read_dicts(observer, DURABLE_RECEIPT_PREFIX_SQL, (str(principal), pattern))
@@ -586,14 +601,17 @@ def classify_durable_receipts(
         and row.get("request_digest") == canonical_digest(payload)
     )
     response = row.get("response_envelope")
-    if exact and type(response) is dict:
-        try:
-            validated = validate_command_response(
-                canonical_json_bytes(response), expected_effect_id=uuid.UUID(effect_id)
-            )
-            exact = validated.get("disposition") == "committed"
-        except (PortError, ValueError, TypeError, RecursionError):
+    if exact:
+        if type(response) is not dict:
             exact = False
+        else:
+            try:
+                validated = validate_command_response(
+                    canonical_json_bytes(response), expected_effect_id=uuid.UUID(effect_id)
+                )
+                exact = validated.get("disposition") == "committed"
+            except (PortError, ValueError, TypeError, RecursionError):
+                exact = False
     if not exact:
         return "conflict", row
     return "committed_exact", row
@@ -618,7 +636,7 @@ def static_receipt_row(
     }
 
 
-def assert_no_duplicate_facts(observer: Any, install_ids: list[str], label: str) -> None:
+def assert_no_duplicate_facts(observer: Any, install_ids: list[str], label: str) -> dict[str, Any]:
     duplicate_requests = fx._read_dicts(
         observer,
         """
@@ -667,12 +685,26 @@ def assert_no_duplicate_facts(observer: Any, install_ids: list[str], label: str)
         """,
     )[0]["count"]
     check_live(int(duplicate_entity_events) == 0, f"{label}: no duplicate entity event sequence")
+    duplicate_semantic_events = fx._read_dicts(
+        observer,
+        """
+        SELECT count(*) AS count FROM (
+          SELECT entity_type, entity_id, event_kind, payload
+          FROM v29_cordis.events
+          GROUP BY entity_type, entity_id, event_kind, payload
+          HAVING count(*) > 1
+        ) duplicates
+        """,
+    )[0]["count"]
+    check_live(int(duplicate_semantic_events) == 0,
+               f"{label}: no logically duplicate domain event kind/payload on the same entity")
     release = fx._read_dicts(observer, RELEASE_DUPLICATE_SQL, (list(install_ids),))[0]
     check_live(int(release["malformed_ids"]) == 0, f"{label}: inverse release event ids are well formed")
     check_live(
         int(release["release_mentions"]) == int(release["distinct_contributions"]),
         f"{label}: no contribution inverse release is duplicated across domain events",
     )
+    return release
 
 
 def backend_pid(connection: Any) -> int:
@@ -826,8 +858,8 @@ def run_precommit_drop_step(
     readonly_login: str,
     candidate: Any,
     label: str,
-) -> tuple[Any, str, str, dict[str, Any]]:
-    key, effect_id, payload = stable_attempt_identity(candidate, principal_id_for_login(runtime_login))
+) -> tuple[Any, str, str, dict[str, Any], str]:
+    key, effect_id, payload, kind = attempt_identity(candidate, principal_id_for_login(runtime_login))
     with PreCommitDropProxy(chain.cluster.socket_dir, chain.cluster.port) as proxy:
         proxied = command_gate.open_proxy_connection(chain.cluster, runtime_login, proxy)
         handle = None
@@ -836,6 +868,10 @@ def run_precommit_drop_step(
             result = handle.driver.step(candidate)
             check_live(result.outcome == "unknown" and result.reason == "commit_unknown" and result.advance_called is True,
                        f"{label}: pre-COMMIT socket loss classifies commit_unknown")
+            check_live(result.request_key == key and result.effect_id == effect_id,
+                       f"{label}: pre-COMMIT unknown exposes the selected {kind} identity")
+            check_live(int(getattr(proxied, "closed", 0)) != 0,
+                       f"{label}: pre-COMMIT socket drop closed the original writer backend")
             check_live(handle.driver.discarded is True, f"{label}: pre-COMMIT unknown discards writer")
             error = expect_port_error_live(
                 "authority_unavailable",
@@ -854,7 +890,7 @@ def run_precommit_drop_step(
                     pass
         check_live(proxy.commit_frame_dropped.is_set() and proxy.error is None,
                    f"{label}: proxy intercepted the real client COMMIT frame before upstream")
-    return result, key, effect_id, payload
+    return result, key, effect_id, payload, kind
 
 
 def run_commit_ack_drop_step(
@@ -863,8 +899,8 @@ def run_commit_ack_drop_step(
     readonly_login: str,
     candidate: Any,
     label: str,
-) -> tuple[Any, str, str, dict[str, Any]]:
-    key, effect_id, payload = stable_attempt_identity(candidate, principal_id_for_login(runtime_login))
+) -> tuple[Any, str, str, dict[str, Any], str]:
+    key, effect_id, payload, kind = attempt_identity(candidate, principal_id_for_login(runtime_login))
     with command_gate.CommitDropProxy(chain.cluster.socket_dir, chain.cluster.port) as proxy:
         proxied = command_gate.open_proxy_connection(chain.cluster, runtime_login, proxy)
         handle = None
@@ -873,6 +909,8 @@ def run_commit_ack_drop_step(
             result = handle.driver.step(candidate)
             check_live(result.outcome == "unknown" and result.reason == "commit_unknown" and result.advance_called is True,
                        f"{label}: dropped committed COMMIT ACK classifies commit_unknown")
+            check_live(result.request_key == key and result.effect_id == effect_id,
+                       f"{label}: committed ACK loss exposes the selected {kind} identity")
             check_live(handle.driver.discarded is True, f"{label}: committed ACK loss discards writer")
             expect_port_error_live(
                 "authority_unavailable",
@@ -889,7 +927,7 @@ def run_commit_ack_drop_step(
                     pass
         check_live(proxy.commit_ack_dropped.is_set() and proxy.error is None,
                    f"{label}: proxy observed and dropped the server COMMIT ACK")
-    return result, key, effect_id, payload
+    return result, key, effect_id, payload, kind
 
 
 def complete_dispose_with_fresh_rounds(
@@ -1027,6 +1065,25 @@ def check_static_receipt_classification() -> None:
         [conflict], request_key=key, effect_id=effect_id, payload=payload
     )
     check(classification == "conflict" and row is conflict, "same-key byte mismatch is conflict, never replay")
+    malformed_rows: list[tuple[str, dict[str, Any]]] = []
+    null_response = dict(committed)
+    null_response["response_envelope"] = None
+    malformed_rows.append(("null", null_response))
+    missing_response = dict(committed)
+    missing_response.pop("response_envelope")
+    malformed_rows.append(("missing", missing_response))
+    empty_response = dict(committed)
+    empty_response["response_envelope"] = {}
+    malformed_rows.append(("malformed", empty_response))
+    wrong_response_effect = dict(committed)
+    wrong_response_effect["response_envelope"] = dict(response, effect_id=str(uuid.uuid4()))
+    malformed_rows.append(("wrong-effect", wrong_response_effect))
+    for malformed_label, malformed in malformed_rows:
+        classification, row = classify_durable_receipts(
+            [malformed], request_key=key, effect_id=effect_id, payload=payload
+        )
+        check(classification == "conflict" and row is malformed,
+              f"committed receipt with {malformed_label} response envelope is conflict, never exact")
     other_key_row = static_receipt_row(key + "/other", effect_id, payload, state="committed", response=response)
     classification, _row = classify_durable_receipts(
         [other_key_row], request_key=key, effect_id=effect_id, payload=payload
@@ -1090,7 +1147,7 @@ def run_g2_crash_restart_live() -> tuple[str, tuple[int, ...], bool]:
                 activate=False,
             )
             crash_anchor = crash_candidate.dispose_step_anchor
-            result, key, effect_id, payload = run_precommit_drop_step(
+            result, key, effect_id, payload, _kind = run_precommit_drop_step(
                 chain, runtime_handle.login, readonly_handle.login, crash_candidate, "crash-before-commit"
             )
             check_live(result.request_key == key and result.effect_id == effect_id,
@@ -1102,7 +1159,6 @@ def run_g2_crash_restart_live() -> tuple[str, tuple[int, ...], bool]:
             classification, _row = classify_durable_receipts(rows, request_key=key, effect_id=effect_id, payload=payload)
             check_live(classification == "absent_unproven",
                        "crash-before-commit readback is absent_unproven rather than a false negative proof")
-            check_live(proxy_backend_gone := True, "pre-commit socket drop closed the original writer backend")
 
             restart_scanner = open_scanner_only(chain, readonly_handle.login)
             try:
@@ -1130,6 +1186,7 @@ def run_g2_crash_restart_live() -> tuple[str, tuple[int, ...], bool]:
                 scanner_handle.scanner,
                 "m3d-crash-after-restart",
                 activate=True,
+                provides=["m3d-restart-service"],
             )
             first_bundle = open_runtime_bundle(chain, runtime_handle.login, readonly_handle.login)
             try:
@@ -1170,7 +1227,11 @@ def run_g2_crash_restart_live() -> tuple[str, tuple[int, ...], bool]:
                        "fresh drivers consume the persisted continuation by its exact effect_id")
             check_live(install_state(chain.bootstrap, restart_payload["install_id"]) == "disposed",
                        "fresh scanner/driver instances complete dispose to the terminal SQL state")
-            assert_no_duplicate_facts(chain.bootstrap, [restart_payload["install_id"]], "crash-after/restart continuation")
+            restart_release = assert_no_duplicate_facts(
+                chain.bootstrap, [restart_payload["install_id"]], "crash-after/restart continuation"
+            )
+            check_live(int(restart_release["release_mentions"]) >= 1,
+                       "crash-after/restart continuation positively exercises at least one inverse release")
 
             replay_payload, _replay_install = install_target(chain, owner, "m3d-crash-after-replay", activate=True)
             seq = fx._fiber_control_seq(chain.bootstrap, replay_payload["fiber_id"])
@@ -1215,6 +1276,7 @@ def run_g2_crash_restart_live() -> tuple[str, tuple[int, ...], bool]:
                        "crash-after same-key replay leaves exactly one receipt")
             assert_no_duplicate_facts(chain.bootstrap, [replay_payload["install_id"]], "crash-after same-key replay")
         finally:
+            driver_gate.close_handles(runtime_handle, readonly_handle)
             scanner_handle.close()
             close_handles(setup_runtime)
     import v29.migrations as migrations
@@ -1247,7 +1309,7 @@ def run_g2_lost_ack_live() -> tuple[str, tuple[int, ...], bool]:
                 "m3d-ack-uncommitted",
                 activate=False,
             )
-            result, key, effect_id, payload = run_precommit_drop_step(
+            result, key, effect_id, payload, _kind = run_precommit_drop_step(
                 chain, runtime_handle.login, readonly_handle.login, uncommitted_candidate, "lost ACK uncommitted"
             )
             check_live(result.receipt_state is None or result.receipt_exact is not True,
@@ -1278,7 +1340,7 @@ def run_g2_lost_ack_live() -> tuple[str, tuple[int, ...], bool]:
                 "m3d-ack-committed",
                 activate=True,
             )
-            lost, key2, effect2, payload2 = run_commit_ack_drop_step(
+            lost, key2, effect2, payload2, kind2 = run_commit_ack_drop_step(
                 chain, runtime_handle.login, readonly_handle.login, committed_candidate, "lost ACK committed"
             )
             check_live(lost.receipt_state in (None, "committed") and lost.outcome == "unknown",
@@ -1295,25 +1357,82 @@ def run_g2_lost_ack_live() -> tuple[str, tuple[int, ...], bool]:
                 new_observer.close()
             check_live(receipt_count(chain.bootstrap, principal, key2) == 1 and effect_row_count(chain.bootstrap, effect2) == 1,
                        "committed lost ACK already has exactly one durable receipt/effect and is never auto-replayed")
-            fresh_bundle = open_runtime_bundle(chain, runtime_handle.login, readonly_handle.login)
+            fresh_scanner = open_scanner_only(chain, readonly_handle.login)
             try:
-                resumed = candidate_by_id(fresh_bundle.scanner, committed_payload["install_id"])
+                resumed = candidate_by_id(fresh_scanner.scanner, committed_payload["install_id"])
                 check_live(resumed.dispose_step_anchor != committed_candidate.dispose_step_anchor
                            and len(resumed.ready_continuations) == 1,
                            "committed lost ACK restart sees the new anchor and ready continuation")
                 continuation = resumed.ready_continuations[0]
                 check_live(exact is not None and continuation.effect_id in exact["response_envelope"].get("emitted", []),
                            "continuation resume uses the authoritative receipt's persisted emitted effect identity")
-                next_step = fresh_bundle.driver.step(resumed)
-                check_live(next_step.outcome == "progressed" and next_step.effect_id == continuation.effect_id,
-                           "new step advances only after exact committed receipt proof, using the new anchor")
             finally:
-                fresh_bundle.close()
+                fresh_scanner.close()
+
+            cont_lost, cont_key, cont_effect, cont_payload, cont_kind = run_commit_ack_drop_step(
+                chain,
+                runtime_handle.login,
+                readonly_handle.login,
+                resumed,
+                "lost ACK committed continuation",
+            )
+            check_live(cont_kind == "command_reconcile" and cont_lost.outcome == "unknown",
+                       "continuation consumption itself suffers the committed lost-ACK fault")
+            continuation_observer = chain.cluster.connect(login=readonly_handle.login)
+            try:
+                continuation_rows = exact_receipt_rows(continuation_observer, principal, cont_key)
+                check_live(len(continuation_rows) == 1,
+                           "fresh observer finds exactly one continuation reserved-key receipt after ACK loss")
+                cont_classification, cont_exact = classify_durable_receipts(
+                    continuation_rows,
+                    request_key=cont_key,
+                    effect_id=cont_effect,
+                    payload=cont_payload,
+                    kind=cont_kind,
+                )
+                check_live(cont_classification == "committed_exact" and cont_exact is not None,
+                           "fresh observer reconciles the continuation by persisted effect_id/reserved key/exact payload")
+            finally:
+                continuation_observer.close()
             check_live(receipt_count(chain.bootstrap, principal, key2) == 1,
-                       "next-step progression does not replay or duplicate the lost stable-key attempt")
-            continuation_receipts = exact_receipt_rows(chain.bootstrap, principal, continuation.request_key)
-            check_live(len(continuation_receipts) == 1,
-                       "continuation consumed after reconciliation has exactly one reserved-key receipt")
+                       "continuation recovery does not replay or duplicate the original stable-key attempt")
+            check_live(receipt_count(chain.bootstrap, principal, cont_key) == 1
+                       and effect_row_count(chain.bootstrap, cont_effect) == 1,
+                       "lost committed continuation leaves exactly one receipt and persisted effect identity")
+            continuation_fact_rows = fx._read_dicts(
+                chain.bootstrap,
+                """
+                SELECT status, count(*) AS count
+                FROM v29_cordis.effects
+                WHERE parent_effect_id=%s::uuid AND ordinal=%s
+                GROUP BY status
+                """,
+                (continuation.parent_effect_id, continuation.ordinal),
+            )
+            check_live(len(continuation_fact_rows) == 1 and continuation_fact_rows[0]["status"] == "succeeded"
+                       and int(continuation_fact_rows[0]["count"]) == 1,
+                       "lost committed continuation has one succeeded parent/ordinal effect and no duplicate advance row")
+
+            post_scanner = open_scanner_only(chain, readonly_handle.login)
+            try:
+                post_reconciled = candidate_by_id(post_scanner.scanner, committed_payload["install_id"])
+                check_live(post_reconciled.dispose_step_anchor != resumed.dispose_step_anchor,
+                           "post-loss restart scanner observes the continuation's new durable anchor")
+                check_live(all(item.effect_id != cont_effect for item in post_reconciled.ready_continuations),
+                           "post-loss restart no longer offers the consumed continuation identity")
+            finally:
+                post_scanner.close()
+            drain_outcomes = complete_dispose_with_fresh_rounds(
+                chain,
+                runtime_handle.login,
+                readonly_handle.login,
+                committed_payload["install_id"],
+                "lost ACK continuation drain",
+            )
+            check_live(cont_effect not in [str(item.effect_id) for item in drain_outcomes],
+                       "fresh post-reconciliation rounds never consume the already committed continuation again")
+            check_live(install_state(chain.bootstrap, committed_payload["install_id"]) == "disposed",
+                       "committed lost-ACK continuation recovery completes dispose from durable state")
             assert_no_duplicate_facts(chain.bootstrap, [committed_payload["install_id"]], "lost ACK committed")
 
             pending_payload, pending_candidate = prepare_dispose_candidate(
@@ -1324,34 +1443,50 @@ def run_g2_lost_ack_live() -> tuple[str, tuple[int, ...], bool]:
                 "m3d-ack-pending",
                 activate=False,
             )
-            _result3, key3, effect3, payload3 = run_precommit_drop_step(
+            _result3, key3, effect3, payload3, _kind3 = run_precommit_drop_step(
                 chain, runtime_handle.login, readonly_handle.login, pending_candidate, "lost ACK pending fixture"
             )
             check_live(receipt_count(chain.bootstrap, principal, key3) == 0,
                        "pending fixture starts from a genuinely rolled-back pre-COMMIT attempt")
             inject_receipt_state(chain, runtime_handle.login, key3, effect3, payload3, "pending")
-            rows = receipt_rows_by_dispose_prefix(chain.bootstrap, principal, pending_payload["install_id"])
-            classification, pending_row = classify_durable_receipts(rows, request_key=key3, effect_id=effect3, payload=payload3)
-            check_live(classification == "unknown" and pending_row is not None and pending_row["request_state"] == "pending",
-                       "prefix rediscovery sees pending receipt and keeps it unknown")
+            unsettled_observer = chain.cluster.connect(login=readonly_handle.login)
+            try:
+                rows = receipt_rows_by_dispose_prefix(unsettled_observer, principal, pending_payload["install_id"])
+                classification, pending_row = classify_durable_receipts(rows, request_key=key3, effect_id=effect3, payload=payload3)
+                check_live(classification == "unknown" and pending_row is not None and pending_row["request_state"] == "pending",
+                           "fresh readonly prefix rediscovery sees pending receipt and keeps it unknown")
+            finally:
+                unsettled_observer.close()
             pending_bundle = open_runtime_bundle(chain, runtime_handle.login, readonly_handle.login)
             try:
                 current = candidate_by_id(pending_bundle.scanner, pending_payload["install_id"])
-                pending_result = pending_bundle.driver.step(current)
+                pending_result = fx.assert_zero_write(
+                    chain.bootstrap,
+                    lambda: pending_bundle.driver.step(current),
+                    label="pending receipt reconciliation zero-write",
+                )
                 check_live(pending_result.outcome == "unknown" and pending_result.reason == "receipt_not_committed"
                            and pending_result.advance_called is False,
                            "driver never replays a pending same-key receipt")
             finally:
                 pending_bundle.close()
             update_receipt_state(chain, principal, key3, "unknown")
-            rows = receipt_rows_by_dispose_prefix(chain.bootstrap, principal, pending_payload["install_id"])
-            classification, unknown_row = classify_durable_receipts(rows, request_key=key3, effect_id=effect3, payload=payload3)
-            check_live(classification == "unknown" and unknown_row is not None and unknown_row["request_state"] == "unknown",
-                       "prefix rediscovery sees unknown receipt and keeps it unknown")
+            unsettled_observer = chain.cluster.connect(login=readonly_handle.login)
+            try:
+                rows = receipt_rows_by_dispose_prefix(unsettled_observer, principal, pending_payload["install_id"])
+                classification, unknown_row = classify_durable_receipts(rows, request_key=key3, effect_id=effect3, payload=payload3)
+                check_live(classification == "unknown" and unknown_row is not None and unknown_row["request_state"] == "unknown",
+                           "fresh readonly prefix rediscovery sees unknown receipt and keeps it unknown")
+            finally:
+                unsettled_observer.close()
             unknown_bundle = open_runtime_bundle(chain, runtime_handle.login, readonly_handle.login)
             try:
                 current = candidate_by_id(unknown_bundle.scanner, pending_payload["install_id"])
-                unknown_result = unknown_bundle.driver.step(current)
+                unknown_result = fx.assert_zero_write(
+                    chain.bootstrap,
+                    lambda: unknown_bundle.driver.step(current),
+                    label="unknown receipt reconciliation zero-write",
+                )
                 check_live(unknown_result.outcome == "unknown" and unknown_result.reason == "receipt_not_committed"
                            and unknown_result.advance_called is False,
                            "driver never replays an unknown same-key receipt")
@@ -1360,6 +1495,7 @@ def run_g2_lost_ack_live() -> tuple[str, tuple[int, ...], bool]:
             check_live(receipt_count(chain.bootstrap, principal, key3) == 1 and effect_row_count(chain.bootstrap, effect3) == 1,
                        "pending/unknown reconciliation does not create duplicate receipt/effect rows")
         finally:
+            driver_gate.close_handles(runtime_handle, readonly_handle)
             scanner_handle.close()
             close_handles(setup_runtime)
     import v29.migrations as migrations
@@ -1415,8 +1551,21 @@ def run_g2_competition_live() -> tuple[str, tuple[int, ...], bool]:
             check_live(len([row for row in lock_rows if row["granted"] is False]) == 2,
                        "pg_locks witnessed both same-key drivers simultaneously waiting on G before release")
             same_key = outcomes[0].result.request_key
+            same_winner = next(outcome.result for outcome in outcomes if outcome.result.outcome == "progressed")
+            same_effect = str(command_effect_id(principal, "command_dispose", same_key))
+            check_live(same_winner.request_key == same_key and same_winner.effect_id == same_effect,
+                       "same-key race winner uses the precomputed stable key/effect identity")
             check_live(receipt_count(chain.bootstrap, principal, same_key) == 1,
                        "same-key race persists exactly one receipt")
+            same_receipt_rows = exact_receipt_rows(chain.bootstrap, principal, same_key)
+            same_receipt_classification, _same_receipt = classify_durable_receipts(
+                same_receipt_rows,
+                request_key=same_key,
+                effect_id=same_effect,
+                payload={"install_id": same_payload["install_id"]},
+            )
+            check_live(same_receipt_classification == "committed_exact",
+                       "same-key race durable receipt exactly matches the single logical step")
             assert_no_duplicate_facts(chain.bootstrap, [same_payload["install_id"]], "same-key race")
 
             different_a_payload, candidate_a = prepare_dispose_candidate(
@@ -1481,6 +1630,7 @@ def run_g2_competition_live() -> tuple[str, tuple[int, ...], bool]:
                 scanner_handle.scanner,
                 "m3d-race-continuation",
                 activate=True,
+                provides=["m3d-race-continuation-service"],
             )
             setup_bundle = open_runtime_bundle(chain, runtime_handle.login, readonly_handle.login)
             try:
@@ -1510,10 +1660,26 @@ def run_g2_competition_live() -> tuple[str, tuple[int, ...], bool]:
                        f"continuation race has exactly one consumer: {cont_states}")
             check_live(all(outcome.result.outcome in ("progressed", "replay", "deferred", "refused") for outcome in cont_outcomes),
                        "continuation loser replays/defers/refuses cleanly without duplicate advance")
+            check_live(sum(1 for outcome in cont_outcomes if outcome.result.advance_called) == 1,
+                       "continuation race reaches advance exactly once")
+            continuation_winner = next(outcome.result for outcome in cont_outcomes if outcome.result.outcome == "progressed")
+            check_live(continuation_winner.effect_id == continuation.effect_id
+                       and continuation_winner.request_key == continuation.request_key,
+                       "continuation race winner consumes the exact persisted effect identity and reserved key")
             check_live(len([row for row in cont_lock_rows if row["granted"] is False]) == 2,
                        "pg_locks witnessed both continuation consumers simultaneously waiting on G")
             check_live(receipt_count(chain.bootstrap, principal, continuation.request_key) == 1,
                        "continuation race persists exactly one reserved-key receipt")
+            continuation_receipt_rows = exact_receipt_rows(chain.bootstrap, principal, continuation.request_key)
+            continuation_receipt_classification, _continuation_receipt = classify_durable_receipts(
+                continuation_receipt_rows,
+                request_key=continuation.request_key,
+                effect_id=continuation.effect_id,
+                payload=continuation.payload,
+                kind="command_reconcile",
+            )
+            check_live(continuation_receipt_classification == "committed_exact",
+                       "continuation race durable receipt exactly matches persisted effect identity, payload and response")
             continuation_rows = fx._read_dicts(
                 chain.bootstrap,
                 """
@@ -1527,13 +1693,25 @@ def run_g2_competition_live() -> tuple[str, tuple[int, ...], bool]:
             check_live(len(continuation_rows) == 1 and continuation_rows[0]["status"] == "succeeded"
                        and int(continuation_rows[0]["count"]) == 1,
                        "continuation race leaves one succeeded effect row and no duplicate advance effect")
-            assert_no_duplicate_facts(chain.bootstrap, [cont_payload["install_id"]], "continuation race")
+            complete_dispose_with_fresh_rounds(
+                chain,
+                runtime_handle.login,
+                readonly_handle.login,
+                cont_payload["install_id"],
+                "continuation race drain",
+            )
+            check_live(install_state(chain.bootstrap, cont_payload["install_id"]) == "disposed",
+                       "continuation race target drains to terminal dispose after the single-consumer proof")
+            cont_release = assert_no_duplicate_facts(chain.bootstrap, [cont_payload["install_id"]], "continuation race")
+            check_live(int(cont_release["release_mentions"]) >= 1,
+                       "continuation race drain positively exercises at least one inverse release")
         finally:
             try:
                 control.rollback()
                 control.close()
             except Exception:
                 pass
+            driver_gate.close_handles(runtime_handle, readonly_handle)
             scanner_handle.close()
             close_handles(setup_runtime)
     import v29.migrations as migrations
@@ -1636,6 +1814,7 @@ def run_g2_lock_order_live() -> tuple[str, tuple[int, ...], bool]:
                 control.close()
             except Exception:
                 pass
+            driver_gate.close_handles(runtime_handle, readonly_handle)
             scanner_handle.close()
             close_handles(setup_runtime)
     import v29.migrations as migrations
