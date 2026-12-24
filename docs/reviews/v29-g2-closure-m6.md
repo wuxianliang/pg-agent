@@ -132,7 +132,7 @@ No known M6 blocker remains open.
 
 ## 7. Second re-review remediation（B2/B4/B5）
 
-第二次独立复核指出三项残余：resolved debt 仍消耗 `run_once` scan budget、部分 positive lane 未真正包在 full oracle 中、settlement validator 的 `error.detail.reason` 类型校验漂移。本轮在 `c623243` 上修复并重新实跑：
+第二次独立复核指出三项残余：resolved debt 仍消耗 `run_once` scan budget、部分 positive lane 未真正包在 full oracle 中、settlement validator 的 `error.detail.reason` 类型校验漂移。本轮在 `c623243` 之后修复并提交为 `cc60cb5`，重新实跑：
 
 - `LifecycleRunResult.next_cursor_position` 与 driver 内部 ephemeral sweep state 保存 keyset 位置、blockers、deferred 与 evidence fingerprint；resolved debt 在 driver arbitration 扫描中被过滤，不再消耗 actionable-work page budget。7 条 resolved debt 位于后续 listener candidate 之前、超过 `2×2` page budget 的回归证明后续工作仍可被发现和处理。
 - 所有 47 条 lane 的 positive write 均包在 `ordered_full_snapshot`/canonical bytes/allocator/row-exact/no-unexpected-delta oracle 中；busy success、settlement race、restart recovery、concurrent resolution 不再只有 Universal marker。
