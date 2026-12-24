@@ -289,7 +289,7 @@ def validate_command_response(raw: bytes, *, expected_effect_id: uuid.UUID) -> d
         return value
 
     required = {"v", "disposition", "effect_id", "emitted", "revision", "claim"}
-    if not required.issubset(set(value)) or not set(value).issubset(required | {"reason"}):
+    if not required.issubset(set(value)) or not set(value).issubset(required | {"reason", "ready_effects"}):
         raise PortError("invalid_reply", COMMAND_OPERATION, correlation=str(expected_effect_id))
     if type(value["disposition"]) is not str or value["disposition"] not in COMMAND_DISPOSITIONS:
         raise PortError("invalid_reply", COMMAND_OPERATION, correlation=str(expected_effect_id))
@@ -298,8 +298,27 @@ def validate_command_response(raw: bytes, *, expected_effect_id: uuid.UUID) -> d
     emitted = value["emitted"]
     if type(emitted) is not list:
         raise PortError("invalid_reply", COMMAND_OPERATION, correlation=str(expected_effect_id))
+    emitted_ids = set()
     for item in emitted:
-        require_uuid_text(item, operation=COMMAND_OPERATION, error_code="invalid_reply")
+        emitted_ids.add(require_uuid_text(item, operation=COMMAND_OPERATION, error_code="invalid_reply"))
+    if "ready_effects" in value:
+        ready_effects = value["ready_effects"]
+        if type(ready_effects) is not list:
+            raise PortError("invalid_reply", COMMAND_OPERATION, correlation=str(expected_effect_id))
+        ready_ids = set()
+        for ready in ready_effects:
+            if type(ready) is not dict or set(ready) != {"effect_id", "kind"}:
+                raise PortError("invalid_reply", COMMAND_OPERATION, correlation=str(expected_effect_id))
+            ready_effect_id = require_uuid_text(
+                ready["effect_id"],
+                operation=COMMAND_OPERATION,
+                error_code="invalid_reply",
+            )
+            if ready["kind"] != "listener_call":
+                raise PortError("invalid_reply", COMMAND_OPERATION, correlation=str(expected_effect_id))
+            if ready_effect_id in ready_ids or ready_effect_id not in emitted_ids:
+                raise PortError("invalid_reply", COMMAND_OPERATION, correlation=str(expected_effect_id))
+            ready_ids.add(ready_effect_id)
     if type(value["revision"]) is not int or not 0 <= value["revision"] <= SAFE_INTEGER_MAX:
         raise PortError("invalid_reply", COMMAND_OPERATION, correlation=str(expected_effect_id))
     if value["claim"] is not None:

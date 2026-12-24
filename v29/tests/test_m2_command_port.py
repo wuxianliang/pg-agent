@@ -294,11 +294,37 @@ def check_static_request_closure() -> None:
 def check_static_response_closure() -> None:
     valid_effect = STATIC_INSTALL_EFFECT
     valid_raw = success_response(valid_effect)
+    base_response = parse_canonical_json(valid_raw)
     for disposition in ("committed", "replay", "deferred"):
         port, connection = static_port(success_response(valid_effect, disposition=disposition))
         raw = static_execute(port)
         check(parse_canonical_json(raw)["disposition"] == disposition, f"{disposition} is a valid committed SQL branch")
         check(connection.commit_count == 1, f"{disposition}: valid domain branch commits rather than rolling back")
+
+    ready_one = "00000000-0000-4000-8000-0000000000d1"
+    ready_two = "00000000-0000-4000-8000-0000000000d2"
+    positive_ready: list[tuple[str, list[str], list[dict[str, str]]]] = [
+        ("ready_effects empty schema shape", [], []),
+        (
+            "ready_effects one listener schema shape",
+            [ready_one],
+            [{"effect_id": ready_one, "kind": "listener_call"}],
+        ),
+        (
+            "ready_effects multiple unique listener schema shapes",
+            [ready_two, ready_one],
+            [
+                {"effect_id": ready_one, "kind": "listener_call"},
+                {"effect_id": ready_two, "kind": "listener_call"},
+            ],
+        ),
+    ]
+    for label, emitted, ready in positive_ready:
+        raw_ready = canonical_json_bytes(dict(base_response, emitted=emitted, ready_effects=ready))
+        port, connection = static_port(raw_ready)
+        raw = static_execute(port)
+        check(raw == raw_ready, f"{label}: valid v2 reply is published byte-for-byte after commit")
+        check(connection.commit_count == 1 and connection.rollback_count == 0, f"{label}: valid v2 reply commits")
 
     for detail in ({}, {"reason": "install_payload"}):
         raw_error = canonical_json_bytes({"v": 1, "error": {"code": "invalid_args", "detail": detail}})
@@ -307,17 +333,55 @@ def check_static_response_closure() -> None:
         check(raw == raw_error, "valid SQL error reply is published byte-for-byte after commit")
         check(connection.commit_count == 1 and connection.rollback_count == 0, "valid SQL error reply commits")
 
+    def ready_reply(value: Any, *, emitted: list[str] | None = None) -> bytes:
+        response = dict(base_response)
+        if emitted is not None:
+            response["emitted"] = emitted
+        response["ready_effects"] = value
+        return canonical_json_bytes(response)
+
     malformed: list[tuple[str, bytes]] = [
         ("wrong effect id", success_response("00000000-0000-0000-0000-000000000000")),
         ("unknown disposition", success_response(valid_effect, disposition="claimed")),
-        ("extra response key", canonical_json_bytes(dict(parse_canonical_json(valid_raw), extra=1))),
-        ("nonnull claim", canonical_json_bytes(dict(parse_canonical_json(valid_raw), claim={"attempt": 1}))),
-        ("emitted wrong type", canonical_json_bytes(dict(parse_canonical_json(valid_raw), emitted="x"))),
-        ("emitted noncanonical uuid", canonical_json_bytes(dict(parse_canonical_json(valid_raw), emitted=["0" * 32]))),
-        ("negative revision", canonical_json_bytes(dict(parse_canonical_json(valid_raw), revision=-1))),
+        ("extra response key", canonical_json_bytes(dict(base_response, extra=1))),
+        ("nonnull claim", canonical_json_bytes(dict(base_response, claim={"attempt": 1}))),
+        ("emitted wrong type", canonical_json_bytes(dict(base_response, emitted="x"))),
+        ("emitted noncanonical uuid", canonical_json_bytes(dict(base_response, emitted=["0" * 32]))),
+        ("negative revision", canonical_json_bytes(dict(base_response, revision=-1))),
         ("unknown error code", canonical_json_bytes({"v": 1, "error": {"code": "not_real", "detail": {}}})),
         ("detail wrong shape", canonical_json_bytes({"v": 1, "error": {"code": "invalid_args", "detail": {"x": 1}}})),
-        ("ready_effects is outside the closed receipt union", canonical_json_bytes(dict(parse_canonical_json(valid_raw), ready_effects=[]))),
+        ("ready_effects null", ready_reply(None)),
+        ("ready_effects wrong type", ready_reply({})),
+        ("ready_effects item wrong type", ready_reply(["x"], emitted=[ready_one])),
+        ("ready_effects item missing effect_id", ready_reply([{"kind": "listener_call"}], emitted=[ready_one])),
+        ("ready_effects item missing kind", ready_reply([{"effect_id": ready_one}], emitted=[ready_one])),
+        (
+            "ready_effects item extra key",
+            ready_reply([{"effect_id": ready_one, "kind": "listener_call", "extra": 1}], emitted=[ready_one]),
+        ),
+        ("ready_effects wrong kind", ready_reply([{"effect_id": ready_one, "kind": "host_io"}], emitted=[ready_one])),
+        (
+            "ready_effects noncanonical uuid",
+            ready_reply([{"effect_id": ready_one.upper(), "kind": "listener_call"}], emitted=[ready_one]),
+        ),
+        (
+            "ready_effects duplicate id",
+            ready_reply(
+                [
+                    {"effect_id": ready_one, "kind": "listener_call"},
+                    {"effect_id": ready_one, "kind": "listener_call"},
+                ],
+                emitted=[ready_one],
+            ),
+        ),
+        (
+            "ready_effects outside emitted",
+            ready_reply([{"effect_id": ready_one, "kind": "listener_call"}], emitted=[ready_two]),
+        ),
+        (
+            "ready_effects on error reply",
+            canonical_json_bytes({"v": 1, "error": {"code": "invalid_args", "detail": {}}, "ready_effects": []}),
+        ),
         ("noncanonical reply", b'{"v":1, "disposition":"committed"}'),
     ]
     for label, raw_reply in malformed:
@@ -503,8 +567,43 @@ def install_root_live(port: SqlCommandPort, identity: str) -> tuple[dict[str, An
     return payload, response
 
 
-def owned_payload(owner: fx.OwnerRef, *, provides: list[Any] = (), requires: list[Any] = (), identity: str | None = None) -> dict[str, Any]:
+def host_listener(listener_id: str, mode: str = "emit") -> dict[str, Any]:
+    return {
+        "listener_id": listener_id,
+        "event": "fiber.activated",
+        "mode": mode,
+        "priority": 0,
+        "filter": None,
+        "sync_reads": False,
+        "contract_version": "host_v1",
+        "exec": {"type": "host", "capability": "listener_call"},
+    }
+
+
+def owned_payload(
+    owner: fx.OwnerRef,
+    *,
+    provides: list[Any] = (),
+    requires: list[Any] = (),
+    listeners: list[Any] = (),
+    identity: str | None = None,
+) -> dict[str, Any]:
     provided, contracts = fx._provided_entries(tuple(provides))
+    listener_entries = copy.deepcopy(list(listeners))
+    for listener in listener_entries:
+        execution = listener.get("exec") if type(listener) is dict else None
+        if type(execution) is dict and execution.get("type") == "host":
+            contract = {
+                "contract_version": listener["contract_version"],
+                "handler_digest": "a" * 64,
+                "replay": {"repeat": True, "concurrent": False},
+            }
+            previous = contracts.setdefault("listener_call", contract)
+            if previous != contract:
+                raise ValueError("conflicting contracts for capability listener_call")
+    manifest: dict[str, Any] = {"requires": list(requires), "provides": provided, "priority": 0, "check": {}}
+    if listener_entries:
+        manifest["listeners"] = listener_entries
     return {
         "install_id": str(uuid.uuid4()),
         "fiber_id": str(uuid.uuid4()),
@@ -512,7 +611,7 @@ def owned_payload(owner: fx.OwnerRef, *, provides: list[Any] = (), requires: lis
         "owner": {"fiber_id": owner.fiber_id, "episode_id": owner.episode_id},
         "identity": identity or f"m2-owned-{uuid.uuid4().hex[:12]}",
         "version": "1",
-        "manifest": {"requires": list(requires), "provides": provided, "priority": 0, "check": {}},
+        "manifest": manifest,
         "artifact_digest": "a" * 64,
         "artifact_kind": "process_invoke",
         "contracts": contracts,
@@ -561,6 +660,33 @@ def drive_chain(port: SqlCommandPort, observer: Any, parent_effect_id: str, labe
         check_live(last.get("disposition") == "committed", f"{label}: continuation commits: {last}")
         current = row["effect_id"]
     raise AssertionError(f"{label}: continuation chain exceeded 96 steps")
+
+
+def drive_to_dispatch_live(
+    port: SqlCommandPort,
+    observer: Any,
+    fiber_id: str,
+    label: str,
+) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+    payload = {"fiber_id": fiber_id, "action": "on", "expected_control_seq": control_seq(observer, fiber_id)}
+    first = live_execute(port, "command_reconcile", payload, f"m2/live/listener-on/{uuid.uuid4().hex}", f"{label} on")
+    check_live(first.get("disposition") == "committed", f"{label}: on commits: {first}")
+    parent_effect_id = first["effect_id"]
+    parent_response = first
+    responses = [first]
+    for _ in range(96):
+        continuation = continuation_row(observer, parent_effect_id)
+        check_live(continuation is not None, f"{label}: activation continuation exists")
+        assert continuation is not None
+        if continuation["kind"] == "dispatch":
+            return parent_response, continuation, responses
+        check_live(continuation["kind"] == "command_reconcile", f"{label}: continuation kind before dispatch")
+        row, response = apply_continuation(port, observer, parent_effect_id, label)
+        check_live(response.get("disposition") == "committed", f"{label}: activation continuation commits: {response}")
+        responses.append(response)
+        parent_effect_id = row["effect_id"]
+        parent_response = response
+    raise AssertionError(f"{label}: activation did not reach a dispatch continuation")
 
 
 def control_seq(observer: Any, fiber_id: str) -> int:
@@ -819,6 +945,10 @@ def run_live_suite() -> None:
         owner = activate_live(loader, bootstrap, root_payload["fiber_id"], "root")
         check_live(owner.fiber_id == root_payload["fiber_id"], "on plus real SQL advance continuations activate root")
 
+        base_success_keys = {"v", "disposition", "effect_id", "emitted", "revision", "claim"}
+        for label, response in (("root install", root_response), ("exact install replay", replay)):
+            check_live(set(response) == base_success_keys, f"{label}: ordinary command reply keeps the original v1 key union")
+
         # Idempotence is scoped by the authenticated principal, not globally by
         # request_key.  Reuse the exact loader key under the runtime login for a
         # valid owned install: a global key namespace would incorrectly produce
@@ -1073,6 +1203,53 @@ def run_live_suite() -> None:
         check_live(locked_replay_after_ack.get("disposition") == "replay",
                    "locked caller reconciles lost ACK only by explicit original login/key/bytes replay")
 
+        listener_payload = owned_payload(
+            owner,
+            listeners=[host_listener("m2.ready-effects", "emit")],
+            identity="m2 ready effects listener",
+        )
+        listener_install = live_execute(
+            loader,
+            "command_install",
+            listener_payload,
+            f"m2/live/listener-install/{uuid.uuid4().hex}",
+            "ready-effects listener install",
+        )
+        check_live(listener_install.get("disposition") == "committed", f"listener install commits: {listener_install}")
+        check_live(set(listener_install) == base_success_keys, "listener install command itself keeps the ordinary reply union")
+        parent_response, dispatch, activation_responses = drive_to_dispatch_live(
+            loader,
+            bootstrap,
+            listener_payload["fiber_id"],
+            "ready-effects listener activation",
+        )
+        check_live(len(activation_responses) >= 1, "listener activation uses real command continuations through the port")
+        ready = parent_response.get("ready_effects")
+        check_live(type(ready) is list and len(ready) == 1, f"listener activation exposes exactly one ready host effect: {parent_response}")
+        assert isinstance(ready, list)
+        ready_item = ready[0]
+        check_live(type(ready_item) is dict and set(ready_item) == {"effect_id", "kind"}, "live ready effect has exact object closure")
+        check_live(ready_item["kind"] == "listener_call", "live ready effect kind is listener_call")
+        ready_effect_id = ready_item["effect_id"]
+        check_live(
+            type(ready_effect_id) is str and str(uuid.UUID(ready_effect_id)) == ready_effect_id,
+            "live ready effect ID is canonical UUID text",
+        )
+        check_live(ready_effect_id in parent_response["emitted"], "live ready effect ID belongs to emitted")
+        check_live(dispatch["effect_id"] in parent_response["emitted"], "dispatch successor also belongs to emitted")
+        ready_row = one(
+            bootstrap,
+            "SELECT kind,status,input FROM v29_cordis.effects WHERE effect_id=%s::uuid",
+            (ready_effect_id,),
+        )
+        check_live(ready_row is not None and ready_row["kind"] == "listener_call" and ready_row["status"] == "ready",
+                   "live ready effect independently exists as a ready listener_call row")
+        assert ready_row is not None
+        descriptor = ready_row["input"].get("descriptor", {})
+        execution = descriptor.get("exec", {}) if type(descriptor) is dict else {}
+        check_live(type(execution) is dict and execution.get("type") == "host" and execution.get("capability") == "listener_call",
+                   "live ready effect is a host listener_call effect")
+
         # Keep this known frozen-SQL failure at the end so it cannot hide the
         # independent deferred/dispose/ACK evidence above.  It is intentionally
         # not skipped: a correct frozen implementation should return a closed
@@ -1093,6 +1270,7 @@ def run_live_suite() -> None:
             + ",".join(str(v) for v in applied)
             + " deferred=true blocked_unknown=true ack_commit_unknown=true"
             + " locked_g=true locked_zero_write=true locked_ack_commit_unknown=true"
+            + " ordinary_command_v1_union=true listener_ready_effect=true"
             + f" live_cases={LIVE_CASES}"
         )
     finally:
