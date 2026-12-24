@@ -23,7 +23,8 @@
 | 里程碑 / 依赖 | 独占写集（另含本项 M 号的 review；M9 见本行） | 退出条件 |
 |---|---|---|
 | M4 Driver 合同修订，先行 | `docs/designs/v29-g2-driver-core-v2.md`, `v29/runtime/cordis_sql_driver.py`, `v29/tests/test_m2_driver_port.py`, `v29/tests/test_g2_driver_core_v2.py` | §3 能力与拒绝面、GC-08 边界和 legacy 隔离全部可查；`finish` 在 commit 前事务内重读已写结果与 frozen snapshot，并逐字段核验适配器收到的 reply；不一致必须 rollback，不得发布成功。 |
-| M5 durable upgrade，依赖 M4 边界与 M3 locked primitive | `v29/cordis/upgrade_switch.py`, `v29/tests/test_g2_upgrade_switch.py` | §4 全链从新进程仅用 DB 恢复；确认真正 `disposed`，旧地址释放不算退役；没有 stale write。依赖 M6 通用 scanner 前，测试可调用 M5 的生产 step，不能手写 reducer。 |
+| M5a advance reply contract prerequisite，依赖 M4 | `docs/designs/v29-g2-command-reply-v2.md`, `v29/cordis/sql_command_port.py`, `v29/tests/test_m2_command_port.py`, `docs/reviews/v29-g2-closure-m5a.md` | 对账 SQL 实际返回与 M2 closed union；为 schema 已定义的 `ready_effects` 增加严格版本化形状校验，替换错误负例，M2/M3 保护回归全绿。 |
+| M5 durable upgrade，依赖 M5a 边界与 M3 locked primitive | `v29/cordis/upgrade_switch.py`, `v29/tests/test_g2_upgrade_switch.py` | §4 全链从新进程仅用 DB 恢复；确认真正 `disposed`，旧地址释放不算退役；没有 stale write。依赖 M6 通用 scanner 前，测试可调用 M5 的生产 step，不能手写 reducer。 |
 | M6 本地 lifecycle/recovery，依赖 M5，并复用 M3 | `v29/cordis/lifecycle_scanner.py`, `v29/cordis/lifecycle_driver.py`, `v29/tests/test_g2_lifecycle_recovery.py` | §5 事件和自产债务闭环；生产有界 `run_once` 可推进已授权 phase，不靠测试脚本拼续步。 |
 | M7 command/coeffect/bypass 与偏差对账，依赖 M6 | `v29/tests/test_g2_core_matrices.py`, `v29/tests/vectors/g2-core-matrices-v2.json`, `docs/designs/v29-g2-advance-reconciliation-v2.md` | §5 矩阵无未分类格、§7 各偏差有技术处置；测试用实际 port/SQL。若发现产品缺口，按 §1 单列修复，不把 gate-only 提交说成里程碑完成。 |
 | M8 integrated successor 两行，依赖 M6/M7 | `v29/tests/test_g2_integrated_successor.py` | §6 28 格与双序竞争；四项 deferred 不进本阶段 writer。若未通过，可显式把 M8 移至 Core closeout 之后：M9 登记未满足或有证据的 scoped partial，不让 integrated 阻塞 Core；补交时另发 successor binding revision 并重跑，不能后台绕过失败。 |
@@ -45,6 +46,12 @@ M5/M6 默认不改 `_LockedCommandExecution` 或现有 dispose 模块；如公�
 **M4 实证修订（2026-12-25）。** 首次 Orchestrate 在 `9577211` 记录的真实故障探针证明：`SqlCordisDriverPort.finish` 只验证 `advance_v2` 回包的 bytea/JSON/effect ID 形状，没有在提交前重读已写结果与 frozen snapshot；故障注入可让适配器返回持久状态中不存在的 `emitted` successor。为满足本节原有退出条件，M4 独占写集显式增加 `v29/runtime/cordis_sql_driver.py` 与 `v29/tests/test_m2_driver_port.py`。修复必须在同一 writer 事务内、commit 前重读受保护 effect/run/snapshot 及真实 successor 事实，逐字段比较 normalized reply；任何不一致回滚并不发布 settled。不得用 postcommit 断言、test-only adapter 或削弱 reply validator 代替。新增 M4 gate 必须包含该故障向量及 reverse 对照（真实 reply 与持久状态一致时仍可提交）。
 
 其余三个 port 不收窄成类型存在：M2 Command 验 3 kinds 和 5 reconcile actions / closed bytes / error/replay/conflict/zero writes；Query 验两种点查及不可见与缺失同字节、无写、无 RLS 声称（read-only 不适用 mutating replay/conflict）；Session 验 start/poll/wait/cancel/steer/respond、原 bytes、既有绑定与 receipt、poll/wait 无新 mutation receipt；各验证 ACL、精确 transaction ownership 和 commit-unknown（仅变更操作）。
+
+## 3a. M5a：advance reply 合同 prerequisite
+
+首次 M5 实证（`docs/reviews/v29-g2-closure-m5.md`）证明 listener-bearing activation continuation 的真实 SQL 成功回包包含 `ready_effects`，而 M2 `validate_command_response` 的 closed union 拒绝该键。`schema_v2.sql` 与 advance 设计都定义该字段，因此不能通过删除 SQL 字段或放宽为任意键来求绿。
+
+M5a 发布 `v29-g2-command-reply-v2`：成功 reply 在原有 `v/disposition/effect_id/emitted/revision/claim` 与可选 `reason` 之外，允许**可选** `ready_effects`。其形状必须为 array，每项恰为 `{effect_id: canonical UUID, kind: "listener_call"}`，且所有 ID 属于 emitted 集合、无重复；缺省不添加，未知键/错误 kind/非 canonical UUID/重复或非 emitted 引用一律 `invalid_reply` 并在 commit 前 rollback。错误 reply 仍保持原闭集。M2 静态负例中“ready_effects 一律非法”替换为上述正例和细粒度负例；M2/M3 live 回归证明普通 command 字节不变，listener continuation 可验证通过。该修订只扩展被 schema 实际产生的字段，不改变 disposition、error、claim 或 replay 语义。
 
 ## 4. M5：install → drain → switch → retire
 
