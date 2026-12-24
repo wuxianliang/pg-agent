@@ -1,6 +1,6 @@
 # V29 G2 Conformance Matrix
 
-Status: **G2 is not closed.** This matrix records **Stage 0 (registry unfreeze)** and the ported-kernel slices **B1–B7** — B1–B4 in §4a–§4d, B5 (pin/inverse/event/debt/concurrency) in §4e, B6 (operator authority surface) in §4f, B7 (migration receipt/coverage) in §4f.1. The normative §4 coverage rows are unchanged: **2 `pass`, 2 `partial`, 11 `not_run`, 7 non-claims `not_applicable`**; the six §4e.1 parks remain visible, and no row here awards vector credit without its gate.
+Status: **G2 is not closed.** The 2026-12-25 closure confirmation at HEAD `97b562a` is recorded in `docs/reviews/v29-g2-closure-confirmation-2026-12-25.md`: base acceptance passes, but G2-Core and integrated closure remain incomplete. This matrix records **Stage 0 (registry unfreeze)** and the ported-kernel slices **B1–B7** — B1–B4 in §4a–§4d, B5 (pin/inverse/event/debt/concurrency) in §4e, B6 (operator authority surface) in §4f, B7 (migration receipt/coverage) in §4f.1. The normative §4 coverage rows are unchanged: **2 `pass`, 2 `partial`, 11 `not_run`, 7 non-claims `not_applicable`**; the six §4e.1 parks remain visible, and no row here awards vector credit without its gate.
 
 ## 1. Scope and authority
 

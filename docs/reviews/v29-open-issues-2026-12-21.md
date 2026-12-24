@@ -20,7 +20,7 @@
 |---|---|---|
 | G0 | candidate freeze，未签认 | D1、D2、D4–D10（D3 是 closed_artifact，不抵消 D1/D10） |
 | G1 | skeleton 有证据，**不是 gate pass** | 继承 D2、D4–D10；G1-R 另有 4 条 open |
-| G2 | **G2 is not closed** | 22 行中 2 pass / 2 partial / 11 not_run / 7 not_applicable；6 个 §4e.1 park 已于 2026-12-22 复审（successor 两项旧理由失效，debt-matrix 理由收窄）；M3 已提供 keyset/deferred/dispose-recovery 直接证据，但 M1 cross-coverage v1 尚未绑定；D-G2-10/15/17/18 仍 open |
+| G2 | **G2 is not closed**（2026-12-25 关闭确认） | base acceptance 8/2585 通过，但 coverage 仍 2 pass / 2 partial / 11 not_run / 7 not_applicable；M2/M3 focused gates 通过，但 M1 cross-coverage v1 不能绑定；upgrade switch 未实现，Driver prepare/finish partial；6 个 park 仍在 integrated 分母；D-G2-10/15/18 仍 open，D-G2-17 已关闭。见 `docs/reviews/v29-g2-closure-confirmation-2026-12-25.md` |
 | G3 | frozen HEAD `47deacf` 上 full-scope closeout evidence complete；A/B 连续两次 closeout pass，regression 24 gates / 1213 例、aggregate 19/19、vector 21 pass/0 not_run/2 deferred；B coverage GC-01..GC-11 all pass；post-documentation 新 HEAD `298279b` verification 已完成 | GC-09/GC-10/GC-11 均 pass；GC-05..GC-08 的 scoped/partial 技术边界仍保留但不是缺失 closeout evidence；D-G3-01a/b accepted；R2/F7 仅在 private trusted-clock contract 内关闭；不推 G4/G5、不声称 exactly-once/multi-host/universal clock |
 | G4 | S0–S3 绿，带明确 scope 限制 | D-G4-03…08 六条 open |
 
@@ -107,11 +107,10 @@ RP-07R 补充：scratch-cluster 的路径硬化（`_write_private_json` 之外�
 > **2026-12-21 更新**：D-G2-14 已于当日关闭（`v29-g2-deviation-ledger.md` §7）。它只是台账过期——
 > 内核早已把 unknown-effect / inverse-unknown 诊断写入 `v29_cordis.debts`，operator `debt_resolve`
 > 写 `debt_resolutions`，debt gate 136 例 + operator 23 例已覆盖关闭条件。
-| D-G2-17 | C | step 7 需要一次 `SET LOCAL check_function_bodies = off;`（helper 有循环引用），因此建库成功不能证明未执行分支的 body 对 v29 schema 有效 |
-| D-G2-18 | C | `schema_v2_adaptations.sql` 的 12 处手写替换（`role_family`、`advance`、`install_preflight` 等）保真度仍是 review debt |
+| D-G2-18 | C | `schema_v2_adaptations.sql` 的 replacement 逐条合同对账与未覆盖分支保真度仍是 review debt；现行调查统计为 23 个（含 `debt_resolve`），旧记录的 12 个已过期 |
 
 历史 Stage-0 行（`D-G2-01`、`D-G2-03`）已被移植内核取代但仍作为历史记录保留；`D-G2-04` 是写边界修订（close 条件：§13.4 改写成 module-ownership 表）；`D-G2-08`/`D-G2-09` 已撤回/记录。
-已关闭：D-G2-02、11、12、13、16、19、20、21。
+已关闭：D-G2-02、11、12、13、16、17、19、20、21。D-G2-17 于 2026-12-24 关闭：默认 body checking 下整链应用通过；三处动态 SQL 仍在该关闭范围之外。
 
 ### 3.3 继承的 open 项（G2 ledger §3）
 
