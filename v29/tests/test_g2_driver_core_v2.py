@@ -155,6 +155,18 @@ def static_finish_reverse_controls() -> None:
 
 
 def static_boundary_contract() -> None:
+    port, writer, _reader = m2.static_port(legacy=True)
+    prepared = port.prepare({"run_id": m2.RUN})
+    dict_handle = {"run_id": m2.RUN, "effect_id": m2.EFFECT,
+                   "token": dict(prepared["handle"].token)}
+    expect("invalid_handle", lambda: port.finish({"handle": dict_handle, "result": good_result()}),
+           "dict fake handle/token is not a capability")
+    expect("invalid_request", lambda: port.finish({"handle": prepared["handle"],
+           "result": {"v": 1, "class": "success", "claim": dict(prepared["handle"].token),
+                      "body": {"kind": "model_call", "result": {}}}}),
+           "arbitrary settlement envelope is not an ExecutionResult")
+    check(writer.commit_count == 1, "fake handle/envelope performs no settle commit")
+
     source = (ROOT / "v29/runtime/cordis_sql_driver.py").read_text()
     finish = source[source.index("    def finish(self"):]
     advance_at = finish.index("self._advance(handle.effect_id")
@@ -333,6 +345,28 @@ def live_commit_unknown_boundary() -> None:
     live_commit_unknown_one("after")
 
 
+def live_expired_claim_not_reclaimed() -> None:
+    world = m2.open_world()
+    try:
+        run_id = start_run(world)
+        port = m2.SqlCordisDriverPort(world.runtime, world.reader, lease_ms=1)
+        prepared = port.prepare({"run_id": run_id})
+        live_check(prepared["disposition"] == "prepared", "one-millisecond claim is prepared")
+        effect_id = prepared["handle"].effect_id
+        m2.row(world, "SELECT pg_sleep(0.02)", ())
+        expired = m2.row(world, "SELECT lease_until <= clock_timestamp() FROM v29_cordis.effects "
+                                "WHERE effect_id=%s::uuid", (effect_id,))[0]
+        live_check(expired is True, "claim lease is actually expired in database time")
+        live_check(m2.new_port(world).prepare({"run_id": run_id}) == {"disposition": "no_work"},
+                   "expired claimed effect is not reclaimed or redispatched")
+        state = effect_state(world, effect_id)
+        live_check(state[0] == "claimed" and state[1] == prepared["handle"].token["attempt"]
+                   and state[2] == prepared["handle"].token["fence"],
+                   "expiry leaves claim token and state untouched")
+    finally:
+        close_world(world)
+
+
 STATIC_LANES: dict[str, list[Callable[[], Any]]] = {
     "driver_v2.prepare_claim": [m2.static_wire_and_authority, m2.static_prepare],
     "driver_v2.prepare_recovery": [m2.static_projection_only],
@@ -344,7 +378,8 @@ STATIC_LANES: dict[str, list[Callable[[], Any]]] = {
 LIVE_LANES: dict[str, list[Callable[[], Any]]] = {
     "driver_v2.prepare_claim": [m2.live_refused_claim, m2.live_foreign_cancel_terminal,
                                  m2.live_competition, m2.live_ready_obligation,
-                                 m2.live_ambiguous_and_permissions, m2.live_g4_negative],
+                                 m2.live_ambiguous_and_permissions, m2.live_g4_negative,
+                                 live_expired_claim_not_reclaimed],
     "driver_v2.prepare_recovery": [m2.live_projection_recovery],
     "driver_v2.finish_legacy": [m2.live_model_tool_success, m2.live_tool_error, m2.live_error_and_unknown,
                                  live_finish_fault_and_reverse, live_restart_handle_isolation],

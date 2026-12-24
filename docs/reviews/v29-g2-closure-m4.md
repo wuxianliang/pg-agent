@@ -4,6 +4,8 @@
 结论：**M4 COMPLETE for the scoped driver-core-v2 milestone**；这不是 G2 Core 或 integrated closure 结论。
 Base：`rp/v29-g2-closure` at `5ddbc12`；本 review 对应其后的 M4 patch。运行目录为 worktree root，解释器为 `/Users/wxl/Projects/pg-agent/.venv/bin/python`。Live 使用 disposable PostgreSQL scratch clusters 与 fake typed callbacks；无真实 provider/network IO。Authority: [deep plan §3](../plans/v29-g2-closure-deep-plan-2026-12-25.md#3-m4driver-精确版本化收窄).
 
+Source under test for this final record: `914ef1b1052e6798129ab2458ce31d8d49bac864` plus the current uncommitted M4 corrections: restoration of the accidentally dropped `_driver_error`, explicit expired-lease and dict-handle/arbitrary-envelope gate cells, and this review update. The concurrent session created and pushed `914ef1b`; this final validation did not commit or push. Unrelated concurrent M5 paths (`uv.lock`, `v29/cordis/upgrade_switch.py`) are outside this review and were not used as evidence.
+
 ## 1. Blocker and production fix
 
 修复前已实证：fault cursor 只在真实 `advance_v2` 后替换 writer cursor 返回的 emitted UUID，旧 `SqlCordisDriverPort.finish` 仍输出：
@@ -41,7 +43,7 @@ PYTHONDONTWRITEBYTECODE=1 /Users/wxl/Projects/pg-agent/.venv/bin/python v29/test
 [lane] driver_v2.prepare_recovery pass
 [lane] driver_v2.finish_legacy pass
 [lane] driver_v2.boundary pass
-[counts] static_cases=164 live_cases=0
+[counts] static_cases=162 live_cases=0
 [passed] g2-driver-core-v2; live=no; lanes=4; cleanup=not_applicable
 ```
 
@@ -58,7 +60,7 @@ PYTHONDONTWRITEBYTECODE=1 /Users/wxl/Projects/pg-agent/.venv/bin/python v29/test
 [lane] driver_v2.prepare_recovery pass
 [lane] driver_v2.finish_legacy pass
 [lane] driver_v2.boundary pass
-[counts] static_cases=169 live_cases=126
+[counts] static_cases=167 live_cases=133
 [passed] g2-driver-core-v2; live=yes; lanes=4; cleanup=pass
 ```
 
@@ -100,10 +102,10 @@ M3 live lanes分别输出 `crash_restart=84`、`lost_ack=97`、`competition=89`�
 
 ## 4. Lane verdicts
 
-- `driver_v2.prepare_claim`：**met**。static/live lane 通过，包含 authority、foreign/copied/stale handle、competition、cancel/terminal、ready-obligation 与 permission refusal cells。
+- `driver_v2.prepare_claim`：**met**。static/live lane 通过，包含 authority、foreign/copied/stale handle、competition、cancel/terminal、ready-obligation 与 permission refusal cells。实际将 lease 设为 1ms 并以 database clock 证明已过期后，仍为 `no_work`，原 attempt/fence/claimed 不变。
 - `driver_v2.prepare_recovery`：**met**。valid/refused/missing GC-08 recovery matrix 保持 projection-only/zero dispatch；projection authority 未被 legacy finish 替代。
 - `driver_v2.finish_legacy`：**met**。production precommit reread/compare/rollback 由 static reply faults、genuine error reverse control、live invented-successor fault、truthful reverse control 与 restart isolation 实证。
-- `driver_v2.boundary`：**met**。busy/busy-entry、rollback、commit_unknown before/after real commit、one-use handle、restart 与 IDLE boundary cells 通过。
+- `driver_v2.boundary`：**met**。busy/busy-entry、rollback、commit_unknown before/after real commit、one-use handle、restart 与 IDLE boundary cells 通过。dict fake handle/token 与 arbitrary settlement envelope 另有直接 static 拒绝断言，且无 settle commit。
 
 ## 5. Remaining boundary
 

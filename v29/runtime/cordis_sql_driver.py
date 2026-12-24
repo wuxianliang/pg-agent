@@ -358,6 +358,10 @@ ORDER BY p.key, p.pin_id
 """
 
 
+def _driver_error(code: str, operation: str = DRIVER_OPERATION, **kwargs: Any) -> PortError:
+    return PortError(code, operation, **kwargs)
+
+
 def _parse_reply(raw: Any, *, operation: str) -> dict[str, Any]:
     if type(raw) is bytes:
         value = raw
