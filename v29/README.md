@@ -250,8 +250,9 @@ uv run --frozen python v29/tests/test_g3_tool_result.py
 ```
 
 The schema-v3/retry-admission gate has 454 cases and is not yet included in the main
-24-gate regression. The current full regression is measured at 24 gates / 1213 cases
-with aggregate composition 19/19. Preliminary closeout run `g3-closeout-prelim-20261222T1725` passed at the same 24/1213 and aggregate 19/19; final same-byte double-run evidence is complete for frozen HEAD `47deacf`; verification on the post-documentation HEAD `298279b` is complete. The historical count composition
+regression. After the D-G2-17 successor contract v3, the current full regression is
+measured at 26 gates / 1318 cases with aggregate composition 19/19; the earlier
+24 gates / 1213 cases remain the historical pre-v3 baseline. Preliminary closeout run `g3-closeout-prelim-20261222T1725` passed at the same 24/1213 and aggregate 19/19; final same-byte double-run evidence is complete for frozen HEAD `47deacf`; verification on the post-documentation HEAD `298279b` is complete. The historical count composition
 is: `test_g3_registry.py` has 139 cases (134 after migration-11 wiring, plus 5 op33
 approval-checkpoint inventory/ACL cases), `test_g3_pg_ledger.py` has 24 cases, and
 `test_g3_native_owner.py` is 45 cases rather than 33 because the op33 approval-checkpoint
@@ -570,7 +571,8 @@ the G2 behavioral evidence.
 
 **G3 baseline qualifier.** Restating the baseline must keep this qualifier:
 the G3 gates were green at the last completed full regression; the current integration tree
-measured regression total is 24 gates / 1213 cases with aggregate composition 19/19, with
+measured regression total is 26 gates / 1318 cases with aggregate composition 19/19 after
+the D-G2-17 v3 contract gates, with
 the preliminary closeout passing and the final same-byte double-run complete for frozen HEAD `47deacf`; post-documentation verification is complete on HEAD `298279b`, and the G1 `execution_sha256` unchanged. G2 is a behavioral invariant here: contract v2 permits a
 controlled catalog/profile exception in root `v29/migrations.py`, so a fresh G2 evidence
 digest may change with that source while `g2_accept=pass`, `g2_evidence=pass`, and
@@ -624,3 +626,43 @@ LISTEN/NOTIFY subscription. The full list is in
 `docs/reviews/v29-g4-deviation-ledger.md`. G4's DDL file boundary
 (D-G4-01) and G1 probe maintenance (D-G4-02) are recorded there and in the
 deep plan.
+
+## M2 Cordis Ports — Real Authority Slice
+
+M2 turns the four pure protocols in `v29/cordis/ports.py` into real, DB-backed
+boundaries without changing the protocols or adding a second writer:
+
+- `SqlCommandPort` maps the closed public command wire onto exactly one
+  `v29_cordis.advance(uuid,bytea)` call. It covers install/reconcile/dispose,
+  canonical/base64 validation, SQL-authoritative identity, replay/conflict,
+  deferred responses, rollback and commit-unknown handling.
+- `SqlQueryPort` uses an independent `v29_readonly` observer and fixed
+  parameterized projections for `command_receipt` and `current_run`. The subject
+  is bound from a trusted writer connection; missing and denied results are
+  byte-identical. This is not RLS or a general resource ACL.
+- `SqlSessionPort` is the production form of the former test-local G4 port. It
+  uses six literal SQL statements and reuses the existing SessionAPI/SQL
+  binding, receipt, run and event authority.
+- `SqlCordisDriverPort` adds a `g4v2`-only prepare/finish bridge. `prepare` performs
+  real claim and projection-only recovery handoff; `finish` is explicitly
+  legacy/no-V25 and typed-result only. `known_not_sent` is never mapped to
+  failure, and projection-only recovery never produces a dispatch.
+
+M2 is scoped: Command, Query and Session are pass within their closed surfaces;
+Driver prepare/finish remain partial. It does not close G2/G2-Core and does not
+upgrade the normative `G2-PORT-PROTOCOLS` row without an explicit cross-coverage
+binding. See `docs/reviews/v29-m2-conformance-matrix-2026-12-24.md` and
+`docs/reviews/v29-m2-deviation-ledger-2026-12-24.md`.
+
+Focused gates:
+
+```bash
+.venv/bin/python v29/tests/test_m2_port_boundary.py
+.venv/bin/python v29/tests/test_m2_command_port.py --live
+.venv/bin/python v29/tests/test_m2_query_port.py --live
+.venv/bin/python v29/tests/test_m2_session_port.py --live
+.venv/bin/python v29/tests/test_m2_driver_port.py --live
+```
+
+M2 does not add these gates to the 26-gate / 1318-case protective regression
+denominator. The existing G1/G2/G3/G4 baseline remains mandatory.
