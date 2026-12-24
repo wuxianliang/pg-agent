@@ -1,176 +1,104 @@
 # V29 G2 closure — M6 review
 
 日期：2026-12-25
-结论：**M6 COMPLETE**。本地 lifecycle scanner/driver 已把事件恢复与三类自产债务消费闭合并联到生产路径；这不是 M7、G2 Core closure 或 integrated closure 结论。
+结论：**M6 COMPLETE（remediated）**。五条 independent-review blocker 均已逐项修复并有 static/live 证据；这不是 M7、G2 Core closure 或 integrated closure 结论。
 
-Base：`rp/v29-g2-closure` at `09ebf5b`（`v29: add durable Cordis upgrade switch driver`）。Authority: [deep plan §5](../plans/v29-g2-closure-deep-plan-2026-12-25.md#5-m6m7残余矩阵与生产路径)。运行目录为 worktree root，解释器为 `.venv/bin/python`（Python 3.12.11）。Live 使用 disposable PostgreSQL scratch clusters、真实 G2 migration chain `(1,2,3,4,5,7)`、真实 `v29c_*` LOGIN 角色、bootstrap 只用于 fixture setup/fault injection/independent readback；无真实 provider/network IO。
+Base：`rp/v29-g2-closure` at `a905a4c`（`v29: add local Cordis lifecycle recovery driver`，本身基于 `09ebf5b`）。Authority: [deep plan §5](../plans/v29-g2-closure-deep-plan-2026-12-25.md#5-m6m7残余矩阵与生产路径)。运行目录为 worktree root。Live 使用 disposable PostgreSQL scratch clusters、真实 G2 migration chain `(1,2,3,4,5,7)`、真实 `v29c_*` LOGIN 角色；bootstrap 只用于 fixture setup/fault injection/independent readback。无真实 provider/network IO。
 
 M6-owned paths under test:
 
-| Path | SHA256 before commit |
+| Path | SHA256 before remediation commit |
 |---|---|
 | `v29/cordis/lifecycle_scanner.py` | `94ba6111a461d13b2fe393c71b483c5c175c0891fbdf30435553cbe3f43448cc` |
-| `v29/cordis/lifecycle_driver.py` | `ec3b3b306e5041b79931682f6b388296032d5b8741c39727cac868e8c5fb1daa` |
-| `v29/tests/test_g2_lifecycle_recovery.py` | `d84a6cd6352c55b09c9e9cb53aa9e9e36900166c988ef783f43192809de6f0dd` |
+| `v29/cordis/lifecycle_driver.py` | `872982c76925478f224059dbd9c883dff366ce5fd8583d04ac7df9c8b28094f0` |
+| `v29/tests/test_g2_lifecycle_recovery.py` | `a4c6c45f27a098ed2bc665e1c6f506325be75bac60b00765f0f013ebbcca8a52` |
 | `docs/reviews/v29-g2-closure-m6.md` | this review |
 
-Pre-existing uncommitted `uv.lock` was not used as evidence, not edited, and not staged. No SQL/DDL, schema migration, `_LockedCommandExecution`, M2 port module, M3 dispose production module, M4 runtime driver, or M5 upgrade production module was changed. M5/M6 scope boundary was preserved: dispose and upgrade execution are delegated to their existing production drivers rather than duplicated in M6.
+Pre-existing uncommitted `uv.lock` was not used as evidence, not edited, and not staged. No SQL/DDL, schema migration, `_LockedCommandExecution`, M2 port module, M3 dispose production module, M4 runtime driver, or M5 upgrade production module was changed. Dispose and upgrade execution remain delegated to their production drivers.
 
-## 1. Production implementation
+## 1. Independent-review blocker disposition
 
-`v29/cordis/lifecycle_scanner.py` implements a read-only keyset scanner over an authenticated readonly query observer:
+### B1 — lease expiry evidence semantics: resolved
 
-- fixed work kinds, in stable scan order: `continuation`, `debt`, `dispose_pending`, `lifecycle_control`, `listener_recovery`, `upgrade_phase`;
-- cursor shape `(work_kind, work_id)` as a scan position only, never completion state;
+`ListenerRecoveryEvidence` is now a closed, validated input with `effect_id`, `claim_owner`, `attempt`, `fence`, `proof`, and `evidence_ref`; accepted proofs are `worker_crash`, `lost_result`, and `unacknowledged_outcome`. The driver matches it exactly against scanner facts and the durable claimed row re-read inside G before advancing unknown. Lease expiry remains only the conservative investigation trigger and still must be true for this implementation, but it is never sufficient evidence.
+
+Live crash lanes use a real fake worker: a separate same-login worker connection performs the actual SQL `claim`, closes without settlement/result return, and the test passes explicit evidence to the driver. Each crash lane also runs an expiry-only control with no evidence: the result is `deferred/recovery_evidence_required`, `advance_called=false`, and the full ordered closure snapshot is byte-for-byte unchanged; no effect becomes unknown and no debt/progress is written.
+
+### B2 — resolved debt must not block or starve production work: resolved
+
+Production readiness is explicit: `BLOCKING_DEBT_STATES = {"open","reconciling","accepted_unknown"}`. `resolved` debt remains scanner-visible metadata and driver-observable, but is not collected into `run_once.blocked_debt_ids` and cannot consume the production blocked-work budget. The resolved-state lanes rescan terminal debt through the real scanner, consume it as zero-write `observed/debt_resolved`, and then verify that `run_once` does not report that debt as a blocker.
+
+### B3 — all 47 lanes use real scanner discovery/consumption: resolved
+
+All event lanes continue to discover candidates through `CordisLifecycleScanner` over a real readonly LOGIN. Debt production/replay/rollback lanes now also use real scanner discovery and driver consumption after committed production/replay; rollback lanes use the scanner to prove no matching debt remained before the committed production proof. Concurrent-resolution lanes scan and zero-write consume `accepted_unknown` before resolution and `resolved` after resolution. Restart and all four state lanes were already scanner-mediated and remain so.
+
+`reconciling` is explicitly emitted as `fixture=consumption-only` in the lane marker because no production/schema transition into that state exists. It is not represented as a produced state. Runtime/operator/readonly direct-write probes still receive `insufficient_privilege` (`42501`).
+
+### B4 — shared oracle, exact replay, changed-bytes/kind conflict: resolved
+
+The gate now has a shared `ordered_full_snapshot` oracle. It validates stable row ordering/identity, canonical JSON serializability, request/effect/event/resolution canonical-byte digests, contiguous ordered global event sequence, and exact event-allocator successor state. `oracle_zero_write` compares complete ordered snapshots exactly; positive settlement/debt production uses `oracle_write` with an explicit allowed-table set and fails on any unexpected table delta.
+
+Every event lane performs exact settlement replay plus stable zero-write `receipt_conflict` probes for changed bytes and changed body kind. Debt probes perform the same settlement exact/conflict oracle for dispatch/execution and command exact replay plus `request_conflict` changed-bytes/kind probes for inverse continuations. Resolution authority additionally proves exact resolution replay, changed-ref `already_terminal`, and resolution-kind conflict behavior without extra rows.
+
+### B5 — duplicate/weakened locked settlement boundary: resolved
+
+`_LockedCommandExecution` cannot parse settlement wires and M2-owned files were not changed. M6 therefore aligns its internal settlement executor to the authoritative primitive rather than keeping the weaker boundary: the port runner is mandatory and is the discard authority; runner-discarded state is fail-closed; G is acquired/proven/re-proven in the same transaction; the bytea cursor type is verified as PostgreSQL type 17; precommit errors roll back; commit failure or non-idle commit is `commit_unknown`; Python never commits around the primitive. Static checks now pin these protections.
+
+## 2. Production implementation after remediation
+
+`v29/cordis/lifecycle_scanner.py` remains a read-only keyset scanner over an authenticated readonly observer:
+
+- fixed work kinds in stable scan order: `continuation`, `debt`, `dispose_pending`, `lifecycle_control`, `listener_recovery`, `upgrade_phase`;
+- cursor `(work_kind, work_id)` is a scan position only, never completion state;
 - default page size 32, hard maximum 1024;
-- every scan runs in a repeatable-read/read-only transaction and ends by rollback;
-- constructor verifies the exact observer and probes the 13-table scan closure for SELECT authority and absence of INSERT/UPDATE/DELETE/TRUNCATE authority;
-- candidates are strictly validated immutable identity plus closed fact sets;
-- scanner performs no write, no `commit`, no `advance`, no reducer logic, and no interpretation of missing rows/timeout as “never sent”.
+- scans run in repeatable-read/read-only transactions and end by rollback;
+- constructor verifies the exact observer and probes the scanner table closure for SELECT authority and absence of write authority;
+- candidates are strictly validated immutable identity plus closed typed fact sets;
+- scanner performs no write, no commit, no advance, no reducer logic, and no inference that timeout/loss means not-sent.
 
 `v29/cordis/lifecycle_driver.py` implements bounded local lifecycle execution:
 
-- consumes scanner candidates and revalidates identity/state inside the same G-critical transaction before any write;
-- performs at most one frozen `advance` per `step`/`run_once` round;
-- never calls `claim`, never redispatches listener work, and never treats lease expiry alone as proof of crash or not-sent;
-- listener recovery uses the original exact claim token and the original unknown-settlement ABI for the same trusted writer owner;
-- conflicting/nonexact receipts are refused or deferred writelessly; exact committed receipts are replay/idle observations rather than new writes;
-- continuation and lifecycle-control commands are generated only for durable authorized work, with versioned anchored ensure keys;
-- dispose and upgrade candidates delegate to `CordisDisposeDriver` and `UpgradeSwitchDriver`;
-- debt candidates are observational only; operator `debt_resolve` remains the only resolution authority;
-- `commit_unknown` discards the driver and returns `unknown`; validation/authority failures map to the existing precommit rollback/refused boundary.
+- consumes scanner candidates and revalidates durable identity/state inside the same G-critical transaction before any write;
+- performs at most one frozen `advance` per step/run round;
+- never calls `claim`, never redispatches listener work, and never treats lease expiry alone as crash/loss proof;
+- listener recovery uses the exact original claim token plus explicit same-owner recovery evidence;
+- busy/unexpired, foreign-owner, stale, missing-evidence, and mismatched-evidence cases are zero-write deferred/refused outcomes;
+- continuation/lifecycle-control commands use durable state and versioned anchored ensure keys;
+- dispose/upgrade candidates delegate to their production drivers;
+- debt candidates are observational only; operator `debt_resolve` remains the only resolution authority.
 
-One checkpoint defect was corrected during M6 validation: `lifecycle_ensure_key` now rejects non-canonical anchors by requiring lowercase hex SHA-256-shaped digest text, rather than accepting arbitrary 64-character strings.
+## 3. Fixed 47-lane matrix and live evidence
 
-## 2. Fixed lane matrix and fixture decisions
-
-The gate uses a fixed versioned enumeration in `v29/tests/test_g2_lifecycle_recovery.py`; lanes cannot be skipped implicitly.
-
-### Event recovery — 20 lanes
-
-`emit/parallel/serial/bail/waterfall` × four recovery vectors:
-
-- `EV-<MODE>-CRASH-UNKNOWN`
-- `EV-<MODE>-BUSY-FOREIGN-STALE`
-- `EV-<MODE>-SETTLE-RACE`
-- `EV-<MODE>-REPLAY-RESTART`
-
-Each fixture starts from real production dispatch/listener materialization. The host listener is claimed by a real runtime LOGIN. Scanner discovery uses a real readonly LOGIN. Recovery is performed only through `CordisLifecycleDriver`/`run_once`.
-
-The kernel permits only one singleton root install (`unique_root`). The gate therefore shares one root owner per scratch cluster and isolates independent listener fixtures by exact fiber-id listener filters. This preserves independent activation dispatches without violating the kernel invariant.
-
-### Debt lifecycle — 27 lanes
-
-`dispatch/execution/inverse` × consumption states:
-
-- `DB-<KIND>-STATE-OPEN`
-- `DB-<KIND>-STATE-RECONCILING`
-- `DB-<KIND>-STATE-RESOLVED`
-- `DB-<KIND>-STATE-ACCEPTED_UNKNOWN`
-
-plus per-kind lifecycle aspects:
-
-- `DB-<KIND>-PRODUCTION`
-- `DB-<KIND>-REPLAY`
-- `DB-<KIND>-ROLLBACK`
-- `DB-<KIND>-RESTART`
-- `DB-<KIND>-CONCURRENT-RESOLUTION`
-
-The three debt kinds are produced by real SQL behavior:
-
-1. `dispatch`: real host listener claim followed by an exact unknown settlement;
-2. `execution`: real run start/model-call path after the explicitly labelled historical `chat_tool` fixture used by the existing debt gate;
-3. `inverse`: bootstrap-inserted unknown inverse contribution followed by the real close-start command path.
-
-No debt row is directly seeded as a produced-state claim. `reconciling` remains an explicitly labelled consumption fixture because no production/schema transition into that state exists; every kind also has real production proof, and live probes prove runtime/operator/readonly roles cannot directly write `v29_cordis.debts`.
-
-## 3. What the live gate proved
-
-The final end-to-end live run exited 0 and printed all 47 lane markers exactly once:
+The fixed enumeration is unchanged: 20 event lanes (`emit/parallel/serial/bail/waterfall` × crash/busy/race/restart) plus 27 debt lanes (`dispatch/execution/inverse` × production/replay/rollback/restart/concurrent-resolution and four states). The final live run printed each lane exactly once. Every lane marker carries:
 
 ```text
-[lane] EV-EMIT-CRASH-UNKNOWN pass
-[lane] EV-EMIT-BUSY-FOREIGN-STALE pass
-[lane] EV-EMIT-SETTLE-RACE pass
-[lane] EV-EMIT-REPLAY-RESTART pass
-[lane] EV-PARALLEL-CRASH-UNKNOWN pass
-[lane] EV-PARALLEL-BUSY-FOREIGN-STALE pass
-[lane] EV-PARALLEL-SETTLE-RACE pass
-[lane] EV-PARALLEL-REPLAY-RESTART pass
-[lane] EV-SERIAL-CRASH-UNKNOWN pass
-[lane] EV-SERIAL-BUSY-FOREIGN-STALE pass
-[lane] EV-SERIAL-SETTLE-RACE pass
-[lane] EV-SERIAL-REPLAY-RESTART pass
-[lane] EV-BAIL-CRASH-UNKNOWN pass
-[lane] EV-BAIL-BUSY-FOREIGN-STALE pass
-[lane] EV-BAIL-SETTLE-RACE pass
-[lane] EV-BAIL-REPLAY-RESTART pass
-[lane] EV-WATERFALL-CRASH-UNKNOWN pass
-[lane] EV-WATERFALL-BUSY-FOREIGN-STALE pass
-[lane] EV-WATERFALL-SETTLE-RACE pass
-[lane] EV-WATERFALL-REPLAY-RESTART pass
-[lane] DB-DISPATCH-ROLLBACK pass
-[lane] DB-DISPATCH-PRODUCTION pass
-[lane] DB-DISPATCH-REPLAY pass
-[lane] DB-DISPATCH-RESTART pass
-[lane] DB-DISPATCH-STATE-OPEN pass
-[lane] DB-DISPATCH-STATE-RECONCILING pass
-[lane] DB-DISPATCH-STATE-ACCEPTED_UNKNOWN pass
-[lane] DB-DISPATCH-CONCURRENT-RESOLUTION pass
-[lane] DB-DISPATCH-STATE-RESOLVED pass
-[lane] DB-EXECUTION-ROLLBACK pass
-[lane] DB-EXECUTION-PRODUCTION pass
-[lane] DB-EXECUTION-REPLAY pass
-[lane] DB-EXECUTION-RESTART pass
-[lane] DB-EXECUTION-STATE-OPEN pass
-[lane] DB-EXECUTION-STATE-RECONCILING pass
-[lane] DB-EXECUTION-STATE-ACCEPTED_UNKNOWN pass
-[lane] DB-EXECUTION-CONCURRENT-RESOLUTION pass
-[lane] DB-EXECUTION-STATE-RESOLVED pass
-[lane] DB-INVERSE-ROLLBACK pass
-[lane] DB-INVERSE-PRODUCTION pass
-[lane] DB-INVERSE-REPLAY pass
-[lane] DB-INVERSE-RESTART pass
-[lane] DB-INVERSE-STATE-OPEN pass
-[lane] DB-INVERSE-STATE-RECONCILING pass
-[lane] DB-INVERSE-STATE-ACCEPTED_UNKNOWN pass
-[lane] DB-INVERSE-CONCURRENT-RESOLUTION pass
-[lane] DB-INVERSE-STATE-RESOLVED pass
+oracle=ordered-full-snapshot+canonical-bytes+allocator+no-unexpected-delta scanner=real
 ```
+
+The three reconciling lanes additionally carry `fixture=consumption-only`.
 
 Final marker:
 
 ```text
-[passed] g2-lifecycle-recovery; static_cases=42; live_cases=641; live=yes; lanes=47; cleanup=pass
+[passed] g2-lifecycle-recovery; static_cases=45; live_cases=38012; live=yes; lanes=47; cleanup=pass
 ```
 
-Representative assertions behind those lane markers include:
+Representative live assertions include:
 
-- exactly one persisted unknown receipt, dispatch debt, and dispatch-progress projection for a recovered listener;
+- exactly one persisted unknown receipt, dispatch debt, and dispatch-progress projection for evidenced recovery;
+- expiry-only investigation is zero-write/no-unknown in every crash mode;
 - no duplicate listener child and no fabricated next sequential child for serial/bail/waterfall;
-- emit parent completion is not reversed by child unknown; parallel remains partial/incomplete until sibling outcomes exist;
-- unexpired lease is `claim_busy` and zero-write;
-- foreign runtime owner is `actor_mismatch` and zero-write;
-- stale pre-recovery candidates are revalidated inside G and remain zero-write;
-- recovery vs real settlement competition is serialized by observed PostgreSQL lock waiters, with exactly one winner and exact replay/stale loser behavior;
-- restart rescan does not rediscover terminal unknown work, while exact settlement reread is replay and zero-write;
-- global event allocator/projection remains contiguous with no duplicate IDs;
-- rollback of unknown/debt-producing operations restores an exactly equal durable snapshot;
-- debt scanner/driver observation is zero-write in all four states;
-- restart rediscovery of open debt remains observational;
-- concurrent operator resolutions use observed row-lock waiting; winner commits `resolved`, loser receives stable `already_terminal`, and the loser has no resolution row;
-- physical debt rows and metadata resolution remain distinct; the driver never auto-resolves.
+- unexpired lease is `claim_busy`, foreign owner is `actor_mismatch`, stale candidates are `stale_claim`, all writeless;
+- recovery/settlement competition is serialized through observed PostgreSQL lock waiters with exactly one winner and exact replay/stale loser behavior;
+- restart does not rediscover terminal unknown work; exact settlement reread is replay/zero-write;
+- rollback restores an exactly equal ordered full closure snapshot;
+- real scanner consumption observes open/reconciling/accepted_unknown/resolved debts without resolution or writes;
+- concurrent operator resolutions show row-lock waiting; one winner commits, the loser receives stable `already_terminal`, and exact replay/conflict probes add no rows;
+- allocator/global event projection remains contiguous with no duplicates or unexpected allocation.
 
-## 4. Production path smoke inside the same gate
+## 4. Production-path smoke in the same gate
 
-Beyond the fixed 47 lanes, the same live gate includes non-lane production smoke for the remaining scanner work kinds:
-
-- real ready continuation rediscovery exactly matches the manual continuation choice, then bounded `run_once` consumes the continuation chain to activation without test-script stitching;
-- `dispose_pending` is delegated through `run_once` to the production dispose driver;
-- an exact upgrade start receipt is discovered as `upgrade_phase`, and bounded `run_once` arbitration reaches an authorized upgrade phase delegated to the production upgrade driver;
-- legal closing lifecycle-control work progresses through one locked ensure advance, and reusing the stale candidate is zero-write.
-
-These checks are intentionally not extra lane IDs; the lane count remains exactly the plan-fixed 47.
+Beyond the fixed lanes, the same live gate retains non-lane production smoke: real continuation rediscovery/consumption to activation, dispose delegation, upgrade-phase delegation, legal lifecycle-control ensure progression, and stale ensure replay/zero-write behavior. These are deliberately not extra lane IDs.
 
 ## 5. Commands actually run
 
@@ -178,40 +106,26 @@ All commands were run from the worktree root and exited 0.
 
 | Command | Final output |
 |---|---|
-| `.venv/bin/python -m py_compile v29/cordis/lifecycle_driver.py v29/cordis/lifecycle_scanner.py v29/tests/test_g2_lifecycle_recovery.py` | exit 0 |
-| `.venv/bin/python v29/tests/test_g2_lifecycle_recovery.py` | `[passed] g2-lifecycle-recovery; static_cases=42; live_cases=0; live=no; cleanup=not_applicable` |
-| `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python v29/tests/test_g2_lifecycle_recovery.py --live` | `[passed] g2-lifecycle-recovery; static_cases=42; live_cases=641; live=yes; lanes=47; cleanup=pass` |
-| `.venv/bin/python v29/tests/test_m2_command_port.py` | `[passed] v29 m2 command port checks; cases=311; live_cases=0; live=no` |
-| `.venv/bin/python v29/tests/test_m2_command_port.py --live` | `[passed] v29 m2 command port checks; cases=581; live_cases=266; live=yes` |
-| `.venv/bin/python v29/tests/test_m2_port_boundary.py` | `[passed] v29 m2 port boundary checks; cases=445; live_cases=0; live=no` |
-| `.venv/bin/python v29/tests/test_m2_port_boundary.py --live` | `[passed] v29 m2 port boundary checks; cases=445; live_cases=20; live=yes` |
-| `.venv/bin/python v29/tests/test_m3_dispose_scanner.py` | `[passed] v29 m3 dispose scanner checks; static_cases=224; live_cases=0; live=no; cleanup_proof=not_applicable; exit_code=0` |
-| `.venv/bin/python v29/tests/test_m3_dispose_scanner.py --live` | `[passed] v29 m3 dispose scanner checks; static_cases=224; live_cases=97; live=yes; cleanup_proof=true,true; exit_code=0` |
-| `.venv/bin/python v29/tests/test_m3_dispose_driver.py` | `[passed] v29 m3 dispose driver checks; static_cases=187; live_cases=0; live=no; cleanup_proof=not_applicable; exit_code=0` |
-| `.venv/bin/python v29/tests/test_m3_dispose_driver.py --live` | `[passed] v29 m3 dispose driver checks; static_cases=187; live_cases=77; live=yes; cleanup_proof=true,true,true; exit_code=0` |
-| `.venv/bin/python v29/tests/test_m3_dispose_recovery.py` | `[passed] v29 m3 dispose recovery checks; static_cases=37; live_cases=0; live=no; cleanup_proof=not_applicable; exit_code=0` |
-| `.venv/bin/python v29/tests/test_m3_dispose_recovery.py --live` | `[passed] v29 m3 dispose recovery checks; static_cases=37; live_cases=293; live=yes; cleanup_proof=true,true,true,true; exit_code=0` |
-| `.venv/bin/python v29/tests/test_g2_upgrade_switch.py` | `[passed] v29-g2-upgrade-switch; live=no; lanes=18; cleanup=not_applicable` |
-| `.venv/bin/python v29/tests/test_g2_upgrade_switch.py --live` | `[passed] v29-g2-upgrade-switch; live=yes; lanes=18; cleanup=pass` |
+| `python3 -m py_compile v29/cordis/lifecycle_driver.py v29/cordis/lifecycle_scanner.py v29/tests/test_g2_lifecycle_recovery.py` | exit 0 |
+| `uv run --frozen python v29/tests/test_g2_lifecycle_recovery.py` | `[passed] g2-lifecycle-recovery; static_cases=45; live_cases=0; live=no; cleanup=not_applicable` |
+| `uv run --frozen python v29/tests/test_g2_lifecycle_recovery.py --live` | `[passed] g2-lifecycle-recovery; static_cases=45; live_cases=38012; live=yes; lanes=47; cleanup=pass` |
+| `uv run --frozen python v29/tests/test_m2_command_port.py` | `[passed] v29 m2 command port checks; cases=311; live_cases=0; live=no` |
+| `uv run --frozen python v29/tests/test_m2_command_port.py --live` | `[passed] v29 m2 command port checks; cases=581; live_cases=266; live=yes` |
+| `uv run --frozen python v29/tests/test_m2_port_boundary.py` | `[passed] v29 m2 port boundary checks; cases=445; live_cases=0; live=no` |
+| `uv run --frozen python v29/tests/test_m2_port_boundary.py --live` | `[passed] v29 m2 port boundary checks; cases=445; live_cases=20; live=yes` |
+| `uv run --frozen python v29/tests/test_m3_dispose_scanner.py` | `[passed] v29 m3 dispose scanner checks; static_cases=224; live_cases=0; live=no; cleanup_proof=not_applicable; exit_code=0` |
+| `uv run --frozen python v29/tests/test_m3_dispose_scanner.py --live` | `[passed] v29 m3 dispose scanner checks; static_cases=224; live_cases=97; live=yes; cleanup_proof=true,true; exit_code=0` |
+| `uv run --frozen python v29/tests/test_m3_dispose_driver.py` | `[passed] v29 m3 dispose driver checks; static_cases=187; live_cases=0; live=no; cleanup_proof=not_applicable; exit_code=0` |
+| `uv run --frozen python v29/tests/test_m3_dispose_driver.py --live` | `[passed] v29 m3 dispose driver checks; static_cases=187; live_cases=77; live=yes; cleanup_proof=true,true,true; exit_code=0` |
+| `uv run --frozen python v29/tests/test_m3_dispose_recovery.py` | `[passed] v29 m3 dispose recovery checks; static_cases=37; live_cases=0; live=no; cleanup_proof=not_applicable; exit_code=0` |
+| `uv run --frozen python v29/tests/test_m3_dispose_recovery.py --live` | `[passed] v29 m3 dispose recovery checks; static_cases=37; live_cases=293; live=yes; cleanup_proof=true,true,true,true; exit_code=0` |
+| `uv run --frozen python v29/tests/test_g2_upgrade_switch.py` | `[passed] v29-g2-upgrade-switch; live=no; lanes=18; cleanup=not_applicable` |
+| `uv run --frozen python v29/tests/test_g2_upgrade_switch.py --live` | `[passed] v29-g2-upgrade-switch; live=yes; lanes=18; cleanup=pass` |
 
-Additional live evidence lines from protective regressions:
-
-```text
-[evidence] m2-command-live profile=g2 applied=1,2,3,4,5,7 deferred=true blocked_unknown=true ack_commit_unknown=true locked_g=true locked_zero_write=true locked_ack_commit_unknown=true ordinary_command_v1_union=true listener_ready_effect=true live_cases=265
-[evidence] m2-boundary-live profile=g2 applied=1,2,3,4,5,7 locked_g=true txid_proof=true zero_write=true ownership_fail_closed=true live_cases=19
-[evidence] m3-scanner-live lane=core profile=g2 applied=1,2,3,4,5,7 installed_excluded=true dispose_pending=true root_actor_visible=true continuation=true restart_rescan=true readonly_acl=true zero_write=true live_cases=55
-[evidence] m3-scanner-live lane=keyset profile=g2 applied=1,2,3,4,5,7 multipage_no_duplicates=true concurrent_add_visible=true live_cases=40
-[evidence] m3-driver-live lane=pin profile=g2 applied=1,2,3,4,5,7 live_cases=18 cleanup_proof=true
-[evidence] m3-driver-live lane=debt profile=g2 applied=1,2,3,4,5,7 live_cases=14 cleanup_proof=true
-[evidence] m3-recovery-live lane=competition profile=g2 applied=1,2,3,4,5,7 same_key=true different_key=true continuation=true lock_barrier=pg_locks live_cases=89 cleanup_proof=true
-[evidence] m3-recovery-live lane=lock_order profile=g2 applied=1,2,3,4,5,7 advisory_g=true row_wait=true canonical_order=scopes_runs_effects_installs_fibers_episodes_contributions_pins live_cases=23 cleanup_proof=true
-[evidence] m5-upgrade-live scenarios=normal_restart_replay,faults_competition,blockers_staleness applied=1,2,3,4,5,7 live_cases=145
-```
-
-Every live cluster used the exact G2 migration chain `(1,2,3,4,5,7)` and passed scratch cleanup proof.
+Protective regression evidence included `locked_g=true`, `locked_zero_write=true`, `locked_ack_commit_unknown=true`, dispose crash/restart/lost-ack recovery, lock-order canonical table ordering, and upgrade normal/restart/replay/fault/blocker coverage. Every live cluster used migration chain `(1,2,3,4,5,7)` and passed cleanup proof.
 
 ## 6. Boundary of the result
 
-M6 completes the scoped local lifecycle/recovery milestone only. It does not claim M7, command/coeffect/bypass closed matrices, integrated closure, or complete product recovery semantics for externally owned work. The scanner cursor remains a scan position, not durable completion state. Lease expiry remains only a conservative investigation trigger. Unknown outcomes remain explicitly uncertain; the driver does not fabricate success, not-sent, redispatch, or automatic debt resolution.
+M6 completes only the scoped local lifecycle/recovery milestone. It does not claim M7, command/coeffect/bypass matrices, integrated closure, or complete recovery semantics for externally owned work. Scanner cursors remain positions rather than durable completion state. Unknown remains explicitly uncertain; the driver does not fabricate success, not-sent, redispatch, or automatic debt resolution.
 
-No incomplete or blocked M6 item remains open.
+No known M6 blocker remains open.

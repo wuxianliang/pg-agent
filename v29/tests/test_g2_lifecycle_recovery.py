@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import hashlib
 import sys
 import threading
 import time
@@ -28,9 +29,10 @@ for path in (str(ROOT), str(TEST_DIR)):
 import cordis_b5_fixture as fx  # noqa: E402
 import test_cordis_debt as debt_gate  # noqa: E402
 import test_cordis_events as events_gate  # noqa: E402
-from v29.contracts.envelope import canonical_json_bytes, parse_canonical_json  # noqa: E402
+from v29.contracts.envelope import canonical_digest, canonical_json_bytes, parse_canonical_json  # noqa: E402
 from v29.cordis.lifecycle_driver import (  # noqa: E402
     CordisLifecycleDriver,
+    ListenerRecoveryEvidence,
     lifecycle_ensure_key,
     validate_advance_response,
 )
@@ -75,13 +77,17 @@ def check_live(ok: bool, label: str) -> None:
         raise AssertionError(label)
 
 
-def mark_lane(lane: str) -> None:
+def mark_lane(lane: str, *, consumption_fixture: bool = False) -> None:
     if lane not in LANES:
         raise AssertionError(f"unknown lane {lane}")
     if lane in PASSED_LANES:
         raise AssertionError(f"duplicate lane pass {lane}")
     PASSED_LANES.add(lane)
-    print(f"[lane] {lane} pass")
+    fixture = " fixture=consumption-only" if consumption_fixture else ""
+    print(
+        f"[lane] {lane} pass oracle=ordered-full-snapshot+canonical-bytes+allocator+no-unexpected-delta"
+        f" scanner=real{fixture}"
+    )
 
 
 def event_lane(mode: str, vector: str) -> str:
@@ -157,6 +163,14 @@ def static_driver_source_and_contract() -> None:
         for inner in ast.walk(node)
     )]
     check([node.name for node in commit_methods] == ["execute"], "static driver: only the locked settlement execute commits")
+    check("ListenerRecoveryEvidence" in production and "recovery_evidence_required" in production
+          and "worker_crash" in production and "lost_result" in production,
+          "static driver: unknown recovery requires explicit same-owner crash/lost-result evidence")
+    check("BLOCKING_DEBT_STATES" in production and '"resolved"' not in production.split("BLOCKING_DEBT_STATES =", 1)[1].split(")", 1)[0],
+          "static driver: production readiness excludes resolved debt from run_once blockers")
+    check("type_code != 17" in production and "self._runner.discarded" in production
+          and "commit_unknown" in production and "mirrors its transaction boundary" in production,
+          "static driver: settlement boundary aligns runner discard, bytea type, and commit-unknown protections")
     anchor_material = {
         "fiber_id": "00000000-0000-4000-8000-000000000001",
         "install_id": "00000000-0000-4000-8000-000000000002",
@@ -415,8 +429,164 @@ def assert_unknown_recovery(chain: fx.ScratchChain, fixture: dict[str, Any], chi
         check_live(dispatch["status"] == "ready", f"{label}: parallel parent remains blocked/incomplete before other children")
 
 
+def row_identity(table: str, row: dict[str, Any]) -> Any:
+    key_fields = {
+        "scopes": ("scope_id",), "installs": ("install_id",), "fibers": ("fiber_id",),
+        "episodes": ("episode_id",), "contributions": ("contribution_id",), "pins": ("pin_id",),
+        "runs": ("run_id",), "effects": ("effect_id",), "events": ("global_seq",),
+        "event_allocator": ("singleton",), "requests": ("principal", "request_key"),
+        "debts": ("debt_id",), "debt_resolutions": ("resolution_id",),
+        "successor_readiness": ("run_id", "stage"), "session_bindings": ("session_id",),
+        "compensation_policies": ("compensation_policy_id",), "operator_approvals": ("approval_ref",),
+        "operator_reconcile_windows": ("window_id",),
+    }
+    fields = key_fields.get(table)
+    if fields is None:
+        return canonical_json_bytes(row)
+    return tuple(row[field] for field in fields)
+
+
+def row_order_key(table: str, row: dict[str, Any]) -> Any:
+    if table == "contributions":
+        return (row["fiber_id"], row["episode_id"], row["seq"], row["contribution_id"])
+    if table == "episodes":
+        return (row["fiber_id"], row["epoch"], row["episode_id"])
+    return row_identity(table, row)
+
+
+def ordered_full_snapshot(chain: fx.ScratchChain, label: str) -> dict[str, list[dict[str, Any]]]:
+    """Independent ordered closure snapshot with canonical-byte and allocator checks."""
+
+    snap = fx.snapshot(chain.bootstrap)
+    canonical_json_bytes(snap)
+    for table in fx.SNAPSHOT_TABLES:
+        rows = snap[table]
+        order_keys = [row_order_key(table, row) for row in rows]
+        identity_keys = [row_identity(table, row) for row in rows]
+        check_live(order_keys == sorted(order_keys) and len(set(identity_keys)) == len(identity_keys),
+                   f"{label}: {table} snapshot rows are ordered unique identities")
+        canonical_json_bytes(rows)
+    for row in snap["requests"]:
+        raw = bytes.fromhex(row["request_canonical_bytes"])
+        check_live(hashlib.sha256(raw).hexdigest() == row["request_digest"], f"{label}: request canonical bytes digest exact")
+    for row in snap["effects"]:
+        check_live(row["input_digest"] == canonical_digest(row["input"]), f"{label}: effect input canonical digest exact")
+        if row["outcome"] is not None:
+            check_live(row["outcome_digest"] == canonical_digest(row["outcome"]), f"{label}: effect outcome canonical digest exact")
+    for row in snap["events"]:
+        check_live(row["payload_digest"] == canonical_digest(row["payload"]), f"{label}: event payload canonical digest exact")
+    for row in snap["debt_resolutions"]:
+        check_live(row["payload_digest"] == canonical_digest(row["payload"]), f"{label}: resolution payload canonical digest exact")
+    seqs = [int(row["global_seq"]) for row in snap["events"]]
+    allocator = snap["event_allocator"]
+    check_live(len(allocator) == 1 and allocator[0]["singleton"] is True, f"{label}: exactly one event allocator row")
+    check_live(int(allocator[0]["next_global_seq"]) == (max(seqs) + 1 if seqs else 1),
+               f"{label}: allocator exactly follows ordered events without unexpected allocation")
+    check_live(seqs == list(range(1, max(seqs) + 1)) if seqs else True,
+               f"{label}: ordered event global sequence has no gap or duplicate")
+    return snap
+
+
+def oracle_zero_write(chain: fx.ScratchChain, operation: Callable[[], Any], label: str) -> Any:
+    before = ordered_full_snapshot(chain, label)
+    result = operation()
+    after = ordered_full_snapshot(chain, label)
+    check_live(before == after, f"{label}: full ordered snapshot exact zero-write/no-unexpected-delta")
+    return result
+
+
+def oracle_write(chain: fx.ScratchChain, operation: Callable[[], Any], label: str, *, allowed_tables: frozenset[str]) -> Any:
+    before = ordered_full_snapshot(chain, label)
+    result = operation()
+    after = ordered_full_snapshot(chain, label)
+    changed = {table for table in before if before[table] != after[table]}
+    check_live(changed <= allowed_tables,
+               f"{label}: no unexpected delta outside {sorted(allowed_tables)}; changed={sorted(changed)}")
+    return result
+
+
 def zero_write_step(chain: fx.ScratchChain, driver: CordisLifecycleDriver, candidate: LifecycleCandidate, label: str) -> Any:
-    return fx.assert_zero_write(chain.bootstrap, lambda: driver.step(candidate), label=label)
+    return oracle_zero_write(chain, lambda: driver.step(candidate), label=label)
+
+
+def fake_worker_crash(chain: fx.ScratchChain, runtime: Any, effect_id: str, lease_ms: int, label: str) -> tuple[dict[str, Any], tuple[ListenerRecoveryEvidence, ...]]:
+    """A separate same-login worker connection claims, then crashes before any result."""
+
+    worker = chain.cluster.connect(login=runtime.login)
+    try:
+        token = claim_effect(worker, effect_id, lease_ms, label + " fake-worker")
+    finally:
+        worker.close()
+    evidence = ListenerRecoveryEvidence(
+        effect_id=effect_id,
+        claim_owner=token["owner"],
+        attempt=token["attempt"],
+        fence=token["fence"],
+        proof="worker_crash",
+        evidence_ref="fw-crash-lost-" + uuid.uuid4().hex[:20],
+    )
+    return token, (evidence,)
+
+
+def assert_settlement_exact_and_conflicts(chain: fx.ScratchChain, connection: Any, effect_id: str, envelope: dict[str, Any], label: str) -> None:
+    exact = oracle_zero_write(
+        chain,
+        lambda: fx.advance(connection, effect_id, envelope, label=label + " exact replay"),
+        label + " exact replay full-oracle",
+    )
+    check_live(exact[1].get("disposition") == "replay", f"{label}: exact settlement bytes replay with zero writes")
+    changed = copy.deepcopy(envelope)
+    changed["body"]["oracle_changed_bytes"] = "changed"
+    changed_result = oracle_zero_write(
+        chain,
+        lambda: fx.advance(connection, effect_id, changed, label=label + " changed bytes"),
+        label + " changed-bytes full-oracle",
+    )
+    check_live(changed_result[1].get("error", {}).get("code") == "receipt_conflict",
+               f"{label}: changed settlement bytes are stable receipt_conflict/zero-write")
+    kind_conflict = copy.deepcopy(envelope)
+    kind_conflict["body"]["kind"] = "tool_call" if kind_conflict["body"].get("kind") != "tool_call" else "listener_call"
+    kind_result = oracle_zero_write(
+        chain,
+        lambda: fx.advance(connection, effect_id, kind_conflict, label=label + " kind conflict"),
+        label + " kind-conflict full-oracle",
+    )
+    check_live(kind_result[1].get("error", {}).get("code") == "receipt_conflict",
+               f"{label}: settlement kind conflict is stable receipt_conflict/zero-write")
+
+
+def assert_command_exact_and_conflicts(chain: fx.ScratchChain, connection: Any, effect_id: str, envelope: dict[str, Any], label: str) -> None:
+    exact = oracle_zero_write(
+        chain,
+        lambda: fx.advance(connection, effect_id, envelope, label=label + " exact command replay"),
+        label + " exact command replay full-oracle",
+    )
+    check_live(exact[1].get("effect_id") == effect_id and "error" not in exact[1],
+               f"{label}: exact command bytes replay/readback with zero writes")
+    body = envelope["body"]
+    kind = body["kind"]
+    key = body["request_key"]
+    changed_payload = copy.deepcopy(body["payload"])
+    changed_payload["oracle_changed_bytes"] = "changed"
+    changed = fx.command(kind, changed_payload, key)
+    changed_result = oracle_zero_write(
+        chain,
+        lambda: fx.advance(connection, effect_id, changed, label=label + " command changed bytes"),
+        label + " command changed-bytes full-oracle",
+    )
+    check_live(changed_result[1].get("error", {}).get("code") == "request_conflict",
+               f"{label}: changed command bytes are stable request_conflict/zero-write")
+    other_kind = "command_dispose" if kind != "command_dispose" else "command_install"
+    kind_conflict = fx.command(other_kind, copy.deepcopy(body["payload"]), key)
+    actor = fx._session_user(connection)
+    other_effect = fx.effect_id_for(fx.principal_id(actor), other_kind, key)
+    kind_result = oracle_zero_write(
+        chain,
+        lambda: fx.advance(connection, other_effect, kind_conflict, label=label + " command kind conflict"),
+        label + " command kind-conflict full-oracle",
+    )
+    check_live(kind_result[1].get("error", {}).get("code") == "request_conflict",
+               f"{label}: same key different command kind is stable request_conflict/zero-write")
 
 
 # ------------------------------ event lanes --------------------------------
@@ -426,15 +596,28 @@ def lane_crash_unknown(chain: fx.ScratchChain, runtime: Any, readonly: Any, mode
     label = f"m6-{mode}-crash"
     fixture = host_fixture(chain, runtime.connection, owner, mode, label)
     child = fixture["children"][0]
-    token = claim_effect(runtime.connection, child["effect_id"], 1, label)
+    token, evidence = fake_worker_crash(chain, runtime, child["effect_id"], 1, label)
     wait_lease_expired(chain, child["effect_id"], label)
     scanner, driver = lifecycle_pair(runtime.connection, readonly.connection)
     candidate = scan_one(scanner, "listener_recovery", child["effect_id"], label)
     check_live(candidate.facts["mode"] == mode and candidate.facts["lease_expired"] is True,
                f"{label}: scanner exposes mode/expiry without deciding crash")
+    expiry_only = oracle_zero_write(
+        chain,
+        lambda: driver.step(candidate, recovery_evidence=()),
+        label + " expiry-only control",
+    )
+    check_live(expiry_only.outcome == "deferred" and expiry_only.reason == "recovery_evidence_required"
+               and expiry_only.advance_called is False,
+               f"{label}: expiry alone is investigation-only/no-write/no-unknown")
     progress_before = len(progress_rows(chain, fixture["dispatch"]["effect_id"]))
     child_count_before = len(events_gate.listener_children(chain, fixture["dispatch"]["effect_id"]))
-    result = driver.run_once(scanner)
+    result = oracle_write(
+        chain,
+        lambda: driver.run_once(scanner, recovery_evidence=evidence),
+        label + " evidenced recovery write",
+        allowed_tables=frozenset({"effects", "events", "event_allocator", "debts"}),
+    )
     check_live(result.outcome == "progressed" and result.step is not None and result.step.advance_called is True,
                f"{label}: bounded run_once performs one recovery advance: {result!r}")
     check_live(result.step.work_kind == "listener_recovery" and result.step.work_id == child["effect_id"],
@@ -445,6 +628,7 @@ def lane_crash_unknown(chain: fx.ScratchChain, runtime: Any, readonly: Any, mode
     check_live(len(events_gate.listener_children(chain, fixture["dispatch"]["effect_id"])) == child_count_before,
                f"{label}: no duplicate listener child")
     events_gate.check_global_event_projection(chain, label)
+    assert_settlement_exact_and_conflicts(chain, runtime.connection, child["effect_id"], unknown_envelope(token), label)
     mark_lane(event_lane(mode, "CRASH-UNKNOWN"))
 
 
@@ -478,6 +662,7 @@ def lane_busy_foreign_stale(chain: fx.ScratchChain, runtime: Any, readonly: Any,
     row = fx._effect_row(chain.bootstrap, child["effect_id"])
     check_live(row["status"] == "succeeded" and row["outcome"] == success_envelope,
                f"{label}: authoritative success remains unchanged")
+    assert_settlement_exact_and_conflicts(chain, runtime.connection, child["effect_id"], success_envelope, label)
     mark_lane(event_lane(mode, "BUSY-FOREIGN-STALE"))
 
 
@@ -532,7 +717,7 @@ def lane_settle_race(chain: fx.ScratchChain, runtime: Any, readonly: Any, mode: 
     label = f"m6-{mode}-race"
     fixture = host_fixture(chain, runtime.connection, owner, mode, label)
     child = fixture["children"][0]
-    token = claim_effect(runtime.connection, child["effect_id"], 1, label)
+    token, evidence = fake_worker_crash(chain, runtime, child["effect_id"], 1, label)
     wait_lease_expired(chain, child["effect_id"], label)
     scanner, _driver = lifecycle_pair(runtime.connection, readonly.connection)
     candidate = scan_one(scanner, "listener_recovery", child["effect_id"], label)
@@ -552,7 +737,11 @@ def lane_settle_race(chain: fx.ScratchChain, runtime: Any, readonly: Any, mode: 
         settle_pid = backend_pid(settle_conn)
         _scanner2, race_driver = lifecycle_pair(driver_conn, readonly.connection)
         barrier = threading.Barrier(3)
-        driver_box = threaded_after_barrier(barrier, f"{label}-driver", lambda: race_driver.step(candidate))
+        driver_box = threaded_after_barrier(
+            barrier,
+            f"{label}-driver",
+            lambda: race_driver.step(candidate, recovery_evidence=evidence),
+        )
         settle_box = threaded_after_barrier(barrier, f"{label}-settle", lambda: fx.advance(settle_conn, child["effect_id"], envelope, label=label + " direct unknown"))
         barrier.wait()
         wait_for_g_waiter(chain, driver_pid, blocker_pid, label + " driver")
@@ -581,6 +770,7 @@ def lane_settle_race(chain: fx.ScratchChain, runtime: Any, readonly: Any, mode: 
     check_live(len(progress_rows(chain, fixture["dispatch"]["effect_id"])) == progress_before + 1,
                f"{label}: race has exactly one durable progress winner")
     events_gate.check_global_event_projection(chain, label)
+    assert_settlement_exact_and_conflicts(chain, runtime.connection, child["effect_id"], envelope, label)
     mark_lane(event_lane(mode, "SETTLE-RACE"))
 
 
@@ -588,11 +778,11 @@ def lane_replay_restart(chain: fx.ScratchChain, runtime: Any, readonly: Any, mod
     label = f"m6-{mode}-restart"
     fixture = host_fixture(chain, runtime.connection, owner, mode, label)
     child = fixture["children"][0]
-    token = claim_effect(runtime.connection, child["effect_id"], 1, label)
+    token, evidence = fake_worker_crash(chain, runtime, child["effect_id"], 1, label)
     wait_lease_expired(chain, child["effect_id"], label)
     scanner, driver = lifecycle_pair(runtime.connection, readonly.connection)
     candidate = scan_one(scanner, "listener_recovery", child["effect_id"], label)
-    result = driver.run_once(scanner)
+    result = driver.run_once(scanner, recovery_evidence=evidence)
     check_live(result.outcome == "progressed" and result.step is not None and result.step.work_id == child["effect_id"],
                f"{label}: initial recovery progressed")
     stored = fx._effect_row(chain.bootstrap, child["effect_id"])["outcome"]
@@ -607,8 +797,8 @@ def lane_replay_restart(chain: fx.ScratchChain, runtime: Any, readonly: Any, mod
         stale = zero_write_step(chain, restart_driver, candidate, label + " restart stale zero-write")
         check_live(stale.outcome == "deferred" and stale.reason == "stale_claim" and stale.advance_called is False,
                    f"{label}: stale pre-restart candidate remains writeless after restart")
-        replayed = fx.assert_zero_write(
-            chain.bootstrap,
+        replayed = oracle_zero_write(
+            chain,
             lambda: fx.advance(restart_writer, child["effect_id"], stored, label=label + " exact replay"),
             label=label + " exact replay zero-write",
         )
@@ -618,6 +808,7 @@ def lane_replay_restart(chain: fx.ScratchChain, runtime: Any, readonly: Any, mod
         readonly_restart.connection.close()
         restart_writer.close()
     assert_unknown_recovery(chain, fixture, child["effect_id"], token, label)
+    assert_settlement_exact_and_conflicts(chain, runtime.connection, child["effect_id"], stored, label)
     mark_lane(event_lane(mode, "REPLAY-RESTART"))
 
 
@@ -641,31 +832,40 @@ def run_event_mode_live(mode: str) -> tuple[tuple[int, ...], bool]:
 # ------------------------------- debt lanes --------------------------------
 
 
-def produce_dispatch_debt(chain: fx.ScratchChain, runtime: Any, owner: fx.OwnerRef, label: str) -> dict[str, Any]:
+def produce_dispatch_debt(chain: fx.ScratchChain, runtime: Any, readonly: Any, owner: fx.OwnerRef, label: str) -> dict[str, Any]:
     fixture = host_fixture(chain, runtime.connection, owner, "parallel", label, listeners=1)
     child = fixture["children"][0]
     token = claim_effect(runtime.connection, child["effect_id"], 5000, label)
     envelope = fx.unknown({"kind": "listener_call"}, token)
-    before = fx.snapshot(chain.bootstrap)
+    before = ordered_full_snapshot(chain, label)
     fx.advance(runtime.connection, child["effect_id"], envelope, commit=False, label=label + " rollback unknown")
     runtime.connection.rollback()
-    check_live(fx.snapshot(chain.bootstrap) == before and debt_rows(chain, kind="dispatch", effect_id=child["effect_id"]) == [],
+    check_live(ordered_full_snapshot(chain, label) == before and debt_rows(chain, kind="dispatch", effect_id=child["effect_id"]) == [],
                f"{label}: rollback is atomic and leaves no dispatch debt")
-    mark_lane(debt_aspect_lane("dispatch", "ROLLBACK"))
-    _raw, response, _request = fx.advance(runtime.connection, child["effect_id"], envelope, label=label + " committed unknown")
+    assert_no_matching_debt_scan(chain, readonly, "dispatch", label, effect_id=child["effect_id"])
+    _raw, response, _request = oracle_write(
+        chain,
+        lambda: fx.advance(runtime.connection, child["effect_id"], envelope, label=label + " committed unknown"),
+        label + " production full-oracle",
+        allowed_tables=frozenset({"effects", "events", "event_allocator", "debts"}),
+    )
     check_live(response.get("disposition") == "committed", f"{label}: unknown settlement committed")
     debts = debt_rows(chain, kind="dispatch", effect_id=child["effect_id"])
     check_live(len(debts) == 1 and debts[0]["state"] == "open" and debts[0]["run_id"] is None,
                f"{label}: real SQL producer projected exactly one open dispatch debt")
-    mark_lane(debt_aspect_lane("dispatch", "PRODUCTION"))
-    replayed = fx.assert_zero_write(chain.bootstrap, lambda: fx.advance(runtime.connection, child["effect_id"], envelope, label=label + " replay"), label=label + " replay zero-write")
+    consume_debt_with_scanner(chain, runtime, readonly, str(debts[0]["debt_id"]), "dispatch", "open", label + " production")
+    replayed = oracle_zero_write(chain, lambda: fx.advance(runtime.connection, child["effect_id"], envelope, label=label + " replay"), label=label + " replay zero-write")
     check_live(replayed[1].get("disposition") == "replay" and len(debt_rows(chain, kind="dispatch", effect_id=child["effect_id"])) == 1,
                f"{label}: exact settlement replay does not duplicate debt")
+    consume_debt_with_scanner(chain, runtime, readonly, str(debts[0]["debt_id"]), "dispatch", "open", label + " replay")
+    assert_settlement_exact_and_conflicts(chain, runtime.connection, child["effect_id"], envelope, label)
+    mark_lane(debt_aspect_lane("dispatch", "ROLLBACK"))
+    mark_lane(debt_aspect_lane("dispatch", "PRODUCTION"))
     mark_lane(debt_aspect_lane("dispatch", "REPLAY"))
     return {"kind": "dispatch", "debt": debts[0], "effect_id": child["effect_id"], "replay_envelope": envelope, "replay_connection": runtime.connection}
 
 
-def produce_execution_debt(chain: fx.ScratchChain, runtime: Any, owner: fx.OwnerRef, label: str) -> dict[str, Any]:
+def produce_execution_debt(chain: fx.ScratchChain, runtime: Any, readonly: Any, owner: fx.OwnerRef, label: str) -> dict[str, Any]:
     model_contract = debt_gate._contract("m6-exec-model-v1", concurrent=True)
     run_contract = debt_gate._contract("m6-exec-run-v1", concurrent=True)
     provider = debt_gate._install_custom(
@@ -701,26 +901,35 @@ def produce_execution_debt(chain: fx.ScratchChain, runtime: Any, owner: fx.Owner
     )
     token = claim_effect(runtime.connection, model["effect_id"], 5000, label + " model")
     envelope = fx.unknown({"kind": "model_call"}, token)
-    before = fx.snapshot(chain.bootstrap)
+    before = ordered_full_snapshot(chain, label)
     fx.advance(runtime.connection, model["effect_id"], envelope, commit=False, label=label + " rollback unknown")
     runtime.connection.rollback()
-    check_live(fx.snapshot(chain.bootstrap) == before and debt_rows(chain, kind="execution", effect_id=model["effect_id"]) == [],
+    check_live(ordered_full_snapshot(chain, label) == before and debt_rows(chain, kind="execution", effect_id=model["effect_id"]) == [],
                f"{label}: rollback is atomic and leaves no execution debt")
-    mark_lane(debt_aspect_lane("execution", "ROLLBACK"))
-    _raw, response, _request = fx.advance(runtime.connection, model["effect_id"], envelope, label=label + " committed unknown")
+    assert_no_matching_debt_scan(chain, readonly, "execution", label, effect_id=model["effect_id"])
+    _raw, response, _request = oracle_write(
+        chain,
+        lambda: fx.advance(runtime.connection, model["effect_id"], envelope, label=label + " committed unknown"),
+        label + " production full-oracle",
+        allowed_tables=frozenset({"effects", "events", "event_allocator", "debts"}),
+    )
     check_live(response.get("disposition") == "committed", f"{label}: execution unknown committed")
     debts = debt_rows(chain, kind="execution", effect_id=model["effect_id"])
     check_live(len(debts) == 1 and debts[0]["state"] == "open" and str(debts[0]["run_id"]) == model["run_id"],
                f"{label}: real SQL producer projected exactly one open execution debt")
-    mark_lane(debt_aspect_lane("execution", "PRODUCTION"))
-    replayed = fx.assert_zero_write(chain.bootstrap, lambda: fx.advance(runtime.connection, model["effect_id"], envelope, label=label + " replay"), label=label + " replay zero-write")
+    consume_debt_with_scanner(chain, runtime, readonly, str(debts[0]["debt_id"]), "execution", "open", label + " production")
+    replayed = oracle_zero_write(chain, lambda: fx.advance(runtime.connection, model["effect_id"], envelope, label=label + " replay"), label=label + " replay zero-write")
     check_live(replayed[1].get("disposition") == "replay" and len(debt_rows(chain, kind="execution", effect_id=model["effect_id"])) == 1,
                f"{label}: exact execution settlement replay does not duplicate debt")
+    consume_debt_with_scanner(chain, runtime, readonly, str(debts[0]["debt_id"]), "execution", "open", label + " replay")
+    assert_settlement_exact_and_conflicts(chain, runtime.connection, model["effect_id"], envelope, label)
+    mark_lane(debt_aspect_lane("execution", "ROLLBACK"))
+    mark_lane(debt_aspect_lane("execution", "PRODUCTION"))
     mark_lane(debt_aspect_lane("execution", "REPLAY"))
     return {"kind": "execution", "debt": debts[0], "effect_id": model["effect_id"], "replay_envelope": envelope, "replay_connection": runtime.connection}
 
 
-def produce_inverse_debt(chain: fx.ScratchChain, owner: fx.OwnerRef, label: str) -> dict[str, Any]:
+def produce_inverse_debt(chain: fx.ScratchChain, runtime: Any, readonly: Any, owner: fx.OwnerRef, label: str) -> dict[str, Any]:
     install = fx.install_owned(chain.login_connection, chain.bootstrap, owner, provides=["m6.inverse.low"], label=label + " install")
     active = fx.activate(chain.login_connection, chain.bootstrap, install.payload["fiber_id"], max_steps=64, label=label + " activation").owner
     debt_gate._insert_contribution(
@@ -736,27 +945,36 @@ def produce_inverse_debt(chain: fx.ScratchChain, owner: fx.OwnerRef, label: str)
     control = fx._fiber_control_seq(chain.bootstrap, install.payload["fiber_id"])
     off = fx.reconcile(chain.login_connection, install.payload["fiber_id"], "off", control, label=label + " closing off")
     continuation = fx.advance_child(off, chain.login_connection, chain.bootstrap)
-    before = fx.snapshot(chain.bootstrap)
+    before = ordered_full_snapshot(chain, label)
     fx.apply_child(chain.login_connection, continuation, commit=False, label=label + " close-start rollback")
     chain.login_connection.rollback()
-    check_live(fx.snapshot(chain.bootstrap) == before
+    check_live(ordered_full_snapshot(chain, label) == before
                and debt_rows(chain, kind="inverse") == [],
                f"{label}: close-start rollback is atomic and leaves no inverse debt")
-    mark_lane(debt_aspect_lane("inverse", "ROLLBACK"))
-    close_result = fx.apply_child(chain.login_connection, continuation, label=label + " close-start")
+    assert_no_matching_debt_scan(chain, readonly, "inverse", label, fiber_id=install.payload["fiber_id"])
+    close_result = oracle_write(
+        chain,
+        lambda: fx.apply_child(chain.login_connection, continuation, label=label + " close-start"),
+        label + " production full-oracle",
+        allowed_tables=frozenset({"fibers", "episodes", "contributions", "pins", "effects", "events", "event_allocator", "requests", "debts"}),
+    )
     check_live(close_result.response.get("disposition") == "committed", f"{label}: close-start committed")
     debts = [row for row in debt_rows(chain, kind="inverse") if str(row["fiber_id"]) == install.payload["fiber_id"]]
     check_live(len(debts) == 1 and debts[0]["state"] == "open" and debts[0]["effect_id"] is None and debts[0]["run_id"] is None,
                f"{label}: real close producer projected exactly one open inverse debt")
-    mark_lane(debt_aspect_lane("inverse", "PRODUCTION"))
+    consume_debt_with_scanner(chain, runtime, readonly, str(debts[0]["debt_id"]), "inverse", "open", label + " production")
 
     def replay_inverse() -> tuple[bytes, dict[str, Any], bytes]:
         return fx.advance(chain.login_connection, continuation.effect_id, continuation.envelope, label=label + " close replay")
 
-    replayed = fx.assert_zero_write(chain.bootstrap, replay_inverse, label=label + " inverse replay zero-write")
+    replayed = oracle_zero_write(chain, replay_inverse, label=label + " inverse replay zero-write")
     check_live(replayed[1] == close_result.response
                and len([row for row in debt_rows(chain, kind="inverse") if str(row["fiber_id"]) == install.payload["fiber_id"]]) == 1,
                f"{label}: exact close replay does not duplicate inverse debt")
+    consume_debt_with_scanner(chain, runtime, readonly, str(debts[0]["debt_id"]), "inverse", "open", label + " replay")
+    assert_command_exact_and_conflicts(chain, chain.login_connection, continuation.effect_id, continuation.envelope, label)
+    mark_lane(debt_aspect_lane("inverse", "ROLLBACK"))
+    mark_lane(debt_aspect_lane("inverse", "PRODUCTION"))
     mark_lane(debt_aspect_lane("inverse", "REPLAY"))
     return {"kind": "inverse", "debt": debts[0], "effect_id": continuation.effect_id, "replay_envelope": continuation.envelope, "replay_connection": chain.login_connection}
 
@@ -785,8 +1003,43 @@ def scan_debt(scanner: CordisLifecycleScanner, debt_id: str, label: str) -> Life
     return scan_one(scanner, "debt", debt_id, label)
 
 
+def consume_debt_with_scanner(chain: fx.ScratchChain, runtime: Any, readonly: Any, debt_id: str, kind: str, state: str, label: str) -> LifecycleCandidate:
+    scanner, driver = lifecycle_pair(runtime.connection, readonly.connection)
+    candidate = scan_debt(scanner, debt_id, label)
+    check_live(candidate.facts["kind"] == kind and candidate.facts["state"] == state,
+               f"{label}: real scanner discovers exact durable debt kind/state")
+    result = zero_write_step(chain, driver, candidate, label + " scanner-consumption")
+    check_live(result.outcome == "observed" and result.reason == "debt_" + state and result.advance_called is False,
+               f"{label}: real scanner consumption observes without resolution/write")
+    return candidate
+
+
+def assert_no_matching_debt_scan(chain: fx.ScratchChain, readonly: Any, kind: str, label: str, *, effect_id: str | None = None, fiber_id: str | None = None) -> None:
+    scanner = CordisLifecycleScanner(readonly.connection, page_size=256)
+    matches = []
+    for item in scan_all(scanner):
+        if item.work_kind != "debt" or item.facts.get("kind") != kind:
+            continue
+        if effect_id is not None and item.facts.get("effect_id") == effect_id:
+            matches.append(item)
+        if fiber_id is not None and item.facts.get("fiber_id") == fiber_id:
+            matches.append(item)
+    check_live(matches == [], f"{label}: real scanner confirms rollback left no matching {kind} debt")
+
+
+def assert_probe_exact_and_conflicts(chain: fx.ScratchChain, probe: dict[str, Any], label: str) -> None:
+    if probe["kind"] == "inverse":
+        assert_command_exact_and_conflicts(
+            chain, probe["replay_connection"], probe["effect_id"], probe["replay_envelope"], label
+        )
+    else:
+        assert_settlement_exact_and_conflicts(
+            chain, probe["replay_connection"], probe["effect_id"], probe["replay_envelope"], label
+        )
+
+
 def observe_debt_state(chain: fx.ScratchChain, scanner: CordisLifecycleScanner, driver: CordisLifecycleDriver,
-                       debt_id: str, kind: str, state: str) -> None:
+                       debt_id: str, kind: str, state: str, probe: dict[str, Any] | None = None) -> None:
     label = f"m6-{kind}-{state}-observe"
     candidate = scan_debt(scanner, debt_id, label)
     check_live(candidate.facts["kind"] == kind and candidate.facts["state"] == state,
@@ -799,7 +1052,9 @@ def observe_debt_state(chain: fx.ScratchChain, scanner: CordisLifecycleScanner, 
     row = one(chain.bootstrap, "SELECT state FROM v29_cordis.debts WHERE debt_id=%s::uuid", (debt_id,))
     check_live(row["state"] == state and after_resolutions == before_resolutions,
                f"{label}: debt state/history unchanged")
-    mark_lane(debt_state_lane(kind, state))
+    if probe is not None:
+        assert_probe_exact_and_conflicts(chain, probe, label)
+    mark_lane(debt_state_lane(kind, state), consumption_fixture=(state == "reconciling"))
 
 
 def probe_public_debt_write_denied(connection: Any, label: str) -> None:
@@ -849,7 +1104,7 @@ def run_resolution_thread(connection: Any, request: bytes) -> dict[str, Any]:
     return parse_canonical_json(raw)
 
 
-def concurrent_resolution(chain: fx.ScratchChain, probe: dict[str, Any]) -> None:
+def concurrent_resolution(chain: fx.ScratchChain, probe: dict[str, Any], scanner: CordisLifecycleScanner, driver: CordisLifecycleDriver) -> None:
     kind = probe["kind"]
     debt_id = str(probe["debt"]["debt_id"])
     label = f"m6-{kind}-concurrent-resolution"
@@ -860,6 +1115,12 @@ def concurrent_resolution(chain: fx.ScratchChain, probe: dict[str, Any]) -> None
         ref_b = "m6-cr-b-" + uuid.uuid4().hex[:10]
         request_a = debt_resolution_request(operator_a.login, debt_id, "resolved", ref_a)
         request_b = debt_resolution_request(operator_b.login, debt_id, "resolved", ref_b)
+        before_candidate = scan_debt(scanner, debt_id, label + " pre-resolution")
+        check_live(before_candidate.facts["state"] == "accepted_unknown",
+                   f"{label}: real scanner rediscovers accepted_unknown before concurrent resolution")
+        before_observe = zero_write_step(chain, driver, before_candidate, label + " pre-resolution scanner consumption")
+        check_live(before_observe.outcome == "observed" and before_observe.advance_called is False,
+                   f"{label}: pre-resolution scanner consumption is zero-write")
         pid_a = backend_pid(operator_a.connection)
         pid_b = backend_pid(operator_b.connection)
         with operator_a.connection.cursor() as cursor:
@@ -895,10 +1156,52 @@ def concurrent_resolution(chain: fx.ScratchChain, probe: dict[str, Any]) -> None
         state = one(chain.bootstrap, "SELECT state, resolution_ref FROM v29_cordis.debts WHERE debt_id=%s::uuid", (debt_id,))
         check_live(state["state"] == "resolved" and state["resolution_ref"] == ref_a,
                    f"{label}: debt terminal state belongs to winning resolution")
+        exact_replay = oracle_zero_write(
+            chain,
+            lambda: run_resolution_thread(operator_a.connection, request_a),
+            label + " exact resolution replay full-oracle",
+        )
+        check_live(exact_replay.get("disposition") == "replay",
+                   f"{label}: exact resolution bytes replay without a second resolution row")
+        changed_ref = debt_resolution_request(operator_a.login, debt_id, "resolved", ref_a + "-changed")
+        changed = oracle_zero_write(
+            chain,
+            lambda: run_resolution_thread(operator_a.connection, changed_ref),
+            label + " changed resolution bytes full-oracle",
+        )
+        check_live(changed.get("error", {}).get("code") == "already_terminal",
+                   f"{label}: changed resolution bytes are stable already_terminal/zero-write")
+        kind_conflict = debt_resolution_request(operator_a.login, debt_id, "accepted_unknown", ref_a + "-kind")
+        kind_result = oracle_zero_write(
+            chain,
+            lambda: run_resolution_thread(operator_a.connection, kind_conflict),
+            label + " resolution kind-conflict full-oracle",
+        )
+        check_live(kind_result.get("error", {}).get("code") == "already_terminal",
+                   f"{label}: resolution kind conflict is stable already_terminal/zero-write")
+        after_candidate = scan_debt(scanner, debt_id, label + " post-resolution")
+        check_live(after_candidate.facts["state"] == "resolved",
+                   f"{label}: real scanner rediscovers resolved state")
+        after_observe = zero_write_step(chain, driver, after_candidate, label + " post-resolution scanner consumption")
+        check_live(after_observe.outcome == "observed" and after_observe.reason == "debt_resolved"
+                   and after_observe.advance_called is False,
+                   f"{label}: resolved scanner consumption remains observational/zero-write")
     finally:
         operator_a.connection.close()
         operator_b.connection.close()
     mark_lane(debt_aspect_lane(kind, "CONCURRENT-RESOLUTION"))
+
+
+def assert_resolved_debt_not_blocking(chain: fx.ScratchChain, scanner: CordisLifecycleScanner, driver: CordisLifecycleDriver,
+                                      debt_id: str, kind: str) -> None:
+    label = f"m6-{kind}-resolved-not-blocking"
+    candidate = scan_debt(scanner, debt_id, label)
+    check_live(candidate.facts["state"] == "resolved", f"{label}: real scanner sees terminal resolved metadata")
+    result = driver.run_once(scanner)
+    check_live(debt_id not in result.blocked_debt_ids,
+               f"{label}: resolved debt is not collected as a run_once blocker")
+    check_live(result.outcome != "blocked" or result.blocked_debt_ids != (debt_id,),
+               f"{label}: resolved debt alone cannot block/starve run_once")
 
 
 def run_debt_kind(chain: fx.ScratchChain, runtime: Any, readonly: Any, operator: Any, probe: dict[str, Any]) -> None:
@@ -906,7 +1209,7 @@ def run_debt_kind(chain: fx.ScratchChain, runtime: Any, readonly: Any, operator:
     debt_id = str(probe["debt"]["debt_id"])
     scanner, driver = lifecycle_pair(runtime.connection, readonly.connection)
     restart_observe_open(chain, runtime, probe)
-    observe_debt_state(chain, scanner, driver, debt_id, kind, "open")
+    observe_debt_state(chain, scanner, driver, debt_id, kind, "open", probe)
 
     debt_gate._mutate_bootstrap(
         chain.bootstrap,
@@ -915,7 +1218,7 @@ def run_debt_kind(chain: fx.ScratchChain, runtime: Any, readonly: Any, operator:
     probe_public_debt_write_denied(runtime.connection, f"m6-{kind}-runtime-debt-write")
     probe_public_debt_write_denied(operator.connection, f"m6-{kind}-operator-debt-write")
     probe_public_debt_write_denied(readonly.connection, f"m6-{kind}-readonly-debt-write")
-    observe_debt_state(chain, scanner, driver, debt_id, kind, "reconciling")
+    observe_debt_state(chain, scanner, driver, debt_id, kind, "reconciling", probe)
     debt_gate._mutate_bootstrap(
         chain.bootstrap,
         [("UPDATE v29_cordis.debts SET state='open' WHERE debt_id=%s::uuid", (debt_id,))],
@@ -923,9 +1226,10 @@ def run_debt_kind(chain: fx.ScratchChain, runtime: Any, readonly: Any, operator:
 
     accepted = resolve_debt(operator, debt_id, "accepted_unknown", "m6-accept-" + uuid.uuid4().hex[:10])
     check_live(accepted.get("result", {}).get("state") == "accepted_unknown", f"m6-{kind}: operator accepted_unknown commits")
-    observe_debt_state(chain, scanner, driver, debt_id, kind, "accepted_unknown")
-    concurrent_resolution(chain, probe)
-    observe_debt_state(chain, scanner, driver, debt_id, kind, "resolved")
+    observe_debt_state(chain, scanner, driver, debt_id, kind, "accepted_unknown", probe)
+    concurrent_resolution(chain, probe, scanner, driver)
+    observe_debt_state(chain, scanner, driver, debt_id, kind, "resolved", probe)
+    assert_resolved_debt_not_blocking(chain, scanner, driver, debt_id, kind)
 
 
 def run_debt_live() -> tuple[tuple[int, ...], bool]:
@@ -935,11 +1239,11 @@ def run_debt_live() -> tuple[tuple[int, ...], bool]:
         operator = fx.open_login(chain.cluster, "v29_operator")
         try:
             owner = install_root_world(chain, runtime.connection, "m6-debt-shared-root")
-            dispatch_probe = produce_dispatch_debt(chain, runtime, owner, "m6-dispatch-debt")
+            dispatch_probe = produce_dispatch_debt(chain, runtime, readonly, owner, "m6-dispatch-debt")
             run_debt_kind(chain, runtime, readonly, operator, dispatch_probe)
-            execution_probe = produce_execution_debt(chain, runtime, owner, "m6-execution-debt")
+            execution_probe = produce_execution_debt(chain, runtime, readonly, owner, "m6-execution-debt")
             run_debt_kind(chain, runtime, readonly, operator, execution_probe)
-            inverse_probe = produce_inverse_debt(chain, owner, "m6-inverse-debt")
+            inverse_probe = produce_inverse_debt(chain, runtime, readonly, owner, "m6-inverse-debt")
             run_debt_kind(chain, runtime, readonly, operator, inverse_probe)
         finally:
             runtime.connection.close()
@@ -1039,7 +1343,7 @@ def run_production_smoke_live() -> tuple[tuple[int, ...], bool]:
             check_live(ensure_result.outcome == "progressed" and ensure_result.advance_called is True
                        and isinstance(ensure_result.response, dict) and len(ensure_result.response.get("emitted", [])) == 1,
                        f"smoke ensure: legal closing work progresses through one locked ensure advance: {ensure_result!r}")
-            ensure_retry = fx.assert_zero_write(chain.bootstrap, lambda: driver.step(ensure_candidate), label="m6 smoke ensure stale zero-write")
+            ensure_retry = oracle_zero_write(chain, lambda: driver.step(ensure_candidate), label="m6 smoke ensure stale zero-write")
             check_live(ensure_retry.outcome == "deferred" and ensure_retry.advance_called is False,
                        "smoke ensure: stale anchor/continuation visibility is zero-write")
         finally:

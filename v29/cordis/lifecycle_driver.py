@@ -55,6 +55,8 @@ LIFECYCLE_KEY_PREFIX = "cordis/g2-lifecycle/v1"
 STEP_OUTCOMES = frozenset({"idle", "progressed", "replay", "deferred", "refused", "unknown", "observed", "complete"})
 RUN_OUTCOMES = frozenset({"idle", "progressed", "replay", "deferred", "refused", "unknown", "blocked"})
 RECOVERABLE_MODES = frozenset({"emit", "parallel", "serial", "bail", "waterfall"})
+BLOCKING_DEBT_STATES = frozenset({"open", "reconciling", "accepted_unknown"})
+LISTENER_RECOVERY_PROOFS = frozenset({"worker_crash", "lost_result", "unacknowledged_outcome"})
 HEX64_LOWER = re.compile(r"^[0-9a-f]{64}$")
 
 COMMAND_EFFECT_SQL = (
@@ -120,6 +122,26 @@ class LifecycleRunResult:
     blocked_debt_ids: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class ListenerRecoveryEvidence:
+    """Explicit same-owner loss witness required before recovery settlement.
+
+    This object is evidence input from the trusted local owner/integration
+    boundary, not data inferred by the scanner.  ``proof`` is closed to a
+    worker crash, a lost result, or another explicitly unacknowledged outcome.
+    The driver accepts it only when effect id, owner, attempt and fence exactly
+    match the durable claimed row re-read under G; lease expiry remains only a
+    conservative investigation trigger and never substitutes for this witness.
+    """
+
+    effect_id: str
+    claim_owner: str
+    attempt: int
+    fence: int
+    proof: str
+    evidence_ref: str
+
+
 def lifecycle_ensure_key(fiber_id: str, control_seq: int, anchor: str) -> str:
     require_uuid_text(fiber_id, operation=LIFECYCLE_DRIVER_STEP_OPERATION)
     if (
@@ -134,6 +156,36 @@ def lifecycle_ensure_key(fiber_id: str, control_seq: int, anchor: str) -> str:
 
 def _invalid_reply(operation: str = LIFECYCLE_DRIVER_STEP_OPERATION) -> PortError:
     return PortError("invalid_reply", operation)
+
+
+def validate_listener_recovery_evidence(value: ListenerRecoveryEvidence) -> ListenerRecoveryEvidence:
+    """Fail-closed lexical validation for the closed recovery evidence input."""
+
+    if type(value) is not ListenerRecoveryEvidence:
+        raise PortError("invalid_request", LIFECYCLE_DRIVER_STEP_OPERATION)
+    require_uuid_text(value.effect_id, operation=LIFECYCLE_DRIVER_STEP_OPERATION, error_code="invalid_request")
+    if type(value.claim_owner) is not str or not 1 <= len(value.claim_owner) <= 128:
+        raise PortError("invalid_request", LIFECYCLE_DRIVER_STEP_OPERATION)
+    if (
+        type(value.attempt) is not int
+        or type(value.fence) is not int
+        or not 1 <= value.attempt <= SAFE_INTEGER_MAX
+        or not 1 <= value.fence <= value.attempt
+        or value.proof not in LISTENER_RECOVERY_PROOFS
+        or type(value.evidence_ref) is not str
+        or not 1 <= len(value.evidence_ref) <= 128
+        or not value.evidence_ref.strip()
+    ):
+        raise PortError("invalid_request", LIFECYCLE_DRIVER_STEP_OPERATION)
+    return value
+
+
+def _validated_recovery_evidence(values: Any) -> frozenset[ListenerRecoveryEvidence]:
+    if values is None:
+        return frozenset()
+    if type(values) is not tuple:
+        raise PortError("invalid_request", LIFECYCLE_DRIVER_STEP_OPERATION)
+    return frozenset(validate_listener_recovery_evidence(item) for item in values)
 
 
 def _one(cursor: Any, sql: str, params: tuple[Any, ...]) -> Any:
@@ -193,13 +245,23 @@ def validate_advance_response(raw: bytes, *, expected_effect_id: str) -> dict[st
 
 
 class _LockedSettlementExecution:
-    """One G-locked settlement advance, mirroring ``_LockedCommandExecution``."""
+    """One G-locked settlement advance aligned with ``_LockedCommandExecution``.
 
-    def __init__(self, connection: Any, effect_id: str, request_bytes: bytes, runner: Any | None = None) -> None:
+    The authoritative command primitive cannot parse a settlement wire, so this
+    internal settlement variant deliberately mirrors its transaction boundary
+    rather than weakening it: the port runner is the sole discard authority,
+    the bytea cursor type is verified, G is re-proven in the same transaction
+    immediately before the single ``advance`` call, precommit failures roll
+    back, commit failure/non-idle is ``commit_unknown``, and the runner is
+    discarded exactly as in the M3 primitive.  Python never commits around it.
+    """
+
+    def __init__(self, connection: Any, effect_id: str, request_bytes: bytes, runner: Any) -> None:
         self._connection = connection
         self._runner = runner
         self._effect_id = effect_id
         self._request_bytes = request_bytes
+        self._correlation = effect_id
         self._entered = False
         self._finished = False
         self._executed = False
@@ -212,12 +274,11 @@ class _LockedSettlementExecution:
 
     @property
     def discarded(self) -> bool:
-        return self._discarded
+        return self._discarded or self._runner.discarded
 
     def _discard(self) -> None:
         self._discarded = True
-        if self._runner is not None:
-            self._runner.discard()
+        self._runner.discard()
 
     def _rollback_to_idle(self) -> bool:
         try:
@@ -234,7 +295,13 @@ class _LockedSettlementExecution:
         self._entered = False
         self._finished = True
         if not self._rollback_to_idle():
-            raise PortError("db_failure", LIFECYCLE_DRIVER_STEP_OPERATION, connection_usable=False, terminal=True) from None
+            raise PortError(
+                "db_failure",
+                LIFECYCLE_DRIVER_STEP_OPERATION,
+                correlation=self._correlation,
+                connection_usable=False,
+                terminal=True,
+            ) from None
         raise PortError(error.code, error.operation, correlation=error.correlation) from None
 
     def _prove_g_lock(self) -> int:
@@ -243,16 +310,28 @@ class _LockedSettlementExecution:
             row = cursor.fetchone()
             extra = cursor.fetchone()
         if row is None or extra is not None or not isinstance(row, (tuple, list)) or len(row) != 2:
-            raise PortError("invalid_reply", LIFECYCLE_DRIVER_STEP_OPERATION)
+            raise PortError("invalid_reply", LIFECYCLE_DRIVER_STEP_OPERATION, correlation=self._correlation)
         txid, held = row
-        if type(txid) is not int or txid <= 0 or held is not True:
-            raise PortError("db_failure", LIFECYCLE_DRIVER_STEP_OPERATION)
+        if type(txid) is not int or txid <= 0 or type(held) is not bool:
+            raise PortError("invalid_reply", LIFECYCLE_DRIVER_STEP_OPERATION, correlation=self._correlation)
+        if not held:
+            raise PortError("db_failure", LIFECYCLE_DRIVER_STEP_OPERATION, correlation=self._correlation)
         return txid
 
     def __enter__(self) -> "_LockedSettlementExecution":
         if self._entered or self._finished:
-            raise PortError("authority_unavailable", LIFECYCLE_DRIVER_STEP_OPERATION, terminal=True)
-        ensure_idle_connection(self._connection, operation=LIFECYCLE_DRIVER_STEP_OPERATION, discarded=self._discarded)
+            raise PortError(
+                "authority_unavailable",
+                LIFECYCLE_DRIVER_STEP_OPERATION,
+                correlation=self._correlation,
+                connection_usable=False,
+                terminal=True,
+            )
+        ensure_idle_connection(
+            self._connection,
+            operation=LIFECYCLE_DRIVER_STEP_OPERATION,
+            discarded=self._discarded or self._runner.discarded,
+        )
         try:
             with self._connection.cursor() as cursor:
                 cursor.execute(CORDIS_G_LOCK_ACQUIRE_SQL)
@@ -260,7 +339,9 @@ class _LockedSettlementExecution:
         except PortError as exc:
             self._raise_precommit(exc)
         except BaseException as exc:
-            self._raise_precommit(PortError(classify_precommit_error(exc), LIFECYCLE_DRIVER_STEP_OPERATION))
+            self._raise_precommit(
+                PortError(classify_precommit_error(exc), LIFECYCLE_DRIVER_STEP_OPERATION, correlation=self._correlation)
+            )
         self._entered = True
         return self
 
@@ -270,52 +351,103 @@ class _LockedSettlementExecution:
         self._entered = False
         self._finished = True
         if not self._rollback_to_idle():
-            raise PortError("db_failure", LIFECYCLE_DRIVER_STEP_OPERATION, connection_usable=False, terminal=True) from None
+            raise PortError(
+                "db_failure",
+                LIFECYCLE_DRIVER_STEP_OPERATION,
+                correlation=self._correlation,
+                connection_usable=False,
+                terminal=True,
+            ) from None
         return False
 
+    def _require_active_execution(self) -> None:
+        if (
+            not self._entered
+            or self._finished
+            or self._executed
+            or self._discarded
+            or self._runner.discarded
+            or self._lock_txid is None
+        ):
+            raise PortError(
+                "authority_unavailable",
+                LIFECYCLE_DRIVER_STEP_OPERATION,
+                correlation=self._correlation,
+                connection_usable=False,
+                terminal=True,
+            )
+
     def execute(self) -> bytes:
-        if not self._entered or self._finished or self._executed or self._discarded or self._lock_txid is None:
-            raise PortError("authority_unavailable", LIFECYCLE_DRIVER_STEP_OPERATION, terminal=True)
+        self._require_active_execution()
         self._executed = True
         try:
             if self._prove_g_lock() != self._lock_txid:
-                raise PortError("db_failure", LIFECYCLE_DRIVER_STEP_OPERATION)
+                raise PortError("db_failure", LIFECYCLE_DRIVER_STEP_OPERATION, correlation=self._correlation)
             with self._connection.cursor() as cursor:
                 cursor.execute(COMMAND_EXECUTE_SQL, (self._effect_id, self._request_bytes))
+                description = getattr(cursor, "description", None)
+                if not isinstance(description, (tuple, list)) or len(description) != 1:
+                    raise PortError("invalid_reply", LIFECYCLE_DRIVER_STEP_OPERATION, correlation=self._correlation)
+                column = description[0]
+                type_code = getattr(column, "type_code", column[1] if len(column) > 1 else None)
+                if type_code != 17:
+                    raise PortError("invalid_reply", LIFECYCLE_DRIVER_STEP_OPERATION, correlation=self._correlation)
                 row = cursor.fetchone()
-                if row is None or not isinstance(row, (tuple, list)) or len(row) != 1 or cursor.fetchone() is not None:
-                    raise PortError("invalid_reply", LIFECYCLE_DRIVER_STEP_OPERATION)
+                if row is None or not isinstance(row, (tuple, list)) or len(row) != 1:
+                    raise PortError("invalid_reply", LIFECYCLE_DRIVER_STEP_OPERATION, correlation=self._correlation)
+                if cursor.fetchone() is not None:
+                    raise PortError("invalid_reply", LIFECYCLE_DRIVER_STEP_OPERATION, correlation=self._correlation)
             raw_value = row[0]
-            if isinstance(raw_value, memoryview):
-                raw = raw_value.tobytes()
-            elif type(raw_value) is bytes:
+            if type(raw_value) is bytes:
                 raw = raw_value
+            elif isinstance(raw_value, memoryview):
+                raw = raw_value.tobytes()
             else:
-                raise PortError("invalid_reply", LIFECYCLE_DRIVER_STEP_OPERATION)
+                raise PortError("invalid_reply", LIFECYCLE_DRIVER_STEP_OPERATION, correlation=self._correlation)
             if not raw or len(raw) > MAX_WIRE_BYTES:
-                raise PortError("invalid_reply", LIFECYCLE_DRIVER_STEP_OPERATION)
+                raise PortError("invalid_reply", LIFECYCLE_DRIVER_STEP_OPERATION, correlation=self._correlation)
             validate_advance_response(raw, expected_effect_id=self._effect_id)
         except PortError as exc:
             self._raise_precommit(exc)
         except BaseException as exc:
-            self._raise_precommit(PortError(classify_precommit_error(exc), LIFECYCLE_DRIVER_STEP_OPERATION))
+            self._raise_precommit(
+                PortError(classify_precommit_error(exc), LIFECYCLE_DRIVER_STEP_OPERATION, correlation=self._correlation)
+            )
         self._entered = False
         self._finished = True
         try:
             self._connection.commit()
         except BaseException:
             self._discard()
-            raise PortError("commit_unknown", LIFECYCLE_DRIVER_STEP_OPERATION, connection_usable=False, terminal=True) from None
+            raise PortError(
+                "commit_unknown",
+                LIFECYCLE_DRIVER_STEP_OPERATION,
+                correlation=self._correlation,
+                connection_usable=False,
+                terminal=True,
+            ) from None
         if transaction_status(self._connection) != TRANSACTION_STATUS_IDLE:
             self._discard()
-            raise PortError("commit_unknown", LIFECYCLE_DRIVER_STEP_OPERATION, connection_usable=False, terminal=True)
+            raise PortError(
+                "commit_unknown",
+                LIFECYCLE_DRIVER_STEP_OPERATION,
+                correlation=self._correlation,
+                connection_usable=False,
+                terminal=True,
+            )
         return raw
-
 
 class CordisLifecycleDriver:
     """One-step production lifecycle driver bound to a runtime writer."""
 
-    def __init__(self, command_port: SqlCommandPort, observer_connection: Any, *, max_pages: int = 8) -> None:
+    def __init__(
+        self,
+        command_port: SqlCommandPort,
+        observer_connection: Any,
+        *,
+        max_pages: int = 8,
+        recovery_evidence: tuple[ListenerRecoveryEvidence, ...] = (),
+    ) -> None:
         if type(command_port) is not SqlCommandPort or command_port._identity.group != "v29_runtime":
             raise PortError("authority_unavailable", LIFECYCLE_DRIVER_CONSTRUCT_OPERATION, terminal=True)
         if type(max_pages) is not int or not 1 <= max_pages <= 64:
@@ -334,6 +466,7 @@ class CordisLifecycleDriver:
         self._dispose_scanner: CordisDisposeScanner | None = None
         self._dispose_driver: CordisDisposeDriver | None = None
         self._upgrade_driver: UpgradeSwitchDriver | None = None
+        self._recovery_evidence = _validated_recovery_evidence(recovery_evidence)
 
     @property
     def writer_login(self) -> str:
@@ -563,7 +696,31 @@ class CordisLifecycleDriver:
             and int(row[6]) == 1 and int(row[7]) == 1
         )
 
-    def _step_recovery(self, candidate: LifecycleCandidate) -> LifecycleStepResult:
+    def _matching_recovery_evidence(
+        self,
+        candidate: LifecycleCandidate,
+        evidence: frozenset[ListenerRecoveryEvidence],
+    ) -> tuple[ListenerRecoveryEvidence | None, bool]:
+        f = candidate.facts
+        mismatched = False
+        for item in evidence:
+            if item.effect_id != candidate.work_id:
+                continue
+            if (
+                item.claim_owner == self._writer_login
+                and item.claim_owner == f["claim_owner"]
+                and item.attempt == f["attempt"]
+                and item.fence == f["fence"]
+            ):
+                return item, mismatched
+            mismatched = True
+        return None, mismatched
+
+    def _step_recovery(
+        self,
+        candidate: LifecycleCandidate,
+        evidence: frozenset[ListenerRecoveryEvidence],
+    ) -> LifecycleStepResult:
         f = candidate.facts
         if f["mode"] not in RECOVERABLE_MODES:
             return self._result("refused", candidate, reason="invalid_mode")
@@ -580,6 +737,11 @@ class CordisLifecycleDriver:
                 return self._result("deferred", candidate, reason="stale_claim")
             if row[12] is not True:
                 return self._result("deferred", candidate, reason="claim_busy")
+            witness, mismatched = self._matching_recovery_evidence(candidate, evidence)
+            if witness is None:
+                reason = "recovery_evidence_mismatch" if mismatched else "recovery_evidence_required"
+                outcome = "refused" if mismatched else "deferred"
+                return self._result(outcome, candidate, reason=reason)
             raw = locked.execute()
         response = validate_advance_response(raw, expected_effect_id=candidate.work_id)
         if "error" in response:
@@ -636,11 +798,17 @@ class CordisLifecycleDriver:
                             advance_called=result.advance_called, receipt_state=result.receipt_state,
                             receipt_exact=result.receipt_exact)
 
-    def step(self, candidate: LifecycleCandidate | None) -> LifecycleStepResult:
+    def step(
+        self,
+        candidate: LifecycleCandidate | None,
+        *,
+        recovery_evidence: tuple[ListenerRecoveryEvidence, ...] | None = None,
+    ) -> LifecycleStepResult:
         """Revalidate and execute at most one authoritative lifecycle advance."""
 
         if candidate is None:
             return self._result("idle", None)
+        evidence = self._recovery_evidence if recovery_evidence is None else _validated_recovery_evidence(recovery_evidence)
         if not self._lock.acquire(blocking=False):
             raise PortError("connection_not_idle", LIFECYCLE_DRIVER_STEP_OPERATION)
         try:
@@ -661,7 +829,7 @@ class CordisLifecycleDriver:
             if candidate.work_kind == "upgrade_phase":
                 return self._step_upgrade(candidate)
             if candidate.work_kind == "listener_recovery":
-                return self._step_recovery(candidate)
+                return self._step_recovery(candidate, evidence)
             return self._result("refused", candidate, reason="invalid_candidate")
         except PortError as exc:
             if exc.code == "commit_unknown":
@@ -674,13 +842,20 @@ class CordisLifecycleDriver:
         finally:
             self._lock.release()
 
-    def run_once(self, scanner: Any, cursor_position: tuple[str, str] | None = None) -> LifecycleRunResult:
+    def run_once(
+        self,
+        scanner: Any,
+        cursor_position: tuple[str, str] | None = None,
+        *,
+        recovery_evidence: tuple[ListenerRecoveryEvidence, ...] | None = None,
+    ) -> LifecycleRunResult:
         """Bounded scan/consume round; scanner pagination is not completion state."""
 
         scanned = 0
         pages = 0
         blocked_debts: list[str] = []
         position = cursor_position
+        evidence = self._recovery_evidence if recovery_evidence is None else _validated_recovery_evidence(recovery_evidence)
         while pages < self._max_pages:
             page = scanner.scan_page(position)
             pages += 1
@@ -690,15 +865,20 @@ class CordisLifecycleDriver:
                 return LifecycleRunResult(outcome, None, scanned, pages, tuple(blocked_debts))
             for candidate in page.candidates:
                 if candidate.work_kind == "debt":
-                    blocked_debts.append(candidate.work_id)
+                    if candidate.facts.get("state") in BLOCKING_DEBT_STATES:
+                        blocked_debts.append(candidate.work_id)
                     continue
-                if candidate.work_kind == "listener_recovery" and (
-                    candidate.facts.get("claim_owner") != self._writer_login or candidate.facts.get("lease_expired") is not True
-                ):
-                    continue
+                if candidate.work_kind == "listener_recovery":
+                    witness, _mismatched = self._matching_recovery_evidence(candidate, evidence)
+                    if (
+                        candidate.facts.get("claim_owner") != self._writer_login
+                        or candidate.facts.get("lease_expired") is not True
+                        or witness is None
+                    ):
+                        continue
                 if candidate.work_kind == "continuation" and candidate.facts.get("request_actor") != self._writer_login:
                     continue
-                result = self.step(candidate)
+                result = self.step(candidate, recovery_evidence=tuple(evidence))
                 if candidate.work_kind == "upgrade_phase" and result.outcome == "complete":
                     continue
                 outcome = result.outcome if result.outcome in RUN_OUTCOMES else "blocked"
@@ -724,10 +904,14 @@ __all__ = [
     "RECOVERY_REVALIDATE_SQL",
     "RUN_OUTCOMES",
     "STEP_OUTCOMES",
+    "BLOCKING_DEBT_STATES",
+    "LISTENER_RECOVERY_PROOFS",
     "CordisLifecycleDriver",
     "LifecycleRunResult",
     "LifecycleStepResult",
     "LifecycleStepSelection",
+    "ListenerRecoveryEvidence",
     "lifecycle_ensure_key",
     "validate_advance_response",
+    "validate_listener_recovery_evidence",
 ]
