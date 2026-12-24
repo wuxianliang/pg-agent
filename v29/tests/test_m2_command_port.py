@@ -31,7 +31,10 @@ import test_m2_port_boundary as boundary  # noqa: E402
 from v29.contracts.envelope import canonical_json_bytes, parse_canonical_json  # noqa: E402
 from v29.cordis.sql_command_port import (  # noqa: E402
     COMMAND_EXECUTE_SQL,
+    CORDIS_G_LOCK_ACQUIRE_SQL,
+    CORDIS_G_LOCK_PROOF_SQL,
     SqlCommandPort,
+    _LockedCommandExecution,
     build_sql_command_envelope,
     command_effect_id,
 )
@@ -64,6 +67,16 @@ def expect_port_error(code: str, fn: Any, label: str) -> PortError:
         check(exc.code == code, f"{label}: expected {code}, got {exc.code}")
         return exc
     check(False, f"{label}: expected PortError {code}")
+    raise AssertionError("unreachable")
+
+
+def expect_port_error_live(code: str, fn: Any, label: str) -> PortError:
+    try:
+        fn()
+    except PortError as exc:
+        check_live(exc.code == code, f"{label}: expected {code}, got {exc.code}")
+        return exc
+    check_live(False, f"{label}: expected PortError {code}")
     raise AssertionError("unreachable")
 
 
@@ -120,6 +133,50 @@ def static_port(reply: bytes | None = None) -> tuple[SqlCommandPort, boundary.Fa
     return port, connection
 
 
+STATIC_LOCKED_KEY = "m2/static/locked-install"
+
+
+def static_locked_port(
+    reply: bytes | None = None,
+    *,
+    lock_held: bool = True,
+    txids: tuple[int, ...] = (1201,),
+    advance_pgcode: str | None = None,
+) -> tuple[SqlCommandPort, boundary.FakeConnection, bytes, dict[str, int]]:
+    connection = boundary.FakeConnection(login=STATIC_LOGIN)
+    port = SqlCommandPort(connection)
+    connection.execute_log.clear()
+    connection.commit_count = 0
+    connection.rollback_count = 0
+    connection.commit_log.clear()
+
+    payload = install_payload()
+    wire = outer_bytes("command_install", payload, STATIC_LOCKED_KEY)
+    effect_id = command_effect_id(port.principal_id, "command_install", STATIC_LOCKED_KEY)
+    expected_request = canonical_json_bytes(build_sql_command_envelope("command_install", STATIC_LOCKED_KEY, payload))
+    response = reply if reply is not None else success_response(str(effect_id))
+    state = {"proof_calls": 0}
+
+    def handler(sql: str, params: tuple[Any, ...] | None) -> tuple[list[Any], int]:
+        if sql == CORDIS_G_LOCK_ACQUIRE_SQL:
+            return [(None,)], 2278
+        if sql == CORDIS_G_LOCK_PROOF_SQL:
+            index = min(state["proof_calls"], len(txids) - 1)
+            state["proof_calls"] += 1
+            return [(txids[index], lock_held)], 16
+        check(sql == COMMAND_EXECUTE_SQL, "locked adapter uses the exact frozen advance SELECT")
+        check(params is not None and len(params) == 2, "locked advance has exactly two bind parameters")
+        assert params is not None
+        check(params[0] == str(effect_id), "locked adapter binds the derived effect UUID")
+        check(params[1] == expected_request, "locked adapter reuses the exact canonical SQL envelope bytes")
+        if advance_pgcode is not None:
+            raise boundary.FakeDbError(pgcode=advance_pgcode)
+        return [(memoryview(response),)], 17
+
+    connection.handler = handler
+    return port, connection, wire, state
+
+
 def static_execute(port: SqlCommandPort, key: str = "m2/static/install", payload: dict[str, Any] | None = None) -> bytes:
     return port.execute(outer_bytes("command_install", payload or install_payload(), key))
 
@@ -135,6 +192,8 @@ def check_static_golden_sql_and_base64() -> None:
     check(str(effect) == STATIC_INSTALL_EFFECT, "effect ID golden sample")
     advance_calls = [entry for entry in connection.execute_log if entry[0] == COMMAND_EXECUTE_SQL]
     check(len(advance_calls) == 1, "one public execute performs exactly one advance SELECT")
+    check(not any(sql in (CORDIS_G_LOCK_ACQUIRE_SQL, CORDIS_G_LOCK_PROOF_SQL) for sql, _ in connection.execute_log),
+          "public execute does not pre-acquire or prove G outside the frozen advance")
     params = advance_calls[0][1]
     check(params is not None and len(params) == 2, "advance has exactly two bind parameters")
     check(params[0] == STATIC_INSTALL_EFFECT, "first bind is canonical effect UUID text")
@@ -282,6 +341,105 @@ def check_static_commit_unknown() -> None:
           "commit-unknown failure never auto-replays the effect")
 
 
+def check_static_locked_primitive_command_semantics() -> None:
+    module = sys.modules["v29.cordis.sql_command_port"]
+    check("_LockedCommandExecution" not in module.__all__, "locked primitive is not exported as public wire API")
+    check(not hasattr(SqlCommandPort, "execute_locked"), "SqlCommandPort gains no public locked wire method")
+
+    port, connection, wire, _state = static_locked_port()
+    with _LockedCommandExecution(port, wire) as locked:
+        raw = locked.execute()
+    effect_id = command_effect_id(port.principal_id, "command_install", STATIC_LOCKED_KEY)
+    check(parse_canonical_json(raw)["effect_id"] == str(effect_id), "locked execute returns the validated response bytes")
+    check(
+        [sql for sql, _params in connection.execute_log]
+        == [CORDIS_G_LOCK_ACQUIRE_SQL, CORDIS_G_LOCK_PROOF_SQL, CORDIS_G_LOCK_PROOF_SQL, COMMAND_EXECUTE_SQL],
+        "locked primitive sequence is acquire/prove/re-prove/advance",
+    )
+    check(connection.commit_count == 1 and connection.rollback_count == 0, "locked valid command commits once without caller commit")
+    sql_count_after_success = len(connection.execute_log)
+    expect_port_error("authority_unavailable", locked.execute, "locked execute is single-shot")
+    expect_port_error("authority_unavailable", locked.__enter__, "locked context is not re-enterable")
+    check(len(connection.execute_log) == sql_count_after_success and connection.commit_count == 1,
+          "locked single-shot misuse opens no second transaction")
+
+    error_reply = canonical_json_bytes({"v": 1, "error": {"code": "invalid_args", "detail": {"reason": "install_payload"}}})
+    port, connection, wire, _state = static_locked_port(reply=error_reply)
+    with _LockedCommandExecution(port, wire) as locked:
+        raw = locked.execute()
+    check(raw == error_reply, "locked validator preserves a valid SQL error union byte-for-byte")
+    check(connection.commit_count == 1 and connection.rollback_count == 0, "valid locked SQL error response commits")
+
+    port, connection, wire, _state = static_locked_port(advance_pgcode="0A000")
+    with _LockedCommandExecution(port, wire) as locked:
+        expect_port_error("unsupported", locked.execute, "locked SQLSTATE 0A000 remains unsupported")
+    check(connection.rollback_count == 1 and connection.commit_count == 0, "locked unsupported failure rolls back before commit")
+
+
+def check_static_locked_primitive_validation_and_fail_closed() -> None:
+    invalid_payload = install_payload(identity="bad\nidentity")
+    invalid_wires = [
+        outer_bytes("command_install", invalid_payload, "m2/static/locked-control"),
+        canonical_json_bytes({"v": 1, "kind": "command_exec", "request_key": "x", "payload": {}}),
+        outer_bytes(
+            "command_reconcile",
+            {"fiber_id": "00000000-0000-4000-8000-0000000000c4", "action": "on", "expected_control_seq": 0},
+            "cordis/reconcile/00000000-0000-4000-8000-0000000000c5/0",
+        ),
+    ]
+    for index, invalid_wire in enumerate(invalid_wires):
+        port, connection, _wire, _state = static_locked_port()
+        expect_port_error(
+            "invalid_request",
+            lambda port=port, invalid_wire=invalid_wire: _LockedCommandExecution(port, invalid_wire),
+            f"locked closed-wire negative {index} is rejected by the reused parser",
+        )
+        check(connection.execute_log == [] and connection.commit_count == 0 and connection.rollback_count == 0,
+              f"locked closed-wire negative {index} opens no transaction")
+
+    wrong_effect_reply = success_response("00000000-0000-0000-0000-000000000000")
+    port, connection, wire, _state = static_locked_port(reply=wrong_effect_reply)
+    with _LockedCommandExecution(port, wire) as locked:
+        expect_port_error("invalid_reply", locked.execute, "locked response validator rejects effect mismatch before commit")
+    check(connection.rollback_count == 1 and connection.commit_count == 0, "locked invalid response rolls back")
+    check(len([sql for sql, _ in connection.execute_log if sql == COMMAND_EXECUTE_SQL]) == 1,
+          "locked invalid response performs no retry")
+
+    port, connection, wire, _state = static_locked_port()
+    with _LockedCommandExecution(port, wire):
+        pass
+    check(connection.rollback_count == 1 and connection.commit_count == 0, "locked no-write exit rolls back exactly once")
+    check(not any(sql == COMMAND_EXECUTE_SQL for sql, _ in connection.execute_log), "locked no-write exit never calls advance")
+
+    port, connection, wire, _state = static_locked_port(lock_held=False)
+    execution = _LockedCommandExecution(port, wire)
+
+    def enter_unproven() -> None:
+        with execution:
+            pass
+
+    expect_port_error("db_failure", enter_unproven, "locked primitive fails closed when G is not provably held")
+    check(not any(sql == COMMAND_EXECUTE_SQL for sql, _ in connection.execute_log), "unproven G never reaches advance")
+
+    port, connection, wire, state = static_locked_port(txids=(700, 701))
+    with _LockedCommandExecution(port, wire) as locked:
+        expect_port_error("db_failure", locked.execute, "locked primitive fails closed on transaction identity drift")
+    check(state["proof_calls"] == 2, "locked execute re-proves lock and transaction before advance")
+    check(not any(sql == COMMAND_EXECUTE_SQL for sql, _ in connection.execute_log), "transaction drift never reaches advance")
+
+    port, connection, wire, _state = static_locked_port()
+    connection.commit_error = boundary.FakeDbError("connection dropped")
+    connection.commit_error_status = 4
+    connection.commit_error_closed = 1
+    with _LockedCommandExecution(port, wire) as locked:
+        error = expect_port_error("commit_unknown", locked.execute, "locked commit ACK loss")
+    check(error.terminal is True and error.connection_usable is False, "locked commit unknown is terminal")
+    check(port._runner.discarded, "locked commit unknown discards the underlying command-port runner")
+    expect_port_error("authority_unavailable", lambda: port.execute(wire), "locked commit-unknown writer cannot public replay")
+    check(len([sql for sql, _ in connection.execute_log if sql == COMMAND_EXECUTE_SQL]) == 1,
+          "locked commit unknown performs no automatic replay")
+
+
 # ----------------------------- live helpers -----------------------------
 
 
@@ -292,6 +450,26 @@ def live_execute(port: SqlCommandPort, kind: str, payload: dict[str, Any], key: 
     response = parse_canonical_json(raw)
     check_live(port._runner._connection.get_transaction_status() == 0, f"{label}: successful exit is IDLE")
     return response
+
+
+def locked_execute_live(
+    port: SqlCommandPort,
+    kind: str,
+    payload: dict[str, Any],
+    key: str,
+    label: str,
+    *,
+    before_execute: Any = None,
+) -> dict[str, Any]:
+    connection = port._runner._connection
+    check_live(connection.get_transaction_status() == 0, f"{label}: locked entry connection is IDLE")
+    with _LockedCommandExecution(port, outer_bytes(kind, payload, key)) as locked:
+        check_live(connection.get_transaction_status() != 0, f"{label}: locked context owns an open transaction")
+        if before_execute is not None:
+            before_execute(locked)
+        raw = locked.execute()
+        check_live(connection.get_transaction_status() == 0, f"{label}: locked execute commits to IDLE without caller commit")
+    return parse_canonical_json(raw)
 
 
 def rows(observer: Any, query: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
@@ -551,6 +729,8 @@ def check_static() -> None:
     check_static_request_closure()
     check_static_response_closure()
     check_static_commit_unknown()
+    check_static_locked_primitive_command_semantics()
+    check_static_locked_primitive_validation_and_fail_closed()
 
 
 def run_live_suite() -> None:
@@ -728,6 +908,85 @@ def run_live_suite() -> None:
             "live control character negative is rejected before SQL",
         )
 
+        # Locked primitive live lanes: the same fixed advance is executed only
+        # after a real pg_locks proof of the current transaction's exclusive G.
+        locked_install, _locked_install_response = install_owned_live(loader, owner, identity="m2 locked primitive")
+        locked_dispose_payload = {"install_id": locked_install["install_id"]}
+        locked_key = f"m2/live/locked-dispose/{uuid.uuid4().hex}"
+        before_locked = table_counts(bootstrap)
+        proof_rows: list[Any] = []
+
+        def observe_locked_proof(locked: Any) -> None:
+            with locked.connection.cursor() as cursor:
+                cursor.execute(CORDIS_G_LOCK_PROOF_SQL)
+                proof_rows.append(cursor.fetchone())
+
+        locked_first = locked_execute_live(
+            loader,
+            "command_dispose",
+            locked_dispose_payload,
+            locked_key,
+            "locked live dispose",
+            before_execute=observe_locked_proof,
+        )
+        locked_effect = command_effect_id(loader.principal_id, "command_dispose", locked_key)
+        check_live(locked_first.get("disposition") == "committed" and locked_first.get("effect_id") == str(locked_effect),
+                   f"locked live dispose commits through frozen advance: {locked_first}")
+        check_live(len(proof_rows) == 1 and len(proof_rows[0]) == 2
+                   and type(proof_rows[0][0]) is int and proof_rows[0][0] > 0 and proof_rows[0][1] is True,
+                   f"live revalidation observes granted exclusive G in the current transaction: {proof_rows}")
+        after_locked_first = table_counts(bootstrap)
+        check_live(after_locked_first["requests"] == before_locked["requests"] + 1,
+                   "locked live dispose persists exactly one new receipt")
+        locked_receipt = one(
+            bootstrap,
+            "SELECT verb,effect_id::text,request_canonical_bytes FROM v29_cordis.requests "
+            "WHERE principal=%s AND request_key=%s",
+            (str(loader.principal_id), locked_key),
+        )
+        check_live(locked_receipt is not None and locked_receipt["verb"] == "command_dispose"
+                   and locked_receipt["effect_id"] == str(locked_effect)
+                   and locked_receipt["request_canonical_bytes"] == canonical_json_bytes(locked_dispose_payload).hex(),
+                   "locked live receipt preserves exact verb/effect/payload bytes")
+
+        locked_repeat = locked_execute_live(
+            loader,
+            "command_dispose",
+            locked_dispose_payload,
+            locked_key,
+            "locked same-key repeat",
+        )
+        check_live(locked_repeat == locked_first, "locked same-key repeat returns the authoritative stored response")
+        check_live(table_counts(bootstrap) == after_locked_first, "locked same-key repeat writes no duplicate receipt/effect/event")
+
+        conflict = locked_execute_live(
+            loader,
+            "command_dispose",
+            {"install_id": str(uuid.uuid4())},
+            locked_key,
+            "locked same-key different-bytes conflict",
+        )
+        check_live(conflict.get("error", {}).get("code") == "request_conflict",
+                   f"locked valid SQL error union reaches the caller: {conflict}")
+        check_live(table_counts(bootstrap) == after_locked_first, "locked request-conflict error branch is zero-write")
+
+        before_zero = table_counts(bootstrap)
+        zero_wire = outer_bytes("command_dispose", locked_dispose_payload, f"m2/live/locked-zero/{uuid.uuid4().hex}")
+        with _LockedCommandExecution(loader, zero_wire):
+            check_live(loader_handle.connection.get_transaction_status() != 0, "locked zero-write context owns its transaction")
+        check_live(loader_handle.connection.get_transaction_status() == 0, "locked zero-write context exits IDLE")
+        check_live(table_counts(bootstrap) == before_zero, "locked zero-write context rolls back without durable writes")
+
+        bad_locked_payload = owned_payload(owner, identity="locked newline\nidentity")
+        bad_locked_wire = outer_bytes("command_install", bad_locked_payload, f"m2/live/locked-control/{uuid.uuid4().hex}")
+        expect_port_error_live(
+            "invalid_request",
+            lambda: _LockedCommandExecution(loader, bad_locked_wire),
+            "live locked closed-wire control negative is rejected before SQL",
+        )
+        check_live(loader_handle.connection.get_transaction_status() == 0, "live locked local rejection leaves connection IDLE")
+        check_live(table_counts(bootstrap) == before_zero, "live locked local rejection is zero-write")
+
         # Commit ACK loss after a real commit: the proxy forwards the server COMMIT
         # completion upstream-to-client boundary only until the database has committed,
         # then drops that ACK.  A separate direct connection performs reconciliation.
@@ -764,6 +1023,56 @@ def run_live_suite() -> None:
         check_live(replay_after_ack.get("disposition") == "replay",
                    "caller can reconcile only by explicit original login/key/bytes replay")
 
+        # The locked primitive has the same real lost-ACK semantics: one commit
+        # attempt, terminal discard, no automatic replay, and independent
+        # read-only proof before any explicit same-bytes reconciliation.
+        locked_ack_payload = owned_payload(owner, identity="m2 locked ack committed")
+        locked_ack_key = f"m2/live/locked-ack/{uuid.uuid4().hex}"
+        locked_ack_effect = command_effect_id(loader.principal_id, "command_install", locked_ack_key)
+        locked_ack_wire = outer_bytes("command_install", locked_ack_payload, locked_ack_key)
+        with CommitDropProxy(cluster.socket_dir, cluster.port) as proxy:
+            proxied = open_proxy_connection(cluster, loader_handle.login, proxy)
+            try:
+                proxied_port = SqlCommandPort(proxied)
+                with _LockedCommandExecution(proxied_port, locked_ack_wire) as locked:
+                    error = expect_port_error_live(
+                        "commit_unknown",
+                        locked.execute,
+                        "locked real commit with dropped ACK",
+                    )
+                check_live(error.terminal is True and error.connection_usable is False,
+                           "locked real ACK loss marks the writer terminal")
+                check_live(proxy.commit_ack_dropped.is_set() and proxy.error is None,
+                           "proxy observed and dropped the locked COMMIT ACK")
+                expect_port_error_live(
+                    "authority_unavailable",
+                    lambda: proxied_port.execute(locked_ack_wire),
+                    "locked dropped-ACK writer cannot replay",
+                )
+            finally:
+                try:
+                    proxied.close()
+                except Exception:
+                    pass
+        locked_reconciled = one(
+            bootstrap,
+            "SELECT principal,request_key,verb,effect_id::text,request_canonical_bytes FROM v29_cordis.requests "
+            "WHERE principal=%s AND request_key=%s",
+            (str(loader.principal_id), locked_ack_key),
+        )
+        check_live(locked_reconciled is not None and locked_reconciled["effect_id"] == str(locked_ack_effect)
+                   and locked_reconciled["request_canonical_bytes"] == canonical_json_bytes(locked_ack_payload).hex(),
+                   "independent connection proves locked dropped-ACK transaction actually committed")
+        locked_replay_after_ack = live_execute(
+            loader,
+            "command_install",
+            locked_ack_payload,
+            locked_ack_key,
+            "locked explicit same-bytes reconciliation replay",
+        )
+        check_live(locked_replay_after_ack.get("disposition") == "replay",
+                   "locked caller reconciles lost ACK only by explicit original login/key/bytes replay")
+
         # Keep this known frozen-SQL failure at the end so it cannot hide the
         # independent deferred/dispose/ACK evidence above.  It is intentionally
         # not skipped: a correct frozen implementation should return a closed
@@ -782,7 +1091,9 @@ def run_live_suite() -> None:
         print(
             "[evidence] m2-command-live profile=g2 applied="
             + ",".join(str(v) for v in applied)
-            + f" deferred=true blocked_unknown=true ack_commit_unknown=true live_cases={LIVE_CASES}"
+            + " deferred=true blocked_unknown=true ack_commit_unknown=true"
+            + " locked_g=true locked_zero_write=true locked_ack_commit_unknown=true"
+            + f" live_cases={LIVE_CASES}"
         )
     finally:
         for connection in connections:
