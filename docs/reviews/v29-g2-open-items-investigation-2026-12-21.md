@@ -64,5 +64,11 @@
 - DP-2：G2-PORT-PROTOCOLS。
 - DP-3：G2-SCANNER-DRIVER。
 - DP-4：D-G2-17 + D-G2-18（内核有效性）。
+
+## 5. D-G2-17 closure addendum (2026-12-24)
+
+The historical finding above is preserved. The prerequisite fix is now closed by the deterministic rewriter/composer path, not by hand-editing generated SQL: consistent UNION arms prove the physical `effect_id` projection and outer `par.id` consumers become `par.effect_id`. The composer rejects `check_function_bodies` overrides and reports the actual residual PL/pgSQL SCC (`ensure_branch` / `reconcile_branch`) rather than the old five-name pending list.
+
+The regenerated full chain applies with default body checking enabled. Focused rewriter cases=11; G2 registry/install/kernel/role-audit/cross-coverage cases=48/188/96/4565/344; full G2 accept gates=8 cases=2585; G3 v1/v2/v3 contract cases=97/100/5; full G3 regression gates=26 cases=1318 plus 19 aggregate commands; M2 Command live cases=385 live_cases=186. The explicit ensure probe returned closed `stale_generation` / `ensure_no_work`, not SQLSTATE 42703. See `v29-g2-deviation-ledger.md` §9 and `v29-g3-d-g2-17-contract-amendment-2026-12-24.md` for exact commands, digests, and contract lineage. The three dynamic-SQL deferrals remain outside this closure.
 - DP-5：D-G2-15（分配器合并）。
 - D-G2-14：已关闭，无需计划。

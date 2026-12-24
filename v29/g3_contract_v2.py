@@ -262,8 +262,13 @@ def _permitted_edit_key(row: Any) -> tuple[str, str]:
     return (match, value)
 
 
-def validate(root: str | Path) -> int:
-    """Validate the contract/manifest pair below *root* and return the check count."""
+def validate(root: str | Path, *, historical_pins: dict[str, str] | None = None) -> int:
+    """Validate the contract/manifest pair below *root* and return the check count.
+
+    ``historical_pins`` is used only by the historical v2 gate after an explicit
+    successor amendment.  Each supplied path must still match v2's recorded
+    digest exactly; the active v3 gate separately validates its live replacement.
+    """
     root = Path(root)
     checks = 0
 
@@ -323,10 +328,15 @@ def validate(root: str | Path) -> int:
                   "forbidden-edit path order")
     if type(forbidden) is list:
         for row in forbidden:
-            path = root / row.get("path", "")
-            require(path.is_file(), f"forbidden-edit file missing: {row.get('path')}")
-            require(_sha256_file(path) == row.get("sha256"),
-                    f"forbidden-edit sha256 mismatch for {row.get('path')}")
+            relative = row.get("path", "")
+            path = root / relative
+            require(path.is_file(), f"forbidden-edit file missing: {relative}")
+            if historical_pins and relative in historical_pins:
+                require(row.get("sha256") == historical_pins[relative],
+                        f"historical forbidden-edit sha256 mismatch for {relative}")
+            else:
+                require(_sha256_file(path) == row.get("sha256"),
+                        f"forbidden-edit sha256 mismatch for {relative}")
     policy = contract.get("closeout_write_policy")
     require(type(policy) is dict, "contract v2 lacks closeout write policy")
     require_equal(policy.get("permitted_edits_rule") if type(policy) is dict else None,

@@ -74,10 +74,11 @@ def _mutate_json(root: Path, relative: Path, mutate) -> None:
 
 def expect_failure(label: str, relative: Path, mutate, needle: str) -> None:
     temporary, root = _fixture()
+    successor = json.loads((ROOT / "v29/exec/g3_contract_v3.json").read_text(encoding="utf-8"))
     try:
         _mutate_json(root, relative, mutate)
         try:
-            validate(root)
+            validate(root, historical_pins=successor["d_g2_17_amendment"]["predecessor_forbidden_pins"])
         except ContractValidationError as exc:
             check(needle in str(exc), f"{label}: expected {needle!r} in {exc!r}")
         else:
@@ -96,7 +97,11 @@ def main() -> int:
 
     # Positive control on the real repository files.  This is intentionally a static
     # validation result, not vector execution or GC-05 completion evidence.
-    validation_cases = validate(ROOT)
+    # v2 is historical after the explicit D-G2-17 successor.  Its two old pins
+    # must still equal the predecessor values recorded by v3; the active v3 gate
+    # independently checks the replacement bytes.  Every other pin stays live.
+    successor = json.loads((ROOT / "v29/exec/g3_contract_v3.json").read_text(encoding="utf-8"))
+    validation_cases = validate(ROOT, historical_pins=successor["d_g2_17_amendment"]["predecessor_forbidden_pins"])
     check(validation_cases > 100, "positive validation performs substantive checks")
     contract = json.loads((ROOT / CONTRACT_PATH).read_text(encoding="utf-8"))
     manifest = json.loads((ROOT / MANIFEST_PATH).read_text(encoding="utf-8"))

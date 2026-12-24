@@ -25,7 +25,7 @@ if str(ROOT) not in sys.path:
 
 from v29.environment_policy import child_environment  # noqa: E402
 
-CONTRACT = ROOT / "v29/exec/g3_contract_v1.json"
+CONTRACT = ROOT / "v29/exec/g3_contract_v3.json"
 TERMINAL_RE = re.compile(r"^\[(passed|not_run|failed)\][^\n]*", re.MULTILINE)
 STAGE_RE = re.compile(r"^G3-S([0-8])$")
 

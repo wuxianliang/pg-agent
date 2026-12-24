@@ -218,6 +218,8 @@ Slice-specific ledger references: D-G2-10 through D-G2-19, with D-G2-02 still op
 
 > **G2 is not closed.** B4 establishes one committed root installation, its V29 projections and its replay behavior through the existing single writer. It does not establish complete lifecycle, execution, concurrency or G2 receipt conformance. `vectors_pass=0` for B4.
 
+**D-G2-17 addendum (2026-12-24):** the historical §4d.5 body-checking exemption above is superseded by the append-only closure in `v29-g2-deviation-ledger.md` §9. The composer now rejects body-checking overrides, the generated chain applies under PostgreSQL's default checking, and the only residual dependency SCC is the real PL/pgSQL pair `ensure_branch` / `reconcile_branch`. This addendum does not change the normative coverage partition or claim validation of the three dynamic-SQL deferrals.
+
 ## 4e. G2 slice B5 — pin / inverse / event / debt / concurrency
 
 Five B5.4 gates, each importing the frozen shared fixture `v29/tests/cordis_b5_fixture.py` and
