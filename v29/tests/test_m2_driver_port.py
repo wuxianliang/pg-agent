@@ -29,7 +29,7 @@ import test_m2_port_boundary as boundary
 import test_settlement_projection as gc08
 import v29.migrations as migrations
 from v29.contracts.envelope import canonical_json_bytes, parse_canonical_json
-from v29.cordis.sql_port_boundary import PortError
+from v29.cordis.sql_port_boundary import PortError, connection_is_open
 from v29.runtime.cordis_sql_driver import (
     CLAIM_LOCK_SQL, DRIVER_AUTHORITY_PROBE_SQL, DRIVER_DATABASE_PROBE_SQL,
     DRIVER_FINISH_OBLIGATION_CONFLICT_SQL, DRIVER_FINISH_TARGET_SQL,
@@ -121,6 +121,7 @@ class FakeDriverConnection(boundary.FakeConnection):
         self.finish_conflict_rows: list[Any] = []
         self.target_rows: list[Any] | None = None
         self.finish_target_rows: list[Any] | None = None
+        self.history_rows: list[Any] | None = None
         self.reply = claim_reply()
         self.database_row = ("fake-db", 42001, "postmaster-start", False)
         self.observer_positive = True
@@ -160,7 +161,7 @@ class FakeDriverConnection(boundary.FakeConnection):
         if sql == DRIVER_RECOVERY_SQL:
             return list(self.recovery_rows), 25
         if sql == DRIVER_HISTORY_SQL:
-            return [], 25
+            return ([] if self.history_rows is None else list(self.history_rows)), 25
         if sql == CLAIM_LOCK_SQL:
             return [("",)], 0
         if sql == DRIVER_TARGET_SQL:
@@ -222,6 +223,27 @@ def static_wire_and_authority() -> None:
         mutate(writer, reader)
         expect("authority_unavailable", lambda w=writer, r=reader: SqlCordisDriverPort(w, r), label)
 
+    # Constructor probe failure must finalize both owned transactions, not only
+    # the connection whose probe raised.
+    writer, reader = FakeDriverConnection(), FakeDriverConnection(reader=True)
+    reader.probe_faults[OBSERVER_AUTHORITY_PROBE_SQL] = boundary.FakeDbError(pgcode="42501")
+    expect("authority_unavailable", lambda: SqlCordisDriverPort(writer, reader),
+           "observer constructor probe exception")
+    check(writer.rollback_count == 1 and reader.rollback_count == 1,
+          "observer probe failure finalizes writer and observer")
+    check(writer.get_transaction_status() == 0 and reader.get_transaction_status() == 0,
+          "constructor probe failure leaves both IDLE")
+
+    # A first rollback failure must not prevent an independent cleanup attempt
+    # on the other constructor connection.
+    writer, reader = FakeDriverConnection(), FakeDriverConnection(reader=True)
+    writer.rollback_error = boundary.FakeDbError("writer constructor rollback failed")
+    expect("db_failure", lambda: SqlCordisDriverPort(writer, reader),
+           "first constructor rollback failure is terminal")
+    check(writer.rollback_count == 1 and reader.rollback_count == 1,
+          "first rollback failure still attempts observer cleanup")
+    check(reader.get_transaction_status() == 0, "observer constructor cleanup independently reaches IDLE")
+
 
 def static_prepare() -> None:
     port, writer, reader = static_port()
@@ -267,15 +289,22 @@ def static_prepare() -> None:
            "another bridge instance cannot consume handle")
     expect("invalid_handle", lambda: port.finish({"handle": PreparedDriverHandle(port, handle._owner_thread),
            "result": ExecutionResult("send_uncertain")}), "constructed handle is unregistered")
-    thread_errors: list[str] = []
+    check(port._owner_thread is threading.current_thread() and handle._owner_thread is port._owner_thread,
+          "owner lane retains thread object identity")
+    thread_errors: list[tuple[str, str]] = []
     def foreign_thread() -> None:
-        try:
-            port.prepare({"run_id": RUN})
-        except PortError as exc:
-            thread_errors.append(exc.code)
+        for action in (
+            lambda: port.finish({"handle": handle, "result": ExecutionResult("send_uncertain")}),
+            lambda: port.prepare({"run_id": RUN}),
+        ):
+            try:
+                action()
+            except PortError as exc:
+                thread_errors.append((exc.code, exc.operation))
     thread = threading.Thread(target=foreign_thread)
     thread.start(); thread.join()
-    check(thread_errors == ["invalid_handle"], "owner thread bound")
+    check(thread_errors == [("invalid_handle", "driver.finish"), ("invalid_handle", "driver.prepare")],
+          "owner thread object is bound with correct operation names")
 
     port, writer, reader = static_port()
     reader.ready = False
@@ -373,6 +402,8 @@ def static_commit_unknown() -> None:
         error = expect("commit_unknown", lambda: port.prepare({"run_id": RUN}), f"claim uncertain commit {pgcode}")
         check(error.connection_usable is False and error.terminal is True, "claim uncertain commit is irreversible")
         check(not port.connection_usable and writer.commit_count == 1, f"{pgcode} claim never retries")
+        check(writer.close_count == 1 and reader.close_count == 1 and port.disposed,
+              "claim uncertain commit retires both physical sessions")
         expect("authority_unavailable", lambda: port.prepare({"run_id": RUN}), "claim run quarantined")
 
     for pgcode in ("08006", "57014"):
@@ -385,7 +416,67 @@ def static_commit_unknown() -> None:
         expect("commit_unknown", lambda: port.finish({"handle": prepared["handle"], "result": model_success()}),
                f"settlement uncertain commit {pgcode}")
         check(not port.connection_usable and writer.commit_count == 2, "settlement unknown discards writer")
+        check(writer.close_count == 1 and reader.close_count == 1 and port.disposed,
+              "settlement uncertain commit retires both physical sessions")
         expect("authority_unavailable", lambda: port.prepare({"run_id": RUN}), "settlement run quarantined")
+
+    # Allowlisted SQLSTATEs are definite only when paired with affirmative
+    # PostgreSQL transaction state captured immediately after the commit error.
+    for status in (2, 4):
+        port, writer, reader = static_port()
+        writer.commit_error = boundary.FakeDbError(pgcode="40001")
+        writer.commit_error_status = status
+        writer.commit_error_closed = 0
+        expect("commit_unknown", lambda: port.prepare({"run_id": RUN}),
+               f"allowlisted SQLSTATE with non-affirmative status {status}")
+        check(writer.close_count == 1 and reader.close_count == 1,
+              f"status {status} uncertainty retires physical sessions")
+
+    port, writer, reader = static_port()
+    writer.commit_error = boundary.FakeDbError(pgcode="40001")
+    writer.commit_error_status = 0
+    writer.commit_error_closed = 0
+    original_status = writer.get_transaction_status
+
+    def unreadable_status() -> int:
+        if writer.commit_count:
+            raise boundary.FakeDbError("transaction status unreadable")
+        return original_status()
+
+    writer.get_transaction_status = unreadable_status  # type: ignore[method-assign]
+    expect("commit_unknown", lambda: port.prepare({"run_id": RUN}),
+           "allowlisted SQLSTATE with unreadable status")
+    check(writer.close_count == 1 and reader.close_count == 1,
+          "unreadable status uncertainty retires physical sessions")
+
+    # Close/disposal failure is externally visible as terminal but must never
+    # alter the original uncertainty classification or prevent observer close.
+    port, writer, reader = static_port()
+    writer.commit_error = boundary.FakeDbError(pgcode="08006")
+    writer.commit_error_status = 0
+    writer.commit_error_closed = 0
+
+    def failing_close() -> None:
+        writer.close_count += 1
+        raise boundary.FakeDbError("writer close failed")
+
+    writer.close = failing_close  # type: ignore[method-assign]
+    error = expect("commit_unknown", lambda: port.prepare({"run_id": RUN}),
+                   "close failure never changes commit-unknown classification")
+    check(error.connection_usable is False and error.terminal is True and port.disposed,
+          "close failure remains terminally disposed")
+    check(writer.close_count == 1 and reader.close_count == 1,
+          "writer close failure does not prevent observer retirement")
+
+    port, writer, reader = static_port()
+    writer.commit_error = boundary.FakeDbError(pgcode="40001")
+    writer.commit_error_status = 3  # PostgreSQL INERROR: positive pre-commit abort state.
+    writer.commit_error_closed = 0
+    writer.after_rollback_status = 0
+    expect("db_failure", lambda: port.prepare({"run_id": RUN}),
+           "allowlisted SQLSTATE with affirmative INERROR is definite after rollback")
+    check(writer.rollback_count == 1 and writer.close_count == 0,
+          "proven INERROR abort uses rollback and does not retire a reusable writer")
 
     for pgcode in ("42501", "23505", "40001"):
         port, writer, reader = static_port()
@@ -400,6 +491,8 @@ def static_commit_unknown() -> None:
     error = expect("db_failure", lambda: port.prepare({"run_id": RUN}), "rollback failure is terminal")
     check(error.connection_usable is False and error.terminal is True and not port.connection_usable,
           "rollback failure irreversibly discards bridge")
+    check(writer.close_count == 1 and reader.close_count == 1,
+          "rollback failure retires both physical sessions")
 
 
 def static_projection_only() -> None:
@@ -414,6 +507,17 @@ def static_projection_only() -> None:
           "recovery exposes no dispatch capability or context")
     check(writer.commit_count == 0 and not writer.execute_log, "recovery has zero writer settle/send")
     check(reader.rollback_count == 1, "recovery observation ended")
+
+    port, writer, reader = static_port(legacy=True)
+    reader.recovery_rows = valid
+    reader.history_rows = [(OTHER_RUN, "model_call", "succeeded", {}, None)] * 65
+    result = port.prepare({"run_id": RUN})
+    check(result["disposition"] == "projection_only" and type(result["recovery"]) is ProjectionRecovery,
+          "valid recovery is not blocked by unrelated oversized fresh history")
+    check(not any(sql == DRIVER_HISTORY_SQL for sql, _ in reader.execute_log),
+          "recovery precedence performs zero fresh history read")
+    check(not writer.execute_log, "recovery precedence performs zero writer operations")
+
     wrong_episode = list(valid[0])
     wrong_episode[12] = OTHER_EPISODE
     wrong_fiber = list(valid[0])
@@ -573,6 +677,35 @@ def static_finish_rollback_and_permissions() -> None:
                "invalid settle reply")
         check(writer.commit_count == 1 and writer.get_transaction_status() == 0,
               "invalid settle rolls back before commit")
+    # Unknown settlements have an empty successor list in the frozen unknown
+    # delta; a committed reply carrying emitted successors is malformed even
+    # though nonempty emitted arrays are valid for success settlements.
+    port, writer, reader = static_port(legacy=True)
+    prepared = port.prepare({"run_id": RUN})
+    writer.reply = canonical_json_bytes({"v": 1, "disposition": "committed", "effect_id": EFFECT,
+                                         "emitted": [EFFECT], "revision": 0, "claim": None})
+    expect("invalid_reply", lambda: port.finish({"handle": prepared["handle"], "result": ExecutionResult(
+        "send_uncertain", cleanup="unknown", residual_debt={"reason": "lost"})}),
+        "unknown settlement cannot emit successors")
+    check(writer.commit_count == 1 and writer.get_transaction_status() == 0,
+          "malformed unknown settlement rolls back before commit")
+
+    for bad_reason in ([], {"reason": "object"}):
+        port, writer, reader = static_port(legacy=True)
+        prepared = port.prepare({"run_id": RUN})
+        writer.reply = canonical_json_bytes({"v": 1, "disposition": "committed", "effect_id": EFFECT,
+                                             "emitted": [], "revision": 0, "claim": None,
+                                             "reason": bad_reason})
+        expect("invalid_reply", lambda: port.finish({"handle": prepared["handle"], "result": good}),
+               "non-string settlement reason is invalid_reply")
+
+    port, writer, reader = static_port(legacy=True)
+    prepared = port.prepare({"run_id": RUN})
+    writer.reply = canonical_json_bytes({"v": 1, "disposition": "committed", "effect_id": EFFECT,
+                                         "emitted": [OTHER_RUN], "revision": 0, "claim": None})
+    check(port.finish({"handle": prepared["handle"], "result": good})["disposition"] == "settled",
+          "success settlement may commit valid emitted successors")
+
     port, writer, reader = static_port(legacy=True)
     prepared = port.prepare({"run_id": RUN})
     writer.reply = error_reply("receipt_conflict")
@@ -727,15 +860,30 @@ def new_port(world: Any, connection: Any | None = None, *, legacy: bool = False,
     return SqlCordisDriverPort(connection or world.runtime, world.reader, lease_ms=lease_ms, legacy_finish=legacy)
 
 
-def start(world: Any) -> tuple[str, SessionAPI]:
-    api = SessionAPI(SqlSessionPort(world.runtime))
-    started = api.start(principal=world.runtime_login,
+def start(world: Any, connection: Any | None = None, principal: str | None = None) -> tuple[str, SessionAPI]:
+    writer = world.runtime if connection is None else connection
+    login = world.runtime_login if principal is None else principal
+    api = SessionAPI(SqlSessionPort(writer))
+    started = api.start(principal=login,
                         client_session_key="m2d-" + uuid.uuid4().hex,
                         request_key="m2d-start-" + uuid.uuid4().hex,
                         input={"text": "M2-D héllo \\ snowman ☃"}, budget={"steps": 8},
                         catalog={"owner_fiber_id": world.runner_fiber})
     live(started["ok"] and started["disposition"] == "committed", "production SessionAPI starts real run")
     return str(started["run_id"]), api
+
+
+def advisory_lock_available(world: Any) -> bool:
+    """Independently probe the global writer lock without touching the writer."""
+    probe = world.cluster.connect()
+    try:
+        with probe.cursor() as cursor:
+            cursor.execute("SELECT pg_try_advisory_xact_lock(24,1)")
+            row = cursor.fetchone()
+        probe.rollback()
+        return bool(row and row[0] is True)
+    finally:
+        probe.close()
 
 
 def model_result(*, tool: bool = False) -> dict[str, Any]:
@@ -854,27 +1002,42 @@ def live_error_and_unknown() -> None:
                 finish(world, port, prepared, result)
                 live(effect(world, effect_id(prepared))[0] == "unknown", "send_uncertain persists unknown")
             else:
-                gateway = FakeProviderGateway()
                 finish(world, port, prepared, ExecutionResult("known_not_sent"), "unsupported")
                 state = effect(world, effect_id(prepared))
                 live(state[0] == "claimed" and state[5] is False, "known_not_sent stays claimed with zero settle")
                 live(port.prepare({"run_id": run_id}) == {"disposition": "no_work"}, "no automatic reclaim")
-                live(gateway.send_count == 0, "known_not_sent lane itself performs zero gateway dispatch")
+                live(not hasattr(port, "gateway") and not hasattr(port, "send"),
+                     "known_not_sent lane structurally has zero dispatch capability")
         finally:
             close_world(world)
 
 
 def live_commit_ack_boundary() -> None:
     world = open_world()
-    gateway = FakeProviderGateway()
+    connections: list[Any] = []
+
+    def fresh_pair() -> tuple[Any, Any]:
+        writer_handle = fx.open_login(world.cluster, "v29_runtime")
+        try:
+            reader_handle = fx.open_login(world.cluster, "v29_readonly")
+        except BaseException:
+            writer_handle.connection.close()
+            raise
+        connections.extend((writer_handle.connection, reader_handle.connection))
+        return writer_handle, reader_handle
+
     try:
         # Claim/post-commit ACK loss: the real commit has already become durable
         # when the controlled client-side ACK failure is raised.
-        run_id, _api = start(world)
-        proxy = ConnectionProxy(world.runtime, commit_mode="post")
-        port = SqlCordisDriverPort(proxy, world.reader, legacy_finish=True)
+        writer_handle, reader_handle = fresh_pair()
+        run_id, _api = start(world, writer_handle.connection, writer_handle.login)
+        proxy = ConnectionProxy(writer_handle.connection, commit_mode="post")
+        port = SqlCordisDriverPort(proxy, reader_handle.connection, legacy_finish=True)
         proxy.advance_count = 0
         expect("commit_unknown", lambda: port.prepare({"run_id": run_id}), "claim post-commit ACK loss")
+        live(port.disposed and not connection_is_open(writer_handle.connection)
+             and not connection_is_open(reader_handle.connection),
+             "claim ACK loss terminally retires writer and observer sessions")
         model = row(world, "SELECT effect_id::text, status, attempt, outcome FROM v29_cordis.effects "
                            "WHERE run_id=%s::uuid AND kind='model_call'", (run_id,))
         live(model[1] == "claimed" and int(model[2]) == 1 and model[3] is None,
@@ -882,15 +1045,22 @@ def live_commit_ack_boundary() -> None:
         live(proxy.commit_calls == 1 and proxy.advance_count == 1, "claim ACK loss performs no retry")
         expect("authority_unavailable", lambda: port.prepare({"run_id": run_id}), "post-commit claim quarantined")
         live(proxy.advance_count == 1, "quarantined claim never re-executes advance")
+        live(not hasattr(port, "gateway") and not hasattr(port, "send"),
+             "claim ACK-loss bridge structurally has zero dispatch capability")
 
         # Claim/pre-commit uncertainty: the controlled failure occurs before the
         # real commit call, so independent readback proves no claim became durable.
-        run_id, _api = start(world)
-        proxy = ConnectionProxy(world.runtime, commit_mode="pre")
-        port = SqlCordisDriverPort(proxy, world.reader)
+        writer_handle, reader_handle = fresh_pair()
+        run_id, _api = start(world, writer_handle.connection, writer_handle.login)
+        proxy = ConnectionProxy(writer_handle.connection, commit_mode="pre")
+        port = SqlCordisDriverPort(proxy, reader_handle.connection)
         proxy.advance_count = 0
         expect("commit_unknown", lambda: port.prepare({"run_id": run_id}), "claim pre-commit uncertainty")
-        world.runtime.rollback()
+        live(port.disposed and not connection_is_open(writer_handle.connection)
+             and not connection_is_open(reader_handle.connection),
+             "pre-commit claim disposal closes writer and observer without changing classification")
+        live(advisory_lock_available(world),
+             "independent connection acquires global advisory lock after claim disposal")
         model = row(world, "SELECT effect_id::text, status, attempt, outcome FROM v29_cordis.effects "
                            "WHERE run_id=%s::uuid AND kind='model_call'", (run_id,))
         live(model[1] == "ready" and int(model[2]) == 0 and model[3] is None,
@@ -901,14 +1071,18 @@ def live_commit_ack_boundary() -> None:
 
         # Settlement/post-commit ACK loss: the outcome is durable even though the
         # client cannot know that from the failed ACK.
-        run_id, _api = start(world)
-        proxy = ConnectionProxy(world.runtime)
-        port = SqlCordisDriverPort(proxy, world.reader, legacy_finish=True)
+        writer_handle, reader_handle = fresh_pair()
+        run_id, _api = start(world, writer_handle.connection, writer_handle.login)
+        proxy = ConnectionProxy(writer_handle.connection)
+        port = SqlCordisDriverPort(proxy, reader_handle.connection, legacy_finish=True)
         prepared = port.prepare({"run_id": run_id})
         proxy.commit_mode = "post"
         proxy.advance_count = 0
         expect("commit_unknown", lambda: port.finish({"handle": prepared["handle"], "result": model_success()}),
                "settlement post-commit ACK loss")
+        live(port.disposed and not connection_is_open(writer_handle.connection)
+             and not connection_is_open(reader_handle.connection),
+             "settlement ACK loss terminally retires writer and observer sessions")
         state = effect(world, effect_id(prepared))
         live(state[0] == "succeeded" and state[4] is not None,
              "post-commit settlement is independently durable")
@@ -917,16 +1091,22 @@ def live_commit_ack_boundary() -> None:
         live(proxy.advance_count == 1, "quarantined settlement never re-executes advance")
 
         # Settlement/pre-commit uncertainty: the claim stays claimed and no
-        # outcome/receipt is fabricated or retried.
-        run_id, _api = start(world)
-        proxy = ConnectionProxy(world.runtime)
-        port = SqlCordisDriverPort(proxy, world.reader, legacy_finish=True)
+        # outcome/receipt is fabricated or retried.  No fixture rollback repairs
+        # the writer; only the bridge's synchronous disposal may release the lock.
+        writer_handle, reader_handle = fresh_pair()
+        run_id, _api = start(world, writer_handle.connection, writer_handle.login)
+        proxy = ConnectionProxy(writer_handle.connection)
+        port = SqlCordisDriverPort(proxy, reader_handle.connection, legacy_finish=True)
         prepared = port.prepare({"run_id": run_id})
         proxy.commit_mode = "pre"
         proxy.advance_count = 0
         expect("commit_unknown", lambda: port.finish({"handle": prepared["handle"], "result": model_success()}),
                "settlement pre-commit uncertainty")
-        world.runtime.rollback()
+        live(port.disposed and not connection_is_open(writer_handle.connection)
+             and not connection_is_open(reader_handle.connection),
+             "pre-commit settlement disposal closes writer and observer without changing classification")
+        live(advisory_lock_available(world),
+             "independent connection acquires global advisory lock after settlement disposal")
         state = effect(world, effect_id(prepared))
         live(state[0] == "claimed" and state[4] is None and state[5] is False,
              "pre-commit settlement independently leaves claim unsettled")
@@ -935,10 +1115,11 @@ def live_commit_ack_boundary() -> None:
                "pre-commit settlement handle cannot be reused")
         expect("authority_unavailable", lambda: port.prepare({"run_id": run_id}), "pre-commit settlement quarantined")
         live(proxy.advance_count == 1, "pre-commit quarantine never re-executes settlement")
-        live(gateway.send_count == 0, "commit-unknown exercised path performs zero gateway dispatch")
+        live(not hasattr(port, "gateway") and not hasattr(port, "send"),
+             "settlement commit-unknown bridge structurally has zero dispatch capability")
     finally:
-        if world.runtime.get_transaction_status() != 0:
-            world.runtime.rollback()
+        for connection in connections:
+            connection.close()
         close_world(world)
 
 
@@ -1143,13 +1324,12 @@ def live_projection_recovery() -> None:
                 gc08.seed_v25_settlement(world, effect_before, "responded_ok",
                                          input_digest="b" * 64)
             port = new_port(world, legacy=True)
-            gateway = FakeProviderGateway()
             prepared = port.prepare({"run_id": run_id})
             live(prepared["disposition"] == "projection_only" and type(prepared["recovery"]) is ProjectionRecovery,
                  f"{mode} durable settle candidate has projection-only handoff")
-            live("dispatch" not in prepared and "handle" not in prepared and gateway.send_count == 0
+            live("dispatch" not in prepared and "handle" not in prepared
                  and not hasattr(port, "gateway") and not hasattr(port, "send"),
-                 f"{mode} recovery exercised path has no dispatch capability or fake gateway call")
+                 f"{mode} recovery exercised path structurally has no dispatch capability")
             before_projector = effect(world, step.effect_id)
             live(before_projector[0] == "claimed" and before_projector[4] is None and before_projector[5] is False,
                  f"{mode} projection handoff itself changes no settlement state")
@@ -1162,7 +1342,6 @@ def live_projection_recovery() -> None:
             else:
                 live(projected.disposition == "refused", "GC-08 mismatched sample refuses")
                 live(effect(world, step.effect_id)[0] == "claimed", "refused projection leaves claim unchanged")
-            live(gateway.send_count == 0, "GC-08 projection lane has zero fake gateway calls")
             expect("invalid_handle", lambda: port.finish({"handle": prepared["recovery"],
                    "result": ExecutionResult("send_uncertain")}), "recovery reference cannot legacy finish")
         finally:
@@ -1180,7 +1359,6 @@ def live_ready_obligation() -> None:
                  "fiber_id": ready[3], "kind": ready[4], "input": ready[5], "input_digest": ready[6]}
         gc08.seed_v25_settlement(world, facts, "responded_ok")
         before = effect(world, facts["effect_id"])
-        gateway = FakeProviderGateway()
         port = new_port(world, legacy=True)
         result = port.prepare({"run_id": run_id})
         after = effect(world, facts["effect_id"])
@@ -1188,8 +1366,8 @@ def live_ready_obligation() -> None:
         live(before == after and after[0] == "ready" and int(after[1]) == 0 and int(after[2]) == 0
              and after[4] is None and after[5] is False,
              "obligation-ready effect facts remain independently unchanged")
-        live(gateway.send_count == 0 and not hasattr(port, "gateway") and not hasattr(port, "send"),
-             "obligation-ready exercised path has no dispatch capability or fake gateway call")
+        live(not hasattr(port, "gateway") and not hasattr(port, "send"),
+             "obligation-ready exercised path structurally has no dispatch capability")
     finally:
         close_world(world)
 

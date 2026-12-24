@@ -532,19 +532,30 @@ def _validate_claim_reply(reply: Mapping[str, Any], *, operation: str) -> None:
             raise _driver_error("invalid_reply", operation)
 
 
-def _validate_settlement_reply(reply: Mapping[str, Any], *, operation: str) -> None:
-    """Closed precommit union for a settlement call: error, committed, or replay."""
+def _validate_settlement_reply(reply: Mapping[str, Any], *, operation: str, settlement_class: str) -> None:
+    """Closed precommit union for one expected settlement class.
+
+    Frozen validate_and_apply_delta hard-codes revision zero; replay of a
+    model/tool settlement has empty emitted and no auxiliary keys.  Unknown
+    run settlement is exactly unknown_delta(), whose successor array is empty,
+    so a committed unknown reply cannot carry emitted successor IDs.
+    """
+    if settlement_class not in {"success", "failure", "unknown"}:
+        raise _driver_error("invalid_request", operation)
     _validate_reply_base(reply, operation=operation)
     base = {"v", "disposition", "effect_id", "emitted", "revision", "claim"}
     if (reply["disposition"] not in {"committed", "replay"}
             or not set(reply) <= base | {"reason", "ready_effects"}
             or not base <= set(reply) or reply["claim"] is not None):
         raise _driver_error("invalid_reply", operation)
-    if "reason" in reply and reply["reason"] not in SETTLEMENT_RESPONSE_REASONS:
+    if ("reason" in reply and (type(reply["reason"]) is not str
+                               or reply["reason"] not in SETTLEMENT_RESPONSE_REASONS)):
         raise _driver_error("invalid_reply", operation)
     if reply["disposition"] == "replay":
         if reply["emitted"] or "reason" in reply or "ready_effects" in reply:
             raise _driver_error("invalid_reply", operation)
+    elif settlement_class == "unknown" and reply["emitted"]:
+        raise _driver_error("invalid_reply", operation)
     if "ready_effects" in reply:
         # Driver settlement targets only model/tool effects.  The optional
         # listener replay auxiliary shape is therefore outside this operation's
@@ -552,14 +563,17 @@ def _validate_settlement_reply(reply: Mapping[str, Any], *, operation: str) -> N
         raise _driver_error("invalid_reply", operation)
 
 
-def _validate_operation_reply(reply: Mapping[str, Any], *, operation: str) -> dict[str, Any]:
+def _validate_operation_reply(reply: Mapping[str, Any], *, operation: str,
+                              settlement_class: str | None = None) -> dict[str, Any]:
     error_code = _validate_error_union(reply, operation=operation)
     if error_code is not None:
         return {"error": {"code": error_code}}
     if operation == DRIVER_OPERATION:
         _validate_claim_reply(reply, operation=operation)
     elif operation == FINISH_OPERATION:
-        _validate_settlement_reply(reply, operation=operation)
+        if settlement_class is None:
+            raise _driver_error("invalid_request", operation)
+        _validate_settlement_reply(reply, operation=operation, settlement_class=settlement_class)
     else:
         raise _driver_error("invalid_reply", operation)
     return dict(reply)
@@ -609,6 +623,7 @@ class ProjectionRecovery:
 
 
 def _probe_rows(connection: Any, statements: tuple[str, ...], *, operation: str) -> list[list[Any]]:
+    """Execute constructor probes; caller owns paired transaction finalization."""
     try:
         rows = []
         with connection.cursor() as cursor:
@@ -617,10 +632,6 @@ def _probe_rows(connection: Any, statements: tuple[str, ...], *, operation: str)
                 rows.append([] if getattr(cursor, "description", None) is None else cursor.fetchall())
         return rows
     except BaseException as exc:
-        try:
-            connection.rollback()
-        except BaseException:
-            pass
         code = "authority_unavailable" if sqlstate_of(exc) in {
             "42501", "28000", "3D000", "42P01", "42883", "0A000",
         } else "db_failure"
@@ -628,13 +639,18 @@ def _probe_rows(connection: Any, statements: tuple[str, ...], *, operation: str)
 
 
 def _end_constructor_probes(connection: Any, observer: Any, *, operation: str) -> None:
+    """Attempt finalization of both probe transactions independently."""
+    failed = False
     for conn in (connection, observer):
         try:
             conn.rollback()
         except BaseException:
-            raise _driver_error("db_failure", operation, connection_usable=False, terminal=True) from None
-        if transaction_status(conn) != 0 or not connection_is_open(conn):
-            raise _driver_error("db_failure", operation, connection_usable=False, terminal=True)
+            failed = True
+        else:
+            if transaction_status(conn) != 0 or not connection_is_open(conn):
+                failed = True
+    if failed:
+        raise _driver_error("db_failure", operation, connection_usable=False, terminal=True) from None
 
 
 def _verify_driver_identity(connection: Any, observer: Any, *, operation: str) -> str:
@@ -643,23 +659,28 @@ def _verify_driver_identity(connection: Any, observer: Any, *, operation: str) -
         raise _driver_error("authority_unavailable", operation, connection_usable=False, terminal=True)
     for conn in (connection, observer):
         ensure_idle_connection(conn, operation=operation)
-    writer_rows = _probe_rows(connection, (
-        WRITER_IDENTITY_PROBE_SQL,
-        WRITER_MEMBERSHIP_PROBE_SQL,
-        DRIVER_AUTHORITY_PROBE_SQL,
-        DRIVER_WRITER_SELECT_PROBE_SQL,
-        DRIVER_DATABASE_PROBE_SQL,
-    ), operation=operation)
-    observer_rows = _probe_rows(observer, (
-        OBSERVER_TRANSACTION_BEGIN_SQL,
-        READ_ONLY_PROBE_SQL,
-        WRITER_IDENTITY_PROBE_SQL,
-        WRITER_MEMBERSHIP_PROBE_SQL,
-        OBSERVER_AUTHORITY_PROBE_SQL,
-        OBSERVER_WRITE_AUTHORITY_PROBE_SQL,
-        DRIVER_DATABASE_PROBE_SQL,
-    ), operation=operation)
-    _end_constructor_probes(connection, observer, operation=operation)
+    try:
+        writer_rows = _probe_rows(connection, (
+            WRITER_IDENTITY_PROBE_SQL,
+            WRITER_MEMBERSHIP_PROBE_SQL,
+            DRIVER_AUTHORITY_PROBE_SQL,
+            DRIVER_WRITER_SELECT_PROBE_SQL,
+            DRIVER_DATABASE_PROBE_SQL,
+        ), operation=operation)
+        observer_rows = _probe_rows(observer, (
+            OBSERVER_TRANSACTION_BEGIN_SQL,
+            READ_ONLY_PROBE_SQL,
+            WRITER_IDENTITY_PROBE_SQL,
+            WRITER_MEMBERSHIP_PROBE_SQL,
+            OBSERVER_AUTHORITY_PROBE_SQL,
+            OBSERVER_WRITE_AUTHORITY_PROBE_SQL,
+            DRIVER_DATABASE_PROBE_SQL,
+        ), operation=operation)
+    finally:
+        # Probe failure on either connection must not strand the other owned
+        # constructor transaction.  Cleanup failure itself is terminal and is
+        # attempted independently on both sessions.
+        _end_constructor_probes(connection, observer, operation=operation)
     try:
         writer_identity, writer_membership, writer_authority, writer_selects, writer_database = writer_rows
         begin_rows, readonly_rows, observer_identity, observer_membership, observer_authority, observer_writes, observer_database = observer_rows
@@ -760,24 +781,55 @@ class SqlCordisDriverPort:
         self.lease_ms = lease_ms
         self._legacy_finish = legacy_finish
         self.session_user = _verify_driver_identity(connection, observer, operation=DRIVER_OPERATION)
-        self._owner_thread = threading.get_ident()
+        self._owner_thread = threading.current_thread()
         self._lock = threading.RLock()
         self._handles: dict[int, _HandleRecord] = {}
         self._quarantined: set[str] = set()
         self._discarded = False
+        self._connections_retired = False
 
     @property
     def legacy_finish(self) -> bool:
         return self._legacy_finish
 
     @property
+    def disposed(self) -> bool:
+        """Terminal logical disposal state; physical session close is best effort."""
+        return self._discarded
+
+    @property
     def connection_usable(self) -> bool:
         return (not self._discarded and connection_is_open(self.connection)
                 and connection_is_open(self.observer))
 
-    def _owner(self) -> None:
-        if threading.get_ident() != self._owner_thread:
-            raise _driver_error("invalid_handle")
+    def _retire_connections(self) -> None:
+        """Best-effort synchronous retirement of both dedicated physical sessions.
+
+        Close/disposal errors are deliberately ignored: they cannot improve or
+        worsen the already terminal error classification, but every close is
+        attempted independently.  PostgreSQL session close rolls back any open
+        transaction and therefore releases transaction-scoped advisory locks.
+        """
+        if self._connections_retired:
+            return
+        self._connections_retired = True
+        seen: set[int] = set()
+        for conn in (self.connection, self.observer):
+            if id(conn) in seen:
+                continue
+            seen.add(id(conn))
+            try:
+                conn.close()
+            except BaseException:
+                pass
+
+    def _mark_discarded(self) -> None:
+        self._discarded = True
+        self._retire_connections()
+
+    def _owner(self, operation: str) -> None:
+        if threading.current_thread() is not self._owner_thread:
+            raise _driver_error("invalid_handle", operation)
 
     def _correlation(self, run_id: str) -> str:
         return hashlib.sha256(("m2d\0" + run_id).encode("ascii")).hexdigest()
@@ -791,11 +843,11 @@ class SqlCordisDriverPort:
         try:
             conn.rollback()
         except BaseException:
-            self._discarded = True
+            self._mark_discarded()
             raise _driver_error("db_failure", operation, correlation=correlation,
                                 connection_usable=False, terminal=True) from None
         if transaction_status(conn) != 0 or not connection_is_open(conn):
-            self._discarded = True
+            self._mark_discarded()
             raise _driver_error("db_failure", operation, correlation=correlation,
                                 connection_usable=False, terminal=True)
 
@@ -809,9 +861,15 @@ class SqlCordisDriverPort:
             conn.commit()
         except BaseException as exc:
             state = sqlstate_of(exc)
-            if self._proven_commit_abort(state) and connection_is_open(conn):
+            # Capture affirmative evidence before any cleanup.  In particular,
+            # a later successful rollback must not upgrade an initially unknown
+            # or unreadable transaction status into proof that COMMIT aborted.
+            initial_open = connection_is_open(conn)
+            initial_status = transaction_status(conn)
+            affirmative_abort_status = initial_status in {0, 3}  # IDLE or INERROR; UNKNOWN=4 is not proof.
+            if self._proven_commit_abort(state) and initial_open and affirmative_abort_status:
                 cleanup_failed = False
-                if transaction_status(conn) != 0:
+                if initial_status != 0:
                     try:
                         conn.rollback()
                     except BaseException:
@@ -819,15 +877,15 @@ class SqlCordisDriverPort:
                     else:
                         cleanup_failed = transaction_status(conn) != 0 or not connection_is_open(conn)
                 if cleanup_failed:
-                    self._discarded = True
+                    self._mark_discarded()
                     raise _driver_error("db_failure", operation, correlation=correlation,
                                         connection_usable=False, terminal=True) from None
                 raise _driver_error("db_failure", operation, correlation=correlation) from None
-            self._discarded = True
+            self._mark_discarded()
             raise self._quarantine(run_id, _driver_error(
                 "commit_unknown", operation, connection_usable=False, terminal=True)) from None
         if transaction_status(conn) != 0 or not connection_is_open(conn):
-            self._discarded = True
+            self._mark_discarded()
             raise self._quarantine(run_id, _driver_error(
                 "commit_unknown", operation, connection_usable=False, terminal=True))
 
@@ -858,21 +916,27 @@ class SqlCordisDriverPort:
                 if type(ready) is not list or type(recovery) is not list:
                     raise _driver_error("invalid_reply")
                 contexts: dict[str, dict[str, Any]] = {}
-                if len(ready) == 1 and self._valid_ready(ready[0], run_id):
+                # Recovery facts are evaluated before investing in fresh
+                # dispatch context.  A valid projection-only handoff must not
+                # be blocked by malformed or oversized history belonging to an
+                # unrelated ready effect; contradictory recovery still fails
+                # closed here inside the same snapshot.
+                recovery_state, _recovery_candidate = self._recovery_result(recovery, run_id, correlation)
+                if recovery_state == "none" and len(ready) == 1 and self._valid_ready(ready[0], run_id):
                     candidate = ready[0]
                     cursor.execute(DRIVER_HISTORY_SQL, (run_id, candidate[0]))
                     contexts[candidate[0]] = self._context(candidate[0], candidate[3], candidate[4], cursor.fetchall())
         except PortError as exc:
             self._rollback_owned(self.observer, DRIVER_OPERATION, correlation)
             if exc.code == "authority_unavailable":
-                self._discarded = True
+                self._mark_discarded()
             raise PortError(exc.code, DRIVER_OPERATION, correlation=correlation,
                             connection_usable=exc.connection_usable, terminal=exc.terminal) from None
         except BaseException as exc:
             code = classify_precommit_error(exc)
             self._rollback_owned(self.observer, DRIVER_OPERATION, correlation)
             if code == "authority_unavailable":
-                self._discarded = True
+                self._mark_discarded()
                 raise _driver_error(code, DRIVER_OPERATION, correlation=correlation,
                                     connection_usable=False, terminal=True) from None
             raise _driver_error(code, DRIVER_OPERATION, correlation=correlation) from None
@@ -918,7 +982,8 @@ class SqlCordisDriverPort:
         _check_payload(context, operation=DRIVER_OPERATION, error_code="invalid_reply")
         return context
 
-    def _advance(self, effect_id: str, envelope: Mapping[str, Any], run_id: str, operation: str) -> dict[str, Any]:
+    def _advance(self, effect_id: str, envelope: Mapping[str, Any], run_id: str, operation: str,
+                 *, settlement_class: str | None = None) -> dict[str, Any]:
         require_object(dict(envelope), operation=operation)
         reject_sql_canonical_divergence(envelope, operation=operation)
         request = canonical_json_bytes(envelope)
@@ -934,7 +999,7 @@ class SqlCordisDriverPort:
         if code != 17 or row is None or extra is not None or not isinstance(row, (tuple, list)) or len(row) != 1:
             raise _driver_error("invalid_reply", operation)
         reply = _parse_reply(row[0], operation=operation)
-        parsed = _validate_operation_reply(reply, operation=operation)
+        parsed = _validate_operation_reply(reply, operation=operation, settlement_class=settlement_class)
         if "error" not in parsed and parsed.get("effect_id") != effect_id:
             raise _driver_error("invalid_reply", operation)
         return parsed
@@ -993,7 +1058,7 @@ class SqlCordisDriverPort:
         return "claimed", response
 
     def prepare(self, dispatch: Mapping[str, Any]) -> dict[str, Any]:
-        self._owner()
+        self._owner(DRIVER_OPERATION)
         request = require_object(dispatch, operation=DRIVER_OPERATION)
         require_exact_keys(request, {"run_id"}, operation=DRIVER_OPERATION)
         run_id = require_uuid_text(request["run_id"], operation=DRIVER_OPERATION)
@@ -1023,7 +1088,7 @@ class SqlCordisDriverPort:
             except PortError as exc:
                 self._rollback_owned(self.connection, DRIVER_OPERATION, correlation)
                 if exc.code == "authority_unavailable":
-                    self._discarded = True
+                    self._mark_discarded()
                     raise PortError(exc.code, DRIVER_OPERATION, correlation=correlation,
                                     connection_usable=False, terminal=True) from None
                 raise PortError(exc.code, DRIVER_OPERATION, correlation=correlation) from None
@@ -1031,7 +1096,7 @@ class SqlCordisDriverPort:
                 code = classify_precommit_error(exc)
                 self._rollback_owned(self.connection, DRIVER_OPERATION, correlation)
                 if code == "authority_unavailable":
-                    self._discarded = True
+                    self._mark_discarded()
                     raise _driver_error(code, correlation=correlation, connection_usable=False, terminal=True) from None
                 raise _driver_error(code, correlation=correlation) from None
             if action == "no_work":
@@ -1062,7 +1127,7 @@ class SqlCordisDriverPort:
         self._prune_handles()
         record = self._handles.get(id(value)) if type(value) is PreparedDriverHandle else None
         if (record is None or record.handle_ref() is not value
-                or value._bridge is not self or value._owner_thread != self._owner_thread):
+                or value._bridge is not self or value._owner_thread is not self._owner_thread):
             raise _driver_error("invalid_handle", FINISH_OPERATION)
         if consume:
             del self._handles[id(value)]
@@ -1238,13 +1303,14 @@ class SqlCordisDriverPort:
                 or not isinstance(targets[0], (tuple, list)) or len(targets[0]) != 2
                 or targets[0][0] != record.effect_id or targets[0][1] != record.kind):
             raise _driver_error("invalid_reply", FINISH_OPERATION)
-        response = self._advance(record.effect_id, outcome, record.run_id, FINISH_OPERATION)
+        response = self._advance(record.effect_id, outcome, record.run_id, FINISH_OPERATION,
+                                 settlement_class=expected_class)
         if "error" in response:
             return "refused", response
         return "settled", response
 
     def finish(self, result: Mapping[str, Any]) -> dict[str, Any]:
-        self._owner()
+        self._owner(FINISH_OPERATION)
         request = require_object(result, operation=FINISH_OPERATION)
         require_exact_keys(request, {"handle", "result"}, operation=FINISH_OPERATION)
         with self._lock:
@@ -1271,7 +1337,7 @@ class SqlCordisDriverPort:
             except PortError as exc:
                 self._rollback_owned(self.connection, FINISH_OPERATION, correlation)
                 if exc.code == "authority_unavailable":
-                    self._discarded = True
+                    self._mark_discarded()
                     raise PortError(exc.code, FINISH_OPERATION, correlation=correlation,
                                     connection_usable=False, terminal=True) from None
                 raise PortError(exc.code, FINISH_OPERATION, correlation=correlation) from None
@@ -1279,7 +1345,7 @@ class SqlCordisDriverPort:
                 code = "invalid_request" if isinstance(exc, (TypeError, ValueError)) else classify_precommit_error(exc)
                 self._rollback_owned(self.connection, FINISH_OPERATION, correlation)
                 if code == "authority_unavailable":
-                    self._discarded = True
+                    self._mark_discarded()
                     raise _driver_error(code, FINISH_OPERATION, correlation=correlation,
                                         connection_usable=False, terminal=True) from None
                 raise _driver_error(code, FINISH_OPERATION, correlation=correlation) from None
