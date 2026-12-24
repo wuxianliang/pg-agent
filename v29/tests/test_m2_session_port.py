@@ -535,6 +535,48 @@ def check_static_response_and_faults() -> None:
                  "rollback failure discards")
     check(not port.connection_usable and connection.commit_count == 0, "rollback failure has no commit/reuse")
 
+    # A verified write whose post-commit state is unverifiable is commit
+    # unknown even though no commit exception was raised at all.
+    port, connection = static_port()
+    connection.after_commit_status = 2
+    exc = expect_error("commit_unknown", lambda: port.send(canonical_json_bytes(request("start"))),
+                       "post-commit non-IDLE state")
+    check(not exc.connection_usable and exc.terminal and connection.commit_count == 1,
+          "unverifiable post-commit state discards without rollback/retry")
+    check(not port.connection_usable, "post-commit non-IDLE port is never reused")
+
+    # Read-only finalization fault matrix: the verified poll/wait read ends by
+    # rollback, so a failing rollback or an unverifiable post-rollback state
+    # is terminal db_failure with irreversible discard, never a silent commit.
+    port, connection = static_port(poll_reply())
+    connection.rollback_error = RuntimeError("read rollback failed")
+    exc = expect_error("db_failure", lambda: port.send(canonical_json_bytes(request("poll"))),
+                       "read finalization rollback failure")
+    check(not exc.connection_usable and exc.terminal and not port.connection_usable,
+          "read rollback failure discards irreversibly")
+    check(connection.commit_count == 0 and connection.rollback_count == 1,
+          "read finalization failure never commits")
+    expect_error("authority_unavailable", lambda: port.send(canonical_json_bytes(request("poll"))),
+                 "read-discarded port refuses reuse")
+    check(connection.commit_count == 0, "discarded read port performs no second transaction")
+
+    port, connection = static_port(poll_reply())
+    connection.after_rollback_status = 2
+    exc = expect_error("db_failure", lambda: port.send(canonical_json_bytes(request("poll"))),
+                       "post-rollback non-IDLE state")
+    check(not exc.connection_usable and exc.terminal and not port.connection_usable,
+          "unverifiable post-rollback state discards irreversibly")
+    check(connection.commit_count == 0 and connection.rollback_count == 1,
+          "non-IDLE read finalization has no commit and no retry")
+
+    # The same read finalization rules apply to wait, the second read verb.
+    port, connection = static_port(poll_reply())
+    connection.rollback_error = RuntimeError("wait rollback failed")
+    exc = expect_error("db_failure", lambda: port.send(canonical_json_bytes(request("wait"))),
+                       "wait finalization rollback failure")
+    check(not exc.connection_usable and connection.commit_count == 0,
+          "wait rollback failure discards without any commit")
+
 
 def check_static_external_wait_loop() -> None:
     port, connection = static_port(poll_reply())
@@ -645,6 +687,20 @@ def check_static_invocation_guard() -> None:
           "threaded overlap is deterministic and digest-correlated")
     check(sum(1 for sql, _params in connection.execute_log if sql in SESSION_STATEMENTS) == 1,
           "threaded overlap touches no connection, cursor, or transaction")
+
+    # A failed invocation releases the guard as well: after a validation
+    # failure rolled back before commit, the same undiscarded port serves an
+    # independent later invocation instead of stuck-rejecting every call.
+    port, connection = static_port()
+    mismatched = canonical_json_bytes(dict(parse_canonical_json(start_reply()), session_id=RUN))
+    connection.session_rows = [(memoryview(mismatched),)]
+    expect_error("invalid_reply", lambda: port.send(canonical_json_bytes(request("start"))),
+                 "context-mismatched reply fails the first invocation")
+    connection.session_rows = [(memoryview(start_reply()),)]
+    check(port.send(canonical_json_bytes(request("start"))) == start_reply(),
+          "failed invocation releases the guard for later independent calls")
+    check(connection.rollback_count == 1 and connection.commit_count == 1,
+          "failure rollback and later successful commit each happen exactly once")
 
 
 class RecordingPort:
