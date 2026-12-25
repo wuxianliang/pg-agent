@@ -735,3 +735,30 @@ blanket G2 close. The M1 cross-coverage v1 gate set remains frozen; M3 evidence 
 recorded for a future explicit binding contract rather than silently extending the
 current manifest. See `docs/reviews/v29-m3-conformance-matrix-2026-12-24.md` and
 `docs/reviews/v29-m3-deviation-ledger-2026-12-24.md`.
+
+## G5 production admission and trust chain
+
+G5 here is the wasm admission fact and the second-authority approval that
+consumes it. Version 14 (`0014_wasm_admission`) registers the `pgagent_wasm`
+schema, the expected WIT pin, layer-B admission, and the `v29_cordis`
+approval writer. Version 13 remains the G4R runtime successor. Version 6 stays
+the deferred hole. The unknown-version probe is 15.
+
+`python -m v29.migrations accept --profile g5` applies
+`1,2,3,4,5,7,8,9,10,11,12,13,14` on a scratch cluster and proves cleanup. It
+does not execute a guest and does not claim an executor.
+
+```bash
+uv run --frozen python v29/tests/test_g5_expected_contract.py
+uv run --frozen python v29/tests/test_g5_registry.py
+uv run --frozen python v29/tests/test_g5_admission.py --live
+uv run --frozen python v29/tests/test_g5_role_audit.py --live
+uv run --frozen python v29/tests/test_g5_approval.py --live
+uv run --frozen python v29/tests/test_g5_trust_chain_matrix.py --live
+```
+
+The conformance matrix and the deviation ledger are
+`docs/reviews/v29-g5-admission-conformance-matrix.md` and
+`docs/reviews/v29-g5-admission-deviation-ledger.md`. G5 does not add these
+gates to the G3 protective-regression denominator. No `v29_cordis.requests`
+writer was added, and frozen G0/G1/G2/G3/G4 SQL was not edited.

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""V29 G5-S0 gate: wasm admission version 14 and the g5 registry profile.
+"""V29 G5 registry closeout: version 14, the g5 profile, and two clean accepts.
 
 Version 13 stays the G4R runtime successor. Version 6 stays the deferred hole.
-The unknown-version probe is 15.
+The unknown-version probe is 15. The two ``accept("g5")`` runs are the clean
+reproduction; private evidence stays under ``v29/.scratch/``.
 """
 from __future__ import annotations
 
 import contextlib
 import io
+import os
 import sys
 from pathlib import Path
 
@@ -64,6 +66,7 @@ def check_catalog_and_profiles() -> None:
     hole = migrations.MIGRATION_CATALOG[6]
     check(hole.deferred is True, "version 6 stays deferred")
     check(hole.step_name == "0006_wasm", "version 6 step name is unchanged")
+    check(15 not in migrations.MIGRATION_CATALOG, "probe 15 is not a registered version")
     for profile, versions in migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS.items():
         check(6 not in versions, f"profile {profile} leaves version 6 unregistered")
 
@@ -188,10 +191,39 @@ def check_wasm_scanner_and_manifest() -> None:
         raise AssertionError("step 14 accepted a cluster missing v29_wasm_executor")
 
 
+def check_two_clean_accepts() -> None:
+    evidence = ROOT / "v29/.scratch/g5-admission-closeout"
+    evidence.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(evidence, 0o700)
+    reproduced: list[str] = []
+    digest = migrations._load_g5_guarded_manifest()["step_sha256"]
+    for index in (1, 2):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = migrations.accept("g5")
+        text = buffer.getvalue().strip()
+        path = evidence / f"accept-run-{index}.txt"
+        path.write_text(text + "\n", encoding="utf-8")
+        os.chmod(path, 0o600)
+        check(code == 0, f"accept g5 run {index} exited {code}: {text}")
+        prefix, _started = text.split(" started=", 1)
+        check(
+            prefix == "g5_accept=pass applied=1,2,3,4,5,7,8,9,10,11,12,13,14 cleanup=pass",
+            f"accept g5 run {index} line {text}",
+        )
+        reproduced.append(prefix)
+    check(reproduced[0] == reproduced[1], "the two accept runs disagree on the applied chain")
+    digest_path = evidence / "guarded-step-sha256.txt"
+    digest_path.write_text(digest + "\n", encoding="utf-8")
+    os.chmod(digest_path, 0o600)
+    check(len(digest) == 64, "guarded step digest was not recorded")
+
+
 def main() -> int:
     check_catalog_and_profiles()
     check_wasm_scanner_and_manifest()
-    print(f"[passed] v29 g5 registry; cases={CASES}; stage=S0")
+    check_two_clean_accepts()
+    print(f"[passed] v29 g5 admission trust chain; cases={CASES}; live=true")
     return 0
 
 
@@ -199,5 +231,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except Exception as exc:
-        print(f"[failed] v29 g5 registry; error={exc}", file=sys.stderr)
+        print(f"[failed] v29 g5 admission trust chain; cases={CASES}; error={exc}", file=sys.stderr)
         raise
