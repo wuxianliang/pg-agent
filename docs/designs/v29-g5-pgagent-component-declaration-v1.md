@@ -1,11 +1,22 @@
 # V29 G5 `pgagent:component` Declaration v1 — Candidate Contract
 
-**Status:** CANDIDATE / spike-only；不是 G0 freeze，不是生产 admission contract。
-**Date:** 2026-12-25
+**Status（双态）：**
+- root G0 body：`candidate / not signed（未冻结）`；root G0 freeze 不因本文档变更。
+- declaration carrier：`declaration-carrier-frozen-v1（scope-limited，2026-12-26）`
+  —— 本合同及其 profile / limits / expected WIT contract 四文件按 scope-limited
+  形态冻结，见 `docs/reviews/v29-g0-pgagent-component-declaration-freeze.md`。
+
+**Date:** 2026-12-25（carrier scope-limited freeze：2026-12-26）
 **Candidate schema:** `v29-wasm-admission-declaration-v1`
 **Candidate profile:** `v29-wasm-admission-profile-v1`
 **Locked experimental parser coordinate:**
 `wasmparser-0.263.0+wit-parser-0.263.0+wasm-tools-1.263.0`
+
+**Formal carrier artifacts:**
+- profile: `docs/designs/v29-g0/pgagent-component/profile-v29-wasm-admission-profile-v1.md`
+- limits: `docs/designs/v29-g0/pgagent-component/limits-v29-wasm-admission-profile-v1.md`
+- expected WIT contract: `docs/designs/v29-g0/pgagent-component/expected-wit-contract-v1.md`
+- scoped freeze index: `docs/reviews/v29-g0-pgagent-component-declaration-freeze.md`
 
 本合同统一 DIG-SECTION 与 DIG-SURFACE 的 embedded declaration 载体、编码、
 identity、名称声明、limits、错误和 digest framing。它只描述本轮离线 spike
@@ -109,17 +120,9 @@ escape 和 whitespace 均没有未定义分支。
 
 ## 4. Limits 与版本规则
 
-共同 candidate limits：
-
-| 项 | 上限 | 超限错误 |
-|---|---:|---|
-| exact component bytes | 65,536 bytes | `binary_size_limit` / `input_too_large` |
-| declaration payload | 4,096 bytes | `declaration_size_limit` |
-| JSON nesting depth | 8 | `json_depth_limit` |
-| declared imports | 64 | `import_count_limit` |
-| declared exports | 64 | `export_count_limit` |
-| declared capabilities | 64 | `capability_count_limit` |
-| 每个 declaration string | 256 UTF-8 bytes | `string_size_limit` |
+共同 candidate limits 的**唯一规范表**已移出至
+`docs/designs/v29-g0/pgagent-component/limits-v29-wasm-admission-profile-v1.md`；
+数值与错误名与该处完全一致，本合同不再重复该表。limits 以该规范文件为准。
 
 DIG-SECTION 的实验 scanner 另有 top-level section 64、custom section 32、
 nesting depth 8；DIG-SURFACE 另有 semantic node/type/depth/field/interface
@@ -252,7 +255,7 @@ NUL framing、identity/expected-WIT 绑定和名称/完整 surface 一致性检�
 
 仍阻塞 production admission：
 
-1. 本文件和 profile/limits 尚未经过 G0 freeze；
+1. contract/profile/limits 已按 scope-limited 冻结；production admission 仍冻结未启用；
 2. expected WIT contract 的内容承诺与 approval/trust chain 尚未生产实现；
 3. parser 升级、旧 admission fact 失效/重算和跨平台策略未冻结；
 4. capabilities 的正式词汇、授权语义和 G7 host world 未冻结；
@@ -262,4 +265,28 @@ NUL framing、identity/expected-WIT 绑定和名称/完整 surface 一致性检�
 6. 本候选没有打开 migration version 6，也没有实现 G5 executor、DDL 或生产
    approval/admission。
 
-**结论：候选合同及对齐实验 GO；production admission 仍 INCONCLUSIVE / 不得启用。**
+**结论：候选合同及对齐实验 GO；declaration carrier 已按 scope-limited 冻结
+（`declaration-carrier-frozen-v1`，2026-12-26）；production admission 仍
+INCONCLUSIVE / 不得启用。**
+
+## 9. Scope-limited carrier 形式化（2026-12-26）
+
+本节的冻结不是 root G0 freeze，也不启用 production admission。三份正式载体文件
+把本合同已有语义形式化，不新增语义：
+
+- `docs/designs/v29-g0/pgagent-component/profile-v29-wasm-admission-profile-v1.md`：
+  profile identity 四元组、唯一 frozen parser coordinate（逐字节相等，
+  `unsupported_parser_coordinate` fail closed）、四类 digest domain（section /
+  surface / expected-wit / admission-context）的统一
+  `ASCII(domain) || 0x00 || length-prefixed payload` framing、
+  `admission_context_digest` 公式、canonical admission 与拒绝语义、expected WIT
+  commitment 绑定、以及旧 admission fact 的重算与失效规则 R1–R10；
+- `docs/designs/v29-g0/pgagent-component/limits-v29-wasm-admission-profile-v1.md`：
+  第 4 节 limits 表的唯一规范版本（数值与错误名不变）；
+- `docs/designs/v29-g0/pgagent-component/expected-wit-contract-v1.md`：expected WIT
+  输入形状、`package`/`version`/`world` identity 三元组、
+  `expected_wit_source_digest` 与 `expected_surface_digest` 的计算与绑定、
+  `expected_contract_mismatch` 决策与 `binding_sufficient_for_admission` 规则。
+
+冻结只覆盖上述四个 carrier 文件的字节（见 scoped freeze index）；root G0 body 仍为
+`candidate / not signed`，`docs/reviews/v29-g0-reference-freeze.md` 不被修改。
