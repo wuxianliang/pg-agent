@@ -167,6 +167,21 @@ g2_cross_coverage_v2=pass run_id=f4ba9b8a-4826-4364-901a-778178ae3db7 base=2/2/1
 The normative matrix row digest remains `d127ba7a48119c7cfb0c88a85a981406712fe5d52b3e11d8f26d0944ad171487`; v1 evidence is preserved. Scope v2 digest is `b360070a05ffe93a3e736ac6eace6f5a4d6f60f876f9ac2f1685e6676a0e0e4b`; source-bindings v2 digest is `aa40c9d552465cd91c5b6a4ce81577ff8692a1d231b06c61dc65525f537f376e`. See `docs/reviews/v29-g2-closure-result-v2-2026-12-25.md` for the base pair, all gate counts/digests, protective regressions, and exact remaining conditions. Pure contract tests run with `.venv/bin/python v29/tests/test_g2_cross_coverage_v2.py` (`73` cases, `62` case IDs).
 
 
+### M8-R successor-ready scoped status (2026-12-26, non-normative addendum)
+
+`G2-PARK-SUCCESSOR-READY` now has independent 32-lane evidence for the g4r chain: migration 13
+`0013_runtime_successor_ready` plus `v29/tests/test_g2_successor_ready.py --live` pass all 32
+unique lanes (R01–R28 = 21 B + 7 P; R29–R32 = real competition) with both disposable clusters
+(`g4r-upgrade`, `g4r-fresh`) created, destroyed and cleanup-proofed. This is scoped evidence
+only and is not a matrix row promotion: `G2-PARK-SUCCESSOR-CREATION` (M8-C, 7 cells) and the
+four deferred parks (`G2-PARK-DELIVERY-COMPLETION`, `G2-PARK-DEBT-MATRIX`,
+`G2-PARK-EXTERNAL-INVERSE`, `G2-PARK-FRESH-INSTALL`) remain `not_run`/deferred. G2-Core stays
+closed 9/9 only under the reviewed Core-v2 scope; integrated G2 stays incomplete at `9/2/4/7`.
+M9 is not recomputed by M8-R — old records (binding-set `819a94f1…`, manifest `a308fda9…`) do
+not cover this tree, and a separate M9 successor binding revision is required. See
+`docs/reviews/v29-g2-closure-m8-r.md`.
+
+
 ## GC-05 additive contract-v2 / schema-v3 / retry-admission SQL core (partial)
 
 The current tree contains the additive contract-v2 SQL/profile core for GC-05 and

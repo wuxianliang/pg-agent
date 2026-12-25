@@ -1,0 +1,76 @@
+{
+  "schema": "v29-g4r-guarded-ready-manifest-v1",
+  "version": 13,
+  "step_name": "0013_runtime_successor_ready",
+  "depends_on": [9, 11, 12],
+  "step_sha256": "0e967bf28170900d699f3af3c6c08a452964fd54ad60ae906f3f9e720812e3e7",
+  "owner": "v29_cordis_executor",
+  "functions": [
+    {
+      "name": "v29_cordis.barrier_stage",
+      "signature": "barrier_stage(uuid, text)",
+      "create": "create_or_replace",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "volatile",
+      "security_definer": true,
+      "search_path": "v29_cordis,pg_catalog"
+    },
+    {
+      "name": "v29_cordis.g4_barrier_blocking_debts",
+      "signature": "g4_barrier_blocking_debts(uuid)",
+      "create": "create_or_replace",
+      "returns": "jsonb",
+      "language": "sql",
+      "volatility": "stable",
+      "security_definer": false,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    },
+    {
+      "name": "v29_cordis.g4_report_execution_debt",
+      "signature": "g4_report_execution_debt(uuid, uuid, text, text)",
+      "create": "create",
+      "returns": "bytea",
+      "language": "plpgsql",
+      "volatility": "volatile",
+      "security_definer": true,
+      "search_path": "pg_catalog,v29_cordis,pg_temp"
+    }
+  ],
+  "replacements": [
+    {
+      "name": "v29_cordis.barrier_stage",
+      "signature": "barrier_stage(uuid, text)"
+    },
+    {
+      "name": "v29_cordis.g4_barrier_blocking_debts",
+      "signature": "g4_barrier_blocking_debts(uuid)"
+    }
+  ],
+  "acl": [
+    {
+      "name": "v29_cordis.barrier_stage",
+      "signature": "barrier_stage(uuid, text)",
+      "revoke_public": true,
+      "execute_grantees": ["v29_runtime"]
+    },
+    {
+      "name": "v29_cordis.g4_barrier_blocking_debts",
+      "signature": "g4_barrier_blocking_debts(uuid)",
+      "revoke_public": true,
+      "execute_grantees": []
+    },
+    {
+      "name": "v29_cordis.g4_report_execution_debt",
+      "signature": "g4_report_execution_debt(uuid, uuid, text, text)",
+      "revoke_public": true,
+      "execute_grantees": ["v29_operator"]
+    }
+  ],
+  "object_delta": {
+    "tables": [],
+    "columns": [],
+    "triggers": [],
+    "stub_replacements": []
+  }
+}

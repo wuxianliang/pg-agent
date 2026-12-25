@@ -315,3 +315,40 @@ This appendix does not alter any marked §3/§4/§4e.1 row or the normative row-
 The independent v2 derivation at committed implementation HEAD `c00581a3ac85077cd737e399dda4d7d023f59dfe` assessed **9/9 Core required rows closed** and **integrated incomplete**, with partition `9 pass / 2 partial / 4 not_run / 7 not_applicable`. Its run ID is `5769843d-db20-49fa-a42f-5bcc3cdcf952`; document digest is `439a65eefa5f8c244f5a39020b3b29a6f2cc3b5e184078cbd6bc775d3e5cb3f1`. The base pair is run `58d20303-6d86-48a0-9c7a-f70735b6b6b1`, receipt `8defc1b5d0ced6d5d3de5873fe1428db30b3b97017397a10a00f04909961b430`, coverage `8e971ca492df5531e1043043fa20290d3772cba473b4adb3a10dd048a0f7320d`.
 
 Scope v2 digest `b360070a05ffe93a3e736ac6eace6f5a4d6f60f876f9ac2f1685e6676a0e0e4b` preserves v1 claims and explicitly replaces only the full production Driver claim with four Core-v2 subclaims. The two successor parks remain `partial`; delivery completion, the outstanding producer debt matrix, external inverse, and fresh install remain `not_run`. M8's uncommitted red files are excluded from source binding and execution. Full public-safe evidence is in `docs/reviews/v29-g2-closure-result-v2-2026-12-25.md`; raw evidence stays private and ignored.
+
+
+## 7. M8-R successor-ready addendum (non-normative appendix)
+
+This appendix records scoped M8-R evidence for `G2-PARK-SUCCESSOR-READY` only. It is
+non-normative: it changes no marked §2/§3/§4/§4e.1 row, no row result, and not the row-set
+digest `d127ba7a48119c7cfb0c88a85a981406712fe5d52b3e11d8f26d0944ad171487`. The six §4e.1
+parks remain visible and their declared results are unchanged; `G2-PARK-SUCCESSOR-READY`
+is NOT promoted to `pass` here and integrated G2 remains incomplete.
+
+Measured at worktree HEAD `7be919d9183cae066bb1eb67a0158b01eebf6c3a` (production baseline
+`2a794e1`) against plan `docs/plans/v29-g2-m8-successor-ready-deep-plan-2026-12-25.md` and
+contract `docs/designs/v29-g2-successor-ready-v1.md`. Full write-up:
+`docs/reviews/v29-g2-closure-m8-r.md`.
+
+| M8-R scope item | measured result |
+|---|---|
+| `test_g2_successor_ready.py` (static) | `[passed] g2-successor-ready; live=no; lanes=0; cleanup=not_applicable` |
+| `test_g2_successor_ready.py --live` | 32 unique `[lane]` in exact R01–R32 order (first `ready.delivery.open`, last `debt_barrier.barrier_before_resolve`); `[passed] g2-successor-ready; live=yes; lanes=32; cleanup=pass`; 2 clusters (`g4r-upgrade`, `g4r-fresh`) created and destroyed, all cleanup proofs true; no 39/M8-C marker |
+| R01–R28 matrix | 21 B (`blocked_unknown`, exact `[debt_id]`, 5 stages, 0 ready) + 7 P (committed ready, 6 stages, frozen `debt_ids` incl resolved) + mixed-debt subtest |
+| R29–R32 competition | real two-participant lock-wait edges on `v29_cordis.runs` / `v29_cordis.debts`; S0→S1→S2 via independent read-only observer; R31/R32 precondition provenance `production_dispute_after_r29` (preferred path diagnosed unreachable; contract fallback, no fixture) |
+| migration 13 / `g4r` | `0013_runtime_successor_ready` step digest `0e967bf28170900d699f3af3c6c08a452964fd54ad60ae906f3f9e720812e3e7`; `schema_v2_ready.sql` sha256 `837ad0a098bf40b63a8ff795935aaf6b637e3690de01eedccc141a34196d430b`; `guarded_ready_manifest.json` sha256 `2e32a8b3634081e1f80ad0d8a816e415c7c763379e2b0d3e49bc6841255d896a` |
+| accept `--profile g2` | `g2_accept=pass applied=1,2,3,4,5,7 reserved_hole=6 cleanup=pass`; `g2_evidence=pass run_id=0a784694-05a2-4337-85d3-e4da9cee90fe gates=8 cases=2585`; eight gates 96/188/82/405/1162/136/493/23, base 2/2/11/7 |
+| protective regressions | evidence 405, accept 60, cross-coverage 344, cross-coverage v2 73/62, registry 48, port rewriter 11, contracts 399, role audit 4565, M2 command 610/266, M2 driver 128/74, settlement 130, terminal barrier 9/43, lifecycle recovery 50/43785, core matrices 6345/4976; G3 regression 26 gates / 1318 cases, 19 aggregate commands; composer 175 functions |
+
+Two narrow addenda (recorded in closure §0 and §0.1): (A) `g2-core-matrices-v2.json`
+`source_pins["v29/migrations.py"]` updated to reflect R1's legitimate edit; (B) fv2 harness
+unknown-version probe derived dynamically from `max(MIGRATION_CATALOG)+1` instead of the
+registered version 8.
+
+Boundaries: M8-C 7 cells (`dual_steer.*`, `steer_order.*`) and the four deferred parks
+(`G2-PARK-DELIVERY-COMPLETION`, `G2-PARK-DEBT-MATRIX`, `G2-PARK-EXTERNAL-INVERSE`,
+`G2-PARK-FRESH-INSTALL`) remain `not_run`/deferred; no `session_steer` change; no 39-lane
+rerun; M9 is NOT recomputed (historical 22 rows, v1/v2 scope, `9/2/4/7`, binding-set
+`819a94f1b3b91c40209aacb3db4bbfb2cd08c35c364f2c138f2ceed947f09f03`, manifest
+`a308fda92bd36e76d0d3a938cfe5fbfdd520a61da3b51e78bda760a911302791` unchanged; a separate
+M9 successor binding revision is required).

@@ -40,6 +40,7 @@ from v29.g1_vector_runner import (  # noqa: E402
 )
 
 CASES = 0
+STATIC_CONTRACT_CASES = 399
 
 SCHEMA_ID_RECEIPT = "v29-g1-receipt-v1"
 SCHEMA_ID_COVERAGE = "v29-g1-coverage-v1"
@@ -1254,6 +1255,7 @@ def write_fake_sparse_registrars(
     exec_steps: tuple[Any, ...] | None = None,
     *,
     write_schema_v2: bool = True,
+    runtime_steps: tuple[Any, ...] | None = None,
 ) -> dict[str, Any]:
     default_cordis_steps, default_exec_steps = sparse_migration_declarations()
     cordis_steps = default_cordis_steps if cordis_steps is None else cordis_steps
@@ -1268,6 +1270,12 @@ def write_fake_sparse_registrars(
         (cordis_dir / "schema_v2.sql").write_text(SPARSE_V7_SCHEMA, encoding="utf-8")
     (cordis_dir / "migrations.py").write_text("", encoding="utf-8")
     (exec_dir / "migrations.py").write_text("", encoding="utf-8")
+    runtime_dir = root / "runtime"
+    if runtime_steps is not None:
+        runtime_dir.mkdir()
+        (runtime_dir / "schema_v1.sql").write_bytes((ROOT / "v29/runtime/schema_v1.sql").read_bytes())
+        (runtime_dir / "schema_v2_ready.sql").write_bytes((ROOT / "v29/runtime/schema_v2_ready.sql").read_bytes())
+        (runtime_dir / "migrations.py").write_text("", encoding="utf-8")
 
     def module(module_name: str, path: Path, steps: tuple[Any, ...]):
         value = types.ModuleType(module_name)
@@ -1275,10 +1283,15 @@ def write_fake_sparse_registrars(
         value.MIGRATION_STEPS = steps
         return value
 
-    return {
+    modules = {
         "v29.cordis.migrations": module("v29.cordis.migrations", cordis_dir / "migrations.py", cordis_steps),
         "v29.exec.migrations": module("v29.exec.migrations", exec_dir / "migrations.py", exec_steps),
     }
+    if runtime_steps is not None:
+        modules["v29.runtime.migrations"] = module(
+            "v29.runtime.migrations", runtime_dir / "migrations.py", runtime_steps
+        )
+    return modules
 
 
 def check_sparse_migration_registry_policy() -> None:
@@ -1479,27 +1492,28 @@ def check_sparse_migration_registry_policy() -> None:
             path.mkdir()
             return path
 
-        def load_with(cordis_steps=None, *, write_schema_v2=True, profile="current"):
+        def load_with(cordis_steps=None, *, write_schema_v2=True, profile="current", runtime_steps=None):
             return migrations._load_step_registry(
                 registrar_modules=write_fake_sparse_registrars(
                     next_variant_root(),
                     base_cordis if cordis_steps is None else cordis_steps,
                     base_exec,
                     write_schema_v2=write_schema_v2,
+                    runtime_steps=runtime_steps,
                 ),
                 profile=profile,
             )
 
-        # Version 9 is a real step since G4; the probe uses a version no catalog names.
+        # Version 13 is a real step since G4R; the probe uses a version no catalog names.
         expect_config_rejection(
-            "unknown registrar version 13 rejected in current profile",
-            "unknown version 13",
-            lambda: load_with((step7._replace(version=13),) + base_cordis[1:]),
+            "unknown registrar version 14 rejected in current profile",
+            "unknown version 14",
+            lambda: load_with((step7._replace(version=14),) + base_cordis[1:]),
         )
         expect_config_rejection(
-            "unknown registrar version 13 rejected in frozen G1 profile",
-            "unknown version 13",
-            lambda: load_with((step7._replace(version=13),) + base_cordis[1:], profile="g1"),
+            "unknown registrar version 14 rejected in frozen G1 profile",
+            "unknown version 14",
+            lambda: load_with((step7._replace(version=14),) + base_cordis[1:], profile="g1"),
         )
         expect_config_rejection(
             "unknown sparse step name rejected",
@@ -1550,9 +1564,9 @@ def check_sparse_migration_registry_policy() -> None:
 
         unknown_probe = FakeSparseConnection(registry)
         unknown_probe.ledger_exists = True
-        unknown_probe.rows = [(13, "0013_unknown", "0" * 64)]
+        unknown_probe.rows = [(14, "0014_unknown", "0" * 64)]
         expect_apply_rejection(
-            "ledger version 13 remains unknown and rejected",
+            "ledger version 14 remains unknown and rejected",
             "unknown_higher_version",
             lambda: migrations._validate_ledger(unknown_probe.cursor(), registry),
         )
@@ -1593,6 +1607,296 @@ def check_sparse_migration_registry_policy() -> None:
             "object_without_marker",
             lambda: migrations._validate_ledger(object_without_marker_probe.cursor(), registry),
         )
+
+
+def check_g4r_successor_ready_policy() -> None:
+    from dataclasses import replace
+
+    import v29.migrations as migrations  # noqa: E402
+    from v29.runtime.migrations import MigrationStep as RuntimeMigrationStep  # noqa: E402
+
+    required = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13)
+    check(migrations.G4R_REQUIRED_VERSIONS == required, "G4R required versions are the complete G4V2 chain plus 13")
+    check(migrations.REGISTRY_PROFILE_REQUIRED_VERSIONS["g4r"] == required, "g4r registry profile required versions exact")
+    check(migrations.REGISTRY_PROFILE_ALLOWED_VERSIONS["g4r"] == frozenset(required), "g4r registry profile allowed versions exact")
+    check(6 not in required, "g4r keeps the version 6 reserved hole unregistered")
+    check(migrations.MIGRATION_CATALOG[13].step_name == "0013_runtime_successor_ready", "catalog knows version 13 step name")
+    check(migrations.MIGRATION_CATALOG[13].domain == "runtime", "catalog version 13 belongs to runtime")
+    check(migrations.MIGRATION_CATALOG[13].depends_on == (9, 11, 12), "catalog version 13 depends on 9, 11 and 12")
+    check(migrations.MIGRATION_CATALOG[13].schema_filenames == ("schema_v2_ready.sql",), "catalog version 13 schema file exact")
+    check(migrations.MIGRATION_CATALOG[13].g1_required is False, "version 13 does not become a G1 requirement")
+    check(13 not in migrations.G1_REQUIRED_VERSIONS, "G1 required versions remain exactly 1 through 5")
+
+    g4r = migrations._load_step_registry(profile="g4r")
+    check(tuple(sorted(g4r.steps)) == required, "g4r profile registers the complete G4V2 chain plus 13")
+    check(migrations._application_order(g4r) == required, "g4r application order is the required version sequence")
+    g4v2 = migrations._load_step_registry(profile="g4v2")
+    check(tuple(sorted(g4v2.steps)) == migrations.G4V2_REQUIRED_VERSIONS, "g4v2 profile keeps its frozen version set")
+    check(13 not in g4v2.steps, "legal version 13 is filtered out of the g4v2 profile")
+    g4 = migrations._load_step_registry(profile="g4")
+    check(13 not in g4.steps and 12 not in g4.steps, "legal version 13 is filtered out of the g4 profile")
+    current = migrations._load_step_registry()
+    check(13 in current.steps and tuple(sorted(current.steps)) == required, "current profile discovers version 13 through the real registrar")
+    import contextlib
+    import io
+
+    with contextlib.redirect_stderr(io.StringIO()) as stderr_buffer:
+        accept_code = migrations.accept("g4r")
+    check(accept_code == 2 and "usage:" in stderr_buffer.getvalue(), "g4r is not an accept profile")
+
+    migrations._check_profile_registration("g4r", set(required))
+    check(True, "g4r profile registration accepts the complete required chain")
+    for missing_version in (9, 11, 12, 13):
+        try:
+            migrations._check_profile_registration("g4r", set(required) - {missing_version})
+        except migrations.MigrationConfigurationError as exc:
+            check(str(missing_version) in str(exc), f"g4r profile rejects missing version {missing_version}")
+        else:
+            raise AssertionError(f"g4r profile accepted a chain missing version {missing_version}")
+    try:
+        migrations._check_profile_registration("g4r", set(required) | {6})
+    except migrations.MigrationConfigurationError as exc:
+        check("reserved-hole" in str(exc), "g4r profile rejects inserting reserved hole version 6")
+    else:
+        raise AssertionError("g4r profile accepted reserved-hole version 6")
+
+    step13 = g4r.steps[13]
+    migrations._validate_g4r_guarded_step(step13)
+    check(True, "real step 13 passes the G4R guarded validator")
+    manifest = migrations._load_g4r_guarded_ready_manifest()
+    check(manifest["step_sha256"] == migrations.G4R_GUARDED_STEP_SHA256, "G4R manifest pin equals the fixed guard constant")
+    check(manifest["step_sha256"] == migrations._sha256_text(step13.buffer), "G4R manifest pin covers the real step buffer")
+    check(manifest["step_sha256"] == step13.digest, "G4R step digest equals the fixed manifest pin")
+    check(len(manifest["functions"]) == 3, "G4R manifest declares exactly three functions")
+    check(migrations._declared_stub_names().isdisjoint(migrations.G4R_REPLACEMENT_FUNCTIONS), "step 13 replacements are not added to global stub names")
+    excluded = migrations._g4r_excluded_object_functions(13)
+    check(excluded == migrations.G4R_REPLACEMENT_FUNCTIONS, "unmarked step 13 excludes only its two step-9 replacements")
+    unmarked_objects = migrations._object_names(step13, migrations._declared_stub_names() | excluded)
+    check(
+        unmarked_objects["functions"] == ("v29_cordis.g4_report_execution_debt",),
+        "unmarked step 13 still probes the new execution-debt writer",
+    )
+
+    def expect_apply_rejection(label: str, reason: str, fn: Callable[[], object]) -> None:
+        try:
+            fn()
+        except migrations.MigrationApplyError as exc:
+            check(exc.reason == reason, label)
+            return
+        except Exception as exc:
+            raise AssertionError(label + " raised unexpected " + type(exc).__name__) from exc
+        raise AssertionError(label + " was not rejected")
+
+    def expect_guard_rejection(label: str, fn: Callable[[], object]) -> None:
+        try:
+            fn()
+        except migrations.MigrationApplyError as exc:
+            check(exc.reason == "guard_artifact_invalid", label)
+            return
+        except Exception as exc:
+            raise AssertionError(label + " raised unexpected " + type(exc).__name__) from exc
+        raise AssertionError(label + " was not rejected")
+
+    def expect_config_rejection(label: str, token: str, fn: Callable[[], object]) -> None:
+        try:
+            fn()
+        except migrations.MigrationConfigurationError as exc:
+            check(token in str(exc), label)
+            return
+        except Exception as exc:
+            raise AssertionError(label + " raised unexpected " + type(exc).__name__) from exc
+        raise AssertionError(label + " was not rejected")
+
+    changed_digest = replace(step13, digest="0" * 64)
+    expect_guard_rejection("guarded G4R step digest mismatch rejected", lambda: migrations._validate_g4r_guarded_step(changed_digest))
+    tampered_buffer = step13.buffer.replace("'delivery',", "", 1)
+    expect_guard_rejection(
+        "guarded G4R step with changed bytes rejected",
+        lambda: migrations._validate_g4r_guarded_step(
+            replace(step13, buffer=tampered_buffer, digest=hashlib.sha256(tampered_buffer.encode("utf-8")).hexdigest())
+        ),
+    )
+    extra_function_buffer = step13.buffer + "CREATE FUNCTION v29_cordis.g4_extra_probe() RETURNS integer LANGUAGE sql AS $$ SELECT 1 $$;\n"
+    check(extra_function_buffer != step13.buffer, "extra function fixture mutates the step buffer")
+    expect_guard_rejection(
+        "guarded G4R step with an extra function rejected",
+        lambda: migrations._validate_g4r_guarded_step(
+            replace(step13, buffer=extra_function_buffer, digest=hashlib.sha256(extra_function_buffer.encode("utf-8")).hexdigest())
+        ),
+    )
+    extra_grant_buffer = step13.buffer.replace(
+        "GRANT EXECUTE ON FUNCTION v29_cordis.g4_report_execution_debt(uuid, uuid, text, text) TO v29_operator;",
+        "GRANT EXECUTE ON FUNCTION v29_cordis.g4_report_execution_debt(uuid, uuid, text, text) TO v29_operator;\n"
+        "GRANT EXECUTE ON FUNCTION v29_cordis.g4_report_execution_debt(uuid, uuid, text, text) TO v29_runtime;",
+        1,
+    )
+    expect_guard_rejection(
+        "guarded G4R step with an extra grant rejected",
+        lambda: migrations._validate_g4r_guarded_step(
+            replace(step13, buffer=extra_grant_buffer, digest=hashlib.sha256(extra_grant_buffer.encode("utf-8")).hexdigest())
+        ),
+    )
+    statements = [migrations._normalize_sql(item) for item in migrations._split_sql_statements(step13.buffer)]
+    statements = [item for item in statements if item]
+    expect_guard_rejection(
+        "guarded G4R statement sequence rejects an extra function statement",
+        lambda: migrations._g4r_validate_statement_sequence(
+            manifest,
+            statements[:5] + ["CREATE FUNCTION v29_cordis.g4_extra_probe() RETURNS integer LANGUAGE sql AS $$ SELECT 1 $$"] + statements[5:],
+        ),
+    )
+    expect_guard_rejection(
+        "guarded G4R statement sequence rejects an extra grant statement",
+        lambda: migrations._g4r_validate_statement_sequence(
+            manifest, statements + ["GRANT EXECUTE ON FUNCTION v29_cordis.g4_report_execution_debt(uuid, uuid, text, text) TO v29_runtime"]
+        ),
+    )
+    stripped_buffer = "GRANT EXECUTE ON FUNCTION v29_cordis.barrier_stage(uuid, text) TO v29_runtime;"
+    stripped_step = migrations.ExecutableStep(
+        13,
+        "0013_runtime_successor_ready",
+        stripped_buffer,
+        hashlib.sha256(stripped_buffer.encode("utf-8")).hexdigest(),
+        "in-memory#0013_runtime_successor_ready",
+    )
+    expect_guard_rejection("function-stripped step 13 still hits the unconditional guard", lambda: migrations._validate_g4r_guarded_step(stripped_step))
+
+    root = Path(tempfile.mkdtemp(prefix="g4r-fake-"))
+    base_cordis, base_exec = sparse_migration_declarations()
+    step9_decl = RuntimeMigrationStep(9, "0009_runtime_agent_run", "schema_v1.sql", "runtime", (5, 7, 8))
+    step13_decl = RuntimeMigrationStep(13, "0013_runtime_successor_ready", "schema_v2_ready.sql", "runtime", (9, 11, 12))
+    variant_counter = [0]
+
+    def next_root() -> Path:
+        variant_counter[0] += 1
+        path = root / f"variant-{variant_counter[0]}"
+        path.mkdir()
+        return path
+
+    def load_runtime(runtime_steps, profile="current"):
+        return migrations._load_step_registry(
+            registrar_modules=write_fake_sparse_registrars(
+                next_root(), base_cordis, base_exec, runtime_steps=runtime_steps
+            ),
+            profile=profile,
+        )
+
+    expect_config_rejection(
+        "version 13 wrong domain rejected",
+        "domain mismatch",
+        lambda: load_runtime((step9_decl, step13_decl._replace(domain="cordis"))),
+    )
+    expect_config_rejection(
+        "version 13 wrong schema filename rejected",
+        "unknown schema file",
+        lambda: load_runtime((step9_decl, step13_decl._replace(schema_filename="schema_v1.sql"))),
+    )
+    expect_config_rejection(
+        "version 13 wrong step name rejected",
+        "step name mismatch",
+        lambda: load_runtime((step9_decl, step13_decl._replace(step_name="0013_wrong_name"))),
+    )
+    expect_config_rejection(
+        "version 13 wrong dependency declaration rejected",
+        "dependency declaration mismatch",
+        lambda: load_runtime((step9_decl, step13_decl._replace(depends_on=(9, 11)))),
+    )
+    expect_config_rejection(
+        "duplicate version 13 declaration rejected",
+        "repeats migration version",
+        lambda: load_runtime((step9_decl, step13_decl, step13_decl)),
+    )
+    expect_config_rejection(
+        "version 13 declared without its 9/11/12 dependencies rejected",
+        "depends on missing versions",
+        lambda: load_runtime((step13_decl,)),
+    )
+    expect_config_rejection(
+        "g4r profile registry missing version 9 rejected",
+        "missing declarations for required migration versions",
+        lambda: load_runtime((step13_decl,), profile="g4r"),
+    )
+
+    g4r_specs = migrations._g4r_step_function_specs(
+        step13.buffer, manifest
+    )
+    writer_spec = g4r_specs["v29_cordis.g4_report_execution_debt"]
+    good_catalog = {
+        "owner": writer_spec["owner"],
+        "security_definer": writer_spec["security_definer"],
+        "provolatile": writer_spec["volatility"],
+        "proconfig": ["search_path=pg_catalog, v29_cordis, pg_temp"],
+        "identity_arguments": writer_spec["identity_arguments"],
+        "returns": writer_spec["returns"],
+        "prosrc": writer_spec["prosrc"],
+        "acl": [
+            ("v29_cordis_executor", "EXECUTE", False, "v29_cordis_executor"),
+            ("v29_operator", "EXECUTE", False, "v29_cordis_executor"),
+        ],
+    }
+    check(migrations._g4r_function_matches_catalog(good_catalog, writer_spec), "writer catalog row matching the guarded step is accepted")
+    drift_cases = (
+        ("wrong owner", {**good_catalog, "owner": "v29_runtime"}),
+        ("wrong security mode", {**good_catalog, "security_definer": False}),
+        ("wrong volatility", {**good_catalog, "provolatile": "s"}),
+        ("wrong search_path", {**good_catalog, "proconfig": ["search_path=v29_cordis, pg_catalog"]}),
+        ("wrong body", {**good_catalog, "prosrc": writer_spec["prosrc"].replace("v29_operator", "v29_runtime")}),
+        ("public execute", {**good_catalog, "acl": good_catalog["acl"] + [("PUBLIC", "EXECUTE", False, "v29_cordis_executor")]}),
+        ("extra grantee", {**good_catalog, "acl": good_catalog["acl"] + [("v29_runtime", "EXECUTE", False, "v29_cordis_executor")]}),
+        ("missing grantee", {**good_catalog, "acl": good_catalog["acl"][:1]}),
+        ("grant option", {**good_catalog, "acl": [("v29_operator", "EXECUTE", True, "v29_cordis_executor")]}),
+    )
+    for drift_label, drift_catalog in drift_cases:
+        check(
+            not migrations._g4r_function_matches_catalog(drift_catalog, writer_spec),
+            f"marked step 13 re-verification rejects {drift_label}",
+        )
+
+    old_profile_registry = migrations._load_step_registry(profile="g4v2")
+    ledger_rows = [
+        (version, old_profile_registry.steps[version].name, old_profile_registry.steps[version].digest)
+        for version in migrations.G4V2_REQUIRED_VERSIONS
+    ] + [(13, "0013_runtime_successor_ready", step13.digest)]
+
+    class _LedgerOnlyCursor:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            return False
+
+        def execute(self, sql, params=None):
+            self._sql = " ".join(sql.split()).upper()
+
+        def fetchone(self):
+            if self._sql.startswith("SELECT TO_REGCLASS"):
+                return ("v29_migrations.schema_migrations",)
+            return None
+
+        def fetchall(self):
+            if self._sql.startswith("SELECT VERSION, NAME, DIGEST"):
+                return sorted(ledger_rows)
+            return []
+
+    expect_apply_rejection(
+        "ledger containing legal version 13 on the old g4v2 chain reports missing_registrar",
+        "missing_registrar",
+        lambda: migrations._validate_ledger(_LedgerOnlyCursor(), old_profile_registry),
+    )
+
+    original_manifest_path = migrations.G4R_GUARDED_READY_MANIFEST_PATH
+    duplicate_manifest = root / "duplicate_manifest.json"
+    raw_manifest = original_manifest_path.read_text(encoding="utf-8")
+    duplicate_manifest.write_text(raw_manifest.replace('"version": 13,', '"version": 13, "version": 13,', 1), encoding="utf-8")
+    try:
+        migrations.G4R_GUARDED_READY_MANIFEST_PATH = duplicate_manifest
+        expect_config_rejection(
+            "G4R manifest duplicate JSON key rejected",
+            "repeats a JSON key",
+            lambda: migrations._load_g4r_guarded_ready_manifest(),
+        )
+    finally:
+        migrations.G4R_GUARDED_READY_MANIFEST_PATH = original_manifest_path
 
 
 def check_versioned_stub_policy() -> None:
@@ -2514,6 +2818,7 @@ def _check_static_contracts() -> None:
     check_artifact_digest_file_binding_sync()
     check_migration_registry_baseline()
     check_sparse_migration_registry_policy()
+    check_g4r_successor_ready_policy()
     check_versioned_stub_policy()
     check_receipt_rejections_v2(receipt2)
     check_coverage_rejections_v2(coverage2)
@@ -2526,6 +2831,10 @@ def _check_static_contracts() -> None:
     check_write_private_json_symlink_parent_rejected()
     check_module_inertness()
     check_accept_actual_artifact_wiring()
+    if CASES != STATIC_CONTRACT_CASES:
+        raise AssertionError(
+            f"static contract case count {CASES} differs from the fixed expectation {STATIC_CONTRACT_CASES}"
+        )
     print(
         "[passed] v29 contract schema static checks; "
         f"cases={CASES}; coverage_rows=48; partition=5/8/35; vectors_pass=0"
