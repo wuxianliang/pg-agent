@@ -6,12 +6,72 @@
     1,
     7
   ],
-  "step_sha256": "362dffd6ede2c4cd9314e836ce6b3898674e4bcfd7a3d249d1ccfe75153dafbf",
+  "step_sha256": "1d8c9a800a3ddfda0c7538ba3f49a27e8c2a3781ac2a351141972a2199c84a9a",
   "owner": "v29_wasm_extension_owner",
   "functions": [
     {
+      "name": "pgagent_wasm.admission_context_digest",
+      "signature": "admission_context_digest(text, text, integer, text, integer)"
+    },
+    {
+      "name": "pgagent_wasm.array_span",
+      "signature": "array_span(text, text)"
+    },
+    {
+      "name": "pgagent_wasm.artifact_admit",
+      "signature": "artifact_admit(bytea)"
+    },
+    {
+      "name": "pgagent_wasm.be32",
+      "signature": "be32(integer)"
+    },
+    {
+      "name": "pgagent_wasm.be64",
+      "signature": "be64(integer)"
+    },
+    {
+      "name": "pgagent_wasm.canonical_json",
+      "signature": "canonical_json(jsonb)"
+    },
+    {
+      "name": "pgagent_wasm.classify_declaration",
+      "signature": "classify_declaration(bytea)"
+    },
+    {
+      "name": "pgagent_wasm.closed_response",
+      "signature": "closed_response(jsonb)"
+    },
+    {
+      "name": "pgagent_wasm.declaration_has_duplicate_key",
+      "signature": "declaration_has_duplicate_key(text)"
+    },
+    {
+      "name": "pgagent_wasm.json_quote",
+      "signature": "json_quote(text)"
+    },
+    {
+      "name": "pgagent_wasm.read_leb128",
+      "signature": "read_leb128(bytea, integer)"
+    },
+    {
+      "name": "pgagent_wasm.record_rejection",
+      "signature": "record_rejection(text, text, text)"
+    },
+    {
       "name": "pgagent_wasm.reject_append_only_change",
       "signature": "reject_append_only_change()"
+    },
+    {
+      "name": "pgagent_wasm.section_digest",
+      "signature": "section_digest(text, bytea[])"
+    },
+    {
+      "name": "pgagent_wasm.section_digests_closed",
+      "signature": "section_digests_closed(jsonb)"
+    },
+    {
+      "name": "pgagent_wasm.uuid5_url",
+      "signature": "uuid5_url(text)"
     }
   ]
 }
