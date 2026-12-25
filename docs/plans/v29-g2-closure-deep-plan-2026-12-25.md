@@ -98,6 +98,8 @@ M5a 发布 `v29-g2-command-reply-v2`：成功 reply 在原有 `v/disposition/eff
 
 M8 固定 **39** live lanes：28 readiness + 4 debt/barrier 竞争 + 3 dual steer + 4 steer/barrier 或 resolve；每个双序各计一 lane，使用独立连接、实际 SQL、生产路径锁 witness。`barrier_stage` 当前先锁 run 行，不能猜它会与所有 debt 写共享 G；按 `runtime/schema_v1.sql` 和 Cordis producer/operator 调用路径核对真实线性化点。不得借直接 fixture INSERT 的人工加锁冒充生产写者；未有生产 writer 的类型只参与 28 格消费证据。四个 deferred 在 v2 明列 unmet/owner/恢复条件，仍在分母；未来如改产品合同需 successor 版本、差异映射和重算，不转成 NA。
 
+**M8 当前处置（2026-12-25）。** 首次 live 在 `ready.delivery.open` 证明 production `g4_barrier_blocking_debts` 遗漏 `delivery` kind，open debt 仍发布 ready。修复需要新的 successor migration/pin 与 unknown-version probe 维护，不能直接改 frozen step 9。因此 M8 保持 `INCOMPLETE`，两条 successor park 不升 pass；按 §2 允许的顺序先推进 M9 的 G2-Core closeout，integrated 继续 incomplete。M8 的未提交 red gate 不进入 M9 source binding 或 main。
+
 ## 7. 偏差对账与退出规则
 
 - **D-G2-10**（M7）：追加合同对账 §2.4。双参 `advance`，`(principal,key)` identity；install exact committed replay 从存储响应 canonical bytes **仅投影 `disposition=replay`**，不写回；其他命令保留原 stored bytes（可能仍 `committed`），无二级 receipt/no-op 再 admission；同 key 变 bytes/verb 与坏 effect id 分别校验。用 M2 与 residual gate 证明后才追加 closed；若发现 docs 未能覆盖某 branch，保留 C。
