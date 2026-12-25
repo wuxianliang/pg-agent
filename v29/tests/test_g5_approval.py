@@ -424,7 +424,7 @@ def main() -> int:
             )
             denied_digest = call_function(executor, "SELECT v29_cordis.wasm_artifact_approval_require(%s)", tampered)
             check(
-                denied_digest["verdict"] == "denied" and denied_digest["reason_code"] == "admission_digest_mismatch",
+                denied_digest["verdict"] == "denied" and denied_digest["reason_code"] == "artifact_digest_mismatch",
                 f"tampered require {denied_digest}",
             )
 

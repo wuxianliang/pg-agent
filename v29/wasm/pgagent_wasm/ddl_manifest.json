@@ -6,7 +6,7 @@
     1,
     7
   ],
-  "step_sha256": "4e99bbe0e992329a4d61e213055646f30ecc40eb2b33d50d45b67569cab88ee7",
+  "step_sha256": "57e1f9fbfd4ed98b2920c1ab42141f0ec627f86b07816a7b8c4715faaa985a8d",
   "owner": "v29_wasm_extension_owner",
   "functions": [
     {
@@ -16,6 +16,10 @@
     {
       "name": "pgagent_wasm.admission_context_digest",
       "signature": "admission_context_digest(text, text, integer, text, integer)"
+    },
+    {
+      "name": "pgagent_wasm.admission_exists",
+      "signature": "admission_exists(uuid)"
     },
     {
       "name": "pgagent_wasm.array_span",
@@ -28,6 +32,10 @@
     {
       "name": "pgagent_wasm.artifact_admission_rules",
       "signature": "artifact_admission_rules()"
+    },
+    {
+      "name": "pgagent_wasm.artifact_admission_verify",
+      "signature": "artifact_admission_verify(bytea)"
     },
     {
       "name": "pgagent_wasm.artifact_admit",

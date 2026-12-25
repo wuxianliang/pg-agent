@@ -91,6 +91,8 @@ EXECUTE = {
     "canonical_json": frozenset({"v29_cordis_executor"}),
     "closed_response": frozenset({"v29_cordis_executor"}),
     "declaration_has_duplicate_key": frozenset({"v29_cordis_executor"}),
+    "admission_exists": frozenset({"v29_cordis_executor"}),
+    "artifact_admission_verify": frozenset({"v29_loader_admin", "v29_wasm_executor"}),
 }
 SIGNATURES = {
     "artifact_admit": "pgagent_wasm.artifact_admit(bytea)",
@@ -101,6 +103,8 @@ SIGNATURES = {
     "canonical_json": "pgagent_wasm.canonical_json(jsonb)",
     "closed_response": "pgagent_wasm.closed_response(jsonb)",
     "declaration_has_duplicate_key": "pgagent_wasm.declaration_has_duplicate_key(text)",
+    "admission_exists": "pgagent_wasm.admission_exists(uuid)",
+    "artifact_admission_verify": "pgagent_wasm.artifact_admission_verify(bytea)",
 }
 SELECT_GRANTS = {
     "artifact_admissions": frozenset({"v29_readonly"}),
@@ -247,7 +251,7 @@ def main() -> int:
     declared = sorted((str(entry["name"]).lower(), str(entry["signature"]).lower()) for entry in guarded["functions"])
     check(observed == declared, "manifest function inventory matches the step")
     wasm_observed = [item for item in observed if item[0].startswith("pgagent_wasm.")]
-    check(len(wasm_observed) == 20, f"wasm function inventory count {len(wasm_observed)}")
+    check(len(wasm_observed) == 22, f"wasm function inventory count {len(wasm_observed)}")
     check("BEGIN;" not in step.buffer and "COMMIT;" not in step.buffer, "step owns a transaction delimiter")
     check(6 not in registry.steps and 14 in registry.steps, "g5 loads version 14 and not version 6")
 
@@ -331,7 +335,7 @@ def main() -> int:
                     "WHERE n.nspname = 'pgagent_wasm' AND p.proname = 'artifact_admit'"
                 )
                 admit_source = cursor.fetchone()[0]
-            check(len(functions) == 20, f"pgagent_wasm function count {len(functions)}")
+            check(len(functions) == 22, f"pgagent_wasm function count {len(functions)}")
             for name, definers, config, owner in functions:
                 check(definers is True, f"{name} is SECURITY DEFINER")
                 check(list(config or ()) == ["search_path=pgagent_wasm, pg_catalog"], f"{name} search_path {config}")

@@ -2129,14 +2129,21 @@ BEGIN
     RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', 'malformed_envelope'));
   END IF;
   claimed_sections := doc -> 'section_digests';
+  IF NOT pgagent_wasm.admission_exists((doc ->> 'admission_id')::uuid) THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', 'admission_absent'));
+  END IF;
   SELECT * INTO existing
     FROM v29_cordis.wasm_artifact_approvals AS pin
    WHERE pin.admission_id = (doc ->> 'admission_id')::uuid AND pin.state = 'active';
   IF NOT FOUND THEN
     RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', 'approval_absent'));
   END IF;
-  IF existing.artifact_digest IS DISTINCT FROM (doc ->> 'artifact_digest')
-     OR existing.surface_digest IS DISTINCT FROM (doc ->> 'surface_digest')
+  IF existing.artifact_digest IS DISTINCT FROM (doc ->> 'artifact_digest') THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object(
+      'approval_id', existing.approval_id::text, 'verdict', 'denied', 'reason_code', 'artifact_digest_mismatch'
+    ));
+  END IF;
+  IF existing.surface_digest IS DISTINCT FROM (doc ->> 'surface_digest')
      OR existing.admission_context_digest IS DISTINCT FROM (doc ->> 'admission_context_digest')
      OR existing.expected_contract_id IS DISTINCT FROM (doc ->> 'expected_contract_id')
      OR existing.expected_wit_source_digest IS DISTINCT FROM (doc ->> 'expected_wit_source_digest')
@@ -2174,4 +2181,88 @@ GRANT EXECUTE ON FUNCTION v29_cordis.wasm_artifact_approval_revoke(bytea) TO v29
 GRANT EXECUTE ON FUNCTION v29_cordis.wasm_artifact_approval_supersede(bytea) TO v29_loader_admin;
 GRANT EXECUTE ON FUNCTION v29_cordis.wasm_artifact_approval_require(bytea) TO v29_wasm_executor;
 GRANT USAGE ON SCHEMA v29_cordis TO v29_wasm_executor;
+
+CREATE FUNCTION pgagent_wasm.admission_exists(admission uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pgagent_wasm, pg_catalog
+AS $exists$
+  SELECT EXISTS (
+    SELECT 1
+      FROM pgagent_wasm.artifact_admissions AS pin
+     WHERE pin.admission_id = admission_exists.admission
+  );
+$exists$;
+
+ALTER FUNCTION pgagent_wasm.admission_exists(uuid) OWNER TO v29_wasm_extension_owner;
+REVOKE ALL ON FUNCTION pgagent_wasm.admission_exists(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION pgagent_wasm.admission_exists(uuid) TO v29_cordis_executor;
+
+CREATE FUNCTION pgagent_wasm.artifact_admission_verify(envelope bytea)
+RETURNS bytea
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pgagent_wasm, pg_catalog
+AS $aver$
+<<fn>>
+DECLARE
+  body text;
+  doc jsonb;
+  keys text[];
+  admission uuid;
+  surface text;
+  raw bytea;
+  binding jsonb;
+BEGIN
+  IF envelope IS NULL OR octet_length(envelope) = 0 OR octet_length(envelope) > 1048576 THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', 'malformed_envelope'));
+  END IF;
+  BEGIN
+    body := convert_from(envelope, 'UTF8');
+    doc := body::jsonb;
+  EXCEPTION
+    WHEN others THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', 'malformed_envelope'));
+  END;
+  IF jsonb_typeof(doc) <> 'object'
+     OR pgagent_wasm.declaration_has_duplicate_key(body)
+     OR pgagent_wasm.canonical_json(doc) IS DISTINCT FROM body THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', 'malformed_envelope'));
+  END IF;
+  SELECT coalesce(array_agg(object_key ORDER BY object_key), ARRAY[]::text[])
+    INTO keys
+    FROM jsonb_object_keys(doc) AS object_key;
+  IF keys IS DISTINCT FROM ARRAY['admission_id', 'artifact_b64', 'surface_digest', 'v']::text[]
+     OR jsonb_typeof(doc -> 'v') <> 'number' OR (doc ->> 'v') <> '1'
+     OR jsonb_typeof(doc -> 'admission_id') <> 'string'
+     OR jsonb_typeof(doc -> 'artifact_b64') <> 'string'
+     OR jsonb_typeof(doc -> 'surface_digest') <> 'string'
+     OR (doc ->> 'admission_id') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+     OR (doc ->> 'surface_digest') !~ '^[0-9a-f]{64}$' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', 'malformed_envelope'));
+  END IF;
+  BEGIN
+    raw := decode(doc ->> 'artifact_b64', 'base64');
+  EXCEPTION
+    WHEN others THEN
+      RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', 'malformed_envelope'));
+  END;
+  admission := (doc ->> 'admission_id')::uuid;
+  surface := doc ->> 'surface_digest';
+  binding := pgagent_wasm.admission_binding(fn.admission, raw);
+  IF binding ->> 'status' <> 'ok' THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', binding ->> 'status'));
+  END IF;
+  IF surface <> (binding ->> 'surface_digest') THEN
+    RETURN pgagent_wasm.closed_response(jsonb_build_object('verdict', 'denied', 'reason_code', 'admission_digest_mismatch'));
+  END IF;
+  RETURN pgagent_wasm.closed_response(jsonb_build_object('admission_id', fn.admission::text, 'verdict', 'verified'));
+END;
+$aver$;
+
+ALTER FUNCTION pgagent_wasm.artifact_admission_verify(bytea) OWNER TO v29_wasm_extension_owner;
+REVOKE ALL ON FUNCTION pgagent_wasm.artifact_admission_verify(bytea) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION pgagent_wasm.artifact_admission_verify(bytea) TO v29_loader_admin, v29_wasm_executor;
 -- v29-migration-step-end: 0014_wasm_admission
