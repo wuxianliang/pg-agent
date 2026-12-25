@@ -1,6 +1,6 @@
 # V29 G2 closure result v2 (2026-12-25)
 
-Status: **G2-Core closed under the reviewed Core-v2 scope; integrated G2 incomplete.** This is M9 evidence for implementation bytes at committed implementation HEAD `ee377925a0836e09ae96dc42ebcf4d6968d76f7c` (fresh post-commit run). The final documentation commit is not represented as a new execution. Raw evidence remains private under `v29/.scratch/g2-cross-coverage-v2/`; this report contains only public-safe statuses, counts, and digests.
+Status: **G2-Core closed under the reviewed Core-v2 scope; integrated G2 incomplete.** This is M9 evidence for implementation bytes at committed implementation HEAD `c00581a3ac85077cd737e399dda4d7d023f59dfe` (fresh post-commit run). The final documentation commit is not represented as a new execution. Raw evidence remains private under `v29/.scratch/g2-cross-coverage-v2/`; this report contains only public-safe statuses, counts, and digests.
 
 ## Immutable boundaries
 
@@ -10,39 +10,39 @@ Status: **G2-Core closed under the reviewed Core-v2 scope; integrated G2 incompl
 - M8 is explicitly deferred. Its uncommitted red files were not executed, source-bound, staged, or committed. The two successor parks retain scoped barrier evidence but remain `partial`; four parks remain `not_run` and stay in the integrated denominator.
 - `uv.lock` is unchanged. No M8 file is in the commit.
 
-## Final committed-HEAD observation
+## Final re-pinned committed-HEAD observation
 
 | item | actual value |
 |---|---|
 | CLI | `.venv/bin/python -m v29.g2_cross_coverage_v2` (no arguments) |
 | exit | `0` (`pass` means successful derivation/publication, not integrated closure) |
-| cross-coverage run ID | `f4ba9b8a-4826-4364-901a-778178ae3db7` |
-| source HEAD | `ee377925a0836e09ae96dc42ebcf4d6968d76f7c` |
-| HEAD tree digest | `81d5e3e21c8df36a2cf52cc92a975443d48859f7bc065110f2bb1fc52cf3f981` |
-| tracked source digest | `4328631fb85c3b58d49cc29dad9d8e684e9459aa0febdc7e1557617091be4f90` |
+| cross-coverage run ID | `5769843d-db20-49fa-a42f-5bcc3cdcf952` |
+| source HEAD | `c00581a3ac85077cd737e399dda4d7d023f59dfe` |
+| HEAD tree digest | `a998e81a2efcdef851c0ee9789ff2c736c88cda13bc5f94b16e4866c44713c14` |
+| tracked source digest | `e82d179a1b9a0e466ffadc7a4733362b942ca5d55d8b61fa6549e36d7ff8bd6b` |
 | working tracked drift | `[]` |
-| implementation SHA-256 | `316146caaa16fb973d5de14ee707cef4e3f09ba47e797480f358c9da52a925c5` |
-| reviewed binding-set digest | `c04ce299830b0b1d86559544f7402bf83f2c5f27edfa128c69afb7a4211093fe` (265 dependency records) |
+| implementation SHA-256 | `1845ab60bee39a7ca02f95911cc583da8e313b01f13fcb48e443d231202a7aed` |
+| reviewed binding-set digest | `819a94f1b3b91c40209aacb3db4bbfb2cd08c35c364f2c138f2ceed947f09f03` (265 dependency records) |
 | candidate source digest | `80464a230f01c86dca641242f797013ead8442872c9438785f4dc859892018b2` |
 | scope v2 digest | `b360070a05ffe93a3e736ac6eace6f5a4d6f60f876f9ac2f1685e6676a0e0e4b` |
-| source-bindings v2 digest | `aa40c9d552465cd91c5b6a4ce81577ff8692a1d231b06c61dc65525f537f376e` |
-| private document bytes / SHA-256 | `1166522` / `945610174ee917613d8b77a822611203f7621e7d191e0ce94eb2502b378d0400` |
+| source-bindings v2 digest | `a308fda92bd36e76d0d3a938cfe5fbfdd520a61da3b51e78bda760a911302791` |
+| private document bytes / SHA-256 | `1166522` / `07433cf3898314a8ca984c2eb1b70e9cfc4840706292fc385220830a423f29a8` |
 | private document mode | `0600`; private directory `0700`; ignored; no-clobber publication and reread passed |
-| cross-coverage document digest | `961762bb6136678b587850988294dc18c20d08ca62eec80a0838fbbdc2f450c8` |
+| cross-coverage document digest | `439a65eefa5f8c244f5a39020b3b29a6f2cc3b5e184078cbd6bc775d3e5cb3f1` |
 
 Public terminal:
 
 ```text
-g2_cross_coverage_v2=pass run_id=f4ba9b8a-4826-4364-901a-778178ae3db7 base=2/2/11/7 assessed=9/2/4/7 core_verdict=closed integrated_verdict=incomplete document_digest=961762bb6136678b587850988294dc18c20d08ca62eec80a0838fbbdc2f450c8
+g2_cross_coverage_v2=pass run_id=5769843d-db20-49fa-a42f-5bcc3cdcf952 base=2/2/11/7 assessed=9/2/4/7 core_verdict=closed integrated_verdict=incomplete document_digest=439a65eefa5f8c244f5a39020b3b29a6f2cc3b5e184078cbd6bc775d3e5cb3f1
 ```
 
 ## Base pair
 
 | item | actual value |
 |---|---|
-| base run ID | `60a25cea-15e9-4288-9dd7-6e47150541a4` |
-| receipt digest | `158ef88808cf387eea4e3920ee4c548f6630db4e7a3563679401534384f3acde` |
-| coverage digest | `ed9d56ae98a6ed8a717d8debbc783ba1c4b37855640160867c31e56e883893ac` |
+| base run ID | `58d20303-6d86-48a0-9c7a-f70735b6b6b1` |
+| receipt digest | `8defc1b5d0ced6d5d3de5873fe1428db30b3b97017397a10a00f04909961b430` |
+| coverage digest | `8e971ca492df5531e1043043fa20290d3772cba473b4adb3a10dd048a0f7320d` |
 | gates / cases / verdict | `8` / `2585` / `incomplete` |
 | row partition | `2 pass / 2 partial / 11 not_run / 7 not_applicable` |
 
@@ -89,7 +89,7 @@ M8's first live probe found that production `g4_barrier_blocking_debts` omitted 
 ## Verification and scope limits
 
 - v2 pure contract/negative matrix: `[passed] ... cases=73; case_ids=62; negative_matrix=pass`.
-- Full v2 live runner at committed implementation HEAD: exit `0`, actual terminal above. A prior candidate run also passed; the committed-HEAD run is the authoritative final evidence.
+- Full v2 live runner at the final re-pinned committed HEAD: exit `0`, actual terminal above. This run includes the final README bytes in the reviewed source binding set and is the authoritative final evidence. No pinned source byte was changed after this run; this report and other non-pinned review appendices were updated afterward.
 - Full G3 protective regression: `g3_regression=pass through=G3-S8 gates=26 cases=1318`; `g3_frozen=pass g1=pass_green g2=pass execution_sha256_unchanged=true`; `g3_aggregate=pass commands=19`, including static/live agent-loop and terminal-barrier entries.
 - Protective pure gates: G2 evidence `405`, accept `60`, v1 cross-coverage `344`, registry `48`, port rewriter `11`; composer `175` functions, schema `ede25cddc96d91ce087866eb85fdf76ff5dea2be592945c1141b9d42e27b8fd8`, step `19fdd975601b20347d8e703e6cce4f65c61da4ea333c8f3cc71b8932743e4283`.
 - Source stability is a byte/mode pin, not supply-chain attestation. No real provider/network IO was used. Raw logs, prompts, connection data, and credentials are not published.
