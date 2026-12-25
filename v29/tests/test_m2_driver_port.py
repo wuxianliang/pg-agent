@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import sys
 import threading
 import uuid
@@ -24,10 +25,11 @@ for path in (str(ROOT), str(TEST_DIR)):
 import cordis_b5_fixture as fx
 import test_m2_port_boundary as boundary
 import test_settlement_projection as gc08
-from v29.contracts.envelope import canonical_json_bytes
+from v29.contracts.envelope import canonical_json_bytes, parse_canonical_json
 from v29.cordis.sql_port_boundary import PortError
 from v29.runtime.cordis_sql_driver import (
-    CLAIM_LOCK_SQL, DRIVER_AUTHORITY_PROBE_SQL, DRIVER_FINISH_TARGET_SQL,
+    CLAIM_LOCK_SQL, DRIVER_AUTHORITY_PROBE_SQL, DRIVER_FINISH_EFFECT_SQL,
+    DRIVER_FINISH_PINS_SQL, DRIVER_FINISH_SUCCESSORS_SQL, DRIVER_FINISH_TARGET_SQL,
     DRIVER_HISTORY_SQL, DRIVER_READY_SQL, DRIVER_RECOVERY_SQL, DRIVER_TARGET_SQL,
     OBSERVER_AUTHORITY_PROBE_SQL, CordisSqlDriver, PreparedDriverHandle,
     ProjectionRecovery, SqlCordisDriverPort,
@@ -45,6 +47,11 @@ READER = "v29c_abcdef01234567890123"
 RUN = "00000000-0000-4000-8000-0000000000d1"
 EFFECT = "00000000-0000-4000-8000-0000000000d2"
 OTHER_RUN = "00000000-0000-4000-8000-0000000000d3"
+FIBER = "00000000-0000-4000-8000-0000000000e1"
+EPISODE = "00000000-0000-4000-8000-0000000000e2"
+CONTRIBUTION = "00000000-0000-4000-8000-0000000000e3"
+PROVIDER_FIBER = "00000000-0000-4000-8000-0000000000e4"
+PROVIDER_EPISODE = "00000000-0000-4000-8000-0000000000e5"
 
 
 def check(condition: bool, label: str) -> None:
@@ -74,7 +81,8 @@ def claim_reply(*, owner: str = LOGIN, effect: str = EFFECT, execution: bool = F
     value: dict[str, Any] = {
         "v": 1, "disposition": "claimed", "effect_id": effect, "emitted": [],
         "revision": 0, "claim": {"attempt": 1, "fence": 1, "owner": owner},
-        "input": {"text": "hello", "key": "slot:model:main", "args": {}, "pin_id": EFFECT},
+        "input": {"text": "hello", "key": "slot:model:main", "args": {}, "pin_id": EFFECT,
+                  "contract": {"contract_version": "static-model-v1", "handler_digest": "a" * 64}},
     }
     if execution:
         value["execution"] = {"descriptor": {"capability": "model_call"}, "descriptor_digest": "a" * 64}
@@ -90,6 +98,15 @@ def error_reply(code: str = "stale_claim") -> bytes:
     return canonical_json_bytes({"v": 1, "error": {"code": code, "detail": {}}})
 
 
+def static_input() -> dict[str, Any]:
+    return {"text": "hello", "key": "slot:model:main", "args": {}, "pin_id": EFFECT,
+            "contract": {"contract_version": "static-model-v1", "handler_digest": "a" * 64}}
+
+
+def digest_json(value: Any) -> str:
+    return hashlib.sha256(canonical_json_bytes(value)).hexdigest()
+
+
 class FakeDriverConnection(boundary.FakeConnection):
     def __init__(self, *, reader: bool = False) -> None:
         super().__init__(login=READER if reader else LOGIN,
@@ -103,7 +120,36 @@ class FakeDriverConnection(boundary.FakeConnection):
         self.reply = claim_reply()
         self.extra_target_check: Any = None
         self.after_advance: Any = None
+        self.last_outcome: dict[str, Any] | None = None
+        self.apply_outcome_on_error = False
         self.handler = self._handle
+
+    def finish_effect_row(self) -> tuple[Any, ...]:
+        outcome = self.last_outcome
+        effect_input = static_input()
+        if outcome is None:
+            return (EFFECT, RUN, FIBER, EPISODE, self.kind, "claimed", effect_input,
+                    digest_json(effect_input), None, None, 1, 1, LOGIN, False, False, LOGIN,
+                    "running", {"v": 1, "step": 1, "phase": "model", "batch": [], "final": False},
+                    5, None, False, FIBER, EPISODE)
+        status = {"success": "succeeded", "failure": "failed", "unknown": "unknown"}[outcome["class"]]
+        return (EFFECT, RUN, FIBER, EPISODE, self.kind, status, effect_input, digest_json(effect_input),
+                outcome, digest_json(outcome), 1, 1, None, True, True, LOGIN,
+                "running", {"v": 1, "step": 1, "phase": "model", "batch": [], "final": False},
+                5, None, False, FIBER, EPISODE)
+
+    def finish_pin_rows(self) -> list[tuple[Any, ...]]:
+        effect_input = static_input()
+        key = effect_input["key"]
+        version = effect_input["contract"]["contract_version"]
+        descriptor_digest = "b" * 64
+        view = {"contribution_id": CONTRIBUTION, "provider_fiber_id": PROVIDER_FIBER,
+                "provider_episode_id": PROVIDER_EPISODE, "provider_epoch": 1,
+                "descriptor_digest": descriptor_digest, "contract_version": version}
+        descriptor = {"capability": "model_call"}
+        return [(EFFECT, key, RUN, CONTRIBUTION, PROVIDER_FIBER, PROVIDER_EPISODE, 1,
+                 digest_json(version), descriptor, True, version, True, 1, {key: view},
+                 PROVIDER_FIBER, PROVIDER_EPISODE, descriptor)]
 
     def _handle(self, sql: str, params: tuple[Any, ...] | None) -> tuple[list[Any], int]:
         if sql == boundary.WRITER_IDENTITY_PROBE_SQL:
@@ -122,8 +168,7 @@ class FakeDriverConnection(boundary.FakeConnection):
         if sql == "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY":
             return [], 0
         if sql == DRIVER_READY_SQL:
-            return ([(EFFECT, self.kind, {"text": "hello", "key": "slot:model:main", "args": {},
-                      "pin_id": EFFECT}, {"text": "run"}, None)] if self.ready else []), 25
+            return ([(EFFECT, self.kind, static_input(), {"text": "run"}, None)] if self.ready else []), 25
         if sql == DRIVER_RECOVERY_SQL:
             return list(self.recovery_rows), 25
         if sql == DRIVER_HISTORY_SQL:
@@ -133,14 +178,27 @@ class FakeDriverConnection(boundary.FakeConnection):
         if sql == DRIVER_TARGET_SQL:
             rows = self.target_rows
             if rows is None:
-                rows = [(EFFECT, self.kind, {"text": "hello", "key": "slot:model:main", "args": {},
-                                                "pin_id": EFFECT})]
+                rows = [(EFFECT, self.kind, static_input())]
             return list(rows), 25
         if sql == DRIVER_FINISH_TARGET_SQL:
             return [(EFFECT, self.kind)], 25
+        if sql == DRIVER_FINISH_EFFECT_SQL:
+            return [self.finish_effect_row()], 25
+        if sql == DRIVER_FINISH_SUCCESSORS_SQL:
+            return [], 25
+        if sql == DRIVER_FINISH_PINS_SQL:
+            return self.finish_pin_rows(), 25
         if sql == "SELECT v29_cordis.advance_v2(%s::uuid, %s::bytea)":
             if self.after_advance is not None:
                 self.after_advance()
+            if params is not None and len(params) == 2:
+                try:
+                    candidate = parse_canonical_json(bytes(params[1]))
+                    reply_value = parse_canonical_json(self.reply)
+                    self.last_outcome = (candidate if self.apply_outcome_on_error
+                                         or reply_value.get("disposition") in {"committed", "replay"} else None)
+                except Exception:
+                    self.last_outcome = None
             return [(memoryview(self.reply),)], 17
         raise AssertionError(f"unexpected SQL {sql}")
 
@@ -327,8 +385,9 @@ def static_finish_mappings() -> None:
         settled = port.finish({"handle": prepared["handle"], "result": result})
         check(settled["disposition"] == "settled" and settled["receipt"]["disposition"] == "committed",
               f"{result.disposition} settles only after commit")
-        envelope = writer.execute_log[-1][1][1]
-        parsed = __import__("v29.contracts.envelope", fromlist=["parse_canonical_json"]).parse_canonical_json(envelope)
+        envelope = next(params[1] for sql, params in reversed(writer.execute_log)
+                        if sql == "SELECT v29_cordis.advance_v2(%s::uuid, %s::bytea)")
+        parsed = parse_canonical_json(envelope)
         check(parsed["class"] == klass and parsed["claim"] == prepared["handle"].token,
               f"strict {result.disposition} -> {klass}")
         check(writer.commit_count == 2 and writer.get_transaction_status() == 0, "finish committed IDLE")

@@ -1,0 +1,1921 @@
+{
+  "schema_id": "v29-g2-source-bindings-v2",
+  "v": 2,
+  "reviewed_at_head": "9a1c5d41b678220367ef2ed3b73bca1a24f87675",
+  "head_tree_digest": "75d77340ab009e985c338863c8ce584887ff0ac88987cdeddad7589d6f0119d1",
+  "selector": {
+    "exact": [
+      "docs/reviews/v29-g2-core-scope-v1.json",
+      "docs/reviews/v29-g2-coverage-reaudit-2026-12-22.md",
+      "pyproject.toml",
+      "uv.lock",
+      "v29/README.md"
+    ],
+    "prefixes": [
+      "v29/",
+      "tools/",
+      "v24/cordis/sql/",
+      "docs/designs/v29-g0/",
+      "docs/designs/v29-g2-",
+      "docs/plans/v29-g2-",
+      "docs/plans/v29-m2-",
+      "docs/plans/v29-m3-"
+    ],
+    "suffixes": [
+      ".json",
+      ".lock",
+      ".py",
+      ".rs",
+      ".sql",
+      ".toml"
+    ],
+    "excluded": [
+      "docs/reviews/v29-g2-source-bindings-v2.json",
+      "docs/reviews/v29-g2-conformance-matrix.md",
+      "v29/tests/test_g2_integrated_successor.py",
+      "v29/.scratch/"
+    ]
+  },
+  "binding_set_digest": "819a94f1b3b91c40209aacb3db4bbfb2cd08c35c364f2c138f2ceed947f09f03",
+  "candidate_source_digest": "80464a230f01c86dca641242f797013ead8442872c9438785f4dc859892018b2",
+  "dependencies": [
+    {
+      "path": ".python-version",
+      "type": "file",
+      "mode": "0o644",
+      "size": 5,
+      "sha256": "7b55f8e67b5623c4bef3fa691288da9437d79d3aba156de48d481db32ac7d16d"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0001_cordis_base.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 11297,
+      "sha256": "b27175ed665dbfc5fd54ca1c37c69d1cdb50b2cbe16c8333acdd694825f799ea"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0002_cordis_lifecycle.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 32876,
+      "sha256": "b7f11f7fc4f0b801cb638b824526cb13530b717643ce172a0ead2d552e93bb7d"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0003_exec_base.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 25150,
+      "sha256": "e2856474f9f6414e9f51c955d52bea3c30255873e6e3df152f7b646cdd67fad4"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0004_exec_runtime.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 10469,
+      "sha256": "84a98d9c2bf930a8127771dc43f898a626f7d6bf1ee28d688e4fd906559b53ab"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0005_runtime_projection.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 6210,
+      "sha256": "5c7a05af039f45b7479682665143e050a2b11d9dd6e9697ecb85aaf5d3ed241c"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/0006_wasm.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 17927,
+      "sha256": "62af1d80fe3464459152d519d1154452ae43b7c7930d61a29f6b9cd42196ea7f"
+    },
+    {
+      "path": "docs/designs/v29-g0/sql/security_definer_api.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 34364,
+      "sha256": "15a7e866adeabee47595857053d2f97854ad8cd22d3143aa6effcf788f99924b"
+    },
+    {
+      "path": "docs/designs/v29-g0/validate_g0_artifacts.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 46898,
+      "sha256": "ad9210011415d7ab76b59cb12b2f4fc962ece08acdd64a1fa26e48b7030556ce"
+    },
+    {
+      "path": "docs/designs/v29-g0/validation-summary.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 23228,
+      "sha256": "cc7c21adc3c668b34e4a03a2321ea733d398171240ed113e8a8eb50d0ad8c7c6"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/am.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 22381,
+      "sha256": "7bbc5a938f5ddd4d09025a0180ecc6bc6f8ca98e3191444eb9d13a6f6c2da98c"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/es.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 31279,
+      "sha256": "b7a1a5054dfedb5475c2e2ae11ca1a44325341ab6f732470b143ae63e2538cb9"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/manifest.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 25888,
+      "sha256": "667bf1781a00a9f93565e41228cc091c0ff1eb87f8d2ceca82d9ff0e0fdfc080"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/oa.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 25308,
+      "sha256": "4f4f250c0fcd2fa616ccecbca7f38cff40544274ffaddb44f52be619cc56561f"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/rr.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 13057,
+      "sha256": "09161e63884845e44e77aa99fd3474186c80f8686bc232ee7ca62f654e4ba4f2"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-file-v1.schema.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 21954,
+      "sha256": "df4018e4d6b2e19466167b84923295194b2c7b3327ebb9ff38adf8183210dded"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/schema/v29-g0-vector-manifest-v1.schema.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 2558,
+      "sha256": "935284fa7105d0ca43aae5e7e4f69fab8e2a0018e2043a6635d443fe6def1634"
+    },
+    {
+      "path": "docs/designs/v29-g0/vectors/tm.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 22060,
+      "sha256": "7853a67e561461af4ac7bf5d6a7e381acaacdc4a60df18e547271746b002369e"
+    },
+    {
+      "path": "docs/plans/v29-g2-port-ledger.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 49736,
+      "sha256": "5b7bf5af4f2dec15d6ae982c6fd36b4232e3e25c3c0cb845cd0f639e6a97c7a9"
+    },
+    {
+      "path": "docs/reviews/v29-g2-core-scope-v1.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 62070,
+      "sha256": "8b49e2e8bea58c22b4bb82244dce408152582ef4fffa51b39dcfe1bb35765b1a"
+    },
+    {
+      "path": "docs/reviews/v29-g2-coverage-reaudit-2026-12-22.md",
+      "type": "file",
+      "mode": "0o644",
+      "size": 10164,
+      "sha256": "bc67aebfc40cd9d2a56a0de84d5c37c852265b689ee7ed27bbcf73ab22c0e10a"
+    },
+    {
+      "path": "pyproject.toml",
+      "type": "file",
+      "mode": "0o644",
+      "size": 387,
+      "sha256": "096b0ed50aab6b506a3035dee89c035d2e49b206c71a835c37489fbc36ea3e03"
+    },
+    {
+      "path": "server.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 1379,
+      "sha256": "aa1c1cd5e2e440383d2924faa4e5309461275cf472fa044117244d6c19684ed8"
+    },
+    {
+      "path": "tools/check_g3_regression.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 11562,
+      "sha256": "f0517e6d0d7b8a725ca1fac802c8ef4ae1a2794a2be39b07f3e054a2fcff2b8e"
+    },
+    {
+      "path": "tools/compose_cordis_projection.py",
+      "type": "file",
+      "mode": "0o755",
+      "size": 4921,
+      "sha256": "5b1d49d7ebaaa97651b8cbb09725819814e2af644aa803a446d7bcb51b709cc1"
+    },
+    {
+      "path": "tools/compose_exec_schema.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 7935,
+      "sha256": "c28a5e3b735fdb3b953ba4e053da3484ab53a1555318a312107ccc7a5b249452"
+    },
+    {
+      "path": "tools/compose_schema_v2.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 33684,
+      "sha256": "1405308616b44521a2c94307a20303f6893563b3ed65be446f8ad54a078fb634"
+    },
+    {
+      "path": "tools/compose_v25_exec.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 10553,
+      "sha256": "8dbd4010069ef43dc080a66a7c3711298e04751ccc3574bb0a1f89e092f76e23"
+    },
+    {
+      "path": "tools/port_v24_cordis.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 53167,
+      "sha256": "e71022c049965c8731603599030f85d302542cc92a9f15bb0cfe771aed6f03fa"
+    },
+    {
+      "path": "tools/v25_exec_owner_ports.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 3701,
+      "sha256": "f82df22fe156f524e6cf29b6c6018e667ce6885c501a1b22e6a0aa6fd479275d"
+    },
+    {
+      "path": "tools/v25_exec_ports.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 5582,
+      "sha256": "cf1662f3908a12b0104c52b37e2d49f80c85d7cb65397a4d3e507a4ba49a92a9"
+    },
+    {
+      "path": "tools/v25_exec_process_ports.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 4936,
+      "sha256": "c56e926b6aeb6ddd22645da34f9101f9b188c857c7353cc4e21a9869ffed950b"
+    },
+    {
+      "path": "uv.lock",
+      "type": "file",
+      "mode": "0o644",
+      "size": 563720,
+      "sha256": "12659559e6c275ee642be9fb93585556537a5529b2cbf68850db99a48ec942e9"
+    },
+    {
+      "path": "v24/cordis/sql/00_schema.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 770,
+      "sha256": "6503aecb1db3825cd3256755d45cbee681eaae5c2fddc338ffee8f1ecfb10707"
+    },
+    {
+      "path": "v24/cordis/sql/10_installs.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 964,
+      "sha256": "498efe45a651d95c2b88e3ee9e4134fb15d0c0261a4450117e25d05d206c7df1"
+    },
+    {
+      "path": "v24/cordis/sql/11_scopes.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 277,
+      "sha256": "d94eb095c25bb680305adbd183568839414ecc1687a89f607d7e3c78d152f06a"
+    },
+    {
+      "path": "v24/cordis/sql/12_fibers.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 496,
+      "sha256": "bd9018f2cf0b69655a37338b214a63bea45848dc2f0d45c2782abc243ac38c88"
+    },
+    {
+      "path": "v24/cordis/sql/13_episodes.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 651,
+      "sha256": "d10fec2a364faa6e95d024816d8912acb2a357de088cc1f69cf48310e70568f7"
+    },
+    {
+      "path": "v24/cordis/sql/14_contributions.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 1245,
+      "sha256": "d5c0eb3eda92fd249dcd0bea478a206e46ce02d20c886f8fb57f09d0c81fd393"
+    },
+    {
+      "path": "v24/cordis/sql/15_pins.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 790,
+      "sha256": "d0f776394842d57fe492b5af0fcde1703e483a35dec2d38d6a1f8e74b89d8ff8"
+    },
+    {
+      "path": "v24/cordis/sql/16_runs.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 505,
+      "sha256": "2503bc8e4d2b96b6dc2895496a9f5c2716eb4f5e7377befd6413f5395270caa0"
+    },
+    {
+      "path": "v24/cordis/sql/17_effects.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 1490,
+      "sha256": "d911700448d839b713479d2cb5f052a88bdb8193756ff68588b2b40ce2d8873a"
+    },
+    {
+      "path": "v24/cordis/sql/18_events.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 306,
+      "sha256": "aac4b01231f05f858ce824d6aa4995328f4cb8d6f9772d2aec19a93d46499ebf"
+    },
+    {
+      "path": "v24/cordis/sql/19_requests.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 373,
+      "sha256": "1ec6d87aa4100d010dc5e23305e4fb6c9463b66e6168f08ac2e684245eb0d260"
+    },
+    {
+      "path": "v24/cordis/sql/20_relations.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 2130,
+      "sha256": "15c3e90c3d7a8b2735ed0ff25fce528986704a6e1e7da48ce97310900e55131f"
+    },
+    {
+      "path": "v24/cordis/sql/30_triggers.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 16557,
+      "sha256": "f76d3957fefa70ae7082b519045350f8b0d8e2dc503fff6b8965159443b661af"
+    },
+    {
+      "path": "v24/cordis/sql/40_advance.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 106233,
+      "sha256": "5da724a46d9da9bbddb1eb2b5afdf9bb5e64bfd068757502f12f5b3dd5514239"
+    },
+    {
+      "path": "v24/cordis/sql/41_lifecycle.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 102325,
+      "sha256": "9b22a4f98db917fdca18c848ecafb6bc4e952fa17f639019cd49d68dce3c21be"
+    },
+    {
+      "path": "v24/cordis/sql/42_teardown.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 72408,
+      "sha256": "3d16c96e4e0dc4526e96db734ad5e4f7e92351a6a4536453ecbc5ce052cddef2"
+    },
+    {
+      "path": "v24/cordis/sql/43_loop.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 45708,
+      "sha256": "ac7eeab71001bdcee4a0bd7cdc349a4047ecadeb04dca40b08e0e1301fcc903f"
+    },
+    {
+      "path": "v24/cordis/sql/44_events.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 45035,
+      "sha256": "092736127aa5dac6acdc7f6abfb84ca87b98c02048fd4c0eb115559632770324"
+    },
+    {
+      "path": "v24/cordis/sql/50_permissions.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 2912,
+      "sha256": "fa82cc648aa1af24ee84c0eeeaef49abcab22874bad40b6212f48f3099ac6df1"
+    },
+    {
+      "path": "v29/README.md",
+      "type": "file",
+      "mode": "0o644",
+      "size": 57938,
+      "sha256": "269a5fc96d3bd930b40f90119f4783194618910ee646aeba7607413837e6df04"
+    },
+    {
+      "path": "v29/__init__.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 31,
+      "sha256": "27af30557e8cedb74ac0ffb7e4348c8a885cf57f174228bcb71ddc6c546ba157"
+    },
+    {
+      "path": "v29/cli.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 10405,
+      "sha256": "bf9d236c8905ed4ac5de3aac5ef41177ac85fcf1f7137da1b9d41049eb65acde"
+    },
+    {
+      "path": "v29/contracts/__init__.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 31,
+      "sha256": "b4103ec076280faa416c3880a8ca9ef5de27f2cb4ba0b8236de57409e4e8ba88"
+    },
+    {
+      "path": "v29/contracts/envelope.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 10406,
+      "sha256": "fed0ec5e2e0ff74898f65ab276ef4e2459594cf2fb72110eaef8736e8e736cfa"
+    },
+    {
+      "path": "v29/contracts/errors.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 965,
+      "sha256": "917df98cb153df321761385bed1afba5f94cc92cd6e923a085c8a9a154447b25"
+    },
+    {
+      "path": "v29/contracts/identity.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 1099,
+      "sha256": "64648a124bfb7aed0cd48d0fde74cbfeec4987d113c47c1005e1c965eb257133"
+    },
+    {
+      "path": "v29/cordis/__init__.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 26,
+      "sha256": "60586239729e794e66964d63f4ee2e1d009f7f2b042b86645b11fcdb2b731b18"
+    },
+    {
+      "path": "v29/cordis/dispose_driver.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 46019,
+      "sha256": "999bc04d0dd7dbd6ba07ba74106ab089a86ab290861112dd534aaca8fffc3794"
+    },
+    {
+      "path": "v29/cordis/dispose_scanner.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 38665,
+      "sha256": "e2b0155810e8bda46f644aa0044a5b2bde0c08941cbeae078df4e1a23098dcf7"
+    },
+    {
+      "path": "v29/cordis/guarded_ddl_manifest.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 19760,
+      "sha256": "92af36570dd4f09781e3c60fc134487ab9751071ff3a9a2a5ea663d8baf96908"
+    },
+    {
+      "path": "v29/cordis/guarded_projection_manifest.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 638,
+      "sha256": "59ff8417abbc772157e60da6de7047e703608631e31bd6169a2f268d609ff26c"
+    },
+    {
+      "path": "v29/cordis/lifecycle_driver.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 48079,
+      "sha256": "d8fef86628366c10bedc0d1e58631ecd73102cdf86c15d9bb110d38fadd6f35e"
+    },
+    {
+      "path": "v29/cordis/lifecycle_scanner.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 25268,
+      "sha256": "e8d0988eac66ad89846dac9a5f51b60ef0e2fd4204e69c21fc4c9387c0033e26"
+    },
+    {
+      "path": "v29/cordis/migrations.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 1701,
+      "sha256": "891ef06a9b9744aab12ba673c8a94372e50232ad336af5795e3c4ec4e53ead6a"
+    },
+    {
+      "path": "v29/cordis/ports.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 28388,
+      "sha256": "7e8ca6810322d642081ab1c14c8978a33b48a505632ae075d7197a470b091b0a"
+    },
+    {
+      "path": "v29/cordis/schema_v1.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 58253,
+      "sha256": "3257e13595393073c349b6e4e9c65e1ee196d80ef1448041f98a3abcabae097c"
+    },
+    {
+      "path": "v29/cordis/schema_v2.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 451756,
+      "sha256": "ede25cddc96d91ce087866eb85fdf76ff5dea2be592945c1141b9d42e27b8fd8"
+    },
+    {
+      "path": "v29/cordis/schema_v2_adaptations.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 183900,
+      "sha256": "52f1318b16e87a90b14364604cb4a1a3877fe7a13f0cd9aef1f74cd7d7845ce3"
+    },
+    {
+      "path": "v29/cordis/schema_v2_base.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 28713,
+      "sha256": "7ffbfef577a7bb1dffb5f6ae98b986f916d370fe85af2dbeb5bb2c8276c8dd96"
+    },
+    {
+      "path": "v29/cordis/schema_v3_projection.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 7769,
+      "sha256": "d6a83b76a463ae4c69ba39680ab543b52abaa60fac556d32275d2b76fd36b02a"
+    },
+    {
+      "path": "v29/cordis/schema_v3_projection_base.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 7703,
+      "sha256": "c55be1a2c0da4f2d8d51855efdc6a9c845e563e77bd588dfe3e866bc53fec275"
+    },
+    {
+      "path": "v29/cordis/slots.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 26361,
+      "sha256": "9aae6ae7c937269476807f2b4776ffc0eefea06008bea2142cabdcabe7d96d52"
+    },
+    {
+      "path": "v29/cordis/sql_command_port.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 24670,
+      "sha256": "3366e3508c0884d3758c516cb86543a1e547d53740b94e2d2435246124909b1a"
+    },
+    {
+      "path": "v29/cordis/sql_port_boundary.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 22648,
+      "sha256": "4211d42f3374c5314e651eff824997b1bc8f937afd8da9ded09f8cb02f4a736c"
+    },
+    {
+      "path": "v29/cordis/sql_query_port.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 22535,
+      "sha256": "57864d30863b71fda3045fb33daac44ff7d7d2b3955656bddb2cb6e846363fad"
+    },
+    {
+      "path": "v29/cordis/upgrade_switch.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 89579,
+      "sha256": "e96f94a99f768a2b1e68150b9e379a06a3c6127bc159bc13cd7d2e9c477c1119"
+    },
+    {
+      "path": "v29/correction_g1_default_acl.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 17732,
+      "sha256": "56840194b3e2b19ba26dd2be012405c4f2bac69e86df3b913ffbb62507e903a4"
+    },
+    {
+      "path": "v29/environment_policy.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 6039,
+      "sha256": "98d2a0751b816b47ff7c55d375257dcb52a8209b1fa8b09943fdead888817fab"
+    },
+    {
+      "path": "v29/exec/__init__.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 29,
+      "sha256": "a21d2520dccfc65f2c02474beeda74e4a291e961d08edb5552dcbb815733234a"
+    },
+    {
+      "path": "v29/exec/accept.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 34958,
+      "sha256": "c39de3038224b21a7fc16907b4392751f8bd73e9d557a1020181e627e5e24eb9"
+    },
+    {
+      "path": "v29/exec/conformance/v24_neutral_vectors.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 9445,
+      "sha256": "d70e4fbae6fe9e43901228f3bf2c2e45ce43d58297c85a0e2d7a77ca3315d385"
+    },
+    {
+      "path": "v29/exec/evidence.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 1999,
+      "sha256": "2e9523a25032bfdb46439714cbb658413d13459549add5e0e905d417cfcf6f38"
+    },
+    {
+      "path": "v29/exec/g3_contract_v1.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 7581,
+      "sha256": "d71ec1a601f697dba85b4af22f0e95787ddad60cb32e07d7ce92719982979a20"
+    },
+    {
+      "path": "v29/exec/g3_contract_v2.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 36076,
+      "sha256": "19233b4522e85fefd1f425ad325e86c63e986e16c5be6f65e1997f82c99c6cbb"
+    },
+    {
+      "path": "v29/exec/g3_contract_v3.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 37479,
+      "sha256": "fd2c497b1ceb2475e7242887a57f51f948677a187eb1f18db1e04962ed4a7b4b"
+    },
+    {
+      "path": "v29/exec/guarded_exec_manifest.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 4178,
+      "sha256": "d98474ca6b5f4913707578d607217749165f093bb49a64ce0eccf658d9886b8e"
+    },
+    {
+      "path": "v29/exec/ledger.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 76413,
+      "sha256": "86b655e9967f4db37f1430e933f3c31123d27731c2ad2282af64a0b9b7a34bc8"
+    },
+    {
+      "path": "v29/exec/migrations.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 1468,
+      "sha256": "004d12e5f9e2cc76ee371345ff12f031b858a7a714e25efd4dd4a31e000252b1"
+    },
+    {
+      "path": "v29/exec/native.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 50386,
+      "sha256": "a24b5e3b423e13ee2a72c9d01a71c45f7660bcbb517ec0af16b8806992bf85e8"
+    },
+    {
+      "path": "v29/exec/native/Cargo.lock",
+      "type": "file",
+      "mode": "0o644",
+      "size": 2588,
+      "sha256": "754288164e76bdfea4ff282e3f57f623cc5c4ed30ea94de88038eab5743c18f9"
+    },
+    {
+      "path": "v29/exec/native/Cargo.toml",
+      "type": "file",
+      "mode": "0o644",
+      "size": 555,
+      "sha256": "70be7b89034ceba9dc5b5f0958b19a49c54879d7437d6f1e7473345936da424c"
+    },
+    {
+      "path": "v29/exec/native/adaptations/owner_rewrites.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 613,
+      "sha256": "659445c0fa877a81c6a0448892b69e7f24610b0eeeae8b8805cc73976fa6e431"
+    },
+    {
+      "path": "v29/exec/native/adaptations/process_rewrites.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 451,
+      "sha256": "6e10a9361ef2af084fcfaa2ba6d3ca06fcbd3cea8af33d5526b51786a1172a37"
+    },
+    {
+      "path": "v29/exec/native/adaptations/rewrites.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 928,
+      "sha256": "7d724c0ec47eb64c9863d4634a68a27d5815aefc709b633aa773f6669b8cbf72"
+    },
+    {
+      "path": "v29/exec/native/build.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 332,
+      "sha256": "b7b40d71e9cfcb7db79838b3393eb6a5607fbd80b8b59d5d41c9a8803fe8f07b"
+    },
+    {
+      "path": "v29/exec/native/core_custody.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 4582,
+      "sha256": "cefeb84d999d72948e7c8d9240c37907135510352ead607ad89704bad6cfe0a3"
+    },
+    {
+      "path": "v29/exec/native/guarded_owner_manifest.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 2224,
+      "sha256": "2e16099fe1736ec2cc70b2a78595c4aebb9667c40e6693a7cdbff249867bff1f"
+    },
+    {
+      "path": "v29/exec/native/guarded_port_manifest.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 4179,
+      "sha256": "7e97ee712af99b488b2451ea744b270743b8b9f3980a4d48c3978966a113e4ff"
+    },
+    {
+      "path": "v29/exec/native/guarded_process_manifest.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 3115,
+      "sha256": "21451f3f6d4138a6624471dc73774cf3fe32440c26711dbe2d7eff292071181c"
+    },
+    {
+      "path": "v29/exec/native/rust-toolchain.toml",
+      "type": "file",
+      "mode": "0o644",
+      "size": 83,
+      "sha256": "f17cb50e483be28ca1875fada1516d22e799fc23dd1b93a3c5f47299f9669636"
+    },
+    {
+      "path": "v29/exec/native/src/evidence_store.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 2397,
+      "sha256": "17babcd108fc6930ff338072ade1d217bddd44fce63020263091aaa41a01f82b"
+    },
+    {
+      "path": "v29/exec/native/src/ffi.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 9242,
+      "sha256": "d8514ac993601a3481805b65b2cd11f5c77a0550fb64310fd1de973fef9da9fc"
+    },
+    {
+      "path": "v29/exec/native/src/idle_guard.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 1054,
+      "sha256": "cd7fb79f604063b8235887a0acb090bbfebf1a8e551c7fe117c2f796654fe53c"
+    },
+    {
+      "path": "v29/exec/native/src/lib.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 56436,
+      "sha256": "f80f9989748d065a6415a3de84a0c9c6ef378aabe87c409aa0171e3ce9688320"
+    },
+    {
+      "path": "v29/exec/native/src/pg_clock.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 7408,
+      "sha256": "b0309d33d6d9cc7a333f28523277f2f8195b549bd6f185e9c01b9ac51969ad16"
+    },
+    {
+      "path": "v29/exec/native/src/pg_ledger.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 14932,
+      "sha256": "b1584f40e85cd2079b6529cbc2a441ea8f6d39badac4479e2a83e3a36dd86361"
+    },
+    {
+      "path": "v29/exec/native/src/pg_owner_ledger.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 73224,
+      "sha256": "acc6741febf4f9342dc17c120b7ef4fda38597549094c0008249d489d6ea3347"
+    },
+    {
+      "path": "v29/exec/native/src/process_executor.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 19295,
+      "sha256": "5fe88297862475415caf60a7cc07edf576e293cc587a0ffa3f7e3f33a789b656"
+    },
+    {
+      "path": "v29/exec/native/src/process_security.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 10698,
+      "sha256": "41a05bc3b3d232733647b5db5d0c60fd0d2f1a73f08682a91a94b2d34838de3a"
+    },
+    {
+      "path": "v29/exec/native/src/tool_result.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 8936,
+      "sha256": "a62c3d4c566d8ed69c01050294b96a3af390d98250092af6e9f9a5d1ba3c65af"
+    },
+    {
+      "path": "v29/exec/native/tests/clock_bounds.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 8711,
+      "sha256": "8c8ce1693310d86165aef0df2c21d1d76a50120c1bc09622213b25234ff1d8b9"
+    },
+    {
+      "path": "v29/exec/native/tests/export_abi.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 12392,
+      "sha256": "652cb98fe4482ebe5327ab030f83ca6e97abe7debfd4d23eb26eea044dde943a"
+    },
+    {
+      "path": "v29/exec/native/toolchain.lock",
+      "type": "file",
+      "mode": "0o644",
+      "size": 183,
+      "sha256": "7cad6dad1e512dd1bc41a4ab961fd513ab51f26219ad1dd2c647bd95b0f7cdf6"
+    },
+    {
+      "path": "v29/exec/native/v25-core/Cargo.lock",
+      "type": "file",
+      "mode": "0o644",
+      "size": 2391,
+      "sha256": "5c1104cd41413d88f3f0bd336bc939bc5aa7a2c40d7b7884147d6a99ff8185e0"
+    },
+    {
+      "path": "v29/exec/native/v25-core/Cargo.toml",
+      "type": "file",
+      "mode": "0o644",
+      "size": 165,
+      "sha256": "d174f8db5780ccfaeb4a31954174f48c3dcbc7543a237b2057a3e6772af9f257"
+    },
+    {
+      "path": "v29/exec/native/v25-core/schema/conformance-coverage-v1.schema.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 3422,
+      "sha256": "21a782a11009c68f42ed701c4e3fecaaab95f39ad38b6d23870a565ca3fbc960"
+    },
+    {
+      "path": "v29/exec/native/v25-core/schema/conformance-manifest-v1.schema.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 5338,
+      "sha256": "6e3af1b024479888d93142e1ec0b9c1c12d166f2f1840197f61c730ea3fcc797"
+    },
+    {
+      "path": "v29/exec/native/v25-core/schema/conformance-receipt-v1.schema.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 5528,
+      "sha256": "f2f31c3fdd6d81db4ec8f99f5bbb472401f7ecd0d5b2381888676607d4150a51"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/bin/v25_core_conformance.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 64557,
+      "sha256": "ea2029fd0f30f5b538608f7b174b0bfd2fbf6db9abeafb673628170a53eff0a5"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/conformance.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 37753,
+      "sha256": "ffa50e51e0e12dfe0d633e5450ad7e668185146a117abf72357b3cf4d08d0d3c"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/core_custody.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 4582,
+      "sha256": "cefeb84d999d72948e7c8d9240c37907135510352ead607ad89704bad6cfe0a3"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/digest.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 9380,
+      "sha256": "c207630cb08fe1318a6efc8b1330e5d9d086f229c88bfa804a5b219ce481b534"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/fake.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 87,
+      "sha256": "322724d3ab4c39c5f4005b3f7c1206bfd65c410092363fd34f88379906828cda"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/fake/clock.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 6612,
+      "sha256": "528a8f86b31e5e6b74db6421d6b6e8e270d85253b996692cd08177d3ac26e75e"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/fake/evidence.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 28971,
+      "sha256": "4a691c42228737ed876e51fc91156b8aeaeba3466d5951111d8702f608b06e40"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/fake/executor.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 9401,
+      "sha256": "1a4d9b1a4624c67be7c6d5aa6ca745d15d224a10bcfe15eafab1a0d586b54e48"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/fake/idle_guard.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 5032,
+      "sha256": "7fa732f3279b367aac8ce5b90540d014d6e174fc966778b335104ed0a4c2c269"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/fake/ledger.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 43790,
+      "sha256": "503d5435bcf5a63dbbb02d0c24cd44b896f9a3584cc237ac7c10cd4a03059977"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/lib.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 172,
+      "sha256": "ce740a3db9fdcbb28a410be6bfbcfdb0daaa32f94e3c2ed58cf02ee5296ea774"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/ports.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 8201,
+      "sha256": "b22faae2eca175a9bedd0c9820c82604294551803889e9d002393eb0ce424ca0"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/state.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 9337,
+      "sha256": "e93bc15dfdc07a96cc4cf9fa17026c127d84516a6ebff1d9ce173aa6844f0b89"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/strict_json.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 30064,
+      "sha256": "3d99fbe24e50a94f7cf9c8944c52d14b66794a0210a16357c406c0867bb9c53f"
+    },
+    {
+      "path": "v29/exec/native/v25-core/src/types.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 27788,
+      "sha256": "93b17eb97e4e342af13f1cdfe6d58c623628586055b24889d35d67d90a57d560"
+    },
+    {
+      "path": "v29/exec/native/v25-core/vectors/e1_vectors.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 19784,
+      "sha256": "f998edb5b97219dcf37f0bd015371a6de6e0e684a46530a4360a9e9a91b9eee0"
+    },
+    {
+      "path": "v29/exec/native/v25-owner/Cargo.lock",
+      "type": "file",
+      "mode": "0o644",
+      "size": 2582,
+      "sha256": "1c8aadcd3cce07a82afb379bd9bfcfd21c064db35a2027adc0ea4a0e7ff0fd78"
+    },
+    {
+      "path": "v29/exec/native/v25-owner/Cargo.toml",
+      "type": "file",
+      "mode": "0o644",
+      "size": 198,
+      "sha256": "4371c929c0329d1748879ca5d02abc8b78cc97e3ef81dd5bd645bd98ffba1dcf"
+    },
+    {
+      "path": "v29/exec/native/v25-owner/src/bin/v25_owner_conformance.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 111402,
+      "sha256": "187d8267a0aba0597086e387737e5f1c6f1569cf19c5d8cfb4cd69df328367fb"
+    },
+    {
+      "path": "v29/exec/native/v25-owner/src/failover.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 7404,
+      "sha256": "19b48958eb56c3bd99a6c3a7ae19573b323fcb668daad2e97c7f55ff2c62a235"
+    },
+    {
+      "path": "v29/exec/native/v25-owner/src/faults.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 7386,
+      "sha256": "7402c5cf48c51fba5248064c56288e511676aaced63059cdd344df4528f431f1"
+    },
+    {
+      "path": "v29/exec/native/v25-owner/src/harness.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 1780,
+      "sha256": "170c6702ad7e4fc0fb951d990d381f8de380f23dcf93c48481c482b312d09445"
+    },
+    {
+      "path": "v29/exec/native/v25-owner/src/lib.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 674,
+      "sha256": "fda7fc0f3222e1e33d2d3097c3c9629af998464bd43c4db15496214be37974ce"
+    },
+    {
+      "path": "v29/exec/native/v25-owner/src/owner.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 42529,
+      "sha256": "e74beb9b4efb94399df2f745a83319598d4bbd7b498d1f5a9a7031130dc71572"
+    },
+    {
+      "path": "v29/exec/native/v25-owner/src/recovery.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 19070,
+      "sha256": "dd4048e6205da514ce55135b373b75ea0f67f7b8a6264eea1742cb66844f027b"
+    },
+    {
+      "path": "v29/exec/native/v25-owner/tests/state_machine.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 52739,
+      "sha256": "bc662b1fc3757ea3f2952a712ed3e178afb0b4332147698fe303d8dd4df9aa2c"
+    },
+    {
+      "path": "v29/exec/native/v25-owner/vectors/e3_vectors.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 14107,
+      "sha256": "9fede93ab72651b332995b6fe4642973516c4d02ccb5fefd7f25a94093998413"
+    },
+    {
+      "path": "v29/exec/native/v25-process/Cargo.lock",
+      "type": "file",
+      "mode": "0o644",
+      "size": 2484,
+      "sha256": "35f357811f36ef0c6bc1afded50ed984880c9e915c3bc438f8bbfe16758e67f2"
+    },
+    {
+      "path": "v29/exec/native/v25-process/Cargo.toml",
+      "type": "file",
+      "mode": "0o644",
+      "size": 176,
+      "sha256": "3fc528e808f67a8def2769f4df4af55530cbfcf3d557a8c67c33e203f6b3a36b"
+    },
+    {
+      "path": "v29/exec/native/v25-process/fixtures/invoke_fixture.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 7519,
+      "sha256": "b95e5e5c365c64c288fc88de81a62402d99ebdffe86fe18a69eaf8413ab06a5b"
+    },
+    {
+      "path": "v29/exec/native/v25-process/src/artifact.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 9734,
+      "sha256": "33602b33efe8a1ef4426ff3e65c855bd665c4130f43b40a6c457f33a3bc216bd"
+    },
+    {
+      "path": "v29/exec/native/v25-process/src/bin/v25_process_build_vectors.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 13613,
+      "sha256": "d557e7326c1114a846ab5f8eb659da396032101d5019aea82c3b6f4bdc2b7882"
+    },
+    {
+      "path": "v29/exec/native/v25-process/src/bin/v25_process_conformance.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 121092,
+      "sha256": "413ddbc4f0385e5b7eb52eac6802dd8569e6540158239c50a004adb31b9bfc74"
+    },
+    {
+      "path": "v29/exec/native/v25-process/src/classify.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 16765,
+      "sha256": "04faeed7c56ecd3f4e1c8c01dac0c9e7cdffc79dc74ea15e07073edaaa503edd"
+    },
+    {
+      "path": "v29/exec/native/v25-process/src/descriptor.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 26882,
+      "sha256": "8c2eaad786cd82777b1f0b068f59c87464f5766975213c383c8bf85046372ede"
+    },
+    {
+      "path": "v29/exec/native/v25-process/src/execution_fd.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 7093,
+      "sha256": "a1daec829863812f9ba280873abee38105e1b076fe742a1a0825300cad0a2429"
+    },
+    {
+      "path": "v29/exec/native/v25-process/src/faults.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 33290,
+      "sha256": "36119c2c710c1e3a0d51037886ec3ac83e8b74d16d448697a96c728fe0fd1404"
+    },
+    {
+      "path": "v29/exec/native/v25-process/src/fixture.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 5957,
+      "sha256": "0575de1faad3bdcdfafac5a02c0c769b804359d4ff3ba3b566fc8722ccd55498"
+    },
+    {
+      "path": "v29/exec/native/v25-process/src/frame.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 16857,
+      "sha256": "e79891dd5a87fdf9b1abaea1065184db2c1c2f1ad078a3dd34aded616f23fc3e"
+    },
+    {
+      "path": "v29/exec/native/v25-process/src/lib.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 245,
+      "sha256": "8b3a860e238b371476668fc759a2f8b1ba09b485d6defc0480a0857816aed92b"
+    },
+    {
+      "path": "v29/exec/native/v25-process/src/profile.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 36418,
+      "sha256": "ff2ad279da68214cda602ebd46348542d8cb4c84a1b3ccc205573237b80cd30c"
+    },
+    {
+      "path": "v29/exec/native/v25-process/src/spawn_unix.rs",
+      "type": "file",
+      "mode": "0o644",
+      "size": 35552,
+      "sha256": "088e87e60cddaee8496c47ec42edf671423043b998abdb5dd114dd19a30a833c"
+    },
+    {
+      "path": "v29/exec/native/v25-process/vectors/e2_vectors.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 17787,
+      "sha256": "39970511ee99dbed4596f172197a978f68043c8936d861ef08fe174dcc5473db"
+    },
+    {
+      "path": "v29/exec/obligation.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 99,
+      "sha256": "4260951ecb6b6f1d556405ee4cee23c7028172c4df52a06b025bfaf6f8e91d54"
+    },
+    {
+      "path": "v29/exec/process.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 7844,
+      "sha256": "b4e462b864d877b19fab17b1fe06208577d96e5ee4092aa56d11858229b1fe30"
+    },
+    {
+      "path": "v29/exec/schema_v1.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 53271,
+      "sha256": "bac2690530ec55ebba3dd5ed881802617f39df188f26c1f36cd88fceae0916da"
+    },
+    {
+      "path": "v29/exec/schema_v2.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 24805,
+      "sha256": "1ec8c465ca53c138d35daf5fbc2c7a1225234e45fd1e4e0d5656b4e6208b7825"
+    },
+    {
+      "path": "v29/exec/schema_v2_adaptations.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 15572,
+      "sha256": "203d528f2f32f08450f5b68c61ad8f25367b74a394ec4ae108b323ceb87f7aae"
+    },
+    {
+      "path": "v29/exec/schema_v2_base.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 9282,
+      "sha256": "c8e609aed530fc4c25d0666ea1a2c142d8f7c4925e0ad63c10d8c30c211a6deb"
+    },
+    {
+      "path": "v29/exec/schema_v3.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 64591,
+      "sha256": "e288f17f05b034d59e2353b8d8978301d45e551e7be2ee14a87db8eee029d55e"
+    },
+    {
+      "path": "v29/exec/schema_v3_adaptations.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 53410,
+      "sha256": "59f516f1460270b5c840145f21315816fc22d48da5ec0511e3bd77edc77adda3"
+    },
+    {
+      "path": "v29/exec/schema_v3_base.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 11252,
+      "sha256": "bb2cce86370bd53057630ad49fa3be8b28658e12ba9c61885456192c9dbe85cd"
+    },
+    {
+      "path": "v29/exec/schema_v3_retry.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 41895,
+      "sha256": "874167553d8c4621b23fa9a741ca0e128703e28baf078289fc03cc7a51a8efa5"
+    },
+    {
+      "path": "v29/exec/schema_v3_retry_base.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 41836,
+      "sha256": "b6d8530b1170f1418d2b8cb37abf53d2d6977d5eb051b9f4a876e1bd1a74a6e4"
+    },
+    {
+      "path": "v29/exec/seam.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 15613,
+      "sha256": "ea66345c194fc76908c561a84deb574f40b0573c2d17bc0f03e43d540f6e0a2a"
+    },
+    {
+      "path": "v29/exec/tool_result.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 15939,
+      "sha256": "befdfde591222c4b6a1295033cbc06c82d4992c5226100519cbb98d0f614c78b"
+    },
+    {
+      "path": "v29/g1_vector_runner.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 29641,
+      "sha256": "d1dfc5d5f38b1be182cf00e030c558ea7f8a8ba9f375592b8e1c9eec07462593"
+    },
+    {
+      "path": "v29/g2_cross_coverage.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 113443,
+      "sha256": "d8278829c8dbcb714bfa476a42ae889c8117e0e5dcefdf9988492d2c8b62e26b"
+    },
+    {
+      "path": "v29/g2_evidence.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 68854,
+      "sha256": "cd63161ea17519610d062551b2975019fb3e5afb51fe4e10fee40124ccdd3647"
+    },
+    {
+      "path": "v29/g3_contract_v2.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 42817,
+      "sha256": "f92ac33ee0d1d707e99bd7bcb7e47d66179e79620a85979dbbd8f852f1f12380"
+    },
+    {
+      "path": "v29/g3_contract_v3.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 4882,
+      "sha256": "9d426e592e6c3d012aa3febbf93dbf9a0b4a4755090fb52c6842f58092d37a60"
+    },
+    {
+      "path": "v29/g3_evidence.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 26453,
+      "sha256": "e5f8a52f5bc66c7a238f7a7f9bbb0b4e75841a471782c05cba0e6de4c64ee6ac"
+    },
+    {
+      "path": "v29/g3_vector_runner.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 293575,
+      "sha256": "53226d66e735d710322110ca03aa847c185ffc6f34847538d2d9c148ac896abb"
+    },
+    {
+      "path": "v29/migrations.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 333371,
+      "sha256": "e1761f5836110ce18ee6cccab84b97f7ddfdb6817e83ac1cf6019f80ff800e01"
+    },
+    {
+      "path": "v29/runtime/__init__.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 36,
+      "sha256": "b8f93ce3fd418dc04e9a6d050e1901255936902761cf6f6c856dd8244828d6cb"
+    },
+    {
+      "path": "v29/runtime/barrier.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 8336,
+      "sha256": "f11c86e9aa32d74d880494c99b4a99b34d7528b260d0a8c1ebef258a73a05d95"
+    },
+    {
+      "path": "v29/runtime/cordis_sql_driver.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 59606,
+      "sha256": "3552c054440c86a10a0653a4e6c109cb85319603a54e481930563f4876a9c01c"
+    },
+    {
+      "path": "v29/runtime/gateway.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 8479,
+      "sha256": "ff38907d04647e622795542add9ba91a961dff8baf54263b3c48c50ee95d8760"
+    },
+    {
+      "path": "v29/runtime/guarded_ddl_manifest.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 3754,
+      "sha256": "f103eea1eaf6562d1f67cc36b059dd2d68140c7f544beaae942c35307a714eb2"
+    },
+    {
+      "path": "v29/runtime/migrations.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 941,
+      "sha256": "0096f09cdff98a9985ae94e778dbcad41c2acb13954496572d4fa49bbead8fe8"
+    },
+    {
+      "path": "v29/runtime/schema_v1.sql",
+      "type": "file",
+      "mode": "0o644",
+      "size": 75126,
+      "sha256": "3a027092ed19fb33f42ac6cc2644cf5cd5914083188de6f6ae7aa337319696b1"
+    },
+    {
+      "path": "v29/runtime/session.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 21523,
+      "sha256": "2347dc8e943ef9f72854e9da76be3bc9f4fee1e877d870e005bc704574e95d27"
+    },
+    {
+      "path": "v29/runtime/settlement_projection.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 16400,
+      "sha256": "56c99c3cce4182af56a79071e19ae92908cd5a4db40fd1f978be5576e8bb89d1"
+    },
+    {
+      "path": "v29/runtime/sql_session_port.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 14941,
+      "sha256": "546e73d22b0e6753252eeb22d4ba212dc1c6b90a87f18d271e8d813785305e56"
+    },
+    {
+      "path": "v29/runtime/worker.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 12768,
+      "sha256": "de94b68b39a004e3470ac6dc15c33e88ff915092571179f13c70fefb02502dbb"
+    },
+    {
+      "path": "v29/tests/check_g3_d_g3_01_mutations.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 90114,
+      "sha256": "63aeb54f8e8dc76244c70f2de08d2c549844848affec0c663c9f486c1c5c7bb4"
+    },
+    {
+      "path": "v29/tests/cordis_b5_fixture.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 55528,
+      "sha256": "e88bf53ecc865516280e835034d86d75944fa7b5547ac9d42a68ea61ab35b3c9"
+    },
+    {
+      "path": "v29/tests/test_agent_loop.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 31622,
+      "sha256": "8fdd6abb6cdeaa56925c0637d1f8880a724671148b5e3cc96c8b2755677df038"
+    },
+    {
+      "path": "v29/tests/test_artifact_paths.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 10697,
+      "sha256": "3c5089f704ad18170e39cf4a3b8194336afed77094b8212b277a10a44289f47b"
+    },
+    {
+      "path": "v29/tests/test_contracts.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 145696,
+      "sha256": "7357d65fdbaee75ab40d50232544c0f055e28038cb8459de5cb050ce5dadc01f"
+    },
+    {
+      "path": "v29/tests/test_cordis_advance.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 7564,
+      "sha256": "957cd601b56297026dd5b107b6e01e3bce13804d8153ee8d83a6ab25e33a30a3"
+    },
+    {
+      "path": "v29/tests/test_cordis_b5_kernel.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 31243,
+      "sha256": "2ef2be19a9f33dde3dfde44afaf601500d11050ab1bbf2f1650aad561d494fad"
+    },
+    {
+      "path": "v29/tests/test_cordis_concurrency.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 46066,
+      "sha256": "f7664576cfd2ac887385d4c5a68be1bc2686e5807258287e0bfc89618a85764f"
+    },
+    {
+      "path": "v29/tests/test_cordis_debt.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 40000,
+      "sha256": "4a3c2130937a1e953896ff2f32ffbf11bca466e0355444585b9854260e66962d"
+    },
+    {
+      "path": "v29/tests/test_cordis_events.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 65558,
+      "sha256": "3661cd4cc30d89da71252ade86bf9b7cc49eb233c6d3cf54db537eb2db3d60bf"
+    },
+    {
+      "path": "v29/tests/test_cordis_install.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 54284,
+      "sha256": "03ba62a3480202e4bea7e8d8aa6815ce3303d112e0b5937814a0d620644468e1"
+    },
+    {
+      "path": "v29/tests/test_cordis_inverse.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 51519,
+      "sha256": "83af882c0af5f0ea3b40351471a2e1d3319bd2d7aaea81ac078e3df16b052dc6"
+    },
+    {
+      "path": "v29/tests/test_cordis_operator.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 10871,
+      "sha256": "f35dc7a99998a8f677cda136ecb8eb568bc15d6d80c6dc905d959750843028a3"
+    },
+    {
+      "path": "v29/tests/test_cordis_pin.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 26322,
+      "sha256": "865c501fa6d402866c724fdc72b964a51fcc89d69f83a6c2cdc451d81c0d0e5a"
+    },
+    {
+      "path": "v29/tests/test_cordis_port_rewriter.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 3109,
+      "sha256": "55ed528538430122f15075ed14261708baae36029ad41e33ade5c56b6b213453"
+    },
+    {
+      "path": "v29/tests/test_cordis_role_audit.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 40821,
+      "sha256": "1a7a78890f7813ba0d93bce9b88af7de0b823dc0cc1506a878ab4db2578d6c4f"
+    },
+    {
+      "path": "v29/tests/test_cordis_slots.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 62846,
+      "sha256": "28168f5c4140dc1be918f7f123654ec4480746194c4e1248de4ad888f5a4ce31"
+    },
+    {
+      "path": "v29/tests/test_evidence_store.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 15000,
+      "sha256": "4dfa22f5811930e2195e62875e9a065bc8c0d8b3e1d7f325c0cac1ab02ca5188"
+    },
+    {
+      "path": "v29/tests/test_forward_correction.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 39545,
+      "sha256": "620ec9e096b1d739c32f99fd2b6398b2598bd346317571598ad134ea44237910"
+    },
+    {
+      "path": "v29/tests/test_g1_vector_runner.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 6901,
+      "sha256": "abeeda3d497571dbdb5acb5523a9cbcc42c13e3dd30db765a4e443fd798308e9"
+    },
+    {
+      "path": "v29/tests/test_g2_accept.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 11920,
+      "sha256": "63d1a8f60d180b96cc109997541204241337acda342a87e568ec7b2ba10cb023"
+    },
+    {
+      "path": "v29/tests/test_g2_core_matrices.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 81786,
+      "sha256": "6a39628ec62b002dc0f56d352848f20fbfda930a0f62ed3f9b7030e1d7677ec2"
+    },
+    {
+      "path": "v29/tests/test_g2_cross_coverage.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 71923,
+      "sha256": "d25ea677637a5761125059a90ae547e1b41f871528b5de80d3b8ca474efd758c"
+    },
+    {
+      "path": "v29/tests/test_g2_driver_core_v2.py",
+      "type": "file",
+      "mode": "0o755",
+      "size": 19400,
+      "sha256": "f59e02db98cb88d8ab5ce5162b327da42015391d8bad3737a8c1e0542c7ae57d"
+    },
+    {
+      "path": "v29/tests/test_g2_evidence.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 58411,
+      "sha256": "c842db7b65ad1f22729343f374d3e6ea9ddaa88de1debe2552d1cd8b4784acfd"
+    },
+    {
+      "path": "v29/tests/test_g2_lifecycle_recovery.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 110779,
+      "sha256": "e7322283d4a382c9af02ab77cd99767f2ce44dda75a71e54e4b52642da6fa7cf"
+    },
+    {
+      "path": "v29/tests/test_g2_registry.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 7905,
+      "sha256": "3b7f1c6c21d3e2eaf17fde645ec79e4da4a95f869f88a656010829dce4bc9f6a"
+    },
+    {
+      "path": "v29/tests/test_g2_upgrade_switch.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 59819,
+      "sha256": "d9d324aaf444af7018b4230b9e3e37e5202943ff36f9e0e083a67eab1e7acdb7"
+    },
+    {
+      "path": "v29/tests/test_g3_accept.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 16614,
+      "sha256": "075fed5875872875079e90180550d70d5f829064dfddf66af301e170d6c00141"
+    },
+    {
+      "path": "v29/tests/test_g3_contract.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 8074,
+      "sha256": "81b84d621350ce37697cf9beb6e7603b338fe48e7e4b46260ab68a8dcc2b496a"
+    },
+    {
+      "path": "v29/tests/test_g3_contract_v2.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 28691,
+      "sha256": "a61e16cc9a4dfece1b82930c26cc0b544168537b914e9ab4ed877cdc6112c6b4"
+    },
+    {
+      "path": "v29/tests/test_g3_contract_v3.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 2579,
+      "sha256": "f0051447c57a78804338b347296f0c0e1e8c747950583f639e93cfb4fe89b053"
+    },
+    {
+      "path": "v29/tests/test_g3_end_to_end.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 5724,
+      "sha256": "1d2ee24074e582653b1360faed03d5da9fedf8b6fae9bff9ad9a795aa530a744"
+    },
+    {
+      "path": "v29/tests/test_g3_evidence.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 10450,
+      "sha256": "e1a1436d5a58b8dfd6291568182b126bf82ec3eb4283611fe0433c1e0825b8bb"
+    },
+    {
+      "path": "v29/tests/test_g3_evidence_units.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 2455,
+      "sha256": "39ffca833becfd9b2e2d58eef0034b878ff54cd6fa33da18432acb08216a647b"
+    },
+    {
+      "path": "v29/tests/test_g3_export_contract.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 125543,
+      "sha256": "9004a2843005284cf868b75b0665db7e5f5bdb78204e462cdcda91c17b2ff359"
+    },
+    {
+      "path": "v29/tests/test_g3_native_owner.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 37945,
+      "sha256": "e97978346cb42d65f0567f96e53d3b7a70037e94154baaa061f16d34a9e46afc"
+    },
+    {
+      "path": "v29/tests/test_g3_native_probe.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 6061,
+      "sha256": "43b04d1abe9bff35d7dc0d2040e3fa72991d4d6edf10fb51ea5a51ed8271a25b"
+    },
+    {
+      "path": "v29/tests/test_g3_obligation.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 10393,
+      "sha256": "112f5e2e20f8c893e8159c26ae8e22aa222a1f6f64bc9189a448474179b4b6ec"
+    },
+    {
+      "path": "v29/tests/test_g3_permit_authority.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 79939,
+      "sha256": "a3bb9b50f8899025adb08881d0aa7e459a0c140f77c03dd7b9879c17460c9bcd"
+    },
+    {
+      "path": "v29/tests/test_g3_pg_ledger.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 14488,
+      "sha256": "8d8c4af06d5b215a404cb5e5b4a1cded7924bfbc2dd199bc2a1c31b240883ebd"
+    },
+    {
+      "path": "v29/tests/test_g3_port_manifest.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 6559,
+      "sha256": "963c9e8f43282e78110323ad35c8f977b9642202abab8aa4b0a0e9d832b17aea"
+    },
+    {
+      "path": "v29/tests/test_g3_process_security.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 4119,
+      "sha256": "cb76205622cb4531d319f5a5e1639fa946a6f23c101e0a1492a4980d1beb03f7"
+    },
+    {
+      "path": "v29/tests/test_g3_process_wire.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 43997,
+      "sha256": "61fb78d3cde152c764b4f115e625cc5a48e762a2bbeaece1a65d1a2859218f34"
+    },
+    {
+      "path": "v29/tests/test_g3_registry.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 10846,
+      "sha256": "99c10df6e685be3d31d339a57439cda46fa76bb26f4161e9b1fd590372cb4ebd"
+    },
+    {
+      "path": "v29/tests/test_g3_registry_catalog.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 5483,
+      "sha256": "b41e101708af9db5925174e1de3e5474195ac0b9c9480c7b80878e105d0c76dd"
+    },
+    {
+      "path": "v29/tests/test_g3_schema_v3.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 142874,
+      "sha256": "f1f3b28514a607edfa9e2ccf1c1e2e88a441eaed9be55f34fe5b05f5e496fa92"
+    },
+    {
+      "path": "v29/tests/test_g3_seam.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 3465,
+      "sha256": "86c80d24693cfb90980add0eacd2f3a404a803217b45284dd76717caedd7a032"
+    },
+    {
+      "path": "v29/tests/test_g3_sql_role_audit.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 6581,
+      "sha256": "59a1a6815b03414ce96f9df99a7f0ace1e1658885e35fd8f78b535b3eae91610"
+    },
+    {
+      "path": "v29/tests/test_g3_tool_result.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 22641,
+      "sha256": "9e7a298c91d4102de4cc17540d510964e9a4ed5f05e1e64ec75fe9d0e1591cb4"
+    },
+    {
+      "path": "v29/tests/test_g3_toolchain.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 4258,
+      "sha256": "0b9b6bb10fc28a4203c2c2aa3cd3c10cad90f49f69316a0bc90911723688ac0a"
+    },
+    {
+      "path": "v29/tests/test_g3_v25_core.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 7449,
+      "sha256": "4400d457c570076bca986c4d0610d97163a83fa075696a1a7397627131afcbc6"
+    },
+    {
+      "path": "v29/tests/test_g3_v25_owner.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 3475,
+      "sha256": "7ca5cfe779022c5eee453b6dc88579a1ccf3b983516e446e4e90ae980027ceb7"
+    },
+    {
+      "path": "v29/tests/test_g3_v25_process.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 4191,
+      "sha256": "82f9f5622f69c6f4a1f4b2e18070e322004913e02582eb6c719e722619f93cd9"
+    },
+    {
+      "path": "v29/tests/test_g3_vector_runner.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 44007,
+      "sha256": "49b36ccd6c7725234ad86a106f73225f72052b50a91c039d38137f662ae3945f"
+    },
+    {
+      "path": "v29/tests/test_m2_command_port.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 70423,
+      "sha256": "bc163cb86af7bacdfb122c3cbcfedad820fc342fe375f40cb04807175f57d900"
+    },
+    {
+      "path": "v29/tests/test_m2_driver_port.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 46771,
+      "sha256": "c8bc76d6388f099004aca17aa449826ce7151c1a79be61dd40cd4be279ed46a7"
+    },
+    {
+      "path": "v29/tests/test_m2_port_boundary.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 43057,
+      "sha256": "41543ea680c2241c88a4aa1f676b610f873921ee2b60e2bcbd85e122893b2956"
+    },
+    {
+      "path": "v29/tests/test_m2_query_port.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 47541,
+      "sha256": "45ea3cdc66f78ebbb7501016778f60eff532018b615670d7b8ff11c47dce5587"
+    },
+    {
+      "path": "v29/tests/test_m2_session_port.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 49661,
+      "sha256": "1fe38d56760fe829afe2138d4b49131a924238dbe4ea70cf48ff2a2440dd9be0"
+    },
+    {
+      "path": "v29/tests/test_m3_dispose_driver.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 46287,
+      "sha256": "c275425a7e86ad779b8433c0db4f03694fa36eacafb90e1e6514e409c0626936"
+    },
+    {
+      "path": "v29/tests/test_m3_dispose_recovery.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 87936,
+      "sha256": "84362acaa59360569b8656303a5d20762e3a97ee816b9d81b65747ad3d73e0ae"
+    },
+    {
+      "path": "v29/tests/test_m3_dispose_scanner.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 44124,
+      "sha256": "61b8e51085849cc31c10fc2fcd650b046f91654fc1aafb21dd8b83a42e4cda85"
+    },
+    {
+      "path": "v29/tests/test_seam.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 29106,
+      "sha256": "0da86db7b99fa45de07a24d7e966d989e60f2dafab212700616736f296d43153"
+    },
+    {
+      "path": "v29/tests/test_session.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 12492,
+      "sha256": "ab4dee38e9ce4dd28bb44beaf1917deab895a5c40d40af86eeeeeaac86e4c7b3"
+    },
+    {
+      "path": "v29/tests/test_settlement_projection.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 42433,
+      "sha256": "a17df1cef5e6b4788cfeba2dfbec7ec4b2b47a3c891a770122c2c602fb05ec77"
+    },
+    {
+      "path": "v29/tests/test_terminal_barrier.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 19305,
+      "sha256": "bb5526d3021f1ea3a2e1c3f368f9c0aee0cd5a4e1a23daaa6da0c1804ee00d6e"
+    },
+    {
+      "path": "v29/tests/test_v25_port_conformance.py",
+      "type": "file",
+      "mode": "0o644",
+      "size": 14571,
+      "sha256": "09b060ab42a4f0107aaa63f67fa912a7cff9197ca2bcd2a4857f42b2e4f14a95"
+    },
+    {
+      "path": "v29/tests/vectors/g2-core-matrices-v2.json",
+      "type": "file",
+      "mode": "0o644",
+      "size": 1610898,
+      "sha256": "43a297bbcc238094e37cea42a9decddab574aae8ea44b932fd9c72a475c6001f"
+    }
+  ],
+  "candidate_self_records": [
+    {
+      "path": "docs/reviews/v29-g2-core-scope-v2.json",
+      "size": 1004425,
+      "sha256": "71ca31b4d3f638f4266bc763d75dced20219071d6bcff85d67c5876733d6a399",
+      "digest_role": "separate_self_record_not_in_binding_or_candidate_digest"
+    },
+    {
+      "path": "v29/g2_cross_coverage_v2.py",
+      "size": 45174,
+      "sha256": "1845ab60bee39a7ca02f95911cc583da8e313b01f13fcb48e443d231202a7aed",
+      "digest_role": "separate_self_record_not_in_binding_or_candidate_digest"
+    },
+    {
+      "path": "v29/tests/test_g2_cross_coverage_v2.py",
+      "size": 16192,
+      "sha256": "928fb4c41bf36f4d22b353ed31411540a01274119bb74bc33cab1aaefa180f66",
+      "digest_role": "separate_self_record_not_in_binding_or_candidate_digest"
+    }
+  ],
+  "m8": "explicitly excluded: untracked red gate; never read or executed",
+  "supply_chain_attestation": false,
+  "manifest_digest": "a308fda92bd36e76d0d3a938cfe5fbfdd520a61da3b51e78bda760a911302791"
+}
